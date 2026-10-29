@@ -184,9 +184,11 @@ bottom of `app.css`.
 | File                                                                                           | What goes there                                                        |
 | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `app.css`                                                                                      | Import hub only                                                        |
-| `variables.css`                                                                                | Design tokens (`--sidebar-*`, `--font-size-*`, colors)                |
+| `variables.css`                                                                                | Design tokens (`--sidebar-*`, `--font-size-*`, `--motion-*`, colors)  |
 | `base.css`                                                                                     | `body`, resets, global utilities                                       |
 | `ob-layout.css`                                                                                | Content offset, responsive `@media`                                    |
+| `ob-motion.css`                                                                                | Motion system: Bootstrap timings, enter animations, reduced motion    |
+| `ob-card.css`                                                                                  | `<x-ob-card>` / `ob-widget-card`                                       |
 | `ob-navbar.css` / `ob-sidebar.css`                                                             | Shell chrome                                                           |
 | `ob-components.css` + `ob-toolbar.css` / `ob-table.css` / `ob-badge.css` / `ob-avatar.css` / … | Reusable `ob-*` components, one file per component                     |
 | `ob-<module>.css`                                                                              | One file per feature module (`ob-personnel.css`, `ob-planning.css`, …) |

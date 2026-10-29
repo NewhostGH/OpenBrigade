@@ -1,0 +1,100 @@
+/*
+ * ob-card.css: Standard content card, rendered by <x-ob-card>
+ * (resources/views/components/ob-card.blade.php) or hand-written
+ * `ob-widget-card` markup.
+ */
+
+/* ── Widget card ───────────────────────────────────────────────────────── */
+.ob-widget-card {
+    background:    var(--component-bg);
+    border:        1px solid var(--component-border);
+    border-radius: var(--radius-md);
+    overflow:      hidden;
+    margin-bottom: 12px;
+    transition:    box-shadow var(--transition-fast);
+}
+
+.ob-widget-card:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+}
+
+.ob-widget-card-header {
+    display:         flex;
+    align-items:     center;
+    justify-content: space-between;
+    flex-wrap:       wrap; /* actions drop under the title on narrow screens */
+    padding:         10px 14px;
+    border-bottom:   1px solid var(--component-border);
+    gap:             8px;
+}
+
+.ob-widget-card-title {
+    display:     flex;
+    align-items: center;
+    gap:         8px;
+    font-weight: 600;
+    font-size:   var(--font-size-sm);
+    color:       var(--page-text);
+}
+
+.ob-widget-card-title i {
+    color:   var(--text-muted-soft);
+    width:   16px;
+    text-align: center;
+}
+
+.ob-widget-card-link {
+    font-size:       var(--font-size-xs);
+    color:           var(--text-muted-soft);
+    text-decoration: none;
+}
+
+/* Secondary header inside a card body, for grouping sub-blocks
+   (e.g. Droits d'accès ▸ Sections ▸ Rôles). */
+.ob-widget-card-subheader {
+    display:         flex;
+    align-items:     center;
+    justify-content: space-between;
+    gap:             8px;
+    padding:         7px 14px;
+    background:      var(--card-subheader-bg);
+    border-top:      1px solid var(--card-subheader-border);
+    border-bottom:   1px solid var(--card-subheader-border);
+    font-weight:     600;
+    font-size:       var(--font-size-sm);
+    color:           var(--page-text);
+}
+
+.ob-widget-card-subheader i {
+    color:      var(--text-muted-soft);
+    width:      16px;
+    text-align: center;
+}
+
+.ob-widget-card-link:hover {
+    color: var(--accent);
+}
+
+.ob-widget-card-body {
+    padding: 12px 14px;
+}
+
+.ob-widget-card-actions {
+    display:     flex;
+    flex-wrap:   wrap;
+    align-items: center;
+    gap:         6px;
+    margin-left: auto;
+}
+
+/* Hand-rolled button groups in a header wrap too, instead of being clipped. */
+.ob-widget-card-header > .d-flex,
+.ob-widget-card-actions .d-flex {
+    flex-wrap: wrap;
+}
+
+/* A p-0 body holds a bare table: let it scroll sideways on narrow screens
+   (the card itself clips with overflow: hidden). */
+.ob-widget-card-body.p-0 {
+    overflow-x: auto;
+}

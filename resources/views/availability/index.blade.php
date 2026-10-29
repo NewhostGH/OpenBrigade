@@ -59,39 +59,33 @@
 
     {{-- Personnel filter (managers) --}}
     <div class="col-lg-3 {{ $showFilter ? '' : 'd-none' }}">
-        <div class="ob-widget-card">
-            <div class="ob-widget-card-header">
-                <div class="ob-widget-card-title">
-                    <i class="fas fa-users"></i> {{ __('availability.people_title') }}
-                    <span class="ob-badge ob-badge-archive ms-1">{{ $personnel->count() }}</span>
-                </div>
+        <x-ob-card icon="users" body-class="ob-widget-card-body p-2">
+            <x-slot:title>{{ __('availability.people_title') }}
+                    <span class="ob-badge ob-badge-archive ms-1">{{ $personnel->count() }}</span></x-slot:title>
+            <div class="d-flex gap-2 mb-2">
+                <button type="button" class="btn btn-xs btn-light" data-av-toggle="all">{{ __('availability.select_all') }}</button>
+                <button type="button" class="btn btn-xs btn-light" data-av-toggle="none">{{ __('availability.select_none') }}</button>
             </div>
-            <div class="ob-widget-card-body p-2">
-                <div class="d-flex gap-2 mb-2">
-                    <button type="button" class="btn btn-xs btn-light" data-av-toggle="all">{{ __('availability.select_all') }}</button>
-                    <button type="button" class="btn btn-xs btn-light" data-av-toggle="none">{{ __('availability.select_none') }}</button>
-                </div>
-                <div id="av-people" class="ob-sp-people">
-                    @foreach($personnel as $p)
-                        <label class="ob-sp-person">
-                            <input type="checkbox" data-av-person value="{{ $p->P_ID }}" checked>
-                            <span class="ob-sp-person-name">{{ strtoupper($p->P_NOM) }} {{ $p->P_PRENOM }}</span>
-                        </label>
-                    @endforeach
-                </div>
+            <div id="av-people" class="ob-sp-people">
+                @foreach($personnel as $p)
+                    <label class="ob-sp-person">
+                        <input type="checkbox" data-av-person value="{{ $p->P_ID }}" checked>
+                        <span class="ob-sp-person-name">{{ strtoupper($p->P_NOM) }} {{ $p->P_PRENOM }}</span>
+                    </label>
+                @endforeach
+            </div>
 
-                <hr class="my-2">
-                <div style="font-size:var(--font-size-xs)">
-                    <div class="text-muted mb-1">{{ __('availability.legend_note') }}</div>
-                    @foreach($periods as $per)
-                        <div class="ob-sp-legend-row">
-                            <span class="ob-av-badge" style="background:{{ $periodColor[$per->DP_ID] }}">{{ mb_substr($per->DP_NAME, 0, 1) }}</span>
-                            {{ $per->DP_NAME }}
-                        </div>
-                    @endforeach
-                </div>
+            <hr class="my-2">
+            <div style="font-size:var(--font-size-xs)">
+                <div class="text-muted mb-1">{{ __('availability.legend_note') }}</div>
+                @foreach($periods as $per)
+                    <div class="ob-sp-legend-row">
+                        <span class="ob-av-badge" style="background:{{ $periodColor[$per->DP_ID] }}">{{ mb_substr($per->DP_NAME, 0, 1) }}</span>
+                        {{ $per->DP_NAME }}
+                    </div>
+                @endforeach
             </div>
-        </div>
+        </x-ob-card>
     </div>
 
     {{-- Availability grid --}}

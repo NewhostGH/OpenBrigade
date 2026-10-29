@@ -20,41 +20,34 @@
     </div>
 
     {{-- ── Report ─────────────────────────────────────────────────────────── --}}
-    <div class="ob-widget-card mb-3">
-        <div class="ob-widget-card-header">
-            <div class="ob-widget-card-title">
-                <i class="fas fa-shield-alt me-1"></i>
-                {{ __('duty.print_heading') }} - {{ ucfirst($first->locale('fr')->isoFormat('MMMM YYYY')) }}
-                <span class="ob-badge ob-badge-archive ms-1">{{ __('duty.print_count', ['count' => $slots->count()]) }}</span>
-            </div>
-        </div>
-        <div class="ob-widget-card-body p-0">
-            @if($slots->isEmpty())
-                <p class="ob-widget-empty p-3">{{ __('duty.print_empty') }}</p>
-            @else
-                <table class="table table-sm mb-0">
-                    <thead style="background:var(--table-header-bg);color:var(--table-header-text)">
-                        <tr>
-                            <th>{{ __('duty.print_col_debut') }}</th>
-                            <th>{{ __('duty.print_col_fin') }}</th>
-                            <th>{{ __('duty.print_col_personnel') }}</th>
-                            <th>{{ __('duty.print_col_role') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($slots as $s)
-                        <tr>
-                            <td style="font-size:var(--font-size-sm)">{{ \Carbon\Carbon::parse($s->AS_DEBUT)->locale('fr')->isoFormat('ddd D MMM, HH:mm') }}</td>
-                            <td style="font-size:var(--font-size-sm)">{{ \Carbon\Carbon::parse($s->AS_FIN)->locale('fr')->isoFormat('ddd D MMM, HH:mm') }}</td>
-                            <td style="font-size:var(--font-size-sm)">{{ $s->P_PRENOM }} {{ strtoupper($s->P_NOM) }}</td>
-                            <td style="font-size:var(--font-size-sm)">{{ $s->GP_DESCRIPTION ?: __('common.empty_value') }}</td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            @endif
-        </div>
-    </div>
+    <x-ob-card class="mb-3" icon="shield-alt" body-class="ob-widget-card-body p-0">
+        <x-slot:title>{{ __('duty.print_heading') }} - {{ ucfirst($first->locale('fr')->isoFormat('MMMM YYYY')) }}
+                <span class="ob-badge ob-badge-archive ms-1">{{ __('duty.print_count', ['count' => $slots->count()]) }}</span></x-slot:title>
+        @if($slots->isEmpty())
+            <p class="ob-widget-empty p-3">{{ __('duty.print_empty') }}</p>
+        @else
+            <table class="table table-sm mb-0">
+                <thead style="background:var(--table-header-bg);color:var(--table-header-text)">
+                    <tr>
+                        <th>{{ __('duty.print_col_debut') }}</th>
+                        <th>{{ __('duty.print_col_fin') }}</th>
+                        <th>{{ __('duty.print_col_personnel') }}</th>
+                        <th>{{ __('duty.print_col_role') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($slots as $s)
+                    <tr>
+                        <td style="font-size:var(--font-size-sm)">{{ \Carbon\Carbon::parse($s->AS_DEBUT)->locale('fr')->isoFormat('ddd D MMM, HH:mm') }}</td>
+                        <td style="font-size:var(--font-size-sm)">{{ \Carbon\Carbon::parse($s->AS_FIN)->locale('fr')->isoFormat('ddd D MMM, HH:mm') }}</td>
+                        <td style="font-size:var(--font-size-sm)">{{ $s->P_PRENOM }} {{ strtoupper($s->P_NOM) }}</td>
+                        <td style="font-size:var(--font-size-sm)">{{ $s->GP_DESCRIPTION ?: __('common.empty_value') }}</td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @endif
+    </x-ob-card>
 
 </div>
 

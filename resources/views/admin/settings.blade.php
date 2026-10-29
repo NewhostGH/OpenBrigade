@@ -129,7 +129,7 @@
                                                             @csrf @method('DELETE')
                                                             <input type="hidden" name="_tab" value="{{ $tabId }}">
                                                             <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                                    onclick="return confirm('{{ __('admin.settings.delete_image_confirm') }}')">
+                                                                    data-confirm="{{ __('admin.settings.delete_image_confirm') }}">
                                                                 <i class="fas fa-trash"></i>
                                                             </button>
                                                         </form>

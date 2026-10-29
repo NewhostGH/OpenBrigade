@@ -12,54 +12,43 @@
 <div class="mx-3 mt-3">
 
     {{-- Add form --}}
-    <div class="ob-widget-card mb-3">
-        <div class="ob-widget-card-header">
-            <div class="ob-widget-card-title"><i class="fas fa-plus me-2" aria-hidden="true"></i>{{ __('billable_element.new_title') }}</div>
-        </div>
-        <div class="p-3">
-            <form method="POST" action="{{ route('billable-element.store') }}">
-                @csrf
-                @if($errors->any())
-                    <div class="alert alert-danger py-2 mb-3">
-                        <ul class="mb-0 ps-3 ob-billable-errors">
-                            @foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach
-                        </ul>
-                    </div>
-                @endif
-                <div class="row g-2 align-items-end">
-                    <div class="col-auto">
-                        <label class="form-label form-label-sm">{{ __('billable_element.col_section') }}</label>
-                        <x-ob-section-select name="S_ID" :selected="old('S_ID', $defaultSectionId)" required/>
-                    </div>
-                    <div class="col-auto">
-                        <label class="form-label form-label-sm" for="be-type">{{ __('billable_element.col_type') }} <span class="text-danger">*</span></label>
-                        <select id="be-type" name="TEF_CODE" class="form-select form-select-sm" required>
-                            @foreach($types as $t)
-                                <option value="{{ $t->TEF_CODE }}" @selected(old('TEF_CODE') === $t->TEF_CODE)>{{ $t->TEF_NAME }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col">
-                        <label class="form-label form-label-sm" for="be-name">{{ __('billable_element.col_name') }} <span class="text-danger">*</span></label>
-                        <input id="be-name" type="text" name="EF_NAME" value="{{ old('EF_NAME') }}"
-                               class="form-control form-control-sm" maxlength="60" required
-                               placeholder="{{ __('billable_element.ph_name') }}">
-                    </div>
-                    <div class="col-auto">
-                        <label class="form-label form-label-sm" for="be-price">{{ __('billable_element.col_price') }} <span class="text-danger">*</span></label>
-                        <input id="be-price" type="text" inputmode="decimal" name="EF_PRICE" value="{{ old('EF_PRICE', '0') }}"
-                               class="form-control form-control-sm ob-billable-price" required>
-                    </div>
-                    <div class="col-auto">
-                        <button type="submit" class="btn btn-sm btn-primary">
-                            <i class="fas fa-plus me-1" aria-hidden="true"></i>{{ __('common.add') }}
-                        </button>
-                    </div>
+    <x-ob-card class="mb-3" :title="__('billable_element.new_title')" icon="plus" body-class="p-3">
+        <form method="POST" action="{{ route('billable-element.store') }}">
+            @csrf
+            <x-ob-form-errors class="mb-3"/>
+            <div class="row g-2 align-items-end">
+                <div class="col-auto">
+                    <label class="form-label form-label-sm">{{ __('billable_element.col_section') }}</label>
+                    <x-ob-section-select name="S_ID" :selected="old('S_ID', $defaultSectionId)" required/>
                 </div>
-                <div class="mt-2 ob-billable-hint">{{ __('billable_element.price_hint', ['currency' => $currency]) }}</div>
-            </form>
-        </div>
-    </div>
+                <div class="col-auto">
+                    <label class="form-label form-label-sm" for="be-type">{{ __('billable_element.col_type') }} <span class="text-danger">*</span></label>
+                    <select id="be-type" name="TEF_CODE" class="form-select form-select-sm" required>
+                        @foreach($types as $t)
+                            <option value="{{ $t->TEF_CODE }}" @selected(old('TEF_CODE') === $t->TEF_CODE)>{{ $t->TEF_NAME }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col">
+                    <label class="form-label form-label-sm" for="be-name">{{ __('billable_element.col_name') }} <span class="text-danger">*</span></label>
+                    <input id="be-name" type="text" name="EF_NAME" value="{{ old('EF_NAME') }}"
+                           class="form-control form-control-sm" maxlength="60" required
+                           placeholder="{{ __('billable_element.ph_name') }}">
+                </div>
+                <div class="col-auto">
+                    <label class="form-label form-label-sm" for="be-price">{{ __('billable_element.col_price') }} <span class="text-danger">*</span></label>
+                    <input id="be-price" type="text" inputmode="decimal" name="EF_PRICE" value="{{ old('EF_PRICE', '0') }}"
+                           class="form-control form-control-sm ob-billable-price" required>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus me-1" aria-hidden="true"></i>{{ __('common.add') }}
+                    </button>
+                </div>
+            </div>
+            <div class="mt-2 ob-billable-hint">{{ __('billable_element.price_hint', ['currency' => $currency]) }}</div>
+        </form>
+    </x-ob-card>
 
     {{-- List --}}
     <div class="ob-widget-card">
@@ -133,7 +122,7 @@
                                 </button>
                             </form>
                             <form method="POST" action="{{ route('billable-element.destroy', $item) }}" class="d-inline"
-                                  onsubmit="return confirm({{ \Illuminate\Support\Js::from(__('billable_element.delete_confirm', ['name' => $item->EF_NAME])) }})">
+                                  data-confirm="{{ __('billable_element.delete_confirm', ['name' => $item->EF_NAME]) }}">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="btn btn-sm btn-outline-danger"
                                         title="{{ __('billable_element.action_delete') }}" aria-label="{{ __('billable_element.action_delete') }}">

@@ -44,29 +44,15 @@
 
         <div class="row g-3 mb-4">
             <div class="col-lg-6">
-                <div class="ob-widget-card">
-                    <div class="ob-widget-card-header">
-                        <div class="ob-widget-card-title">
-                            <i class="fas fa-calendar-check me-1"></i> {{ __('statistics.chart_events_month_bilan') }}
-                        </div>
-                    </div>
-                    <div class="ob-widget-card-body">
-                        <div id="bilan-chart-events" data-values="{{ json_encode(array_values($eventsData)) }}"></div>
-                    </div>
-                </div>
+                <x-ob-card :title="__('statistics.chart_events_month_bilan')" icon="calendar-check">
+                    <div id="bilan-chart-events" data-values="{{ json_encode(array_values($eventsData)) }}"></div>
+                </x-ob-card>
             </div>
             <div class="col-lg-6">
-                <div class="ob-widget-card">
-                    <div class="ob-widget-card-header">
-                        <div class="ob-widget-card-title">
-                            <i class="fas fa-users me-1"></i> {{ __('statistics.chart_participants_month_bilan') }}
-                        </div>
+                <x-ob-card :title="__('statistics.chart_participants_month_bilan')" icon="users">
+                    <div id="bilan-chart-participants" data-values="{{ json_encode(array_values($participantData)) }}">
                     </div>
-                    <div class="ob-widget-card-body">
-                        <div id="bilan-chart-participants" data-values="{{ json_encode(array_values($participantData)) }}">
-                        </div>
-                    </div>
-                </div>
+                </x-ob-card>
             </div>
         </div>
 
@@ -77,45 +63,35 @@
         <div class="row g-3 mb-4">
             @if(!empty($eventsByType))
                 <div class="col-lg-6">
-                    <div class="ob-widget-card">
-                        <div class="ob-widget-card-header">
-                            <div class="ob-widget-card-title">{{ __('statistics.activity_types_title') }}</div>
-                        </div>
-                        <div class="ob-widget-card-body">
-                            <div id="bilan-chart-type" data-values="{{ json_encode($eventsByType) }}"></div>
-                        </div>
-                    </div>
+                    <x-ob-card :title="__('statistics.activity_types_title')">
+                        <div id="bilan-chart-type" data-values="{{ json_encode($eventsByType) }}"></div>
+                    </x-ob-card>
                 </div>
             @endif
 
             <div class="col-lg-6">
-                <div class="ob-widget-card">
-                    <div class="ob-widget-card-header">
-                        <div class="ob-widget-card-title">{{ __('statistics.activity_types_detail') }}</div>
-                    </div>
-                    <div class="ob-widget-card-body p-0">
-                        @if(empty($eventsByType))
-                            <p class="ob-widget-empty p-3">{{ __('statistics.no_activities') }}</p>
-                        @else
-                            <table class="table table-sm ob-table mb-0">
-                                <thead>
+                <x-ob-card :title="__('statistics.activity_types_detail')" body-class="ob-widget-card-body p-0">
+                    @if(empty($eventsByType))
+                        <p class="ob-widget-empty p-3">{{ __('statistics.no_activities') }}</p>
+                    @else
+                        <table class="table table-sm ob-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>{{ __('statistics.th_type_bilan') }}</th>
+                                    <th>{{ __('statistics.th_activities_bilan') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($eventsByType as $label => $nb)
                                     <tr>
-                                        <th>{{ __('statistics.th_type_bilan') }}</th>
-                                        <th>{{ __('statistics.th_activities_bilan') }}</th>
+                                        <td>{{ $label }}</td>
+                                        <td>{{ $nb }}</td>
                                     </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($eventsByType as $label => $nb)
-                                        <tr>
-                                            <td>{{ $label }}</td>
-                                            <td>{{ $nb }}</td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        @endif
-                    </div>
-                </div>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    @endif
+                </x-ob-card>
             </div>
         </div>
 

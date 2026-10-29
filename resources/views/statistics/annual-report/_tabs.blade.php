@@ -25,7 +25,7 @@ Required variables: $year, $years, $activeTab ('generalites' | 'activites' | 'fo
     </div>
 </div>
 
-<div class="mx-3 mt-2 ob-ob-bilan-tabs btn-print-hide">
+<div class="mx-3 mt-2 ob-bilan-tabs btn-print-hide">
     <a href="{{ route('statistics.annual-report.overview', ['year' => $year]) }}"
         class="ob-bilan-tab {{ $activeTab === 'generalites' ? 'ob-bilan-tab--active' : '' }}">
         <i class="fas fa-users me-1"></i>{{ __('statistics.tab_generalites') }}

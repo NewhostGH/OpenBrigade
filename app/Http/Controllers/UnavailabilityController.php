@@ -158,7 +158,7 @@ class UnavailabilityController extends Controller
 
         return redirect()
             ->route('unavailability.index', ['tab' => $personId === $self ? 'mine' : 'section'])
-            ->with('status', __('unavailability.saved'));
+            ->with('success', __('unavailability.saved'));
     }
 
     /** Accept or reject a pending absence (permission 12). */
@@ -186,7 +186,7 @@ class UnavailabilityController extends Controller
             ]);
         }
 
-        return back()->with('status', __('unavailability.'.($validated['decision'] === 'accept' ? 'accepted' : 'rejected')));
+        return back()->with('success', __('unavailability.'.($validated['decision'] === 'accept' ? 'accepted' : 'rejected')));
     }
 
     /** Cancel an absence (own, or any in section with permission 12). */
@@ -209,7 +209,7 @@ class UnavailabilityController extends Controller
             'I_STATUS' => 'ANN',
         ]);
 
-        return back()->with('status', __('unavailability.cancelled'));
+        return back()->with('success', __('unavailability.cancelled'));
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────

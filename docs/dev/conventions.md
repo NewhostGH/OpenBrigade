@@ -165,8 +165,12 @@ patterns rather than hand-rolling markup.
 | Command bar    | `<x-ob-commandbar>`                  | `resources/views/components/ob-commandbar.blade.php`               |
 | Table          | `<x-ob-table>`                       | `resources/views/components/ob-table.blade.php`                    |
 | Section select | `<x-ob-section-select>`              | `resources/views/components/ob-section-select.blade.php` (see §10) |
+| Card           | `<x-ob-card>`                        | `resources/views/components/ob-card.blade.php`, `ob-card.css`      |
+| Flash messages | `<x-ob-flash>` (layouts only)        | `resources/views/components/ob-flash.blade.php`                    |
+| Form errors    | `<x-ob-form-errors>`                 | `resources/views/components/ob-form-errors.blade.php`              |
+| Delete button  | `<x-ob-delete-button>`               | `resources/views/components/ob-delete-button.blade.php`            |
+| Confirm prompt | `data-confirm="…"`                   | `resources/js/ob-confirm.js`                                       |
 | Badge          | `<span class="ob-badge ob-badge-*">` | `resources/css/ob-badge.css`                                       |
-| Widget card    | `<div class="ob-widget-card">`       | `resources/css/ob-components.css`                                  |
 | Avatar         | `Personnel::getAvatarUrl()`          | `app/Models/Concerns/HasAvatar.php`                                |
 
 ### List page skeleton
@@ -211,17 +215,47 @@ private function fooColumns(): array
 ### Detail page rules
 
 - **Header card first**: title + status badge + action buttons, then stacked
-  `ob-widget-card` sections.
+  `<x-ob-card>` sections:
+
+  ```blade
+  <x-ob-card :title="__('foo.list_title')" icon="list" body-class="table-responsive">
+      <x-slot:actions><a href="…" class="btn btn-sm btn-light">…</a></x-slot:actions>
+      <table class="table table-sm mb-0">…</table>
+  </x-ob-card>
+  ```
+
+  Pass a title containing markup (badge, count) as `<x-slot:title>`.
 - **`dl` grid for key-value pairs**: `grid-template-columns: auto 1fr`,
   `gap: 5px 16px`, `font-size: var(--font-size-sm)`; `<dt>` gets `text-muted fw-normal`.
 - **`ob-widget-empty`** for empty-state paragraphs inside a card body.
 - **`p-0` on `ob-widget-card-body`** when the body is a bare table.
-- **Flash messages** rendered right after the breadcrumb with
-  `alert-dismissible fade show`.
+- **Flash messages** are rendered once by the layouts (`<x-ob-flash>`): controllers
+  flash `success`, `error`, `warning` or `info`; views never print `session(...)`.
+- **Validation errors**: `<x-ob-form-errors class="mb-3"/>` at the top of the form
+  (`first` for a single message, `inline` for a one-line hint).
+- **Destructive actions** confirm through `data-confirm="{{ __('…') }}"` on the form,
+  submit button or link (never inline `onsubmit="return confirm(...)"`, which breaks on
+  apostrophes). A plain trash button is `<x-ob-delete-button :action="…" :confirm="…"/>`.
 - For 4+ sections, add a sticky subnav anchor strip mirroring `ob-pers-sidenav` in
   `personnel/show.blade.php`.
 - Inline create/edit uses Bootstrap modals (same pattern as the qualification /
   cotisation modals on `personnel/show.blade.php`).
+
+### Motion and responsive layout
+
+- **Motion** uses the `--motion-*` tokens (`variables.css`) and lives in `ob-motion.css`:
+  150-250ms, subtle. Animate `opacity` and `translate`, not `transform` (Popper owns it on
+  dropdowns). `prefers-reduced-motion` disables all of it; don't add motion outside the tokens.
+- **Busy state**: POST forms disable their submit button with a spinner while submitting
+  (`ob-form-busy.js`). Opt out with `data-ob-no-busy`. `.ob-skeleton` is the placeholder for
+  content loaded asynchronously.
+- **Breakpoints** are Bootstrap's: `sm 576 · md 768 · lg 992 · xl 1200`; max-width queries use
+  `.98` (`max-width: 767.98px`). Below `lg` the sidebar is an off-canvas drawer and the user
+  menu a panel under the navbar (`ob-layout.css`).
+- **Narrow screens**: tables go in `table-responsive` or a `p-0` card body (both scroll
+  sideways); tab strips scroll instead of wrapping; card headers wrap their actions. Side-nav
+  detail pages use `ob-sidenav-layout`, which stacks below `md`. Touch targets are at least
+  44px tall in the mobile menus.
 
 ### Badge classes
 

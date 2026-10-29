@@ -46,10 +46,6 @@
     </div>
 </div>
 
-@if(session('status'))
-    <div class="mx-3 mt-3"><div class="alert alert-success py-2 mb-0">{{ session('status') }}</div></div>
-@endif
-
 @if($rows->isEmpty())
     <div class="mx-3 mt-3"><p class="ob-widget-empty p-3">{{ __('repos.no_staff') }}</p></div>
 @else

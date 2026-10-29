@@ -112,7 +112,7 @@
                                                 <button type="submit" class="btn btn-sm btn-outline-primary flex-shrink-0"><i class="fas fa-upload"></i></button>
                                             </form>
                                             @if($hasIcon)
-                                                <form method="POST" action="{{ route('admin.references.grade.icon.destroy', $g->G_GRADE) }}" onsubmit="return confirm(@js(__('admin.references.grade.delete_confirm', ['grade' => $g->G_GRADE])))">
+                                                <form method="POST" action="{{ route('admin.references.grade.icon.destroy', $g->G_GRADE) }}" data-confirm="{{ __('admin.references.grade.delete_confirm', ['grade' => $g->G_GRADE]) }}">
                                                     @csrf @method('DELETE')
                                                     <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-image"></i></button>
                                                 </form>
@@ -124,7 +124,7 @@
                                                 data-bs-toggle="modal" data-bs-target="#gradeModal"
                                                 onclick='obGradeModal(@json($g))'><i class="fas fa-edit"></i></button>
                                         <form method="POST" class="d-inline" action="{{ route('admin.references.grade.destroy', $g->G_GRADE) }}"
-                                              onsubmit="return confirm(@js(__('admin.references.grade.delete_grade_confirm')))">
+                                              data-confirm="{{ __('admin.references.grade.delete_grade_confirm') }}">
                                             @csrf @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
                                         </form>

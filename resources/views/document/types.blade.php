@@ -119,14 +119,6 @@ document.addEventListener('DOMContentLoaded', function () {
             bootstrap.Modal.getOrCreateInstance(modalEl).show();
         });
     });
-
-    document.querySelectorAll('[data-type-delete]').forEach(function (f) {
-        f.addEventListener('submit', function (e) {
-            if (!window.confirm('{{ __('document.confirm_delete_type') }}')) {
-                e.preventDefault();
-            }
-        });
-    });
 });
 </script>
 @endpush

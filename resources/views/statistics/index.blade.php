@@ -58,109 +58,74 @@
         <div class="row g-3">
 
             <div class="col-lg-6">
-                <div class="ob-widget-card">
-                    <div class="ob-widget-card-header">
-                        <div class="ob-widget-card-title">
-                            <i class="fas fa-chart-bar me-1"></i> {{ __('statistics.chart_events_month') }}
-                        </div>
-                    </div>
-                    <div class="ob-widget-card-body">
-                        <div id="chart-events-month" data-values="{{ json_encode(array_values($eventsData)) }}"></div>
-                    </div>
-                </div>
+                <x-ob-card :title="__('statistics.chart_events_month')" icon="chart-bar">
+                    <div id="chart-events-month" data-values="{{ json_encode(array_values($eventsData)) }}"></div>
+                </x-ob-card>
             </div>
 
             <div class="col-lg-6">
-                <div class="ob-widget-card">
-                    <div class="ob-widget-card-header">
-                        <div class="ob-widget-card-title">
-                            <i class="fas fa-users me-1"></i> {{ __('statistics.chart_participants_month') }}
-                        </div>
+                <x-ob-card :title="__('statistics.chart_participants_month')" icon="users">
+                    <div id="chart-participants-month" data-values="{{ json_encode(array_values($participantData)) }}">
                     </div>
-                    <div class="ob-widget-card-body">
-                        <div id="chart-participants-month" data-values="{{ json_encode(array_values($participantData)) }}">
-                        </div>
-                    </div>
-                </div>
+                </x-ob-card>
             </div>
 
             {{-- Events by type --}}
             <div class="col-lg-6">
-                <div class="ob-widget-card">
-                    <div class="ob-widget-card-header">
-                        <div class="ob-widget-card-title">
-                            <i class="fas fa-chart-pie me-1"></i> {{ __('statistics.chart_events_type') }}
-                        </div>
-                    </div>
-                    <div class="ob-widget-card-body">
-                        <div id="chart-events-type" data-values="{{ json_encode($eventsByType) }}"></div>
-                    </div>
-                </div>
+                <x-ob-card :title="__('statistics.chart_events_type')" icon="chart-pie">
+                    <div id="chart-events-type" data-values="{{ json_encode($eventsByType) }}"></div>
+                </x-ob-card>
             </div>
 
             {{-- New members trend --}}
             <div class="col-lg-6">
-                <div class="ob-widget-card">
-                    <div class="ob-widget-card-header">
-                        <div class="ob-widget-card-title">
-                            <i class="fas fa-user-plus me-1"></i> {{ __('statistics.chart_new_members') }}
-                        </div>
-                    </div>
-                    <div class="ob-widget-card-body">
-                        @if(empty($newMembersByYear))
-                            <span class="ob-widget-empty">{{ __('statistics.no_data') }}</span>
-                        @else
-                            <div id="chart-new-members" data-values="{{ json_encode($newMembersByYear) }}"></div>
-                        @endif
-                    </div>
-                </div>
+                <x-ob-card :title="__('statistics.chart_new_members')" icon="user-plus">
+                    @if(empty($newMembersByYear))
+                        <span class="ob-widget-empty">{{ __('statistics.no_data') }}</span>
+                    @else
+                        <div id="chart-new-members" data-values="{{ json_encode($newMembersByYear) }}"></div>
+                    @endif
+                </x-ob-card>
             </div>
 
             {{-- Top participants --}}
             <div class="col-12">
-                <div class="ob-widget-card">
-                    <div class="ob-widget-card-header">
-                        <div class="ob-widget-card-title">
-                            <i class="fas fa-trophy me-1"></i> {{ __('statistics.top_participants_title', ['year' => $year]) }}
-                        </div>
-                    </div>
-                    <div class="ob-widget-card-body p-0">
-                        @if($topParticipants->isEmpty())
-                            <p class="ob-widget-empty p-3">{{ __('statistics.no_data') }}</p>
-                        @else
-                            <table class="table table-sm ob-table mb-0">
-                                <thead>
+                <x-ob-card :title="__('statistics.top_participants_title', ['year' => $year])" icon="trophy" body-class="ob-widget-card-body p-0">
+                    @if($topParticipants->isEmpty())
+                        <p class="ob-widget-empty p-3">{{ __('statistics.no_data') }}</p>
+                    @else
+                        <table class="table table-sm ob-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="width:32px">{{ __('statistics.th_rank') }}</th>
+                                    <th>{{ __('statistics.th_member') }}</th>
+                                    <th>{{ __('statistics.th_events') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($topParticipants as $rank => $p)
                                     <tr>
-                                        <th style="width:32px">{{ __('statistics.th_rank') }}</th>
-                                        <th>{{ __('statistics.th_member') }}</th>
-                                        <th>{{ __('statistics.th_events') }}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($topParticipants as $rank => $p)
-                                        <tr>
-                                            <td class="text-muted" style="font-size:var(--font-size-xs)">{{ $rank + 1 }}</td>
-                                            <td>
-                                                <a href="{{ route('personnel.show', $p->P_ID) }}" class="text-decoration-none">
-                                                    {{ $p->P_PRENOM }} {{ strtoupper($p->P_NOM) }}
-                                                </a>
-                                            </td>
-                                            <td>
-                                                <div class="d-flex align-items-center gap-2">
-                                                    <div
-                                                        style="background:var(--brand-bg);opacity:0.6;height:8px;border-radius:2px;width:{{ min($p->nb_events * 8, 160) }}px">
-                                                    </div>
-                                                    <span
-                                                        style="font-size:var(--font-size-xs);color:var(--text-muted-soft)">{{ $p->nb_events }}</span>
+                                        <td class="text-muted" style="font-size:var(--font-size-xs)">{{ $rank + 1 }}</td>
+                                        <td>
+                                            <a href="{{ route('personnel.show', $p->P_ID) }}" class="text-decoration-none">
+                                                {{ $p->P_PRENOM }} {{ strtoupper($p->P_NOM) }}
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div
+                                                    style="background:var(--brand-bg);opacity:0.6;height:8px;border-radius:2px;width:{{ min($p->nb_events * 8, 160) }}px">
                                                 </div>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        @endif
-                    </div>
-                </div>
+                                                <span
+                                                    style="font-size:var(--font-size-xs);color:var(--text-muted-soft)">{{ $p->nb_events }}</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    @endif
+                </x-ob-card>
             </div>
 
         </div>

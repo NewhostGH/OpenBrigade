@@ -1,5 +1,5 @@
 /* ── Content area offset ───────────────────────────────────────────────── */
-@media (min-width: 922px) {
+@media (min-width: 992px) {
     .ob-space-left {
         margin-left: 215px;
     }
@@ -34,28 +34,101 @@
 }
 
 
-@media (max-width: 920px) {
-    .ob-navbar-lateral {
-        height:     100%;
+/* Below lg (992px, Bootstrap's navbar-expand-lg) the sidebar is an off-canvas
+   drawer: the column is a click-through shell and the nav slides in when the
+   navbar toggler opens #navLateral (ob-sidebar.js sets body.ob-sidebar-open). */
+@media (max-width: 991.98px) {
+    .ob-col-lateral {
+        width:            0;
+        background-color: transparent;
+    }
+
+    .ob-col-lateral .ob-navbar-lateral {
+        position:   fixed;
+        top:        var(--navbar-height);
+        bottom:     0;
+        left:       0;
+        height:     auto;
+        width:      min(285px, 85vw) !important; /* beats the desktop inline width */
         overflow-x: hidden;
         overflow-y: auto;
+        background: var(--sidebar-bg-hover);
+        box-shadow: var(--shadow-drawer);
+        visibility: hidden;
+        transform:  translateX(-100%);
+        transition: transform var(--motion-duration-base) var(--motion-ease-standard),
+                    visibility 0s linear var(--motion-duration-base);
     }
 
-    .ob-col-lateral {
-        left: -100px;
+    .ob-sidebar-open .ob-col-lateral .ob-navbar-lateral {
+        visibility: visible;
+        transform:  none;
+        transition: transform var(--motion-duration-base) var(--motion-ease-standard);
     }
 
-    .ob-navbar-lateral {
-        width: 285px;
-        left:  -270px;
+    /* The drawer shows/hides the menu; keep Bootstrap's collapse from also
+       hiding or height-animating it. */
+    .ob-col-lateral #navLateral {
+        display: block !important;
+        height:  auto !important;
     }
 
-    .ob-col-lateral .ob-nav-lateral {
-        margin-left: 100px;
+    .ob-sidebar-backdrop {
+        position:       fixed;
+        inset:          var(--navbar-height) 0 0 0;
+        z-index:        45;
+        background:     var(--backdrop-bg);
+        opacity:        0;
+        pointer-events: none;
+        transition:     opacity var(--motion-duration-base) var(--motion-ease-standard);
     }
 
+    .ob-sidebar-open .ob-sidebar-backdrop {
+        opacity:        1;
+        pointer-events: auto;
+    }
+
+    body.ob-sidebar-open {
+        overflow: hidden;
+    }
+
+    /* User menu: hidden until the chevron toggler opens #navbarMain, then a
+       full-width panel under the navbar. */
     .ob-nav-right {
         display: none;
+    }
+
+    .ob-nav-right.show,
+    .ob-nav-right.collapsing {
+        display:    block;
+        position:   fixed;
+        top:        var(--navbar-height);
+        left:       0;
+        right:      0;
+        z-index:    1030;
+        max-height: calc(100vh - var(--navbar-height));
+        overflow-y: auto;
+        padding:    6px 16px 10px;
+        background: var(--brand-bg);
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
+    }
+
+    .ob-nav-right .navbar-nav {
+        flex-direction: column;
+        align-items:    stretch;
+        gap:            2px;
+    }
+
+    .ob-nav-right .nav-link {
+        display:     flex;
+        align-items: center;
+        min-height:  44px; /* touch target */
+    }
+
+    .ob-nav-right .dropdown-menu {
+        position: static !important;
+        transform: none !important;
+        width:    100%;
     }
 
     .ob-nav-center {
@@ -65,7 +138,14 @@
         transform: translate(-50%, -51%);
     }
 
-    .ob-collapse-menu {
+    .ob-collapse-menu,
+    .ob-decollapse-menu {
+        display: none !important;
+    }
+}
+
+@media (min-width: 992px) {
+    .ob-sidebar-backdrop {
         display: none;
     }
 }

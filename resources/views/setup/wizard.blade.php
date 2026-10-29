@@ -23,16 +23,7 @@
         <h1 class="h4 mb-1">{{ __('setup.wizard_heading') }}</h1>
         <p class="text-muted" style="font-size:var(--font-size-sm);">{{ __('setup.wizard_intro') }}</p>
 
-        @if ($errors->any())
-            <div class="alert alert-danger" role="alert">
-                <i class="fas fa-exclamation-circle me-1"></i>
-                <ul class="mb-0 ps-3">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+        <x-ob-form-errors class="mb-3"/>
 
         <form method="POST" action="{{ route('setup.store') }}" enctype="multipart/form-data" novalidate>
             @csrf

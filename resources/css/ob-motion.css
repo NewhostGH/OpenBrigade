@@ -1,0 +1,122 @@
+/*
+ * ob-motion.css: Shared motion system.
+ *
+ * Durations and easings come from the --motion-* tokens (variables.css).
+ * Keep motion short (150-250ms) and subtle; prefers-reduced-motion turns it
+ * all off (bottom of this file).
+ *
+ * Enter animations use the `translate` property, not `transform`, so they
+ * compose with the inline transform Popper sets on dropdowns.
+ */
+
+/* ── Bootstrap components: same timings as ours ─────────────────────────── */
+
+.fade {
+    transition: opacity var(--motion-duration-base) var(--motion-ease-standard);
+}
+
+.collapsing {
+    transition: height var(--motion-duration-base) var(--motion-ease-standard);
+}
+
+.modal.fade .modal-dialog {
+    transform:  translate(0, calc(var(--motion-distance) * -3));
+    transition: transform var(--motion-duration-slow) var(--motion-ease-out);
+}
+
+.modal.show .modal-dialog {
+    transform: none;
+}
+
+.dropdown-menu.show {
+    animation: ob-enter-down var(--motion-duration-base) var(--motion-ease-out);
+}
+
+.dropdown-item,
+.nav-link,
+.list-group-item-action,
+.page-link {
+    transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+/* ── Feedback on our own components ─────────────────────────────────────── */
+
+.ob-flash {
+    animation: ob-enter-down var(--motion-duration-base) var(--motion-ease-out);
+}
+
+/* Light fade on page load, opacity only so fixed/sticky children are unaffected. */
+.ob-space-left {
+    animation: ob-fade-in var(--motion-duration-slow) var(--motion-ease-out);
+}
+
+/* Busy submit button (resources/js/ob-form-busy.js). */
+.btn.ob-is-busy {
+    cursor: progress;
+}
+
+.btn.ob-is-busy::after {
+    content:        "";
+    display:        inline-block;
+    width:          0.8em;
+    height:         0.8em;
+    margin-left:    0.4em;
+    vertical-align: -0.1em;
+    border:         2px solid currentColor;
+    border-right-color: transparent;
+    border-radius:  50%;
+    animation:      ob-spin 0.6s linear infinite;
+}
+
+/* Skeleton placeholder for content loaded asynchronously:
+   <span class="ob-skeleton" style="width:8rem"></span> */
+.ob-skeleton {
+    display:          inline-block;
+    min-height:       1em;
+    border-radius:    var(--radius-sm);
+    background:       linear-gradient(90deg, var(--card-subheader-bg) 25%, var(--component-bg) 50%, var(--card-subheader-bg) 75%);
+    background-size:  200% 100%;
+    animation:        ob-shimmer 1.2s ease-in-out infinite;
+    color:            transparent;
+}
+
+/* ── Keyframes ──────────────────────────────────────────────────────────── */
+
+@keyframes ob-enter-down {
+    from {
+        opacity:   0;
+        translate: 0 calc(var(--motion-distance) * -1);
+    }
+
+    to {
+        opacity:   1;
+        translate: 0 0;
+    }
+}
+
+@keyframes ob-fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes ob-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes ob-shimmer {
+    from { background-position: 100% 0; }
+    to   { background-position: -100% 0; }
+}
+
+/* ── Reduced motion ─────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration:        1ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration:       1ms !important;
+        scroll-behavior:           auto !important;
+    }
+}

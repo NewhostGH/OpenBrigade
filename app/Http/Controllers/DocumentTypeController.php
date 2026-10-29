@@ -98,7 +98,7 @@ class DocumentTypeController extends Controller
                     .' data-type-edit data-code="'.e($t->TD_CODE).'" data-libelle="'.e($t->TD_LIBELLE).'"'
                     .' data-security="'.(int) $t->TD_SECURITY.'" data-syndicate="'.(int) $t->TD_SYNDICATE.'">'
                     .'<i class="fas fa-pen fa-xs"></i></button>'
-                    .'<form method="POST" action="'.e(route('document.types.destroy', $t->TD_CODE)).'" class="d-inline ms-1" data-type-delete>'
+                    .'<form method="POST" action="'.e(route('document.types.destroy', $t->TD_CODE)).'" class="d-inline ms-1" data-confirm="'.e(__('document.confirm_delete_type')).'">'
                     .csrf_field().method_field('DELETE')
                     .'<button type="submit" class="btn btn-sm btn-outline-danger py-0 px-1" title="Supprimer"><i class="fas fa-trash fa-xs"></i></button></form>'],
         ];

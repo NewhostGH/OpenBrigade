@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <form method="POST" action="{{ route('admin.policy.destroy', $pol->id) }}">
                             @csrf @method('DELETE')
                             <button type="submit" class="btn btn-xs btn-outline-danger"
-                                    onclick="return confirm('{{ __('admin.policy.delete_confirm') }}')">
+                                    data-confirm="{{ __('admin.policy.delete_confirm') }}">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </form>
@@ -222,7 +222,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <form method="POST" action="{{ route('account.charter.reset') }}">
                             @csrf
                             <button type="submit" class="btn btn-sm btn-outline-warning"
-                                onclick="return confirm('{{ __('admin.security.charter_force_confirm') }}')">
+                                data-confirm="{{ __('admin.security.charter_force_confirm') }}">
                                 <i class="fas fa-redo me-1"></i> {{ __('admin.security.charter_force_btn') }}
                             </button>
                         </form>
@@ -418,7 +418,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             <form method="POST" action="{{ route('admin.ldap.destroy', $dom->id) }}">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="btn btn-xs btn-outline-danger"
-                                        onclick="return confirm('{{ __('admin.security.ldap_delete_confirm') }}')">
+                                        data-confirm="{{ __('admin.security.ldap_delete_confirm') }}">
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </form>

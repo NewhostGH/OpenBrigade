@@ -19,6 +19,12 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- Interface: consistent, subtle animations (dropdowns, modals, messages, page load) with a
+  spinner on form buttons while saving; all motion is off when the system asks for reduced
+  motion (#83).
+- Interface: usable on phones and tablets: the side menu becomes a slide-in drawer, the user
+  menu opens as a panel, tables and tab strips scroll sideways, card headers and detail pages
+  reflow (#82).
 - Admin: `php artisan ob:maintenance on|off` and `php artisan backup:now`, used by the new
   release runbook (`docs/admin/release-runbook.md`) to fence a deploy and back up before it (#74).
 - Release pipeline: pushing a `vX.Y.Z` tag builds a release archive, deploys it to staging then
@@ -31,6 +37,13 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Fixed
 
+- On phones, the side menu could not be opened and an empty panel covered the left of every
+  page; the user menu (profile, section, logout) was unreachable.
+- Delete and reset confirmations whose message contains an apostrophe (plugin install, SSL
+  skip, badge reset) ran without asking.
+- Success messages showed twice on several admin and duty pages; "password expired" and other
+  warning messages were never shown.
+- Paramétrage ▸ Types de compétence: a second new type failed (the id was always 0).
 - Docker: after an upgrade, the bind-mounted `vendor/` is refreshed from the rebuilt image
   instead of keeping the previous release's Composer packages.
 - `.env.example.prod` ships `APP_DEBUG=false` and `LOG_LEVEL=info` (it had debug on, which

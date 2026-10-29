@@ -44,37 +44,31 @@
 
     {{-- ── Personnel filter (managers only) ─────────────────────────────── --}}
     <div class="col-lg-3 {{ $showFilter ? '' : 'd-none' }}">
-        <div class="ob-widget-card">
-            <div class="ob-widget-card-header">
-                <div class="ob-widget-card-title">
-                    <i class="fas fa-users"></i> {{ __('planning.people_title') }}
-                    <span class="ob-badge ob-badge-archive ms-1">{{ $personnel->count() }}</span>
-                </div>
+        <x-ob-card icon="users" body-class="ob-widget-card-body p-2">
+            <x-slot:title>{{ __('planning.people_title') }}
+                    <span class="ob-badge ob-badge-archive ms-1">{{ $personnel->count() }}</span></x-slot:title>
+            <div class="d-flex gap-2 mb-2">
+                <button type="button" class="btn btn-xs btn-light" data-sp-toggle="all">{{ __('planning.select_all') }}</button>
+                <button type="button" class="btn btn-xs btn-light" data-sp-toggle="none">{{ __('planning.select_none') }}</button>
             </div>
-            <div class="ob-widget-card-body p-2">
-                <div class="d-flex gap-2 mb-2">
-                    <button type="button" class="btn btn-xs btn-light" data-sp-toggle="all">{{ __('planning.select_all') }}</button>
-                    <button type="button" class="btn btn-xs btn-light" data-sp-toggle="none">{{ __('planning.select_none') }}</button>
-                </div>
-                <div id="planning-people" class="ob-sp-people">
-                    @foreach($personnel as $p)
-                        <label class="ob-sp-person">
-                            <input type="checkbox" data-sp-person value="{{ $p->P_ID }}" @checked((int) $p->P_ID === auth()->id())>
-                            <span class="ob-sp-swatch" style="background:{{ $p->color }}"></span>
-                            <span class="ob-sp-person-name">{{ strtoupper($p->P_NOM) }} {{ $p->P_PRENOM }}</span>
-                        </label>
-                    @endforeach
-                </div>
+            <div id="planning-people" class="ob-sp-people">
+                @foreach($personnel as $p)
+                    <label class="ob-sp-person">
+                        <input type="checkbox" data-sp-person value="{{ $p->P_ID }}" @checked((int) $p->P_ID === auth()->id())>
+                        <span class="ob-sp-swatch" style="background:{{ $p->color }}"></span>
+                        <span class="ob-sp-person-name">{{ strtoupper($p->P_NOM) }} {{ $p->P_PRENOM }}</span>
+                    </label>
+                @endforeach
+            </div>
 
-                <hr class="my-2">
-                <div class="ob-sp-legend">
-                    <div class="text-muted mb-1" style="font-size:var(--font-size-xs)">{{ __('planning.legend_note') }}</div>
-                    <div class="ob-sp-legend-row"><span class="ob-sp-legend-swatch"></span> {{ __('planning.legend_event') }}</div>
-                    <div class="ob-sp-legend-row"><span class="ob-sp-legend-swatch ob-sp-legend-swatch--abs"></span> {{ __('planning.legend_abs_ok') }}</div>
-                    <div class="ob-sp-legend-row"><span class="ob-sp-legend-swatch ob-sp-legend-swatch--pending"></span> {{ __('planning.legend_abs_pending') }}</div>
-                </div>
+            <hr class="my-2">
+            <div class="ob-sp-legend">
+                <div class="text-muted mb-1" style="font-size:var(--font-size-xs)">{{ __('planning.legend_note') }}</div>
+                <div class="ob-sp-legend-row"><span class="ob-sp-legend-swatch"></span> {{ __('planning.legend_event') }}</div>
+                <div class="ob-sp-legend-row"><span class="ob-sp-legend-swatch ob-sp-legend-swatch--abs"></span> {{ __('planning.legend_abs_ok') }}</div>
+                <div class="ob-sp-legend-row"><span class="ob-sp-legend-swatch ob-sp-legend-swatch--pending"></span> {{ __('planning.legend_abs_pending') }}</div>
             </div>
-        </div>
+        </x-ob-card>
     </div>
 
     {{-- Hidden single-person filter for solo members (feeds the calendar JS) --}}

@@ -92,6 +92,21 @@
     border-bottom-color: var(--component-bg);
 }
 
+/* Narrow screens: the tab strip scrolls sideways instead of overflowing. */
+@media (max-width: 767.98px) {
+    .ob-subnav {
+        overflow-x:      auto;
+        overflow-y:      hidden;
+        scrollbar-width: thin;
+    }
+
+    .ob-subnav-tab {
+        flex-shrink: 0;
+        white-space: nowrap;
+        min-height:  40px;
+    }
+}
+
 /* ── Print ──────────────────────────────────────────────────────────────── */
 
 @media print {

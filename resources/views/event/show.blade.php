@@ -12,11 +12,8 @@
 <div class="mx-3 mt-3">
 
     {{-- ── Header card ───────────────────────────────────────────────────────── --}}
-    <div class="ob-widget-card mb-3">
-        <div class="ob-widget-card-header">
-            <div class="ob-widget-card-title">
-                <i class="fas fa-calendar-alt"></i>
-                {{ $event->E_LIBELLE ?? $event->E_CODE }}
+    <x-ob-card class="mb-3" icon="calendar-alt">
+        <x-slot:title>{{ $event->E_LIBELLE ?? $event->E_CODE }}
                 @if($event->E_CANCELED)
                     <span class="ob-badge ob-badge-bloqued ms-2">{{ __('event.status_canceled') }}</span>
                 @elseif($event->E_CLOSED)
@@ -45,8 +42,8 @@
                     <span class="ob-badge ob-badge-bloqued ms-2" title="{{ __('event.flag_hidden_title') }}">
                         <i class="fas fa-eye-slash me-1"></i>{{ __('event.flag_hidden') }}
                     </span>
-                @endif
-            </div>
+                @endif</x-slot:title>
+        <x-slot:actions>
             <div class="d-flex gap-2">
                 <a href="{{ route('event.trombinoscope', $event->E_CODE) }}"
                    class="btn btn-sm btn-outline-secondary" title="{{ __('event.btn_trombinoscope_title') }}">
@@ -79,139 +76,136 @@
                     <i class="fas fa-arrow-left me-1"></i> {{ __('event.btn_back') }}
                 </a>
             </div>
-        </div>
+        </x-slot:actions>
+        <div class="row g-4">
 
-        <div class="ob-widget-card-body">
-            <div class="row g-4">
+            {{-- ── Identity ─────────────────────────────────────────────── --}}
+            <div class="col-md-5">
+                <dl class="mb-0" style="display:grid; grid-template-columns:auto 1fr; gap:5px 16px;
+                                        font-size:var(--font-size-sm); align-items:baseline;">
 
-                {{-- ── Identity ─────────────────────────────────────────────── --}}
-                <div class="col-md-5">
-                    <dl class="mb-0" style="display:grid; grid-template-columns:auto 1fr; gap:5px 16px;
-                                            font-size:var(--font-size-sm); align-items:baseline;">
+                    <dt class="text-muted fw-normal">{{ __('event.field_type') }}</dt>
+                    <dd class="mb-0">{{ $typeLabel ?? $event->TE_CODE ?? __('common.empty_value') }}</dd>
 
-                        <dt class="text-muted fw-normal">{{ __('event.field_type') }}</dt>
-                        <dd class="mb-0">{{ $typeLabel ?? $event->TE_CODE ?? __('common.empty_value') }}</dd>
+                    <dt class="text-muted fw-normal">{{ __('event.field_lieu') }}</dt>
+                    <dd class="mb-0">{{ $event->E_LIEU ?: __('common.empty_value') }}</dd>
 
-                        <dt class="text-muted fw-normal">{{ __('event.field_lieu') }}</dt>
-                        <dd class="mb-0">{{ $event->E_LIEU ?: __('common.empty_value') }}</dd>
+                    @feature('multi_site')
+                    <dt class="text-muted fw-normal">{{ __('event.field_section') }}</dt>
+                    <dd class="mb-0">{{ $event->section?->S_DESCRIPTION ?? __('common.empty_value') }}</dd>
+                    @endfeature
 
-                        @feature('multi_site')
-                        <dt class="text-muted fw-normal">{{ __('event.field_section') }}</dt>
-                        <dd class="mb-0">{{ $event->section?->S_DESCRIPTION ?? __('common.empty_value') }}</dd>
-                        @endfeature
-
-                        @if($event->chef)
-                            <dt class="text-muted fw-normal">{{ __('event.field_responsable') }}</dt>
-                            <dd class="mb-0">
-                                <a href="{{ route('personnel.show', $event->chef->P_ID) }}"
-                                   class="text-decoration-none">
-                                    {{ $event->chef->P_PRENOM }} {{ strtoupper($event->chef->P_NOM) }}
-                                </a>
-                                @if($event->E_TEL)
-                                    <span class="text-muted ms-1">- {{ $event->E_TEL }}</span>
-                                @endif
-                            </dd>
-                        @endif
-
-                        @if($event->E_NB)
-                            <dt class="text-muted fw-normal">{{ __('event.field_effectif') }}</dt>
-                            <dd class="mb-0">{{ $event->E_NB }}</dd>
-                        @endif
-
-                        @if($event->E_ADDRESS)
-                            <dt class="text-muted fw-normal">{{ __('event.field_adresse') }}</dt>
-                            <dd class="mb-0">{{ $event->E_ADDRESS }}</dd>
-                        @endif
-
-                        @if($event->E_LIEU_RDV || $event->E_HEURE_RDV)
-                            <dt class="text-muted fw-normal">{{ __('event.field_rdv') }}</dt>
-                            <dd class="mb-0">
-                                {{ $event->E_LIEU_RDV ?: '' }}
-                                @if($event->E_HEURE_RDV)
-                                    <span class="text-muted">{{ __('event.at_time', ['time' => substr($event->E_HEURE_RDV, 0, 5)]) }}</span>
-                                @endif
-                            </dd>
-                        @endif
-
-                        @if($event->E_ALLOW_REINFORCEMENT)
-                            <dt class="text-muted fw-normal">{{ __('event.field_renforts') }}</dt>
-                            <dd class="mb-0"><span class="ob-badge ob-badge-actif">{{ __('event.renforts_actives') }}</span></dd>
-                        @endif
-
-                        @if($event->E_CONTACT_LOCAL || $event->E_CONTACT_TEL)
-                            <dt class="text-muted fw-normal">{{ __('event.field_contact') }}</dt>
-                            <dd class="mb-0">
-                                {{ $event->E_CONTACT_LOCAL ?: '' }}
-                                @if($event->E_CONTACT_TEL)
-                                    <span class="text-muted">- {{ $event->E_CONTACT_TEL }}</span>
-                                @endif
-                            </dd>
-                        @endif
-
-                        @if($event->E_WEBEX_URL)
-                            <dt class="text-muted fw-normal">{{ __('event.field_conference') }}</dt>
-                            <dd class="mb-0">
-                                <a href="{{ $event->E_WEBEX_URL }}" target="_blank" class="text-decoration-none">
-                                    <i class="fas fa-video me-1"></i>{{ __('event.conf_join') }}
-                                </a>
-                                @if($event->E_WEBEX_PIN)
-                                    <span class="text-muted ms-1">{{ __('event.conf_code') }} {{ $event->E_WEBEX_PIN }}</span>
-                                @endif
-                                @if($event->E_WEBEX_START)
-                                    <span class="text-muted ms-1">{{ __('event.at_time', ['time' => substr($event->E_WEBEX_START, 0, 5)]) }}</span>
-                                @endif
-                            </dd>
-                        @endif
-
-                    </dl>
-
-                    @if($event->E_CONSIGNES)
-                        <div class="mt-2 p-2 rounded" style="background:var(--bs-warning-bg-subtle); font-size:var(--font-size-sm); border-left:3px solid var(--bs-warning);">
-                            <strong><i class="fas fa-lock me-1"></i>{{ __('event.consignes_label') }}</strong>
-                            {{ $event->E_CONSIGNES }}
-                        </div>
+                    @if($event->chef)
+                        <dt class="text-muted fw-normal">{{ __('event.field_responsable') }}</dt>
+                        <dd class="mb-0">
+                            <a href="{{ route('personnel.show', $event->chef->P_ID) }}"
+                               class="text-decoration-none">
+                                {{ $event->chef->P_PRENOM }} {{ strtoupper($event->chef->P_NOM) }}
+                            </a>
+                            @if($event->E_TEL)
+                                <span class="text-muted ms-1">- {{ $event->E_TEL }}</span>
+                            @endif
+                        </dd>
                     @endif
-                </div>
 
-                {{-- ── Créneaux ─────────────────────────────────────────────── --}}
-                <div class="col-md-7">
-                    <div style="font-size:var(--font-size-xs); font-weight:600;
-                                color:var(--text-muted-soft); text-transform:uppercase;
-                                letter-spacing:.04em; margin-bottom:6px;">
-                        {{ __('event.creneaux_heading') }}
+                    @if($event->E_NB)
+                        <dt class="text-muted fw-normal">{{ __('event.field_effectif') }}</dt>
+                        <dd class="mb-0">{{ $event->E_NB }}</dd>
+                    @endif
+
+                    @if($event->E_ADDRESS)
+                        <dt class="text-muted fw-normal">{{ __('event.field_adresse') }}</dt>
+                        <dd class="mb-0">{{ $event->E_ADDRESS }}</dd>
+                    @endif
+
+                    @if($event->E_LIEU_RDV || $event->E_HEURE_RDV)
+                        <dt class="text-muted fw-normal">{{ __('event.field_rdv') }}</dt>
+                        <dd class="mb-0">
+                            {{ $event->E_LIEU_RDV ?: '' }}
+                            @if($event->E_HEURE_RDV)
+                                <span class="text-muted">{{ __('event.at_time', ['time' => substr($event->E_HEURE_RDV, 0, 5)]) }}</span>
+                            @endif
+                        </dd>
+                    @endif
+
+                    @if($event->E_ALLOW_REINFORCEMENT)
+                        <dt class="text-muted fw-normal">{{ __('event.field_renforts') }}</dt>
+                        <dd class="mb-0"><span class="ob-badge ob-badge-actif">{{ __('event.renforts_actives') }}</span></dd>
+                    @endif
+
+                    @if($event->E_CONTACT_LOCAL || $event->E_CONTACT_TEL)
+                        <dt class="text-muted fw-normal">{{ __('event.field_contact') }}</dt>
+                        <dd class="mb-0">
+                            {{ $event->E_CONTACT_LOCAL ?: '' }}
+                            @if($event->E_CONTACT_TEL)
+                                <span class="text-muted">- {{ $event->E_CONTACT_TEL }}</span>
+                            @endif
+                        </dd>
+                    @endif
+
+                    @if($event->E_WEBEX_URL)
+                        <dt class="text-muted fw-normal">{{ __('event.field_conference') }}</dt>
+                        <dd class="mb-0">
+                            <a href="{{ $event->E_WEBEX_URL }}" target="_blank" class="text-decoration-none">
+                                <i class="fas fa-video me-1"></i>{{ __('event.conf_join') }}
+                            </a>
+                            @if($event->E_WEBEX_PIN)
+                                <span class="text-muted ms-1">{{ __('event.conf_code') }} {{ $event->E_WEBEX_PIN }}</span>
+                            @endif
+                            @if($event->E_WEBEX_START)
+                                <span class="text-muted ms-1">{{ __('event.at_time', ['time' => substr($event->E_WEBEX_START, 0, 5)]) }}</span>
+                            @endif
+                        </dd>
+                    @endif
+
+                </dl>
+
+                @if($event->E_CONSIGNES)
+                    <div class="mt-2 p-2 rounded" style="background:var(--bs-warning-bg-subtle); font-size:var(--font-size-sm); border-left:3px solid var(--bs-warning);">
+                        <strong><i class="fas fa-lock me-1"></i>{{ __('event.consignes_label') }}</strong>
+                        {{ $event->E_CONSIGNES }}
                     </div>
-                    @forelse($event->horaires as $h)
-                        <div class="d-flex align-items-center gap-2 mb-1">
-                            <span class="ob-badge ob-badge-archive">{{ $h->EH_ID }}</span>
-                            <span style="font-size:var(--font-size-sm)">
-                                {{ \Carbon\Carbon::parse($h->EH_DATE_DEBUT)->locale('fr')->isoFormat('ddd D MMM YYYY') }}
-                                @if($h->EH_DATE_FIN && $h->EH_DATE_FIN->toDateString() !== $h->EH_DATE_DEBUT->toDateString())
-                                    → {{ \Carbon\Carbon::parse($h->EH_DATE_FIN)->locale('fr')->isoFormat('D MMM') }}
-                                @endif
-                                @if($h->EH_DEBUT && substr($h->EH_DEBUT, 0, 5) !== '00:00')
-                                    <span class="text-muted">
-                                        {{ substr($h->EH_DEBUT, 0, 5) }}-{{ substr($h->EH_FIN, 0, 5) }}
-                                    </span>
-                                @endif
-                            </span>
-                        </div>
-                    @empty
-                        <span class="text-muted fst-italic" style="font-size:var(--font-size-sm)">{{ __('event.no_creneau') }}</span>
-                    @endforelse
-
-                    @if($event->E_COMMENT)
-                        <p class="mb-0 mt-3 text-muted" style="font-size:var(--font-size-sm); white-space:pre-line;">
-                            {{ $event->E_COMMENT }}
-                        </p>
-                    @endif
-                </div>
-
+                @endif
             </div>
+
+            {{-- ── Créneaux ─────────────────────────────────────────────── --}}
+            <div class="col-md-7">
+                <div style="font-size:var(--font-size-xs); font-weight:600;
+                            color:var(--text-muted-soft); text-transform:uppercase;
+                            letter-spacing:.04em; margin-bottom:6px;">
+                    {{ __('event.creneaux_heading') }}
+                </div>
+                @forelse($event->horaires as $h)
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="ob-badge ob-badge-archive">{{ $h->EH_ID }}</span>
+                        <span style="font-size:var(--font-size-sm)">
+                            {{ \Carbon\Carbon::parse($h->EH_DATE_DEBUT)->locale('fr')->isoFormat('ddd D MMM YYYY') }}
+                            @if($h->EH_DATE_FIN && $h->EH_DATE_FIN->toDateString() !== $h->EH_DATE_DEBUT->toDateString())
+                                → {{ \Carbon\Carbon::parse($h->EH_DATE_FIN)->locale('fr')->isoFormat('D MMM') }}
+                            @endif
+                            @if($h->EH_DEBUT && substr($h->EH_DEBUT, 0, 5) !== '00:00')
+                                <span class="text-muted">
+                                    {{ substr($h->EH_DEBUT, 0, 5) }}-{{ substr($h->EH_FIN, 0, 5) }}
+                                </span>
+                            @endif
+                        </span>
+                    </div>
+                @empty
+                    <span class="text-muted fst-italic" style="font-size:var(--font-size-sm)">{{ __('event.no_creneau') }}</span>
+                @endforelse
+
+                @if($event->E_COMMENT)
+                    <p class="mb-0 mt-3 text-muted" style="font-size:var(--font-size-sm); white-space:pre-line;">
+                        {{ $event->E_COMMENT }}
+                    </p>
+                @endif
+            </div>
+
         </div>
-    </div>
+    </x-ob-card>
 
     {{-- ── Content sections ───────────────────────────────────────────────── --}}
-    <div class="d-flex gap-3 align-items-start">
+    <div class="ob-sidenav-layout">
 
         {{-- Left sidebar nav: links are generated by ob-event-show.js from the
              [data-evt-section] blocks (their data-nav-* attributes), so the menu
@@ -339,7 +333,7 @@
                                         <form method="POST"
                                               action="{{ route('event.participant.destroy', [$event->E_CODE, $p->P_ID]) }}"
                                               class="d-inline"
-                                              onsubmit="return confirm('{{ addslashes(__('event.confirm_unsubscribe', ['name' => $p->P_PRENOM . ' ' . strtoupper($p->P_NOM)])) }}')">
+                                              data-confirm="{{ __('event.confirm_unsubscribe', ['name' => $p->P_PRENOM . ' ' . strtoupper($p->P_NOM)]) }}">
                                             @csrf @method('DELETE')
                                             <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger">
                                                 <i class="fas fa-user-minus"></i>
@@ -415,7 +409,7 @@
                                 <form method="POST"
                                       action="{{ route('event.team.destroy', [$event->E_CODE, $eq->EE_ID]) }}"
                                       class="d-inline"
-                                      onsubmit="return confirm('{{ addslashes(__('event.confirm_delete_team', ['name' => $eq->EE_NAME])) }}')">
+                                      data-confirm="{{ __('event.confirm_delete_team', ['name' => $eq->EE_NAME]) }}">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger">
                                         <i class="fas fa-trash"></i>
@@ -497,7 +491,7 @@
                                         <form method="POST"
                                               action="{{ route('event.equipment.detach', [$event->E_CODE, $tm->MA_ID]) }}"
                                               class="d-inline flex-shrink-0"
-                                              onsubmit="return confirm('{{ addslashes(__('event.confirm_remove_materiel', ['name' => $tm->MA_MODELE])) }}')">
+                                              data-confirm="{{ __('event.confirm_remove_materiel', ['name' => $tm->MA_MODELE]) }}">
                                             @csrf @method('DELETE')
                                             <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-muted"
                                                     title="{{ __('common.delete') }}">
@@ -595,7 +589,7 @@
                                         <form method="POST"
                                               action="{{ route('event.vehicle.detach', [$event->E_CODE, $v->V_ID]) }}"
                                               class="d-inline"
-                                              onsubmit="return confirm('{{ __('event.confirm_remove_vehicle') }}')">
+                                              data-confirm="{{ __('event.confirm_remove_vehicle') }}">
                                             @csrf @method('DELETE')
                                             <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger">
                                                 <i class="fas fa-unlink"></i>
@@ -672,7 +666,7 @@
                                         <form method="POST"
                                               action="{{ route('event.equipment.detach', [$event->E_CODE, $m->MA_ID]) }}"
                                               class="d-inline"
-                                              onsubmit="return confirm('{{ addslashes(__('event.confirm_remove_materiel', ['name' => $m->MA_MODELE])) }}')">
+                                              data-confirm="{{ __('event.confirm_remove_materiel', ['name' => $m->MA_MODELE]) }}">
                                             @csrf @method('DELETE')
                                             <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger">
                                                 <i class="fas fa-unlink"></i>
@@ -746,7 +740,7 @@
                                         <form method="POST"
                                               action="{{ route('event.reinforcement.detach', [$event->E_CODE, $r->E_CODE]) }}"
                                               class="d-inline"
-                                              onsubmit="return confirm('{{ __('event.confirm_detach_renfort') }}')">
+                                              data-confirm="{{ __('event.confirm_detach_renfort') }}">
                                             @csrf @method('DELETE')
                                             <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger"
                                                     title="{{ __('event.btn_detach_title') }}">
@@ -885,7 +879,7 @@
                             <td class="text-center">
                                 @if(!$event->E_CLOSED && !$event->E_CANCELED)
                                 <form method="POST" action="{{ route('event.required-position.destroy', [$event->E_CODE, $rp->PS_ID]) }}"
-                                      onsubmit="return confirm('{{ __('event.confirm_delete_poste') }}')">
+                                      data-confirm="{{ __('event.confirm_delete_poste') }}">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger" title="{{ __('common.delete') }}">
                                         <i class="fas fa-trash"></i>
@@ -975,7 +969,7 @@
                                     @if(!$event->E_CLOSED && !$event->E_CANCELED)
                                     <form method="POST"
                                           action="{{ route('event.option.destroy', [$event->E_CODE, $opt->EO_ID]) }}"
-                                          onsubmit="return confirm('{{ __('event.confirm_delete_option') }}')">
+                                          data-confirm="{{ __('event.confirm_delete_option') }}">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="btn btn-xs btn-light text-danger" title="{{ __('common.delete') }}">
                                             <i class="fas fa-trash"></i>
@@ -1028,7 +1022,7 @@
                                 @if(!$event->E_CLOSED && !$event->E_CANCELED)
                                 <form method="POST"
                                       action="{{ route('event.option-group.destroy', [$event->E_CODE, $grp->EOG_ID]) }}"
-                                      onsubmit="return confirm('{{ __('event.confirm_delete_group') }}')">
+                                      data-confirm="{{ __('event.confirm_delete_group') }}">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="btn btn-xs btn-light text-danger" title="{{ __('common.delete') }}">
                                         <i class="fas fa-trash"></i>
@@ -1110,7 +1104,7 @@
                             <form method="POST"
                                   action="{{ route('event.log.destroy', [$event->E_CODE, $log->EL_ID]) }}"
                                   class="d-inline"
-                                  onsubmit="return confirm('{{ __('event.confirm_delete_log') }}')">
+                                  data-confirm="{{ __('event.confirm_delete_log') }}">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="btn btn-xs btn-outline-danger" title="{{ __('common.delete') }}">
                                     <i class="fas fa-trash"></i>
@@ -1864,7 +1858,7 @@
                         <span class="flex-grow-1" style="font-size:var(--font-size-sm)">{{ $dc->EOD_TEXTE }}</span>
                         <form method="POST"
                               action="{{ route('event.option.choice.destroy', [$event->E_CODE, $opt->EO_ID, $dc->EOD_ID]) }}"
-                              onsubmit="return confirm('{{ __('event.confirm_delete_choice') }}')">
+                              data-confirm="{{ __('event.confirm_delete_choice') }}">
                             @csrf @method('DELETE')
                             <button type="submit" class="btn btn-xs btn-light text-danger" title="{{ __('common.delete') }}">
                                 <i class="fas fa-times"></i>

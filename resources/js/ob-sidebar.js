@@ -5,7 +5,9 @@ import $ from 'jquery';
 // .ob-col-lateral.collapsed: Bootstrap's own collapse state is preserved
 // across cycles so no manual .show()/.hide() on sub-menus is needed.
 $(document).ready(function () {
-    if (sessionStorage.getItem('isCollapsed') == 1) {
+    // The collapsed rail is a desktop-only state: below lg the sidebar is a drawer.
+    const isDesktop = window.matchMedia('(min-width: 992px)').matches;
+    if (isDesktop && sessionStorage.getItem('isCollapsed') == 1) {
         $('.ob-col-lateral').addClass('collapsed');
         $('#ob-space-left').addClass('collapsed');
         $('.ob-navbar-lateral').css({ width: 49, overflow: 'hidden' });
@@ -291,5 +293,37 @@ $(document).ready(function () {
         if (decollapseBtn && decollapseBtn.style.display !== 'none') {
             decollapseBtn.click();
         }
+    });
+}());
+
+// ── Mobile drawer (< 992px) ──────────────────────────────────────────────────
+// The navbar toggler opens #navLateral (a Bootstrap collapse). Below lg the
+// sidebar is an off-canvas drawer (ob-layout.css): mirror the collapse state
+// on <body>, and close it from a backdrop click, Escape, or a menu link.
+(function () {
+    const menu = document.getElementById('navLateral');
+    if (!menu) return;
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'ob-sidebar-backdrop';
+    backdrop.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(backdrop);
+
+    // Sub-menus are collapses too and their events bubble up: only react to #navLateral.
+    menu.addEventListener('show.bs.collapse', (e) => {
+        if (e.target === menu) document.body.classList.add('ob-sidebar-open');
+    });
+    menu.addEventListener('hide.bs.collapse', (e) => {
+        if (e.target === menu) document.body.classList.remove('ob-sidebar-open');
+    });
+
+    const close = () => {
+        if (document.body.classList.contains('ob-sidebar-open')) {
+            window.bootstrap.Collapse.getOrCreateInstance(menu, { toggle: false }).hide();
+        }
+    };
+    backdrop.addEventListener('click', close);
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') close();
     });
 }());

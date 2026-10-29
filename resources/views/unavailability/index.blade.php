@@ -39,10 +39,6 @@
     </a>
 </x-ob-toolbar>
 
-@if(session('status'))
-    <div class="mx-3 mt-2"><div class="alert alert-success py-2 mb-0">{{ session('status') }}</div></div>
-@endif
-
 <x-ob-commandbar table-id="indispoTable" :total="$items->total()" total-label="indisponibilité">
     <x-ob-table
         :columns="$columns"

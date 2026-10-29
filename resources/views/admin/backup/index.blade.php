@@ -12,22 +12,17 @@
 <div class="mx-3 mt-3">
 
     {{-- Actions --}}
-    <div class="ob-widget-card mb-3">
-        <div class="ob-widget-card-header">
-            <div class="ob-widget-card-title"><i class="fas fa-database me-2"></i>{{ __('admin.backup.create_section') }}</div>
-        </div>
-        <div class="p-3 d-flex align-items-center gap-3 flex-wrap">
-            <form method="POST" action="{{ route('admin.backup.store') }}">
-                @csrf
-                <button type="submit" class="btn btn-primary">
-                    <i class="fas fa-plus-circle me-1"></i>{{ __('admin.backup.new_now') }}
-                </button>
-            </form>
-            <span class="text-muted" style="font-size:var(--font-size-xs);">
-                {{ __('admin.backup.create_hint', ['count' => $settings->retention_count]) }}
-            </span>
-        </div>
-    </div>
+    <x-ob-card class="mb-3" :title="__('admin.backup.create_section')" icon="database" body-class="p-3 d-flex align-items-center gap-3 flex-wrap">
+        <form method="POST" action="{{ route('admin.backup.store') }}">
+            @csrf
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-plus-circle me-1"></i>{{ __('admin.backup.new_now') }}
+            </button>
+        </form>
+        <span class="text-muted" style="font-size:var(--font-size-xs);">
+            {{ __('admin.backup.create_hint', ['count' => $settings->retention_count]) }}
+        </span>
+    </x-ob-card>
 
     {{-- Settings --}}
     <div class="ob-widget-card mb-3">
@@ -184,7 +179,7 @@
                                         <i class="fas fa-undo"></i>
                                     </button>
                                     <form method="POST" action="{{ route('admin.backup.destroy', $f['filename']) }}"
-                                          onsubmit="return confirm('Supprimer {{ addslashes($f['filename']) }} ?')">
+                                          data-confirm="Supprimer {{ $f['filename'] }} ?">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="btn btn-sm btn-outline-danger" title="{{ __('common.delete') }}">
                                             <i class="fas fa-trash"></i>

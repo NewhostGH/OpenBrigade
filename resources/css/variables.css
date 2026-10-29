@@ -84,9 +84,27 @@
     --radius-avatar: 10px;
     --radius-avatar-sm: 15px;
 
-    /* ── Transitions ─────────────────────────────────────────────────────── */
-    --transition-fast: 0.15s ease;
-    --transition-med: 0.20s ease;
+    /* ── Motion (ob-motion.css) ──────────────────────────────────────────── */
+    /* Keep motion short and subtle; prefers-reduced-motion zeroes it out. */
+    --motion-duration-fast: 150ms;     /* hover, focus, colour changes */
+    --motion-duration-base: 200ms;     /* dropdowns, tabs, alerts, drawer */
+    --motion-duration-slow: 250ms;     /* modals, page content */
+    --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --motion-ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --motion-distance: 6px;            /* slide offset for enter animations */
+
+    /* Shorthands kept for existing rules. */
+    --transition-fast: var(--motion-duration-fast) var(--motion-ease-standard);
+    --transition-med: var(--motion-duration-base) var(--motion-ease-standard);
+
+    /* ── Elevation ───────────────────────────────────────────────────────── */
+    --shadow-drawer: 4px 0 16px rgba(15, 23, 42, 0.18);
+    --backdrop-bg: rgba(15, 23, 42, 0.40);
+
+    /* ── Breakpoints (reference only: custom properties cannot be used in
+          @media). Same as Bootstrap 5, max-width queries use .98:
+          sm 576 · md 768 · lg 992 (sidebar becomes a drawer below) · xl 1200 */
 
     /* ── Semantic icon / badge colours ──────────────────────────────────── */
     --color-success-icon: #16a34a;

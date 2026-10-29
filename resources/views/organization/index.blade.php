@@ -10,11 +10,8 @@
 ]"/>
 
 <div class="mx-3 mt-3 ob-org-page">
-    <div class="ob-widget-card ob-org-page-card">
-        <div class="ob-widget-card-header">
-            <div class="ob-widget-card-title">
-                <i class="fas fa-project-diagram me-2"></i>{{ __('organization.bc_org_chart') }}
-            </div>
+    <x-ob-card class="ob-org-page-card" :title="__('organization.bc_org_chart')" icon="project-diagram" body-class="ob-widget-card-body p-0 ob-org-page-body">
+        <x-slot:actions>
             <div class="ob-widget-card-actions d-flex gap-1">
                 <button type="button" id="obOrgExpandAll" class="btn btn-sm btn-outline-secondary" title="{{ __('organization.expand_all') }}">
                     <i class="fas fa-angles-down"></i>
@@ -34,13 +31,11 @@
                     </a>
                 @endif
             </div>
+        </x-slot:actions>
+        <div class="ob-org-chart-wrap">
+            <div id="ob-org-tree"></div>
         </div>
-        <div class="ob-widget-card-body p-0 ob-org-page-body">
-            <div class="ob-org-chart-wrap">
-                <div id="ob-org-tree"></div>
-            </div>
-        </div>
-    </div>
+    </x-ob-card>
 </div>
 
 @endsection

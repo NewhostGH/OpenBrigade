@@ -192,7 +192,7 @@ class TimesheetController extends Controller
 
         return redirect()
             ->route('timesheet.index', ['person' => (int) $person->P_ID, 'week' => (int) $validated['week']])
-            ->with('status', __('timesheet.saved'));
+            ->with('success', __('timesheet.saved'));
     }
 
     /** Staff submit their open week for validation (→ ATTV). */
@@ -212,7 +212,7 @@ class TimesheetController extends Controller
 
         $this->writeStatus($personId, $monday, self::STATUS_PENDING, decision: false);
 
-        return back()->with('status', __('timesheet.submitted'));
+        return back()->with('success', __('timesheet.submitted'));
     }
 
     /** Manager validates (VAL) or rejects (REJ) a pending week. */
@@ -235,7 +235,7 @@ class TimesheetController extends Controller
         $status = $validated['decision'] === 'validate' ? self::STATUS_VALIDATED : self::STATUS_REJECTED;
         $this->writeStatus((int) $person->P_ID, $monday, $status, decision: true);
 
-        return back()->with('status', __('timesheet.'.($status === self::STATUS_VALIDATED ? 'validated' : 'rejected')));
+        return back()->with('success', __('timesheet.'.($status === self::STATUS_VALIDATED ? 'validated' : 'rejected')));
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────

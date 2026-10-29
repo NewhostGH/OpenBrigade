@@ -45,30 +45,16 @@
 
             <div class="row g-3 mb-4">
                 <div class="col-lg-6">
-                    <div class="ob-widget-card">
-                        <div class="ob-widget-card-header">
-                            <div class="ob-widget-card-title">
-                                <i class="fas fa-calendar-check me-1"></i> {{ __('statistics.chart_form_month') }}
-                            </div>
-                        </div>
-                        <div class="ob-widget-card-body">
-                            <div id="bilan-chart-form-events" data-values="{{ json_encode(array_values($eventsData)) }}"></div>
-                        </div>
-                    </div>
+                    <x-ob-card :title="__('statistics.chart_form_month')" icon="calendar-check">
+                        <div id="bilan-chart-form-events" data-values="{{ json_encode(array_values($eventsData)) }}"></div>
+                    </x-ob-card>
                 </div>
 
                 @if(!empty($eventsByType))
                     <div class="col-lg-6">
-                        <div class="ob-widget-card">
-                            <div class="ob-widget-card-header">
-                                <div class="ob-widget-card-title">
-                                    <i class="fas fa-chart-pie me-1"></i> {{ __('statistics.chart_form_type') }}
-                                </div>
-                            </div>
-                            <div class="ob-widget-card-body">
-                                <div id="bilan-chart-form-type" data-values="{{ json_encode($eventsByType) }}"></div>
-                            </div>
-                        </div>
+                        <x-ob-card :title="__('statistics.chart_form_type')" icon="chart-pie">
+                            <div id="bilan-chart-form-type" data-values="{{ json_encode($eventsByType) }}"></div>
+                        </x-ob-card>
                     </div>
                 @endif
             </div>

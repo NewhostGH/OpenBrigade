@@ -59,21 +59,16 @@
 
     {{-- ── Folder tree ─────────────────────────────────────────────────────── --}}
     <div class="col-lg-3">
-        <div class="ob-widget-card">
-            <div class="ob-widget-card-header">
-                <div class="ob-widget-card-title"><i class="fas fa-folder-open me-2"></i>{{ __('document.folder_tree_heading') }}</div>
+        <x-ob-card :title="__('document.folder_tree_heading')" icon="folder-open" body-class="ob-widget-card-body p-0 ob-doc-tree">
+            <div class="ob-doc-folder {{ $folderId === 0 ? 'active' : '' }}" style="padding-left: 0.4rem;">
+                <a href="{{ route('document.index', ['section' => $sectionId]) }}" class="ob-doc-folder-link">
+                    <i class="fas fa-home fa-fw me-1"></i>{{ __('document.root') }}
+                </a>
             </div>
-            <div class="ob-widget-card-body p-0 ob-doc-tree">
-                <div class="ob-doc-folder {{ $folderId === 0 ? 'active' : '' }}" style="padding-left: 0.4rem;">
-                    <a href="{{ route('document.index', ['section' => $sectionId]) }}" class="ob-doc-folder-link">
-                        <i class="fas fa-home fa-fw me-1"></i>{{ __('document.root') }}
-                    </a>
-                </div>
-                @foreach ($tree as $node)
-                    @include('document.partials.folder-node', ['node' => $node, 'depth' => 0])
-                @endforeach
-            </div>
-        </div>
+            @foreach ($tree as $node)
+                @include('document.partials.folder-node', ['node' => $node, 'depth' => 0])
+            @endforeach
+        </x-ob-card>
     </div>
 
     {{-- ── Documents ───────────────────────────────────────────────────────── --}}
@@ -190,7 +185,8 @@
                         </div>
                     </div>
                     <div class="modal-footer justify-content-between">
-                        <button type="button" class="btn btn-sm btn-outline-danger" data-doc-delete>
+                        <button type="submit" form="docDeleteForm" class="btn btn-sm btn-outline-danger"
+                                data-confirm="{{ __('document.confirm_delete_doc') }}">
                             <i class="fas fa-trash me-1"></i>{{ __('document.btn_delete_doc') }}
                         </button>
                         <span>
@@ -263,14 +259,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    document.querySelectorAll('[data-folder-delete]').forEach(function (form) {
-        form.addEventListener('submit', function (e) {
-            if (!window.confirm('{{ __('document.confirm_delete_folder') }}')) {
-                e.preventDefault();
-            }
-        });
-    });
-
     // Document edit modal: fill the form action + fields from the clicked row.
     var docEditModalEl = document.getElementById('docEditModal');
     var docEditForm = document.getElementById('docEditForm');
@@ -288,15 +276,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    var docDeleteBtn = document.querySelector('[data-doc-delete]');
-    if (docDeleteBtn) {
-        docDeleteBtn.addEventListener('click', function () {
-            if (window.confirm('{{ __('document.confirm_delete_doc') }}')) {
-                docDeleteForm.submit();
-            }
-        });
-    }
-
     // Open the "Partager" (ACL) page in an inline modal iframe.
     var aclModalEl = document.getElementById('aclModal');
     var aclFrame = document.getElementById('aclFrame');
@@ -310,13 +289,6 @@ document.addEventListener('DOMContentLoaded', function () {
     aclModalEl.addEventListener('hidden.bs.modal', function () { aclFrame.src = ''; });
     window.addEventListener('message', function (e) {
         if (e.data === 'acl:close') { bootstrap.Modal.getInstance(aclModalEl)?.hide(); }
-    });
-
-    // Generic confirm-before-submit for inline delete forms in the table.
-    document.querySelectorAll('[data-confirm]').forEach(function (form) {
-        form.addEventListener('submit', function (e) {
-            if (!window.confirm(form.dataset.confirm)) { e.preventDefault(); }
-        });
     });
 
     // Collapsible folder tree: a chevron toggles its node's children.

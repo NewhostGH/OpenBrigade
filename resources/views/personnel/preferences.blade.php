@@ -12,13 +12,6 @@
 
 <div class="mx-3 mt-3" style="max-width:600px;">
 
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible py-2 mb-3">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
-
     <form method="POST" action="{{ route('personnel.preferences.update', $personnel) }}">
         @csrf @method('PATCH')
 
