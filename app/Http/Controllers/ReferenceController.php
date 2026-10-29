@@ -840,7 +840,9 @@ class ReferenceController extends Controller
             'EQ_ORDER' => ['required', 'integer', 'min:0', 'max:9999'],
         ]);
 
+        // equipe.EQ_ID is not AUTO_INCREMENT in the legacy schema.
         DB::table('equipe')->insert([
+            'EQ_ID' => (int) DB::table('equipe')->max('EQ_ID') + 1,
             'EQ_NOM' => $v['EQ_NOM'],
             'EQ_ORDER' => $v['EQ_ORDER'],
         ]);
