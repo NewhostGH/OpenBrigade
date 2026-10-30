@@ -175,12 +175,13 @@
     .ob-nav-border {
         position:    static;
         flex:        0 0 auto;
+        align-self:  stretch;
         display:     flex;
         align-items: center;
         width:       auto;
-        height:      var(--navbar-height);
-        padding:     0 8px;
-        background:  var(--brand-bg);
+        height:      auto;
+        padding:     0 8px 0 4px;
+        border-left: 0;
     }
 
     .ob-nav-border .navbar-toggler {
