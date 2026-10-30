@@ -50,6 +50,11 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Fixed
 
+- Equipment categories (Administration > Paramétrage): a description over 50 characters or an
+  icon name over 30 crashed the page; names may now be written like the existing ones
+  ("Déblais", "Promo-Com"), a category can be renamed (its equipment types follow, as in
+  eBrigade), the list shows how many types use each one, and the internal "ALL" row is no
+  longer listed or deletable (#36).
 - On phones, the side menu could not be opened and an empty panel covered the left of every
   page; the user menu (profile, section, logout) was unreachable.
 - The help icon in the top bar did nothing; it now opens the "À propos" page.

@@ -54,7 +54,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'del_categorie_grade.php', [LegacyBridgeController::class, 'show'])->middleware('permission:18')->name('legacy_bridge.del_categorie_grade');
     Route::match(['GET', 'POST'], 'del_company.php', [LegacyBridgeController::class, 'show'])->middleware('permission:19')->name('legacy_bridge.del_company');
     Route::match(['GET', 'POST'], 'del_consommable.php', [LegacyBridgeController::class, 'show'])->middleware('permission:71')->name('legacy_bridge.del_consommable');
-    Route::match(['GET', 'POST'], 'del_edit_categorie.php', [LegacyBridgeController::class, 'show'])->middleware('permission:19')->name('legacy_bridge.del_edit_categorie');
+    Route::match(['GET', 'POST'], 'del_edit_categorie.php', fn () => redirect()->route('admin.references.equipment-category'))->middleware('permission:5')->name('legacy_bridge.del_edit_categorie');
     Route::match(['GET', 'POST'], 'del_edit_categorie_consommable.php', [LegacyBridgeController::class, 'show'])->middleware('permission:19')->name('legacy_bridge.del_edit_categorie_consommable');
     Route::match(['GET', 'POST'], 'del_element_facturable.php', fn () => redirect()->route('billable-element.index'))->name('legacy_bridge.del_element_facturable');
     Route::match(['GET', 'POST'], 'del_equipe.php', [LegacyBridgeController::class, 'show'])->middleware('permission:18')->name('legacy_bridge.del_equipe');
@@ -92,7 +92,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'dps.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.dps');
     Route::match(['GET', 'POST'], 'dps_calc.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.dps_calc');
     Route::match(['GET', 'POST'], 'dps_save.php', [LegacyBridgeController::class, 'show'])->middleware('permission:15')->name('legacy_bridge.dps_save');
-    Route::match(['GET', 'POST'], 'edit_categorie.php', [LegacyBridgeController::class, 'show'])->middleware('permission:18')->name('legacy_bridge.edit_categorie');
+    Route::match(['GET', 'POST'], 'edit_categorie.php', fn () => redirect()->route('admin.references.equipment-category'))->middleware('permission:5')->name('legacy_bridge.edit_categorie');
     Route::match(['GET', 'POST'], 'edit_categorie_consommable.php', [LegacyBridgeController::class, 'show'])->middleware('permission:18')->name('legacy_bridge.edit_categorie_consommable');
     Route::match(['GET', 'POST'], 'edit_categorie_grades.php', [LegacyBridgeController::class, 'show'])->middleware('permission:18')->name('legacy_bridge.edit_categorie_grades');
     Route::match(['GET', 'POST'], 'edit_grades.php', [LegacyBridgeController::class, 'show'])->middleware('permission:18')->name('legacy_bridge.edit_grades');
@@ -302,7 +302,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'save_detail_facture.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.save_detail_facture');
     Route::match(['GET', 'POST'], 'save_dispo.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.save_dispo');
     Route::match(['GET', 'POST'], 'save_documents.php', fn () => redirect()->route('document.index'))->name('legacy_bridge.save_documents'); // migrated → DocumentController
-    Route::match(['GET', 'POST'], 'save_edit_categorie.php', [LegacyBridgeController::class, 'show'])->middleware('permission:18')->name('legacy_bridge.save_edit_categorie');
+    Route::match(['GET', 'POST'], 'save_edit_categorie.php', fn () => redirect()->route('admin.references.equipment-category'))->middleware('permission:5')->name('legacy_bridge.save_edit_categorie');
     Route::match(['GET', 'POST'], 'save_edit_categorie_consommable.php', [LegacyBridgeController::class, 'show'])->middleware('permission:18')->name('legacy_bridge.save_edit_categorie_consommable');
     Route::match(['GET', 'POST'], 'save_edit_categorie_grades.php', [LegacyBridgeController::class, 'show'])->middleware('permission:18')->name('legacy_bridge.save_edit_categorie_grades');
     Route::match(['GET', 'POST'], 'save_element_facturable.php', fn () => redirect()->route('billable-element.index'))->name('legacy_bridge.save_element_facturable');

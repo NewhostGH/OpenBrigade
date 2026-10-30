@@ -287,7 +287,7 @@ return [
         ],
         'del_edit_categorie.php' => [
             'route' => 'del_edit_categorie',
-            'permission' => 19,
+            'permission' => 5,
             'type' => 'delete',
             'bridgeable' => true,
         ],
@@ -499,7 +499,7 @@ return [
         ],
         'edit_categorie.php' => [
             'route' => 'edit_categorie',
-            'permission' => 18,
+            'permission' => 5,
             'type' => 'page',
             'bridgeable' => true,
         ],
@@ -1538,7 +1538,7 @@ return [
         ],
         'save_edit_categorie.php' => [
             'route' => 'save_edit_categorie',
-            'permission' => 18,
+            'permission' => 5,
             'type' => 'save',
             'bridgeable' => true,
         ],

@@ -259,9 +259,9 @@ module names only; `images/` mapped at folder granularity.
 | `save_detail_facture.php`     | **WIP**                                                                                         |
 | `note_frais_edit.php`         | **WIP**                                                                                         |
 | `note_frais_save.php`         | **WIP**                                                                                         |
-| `edit_categorie.php`          | **WIP**                                                                                         |
-| `save_edit_categorie.php`     | **WIP**                                                                                         |
-| `del_edit_categorie.php`      | **WIP**                                                                                         |
+| `edit_categorie.php`          | Equipment categories (not payments): `ReferenceController` (`equipmentCategory*`) + `admin/references/equipment-category.blade.php`; bridge redirects |
+| `save_edit_categorie.php`     | `ReferenceController` (`equipmentCategoryStore` / `Update`, rename carries over to `type_materiel`) |
+| `del_edit_categorie.php`      | `ReferenceController` (`equipmentCategoryDestroy`, refused while types use it)                 |
 | `paramfn.php`                 | **WIP** (billable function params)                                                              |
 | `paramfn_edit.php`            | **WIP**                                                                                         |
 | `paramfn_save.php`            | **WIP**                                                                                         |
