@@ -36,6 +36,11 @@
        title="{{ __('dues.export_excel') }}">
         <i class="far fa-file-excel" style="color:var(--color-excel);"></i>
     </a>
+    <a class="btn btn-sm btn-light"
+       href="{{ route('dues.sepa', request()->only(['year', 'periode', 'section', 'subsections'])) }}"
+       title="{{ __('dues.sepa_title') }}">
+        <i class="fas fa-university me-1"></i>{{ __('dues.sepa_button') }}
+    </a>
 
     {{-- Filters --}}
     <x-slot:filters>

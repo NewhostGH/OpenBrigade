@@ -76,7 +76,7 @@ Needs the notification / messaging infrastructure above.
 - [ ] PDF attestations (fiscale, formation)
 - [ ] Billable elements (`element_facturable.php`)
 - [ ] Expense notes (`note_frais_*.php`)
-- [ ] Prélèvements configuration (`config_prelevements.php`)
+- [ ] Batch "enregistrer les prélèvements" for a period (`prelevements.php`, `save_prelevements.php`)
 - [ ] Payment categories (`edit_categorie*.php`)
 
 ### Statistique (STAT)

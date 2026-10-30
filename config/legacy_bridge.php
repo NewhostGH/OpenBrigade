@@ -173,7 +173,7 @@ return [
         ],
         'config_prelevements.php' => [
             'route' => 'config_prelevements',
-            'permission' => 0,
+            'permission' => 53,
             'type' => 'page',
             'bridgeable' => true,
         ],

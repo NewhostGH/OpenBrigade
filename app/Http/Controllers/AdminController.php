@@ -426,6 +426,10 @@ class AdminController extends Controller
         // Availability + repos settings (dispo periods and the repos engine)
         // only make sense while the disponibilités feature is enabled.
         $featureDependent = $features->isEnabled('disponibilites') ? [] : [47, 144, 145, 146, 147, 148, 149, 150];
+        // SEPA bank file settings belong to the Cotisations exports.
+        if (! $features->isEnabled('cotisations')) {
+            $featureDependent = [...$featureDependent, 151, 152, 153, 154];
+        }
 
         $rows = DB::table('configuration')
             ->where('HIDDEN', 0)

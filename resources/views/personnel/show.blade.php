@@ -575,6 +575,61 @@
                         <p class="ob-widget-empty p-3">{{ __('personnel.empty_cotisations') }}</p>
                     @endif
                 </x-ob-card>
+
+                {{-- Bank details for SEPA debits: permission 53 edits, the member reads their own. --}}
+                @feature('bank_accounts')
+                @if ($bankAccount !== false)
+                @php
+                    $mandateRef = app(\App\Services\GeneralSettingService::class)->string('sepa_mandate_prefix') . $personnel->P_ID;
+                    $canEditBank = auth()->user()->hasPermission(53);
+                @endphp
+                <x-ob-card class="mb-3" :title="__('personnel.section_bank')" icon="university" body-class="p-3">
+                    <p class="small text-muted mb-2">{{ __('personnel.bank_help', ['mandate' => $mandateRef]) }}</p>
+                    @if ($canEditBank)
+                        <form method="POST" action="{{ route('personnel.bank-account.update', $personnel) }}">
+                            @csrf @method('PATCH')
+                            <x-ob-form-errors bag="bank" class="mb-2"/>
+                            <div class="row g-2 align-items-end">
+                                <div class="col-12 col-md-7">
+                                    <label class="form-label form-label-sm" for="bank-iban">{{ __('personnel.bank_iban') }}</label>
+                                    <input type="text" id="bank-iban" name="IBAN" maxlength="42" autocomplete="off"
+                                           class="form-control form-control-sm font-monospace"
+                                           value="{{ old('IBAN', $bankAccount?->IBAN ? trim(chunk_split($bankAccount->IBAN, 4, ' ')) : '') }}"
+                                           placeholder="{{ __('personnel.bank_iban_placeholder') }}">
+                                </div>
+                                <div class="col-7 col-md-3">
+                                    <label class="form-label form-label-sm" for="bank-bic">{{ __('personnel.bank_bic') }}</label>
+                                    <input type="text" id="bank-bic" name="BIC" maxlength="11" autocomplete="off"
+                                           class="form-control form-control-sm font-monospace"
+                                           value="{{ old('BIC', $bankAccount?->BIC) }}">
+                                </div>
+                                <div class="col-5 col-md-2">
+                                    <button type="submit" class="btn btn-sm btn-primary w-100">
+                                        <i class="fas fa-save me-1"></i>{{ __('common.save') }}
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    @elseif ($bankAccount?->IBAN)
+                        <dl class="ob-info-grid mb-0">
+                            <div class="ob-info-item">
+                                <dt>{{ __('personnel.bank_iban') }}</dt>
+                                <dd class="font-monospace">{{ substr($bankAccount->IBAN, 0, 4) }} •••• {{ substr($bankAccount->IBAN, -4) }}</dd>
+                            </div>
+                            <div class="ob-info-item">
+                                <dt>{{ __('personnel.bank_bic') }}</dt>
+                                <dd class="font-monospace">{{ $bankAccount->BIC ?: __('common.empty_value') }}</dd>
+                            </div>
+                        </dl>
+                    @else
+                        <p class="ob-widget-empty mb-0">{{ __('personnel.bank_none') }}</p>
+                    @endif
+                    @if ($bankAccount?->UPDATE_DATE)
+                        <div class="form-text">{{ __('personnel.bank_since', ['date' => \Carbon\Carbon::parse($bankAccount->UPDATE_DATE)->format('d/m/Y')]) }}</div>
+                    @endif
+                </x-ob-card>
+                @endif
+                @endfeature
             </div>{{-- /section-cotisations --}}
 
             {{-- ▸ Participation ───────────────────────────────────────────── --}}

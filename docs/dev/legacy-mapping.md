@@ -246,13 +246,13 @@ module names only; `images/` mapped at folder granularity.
 | `cotisation_edit.php`         | `DuesController.php` (`batchSave`)                                                              |
 | `save_cotisations.php`        | `DuesController.php` (`batchSave`)                                                              |
 | `cotisations_xls.php`         | `DuesController.php` (`export`)                                                                 |
-| `cotisations_extract.php`     | `DuesController.php` (`export`)                                                                 |
+| `cotisations_extract.php`     | `DuesController.php` (`sepa` / `sepaDownload`): SEPA pain.008 instead of CFONB; bridge redirects to `dues.sepa` |
 | `report_cotisations.php`      | **WIP**                                                                                         |
-| `prelevements.php`            | `DuesController.php` (`directDebits`) + `dues/direct-debits.blade.php`                          |
-| `save_prelevements.php`       | `DuesController.php` (`saveDirectDebits`)                                                       |
-| `config_prelevements.php`     | **WIP**                                                                                         |
-| `virements.php`               | `DuesController.php` (`transfers`) + `dues/transfers.blade.php`                                 |
-| `virements_extract.php`       | `DuesController.php` (`transfers`): bridge redirects to `dues.transfers`                       |
+| `prelevements.php`            | **WIP** (batch « enregistrer les prélèvements »); bridge redirects to `dues.index`             |
+| `save_prelevements.php`       | **WIP** (see `prelevements.php`); bridge redirects to `dues.index`                             |
+| `config_prelevements.php`     | SEPA settings (`configuration` 151-154, Admin ▸ Paramètres ▸ Organisation) + `SepaExportService` |
+| `virements.php`               | `dues/sepa.blade.php` (refunds by transfer card); bridge redirects to `dues.index`             |
+| `virements_extract.php`       | `DuesController.php` (`sepaDownload`, pain.001); bridge redirects to `dues.sepa`               |
 | `element_facturable.php`      | `BillableElementController` + `billable-element/index.blade.php`                                |
 | `save_element_facturable.php` | `BillableElementController` (`store` / `update`)                                                |
 | `del_element_facturable.php`  | `BillableElementController` (`destroy`)                                                         |

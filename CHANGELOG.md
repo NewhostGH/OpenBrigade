@@ -19,6 +19,14 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- Cotisations: SEPA bank files. A new "Fichier SEPA" page builds the direct-debit file
+  (pain.008) for dues paid by "prélèvement" and the transfer file (pain.001) for refunds paid by
+  "virement", lists the members left out (no or invalid IBAN), and lets you pick the section
+  account and the date. The creditor name, SEPA creditor identifier (ICS), debit label and
+  mandate prefix are set in Administration > Paramètres > Organisation; legacy hardcoded them and
+  produced the obsolete CFONB format (#35).
+- Personnel: "Coordonnées bancaires" card on the member profile (IBAN with checksum validation,
+  BIC), editable with the Cotisations permission; each change is logged (#35).
 - Personnel: custom member fields. Admins define extra fields (checkbox, short or long text)
   in Administration > Paramétrage > "Champs personnalisés", choosing the object type they
   apply to (only members for now, other types can be added later); they appear on each member's

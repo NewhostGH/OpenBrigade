@@ -27,6 +27,7 @@ use App\Models\Personnel;
 use App\Models\Position;
 use App\Models\Qualification;
 use App\Models\Section;
+use App\Rules\Iban;
 use App\Rules\Phone;
 use App\Services\CustomFieldService;
 use App\Services\FeatureService;
@@ -36,6 +37,7 @@ use App\Services\QrCodeService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
 use App\Services\UploadSecurityService;
+use App\Support\Audit;
 use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -653,6 +655,10 @@ class PersonnelController extends Controller
             'personnelSections' => $personnelSections,
             'contactHandles' => $contactHandles,
             'customFields' => app(CustomFieldService::class)->forProfile($personnel, auth()->user()),
+            // Bank details (SEPA debits): permission 53 edits, the member reads their own.
+            'bankAccount' => auth()->user()->hasPermission(53) || (int) auth()->id() === (int) $personnel->P_ID
+                ? DB::table('compte_bancaire')->where('CB_TYPE', 'P')->where('CB_ID', $personnel->P_ID)->first()
+                : false,
             'homonyms' => $homonyms,
             'tenues' => $tenues,
             'formations' => $formations,
@@ -701,6 +707,55 @@ class PersonnelController extends Controller
 
         return redirect()->route('personnel.show', $personnel)
             ->with('success', 'Identifiants de contact mis à jour.');
+    }
+
+    /**
+     * Save a member's bank details (compte_bancaire, CB_TYPE 'P'), used by the
+     * SEPA direct debits. Permission 53 only, as legacy save_info_adherent.php;
+     * the change is logged without the account number.
+     */
+    public function updateBankAccount(Request $request, Personnel $personnel): RedirectResponse
+    {
+        $back = route('personnel.show', $personnel).'#section-cotisations';
+        $validator = Validator::make($request->all(), [
+            'IBAN' => ['nullable', 'string', 'max:42', new Iban],
+            'BIC' => ['nullable', 'string', 'regex:/^[A-Za-z]{6}[A-Za-z0-9]{2}([A-Za-z0-9]{3})?$/'],
+        ], ['BIC.regex' => __('validation.custom.bic.invalid')]);
+        if ($validator->fails()) {
+            return redirect()->to($back)->withErrors($validator, 'bank')->withInput();
+        }
+        $v = $validator->validated();
+
+        $iban = Iban::normalize($v['IBAN'] ?? '');
+        $bic = strtoupper(trim($v['BIC'] ?? ''));
+        $key = ['CB_TYPE' => 'P', 'CB_ID' => $personnel->P_ID];
+        $old = DB::table('compte_bancaire')->where($key)->first();
+
+        if ($iban === '' && $bic === '') {
+            DB::table('compte_bancaire')->where($key)->delete();
+        } else {
+            // The legacy RIB columns are NOT NULL without default; a French
+            // IBAN carries them (bank 5, branch 5, account 11, key 2).
+            $fr = str_starts_with($iban, 'FR') && strlen($iban) === 27;
+            DB::table('compte_bancaire')->updateOrInsert($key, [
+                'IBAN' => $iban,
+                'BIC' => $bic,
+                'ETABLISSEMENT' => $fr ? substr($iban, 4, 5) : '',
+                'GUICHET' => $fr ? substr($iban, 9, 5) : '',
+                'COMPTE' => $fr ? substr($iban, 14, 11) : '',
+                'CLE_RIB' => $fr ? substr($iban, 25, 2) : '',
+                'UPDATE_DATE' => ($old && $old->IBAN === $iban) ? $old->UPDATE_DATE : now(),
+            ]);
+        }
+
+        if (($old->IBAN ?? '') !== $iban || ($old->BIC ?? '') !== $bic) {
+            Audit::activity('personnel.bank_account_changed', [
+                'target' => $personnel->P_ID,
+                'iban_end' => $iban === '' ? null : substr($iban, -4),
+            ]);
+        }
+
+        return redirect()->to($back)->with('success', __('personnel.bank_saved'));
     }
 
     /**

@@ -362,6 +362,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/dues', [DuesController::class, 'index'])->name('dues.index')->middleware('permission:53');
         Route::post('/dues', [DuesController::class, 'batchSave'])->name('dues.save')->middleware('permission:53');
         Route::get('/dues/export', [DuesController::class, 'export'])->name('dues.export')->middleware('permission:53');
+        Route::get('/dues/sepa', [DuesController::class, 'sepa'])->name('dues.sepa')->middleware('permission:53');
+        Route::post('/dues/sepa/{kind}', [DuesController::class, 'sepaDownload'])->name('dues.sepa.download')
+            ->whereIn('kind', ['debit', 'transfer'])->middleware('permission:53');
     });
     // Calendrier: shared calendar (activities + absences), multi-person for managers.
     Route::get('/calendar', [PlanningController::class, 'index'])->name('planning.index')->middleware('permission:0');
@@ -504,6 +507,8 @@ Route::middleware('auth')->group(function () {
     // Contact handles (social/communication identifiers)
     Route::post('personnel/{personnel}/contacts', [PersonnelController::class, 'updateContacts'])
         ->name('personnel.contacts.update')->middleware('permission:0');
+    Route::patch('personnel/{personnel}/bank-account', [PersonnelController::class, 'updateBankAccount'])
+        ->name('personnel.bank-account.update')->middleware('permission:53');
     Route::post('personnel/{personnel}/custom-fields', [PersonnelController::class, 'updateCustomFields'])
         ->name('personnel.custom-fields.update')->middleware('permission:0');
     Route::post('personnel/{personnel}/salarie', [PersonnelController::class, 'updateSalarie'])
