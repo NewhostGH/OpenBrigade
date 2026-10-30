@@ -153,6 +153,7 @@
                             <span class="navbar-toggler-icon ob-nav-icon">
                                 <i class="fas fa-plus-square fa-lg"></i>
                             </span>
+                            <span class="ob-nav-mobile-label">{{ __('nav.quick_add') }}</span>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end ob-nav-dropdown-menu">
                             @if (auth()->user()->hasPermission(1))
@@ -203,11 +204,13 @@
                     </li>
                 @endif
 
-                {{-- Help --}}
-                <ul class="ob-nav-text ob-navtop-hover ob-margin-li pt-2" href="{{ route('about') }}" title="{{ __('nav.help') }}"
-                    role="button">
-                    <span class="navbar-toggler-icon ob-nav-icon"><i class="far fa-question-circle fa-lg"></i></span>
-                </ul>
+                {{-- Help (beside the profile in the mobile panel, ob-layout.css) --}}
+                <li class="nav-item nav-top-item ob-navtop-hover ob-margin-li ob-nav-help">
+                    <a class="nav-link ob-hover-white ob-text-violet" href="{{ route('about') }}"
+                        title="{{ __('nav.help') }}" aria-label="{{ __('nav.help') }}">
+                        <span class="navbar-toggler-icon ob-nav-icon"><i class="far fa-question-circle fa-lg"></i></span>
+                    </a>
+                </li>
 
                 {{-- User/profile --}}
                 @php
@@ -215,7 +218,7 @@
                     $avatarSrc = $user->getAvatarUrl();
                     $avatarFallback = asset('images/autre.png');
                 @endphp
-                <li class="nav-item dropdown nav-top-item ob-navtop-hover ob-margin-li">
+                <li class="nav-item dropdown nav-top-item ob-navtop-hover ob-margin-li ob-nav-user">
                     <div class="dropdown-toggle nav-link ob-hover-white ob-text-violet ob-nodowntoggle ob-user-div"
                         data-bs-toggle="dropdown" title="{{ __('nav.my_account') }}">
                         <div class="ob-user-infos">

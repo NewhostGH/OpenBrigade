@@ -17,6 +17,27 @@
     margin: 0;
 }
 
+/* Bootstrap's default (light) navbar colours make focused togglers and links
+   black on our dark bar; pressed or focused items get the grey highlight. */
+.ob-navbar-ebrigade {
+    --bs-navbar-color: var(--brand-text);
+    --bs-navbar-hover-color: var(--brand-text-active);
+    --bs-navbar-active-color: var(--brand-text-active);
+    --bs-navbar-toggler-border-color: transparent;
+    --bs-navbar-toggler-focus-width: 0;
+}
+
+.ob-navbar-ebrigade .navbar-toggler:focus-visible,
+.ob-navbar-ebrigade .navbar-toggler:active {
+    background-color: var(--brand-bg-active);
+    border-radius: var(--radius-sm);
+}
+
+/* Text shown next to icon-only items in the mobile user panel (ob-layout.css). */
+.ob-nav-mobile-label {
+    display: none;
+}
+
 .ob-hover-white:hover {
     color: var(--brand-text-active);
 }
@@ -262,7 +283,8 @@
 }
 
 .ob-nav-dropdown-menu .dropdown-item:hover,
-.ob-nav-dropdown-menu .dropdown-item:focus {
+.ob-nav-dropdown-menu .dropdown-item:focus,
+.ob-nav-dropdown-menu .dropdown-item:active {
     background-color: var(--brand-bg-hover);
     color: var(--brand-text-active);
 }

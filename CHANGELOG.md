@@ -39,6 +39,8 @@ _Changes landing after 6.0.0 are listed here._
 
 - On phones, the side menu could not be opened and an empty panel covered the left of every
   page; the user menu (profile, section, logout) was unreachable.
+- The help icon in the top bar did nothing; it now opens the "À propos" page.
+- Clicked menu buttons and items were highlighted in black or blue; they now use grey.
 - Delete and reset confirmations whose message contains an apostrophe (plugin install, SSL
   skip, badge reset) ran without asking.
 - Success messages showed twice on several admin and duty pages; "password expired" and other

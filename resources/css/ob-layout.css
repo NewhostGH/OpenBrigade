@@ -66,6 +66,20 @@
         transition: transform var(--motion-duration-base) var(--motion-ease-standard);
     }
 
+    /* Inner blocks keep the desktop width and border otherwise, which draws a
+       stray line inside the wider drawer. */
+    .ob-col-lateral .ob-nav-lateral,
+    .ob-col-lateral .ob-item-lateral,
+    .ob-col-lateral .ob-sidebar-item-row,
+    .ob-col-lateral .ob-logo-lateral {
+        width: 100%;
+    }
+
+    .ob-col-lateral .ob-div-scroll,
+    .ob-col-lateral .ob-nav-lateral {
+        border-right: 0;
+    }
+
     /* The drawer shows/hides the menu; keep Bootstrap's collapse from also
        hiding or height-animating it. */
     .ob-col-lateral #navLateral {
@@ -113,16 +127,83 @@
         box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
     }
 
+    /* One item per row, except the profile and help, which share the last one. */
     .ob-nav-right .navbar-nav {
-        flex-direction: column;
-        align-items:    stretch;
+        flex-direction: row;
+        flex-wrap:      wrap;
+        align-items:    flex-start;
         gap:            2px;
+    }
+
+    .ob-nav-right .nav-item {
+        flex: 1 1 100%;
+    }
+
+    .ob-nav-right .ob-nav-user {
+        flex:      1 1 0;
+        min-width: 0;
+        order:     1;
+    }
+
+    .ob-nav-right .ob-nav-help {
+        flex:  0 0 auto;
+        order: 2;
     }
 
     .ob-nav-right .nav-link {
         display:     flex;
         align-items: center;
+        gap:         8px;
         min-height:  44px; /* touch target */
+    }
+
+    .ob-nav-right .ob-nav-help .nav-link {
+        justify-content: center;
+        min-width:       44px;
+    }
+
+    .ob-nav-mobile-label {
+        display: inline;
+    }
+
+    /* Chevron that opens the user panel: its own slot at the right of the
+       navbar, so the shortcuts scroll beside it instead of under it. */
+    .ob-nav-siglets {
+        min-width: 0;
+    }
+
+    .ob-nav-border {
+        position:    static;
+        flex:        0 0 auto;
+        display:     flex;
+        align-items: center;
+        width:       auto;
+        height:      var(--navbar-height);
+        padding:     0 8px;
+        background:  var(--brand-bg);
+    }
+
+    .ob-nav-border .navbar-toggler {
+        display:         flex;
+        align-items:     center;
+        justify-content: center;
+        width:           40px;
+        height:          36px;
+        padding:         0;
+        border-radius:   var(--radius-sm);
+        background:      var(--brand-bg-hover);
+    }
+
+    .ob-nav-border .navbar-toggler[aria-expanded="true"] {
+        background: var(--brand-bg-active);
+    }
+
+    .ob-nav-border .navbar-toggler[aria-expanded="true"] i {
+        transform: rotate(180deg);
+    }
+
+    .ob-nav-border .navbar-toggler i {
+        transition: transform var(--motion-duration-base) var(--motion-ease-standard);
     }
 
     .ob-nav-right .dropdown-menu {

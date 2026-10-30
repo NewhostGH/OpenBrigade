@@ -205,3 +205,9 @@
     margin-bottom: 8px;
     font-size:     var(--font-size-xs);
 }
+
+/* Pressed or selected dropdown items: grey, not Bootstrap's primary blue. */
+.dropdown-menu {
+    --bs-dropdown-link-active-bg:    var(--sidebar-bg-active);
+    --bs-dropdown-link-active-color: var(--sidebar-item-active);
+}
