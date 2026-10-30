@@ -922,6 +922,73 @@
             </div>{{-- /section-contacts --}}
             @endif
 
+            {{-- ▸ Champs personnalisés (custom_field, defined in Admin > Paramétrage) --}}
+            @if (isset($customFields) && $customFields->isNotEmpty())
+            @php
+                $cfEditable = $customFields->contains('editable', true);
+            @endphp
+            <div id="section-custom-fields" data-pers-section data-nav-icon="fas fa-list-alt" data-nav-label="{{ __('personnel.nav_custom_fields') }}">
+                <x-ob-card class="mb-3" :title="__('personnel.section_custom_fields')" icon="list-alt">
+                    <form method="POST" action="{{ route('personnel.custom-fields.update', $personnel) }}">
+                        @csrf
+                        <x-ob-form-errors class="mb-3"/>
+                        <div class="row g-3">
+                            @foreach ($customFields as $cf)
+                            @php
+                                $name = 'cf'.$cf->CF_ID;
+                            @endphp
+                            <div class="{{ $cf->CF_TYPE === 'textarea' ? 'col-12' : 'col-md-6' }}">
+                                @if ($cf->CF_TYPE === 'checkbox')
+                                    <div class="form-check">
+                                        @if ($cf->editable)
+                                            <input type="hidden" name="{{ $name }}" value="0">
+                                        @endif
+                                        <input type="checkbox" class="form-check-input" id="{{ $name }}" name="{{ $name }}" value="1"
+                                               @checked(old($name, $cf->value) == '1') @disabled(! $cf->editable)>
+                                        <label class="form-check-label small fw-semibold" for="{{ $name }}" title="{{ $cf->CF_COMMENT }}">
+                                            {{ $cf->CF_TITLE }}
+                                        </label>
+                                        @if ($cf->CF_COMMENT)
+                                            <div class="form-text mt-0">{{ $cf->CF_COMMENT }}</div>
+                                        @endif
+                                    </div>
+                                @else
+                                    <label class="form-label form-label-sm" for="{{ $name }}" title="{{ $cf->CF_COMMENT }}">{{ $cf->CF_TITLE }}</label>
+                                    @if ($cf->editable)
+                                        @if ($cf->CF_TYPE === 'textarea')
+                                            <textarea id="{{ $name }}" name="{{ $name }}" rows="3" class="form-control form-control-sm"
+                                                      @if ($cf->CF_MAXLENGTH > 0) maxlength="{{ $cf->CF_MAXLENGTH }}" @endif>{{ old($name, $cf->value) }}</textarea>
+                                        @else
+                                            <input type="text" id="{{ $name }}" name="{{ $name }}" value="{{ old($name, $cf->value) }}"
+                                                   class="form-control form-control-sm"
+                                                   @if ($cf->CF_MAXLENGTH > 0) maxlength="{{ $cf->CF_MAXLENGTH }}" @endif
+                                                   @if ($cf->CF_NUMERIC) inputmode="decimal" @endif>
+                                        @endif
+                                    @else
+                                        <div class="small">{!! $cf->value !== null ? nl2br(e($cf->value)) : e(__('common.empty_value')) !!}</div>
+                                    @endif
+                                    @if ($cf->CF_COMMENT)
+                                        <div class="form-text">{{ $cf->CF_COMMENT }}</div>
+                                    @endif
+                                @endif
+                                @if (! $cf->CF_USER_VISIBLE)
+                                    <div class="form-text"><i class="fas fa-eye-slash me-1"></i>{{ __('personnel.custom_field_hidden') }}</div>
+                                @endif
+                            </div>
+                            @endforeach
+                        </div>
+                        @if ($cfEditable)
+                            <div class="mt-3">
+                                <button type="submit" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-save me-1"></i> {{ __('common.save') }}
+                                </button>
+                            </div>
+                        @endif
+                    </form>
+                </x-ob-card>
+            </div>{{-- /section-custom-fields --}}
+            @endif
+
             {{-- ▸ Salarié ────────────────────────────────────────────────── --}}
             @if (auth()->user()->hasPermission(2) && $personnel->P_STATUT === 'SAL')
             <div id="section-salarie" data-pers-section data-nav-icon="fas fa-briefcase" data-nav-label="Salarié">

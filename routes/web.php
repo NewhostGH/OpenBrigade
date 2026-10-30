@@ -9,6 +9,7 @@ use App\Http\Controllers\BillableElementController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\ConsumableController;
 use App\Http\Controllers\ContextController;
+use App\Http\Controllers\CustomFieldController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentAclController;
 use App\Http\Controllers\DocumentController;
@@ -346,6 +347,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/references/contact-type', [ReferenceController::class, 'contactTypeStore'])->name('admin.references.contact-type.store')->middleware('permission:5');
     Route::patch('/admin/references/contact-type/{id}', [ReferenceController::class, 'contactTypeUpdate'])->name('admin.references.contact-type.update')->middleware('permission:5');
     Route::delete('/admin/references/contact-type/{id}', [ReferenceController::class, 'contactTypeDestroy'])->name('admin.references.contact-type.destroy')->middleware('permission:5');
+    Route::get('/admin/references/custom-field', [CustomFieldController::class, 'index'])->name('admin.references.custom-field')->middleware('permission:5');
+    Route::post('/admin/references/custom-field', [CustomFieldController::class, 'store'])->name('admin.references.custom-field.store')->middleware('permission:5');
+    Route::patch('/admin/references/custom-field/{id}', [CustomFieldController::class, 'update'])->name('admin.references.custom-field.update')->middleware('permission:5');
+    Route::delete('/admin/references/custom-field/{id}', [CustomFieldController::class, 'destroy'])->name('admin.references.custom-field.destroy')->middleware('permission:5');
     // Competence hierarchy (poste_hierarchie)
     Route::get('/admin/references/competence-hierarchy', [ReferenceController::class, 'competenceHierarchyIndex'])->name('admin.references.competence-hierarchy')->middleware('permission:18');
     Route::post('/admin/references/competence-hierarchy', [ReferenceController::class, 'competenceHierarchyStore'])->name('admin.references.competence-hierarchy.store')->middleware('permission:18');
@@ -499,6 +504,8 @@ Route::middleware('auth')->group(function () {
     // Contact handles (social/communication identifiers)
     Route::post('personnel/{personnel}/contacts', [PersonnelController::class, 'updateContacts'])
         ->name('personnel.contacts.update')->middleware('permission:0');
+    Route::post('personnel/{personnel}/custom-fields', [PersonnelController::class, 'updateCustomFields'])
+        ->name('personnel.custom-fields.update')->middleware('permission:0');
     Route::post('personnel/{personnel}/salarie', [PersonnelController::class, 'updateSalarie'])
         ->name('personnel.salarie.update')->middleware('permission:2');
     // Duess CRUD: nested under personnel

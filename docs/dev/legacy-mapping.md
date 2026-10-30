@@ -130,7 +130,8 @@ module names only; `images/` mapped at folder granularity.
 | `search_personnel_result.php`  | `PersonnelController.php`                                                                            |
 | `livesearch.php`               | **WIP**                                                                                              |
 | `user_info.php`                | **WIP**                                                                                              |
-| `specific_info.php`            | **WIP** (custom member fields)                                                                       |
+| `specific_info.php`            | **WIP** (first-login Covid notice, `P_ACCEPT_DATE2` + `info_connexion`; not custom fields)          |
+| `custom_field*` tables (no legacy screen) | `CustomFieldController.php` (Admin > Paramétrage) + `CustomFieldService.php`; values on the profile (`updateCustomFields`) and as personnel list/export columns |
 | `homonymes_manage.php`         | `PersonnelController.php` (`merge`: homonym detection + merge tool)                                 |
 | `homonymes_modal.php`          | `personnel/merge.blade.php`                                                                          |
 | `vcard.php`                    | `PersonnelController.php` (`exportVcard`) + `app/Services/PersonnelExportService.php` (`buildVcard`) |

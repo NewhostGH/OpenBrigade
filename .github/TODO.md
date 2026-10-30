@@ -34,7 +34,7 @@ The **Backlog** is grouped so earlier groups underpin later ones.
 ### Personnel (PERSO)
 
 - [ ] Diploma print layout config (`diplome_edit.php`): complex PDF field positioning admin screen
-- [ ] Custom member fields (`specific_info.php`)
+- [ ] First-login information notice (`specific_info.php`, `info_connexion`)
 - [ ] `export_badges.php`: member badge/ID card PDF export
 
 ### Activité: Events & Interventions (ACT)

@@ -28,6 +28,7 @@ use App\Models\Position;
 use App\Models\Qualification;
 use App\Models\Section;
 use App\Rules\Phone;
+use App\Services\CustomFieldService;
 use App\Services\FeatureService;
 use App\Services\PermissionResolver;
 use App\Services\PersonnelExportService;
@@ -43,6 +44,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -296,7 +298,46 @@ class PersonnelController extends Controller
                 'default' => false,
                 'exportable' => true,
             ],
+            ...$this->customFieldColumns(),
         ];
+    }
+
+    /**
+     * One optional column per custom field (hidden by default, exportable).
+     * Fields hidden from members are only offered to permission 2. Values are
+     * loaded once, on the first cell that needs them.
+     */
+    private function customFieldColumns(): array
+    {
+        $service = app(CustomFieldService::class);
+        $manager = auth()->user()?->hasPermission(2) ?? false;
+        $values = null;
+        $valueOf = function ($p, int $cfId, bool $checkbox) use (&$values, $service): string {
+            $values ??= $service->valuesByPerson();
+            $value = $values[(int) $p->P_ID][$cfId] ?? '';
+
+            return $checkbox ? ($value === '1' ? __('personnel.custom_field_yes') : '') : $value;
+        };
+
+        $columns = [];
+        foreach ($service->fields() as $f) {
+            if (! $manager && (int) $f->CF_USER_VISIBLE !== 1) {
+                continue;
+            }
+            $cfId = (int) $f->CF_ID;
+            $checkbox = $f->CF_TYPE === 'checkbox';
+            $columns[] = [
+                'key' => 'cf'.$cfId,
+                'label' => $f->CF_TITLE,
+                'type' => 'text',
+                'value' => fn ($p) => $valueOf($p, $cfId, $checkbox),
+                'mobile' => false,
+                'default' => false,
+                'exportable' => true,
+            ];
+        }
+
+        return $columns;
     }
 
     /**
@@ -611,6 +652,7 @@ class PersonnelController extends Controller
             'personnelGroups' => $personnelGroups,
             'personnelSections' => $personnelSections,
             'contactHandles' => $contactHandles,
+            'customFields' => app(CustomFieldService::class)->forProfile($personnel, auth()->user()),
             'homonyms' => $homonyms,
             'tenues' => $tenues,
             'formations' => $formations,
@@ -659,6 +701,34 @@ class PersonnelController extends Controller
 
         return redirect()->route('personnel.show', $personnel)
             ->with('success', 'Identifiants de contact mis à jour.');
+    }
+
+    /**
+     * Save custom field values (custom_field_personnel). The member may edit
+     * their own modifiable fields; permission 2 edits all of them. Fields the
+     * viewer may not edit are ignored even if posted (CustomFieldService).
+     */
+    public function updateCustomFields(Request $request, Personnel $personnel, CustomFieldService $customFields): RedirectResponse
+    {
+        $user = auth()->user();
+        if ((int) $user->P_ID !== (int) $personnel->P_ID) {
+            abort_unless($user->hasPermission(2), 403);
+        }
+
+        $back = route('personnel.show', $personnel).'#section-custom-fields';
+        $validator = Validator::make(
+            $request->all(),
+            $customFields->rules($personnel, $user),
+            ['regex' => __('personnel.custom_field_too_long')], // numeric length check
+            $customFields->attributeNames(),
+        );
+        if ($validator->fails()) {
+            return redirect()->to($back)->withErrors($validator)->withInput();
+        }
+
+        $customFields->save($personnel, $user, $validator->validated());
+
+        return redirect()->to($back)->with('success', __('personnel.custom_fields_saved'));
     }
 
     public function updateSalarie(Request $request, Personnel $personnel): RedirectResponse
@@ -1112,7 +1182,7 @@ class PersonnelController extends Controller
     private function exportSelectFields(): array
     {
         return [
-            'P_CODE', 'P_NOM', 'P_PRENOM', 'P_STATUT', 'P_GRADE',
+            'P_ID', 'P_CODE', 'P_NOM', 'P_PRENOM', 'P_STATUT', 'P_GRADE',
             'P_SECTION', 'P_EMAIL', 'P_PHONE', 'P_PHONE2',
             'P_BIRTHDATE', 'P_DATE_ENGAGEMENT', 'P_OLD_MEMBER', 'GP_ID', 'P_FIN',
             'P_CITY', 'P_ADDRESS', 'P_ZIP_CODE', 'P_PROFESSION', 'P_SEXE',

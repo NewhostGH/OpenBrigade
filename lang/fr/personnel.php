@@ -198,6 +198,13 @@ return [
     // ── Show: identifiants contact ──────────────────────────────────────────
     'section_identifiants' => 'Identifiants de contact',
     'contact_placeholder' => 'Identifiant :type',
+    'section_custom_fields' => 'Champs personnalisés',
+    'nav_custom_fields' => 'Champs perso.',
+    'custom_fields_saved' => 'Champs personnalisés mis à jour.',
+    'custom_field_hidden' => 'Non visible par le membre',
+    'custom_field_too_long' => 'Le champ :attribute est trop long.',
+    'custom_field_yes' => 'Oui',
+    'custom_field_no' => 'Non',
 
     // ── Show: salarié ───────────────────────────────────────────────────────
     'section_salarie' => 'Informations du salarié',
