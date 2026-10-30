@@ -723,7 +723,7 @@ class PersonnelController extends Controller
             $customFields->attributeNames(),
         );
         if ($validator->fails()) {
-            return redirect()->to($back)->withErrors($validator)->withInput();
+            return redirect()->to($back)->withErrors($validator, 'customFields')->withInput();
         }
 
         $customFields->save($personnel, $user, $validator->validated());

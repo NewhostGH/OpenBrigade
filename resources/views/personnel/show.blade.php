@@ -931,7 +931,7 @@
                 <x-ob-card class="mb-3" :title="__('personnel.section_custom_fields')" icon="list-alt">
                     <form method="POST" action="{{ route('personnel.custom-fields.update', $personnel) }}">
                         @csrf
-                        <x-ob-form-errors class="mb-3"/>
+                        <x-ob-form-errors bag="customFields" class="mb-3"/>
                         <div class="row g-3">
                             @foreach ($customFields as $cf)
                             @php
