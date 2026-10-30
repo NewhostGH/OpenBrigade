@@ -10,9 +10,10 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Admin > Paramétrage > Champs personnalisés: defines the extra member fields
- * (custom_field). Legacy had no screen for this; rows were inserted by hand.
- * Values live in custom_field_personnel and are edited on the member profile.
+ * Admin > Paramétrage > Champs personnalisés: defines extra fields (custom_field)
+ * for an object type (CF_ENTITY, see CustomFieldService::ENTITIES; only members
+ * so far). Legacy had no screen for this; rows were inserted by hand. Member
+ * values live in custom_field_personnel and are edited on the member profile.
  */
 class CustomFieldController extends Controller
 {
@@ -20,13 +21,10 @@ class CustomFieldController extends Controller
 
     public function index(): View
     {
-        $usage = DB::table('custom_field_personnel')
-            ->groupBy('CF_ID')
-            ->selectRaw('CF_ID, COUNT(*) as nb')
-            ->pluck('nb', 'CF_ID');
+        $usage = $this->customFields->usageCounts();
 
         $items = $this->customFields->fields()->map(function ($f) use ($usage) {
-            $f->nb_used = (int) ($usage[$f->CF_ID] ?? 0);
+            $f->nb_used = $usage[(int) $f->CF_ID] ?? 0;
 
             return $f;
         });
@@ -34,6 +32,7 @@ class CustomFieldController extends Controller
         return view('admin.references.custom-field', [
             'items' => $items,
             'types' => CustomFieldService::TYPES,
+            'entities' => array_map(fn ($e) => __($e['label']), CustomFieldService::ENTITIES),
             'nextOrder' => (int) $items->max('CF_ORDER') + 10,
         ]);
     }
@@ -56,15 +55,12 @@ class CustomFieldController extends Controller
             ->with('success', __('admin.references.custom_field.updated'));
     }
 
-    /** Deleting a field also deletes every member's value for it. */
+    /** Deleting a field also deletes every object's value for it. */
     public function destroy(int $id): RedirectResponse
     {
         abort_if(DB::table('custom_field')->where('CF_ID', $id)->doesntExist(), 404);
 
-        DB::transaction(function () use ($id): void {
-            DB::table('custom_field_personnel')->where('CF_ID', $id)->delete();
-            DB::table('custom_field')->where('CF_ID', $id)->delete();
-        });
+        $this->customFields->delete($id);
 
         return redirect()->route('admin.references.custom-field')
             ->with('success', __('admin.references.custom_field.deleted'));
@@ -74,6 +70,7 @@ class CustomFieldController extends Controller
     private function validated(Request $request): array
     {
         $v = $request->validate([
+            'CF_ENTITY' => ['required', Rule::in(array_keys(CustomFieldService::ENTITIES))],
             'CF_TITLE' => ['required', 'string', 'max:30'],
             'CF_COMMENT' => ['nullable', 'string', 'max:60'],
             'CF_TYPE' => ['required', Rule::in(CustomFieldService::TYPES)],
@@ -84,6 +81,7 @@ class CustomFieldController extends Controller
         $isText = $v['CF_TYPE'] !== 'checkbox';
 
         return [
+            'CF_ENTITY' => $v['CF_ENTITY'],
             'CF_TITLE' => $v['CF_TITLE'],
             'CF_COMMENT' => $v['CF_COMMENT'] ?? null,
             'CF_TYPE' => $v['CF_TYPE'],

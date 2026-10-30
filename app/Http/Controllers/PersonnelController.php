@@ -320,7 +320,7 @@ class PersonnelController extends Controller
         };
 
         $columns = [];
-        foreach ($service->fields() as $f) {
+        foreach ($service->fields(CustomFieldService::PERSONNEL) as $f) {
             if (! $manager && (int) $f->CF_USER_VISIBLE !== 1) {
                 continue;
             }

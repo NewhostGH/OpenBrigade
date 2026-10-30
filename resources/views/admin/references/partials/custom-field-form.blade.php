@@ -1,24 +1,33 @@
 {{-- Fields of one custom_field row, shared by the add form and each edit form.
-     $field is null when adding; $types lists the allowed CF_TYPE values. --}}
+     $field is null when adding; $types lists the allowed CF_TYPE values and
+     $entities the object types (CustomFieldService::ENTITIES) as key => label. --}}
 @php
     $f = $field ?? null;
     $uid = $f ? 'cf'.$f->CF_ID : 'cfnew';
     $val = fn ($col, $default = null) => $f ? old($col, $f->$col) : old($col, $default);
 @endphp
 <div class="row g-2 align-items-end">
-    <div class="col-12 col-md-4">
+    <div class="col-6 col-md-3">
+        <label class="form-label form-label-sm" for="{{ $uid }}-entity">{{ __('admin.references.custom_field.col_entity') }} <span class="text-danger">*</span></label>
+        <select id="{{ $uid }}-entity" name="CF_ENTITY" class="form-select form-select-sm" required>
+            @foreach ($entities as $key => $label)
+                <option value="{{ $key }}" @selected($val('CF_ENTITY', array_key_first($entities)) === $key)>{{ $label }}</option>
+            @endforeach
+        </select>
+    </div>
+    <div class="col-6 col-md-3">
         <label class="form-label form-label-sm" for="{{ $uid }}-title">{{ __('admin.references.custom_field.col_title') }} <span class="text-danger">*</span></label>
         <input type="text" id="{{ $uid }}-title" name="CF_TITLE" value="{{ $val('CF_TITLE') }}"
                class="form-control form-control-sm" maxlength="30" required
                placeholder="{{ __('admin.references.custom_field.ph_title') }}">
     </div>
-    <div class="col-12 col-md-5">
+    <div class="col-12 col-md-4">
         <label class="form-label form-label-sm" for="{{ $uid }}-comment">{{ __('admin.references.custom_field.col_comment') }}</label>
         <input type="text" id="{{ $uid }}-comment" name="CF_COMMENT" value="{{ $val('CF_COMMENT') }}"
                class="form-control form-control-sm" maxlength="60"
                placeholder="{{ __('admin.references.custom_field.ph_comment') }}">
     </div>
-    <div class="col-6 col-md-3">
+    <div class="col-12 col-md-2">
         <label class="form-label form-label-sm" for="{{ $uid }}-type">{{ __('admin.references.custom_field.col_type') }} <span class="text-danger">*</span></label>
         <select id="{{ $uid }}-type" name="CF_TYPE" class="form-select form-select-sm" required>
             @foreach ($types as $t)

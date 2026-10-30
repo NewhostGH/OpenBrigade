@@ -20,7 +20,8 @@ _Changes landing after 6.0.0 are listed here._
 ### Added
 
 - Personnel: custom member fields. Admins define extra fields (checkbox, short or long text)
-  in Administration > Paramétrage > "Champs personnalisés"; they appear on each member's
+  in Administration > Paramétrage > "Champs personnalisés", choosing the object type they
+  apply to (only members for now, other types can be added later); they appear on each member's
   profile, where the member can fill the ones marked editable, and as optional columns of the
   personnel list and its exports. Legacy had no screen for this (#9).
 - Interface: consistent, subtle animations (dropdowns, modals, messages, page load) with a

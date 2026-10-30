@@ -770,10 +770,12 @@ return [
         // Champs personnalisés (fiche personnel)
         'custom_field' => [
             'title' => 'Champs personnalisés',
-            'tile_desc' => 'Informations supplémentaires sur les fiches',
+            'tile_desc' => 'Informations supplémentaires sur les fiches (personnel…)',
             'new_title' => 'Nouveau champ personnalisé',
             'list_title' => 'Champs personnalisés (:count)',
-            'intro' => 'Ces champs s\'ajoutent à la fiche de chaque membre, carte « Champs personnalisés ». Les responsables du personnel les voient et les modifient toujours ; les options ci-dessous règlent ce que le membre peut faire sur sa propre fiche.',
+            'intro' => 'Ces champs s\'ajoutent aux fiches du type d\'objet choisi, carte « Champs personnalisés ». Pour le personnel, les responsables les voient et les modifient toujours ; les options « visible » et « modifiable » règlent ce que le membre peut faire sur sa propre fiche.',
+            'col_entity' => 'Objet',
+            'entity_personnel' => 'Personnel',
             'col_order' => 'Ordre',
             'col_title' => 'Libellé',
             'col_comment' => 'Aide',

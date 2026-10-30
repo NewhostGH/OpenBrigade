@@ -16,6 +16,7 @@ use Mockery\MockInterface;
 beforeEach(function () {
     Schema::create('custom_field', function ($table): void {
         $table->increments('CF_ID');
+        $table->string('CF_ENTITY', 30)->default('personnel');
         $table->string('CF_TITLE', 30);
         $table->string('CF_COMMENT', 60)->nullable();
         $table->tinyInteger('CF_USER_VISIBLE')->default(1);
@@ -71,15 +72,16 @@ test('admin creates, updates and deletes a field; deleting removes its values', 
     $admin = cfUser(1, true);
 
     $this->actingAs($admin)->post('/admin/references/custom-field', [
-        'CF_TITLE' => 'Groupe sanguin', 'CF_TYPE' => 'text', 'CF_MAXLENGTH' => 3,
+        'CF_ENTITY' => 'personnel', 'CF_TITLE' => 'Groupe sanguin', 'CF_TYPE' => 'text', 'CF_MAXLENGTH' => 3,
         'CF_USER_VISIBLE' => 1, 'CF_USER_MODIFIABLE' => 1, 'CF_ORDER' => 10,
     ])->assertRedirect(route('admin.references.custom-field'));
 
     $id = (int) DB::table('custom_field')->value('CF_ID');
+    expect(DB::table('custom_field')->value('CF_ENTITY'))->toBe('personnel');
 
     // Unticking "visible" also clears "modifiable".
     $this->actingAs($admin)->patch("/admin/references/custom-field/{$id}", [
-        'CF_TITLE' => 'Groupe sanguin', 'CF_TYPE' => 'text', 'CF_MAXLENGTH' => 3,
+        'CF_ENTITY' => 'personnel', 'CF_TITLE' => 'Groupe sanguin', 'CF_TYPE' => 'text', 'CF_MAXLENGTH' => 3,
         'CF_USER_VISIBLE' => 0, 'CF_USER_MODIFIABLE' => 1,
     ])->assertRedirect(route('admin.references.custom-field'));
 
@@ -95,10 +97,19 @@ test('admin creates, updates and deletes a field; deleting removes its values', 
         ->and(DB::table('custom_field_personnel')->count())->toBe(0);
 });
 
-test('field type must be checkbox, text or textarea', function () {
+test('field type must be checkbox, text or textarea, and the object type a known one', function () {
     $this->actingAs(cfUser(1, true))
-        ->post('/admin/references/custom-field', ['CF_TITLE' => 'X', 'CF_TYPE' => 'select'])
-        ->assertSessionHasErrors('CF_TYPE');
+        ->post('/admin/references/custom-field', ['CF_ENTITY' => 'spaceship', 'CF_TITLE' => 'X', 'CF_TYPE' => 'select'])
+        ->assertSessionHasErrors(['CF_TYPE', 'CF_ENTITY']);
+});
+
+test('fields of another object type never show on a member profile', function () {
+    cfSeedFields();
+    DB::table('custom_field')->insert(['CF_ENTITY' => 'vehicle', 'CF_TITLE' => 'Kilométrage', 'CF_TYPE' => 'text', 'CF_ORDER' => 5]);
+
+    $fields = app(CustomFieldService::class)->forProfile(cfMember(7), cfUser(1, true));
+
+    expect($fields->pluck('CF_TITLE')->all())->toBe(['Pointure', 'Code conducteur', 'Remarque RH']);
 });
 
 test('a member sees visible fields and edits only modifiable ones on their own profile', function () {

@@ -9,10 +9,14 @@ use Illuminate\Support\Facades\DB;
 use stdClass;
 
 /**
- * Custom member fields (legacy `custom_field` / `custom_field_personnel`).
+ * Custom fields (legacy `custom_field` + one values table per object type).
  *
- * Admins define extra fields (checkbox, text, textarea); each member gets one
- * value per field. Rules ported from upd_personnel.php / save_personnel.php:
+ * Admins define extra fields (checkbox, text, textarea) for an object type
+ * (CF_ENTITY); each object gets one value per field. Only members exist so
+ * far; another type needs an ENTITIES entry, a values table and a screen that
+ * renders the fields.
+ *
+ * Member rules, ported from upd_personnel.php / save_personnel.php:
  *  - a manager (permission 2) sees and edits every field of every member;
  *  - otherwise a field is shown only when CF_USER_VISIBLE, and the member may
  *    edit it on their own profile only when CF_USER_MODIFIABLE as well.
@@ -22,14 +26,66 @@ class CustomFieldService
 {
     public const TYPES = ['checkbox', 'text', 'textarea'];
 
-    /** @return Collection<int, stdClass> fields in display order */
-    public function fields(): Collection
+    public const PERSONNEL = 'personnel';
+
+    /**
+     * Object types that can carry custom fields: label (lang key), the table
+     * holding the values and its column pointing at the object.
+     *
+     * @var array<string, array{label: string, values_table: string, owner_key: string}>
+     */
+    public const ENTITIES = [
+        self::PERSONNEL => [
+            'label' => 'admin.references.custom_field.entity_personnel',
+            'values_table' => 'custom_field_personnel', // legacy table, still read by the legacy profile
+            'owner_key' => 'P_ID',
+        ],
+    ];
+
+    /**
+     * Fields in display order, for one object type or all of them.
+     *
+     * @return Collection<int, stdClass>
+     */
+    public function fields(?string $entity = null): Collection
     {
         return DB::table('custom_field')
+            ->when($entity !== null, fn ($q) => $q->where('CF_ENTITY', $entity))
             ->orderByRaw('CF_ORDER IS NULL')
             ->orderBy('CF_ORDER')
             ->orderBy('CF_ID')
             ->get();
+    }
+
+    /** Delete a field and every object's value for it. */
+    public function delete(int $cfId): void
+    {
+        $entity = DB::table('custom_field')->where('CF_ID', $cfId)->value('CF_ENTITY');
+        $table = self::ENTITIES[$entity]['values_table'] ?? null;
+
+        DB::transaction(function () use ($cfId, $table): void {
+            if ($table !== null) {
+                DB::table($table)->where('CF_ID', $cfId)->delete();
+            }
+            DB::table('custom_field')->where('CF_ID', $cfId)->delete();
+        });
+    }
+
+    /**
+     * Number of objects with a value, per field id.
+     *
+     * @return array<int, int>
+     */
+    public function usageCounts(): array
+    {
+        $counts = [];
+        foreach (self::ENTITIES as $entity) {
+            foreach (DB::table($entity['values_table'])->groupBy('CF_ID')->selectRaw('CF_ID, COUNT(*) as nb')->get() as $row) {
+                $counts[(int) $row->CF_ID] = (int) $row->nb;
+            }
+        }
+
+        return $counts;
     }
 
     /**
@@ -47,7 +103,7 @@ class CustomFieldService
             ->where('P_ID', $personnel->P_ID)
             ->pluck('CFP_VALUE', 'CF_ID');
 
-        return $this->fields()
+        return $this->fields(self::PERSONNEL)
             ->filter(fn ($f) => $manager || (int) $f->CF_USER_VISIBLE === 1)
             ->map(function ($f) use ($values, $manager, $self) {
                 $f->value = $values[$f->CF_ID] ?? null;
@@ -116,7 +172,7 @@ class CustomFieldService
      */
     public function attributeNames(): array
     {
-        return $this->fields()
+        return $this->fields(self::PERSONNEL)
             ->mapWithKeys(fn ($f) => ['cf'.$f->CF_ID => (string) $f->CF_TITLE])
             ->all();
     }

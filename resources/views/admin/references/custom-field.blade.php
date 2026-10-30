@@ -29,6 +29,7 @@
             <thead class="table-light">
                 <tr>
                     <th class="text-center">{{ __('admin.references.custom_field.col_order') }}</th>
+                    <th>{{ __('admin.references.custom_field.col_entity') }}</th>
                     <th>{{ __('admin.references.custom_field.col_title') }}</th>
                     <th>{{ __('admin.references.custom_field.col_type') }}</th>
                     <th>{{ __('admin.references.custom_field.col_options') }}</th>
@@ -40,6 +41,7 @@
             @forelse ($items as $item)
                 <tr>
                     <td class="text-center text-muted">{{ $item->CF_ORDER }}</td>
+                    <td>{{ $entities[$item->CF_ENTITY] ?? $item->CF_ENTITY }}</td>
                     <td>
                         <span class="fw-semibold">{{ $item->CF_TITLE }}</span>
                         @if ($item->CF_COMMENT)
@@ -74,7 +76,7 @@
                     </td>
                 </tr>
                 <tr class="collapse" id="cf-edit-{{ $item->CF_ID }}">
-                    <td colspan="6" class="bg-light p-3">
+                    <td colspan="7" class="bg-light p-3">
                         <form method="POST" action="{{ route('admin.references.custom-field.update', $item->CF_ID) }}">
                             @csrf @method('PATCH')
                             @include('admin.references.partials.custom-field-form', ['field' => $item])
@@ -82,7 +84,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="6" class="text-center text-muted py-4">{{ __('admin.references.custom_field.empty') }}</td></tr>
+                <tr><td colspan="7" class="text-center text-muted py-4">{{ __('admin.references.custom_field.empty') }}</td></tr>
             @endforelse
             </tbody>
         </table>
