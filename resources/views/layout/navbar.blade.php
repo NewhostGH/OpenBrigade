@@ -47,7 +47,7 @@
                     $ctxRoles = $ctxRoles ?? collect();
                     $activeSectionLabel = $ctxActiveSection !== null
                         ? (optional($ctxSections->firstWhere('S_ID', $ctxActiveSection))->S_DESCRIPTION ?? __('nav.section_fallback'))
-                        : __('common.all');
+                        : __('nav.all_my_sections');
                     $activeRoleLabel = $ctxActiveRole
                         ? (optional($ctxRoles->firstWhere('id', $ctxActiveRole))->name ?? __('nav.role_fallback'))
                         : __('nav.all_my_roles');
