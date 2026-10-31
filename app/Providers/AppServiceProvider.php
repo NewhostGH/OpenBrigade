@@ -10,6 +10,7 @@ use App\Services\BrigadeService;
 use App\Services\FeatureService;
 use App\Services\GeneralSettingService;
 use App\Services\LoggingSettingService;
+use App\Services\LoginBannerService;
 use App\Services\MailSettingService;
 use App\Services\NavigationService;
 use App\Services\PermissionResolver;
@@ -231,6 +232,10 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer('auth.login', function ($view): void {
             $view->with('appIdentity', app(AppIdentityService::class));
+        });
+
+        View::composer(['auth.login', 'dashboard.index'], function ($view): void {
+            $view->with('loginBanner', app(LoginBannerService::class)->visible());
         });
     }
 

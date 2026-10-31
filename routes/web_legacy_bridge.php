@@ -352,7 +352,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'sitac.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.sitac');
     Route::match(['GET', 'POST'], 'sitac_options.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.sitac_options');
     Route::match(['GET', 'POST'], 'sitac_save.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.sitac_save');
-    Route::match(['GET', 'POST'], 'specific_info.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.specific_info');
+    Route::match(['GET', 'POST'], 'specific_info.php', fn () => redirect()->route('account.notice'))->name('legacy_bridge.specific_info');
     Route::match(['GET', 'POST'], 'tableau_garde.php', fn () => redirect()->route('duty.index'))->name('legacy_bridge.tableau_garde');
     Route::match(['GET', 'POST'], 'tableau_garde_create.php', [LegacyBridgeController::class, 'show'])->middleware('permission:5')->name('legacy_bridge.tableau_garde_create');
     Route::match(['GET', 'POST'], 'tableau_garde_status.php', [LegacyBridgeController::class, 'show'])->middleware('permission:5')->name('legacy_bridge.tableau_garde_status');

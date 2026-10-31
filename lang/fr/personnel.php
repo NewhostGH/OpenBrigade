@@ -184,7 +184,7 @@ return [
     'field_derniere_connexion' => 'Dernière connexion',
     'field_connexions' => 'Connexions',
     'field_charte_acceptee' => 'Charte acceptée',
-    'field_charte2_acceptee' => 'Charte 2 acceptée',
+    'field_charte2_acceptee' => 'Bandeau de connexion lu',
     'field_indicateurs' => 'Indicateurs',
     'section_sections' => 'Sections',
     'section_principale_label' => '- principale :',

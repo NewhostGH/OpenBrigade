@@ -19,6 +19,10 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- Administration ▸ Sécurité ▸ Bandeau de connexion: a message shown on the login page and the
+  dashboard, with a level (information or warning), optional start and end dates, and an
+  optional "lecture obligatoire" that asks each member to confirm they read it, once per version
+  of the text. Replaces the legacy first-login notice.
 - Activités: the participant list and the trombinoscope show each member's competences, coloured
   by expiry (validated, held, expiring soon, expired), filtered by the event category display
   settings. Hierarchies set to "masquer les compétences inférieures" show only the highest one.

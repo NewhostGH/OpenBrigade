@@ -130,7 +130,7 @@ module names only; `images/` mapped at folder granularity.
 | `search_personnel_result.php`  | `PersonnelController.php`                                                                            |
 | `livesearch.php`               | **WIP**                                                                                              |
 | `user_info.php`                | **WIP**                                                                                              |
-| `specific_info.php`            | **WIP** (first-login Covid notice, `P_ACCEPT_DATE2` + `info_connexion`; not custom fields)          |
+| `specific_info.php`            | `LoginBannerController` + `LoginBannerService` (Sécurité ▸ Bandeau de connexion, `/account/notice`); bridge redirects |
 | `custom_field*` tables (no legacy screen) | `CustomFieldController.php` (Admin > Paramétrage) + `CustomFieldService.php`; values on the profile (`updateCustomFields`) and as personnel list/export columns. `custom_field.CF_ENTITY` (native column) names the object type; new types are added in `CustomFieldService::ENTITIES` |
 | `homonymes_manage.php`         | `PersonnelController.php` (`merge`: homonym detection + merge tool)                                 |
 | `homonymes_modal.php`          | `personnel/merge.blade.php`                                                                          |

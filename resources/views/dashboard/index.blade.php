@@ -9,6 +9,7 @@
     @include('dashboard.widgets.stats')
 
     {{-- ── Alert banners ────────────────────────────────────────────────── --}}
+    <x-ob-info-banner :banner="$loginBanner ?? null" class="mb-3" />
     @if ($passwordExpiry)
         <div class="ob-dash-alert {{ $passwordExpiry['expired'] ? 'ob-dash-alert-danger' : 'ob-dash-alert-warning' }}">
             <i class="fas fa-key"></i>

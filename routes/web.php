@@ -25,6 +25,7 @@ use App\Http\Controllers\FinancialReportController;
 use App\Http\Controllers\GeolocationController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Legacy\LegacyBridgeController;
+use App\Http\Controllers\LoginBannerController;
 use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\MyPermissionsController;
@@ -215,6 +216,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/maintenance/optimize-db', [MaintenanceController::class, 'optimizeDatabase'])->name('admin.maintenance.optimize-db')->middleware('permission:14');
     Route::post('/admin/maintenance/prune-logs', [MaintenanceController::class, 'pruneLogs'])->name('admin.maintenance.prune-logs')->middleware('permission:14');
     Route::get('/admin/security', [AdminController::class, 'security'])->name('admin.security')->middleware('permission:14');
+    Route::patch('/admin/security/banner', [LoginBannerController::class, 'save'])->name('admin.security.banner.save')->middleware('permission:14');
     Route::get('/admin/security/politique/create', [AdminController::class, 'policyCreate'])->name('admin.policy.create')->middleware('permission:14');
     Route::post('/admin/security/politique', [AdminController::class, 'policyStore'])->name('admin.policy.store')->middleware('permission:14');
     Route::get('/admin/security/politique/{id}/edit', [AdminController::class, 'policyEdit'])->name('admin.policy.edit')->middleware('permission:14');
@@ -592,6 +594,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/account/charter/accept', [AccountController::class, 'acceptCharter'])->name('account.charter.accept');
     Route::post('/account/charter/reject', [AccountController::class, 'rejectCharter'])->name('account.charter.reject');
     Route::post('/account/charter/reset', [AccountController::class, 'resetCharter'])->name('account.charter.reset');
+    Route::get('/account/notice', [LoginBannerController::class, 'show'])->name('account.notice');
+    Route::post('/account/notice', [LoginBannerController::class, 'accept'])->name('account.notice.accept');
 
     // Admin: charter editor (permission 14), nested under security
     Route::get('/admin/security/charter', [AccountController::class, 'showEditCharter'])->name('admin.security.charter')->middleware('permission:14');

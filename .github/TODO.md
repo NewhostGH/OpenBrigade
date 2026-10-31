@@ -33,7 +33,6 @@ The **Backlog** is grouped so earlier groups underpin later ones.
 
 ### Personnel (PERSO)
 
-- [ ] Configurable login banner replacing the legacy first-login notice (`specific_info.php`, `info_connexion`), #115
 - [ ] Diploma print layout config (`diplome_edit.php`): complex PDF field positioning admin screen
 - [ ] `export_badges.php`: member badge/ID card PDF export
 
