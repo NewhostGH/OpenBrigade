@@ -97,10 +97,18 @@ test('the ALL pseudo-category cannot be edited or deleted', function () {
     // Without exception handling: the rendered 404 page needs the full layout schema.
     $this->withoutExceptionHandling()->actingAs(eqAdmin());
 
-    expect(fn () => $this->patch('/admin/references/equipment-category/ALL', [
-        'TM_USAGE' => 'TOUT', 'CM_DESCRIPTION' => 'x',
-    ]))->toThrow(NotFoundHttpException::class)
-        ->and(fn () => $this->delete('/admin/references/equipment-category/ALL'))->toThrow(NotFoundHttpException::class);
+    $notFound = 0;
+    try {
+        $this->patch('/admin/references/equipment-category/ALL', ['TM_USAGE' => 'TOUT', 'CM_DESCRIPTION' => 'x']);
+    } catch (NotFoundHttpException) {
+        $notFound++;
+    }
+    try {
+        $this->delete('/admin/references/equipment-category/ALL');
+    } catch (NotFoundHttpException) {
+        $notFound++;
+    }
+    expect($notFound)->toBe(2);
 
     expect(DB::table('categorie_materiel')->where('TM_USAGE', 'ALL')->exists())->toBeTrue();
 });
