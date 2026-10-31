@@ -27,9 +27,8 @@
            class="btn btn-sm {{ $category === 'all' ? 'btn-primary' : 'btn-outline-secondary' }}">
             {{ __('message.tab_all') }}
         </a>
-        @if(auth()->user()->hasPermission(44))
-            {{-- TODO: Migrate code --}}
-            <a href="{{ url('/legacy/mail_create.php') }}" class="btn btn-sm btn-primary">
+        @if(auth()->user()->hasPermission(43))
+            <a href="{{ route('communication.compose') }}" class="btn btn-sm btn-primary">
                 <i class="fas fa-plus me-1"></i> {{ __('message.new_message') }}
             </a>
         @endif

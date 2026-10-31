@@ -38,7 +38,7 @@
                 </div>
 
                 <label class="form-label">{{ __('notification.field_body') }}</label>
-                @include('admin.notifications._editor', ['name' => 'body_html', 'value' => old('body_html', $template->body_html), 'height' => 320])
+                <x-ob-html-editor name="body_html" :value="old('body_html', $template->body_html)" :height="320" />
 
                 <details class="mt-3" @if (filled($template->body_text)) open @endif>
                     <summary style="font-size:var(--font-size-sm);">{{ __('notification.field_body_text') }}</summary>

@@ -13,10 +13,11 @@
         const form = document.getElementById('personnelTable_form');
         const actions = {
             badge:    '/legacy/pdf.php?pdf=badge',
+            mail:     form.dataset.composeUrl,
             emails:   form.dataset.exportEmailsUrl,
             contacts: form.dataset.exportContactsUrl,
         };
-        form.action = actions[action] || '/legacy/mail_create.php';
+        form.action = actions[action] || form.dataset.composeUrl;
         form.method = (action === 'emails' || action === 'contacts') ? 'POST' : form.dataset.origMethod || 'POST';
         form.submit();
     };

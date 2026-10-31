@@ -24,6 +24,11 @@ goes through the notification engine, except account messages (password reset).
 | `renfort.demande` | A reinforcement request is sent to a section |
 | `competence.expiration` | `php artisan reminders:expiry` (scheduled) |
 
+Messages written in Communication ▸ Écrire un message (permission 43) use the same layout and
+queue (event `message.libre`, no notification to configure). Their body accepts the common
+tags, for example `##destinataire.prenom##`. Limits: 400 e-mail and 200 SMS recipients; SMS
+need permission 23 and are logged in the SMS history.
+
 The factory notifications reproduce the eBrigade messages. "Rétablir le paramétrage
 d'origine" restores an event's template and recipients.
 

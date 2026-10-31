@@ -351,9 +351,9 @@ module names only; `images/` mapped at folder granularity.
 | ----------------------- | ---------------------------------------------------------------------------------------- |
 | `message.php`           | `app/Http/Controllers/MessageController.php` + `resources/views/message/index.blade.php` |
 | `delete_message.php`    | `MessageController.php`                                                                  |
-| `mail_create.php`       | **WIP**                                                                                  |
-| `mail_create_input.php` | **WIP**                                                                                  |
-| `mail_send.php`         | **WIP**                                                                                  |
+| `mail_create.php`       | `MessageComposeController` (`create`, `send`) + `MessageComposerService`; bridge redirect |
+| `mail_create_input.php` | `MessageComposeController::search` (recipient autocomplete); bridge redirect |
+| `mail_send.php`         | `MessageComposeController::send`; bridge redirect |
 | `mailer.php`            | **WIP**                                                                                  |
 | `mailto.php`            | **WIP**                                                                                  |
 | `destinataires.php`     | **WIP**                                                                                  |

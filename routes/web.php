@@ -27,6 +27,7 @@ use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Legacy\LegacyBridgeController;
 use App\Http\Controllers\LoginBannerController;
 use App\Http\Controllers\MaintenanceController;
+use App\Http\Controllers\MessageComposeController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\MyPermissionsController;
 use App\Http\Controllers\NotificationAdminController;
@@ -505,6 +506,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/statistics/financial-report/export/csv', [FinancialReportController::class, 'exportCsv'])->name('statistics.financial-report.export.csv')->middleware('permission:53');
     // SMS history: "Historique SMS" (replaces histo_sms.php)
     Route::get('/communication/sms-history', [SmsHistoryController::class, 'index'])->name('communication.sms-history')->middleware('permission:23');
+    // Écrire un message (replaces mail_create.php / mail_send.php / mail_create_input.php)
+    Route::match(['GET', 'POST'], '/communication/compose', [MessageComposeController::class, 'create'])->name('communication.compose')->middleware('permission:43');
+    Route::get('/communication/compose/recipients', [MessageComposeController::class, 'search'])->name('communication.compose.search')->middleware('permission:43');
+    Route::post('/communication/compose/send', [MessageComposeController::class, 'send'])->name('communication.compose.send')->middleware('permission:43');
     Route::get('personnel/{personnel}/photo', [PersonnelController::class, 'photo'])
         ->name('personnel.photo')
         ->middleware('permission:0');

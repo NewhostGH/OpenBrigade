@@ -34,6 +34,7 @@ return [
         'activite.inscription_exterieure' => 'Inscription à une activité extérieure à sa section',
         'renfort.demande' => 'Demande de renfort',
         'competence.expiration' => 'Compétences bientôt expirées',
+        'message.libre' => 'Message écrit par un membre',
     ],
     'tag' => [
         'organisation.nom' => 'Nom de l\'organisation',

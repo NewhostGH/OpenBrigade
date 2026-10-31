@@ -49,6 +49,12 @@
                    class="btn btn-sm btn-outline-secondary" title="{{ __('event.btn_trombinoscope_title') }}">
                     <i class="fas fa-id-badge me-1"></i> {{ __('event.btn_trombinoscope') }}
                 </a>
+                @if(auth()->user()->hasPermission(43))
+                    <a href="{{ route('communication.compose', ['event' => $event->E_CODE]) }}"
+                       class="btn btn-sm btn-outline-secondary" title="{{ __('message.compose_write_participants') }}">
+                        <i class="fas fa-paper-plane"></i>
+                    </a>
+                @endif
                 <a href="{{ route('event.export.participants', $event->E_CODE) }}"
                    class="btn btn-sm btn-outline-secondary" title="{{ __('event.btn_export_xls_title') }}">
                     <i class="fas fa-file-excel me-1"></i> {{ __('event.btn_export_xls') }}

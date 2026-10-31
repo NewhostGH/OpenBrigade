@@ -42,6 +42,9 @@ use stdClass;
  */
 class NotificationEngine
 {
+    /** Queue event key of messages written in Communication ▸ Écrire un message. */
+    public const COMPOSED = 'message.libre';
+
     public function __construct(
         private readonly NotificationService $mail,
         private readonly NotificationSubscriptionService $subscriptions,
@@ -66,6 +69,39 @@ class NotificationEngine
                 $this->queue($event, $notification, $context, $recipient);
                 $queued++;
             }
+        }
+
+        return $queued;
+    }
+
+    /**
+     * A message written by a member (Communication ▸ Écrire un message): the
+     * body is used as a template (##destinataire.prenom## etc. work), wrapped
+     * in the layout and queued like any notification. Returns mails queued.
+     *
+     * @param  list<int>  $personIds
+     */
+    public function compose(array $personIds, string $subject, string $bodyHtml, User $sender): int
+    {
+        if (! $this->mail->isMailAllowed() || $personIds === []) {
+            return 0;
+        }
+
+        $context = new NotificationContext($sender, 'message', null);
+        $template = (object) ['id' => null, 'subject' => $subject, 'body_html' => $bodyHtml, 'body_text' => null];
+        $queued = 0;
+        $seen = [];
+        $people = DB::table('pompier')->whereIn('P_ID', $personIds)->whereNotNull('P_EMAIL')->where('P_EMAIL', '<>', '')
+            ->orderBy('P_NOM')->get(['P_ID', 'P_EMAIL', 'P_PRENOM', 'P_NOM']);
+        foreach ($people as $p) {
+            $email = strtolower(trim((string) $p->P_EMAIL));
+            if (isset($seen[$email])) {
+                continue;
+            }
+            $seen[$email] = true;
+            $this->queue(self::COMPOSED, $template, $context, ['person_id' => (int) $p->P_ID, 'email' => trim((string) $p->P_EMAIL),
+                'first_name' => (string) $p->P_PRENOM, 'last_name' => mb_strtoupper((string) $p->P_NOM)]);
+            $queued++;
         }
 
         return $queued;

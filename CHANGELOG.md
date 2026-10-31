@@ -26,6 +26,14 @@ _Changes landing after 6.0.0 are listed here._
 
   The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
   the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
+- Communication ▸ Écrire un message: send an e-mail or an SMS to chosen members, replacing the
+  eBrigade page.
+  - Recipients are picked by name among the sections you can see, or pre-filled from the member
+    list, a member's profile or an activity ("Écrire aux participants").
+  - E-mails are written in the rich-text editor, use the e-mail layout and appear in the mail
+    queue; `##destinataire.prenom##` greets each recipient by name.
+  - SMS (permission "Envoyer des SMS"): 160 characters, cost warning, logged in the SMS history.
+  - Up to 400 e-mail or 200 SMS recipients; confirmation above 10.
 - Administration ▸ Notifications: GLPI-style HTML notification engine.
   - One notification per event (activity created, validation, cancellation, absence,
     reinforcement request, competences expiring…), with its template and recipients: roles of

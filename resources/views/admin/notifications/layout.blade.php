@@ -35,7 +35,7 @@
 
                 @foreach (['header_html' => 'field_header', 'signature_html' => 'field_signature', 'footer_html' => 'field_footer'] as $field => $label)
                     <label class="form-label mt-2">{{ __('notification.'.$label) }}</label>
-                    @include('admin.notifications._editor', ['name' => $field, 'value' => old($field, $layout->{$field}), 'height' => 90])
+                    <x-ob-html-editor :name="$field" :value="old($field, $layout->{$field})" :height="90" />
                     @if ($field === 'footer_html')
                         <div class="form-text">{{ __('notification.field_footer_hint') }}</div>
                     @endif

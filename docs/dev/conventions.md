@@ -177,6 +177,7 @@ patterns rather than hand-rolling markup.
 | Flash messages | `<x-ob-flash>` (layouts only)        | `resources/views/components/ob-flash.blade.php`                    |
 | Form errors    | `<x-ob-form-errors>`                 | `resources/views/components/ob-form-errors.blade.php`              |
 | Delete button  | `<x-ob-delete-button>`               | `resources/views/components/ob-delete-button.blade.php`            |
+| HTML editor    | `<x-ob-html-editor name=… :value=…>` | `components/ob-html-editor.blade.php` + `js/ob-notification-editor.js` |
 | Confirm prompt | `data-confirm="…"`                   | `resources/js/ob-confirm.js`                                       |
 | Badge          | `<span class="ob-badge ob-badge-*">` | `resources/css/ob-badge.css`                                       |
 | Avatar         | `Personnel::getAvatarUrl()`          | `app/Models/Concerns/HasAvatar.php`                                |
