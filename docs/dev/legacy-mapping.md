@@ -317,8 +317,8 @@ module names only; `images/` mapped at folder granularity.
 | `remplacements.php`     | `app/Http/Controllers/ReplacementController.php` + `resources/views/replacement/index.blade.php`   |
 | `remplacement_edit.php` | `ReplacementController.php` (+ list XLS/CSV export)                                                |
 | `intervention_edit.php` | **WIP**                                                                                            |
-| `repos_saisie.php`      | **WIP**                                                                                            |
-| `repos_save.php`        | **WIP**                                                                                            |
+| `repos_saisie.php`      | `ReposController` (`index`) + `ReposSuggestionService`; bridge redirect |
+| `repos_save.php`        | `ReposController::save` + `WorkAvailabilityService::syncDutyRest` (excuses the matching garde shift); bridge redirect |
 
 ## Planning / calendar
 

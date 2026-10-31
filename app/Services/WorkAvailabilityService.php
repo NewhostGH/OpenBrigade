@@ -20,6 +20,9 @@ use Illuminate\Support\Facades\DB;
  */
 class WorkAvailabilityService
 {
+    /** I_TYPE_PERIODE of a night rest half-day (ReposController). */
+    public const REST_NIGHT = 3;
+
     /** period id => [startHour, endHour) on a 24h clock. */
     private const PERIODS = [1 => [6, 12], 2 => [12, 18], 3 => [18, 24], 4 => [0, 6]];
 
@@ -171,5 +174,36 @@ class WorkAvailabilityService
         [$h, $m] = array_pad(explode(':', $time), 2, '0');
 
         return (int) $h + ((int) $m) / 60;
+    }
+
+    /**
+     * Legacy repos_save.php: a rest half-day excuses the person from the
+     * matching duty shift that day (day rest: shift 1, night rest: shift 2 of
+     * a garde). Only rests added or removed by this save are applied, so
+     * absences recorded for other reasons are left alone.
+     *
+     * @param  list<string>  $added  "Y-m-d|period"
+     * @param  list<string>  $removed  "Y-m-d|period"
+     */
+    public function syncDutyRest(int $personId, array $added, array $removed): void
+    {
+        foreach ([[$added, true], [$removed, false]] as [$halves, $absent]) {
+            foreach ($halves as $half) {
+                [$date, $period] = explode('|', $half);
+                $shift = (int) $period === self::REST_NIGHT ? 2 : 1;
+
+                DB::table('evenement_participation as ep')
+                    ->where('ep.P_ID', $personId)
+                    ->where('ep.EH_ID', $shift)
+                    ->whereExists(fn ($q) => $q->from('evenement_horaire as eh')
+                        ->join('evenement as e', 'e.E_CODE', '=', 'eh.E_CODE')
+                        ->whereColumn('eh.E_CODE', 'ep.E_CODE')->where('eh.EH_ID', $shift)
+                        ->where('e.TE_CODE', 'GAR')->whereDate('eh.EH_DATE_DEBUT', $date))
+                    ->when(! $absent, fn ($q) => $q->where('ep.EP_EXCUSE', 1))
+                    ->update($absent
+                        ? ['EP_ABSENT' => 1, 'EP_EXCUSE' => 1, 'EP_REMINDER' => 0]
+                        : ['EP_ABSENT' => 0, 'EP_EXCUSE' => 0]);
+            }
+        }
     }
 }

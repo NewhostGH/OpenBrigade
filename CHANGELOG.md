@@ -26,6 +26,9 @@ _Changes landing after 6.0.0 are listed here._
 
   The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
   the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
+- Planning ▸ Repos: a rest half-day now excuses the member from the matching duty shift that day
+  (day rest: day shift, night rest: night shift), and removing the rest lifts that excuse, as in
+  eBrigade. The old eBrigade addresses open the native page.
 - Administration ▸ Maintenance ▸ Télémétrie: see exactly what the anonymous "Aider à améliorer
   OpenBrigade" ping sends, when it last went out and whether it arrived, and send it now
   (replaces eBrigade's "Envoyer feedback").

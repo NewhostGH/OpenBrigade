@@ -44,7 +44,6 @@ The **Backlog** is grouped so earlier groups underpin later ones.
 ### Garde: On-call roster (GAR)
 
 - [ ] Automatic piquet/guard generation
-- [ ] Rest periods (`repos_*.php`)
 
 ### Communication (COMM)
 
