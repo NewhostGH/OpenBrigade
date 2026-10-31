@@ -446,7 +446,7 @@ module names only; `images/` mapped at folder granularity.
 
 | Legacy file                        | New implementation                                                                                                                 |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `pdf.php`                          | **WIP**                                                                                                                            |
+| `pdf.php`                          | Partly: `pdf=devis|facture|relance|facturepayee` → `EventBillingController::pdfData` + `ob-pdf-billing.js`; other documents **WIP** |
 | `pdf_asa.php`                      | **WIP**                                                                                                                            |
 | `pdf_attestation_fiscale.php`      | **WIP**                                                                                                                            |
 | `pdf_attestation_formation.php`    | **WIP**                                                                                                                            |

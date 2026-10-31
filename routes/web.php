@@ -144,6 +144,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/events/{code}/billing/{part}', [EventBillingController::class, 'savePart'])->whereIn('part', ['devis', 'facture', 'relance', 'paiement'])->name('event.billing.part')->middleware(['permission:0', 'feature:client']);
     Route::put('/events/{code}/billing/lines/{type}', [EventBillingController::class, 'saveLines'])->whereIn('type', ['devis', 'facture'])->name('event.billing.lines')->middleware(['permission:0', 'feature:client']);
     Route::post('/events/{code}/billing/copy', [EventBillingController::class, 'copyQuote'])->name('event.billing.copy')->middleware(['permission:0', 'feature:client']);
+    Route::get('/events/{code}/billing/pdf-data', [EventBillingController::class, 'pdfData'])->name('event.billing.pdf')->middleware(['permission:0', 'feature:client']);
     Route::delete('/events/{code}/vehicles/{vehicle}', [EventController::class, 'vehicleDetach'])->name('event.vehicle.detach')->middleware('permission:15');
     // Matériel: assign/update-qty/detach equipment (permission 15)
     Route::post('/events/{code}/equipment', [EventController::class, 'equipmentAttach'])->name('event.equipment.attach')->middleware('permission:15');

@@ -17,9 +17,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Section;
 use App\Models\User;
 use App\Services\EventBillingService;
 use App\Services\FeatureService;
+use App\Services\PersonnelExportService;
+use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -138,6 +142,80 @@ class EventBillingController extends Controller
         $this->billing->saveLines((int) $code, $type, $rows);
 
         return redirect()->route('event.billing', [$code, 'part' => $type])->with('success', __('billing.lines_saved'));
+    }
+
+    /**
+     * Data for the PDF documents rendered in the browser (pdf-lib): quote,
+     * invoice, reminder and paid invoice (legacy pdf.php?pdf=devis|facture|
+     * relance|facturepayee), on the section's letterhead.
+     */
+    public function pdfData(Request $request, string $code, PersonnelExportService $export): JsonResponse
+    {
+        $event = $this->event($request, (int) $code);
+        $doc = (string) $request->query('doc', 'devis');
+        abort_unless(in_array($doc, ['devis', 'facture', 'relance', 'acquittee'], true), 404);
+
+        $record = $this->billing->record((int) $code);
+        abort_if($record === null, 404);
+        $part = $doc === 'devis' ? 'devis' : 'facture';
+        $lines = $this->billing->lines((int) $code, $part);
+        $totals = $this->billing->totals($lines);
+        $section = Section::find((int) $event->S_ID);
+        $sec = DB::table('section')->where('S_ID', $event->S_ID)->first();
+        $deposit = (float) ($record->{$part.'_acompte'} ?? 0);
+
+        return response()->json([
+            'doc' => $doc,
+            'title' => __('billing.pdf_title.'.$doc),
+            'number' => (string) ($record->{$part.'_numero'} ?? ''),
+            'date' => $this->frDate($doc === 'relance' ? ($record->relance_date ?? now()) : ($record->{$part.'_date'} ?? now())),
+            'letterhead' => $export->letterheadConfig($section),
+            'issuer' => [
+                'name' => (string) ($sec->S_DESCRIPTION ?? ''),
+                'lines' => array_values(array_filter([
+                    $sec->S_ADDRESS ?? null,
+                    trim(($sec->S_ZIP_CODE ?? '').' '.($sec->S_CITY ?? '')),
+                    ! empty($sec->S_PHONE) ? __('billing.pdf_phone', ['phone' => $sec->S_PHONE]) : null,
+                    ($sec->S_EMAIL ?? null) ?: null,
+                    ! empty($sec->S_SIRET) ? __('billing.pdf_siret', ['siret' => $sec->S_SIRET]) : null,
+                ])),
+            ],
+            'client' => array_values(array_filter([
+                $record->{$part.'_orga'} ?? null,
+                trim(($record->{$part.'_civilite'} ?? '').' '.($record->{$part.'_contact'} ?? '')),
+                $record->{$part.'_adresse'} ?? null,
+                trim(($record->{$part.'_cp'} ?? '').' '.($record->{$part.'_ville'} ?? '')),
+                $record->{$part.'_email'} ?? null,
+            ])),
+            'activity' => [
+                'label' => (string) $event->E_LIBELLE,
+                'place' => (string) ($record->{$part.'_lieu'} ?? ''),
+                'dates' => (string) ($record->{$part.'_date_heure'} ?? ''),
+            ],
+            'intro' => (string) ($doc === 'devis' ? ($sec->s_devis_debut ?? '') : ($sec->s_facture_debut ?? '')),
+            'closing' => (string) ($doc === 'devis' ? ($sec->s_devis_fin ?? '') : ($sec->s_facture_fin ?? '')),
+            'lines' => array_map(fn ($l) => [
+                'label' => (string) $l->ef_txt, 'qty' => (int) $l->ef_qte, 'price' => (float) $l->ef_pu,
+                'discount' => (float) $l->ef_rem, 'vat' => (float) ($l->ef_tva ?? 0),
+                'total' => round((int) $l->ef_qte * (float) $l->ef_pu * (100 - (float) $l->ef_rem) / 100, 2),
+            ], $lines),
+            'totals' => $totals + ['deposit' => $deposit, 'due' => round($totals['ttc'] - $deposit, 2)],
+            'vatMention' => $totals['tva'] > 0 ? null : __('billing.pdf_no_vat'),
+            'comment' => (string) ($record->{$part.'_comment'} ?? ''),
+            'reminder' => $doc === 'relance' ? [
+                'number' => (int) ($record->relance_num ?? 1),
+                'comment' => (string) ($record->relance_comment ?? ''),
+                'invoiceDate' => $this->frDate($record->facture_date ?? null),
+            ] : null,
+            'paid' => $doc === 'acquittee' ? $this->frDate($record->paiement_date ?? null) : null,
+            'labels' => __('billing.pdf'),
+            'filename' => $doc.'-'.($record->{$part.'_numero'} ?: $code).'.pdf',
+        ]);
+    }
+
+    private function frDate(mixed $date): string
+    {
+        return $date ? Carbon::parse($date)->format('d/m/Y') : '';
     }
 
     public function copyQuote(Request $request, string $code): RedirectResponse

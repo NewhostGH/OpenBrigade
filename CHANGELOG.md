@@ -35,6 +35,9 @@ _Changes landing after 6.0.0 are listed here._
     invoice can take over the quote's lines.
   - Invoice numbers are suggested per section and year (2026-0001…) and checked for duplicates.
   - Setting a quote amount notifies the section's accounting (editable notification "Devis émis").
+  - PDF documents for the quote, the invoice, the reminder and the paid invoice, on the section's
+    letterhead with its quote / invoice texts, the lines and totals (excl. tax, VAT, incl. tax,
+    deposit, balance due), and "TVA non applicable, article 293 B du CGI" when there is no VAT.
 - Activités: a price per participant (field "Tarif" on the activity) and, per participant, the
   amount, paid, payment method, cheque number and payer, shown as a badge in the participant list.
 - Activités ▸ Équipages: for each shift, seat the participants in the roles of each engaged

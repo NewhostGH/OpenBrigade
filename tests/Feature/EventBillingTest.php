@@ -6,6 +6,8 @@ use App\Services\EventBillingService;
 use App\Services\FeatureService;
 use App\Services\NotificationService;
 use App\Services\PermissionResolver;
+use App\Services\PersonnelExportService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -218,4 +220,32 @@ test('the billing page needs the client feature, a client type, and a responsabl
 
     $event->TE_CODE = 'REN';
     expect(EventBillingController::allowed($chief, $event))->toBeFalse();
+});
+
+test('the PDF data carries the client, lines, totals with deposit and the paid date', function () {
+    $features = Mockery::mock(FeatureService::class);
+    $features->shouldReceive('isEnabled')->andReturn(true);
+    app()->instance(FeatureService::class, $features);
+    $billing = app(EventBillingService::class);
+    $billing->saveLines(100, 'facture', [line('Formation PSC1', 10, 60.0)]);
+    $billing->savePart(100, 'facture', ['facture_numero' => '2026-0001', 'facture_date' => '2026-11-20', 'facture_acompte' => 100,
+        'facture_orga' => 'Mairie de Valence'], billingUser());
+    $billing->savePart(100, 'paiement', ['paiement_date' => '2026-12-01'], billingUser());
+
+    /** @var User&MockInterface $chief */
+    $chief = Mockery::mock(User::class)->makePartial();
+    $chief->forceFill(['P_ID' => 7]);
+    $chief->shouldReceive('hasPermissionInSection')->andReturn(false);
+    $request = Request::create('/events/100/billing/pdf-data', 'GET', ['doc' => 'acquittee']);
+    $request->setUserResolver(fn () => $chief);
+
+    $data = app(EventBillingController::class)->pdfData($request, '100', app(PersonnelExportService::class))->getData(true);
+
+    expect($data['title'])->toBe('FACTURE ACQUITTÉE')
+        ->and($data['number'])->toBe('2026-0001')
+        ->and($data['client'][0])->toBe('Mairie de Valence')
+        ->and($data['lines'][0]['total'])->toEqual(600)
+        ->and($data['totals']['due'])->toEqual(500)
+        ->and($data['paid'])->toBe('01/12/2026')
+        ->and($data['vatMention'])->toContain('293 B');
 });

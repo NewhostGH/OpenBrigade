@@ -39,7 +39,6 @@ The **Backlog** is grouped so earlier groups underpin later ones.
 ### Activité: Events & Interventions (ACT)
 
 - [ ] Editable PDF for conventions
-- [ ] Billing PDF documents: quote, invoice, reminder, paid invoice (#15 part B)
 
 ### Garde: On-call roster (GAR)
 

@@ -22,7 +22,30 @@
             </span>
         </x-slot:title>
         <x-slot:actions>
-            <a href="{{ route('event.show', $event->E_CODE) }}" class="btn btn-sm btn-light"><i class="fas fa-arrow-left me-1"></i>{{ __('billing.back') }}</a>
+            <div class="d-flex gap-2">
+                @php
+                    $pdfDocs = match ($part) {
+                        'devis' => ['devis'],
+                        'facture' => ['facture'],
+                        'relance' => ['relance'],
+                        default => ['acquittee'],
+                    };
+                    $pdfReady = $exists && match ($part) {
+                        'devis' => ! empty($lines['devis']),
+                        'facture' => ! empty($lines['facture']),
+                        'relance' => ! empty($values['relance_date']),
+                        default => ! empty($values['paiement_date']) && ! empty($lines['facture']),
+                    };
+                @endphp
+                @foreach ($pdfDocs as $doc)
+                    <button type="button" class="btn btn-sm btn-outline-secondary" @disabled(! $pdfReady)
+                            data-billing-pdf="{{ route('event.billing.pdf', [$event->E_CODE, 'doc' => $doc]) }}" data-error="{{ __('billing.pdf.error') }}"
+                            @unless ($pdfReady) title="{{ __('billing.pdf_not_ready') }}" @endunless>
+                        <i class="fas fa-file-pdf me-1 text-danger"></i>{{ __('billing.pdf_button.'.$doc) }}
+                    </button>
+                @endforeach
+                <a href="{{ route('event.show', $event->E_CODE) }}" class="btn btn-sm btn-light"><i class="fas fa-arrow-left me-1"></i>{{ __('billing.back') }}</a>
+            </div>
         </x-slot:actions>
 
         @unless ($exists)
@@ -213,6 +236,7 @@
 @endsection
 
 @push('scripts')
+<script type="module" src="{{ Vite::asset('resources/js/ob-pdf-billing.js') }}"></script>
 <script>
     (function () {
         var form = document.getElementById('billingLines');
