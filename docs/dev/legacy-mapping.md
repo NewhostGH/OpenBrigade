@@ -465,7 +465,7 @@ module names only; `images/` mapped at folder granularity.
 | ----------------------- | ----------------------------------------------------------------------------------------------- |
 | `export.php`            | **WIP** (per-module XLS/CSV exports exist on individual controllers)                            |
 | `export-html.php`       | **WIP**                                                                                         |
-| `export-sql.php`        | **WIP**                                                                                         |
+| `export-sql.php`        | Partly: "facturation" group → `BillingReportController` + `BillingReportService`; other reports **WIP** (#38) |
 | `export-sql-liste.php`  | **WIP**                                                                                         |
 | `export-tcd.php`        | **WIP**                                                                                         |
 | `export-txt.php`        | **WIP**                                                                                         |

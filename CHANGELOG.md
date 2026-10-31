@@ -26,6 +26,11 @@ _Changes landing after 6.0.0 are listed here._
 
   The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
   the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
+- Clients ▸ Suivi de facturation (accounting, permission 29): the eBrigade billing reports,
+  for a period, a section and an activity type, with totals and XLS / CSV export: commercial
+  follow-up, quote-to-payment recap, activities to invoice, unpaid activities, unpaid invoices,
+  paid invoices, all invoices, turnover (with or without reinforcements), money received
+  (activities and participants who paid their price) and cancelled activities.
 - Activités ▸ Facturation, for activity types that bill a client (feature "Clients"), replacing
   the eBrigade "Client" tab. Open to the activity's responsables and accounting (permission 29).
   - Quote, invoice, payment reminder and payment, with the client details taken from the

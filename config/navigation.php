@@ -86,6 +86,7 @@ return [
             'items' => [
                 ['key' => 'companies.list', 'label' => 'Liste', 'url' => '/companies', 'icon' => 'list', 'permission' => 29, 'feature' => 'client'],
                 ['key' => 'companies.billable', 'label' => 'Éléments facturables', 'url' => '/billable-elements', 'icon' => 'file-invoice-dollar', 'permission' => 29, 'feature' => 'client'],
+                ['key' => 'companies.billing', 'label' => 'Suivi de facturation', 'url' => '/billing/reports', 'icon' => 'chart-line', 'permission' => 29, 'feature' => 'client'],
             ],
         ],
 
