@@ -35,6 +35,7 @@ return [
         'renfort.demande' => 'Demande de renfort',
         'competence.expiration' => 'Compétences bientôt expirées',
         'message.libre' => 'Message écrit par un membre',
+        'message.alerte' => 'Alerte des bénévoles',
     ],
     'tag' => [
         'organisation.nom' => 'Nom de l\'organisation',

@@ -26,6 +26,10 @@ _Changes landing after 6.0.0 are listed here._
 
   The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
   the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
+- Communication ▸ Alerte: alert every member of a section and its subsections by e-mail or SMS,
+  with no recipient limit, replacing the eBrigade page. Narrow it to holders of a competence
+  (expired ones are left out) and/or to members available on a given day; the number of
+  recipients updates as you choose.
 - Communication ▸ Écrire un message: send an e-mail or an SMS to chosen members, replacing the
   eBrigade page.
   - Recipients are picked by name among the sections you can see, or pre-filled from the member

@@ -106,7 +106,7 @@ return [
             'icon' => 'envelope',
             'items' => [
                 ['key' => 'comm.chat',    'label' => 'Chat',    'url' => '/legacy/chat.php',           'icon' => 'comments',  'permission' => 51],
-                ['key' => 'comm.alert',   'label' => 'Alerte',  'url' => '/legacy/alerte_create.php',  'icon' => 'bell',      'permission' => 43],
+                ['key' => 'comm.alert',   'label' => 'Alerte',  'url' => '/communication/alert',       'icon' => 'bell',      'permission' => 43],
                 ['key' => 'comm.message', 'label' => 'Message', 'url' => '/communication/compose',      'icon' => 'paper-plane', 'permission' => 43],
                 ['key' => 'comm.sms_history', 'label' => 'Historique SMS', 'url' => '/communication/sms-history', 'icon' => 'sms', 'permission' => 23],
             ],

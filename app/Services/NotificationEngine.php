@@ -45,6 +45,9 @@ class NotificationEngine
     /** Queue event key of messages written in Communication ▸ Écrire un message. */
     public const COMPOSED = 'message.libre';
 
+    /** Queue event key of Communication ▸ Alerte. */
+    public const ALERT = 'message.alerte';
+
     public function __construct(
         private readonly NotificationService $mail,
         private readonly NotificationSubscriptionService $subscriptions,
@@ -81,7 +84,7 @@ class NotificationEngine
      *
      * @param  list<int>  $personIds
      */
-    public function compose(array $personIds, string $subject, string $bodyHtml, User $sender): int
+    public function compose(array $personIds, string $subject, string $bodyHtml, User $sender, string $event = self::COMPOSED): int
     {
         if (! $this->mail->isMailAllowed() || $personIds === []) {
             return 0;
@@ -99,7 +102,7 @@ class NotificationEngine
                 continue;
             }
             $seen[$email] = true;
-            $this->queue(self::COMPOSED, $template, $context, ['person_id' => (int) $p->P_ID, 'email' => trim((string) $p->P_EMAIL),
+            $this->queue($event, $template, $context, ['person_id' => (int) $p->P_ID, 'email' => trim((string) $p->P_EMAIL),
                 'first_name' => (string) $p->P_PRENOM, 'last_name' => mb_strtoupper((string) $p->P_NOM)]);
             $queued++;
         }

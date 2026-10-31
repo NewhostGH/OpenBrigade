@@ -81,15 +81,47 @@ class MessageComposerService
     }
 
     /**
+     * Communication ▸ Alerte (legacy alerte_create.php): active internal members
+     * of a section and its subsections (home section, secondary membership or
+     * organigramme role), optionally holding a competence that has not expired
+     * and/or available on a date.
+     *
+     * @return list<int>
+     */
+    public function alertRecipients(int $sectionId, ?int $competence = null, ?string $date = null): array
+    {
+        $family = $this->scope->descendantIds($sectionId);
+        $visible = $this->scope->visibleSectionIds();
+        if ($visible !== null && ! in_array($sectionId, $visible, true)) {
+            return [];
+        }
+
+        return DB::table('pompier as p')
+            ->where('p.P_OLD_MEMBER', 0)
+            ->where('p.P_STATUT', '<>', 'EXT')
+            ->where(fn ($q) => $q->whereIn('p.P_SECTION', $family)
+                ->orWhereExists(fn ($e) => $e->from('ob_personnel_section as ps')
+                    ->whereColumn('ps.person_id', 'p.P_ID')->whereIn('ps.section_id', $family))
+                ->orWhereExists(fn ($e) => $e->from('ob_user_assignment as ua')
+                    ->whereColumn('ua.person_id', 'p.P_ID')->whereIn('ua.section_id', $family)))
+            ->when($competence !== null, fn ($q) => $q->whereExists(fn ($e) => $e->from('qualification as q')
+                ->whereColumn('q.P_ID', 'p.P_ID')->where('q.PS_ID', $competence)->where('q.Q_VAL', '>', 0)
+                ->where(fn ($x) => $x->whereNull('q.Q_EXPIRATION')->orWhere('q.Q_EXPIRATION', '>=', now()->toDateString()))))
+            ->when($date !== null, fn ($q) => $q->whereExists(fn ($e) => $e->from('disponibilite as d')
+                ->whereColumn('d.P_ID', 'p.P_ID')->where('d.D_DATE', $date)))
+            ->distinct()->pluck('p.P_ID')->map(fn ($v) => (int) $v)->all();
+    }
+
+    /**
      * @param  list<int>  $ids  already restricted to members(ids:)
      * @return array{sent: int, skipped: int}
      */
-    public function sendMail(array $ids, string $subject, string $bodyHtml, User $sender): array
+    public function sendMail(array $ids, string $subject, string $bodyHtml, User $sender, string $event = NotificationEngine::COMPOSED): array
     {
         $members = $this->members(ids: $ids);
         $withEmail = $members->where('has_email', true)->pluck('P_ID')->all();
-        $sent = $this->engine->compose($withEmail, $subject, $bodyHtml, $sender);
-        Audit::activity('message.mail_sent', ['recipients' => $sent]);
+        $sent = $this->engine->compose($withEmail, $subject, $bodyHtml, $sender, $event);
+        Audit::activity('message.mail_sent', ['recipients' => $sent, 'event' => $event]);
 
         return ['sent' => $sent, 'skipped' => $members->count() - count($withEmail)];
     }

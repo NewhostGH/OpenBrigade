@@ -29,6 +29,11 @@ queue (event `message.libre`, no notification to configure). Their body accepts 
 tags, for example `##destinataire.prenom##`. Limits: 400 e-mail and 200 SMS recipients; SMS
 need permission 23 and are logged in the SMS history.
 
+Communication ▸ Alerte (permission 43) sends the same kind of message, without a recipient
+limit, to every active internal member of a section and its subsections (home section,
+secondary membership or organigramme role), optionally narrowed to holders of a competence
+that has not expired and/or members available on a date. Queue event: `message.alerte`.
+
 The factory notifications reproduce the eBrigade messages. "Rétablir le paramétrage
 d'origine" restores an event's template and recipients.
 

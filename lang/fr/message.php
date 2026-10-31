@@ -56,4 +56,16 @@ return [
     'compose_skipped' => '{1} 1 destinataire sans coordonnée a été ignoré.|[2,*] :count destinataires sans coordonnée ont été ignorés.',
     'compose_write_participants' => 'Écrire aux participants',
     'compose_write_member' => 'Envoyer un message',
+
+    // ── Alerte (legacy alerte_create.php) ──────────────────────────────────
+    'alert_title' => 'Alerte',
+    'alert_hint' => 'Envoie un message à tous les membres d\'une section et de ses sous-sections, sans limite de nombre.',
+    'alert_section' => 'Section (et sous-sections)',
+    'alert_competence' => 'Compétence',
+    'alert_competence_all' => 'Toutes',
+    'alert_competence_hint' => 'Seules les compétences non expirées sont prises en compte.',
+    'alert_date' => 'Disponibles le',
+    'alert_date_all' => 'Disponibles ou non',
+    'alert_count' => '{0} Aucun destinataire|{1} 1 destinataire|[2,*] :count destinataires',
+    'alert_nobody' => 'Aucun membre ne correspond à ces critères.',
 ];

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AlertController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\BackupController;
@@ -510,6 +511,10 @@ Route::middleware('auth')->group(function () {
     Route::match(['GET', 'POST'], '/communication/compose', [MessageComposeController::class, 'create'])->name('communication.compose')->middleware('permission:43');
     Route::get('/communication/compose/recipients', [MessageComposeController::class, 'search'])->name('communication.compose.search')->middleware('permission:43');
     Route::post('/communication/compose/send', [MessageComposeController::class, 'send'])->name('communication.compose.send')->middleware('permission:43');
+    // Alerte (replaces alerte_create.php / alerte_send.php)
+    Route::get('/communication/alert', [AlertController::class, 'create'])->name('communication.alert')->middleware('permission:43');
+    Route::get('/communication/alert/count', [AlertController::class, 'count'])->name('communication.alert.count')->middleware('permission:43');
+    Route::post('/communication/alert/send', [AlertController::class, 'send'])->name('communication.alert.send')->middleware('permission:43');
     Route::get('personnel/{personnel}/photo', [PersonnelController::class, 'photo'])
         ->name('personnel.photo')
         ->middleware('permission:0');

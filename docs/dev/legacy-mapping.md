@@ -359,8 +359,8 @@ module names only; `images/` mapped at folder granularity.
 | `destinataires.php`     | **WIP**                                                                                  |
 | `chat.php`              | **WIP**                                                                                  |
 | `chat_message.php`      | **WIP**                                                                                  |
-| `alerte_create.php`     | **WIP**                                                                                  |
-| `alerte_send.php`       | **WIP**                                                                                  |
+| `alerte_create.php`     | `AlertController` (`create`, `count`) + `MessageComposerService::alertRecipients`; bridge redirect |
+| `alerte_send.php`       | `AlertController::send`; bridge redirect |
 | `reminder.php`          | **WIP**                                                                                  |
 | `histo_sms.php`         | **WIP**                                                                                  |
 | `push_monitor.php`      | **WIP**                                                                                  |
