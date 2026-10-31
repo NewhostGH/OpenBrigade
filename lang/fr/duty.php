@@ -149,6 +149,7 @@ return [
     'roster_understaffed' => 'Effectif incomplet',
     'roster_salaried_badge' => 'salarié',
     'roster_open' => 'Ouvrir la garde',
+    'roster_open_full' => 'Tableau complet',
     'roster_empty_shift' => 'Personne',
     'roster_no_day' => 'Choisissez au moins un jour.',
     'roster_exists' => 'Le tableau de ce mois existe déjà.',

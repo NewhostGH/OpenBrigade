@@ -35,7 +35,8 @@ _Changes landing after 6.0.0 are listed here._
   - The roster stays hidden from members until it is published; publishing can e-mail each
     person their shifts. A month can be deleted.
   - Garde ▸ Calendrier shows each shift with its staffing (green when complete, red when short),
-    linked to the duty activity.
+    linked to the duty activity; Garde du jour, de la semaine and du mois list the shifts with the
+    people on duty and their phone numbers.
   - Garde ▸ Types de garde gains required competences per shift, the salaried-staff default and
     the rotation of sub-sections.
 - Planning ▸ Repos: a rest half-day now excuses the member from the matching duty shift that day

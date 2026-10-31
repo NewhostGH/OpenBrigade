@@ -247,6 +247,61 @@ class DutyRosterService
     }
 
     /**
+     * Roster shifts starting between $from and $to (inclusive dates), with
+     * their people and staffing, for the duty views and the calendar. A hidden
+     * month only shows to members holding permission 5 in its section.
+     *
+     * @param  list<int>|null  $sections  restrict to these sections (null: all)
+     * @return list<array{code: int, shift: int, type: string, start: CarbonImmutable, end: CarbonImmutable, published: bool, section: string, people: list<array{id: int, name: string, phone: string}>, filled: int, required: int}>
+     */
+    public function shiftsBetween(CarbonImmutable $from, CarbonImmutable $to, User $viewer, ?array $sections = null): array
+    {
+        $rows = DB::table('evenement_horaire as eh')
+            ->join('evenement as e', 'e.E_CODE', '=', 'eh.E_CODE')
+            ->join('type_garde as t', 't.EQ_ID', '=', 'e.E_EQUIPE')
+            ->leftJoin('section as s', 's.S_ID', '=', 'eh.SECTION_GARDE')
+            ->leftJoin('evenement_competences as ec', fn ($j) => $j->on('ec.E_CODE', '=', 'eh.E_CODE')->on('ec.EH_ID', '=', 'eh.EH_ID')->where('ec.PS_ID', 0))
+            ->where('e.TE_CODE', 'GAR')->where('e.E_CANCELED', 0)
+            ->whereBetween('eh.EH_DATE_DEBUT', [$from->toDateString(), $to->toDateString()])
+            ->when($sections !== null, fn ($q) => $q->whereIn('e.S_ID', $sections))
+            ->orderBy('eh.EH_DATE_DEBUT')->orderBy('eh.EH_DEBUT')
+            ->get(['eh.E_CODE', 'eh.EH_ID', 'eh.EH_DATE_DEBUT', 'eh.EH_DATE_FIN', 'eh.EH_DEBUT', 'eh.EH_FIN',
+                'e.S_ID', 'e.E_VISIBLE_INSIDE', 't.EQ_NOM', 'ec.NB', 's.S_CODE'])
+            ->filter(fn ($r) => (int) $r->E_VISIBLE_INSIDE === 1 || $viewer->hasPermissionInSection(5, (int) $r->S_ID))
+            ->values();
+        if ($rows->isEmpty()) {
+            return [];
+        }
+
+        $people = DB::table('evenement_participation as ep')->join('pompier as p', 'p.P_ID', '=', 'ep.P_ID')
+            ->whereIn('ep.E_CODE', $rows->pluck('E_CODE')->unique())
+            ->where(fn ($q) => $q->where('ep.EP_ABSENT', 0)->orWhereNull('ep.EP_ABSENT'))
+            ->orderBy('p.P_NOM')->get(['ep.E_CODE', 'ep.EH_ID', 'p.P_ID', 'p.P_NOM', 'p.P_PRENOM', 'p.P_PHONE'])
+            ->groupBy(fn ($r) => $r->E_CODE.'-'.$r->EH_ID);
+
+        return $rows->map(function ($r) use ($people) {
+            $start = CarbonImmutable::parse($r->EH_DATE_DEBUT.' '.$r->EH_DEBUT);
+            $end = CarbonImmutable::parse(($r->EH_DATE_FIN ?: $r->EH_DATE_DEBUT).' '.$r->EH_FIN);
+            $list = ($people[$r->E_CODE.'-'.$r->EH_ID] ?? collect())->map(fn ($p) => [
+                'id' => (int) $p->P_ID, 'name' => mb_strtoupper((string) $p->P_NOM).' '.$p->P_PRENOM, 'phone' => (string) ($p->P_PHONE ?? ''),
+            ])->values()->all();
+
+            return [
+                'code' => (int) $r->E_CODE,
+                'shift' => (int) $r->EH_ID,
+                'type' => (string) $r->EQ_NOM,
+                'start' => $start,
+                'end' => $end->lte($start) ? $end->addDay() : $end,
+                'published' => (int) $r->E_VISIBLE_INSIDE === 1,
+                'section' => (string) ($r->S_CODE ?? ''),
+                'people' => $list,
+                'filled' => count($list),
+                'required' => (int) ($r->NB ?? 0),
+            ];
+        })->all();
+    }
+
+    /**
      * Section on duty for a shift (legacy get_section_pro_jour): with a work
      * regime of N teams and a reference date, the N sub-sections of the
      * "assuré par" centre take turns day after day, from their S_ORDER.

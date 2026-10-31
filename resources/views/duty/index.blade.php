@@ -13,6 +13,10 @@
     <x-duty-period-nav active="week" />
 </div>
 
+<div class="mx-3 mt-3">
+    @include('duty.partials.roster-shifts', ['rosterShifts' => $rosterShifts ?? [], 'showDate' => true])
+</div>
+
 <div class="ob-toolbar mx-3">
     <div class="ob-toolbar-title">
         <h1>{{ __('duty.title_schedule') }}</h1>

@@ -123,6 +123,7 @@ beforeEach(function () {
         $t->string('P_NOM');
         $t->string('P_PRENOM');
         $t->string('P_EMAIL')->default('');
+        $t->string('P_PHONE')->nullable();
         $t->string('P_STATUT')->default('BEN');
         $t->string('P_REGIME')->nullable();
         $t->integer('P_SECTION');
@@ -251,4 +252,26 @@ test('a month parameter keeps its month even on the 31st', function () {
     $view = app(DutyRosterController::class)->index($request);
 
     expect($view->getData()['month']->format('Y-m'))->toBe('2026-11');
+});
+
+test('duty views list shifts with their people; a hidden month only shows to managers', function () {
+    $roster = app(DutyRosterService::class);
+    $roster->create(7, 2026, 11, [7], vehicles: false, salaried: true, by: rosterUser());
+    $range = [CarbonImmutable::parse('2026-11-01'), CarbonImmutable::parse('2026-11-30')];
+
+    /** @var User&MockInterface $manager */
+    $manager = Mockery::mock(User::class)->makePartial();
+    $manager->shouldReceive('hasPermissionInSection')->andReturn(true);
+    /** @var User&MockInterface $member */
+    $member = Mockery::mock(User::class)->makePartial();
+    $member->shouldReceive('hasPermissionInSection')->andReturn(false);
+
+    $shifts = $roster->shiftsBetween(...[...$range, $manager]);
+    expect($shifts)->toHaveCount(2)
+        ->and($shifts[0]['people'][0]['name'])->toBe('PRO Paul')
+        ->and($shifts[1]['end']->toDateString())->toBe('2026-11-08')
+        ->and($roster->shiftsBetween(...[...$range, $member]))->toBe([]);
+
+    $roster->setPublished(7, 2026, 11, true, mail: false, by: rosterUser());
+    expect($roster->shiftsBetween(...[...$range, $member]))->toHaveCount(2);
 });

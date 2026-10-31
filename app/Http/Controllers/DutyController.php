@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\DutyRosterService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
 use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -77,47 +78,43 @@ class DutyController extends Controller
     }
 
     /**
-     * Duty roster shifts (Garde ▸ Tableau de garde) in the range: one entry per
-     * day/night shift, green when staffed, red when short, linked to the
-     * activity. A hidden month only shows to members who manage its duties.
+     * Duty roster shifts (Garde ▸ Tableau de garde) in the range, for the
+     * calendar: green when staffed, red when short, linked to the activity.
      *
-     * @return Collection<int, array{title: string, start: string, end: string, url: string, color: string}>
+     * @return list<array{title: string, start: string, end: string, url: string, color: string}>
      */
-    private function rosterShifts(Request $request, string $from, string $to): Collection
+    private function rosterShifts(Request $request, string $from, string $to): array
     {
-        $user = $request->user();
-        $shifts = DB::table('evenement_horaire as eh')
-            ->join('evenement as e', 'e.E_CODE', '=', 'eh.E_CODE')
-            ->join('type_garde as t', 't.EQ_ID', '=', 'e.E_EQUIPE')
-            ->leftJoin('evenement_competences as ec', fn ($j) => $j->on('ec.E_CODE', '=', 'eh.E_CODE')->on('ec.EH_ID', '=', 'eh.EH_ID')->where('ec.PS_ID', 0))
-            ->where('e.TE_CODE', 'GAR')->where('e.E_CANCELED', 0)
-            ->where('eh.EH_DATE_DEBUT', '<=', substr($to, 0, 10))
-            ->where('eh.EH_DATE_FIN', '>=', substr($from, 0, 10))
-            ->select('eh.E_CODE', 'eh.EH_ID', 'eh.EH_DATE_DEBUT', 'eh.EH_DATE_FIN', 'eh.EH_DEBUT', 'eh.EH_FIN',
-                'e.S_ID', 'e.E_VISIBLE_INSIDE', 't.EQ_NOM', 'ec.NB')
-            ->selectSub(fn ($q) => $q->from('evenement_participation as ep')->selectRaw('count(*)')
-                ->whereColumn('ep.E_CODE', 'eh.E_CODE')->whereColumn('ep.EH_ID', 'eh.EH_ID')
-                ->where(fn ($w) => $w->where('ep.EP_ABSENT', 0)->orWhereNull('ep.EP_ABSENT')), 'filled');
-        $this->sectionScope->apply($shifts, 'e.S_ID', $this->sectionScope->sectionFilter($request));
+        $shifts = app(DutyRosterService::class)->shiftsBetween(
+            CarbonImmutable::parse(substr($from, 0, 10))->subDay(), CarbonImmutable::parse(substr($to, 0, 10)),
+            $request->user(), $this->rosterSections($request),
+        );
 
-        return $shifts->get()
-            ->filter(fn ($s) => (int) $s->E_VISIBLE_INSIDE === 1 || $user->hasPermissionInSection(5, (int) $s->S_ID))
-            ->map(function ($s) {
-                $required = (int) ($s->NB ?? 0);
-                $short = $required > 0 && (int) $s->filled < $required;
-                $start = Carbon::parse($s->EH_DATE_DEBUT.' '.$s->EH_DEBUT);
-                $end = Carbon::parse(($s->EH_DATE_FIN ?: $s->EH_DATE_DEBUT).' '.$s->EH_FIN);
+        return array_map(fn (array $s) => [
+            'title' => $s['type'].' · '.__($s['shift'] === 2 ? 'duty.roster_night' : 'duty.roster_day')
+                .' · '.__('duty.roster_staffing', ['filled' => $s['filled'], 'required' => $s['required'] ?: '-'])
+                .($s['published'] ? '' : ' ('.__('duty.roster_status_hidden').')'),
+            'start' => $s['start']->toIso8601String(),
+            'end' => $s['end']->toIso8601String(),
+            'url' => route('event.show', $s['code']),
+            'color' => $s['required'] > 0 && $s['filled'] < $s['required'] ? '#C0392B' : '#2E7D32',
+        ], $shifts);
+    }
 
-                return [
-                    'title' => $s->EQ_NOM.' · '.__((int) $s->EH_ID === 2 ? 'duty.roster_night' : 'duty.roster_day')
-                        .' · '.__('duty.roster_staffing', ['filled' => (int) $s->filled, 'required' => $required ?: '-'])
-                        .((int) $s->E_VISIBLE_INSIDE === 1 ? '' : ' ('.__('duty.roster_status_hidden').')'),
-                    'start' => $start->toIso8601String(),
-                    'end' => ($end->lte($start) ? $end->addDay() : $end)->toIso8601String(),
-                    'url' => route('event.show', $s->E_CODE),
-                    'color' => $short ? '#C0392B' : '#2E7D32',
-                ];
-            })->values();
+    /**
+     * Sections whose rosters the duty pages show: the requested section filter
+     * (with subsections), or every section the member can see.
+     *
+     * @return list<int>|null
+     */
+    private function rosterSections(Request $request): ?array
+    {
+        $filter = $this->sectionScope->sectionFilter($request);
+        if ($filter !== null && $filter > 0) {
+            return $this->sectionScope->descendantIds($filter);
+        }
+
+        return $this->sectionScope->visibleSectionIds();
     }
 
     /**
@@ -193,8 +190,12 @@ class DutyController extends Controller
             ->pluck('g.GP_DESCRIPTION')
             ->toArray();
 
+        $rosterShifts = app(DutyRosterService::class)->shiftsBetween(
+            CarbonImmutable::parse($monday->toDateString()), CarbonImmutable::parse($sunday->toDateString()),
+            $request->user(), $this->rosterSections($request));
+
         return view('duty.index', compact(
-            'days', 'monday', 'sunday', 'prevWeek', 'nextWeek', 'weekOffset', 'roles'
+            'days', 'monday', 'sunday', 'prevWeek', 'nextWeek', 'weekOffset', 'roles', 'rosterShifts'
         ));
     }
 
@@ -230,7 +231,13 @@ class DutyController extends Controller
 
         $byRole = $slots->groupBy('GP_DESCRIPTION');
 
-        return view('duty.today', compact('slots', 'byRole', 'day'));
+        // Shifts starting today, plus last night's still running this morning.
+        $rosterShifts = array_values(array_filter(
+            app(DutyRosterService::class)->shiftsBetween(CarbonImmutable::today()->subDay(), CarbonImmutable::today(), $request->user(), $this->rosterSections($request)),
+            fn (array $s) => $s['start']->isToday() || $s['end']->isAfter(CarbonImmutable::today()),
+        ));
+
+        return view('duty.today', compact('slots', 'byRole', 'day', 'rosterShifts'));
     }
 
     /**
@@ -247,8 +254,11 @@ class DutyController extends Controller
         $nextMonth = $month === 12 ? 1 : $month + 1;
         $nextYear = $month === 12 ? $year + 1 : $year;
 
+        $firstDay = CarbonImmutable::create($year, $month, 1);
+        $rosterShifts = app(DutyRosterService::class)->shiftsBetween($firstDay, $firstDay->endOfMonth(), $request->user(), $this->rosterSections($request));
+
         return view('duty.on-call', compact(
-            'slots', 'month', 'year', 'first',
+            'slots', 'month', 'year', 'first', 'rosterShifts',
             'prevMonth', 'prevYear', 'nextMonth', 'nextYear'
         ) + ['columns' => $this->onCallColumns()]);
     }
