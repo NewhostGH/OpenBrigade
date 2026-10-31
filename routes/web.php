@@ -20,6 +20,7 @@ use App\Http\Controllers\DutyController;
 use App\Http\Controllers\DutyRosterController;
 use App\Http\Controllers\DutyTypeController;
 use App\Http\Controllers\EquipmentController;
+use App\Http\Controllers\EventBillingController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventFeedController;
 use App\Http\Controllers\EventSeatController;
@@ -138,6 +139,11 @@ Route::middleware('auth')->group(function () {
     // Équipages: vehicle seats per shift (replaces save_piquet.php / automaticPiquet.php)
     Route::post('/events/{code}/seats', [EventSeatController::class, 'assign'])->name('event.seat.assign')->middleware('permission:0');
     Route::post('/events/{code}/seats/auto', [EventSeatController::class, 'auto'])->name('event.seat.auto')->middleware('permission:0');
+    // Facturation (replaces evenement_facturation*.php / save_detail_facture.php); access checked in the controller
+    Route::get('/events/{code}/billing', [EventBillingController::class, 'show'])->name('event.billing')->middleware(['permission:0', 'feature:client']);
+    Route::patch('/events/{code}/billing/{part}', [EventBillingController::class, 'savePart'])->whereIn('part', ['devis', 'facture', 'relance', 'paiement'])->name('event.billing.part')->middleware(['permission:0', 'feature:client']);
+    Route::put('/events/{code}/billing/lines/{type}', [EventBillingController::class, 'saveLines'])->whereIn('type', ['devis', 'facture'])->name('event.billing.lines')->middleware(['permission:0', 'feature:client']);
+    Route::post('/events/{code}/billing/copy', [EventBillingController::class, 'copyQuote'])->name('event.billing.copy')->middleware(['permission:0', 'feature:client']);
     Route::delete('/events/{code}/vehicles/{vehicle}', [EventController::class, 'vehicleDetach'])->name('event.vehicle.detach')->middleware('permission:15');
     // Matériel: assign/update-qty/detach equipment (permission 15)
     Route::post('/events/{code}/equipment', [EventController::class, 'equipmentAttach'])->name('event.equipment.attach')->middleware('permission:15');

@@ -49,6 +49,14 @@
                    class="btn btn-sm btn-outline-secondary" title="{{ __('event.btn_trombinoscope_title') }}">
                     <i class="fas fa-id-badge me-1"></i> {{ __('event.btn_trombinoscope') }}
                 </a>
+                @if($billingAllowed ?? false)
+                    <a href="{{ route('event.billing', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('billing.title') }}">
+                        <i class="fas fa-file-invoice-dollar me-1"></i> {{ __('billing.button') }}
+                        @if($billingStage)
+                            <span class="ob-badge {{ $billingStage === 'P' ? 'ob-badge-actif' : 'ob-badge-int' }} ms-1">{{ __('billing.stage.'.$billingStage) }}</span>
+                        @endif
+                    </a>
+                @endif
                 @if(auth()->user()->hasPermission(43))
                     <a href="{{ route('communication.compose', ['event' => $event->E_CODE]) }}"
                        class="btn btn-sm btn-outline-secondary" title="{{ __('message.compose_write_participants') }}">
@@ -314,6 +322,13 @@
                                        class="text-decoration-none fw-semibold">
                                         {{ $p->P_PRENOM }} {{ strtoupper($p->P_NOM) }}
                                     </a>
+                                    @if((float) ($event->E_TARIF ?? 0) > 0 || $p->EP_TARIF !== null)
+                                        @php $tarif = $p->EP_TARIF ?? $event->E_TARIF; @endphp
+                                        <span class="ob-badge {{ $p->EP_PAID ? 'ob-badge-actif' : 'ob-badge-archive' }} ms-1"
+                                              title="{{ $p->EP_PAID ? __('event.tariff_paid') : __('event.tariff_unpaid') }}">
+                                            <i class="fas fa-euro-sign me-1"></i>{{ number_format((float) $tarif, 2, ',', ' ') }}{{ $p->EP_PAID ? ' · '.__('event.tariff_paid') : '' }}
+                                        </span>
+                                    @endif
                                     @if($p->EP_ABSENT)
                                         <span class="ob-badge ob-badge-bloqued ms-1" title="{{ __('event.participant_absent_title') }}">
                                             <i class="fas fa-user-slash me-1"></i>{{ __($p->P_SEXE === 'F' ? 'event.participant_absent_f' : 'event.participant_absent_m') }}
@@ -378,6 +393,11 @@
                                                     'ep_comment' => $p->EP_COMMENT ?? '',
                                                     'ep_absent'  => (int) ($p->EP_ABSENT ?? 0),
                                                     'ep_reminder' => (int) ($p->EP_REMINDER ?? 0),
+                                                    'ep_tarif'   => $p->EP_TARIF ?? $event->E_TARIF,
+                                                    'ep_paid'    => (int) ($p->EP_PAID ?? 0),
+                                                    'mode'       => (int) ($p->MODE_PAIEMENT ?? 0),
+                                                    'cheque'     => $p->NUM_CHEQUE ?? '',
+                                                    'payeur'     => $p->NOM_PAYEUR ?? '',
                                                 ]) }})">
                                             <i class="fas fa-edit"></i>
                                         </button>
@@ -1568,6 +1588,40 @@
                         <input class="form-check-input" type="checkbox" role="switch" id="editAbsent" name="EP_ABSENT" value="1">
                         <label class="form-check-label" for="editAbsent" style="font-size:var(--font-size-sm)">{{ __('event.participant_absent') }}</label>
                     </div>
+                    @if(($canTariff ?? false) && (float) ($event->E_TARIF ?? 0) > 0)
+                        <fieldset class="border rounded p-2 mt-3">
+                            <legend class="float-none w-auto px-1 mb-0" style="font-size:var(--font-size-sm);"><i class="fas fa-euro-sign me-1"></i>{{ __('event.tariff_title') }}</legend>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <label class="form-label" for="editTarif" style="font-size:var(--font-size-sm)">{{ __('event.tariff_amount') }}</label>
+                                    <input id="editTarif" name="EP_TARIF" type="number" min="0" step="0.01" class="form-control form-control-sm">
+                                </div>
+                                <div class="col-6 d-flex align-items-end">
+                                    <div class="form-check form-switch mb-1">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="editPaid" name="EP_PAID" value="1">
+                                        <label class="form-check-label" for="editPaid" style="font-size:var(--font-size-sm)">{{ __('event.tariff_paid') }}</label>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label" for="editMode" style="font-size:var(--font-size-sm)">{{ __('event.tariff_mode') }}</label>
+                                    <select id="editMode" name="MODE_PAIEMENT" class="form-select form-select-sm"
+                                            onchange="document.getElementById('editChequeRow').classList.toggle('d-none', this.value !== '4')">
+                                        @foreach($paymentModes ?? [] as $id => $label)
+                                            <option value="{{ $id }}">{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-6" id="editChequeRow">
+                                    <label class="form-label" for="editCheque" style="font-size:var(--font-size-sm)">{{ __('event.tariff_cheque') }}</label>
+                                    <input id="editCheque" name="NUM_CHEQUE" type="text" maxlength="20" class="form-control form-control-sm">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label" for="editPayeur" style="font-size:var(--font-size-sm)">{{ __('event.tariff_payer') }}</label>
+                                    <input id="editPayeur" name="NOM_PAYEUR" type="text" maxlength="40" class="form-control form-control-sm">
+                                </div>
+                            </div>
+                        </fieldset>
+                    @endif
                     <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" role="switch" id="editReminder" name="EP_REMINDER" value="1">
                         <label class="form-check-label" for="editReminder" style="font-size:var(--font-size-sm)">{{ __('event.participant_reminder') }}</label>

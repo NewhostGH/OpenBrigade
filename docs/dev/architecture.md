@@ -71,6 +71,7 @@ app/
   | `DutyRosterService`       | Duty roster (tableau de garde): monthly GAR activities per duty type, shifts, required competences, rotation, publish/hide/delete |
   | `DutyAutoFillService`     | "Remplir" a duty roster: competence slots, availability per half-day, legacy select_pid scoring |
   | `VehicleSeatService`      | Crew seats per shift (`evenement_piquets_feu`): roles per vehicle type, one seat per person, automatic seating |
+  | `EventBillingService`     | Activity billing (`evenement_facturation*`): quote, invoice, reminder, payment, lines with optional VAT, numbering, stage |
   | `MessageComposerService` | Communication ▸ Écrire un message and Alerte: recipients in visible sections (alert filters: section tree, competence, availability), e-mail via `NotificationEngine::compose`, SMS + `smslog` |
   | `EventNotificationService` | When activity notifications are raised (legacy `evenement_notify.php`) and their context; content and recipients come from the engine |
   | `NotificationSubscriptionService`| Member opt-outs per notification type (`notification_block`): senders call `wants(P_ID, F_ID)` before mailing                      |

@@ -68,6 +68,9 @@ HTML;
             'activite.statistiques_manquantes' => ['Statistiques manquantes', 'Statistiques manquantes : ##activite.type## : ##activite.libelle##',
                 '<p>Vous n\'avez pas renseigné les statistiques de l\'activité suivante, dont vous êtes responsable. Merci de les compléter.</p>',
                 [['item_role', 'responsables']]],
+            'activite.devis' => ['Devis émis', 'Devis émis : ##activite.libelle##',
+                '<p>Un devis de ##devis.montant## a été émis pour l\'activité <strong>##activite.libelle##</strong>.</p><p><a href="##activite.lien##">Voir la facturation de l\'activité</a></p>',
+                [['permission', '35@section']]],
             'renfort.demande' => ['Demande de renfort', 'Demande de renfort : ##activite.libelle##',
                 '<p>##renfort.demandeur## (##renfort.demandeur_section##) sollicite un renfort de votre section.</p>'
                 .'<p><strong>##activite.libelle##</strong><br>##IF activite.date##Date : ##activite.date##<br>##ENDIF activite.date####IF activite.lieu##Lieu : ##activite.lieu##<br>##ENDIF activite.lieu####IF renfort.nb_vehicules##Véhicules demandés : ##renfort.nb_vehicules##<br>##ENDIF renfort.nb_vehicules####IF renfort.materiel##Matériel : ##renfort.materiel##<br>##ENDIF renfort.materiel####IF renfort.point##Point de regroupement : ##renfort.point####ENDIF renfort.point##</p>'

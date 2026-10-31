@@ -84,11 +84,11 @@ module names only; `images/` mapped at folder granularity.
 | `evenement_notify.php`             | `EventNotificationService` + `EventController::notify` ("Notifier" menu); automatic mails on create / add / remove / absent |
 | `evenement_rapport.php`            | **WIP**                                                                                      |
 | `evenement_trombinoscope.php`      | `EventController.php` (`trombinoscope`) + `event/trombinoscope.blade.php`, competences via `x-ob-competence-tags` |
-| `evenement_facturation.php`        | **WIP**                                                                                      |
-| `evenement_facturation_detail.php` | **WIP**                                                                                      |
-| `evenement_facturation_num.php`    | **WIP**                                                                                      |
-| `evenement_tarif.php`              | **WIP**                                                                                      |
-| `evenement_tarif_formation.php`    | **WIP**                                                                                      |
+| `evenement_facturation.php`        | `EventBillingController` (`show`, `savePart`) + `EventBillingService` |
+| `evenement_facturation_detail.php` | `EventBillingController::saveLines` (lines with optional VAT `ef_tva`) |
+| `evenement_facturation_num.php`    | `EventBillingService::suggestNumber` / `numberTaken` |
+| `evenement_tarif.php`              | `EventController::participantUpdate` (tariff fields, permission 15 or responsable) |
+| `evenement_tarif_formation.php`    | Participant edit window ▸ Tarif et paiement + `E_TARIF` on the activity form |
 | `repo_events.php`                  | `StatisticsController.php`: bridge redirects to `statistics.index`                          |
 | `bilan_participation.php`          | `StatisticsController.php` (bilan annuel, WIP parity)                                        |
 
@@ -256,7 +256,7 @@ module names only; `images/` mapped at folder granularity.
 | `element_facturable.php`      | `BillableElementController` + `billable-element/index.blade.php`                                |
 | `save_element_facturable.php` | `BillableElementController` (`store` / `update`)                                                |
 | `del_element_facturable.php`  | `BillableElementController` (`destroy`)                                                         |
-| `save_detail_facture.php`     | **WIP**                                                                                         |
+| `save_detail_facture.php`     | `EventBillingController::saveLines` / `copyQuote` |
 | `note_frais_edit.php`         | **WIP**                                                                                         |
 | `note_frais_save.php`         | **WIP**                                                                                         |
 | `edit_categorie.php`          | Equipment categories (not payments): `ReferenceController` (`equipmentCategory*`) + `admin/references/equipment-category.blade.php`; bridge redirects |

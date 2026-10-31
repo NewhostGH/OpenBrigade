@@ -24,6 +24,7 @@ goes through the notification engine, except account messages (password reset).
 | `renfort.demande` | A reinforcement request is sent to a section |
 | `activite.rappel` | `reminders:activities` (daily 18:00): participations flagged "rappel la veille" on a shift starting tomorrow |
 | `activite.statistiques_manquantes` | `reminders:activities`: main activity of a type with statistics, ended 3 days ago, none entered |
+| `activite.devis` | A quote amount is set or changed on Activité ▸ Facturation (accounting notification holders, permission 35) |
 | `garde.tableau_publie` | Garde ▸ Tableau de garde ▸ Publier, with "Prévenir par e-mail" ticked: each person on duty gets their shifts |
 | `competence.expiration` | `php artisan reminders:expiry` (daily 07:00) |
 

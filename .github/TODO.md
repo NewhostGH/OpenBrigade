@@ -39,7 +39,7 @@ The **Backlog** is grouped so earlier groups underpin later ones.
 ### Activité: Events & Interventions (ACT)
 
 - [ ] Editable PDF for conventions
-- [ ] Event billing & tariffs (`evenement_facturation*.php`, `evenement_tarif*.php`)
+- [ ] Billing PDF documents: quote, invoice, reminder, paid invoice (#15 part B)
 
 ### Garde: On-call roster (GAR)
 

@@ -204,6 +204,11 @@
                                    class="form-control form-control-sm"
                                    value="{{ $val('E_NB', 0) }}" min="0" max="9999">
                         </div>
+                        <div class="col-auto" style="max-width:130px;">
+                            <label class="form-label" for="E_TARIF" title="{{ __('event.form_tarif_hint') }}">{{ __('event.form_tarif_label') }}</label>
+                            <input type="number" id="E_TARIF" name="E_TARIF" class="form-control form-control-sm"
+                                   value="{{ $val('E_TARIF') }}" min="0" step="0.01" title="{{ __('event.form_tarif_hint') }}">
+                        </div>
                     </div>
 
                     {{-- Contact sur place --}}

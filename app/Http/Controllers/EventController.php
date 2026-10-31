@@ -6,6 +6,7 @@ use App\Models\Event;
 use App\Models\Personnel;
 use App\Models\Section;
 use App\Services\CompetenceHierarchyService;
+use App\Services\EventBillingService;
 use App\Services\EventNotificationService;
 use App\Services\GeneralSettingService;
 use App\Services\ICalExportService;
@@ -228,14 +229,16 @@ class EventController extends Controller
             ->groupBy(
                 'p.P_ID', 'p.P_NOM', 'p.P_PRENOM', 'p.P_PHOTO',
                 'p.P_GRADE', 'p.P_STATUT', 'ep.TP_ID', 'tp.TP_LIBELLE',
-                'ep.EE_ID', 'ee.EE_NAME', 'ep.EP_COMMENT', 'ep.EP_ABSENT', 'ep.EP_REMINDER', 'p.P_SEXE'
+                'ep.EE_ID', 'ee.EE_NAME', 'ep.EP_COMMENT', 'ep.EP_ABSENT', 'ep.EP_REMINDER', 'p.P_SEXE',
+                'ep.EP_TARIF', 'ep.EP_PAID', 'ep.MODE_PAIEMENT', 'ep.NUM_CHEQUE', 'ep.NOM_PAYEUR'
             )
             ->orderBy('p.P_NOM')
             ->orderBy('p.P_PRENOM')
             ->select(
                 'p.P_ID', 'p.P_NOM', 'p.P_PRENOM', 'p.P_PHOTO',
                 'p.P_GRADE', 'p.P_STATUT', 'ep.TP_ID', 'tp.TP_LIBELLE',
-                'ep.EE_ID', 'ee.EE_NAME', 'ep.EP_COMMENT', 'ep.EP_ABSENT', 'ep.EP_REMINDER', 'p.P_SEXE'
+                'ep.EE_ID', 'ee.EE_NAME', 'ep.EP_COMMENT', 'ep.EP_ABSENT', 'ep.EP_REMINDER', 'p.P_SEXE',
+                'ep.EP_TARIF', 'ep.EP_PAID', 'ep.MODE_PAIEMENT', 'ep.NUM_CHEQUE', 'ep.NOM_PAYEUR'
             )
             ->get();
 
@@ -417,9 +420,14 @@ class EventController extends Controller
 
         $seatBoard = app(VehicleSeatService::class)->board((int) $code);
         $canSeat = EventSeatController::canSeat(auth()->user(), (int) $event->S_ID);
+        $eventRow = DB::table('evenement')->where('E_CODE', $code)->first();
+        $canTariff = $eventRow !== null && $this->canSetTariff($eventRow);
+        $paymentModes = DB::table('type_paiement')->orderBy('TP_ID')->pluck('TP_DESCRIPTION', 'TP_ID');
+        $billingAllowed = $eventRow !== null && EventBillingController::allowed(auth()->user(), $eventRow);
+        $billingStage = $billingAllowed ? app(EventBillingService::class)->stage(app(EventBillingService::class)->record((int) $code)) : null;
 
         return view('event.show', compact(
-            'event', 'typeLabel', 'participants', 'candidates', 'vehicules', 'allVehicles', 'seatBoard', 'canSeat',
+            'event', 'typeLabel', 'participants', 'candidates', 'vehicules', 'allVehicles', 'seatBoard', 'canSeat', 'billingAllowed', 'billingStage', 'canTariff', 'paymentModes',
             'functions', 'equipes', 'renforts', 'materiels', 'allMateriels',
             'requiredPositions', 'availablePositions', 'activeCount',
             'renfortRequest', 'renfortVehicleTypes', 'renfortMaterials', 'renfortCandidates',
@@ -484,6 +492,7 @@ class EventController extends Controller
                 'E_LIEU_RDV' => $validated['E_LIEU_RDV'] ?? null,
                 'E_HEURE_RDV' => $validated['E_HEURE_RDV'] ?? null,
                 'E_NB' => $validated['E_NB'] ?? 0,
+                'E_TARIF' => $validated['E_TARIF'] ?? null,
                 'E_CHEF' => $validated['E_CHEF'] ?? null,
                 'E_TEL' => $validated['E_TEL'] ?? null,
                 'E_COMMENT' => $validated['E_COMMENT'] ?? '',
@@ -575,6 +584,7 @@ class EventController extends Controller
                 'E_LIEU_RDV' => $validated['E_LIEU_RDV'] ?? null,
                 'E_HEURE_RDV' => $validated['E_HEURE_RDV'] ?? null,
                 'E_NB' => $validated['E_NB'] ?? 0,
+                'E_TARIF' => $validated['E_TARIF'] ?? null,
                 'E_CHEF' => $validated['E_CHEF'] ?? null,
                 'E_TEL' => $validated['E_TEL'] ?? null,
                 'E_COMMENT' => $validated['E_COMMENT'] ?? '',
@@ -739,6 +749,10 @@ class EventController extends Controller
             'EP_COMMENT' => ['nullable', 'string', 'max:150'],
             'EP_ABSENT' => ['boolean'],
             'EP_REMINDER' => ['boolean'],
+            'EP_TARIF' => ['nullable', 'numeric', 'min:0', 'max:999999'],
+            'MODE_PAIEMENT' => ['nullable', 'integer', 'min:0', 'max:99'],
+            'NUM_CHEQUE' => ['nullable', 'string', 'max:20'],
+            'NOM_PAYEUR' => ['nullable', 'string', 'max:40'],
         ]);
 
         $wasAbsent = DB::table('evenement_participation')
@@ -755,12 +769,38 @@ class EventController extends Controller
                 'EP_REMINDER' => $request->boolean('EP_REMINDER') ? 1 : 0,
             ]);
 
+        // Tariff and payment (legacy evenement_tarif.php): managers and responsables only.
+        $eventRow = DB::table('evenement')->where('E_CODE', $code)->first();
+        if ($request->has('EP_TARIF') && $eventRow !== null && $this->canSetTariff($eventRow)) {
+            $mode = (int) ($validated['MODE_PAIEMENT'] ?? 0);
+            DB::table('evenement_participation')->where('E_CODE', $code)->where('P_ID', $pid)->update([
+                'EP_TARIF' => $validated['EP_TARIF'] ?? null,
+                'EP_PAID' => $request->boolean('EP_PAID') ? 1 : 0,
+                'MODE_PAIEMENT' => $mode,
+                'NUM_CHEQUE' => $mode === self::PAYMENT_CHEQUE ? ($validated['NUM_CHEQUE'] ?? null) : null,
+                'NOM_PAYEUR' => $validated['NOM_PAYEUR'] ?? null,
+            ]);
+        }
+
         if (! $wasAbsent && $request->boolean('EP_ABSENT')) {
             app(EventNotificationService::class)->absent((int) $code, $pid, $request->user());
         }
 
         return redirect()->route('event.show', [$code, 'tab' => 'personnel'])
             ->with('success', 'Participation mise à jour.');
+    }
+
+    /** type_paiement id of a cheque: the cheque number is only kept for it. */
+    private const PAYMENT_CHEQUE = 4;
+
+    /** Legacy evenement_tarif.php: permission 15 in the section, or a responsable of the activity. */
+    private function canSetTariff(object $event): bool
+    {
+        $user = auth()->user();
+
+        return $user->hasPermissionInSection(15, (int) $event->S_ID)
+            || (int) $event->E_CHEF === (int) $user->P_ID
+            || DB::table('evenement_chef')->where(['E_CODE' => $event->E_CODE, 'E_CHEF' => $user->P_ID])->exists();
     }
 
     public function participantDestroy(Request $request, string $code, int $pid): RedirectResponse
@@ -1412,6 +1452,7 @@ class EventController extends Controller
             'E_HEURE_RDV' => ['nullable', 'date_format:H:i'],
             'S_ID' => ['required', 'integer'],
             'E_NB' => ['nullable', 'integer', 'min:0', 'max:9999'],
+            'E_TARIF' => ['nullable', 'numeric', 'min:0', 'max:999999'],
             'E_CHEF' => ['nullable', 'integer'],
             'E_TEL' => ['nullable', 'string', 'max:15'],
             'horaires' => ['required', 'array', 'min:1'],

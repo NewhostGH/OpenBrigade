@@ -71,6 +71,14 @@ final class NotificationCatalogue
             'activite.inscription_exterieure' => $activity($person),
             'activite.rappel' => $activity(array_merge($person, ['participation.commentaire'])),
             'activite.statistiques_manquantes' => $activity(),
+            'activite.devis' => [
+                'group' => 'activite',
+                'tags' => ['activite.libelle', 'activite.lien', 'devis.montant'],
+                'lists' => [],
+                'roles' => [],
+                'addresses' => [],
+                'scopes' => ['section'],
+            ],
             'renfort.demande' => [
                 'group' => 'renfort',
                 'tags' => ['activite.libelle', 'activite.date', 'activite.lieu', 'activite.lien', 'renfort.demandeur',
@@ -129,6 +137,7 @@ final class NotificationCatalogue
                 'renfort.nb_vehicules' => '2', 'renfort.materiel' => 'Motopompes, groupes électrogènes',
                 'renfort.point' => 'Parking du gymnase de Livron', 'renfort.demande_specifique' => 'Équipe avec permis bateau.',
                 'renfort.message' => 'Merci de répondre avant 18 h.',
+                'devis.montant' => '1 250,00 €',
                 'garde.type' => 'Garde week-end', 'garde.mois' => 'novembre 2026', 'garde.lien' => url('/duty/roster'),
             ],
             'lists' => [

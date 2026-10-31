@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\ObFeature;
+use App\Services\FeatureService;
 use App\Services\OrganisationSetupService;
 use App\Support\Habilitations\BaseHabilitations;
 use Carbon\CarbonImmutable;
@@ -38,6 +40,9 @@ class DemoScenarioSeeder extends Seeder
     private const ID_FIRST = 9001;
 
     private const ID_LAST = 9199;
+
+    /** Demo client company (company.C_ID). */
+    private const CLIENT_ID = 9001;
 
     /** Demo duty type (type_garde.EQ_ID). */
     private const DUTY_TYPE = 90;
@@ -98,6 +103,8 @@ class DemoScenarioSeeder extends Seeder
         foreach (['evenement_participation', 'evenement_vehicule', 'evenement_materiel', 'evenement_horaire', 'evenement'] as $table) {
             DB::table($table)->where($events)->delete();
         }
+        DB::table('evenement_facturation')->where(fn ($q) => $q->whereBetween('E_ID', [self::EVENT_FIRST, self::EVENT_LAST]))->delete();
+        DB::table('evenement_facturation_detail')->whereBetween('e_id', [self::EVENT_FIRST, self::EVENT_LAST])->delete();
 
         DB::table('qualification')->whereIn('P_ID', $people)->delete();
         DB::table('personnel_preferences')->whereIn('P_ID', $oldMembers)->delete();
@@ -132,6 +139,12 @@ class DemoScenarioSeeder extends Seeder
         $setup->setOrgType(self::ORG_TYPE);
         $setup->saveIdentity(['organisation_name' => 'Brigade régionale Vallée-Rhône']);
         $setup->markCompleted();
+
+        // Activity billing (Facturation) is part of the demo.
+        $client = ObFeature::query()->where('key', 'client')->first();
+        if ($client !== null && ! $client->enabled) {
+            app(FeatureService::class)->setEnabled($client, true);
+        }
 
         // Preset roles are seeded by CoreSeeder; resolve their ids without
         // resetting grants an admin may have customised.
@@ -521,6 +534,15 @@ class DemoScenarioSeeder extends Seeder
         $this->event(960007, 'REU', 900, 'dev.manager', 'RETEX crue de la Drôme', 'Direction régionale, Valence',
             [[10, 10, '18:30', '21:00']], $staff, perShift: 4);
 
+        // A client for the public PSC1 course (Facturation).
+        DB::table('company')->where('C_ID', self::CLIENT_ID)->delete();
+        DB::table('company')->insert([
+            'C_ID' => self::CLIENT_ID, 'TC_CODE' => 'MAIRIE', 'C_NAME' => 'Mairie de Privas', 'S_ID' => 920,
+            'C_ADDRESS' => '1 place de l\'Hôtel de Ville', 'C_ZIP_CODE' => '07000', 'C_CITY' => 'Privas',
+            'C_EMAIL' => 'accueil@mairie-privas.test', 'C_PHONE' => '04 75 00 00 07', 'C_CONTACT_NAME' => 'Mme Arnaud',
+            'C_CREATED_BY' => $this->accounts['dev.manager'], 'C_CREATE_DATE' => $this->today->toDateString(),
+        ]);
+
         // Business as usual around the crisis.
         $pse1 = $this->postes['PSE1'];
         $this->event(960010, 'FOR', 911, 'chef.valence', 'Recyclage PSE1', 'Antenne de Valence',
@@ -528,7 +550,7 @@ class DemoScenarioSeeder extends Seeder
             extra: ['PS_ID' => $pse1, 'TF_CODE' => 'R', 'E_NB' => 12]);
         $this->event(960011, 'FOR', 921, 'chef.ardeche', 'Initiation PSC1 grand public', 'Salle des fêtes de Privas',
             [[14, 14, '09:00', '17:00']], array_slice($this->bySection[921], 0, 2), perShift: 2,
-            extra: ['PS_ID' => $this->postes['PSC1'], 'TF_CODE' => 'I', 'E_OPEN_TO_EXT' => 1, 'E_NB' => 10]);
+            extra: ['PS_ID' => $this->postes['PSC1'], 'TF_CODE' => 'I', 'E_OPEN_TO_EXT' => 1, 'E_NB' => 10, 'C_ID' => self::CLIENT_ID, 'E_TARIF' => 60]);
         $this->event(960012, 'SPO', 920, 'chef.ardeche', 'Trail des Monts d\'Ardèche : poste de secours', 'Col de l\'Escrinet',
             [[21, 21, '06:00', '18:00']], array_slice($this->bySection[922], 0, 3), perShift: 3,
             comment: 'Besoin de 10 secouristes dont 2 chefs d\'équipe. Inscriptions ouvertes.', extra: ['E_NB' => 10]);
