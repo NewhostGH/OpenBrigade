@@ -43,7 +43,6 @@ The **Backlog** is grouped so earlier groups underpin later ones.
 
 ### Garde: On-call roster (GAR)
 
-- [ ] Vehicle seats (piquets) on duty shifts (#117)
 
 ### Communication (COMM)
 

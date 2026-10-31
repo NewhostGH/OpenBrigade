@@ -22,6 +22,7 @@ use App\Http\Controllers\DutyTypeController;
 use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventFeedController;
+use App\Http\Controllers\EventSeatController;
 use App\Http\Controllers\FeatureController;
 use App\Http\Controllers\FinancialReportController;
 use App\Http\Controllers\GeolocationController;
@@ -134,6 +135,9 @@ Route::middleware('auth')->group(function () {
     Route::delete('/events/{code}/reinforcements/{reinforcement}', [EventController::class, 'reinforcementDetach'])->name('event.reinforcement.detach')->middleware('permission:15');
     // Véhicules: attach/detach vehicles (permission 15)
     Route::post('/events/{code}/vehicles', [EventController::class, 'vehicleAttach'])->name('event.vehicle.attach')->middleware('permission:15');
+    // Équipages: vehicle seats per shift (replaces save_piquet.php / automaticPiquet.php)
+    Route::post('/events/{code}/seats', [EventSeatController::class, 'assign'])->name('event.seat.assign')->middleware('permission:0');
+    Route::post('/events/{code}/seats/auto', [EventSeatController::class, 'auto'])->name('event.seat.auto')->middleware('permission:0');
     Route::delete('/events/{code}/vehicles/{vehicle}', [EventController::class, 'vehicleDetach'])->name('event.vehicle.detach')->middleware('permission:15');
     // Matériel: assign/update-qty/detach equipment (permission 15)
     Route::post('/events/{code}/equipment', [EventController::class, 'equipmentAttach'])->name('event.equipment.attach')->middleware('permission:15');
@@ -341,6 +345,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/references/vehicle-type', [ReferenceController::class, 'vehicleTypeStore'])->name('admin.references.vehicle-type.store')->middleware('permission:5');
     Route::patch('/admin/references/vehicle-type/{code}', [ReferenceController::class, 'vehicleTypeUpdate'])->name('admin.references.vehicle-type.update')->middleware('permission:5');
     Route::delete('/admin/references/vehicle-type/{code}', [ReferenceController::class, 'vehicleTypeDestroy'])->name('admin.references.vehicle-type.destroy')->middleware('permission:5');
+    Route::put('/admin/references/vehicle-type/{code}/roles', [ReferenceController::class, 'vehicleTypeRoles'])->name('admin.references.vehicle-type.roles')->middleware('permission:5');
     // Permissions: full ACL: section ceilings + group/role grants + per-user overrides
     Route::get('/admin/permissions', [PermissionController::class, 'index'])->name('admin.permissions')->middleware('permission:9');
     Route::post('/admin/permissions/grant', [PermissionController::class, 'setGrant'])->name('admin.permissions.grant.set')->middleware('permission:9');

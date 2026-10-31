@@ -389,6 +389,16 @@ class DemoScenarioSeeder extends Seeder
             ]);
         }
 
+        // Crew roles (Équipages) of the demo vehicle types, only where none are defined.
+        foreach (['VPSP' => [["chef d'agrès", 'CE'], ['conducteur', 'VL'], ['équipier', 'PSE2'], ['équipier', 'PSE1']],
+            'VTU' => [['chef', 'CE'], ['conducteur', 'VL']]] as $code => $roles) {
+            if (! DB::table('type_vehicule_role')->where('TV_CODE', $code)->exists()) {
+                foreach ($roles as $i => [$name, $poste]) {
+                    DB::table('type_vehicule_role')->insert(['TV_CODE' => $code, 'ROLE_ID' => $i + 1, 'ROLE_NAME' => $name, 'PS_ID' => $this->postes[$poste]]);
+                }
+            }
+        }
+
         // section, type, call sign, model, plate, position, insurance due in N days
         $vehicles = [
             [900, 'VL', 'VL PC 1', 'Duster', 'GA-101-VR', 'OP', 200],

@@ -26,6 +26,11 @@ _Changes landing after 6.0.0 are listed here._
 
   The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
   the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
+- Activités ▸ Équipages: for each shift, seat the participants in the roles of each engaged
+  vehicle (chef d'agrès, conducteur, équipier…), as in eBrigade. Only present participants with
+  the role's competence are offered, each person holds one seat per shift, and "Affectation
+  automatique" fills the empty roles evenly. Roles and their required competence are set per
+  vehicle type in Administration ▸ Références ▸ Types de véhicule.
 - Garde ▸ Tableau de garde: the monthly duty roster, replacing the eBrigade page.
   - Create a month of a duty type, for every day or chosen days. Each day becomes a duty activity
     with its day and night shifts, staff count, required competences, operational vehicles, the

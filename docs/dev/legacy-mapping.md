@@ -295,8 +295,8 @@ module names only; `images/` mapped at folder granularity.
 | `tableau_garde_status.php` | `DutyRosterController` (`publish`, `hide`, `destroy`); publish mail: `garde.tableau_publie` |
 | `tableau_garde_xls.php`    | `DutyController.php` (monthly on-call/astreinte roster XLS/CSV)                                          |
 | `auto_garde.php`           | `DutyRosterController::fill` + `DutyAutoFillService` ("Remplir") |
-| `automaticPiquet.php`      | **WIP** (#117) |
-| `save_piquet.php`          | **WIP** (#117) |
+| `automaticPiquet.php`      | `EventSeatController::auto` + `VehicleSeatService::autoAssign` |
+| `save_piquet.php`          | `EventSeatController::assign` + `VehicleSeatService::assign` (Équipages section) |
 | `type_garde.php`           | `DutyTypeController.php` (`index`) + `duty/types.blade.php`                                              |
 | `save_type_garde.php`      | `DutyTypeController.php` (`store`/`update`)                                                              |
 | `del_type_garde.php`       | `DutyTypeController.php` (`destroy`: blocked if guards exist)                                           |
