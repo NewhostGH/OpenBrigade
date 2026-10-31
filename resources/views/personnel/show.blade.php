@@ -373,6 +373,7 @@
                                         </td>
                                         <td class="text-end pe-3 noprint">
                                             <button type="button" class="btn btn-xs btn-light py-0 px-1 me-1"
+                                                    data-bs-toggle="modal" data-bs-target="#qualModal"
                                                     onclick="openQualModal({
                                                         ps_id: {{ $qual->PS_ID }},
                                                         q_val: {{ json_encode($qual->Q_VAL ?? '') }},
@@ -535,6 +536,7 @@
                                         <td class="text-muted">{{ $cotis->COMMENTAIRE ?: '' }}</td>
                                         <td class="text-end pe-3 noprint">
                                             <button type="button" class="btn btn-xs btn-light py-0 px-1 me-1"
+                                                    data-bs-toggle="modal" data-bs-target="#cotisModal"
                                                     onclick="openCotisModal({
                                                         pc_id: {{ $cotis->PC_ID }},
                                                         annee: {{ $cotis->ANNEE }},
