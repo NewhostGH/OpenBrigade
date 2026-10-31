@@ -50,6 +50,8 @@ The **Backlog** is grouped so earlier groups underpin later ones.
 
 Needs the notification / messaging infrastructure above.
 
+- [ ] HTML notification engine, GLPI-style: templates with `##tags##`, targets per notification,
+      mail queue screen (#116). The other COMM items build on it.
 - [ ] Email composition and send
 - [ ] Alert creation and sending
 - [ ] Push notification monitor
