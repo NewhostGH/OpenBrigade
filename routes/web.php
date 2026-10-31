@@ -17,6 +17,7 @@ use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\DocumentTypeController;
 use App\Http\Controllers\DuesController;
 use App\Http\Controllers\DutyController;
+use App\Http\Controllers\DutyRosterController;
 use App\Http\Controllers\DutyTypeController;
 use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\EventController;
@@ -179,6 +180,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/duty/monthly/print', [DutyController::class, 'printOnCall'])->name('duty.on-call.print')->middleware('permission:52');
     Route::get('/duty/monthly/export/xls', [DutyController::class, 'exportOnCallXls'])->name('duty.on-call.export.xls')->middleware('permission:52');
     Route::get('/duty/monthly/export/csv', [DutyController::class, 'exportOnCallCsv'])->name('duty.on-call.export.csv')->middleware('permission:52');
+    // Tableau de garde (replaces tableau_garde.php / _create / _status)
+    Route::get('/duty/roster', [DutyRosterController::class, 'index'])->name('duty.roster')->middleware('permission:61');
+    Route::post('/duty/roster', [DutyRosterController::class, 'store'])->name('duty.roster.store')->middleware('permission:5');
+    Route::post('/duty/roster/publish', [DutyRosterController::class, 'publish'])->name('duty.roster.publish')->middleware('permission:5');
+    Route::post('/duty/roster/hide', [DutyRosterController::class, 'hide'])->name('duty.roster.hide')->middleware('permission:5');
+    Route::delete('/duty/roster', [DutyRosterController::class, 'destroy'])->name('duty.roster.destroy')->middleware('permission:5');
     Route::get('/garde/types', [DutyTypeController::class, 'index'])->name('duty.types.index')->middleware('permission:5');
     Route::post('/garde/types', [DutyTypeController::class, 'store'])->name('duty.types.store')->middleware('permission:5');
     Route::patch('/garde/types/{id}', [DutyTypeController::class, 'update'])->name('duty.types.update')->middleware('permission:5');

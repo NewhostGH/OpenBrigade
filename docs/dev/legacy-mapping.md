@@ -290,13 +290,13 @@ module names only; `images/` mapped at folder granularity.
 | `astreintes_updates.php`   | `DutyController.php`                                                                                     |
 | `feuille_garde.php`        | `DutyController.php` (`index`) + `duty/index.blade.php`                                                  |
 | `save_garde.php`           | `DutyController.php`                                                                                     |
-| `tableau_garde.php`        | `DutyController.php` (`index`): bridge redirects to `duty.index`                                        |
-| `tableau_garde_create.php` | **WIP**                                                                                                  |
-| `tableau_garde_status.php` | **WIP**                                                                                                  |
+| `tableau_garde.php`        | `DutyRosterController::index` + `DutyRosterService::grid`; bridge redirect |
+| `tableau_garde_create.php` | `DutyRosterController::store` + `DutyRosterService::create` (rotation: `sectionOnDuty`) |
+| `tableau_garde_status.php` | `DutyRosterController` (`publish`, `hide`, `destroy`); publish mail: `garde.tableau_publie` |
 | `tableau_garde_xls.php`    | `DutyController.php` (monthly on-call/astreinte roster XLS/CSV)                                          |
 | `auto_garde.php`           | **WIP** (automatic guard generation)                                                                    |
-| `automaticPiquet.php`      | **WIP**                                                                                                  |
-| `save_piquet.php`          | **WIP**                                                                                                  |
+| `automaticPiquet.php`      | **WIP** (#117) |
+| `save_piquet.php`          | **WIP** (#117) |
 | `type_garde.php`           | `DutyTypeController.php` (`index`) + `duty/types.blade.php`                                              |
 | `save_type_garde.php`      | `DutyTypeController.php` (`store`/`update`)                                                              |
 | `del_type_garde.php`       | `DutyTypeController.php` (`destroy`: blocked if guards exist)                                           |

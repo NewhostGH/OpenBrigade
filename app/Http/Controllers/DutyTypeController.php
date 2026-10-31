@@ -19,19 +19,20 @@ class DutyTypeController extends Controller
             ->where('tg.S_ID', $sectionId)
             ->orderBy('tg.EQ_ORDER')
             ->orderBy('tg.EQ_NOM')
-            ->select(
-                'tg.EQ_ID', 'tg.EQ_NOM', 'tg.EQ_JOUR', 'tg.EQ_NUIT',
-                'tg.EQ_DEBUT1', 'tg.EQ_FIN1', 'tg.EQ_DUREE1',
-                'tg.EQ_DEBUT2', 'tg.EQ_FIN2', 'tg.EQ_DUREE2',
-                'tg.EQ_PERSONNEL1', 'tg.EQ_PERSONNEL2',
-                'tg.EQ_VEHICULES', 'tg.EQ_DEFAULT', 'tg.EQ_ORDER',
-                'tg.EQ_LIEU', 'tg.EQ_ADDRESS', 's.S_CODE'
-            )
+            ->select('tg.*', 's.S_CODE')
             ->get();
 
-        $nextOrder = $items->max('EQ_ORDER') + 1;
+        $competences = DB::table('garde_competences')->whereIn('EQ_ID', $items->pluck('EQ_ID'))->orderBy('GC_ID')->get()->groupBy('EQ_ID');
+        foreach ($items as $item) {
+            $item->competences = ($competences[$item->EQ_ID] ?? collect())->groupBy('EH_ID');
+        }
 
-        return view('duty.types', compact('items', 'sectionId', 'nextOrder'));
+        $nextOrder = $items->max('EQ_ORDER') + 1;
+        $postes = DB::table('poste as p')->join('equipe as e', 'e.EQ_ID', '=', 'p.EQ_ID')
+            ->orderBy('e.EQ_ORDER')->orderBy('p.PS_ORDER')->get(['p.PS_ID', 'p.TYPE', 'p.DESCRIPTION', 'e.EQ_NOM'])->groupBy('EQ_NOM');
+        $sections = DB::table('section')->where('S_INACTIVE', 0)->orderBy('S_CODE')->get(['S_ID', 'S_CODE', 'S_DESCRIPTION']);
+
+        return view('duty.types', compact('items', 'sectionId', 'nextOrder', 'postes', 'sections'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -56,6 +57,12 @@ class DutyTypeController extends Controller
             'EQ_LIEU' => ['nullable', 'string', 'max:100'],
             'EQ_ADDRESS' => ['nullable', 'string', 'max:255'],
             'EQ_ORDER' => ['nullable', 'integer', 'min:1'],
+            'EQ_SPP' => ['boolean'],
+            'EQ_REGIME_TRAVAIL' => ['nullable', 'integer', 'min:0', 'max:9'],
+            'ASSURE_PAR1' => ['nullable', 'integer'],
+            'ASSURE_PAR2' => ['nullable', 'integer'],
+            'ASSURE_PAR_DATE' => ['nullable', 'date'],
+            'comp' => ['nullable', 'array'],
         ]);
 
         $nextId = (int) DB::table('type_garde')->max('EQ_ID') + 1;
@@ -80,17 +87,18 @@ class DutyTypeController extends Controller
             'EQ_PERSONNEL1' => $v['EQ_PERSONNEL1'] ?? 0,
             'EQ_PERSONNEL2' => $v['EQ_PERSONNEL2'] ?? 0,
             'EQ_VEHICULES' => (int) ($v['EQ_VEHICULES'] ?? false),
-            'EQ_SPP' => 0,
+            'EQ_SPP' => (int) ($v['EQ_SPP'] ?? false),
             'EQ_DEFAULT' => (int) ($v['EQ_DEFAULT'] ?? false),
             'EQ_ORDER' => $v['EQ_ORDER'] ?? $nextOrder,
             'EQ_LIEU' => $v['EQ_LIEU'] ?? '',
             'EQ_ADDRESS' => $v['EQ_ADDRESS'] ?? '',
             'EQ_ICON' => 'images/gardes/GAR.png',
-            'EQ_REGIME_TRAVAIL' => 0,
-            'ASSURE_PAR1' => 0,
-            'ASSURE_PAR2' => 0,
-            'ASSURE_PAR_DATE' => now(),
+            'EQ_REGIME_TRAVAIL' => (int) ($v['EQ_REGIME_TRAVAIL'] ?? 0),
+            'ASSURE_PAR1' => (int) ($v['ASSURE_PAR1'] ?? 0),
+            'ASSURE_PAR2' => (int) ($v['ASSURE_PAR2'] ?? 0),
+            'ASSURE_PAR_DATE' => $v['ASSURE_PAR_DATE'] ?? now()->toDateString(),
         ]);
+        $this->saveCompetences($nextId, $request);
 
         return redirect()->route('duty.types.index')
             ->with('success', 'Type de garde créé.');
@@ -120,6 +128,12 @@ class DutyTypeController extends Controller
             'EQ_LIEU' => ['nullable', 'string', 'max:100'],
             'EQ_ADDRESS' => ['nullable', 'string', 'max:255'],
             'EQ_ORDER' => ['nullable', 'integer', 'min:1'],
+            'EQ_SPP' => ['boolean'],
+            'EQ_REGIME_TRAVAIL' => ['nullable', 'integer', 'min:0', 'max:9'],
+            'ASSURE_PAR1' => ['nullable', 'integer'],
+            'ASSURE_PAR2' => ['nullable', 'integer'],
+            'ASSURE_PAR_DATE' => ['nullable', 'date'],
+            'comp' => ['nullable', 'array'],
         ]);
 
         if ($v['EQ_DEFAULT'] ?? false) {
@@ -146,7 +160,13 @@ class DutyTypeController extends Controller
             'EQ_ORDER' => $v['EQ_ORDER'] ?? $type->EQ_ORDER,
             'EQ_LIEU' => $v['EQ_LIEU'] ?? '',
             'EQ_ADDRESS' => $v['EQ_ADDRESS'] ?? '',
+            'EQ_SPP' => (int) ($v['EQ_SPP'] ?? false),
+            'EQ_REGIME_TRAVAIL' => (int) ($v['EQ_REGIME_TRAVAIL'] ?? 0),
+            'ASSURE_PAR1' => (int) ($v['ASSURE_PAR1'] ?? 0),
+            'ASSURE_PAR2' => (int) ($v['ASSURE_PAR2'] ?? 0),
+            'ASSURE_PAR_DATE' => $v['ASSURE_PAR_DATE'] ?? $type->ASSURE_PAR_DATE,
         ]);
+        $this->saveCompetences($id, $request);
 
         return redirect()->route('duty.types.index')
             ->with('success', 'Type de garde mis à jour.');
@@ -169,5 +189,23 @@ class DutyTypeController extends Controller
 
         return redirect()->route('duty.types.index')
             ->with('success', 'Type de garde supprimé.');
+    }
+
+    /** Replace the type's required competences per shift (garde_competences). */
+    private function saveCompetences(int $typeId, Request $request): void
+    {
+        $known = DB::table('poste')->pluck('PS_ID')->map(fn ($v) => (int) $v)->all();
+        DB::table('garde_competences')->where('EQ_ID', $typeId)->delete();
+        foreach ([1, 2] as $shift) {
+            $seen = [];
+            foreach ((array) $request->input("comp.$shift", []) as $row) {
+                $ps = (int) ($row['ps'] ?? 0);
+                $nb = max(1, min(99, (int) ($row['nb'] ?? 1)));
+                if ($ps > 0 && in_array($ps, $known, true) && ! isset($seen[$ps])) {
+                    $seen[$ps] = true;
+                    DB::table('garde_competences')->insert(['EQ_ID' => $typeId, 'EH_ID' => $shift, 'PS_ID' => $ps, 'NB' => $nb]);
+                }
+            }
+        }
     }
 }

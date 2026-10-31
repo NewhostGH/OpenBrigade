@@ -88,10 +88,10 @@ test('the on-call export routes are registered', function () {
 
 // ── Legacy bridge redirects ──────────────────────────────────────────────────
 
-test('legacy tableau_garde.php redirects to garde.index', function () {
+test('legacy tableau_garde.php redirects to the duty roster', function () {
     $this->actingAs(gardeFakeUser())
         ->get('/legacy/tableau_garde.php')
-        ->assertRedirect(route('duty.index'));
+        ->assertRedirect(route('duty.roster'));
 });
 
 test('legacy feuille_garde.php redirects to garde.index', function () {

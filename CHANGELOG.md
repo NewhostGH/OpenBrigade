@@ -26,6 +26,16 @@ _Changes landing after 6.0.0 are listed here._
 
   The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
   the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
+- Garde ▸ Tableau de garde: the monthly duty roster, replacing the eBrigade page.
+  - Create a month of a duty type, for every day or chosen days. Each day becomes a duty activity
+    with its day and night shifts, staff count, required competences, operational vehicles, the
+    on-duty section's salaried staff and its chief.
+  - One row per day shows who is on duty and the staffing against the requirement (red when
+    short), and the section on duty when the type uses a rotation.
+  - The roster stays hidden from members until it is published; publishing can e-mail each
+    person their shifts. A month can be deleted.
+  - Garde ▸ Types de garde gains required competences per shift, the salaried-staff default and
+    the rotation of sub-sections.
 - Planning ▸ Repos: a rest half-day now excuses the member from the matching duty shift that day
   (day rest: day shift, night rest: night shift), and removing the rest lifts that excuse, as in
   eBrigade. The old eBrigade addresses open the native page.

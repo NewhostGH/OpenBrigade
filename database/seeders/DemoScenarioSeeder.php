@@ -39,6 +39,9 @@ class DemoScenarioSeeder extends Seeder
 
     private const ID_LAST = 9199;
 
+    /** Demo duty type (type_garde.EQ_ID). */
+    private const DUTY_TYPE = 90;
+
     private CarbonImmutable $today;
 
     private string $hash;
@@ -74,6 +77,7 @@ class DemoScenarioSeeder extends Seeder
             $this->qualifications();
             $this->fleet();
             $this->events();
+            $this->duty();
             $this->messages();
         });
     }
@@ -108,6 +112,16 @@ class DemoScenarioSeeder extends Seeder
         DB::table('consommable')->whereBetween('C_ID', [self::ID_FIRST, self::ID_LAST])->delete();
         DB::table('message')->whereBetween('M_ID', [self::ID_FIRST, self::ID_LAST])->delete();
         DB::table('section')->whereBetween('S_ID', [901, 999])->delete();
+
+        // Duty roster of the demo duty type, its competences and availabilities.
+        $rosterEvents = DB::table('evenement')->where('TE_CODE', 'GAR')->where('E_EQUIPE', self::DUTY_TYPE)->pluck('E_CODE');
+        foreach (['evenement_participation', 'evenement_vehicule', 'evenement_chef', 'evenement_competences', 'evenement_horaire', 'evenement'] as $table) {
+            DB::table($table)->whereIn('E_CODE', $rosterEvents)->delete();
+        }
+        DB::table('planning_garde_status')->where('EQ_ID', self::DUTY_TYPE)->delete();
+        DB::table('garde_competences')->where('EQ_ID', self::DUTY_TYPE)->delete();
+        DB::table('type_garde')->where('EQ_ID', self::DUTY_TYPE)->delete();
+        DB::table('disponibilite')->whereIn('P_ID', $people)->delete();
     }
 
     // ── Organisation ──────────────────────────────────────────────────────────
@@ -613,6 +627,45 @@ class DemoScenarioSeeder extends Seeder
         }
 
         return array_slice($copy, 0, min($count, count($copy)));
+    }
+
+    /**
+     * A weekend duty for the Isère delegation (Garde ▸ Tableau de garde):
+     * day and night shifts, PSE slots, its operational VTU, and availabilities
+     * entered by its volunteers for the next five weeks.
+     */
+    private function duty(): void
+    {
+        DB::table('type_garde')->insert([
+            'EQ_ID' => self::DUTY_TYPE, 'S_ID' => 930, 'EQ_NOM' => 'Garde week-end D38', 'EQ_JOUR' => 1, 'EQ_NUIT' => 1,
+            'EQ_DEBUT1' => '08:00:00', 'EQ_FIN1' => '20:00:00', 'EQ_DUREE1' => 12,
+            'EQ_DEBUT2' => '20:00:00', 'EQ_FIN2' => '08:00:00', 'EQ_DUREE2' => 12,
+            'EQ_PERSONNEL1' => 4, 'EQ_PERSONNEL2' => 3, 'EQ_VEHICULES' => 1, 'EQ_SPP' => 0, 'EQ_DEFAULT' => 1,
+            'EQ_ORDER' => 1, 'EQ_LIEU' => 'Local de Grenoble', 'EQ_ADDRESS' => '', 'EQ_ICON' => 'images/gardes/GAR.png',
+            'EQ_REGIME_TRAVAIL' => 0, 'ASSURE_PAR1' => 0, 'ASSURE_PAR2' => 0, 'ASSURE_PAR_DATE' => $this->today->toDateString(),
+        ]);
+        foreach ([[1, 'PSE2', 1], [1, 'PSE1', 2], [2, 'PSE2', 1], [2, 'PSE1', 1]] as [$shift, $poste, $nb]) {
+            DB::table('garde_competences')->insert(['EQ_ID' => self::DUTY_TYPE, 'EH_ID' => $shift, 'PS_ID' => $this->postes[$poste], 'NB' => $nb]);
+        }
+        DB::table('vehicule')->where('V_INDICATIF', 'VTU 38')->update(['EQ_ID' => self::DUTY_TYPE]);
+
+        // Availabilities: each volunteer of the delegation is free some days and/or nights.
+        $isere = array_merge($this->bySection[930], $this->bySection[931], $this->bySection[932]);
+        for ($d = 0; $d < 35; $d++) {
+            $date = $this->today->addDays($d)->toDateString();
+            foreach ($isere as $pid) {
+                $roll = mt_rand(1, 10);
+                $periods = match (true) {
+                    $roll <= 3 => [],
+                    $roll <= 6 => [1, 2],
+                    $roll <= 8 => [3, 4],
+                    default => [1, 2, 3, 4],
+                };
+                foreach ($periods as $period) {
+                    DB::table('disponibilite')->insert(['P_ID' => $pid, 'D_DATE' => $date, 'PERIOD_ID' => $period]);
+                }
+            }
+        }
     }
 
     private function messages(): void
