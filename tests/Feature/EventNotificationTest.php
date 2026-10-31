@@ -6,11 +6,13 @@ use App\Services\NotificationService;
 use App\Services\PermissionResolver;
 use App\Services\SectionScopeService;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * Activity notifications (#12, legacy evenement_notify.php): who receives
+ * Activity notifications (#12, legacy evenement_notify.php) through the
+ * notification engine (#116) with the factory notifications: who receives
  * each mail, opt-outs on permission-based recipients, and the E_MAIL flags.
  */
 
@@ -147,18 +149,16 @@ beforeEach(function () {
     $scope->shouldReceive('descendantIds')->andReturn([10, 11]);
     app()->instance(SectionScopeService::class, $scope);
 
-    $box = new ArrayObject;
-    app()->instance('test.mailbox', $box);
     $mailer = Mockery::mock(NotificationService::class);
-    $mailer->shouldReceive('sendEmail')->andReturnUsing(function (string $to, string $subject, string $body) use ($box) {
-        $box->append(compact('to', 'subject', 'body'));
-
-        return true;
-    });
+    $mailer->shouldReceive('isMailAllowed')->andReturn(true);
     app()->instance(NotificationService::class, $mailer);
+
+    Bus::fake();
+    (require database_path('migrations/2026_10_31_000300_create_notification_engine_tables.php'))->up();
 });
 
 afterEach(function () {
+    (require database_path('migrations/2026_10_31_000300_create_notification_engine_tables.php'))->down();
     foreach (['section', 'pompier', 'type_evenement', 'evenement', 'evenement_horaire', 'evenement_participation',
         'evenement_chef', 'evenement_vehicule', 'vehicule', 'ob_personnel_section', 'ob_user_assignment', 'notification_block'] as $table) {
         Schema::dropIfExists($table);
@@ -168,7 +168,8 @@ afterEach(function () {
 /** @return Collection<int, array{to: string, subject: string, body: string}> */
 function sentMails(): Collection
 {
-    return collect(app('test.mailbox')->getArrayCopy());
+    return DB::table('ob_mail_queue')->orderBy('id')->get()
+        ->map(fn ($m) => ['to' => (string) $m->recipient, 'subject' => (string) $m->subject, 'body' => (string) $m->body_text]);
 }
 
 function notifySender(): User
@@ -182,7 +183,7 @@ test('creation mails the section notification holders who did not opt out, the c
     expect(sentMails()->pluck('to')->sort()->values()->all())->toBe(['p1@test', 'p3@test', 'secretariat@d26.test'])
         ->and($sent)->toBe(3)
         ->and(sentMails()->first()['subject'])->toBe('Création : Renfort : Crue de la Drôme')
-        ->and(sentMails()->first()['body'])->toContain('Bonjour,')->toContain('Organisée par : D26 - Drôme');
+        ->and(sentMails()->first()['body'])->toContain('Bonjour Hélène,')->toContain('Organisée par : D26 - Drôme');
 });
 
 test('a hidden activity is not announced', function () {
@@ -225,7 +226,7 @@ test('a removal warns the chiefs only once the activity is closed', function () 
     $service->removed(100, 4, notifySender());
     expect(sentMails()->pluck('to')->all())->toBe(['p4@test']);
 
-    app('test.mailbox')->exchangeArray([]);
+    DB::table('ob_mail_queue')->delete();
     DB::table('evenement')->where('E_CODE', 100)->update(['E_CLOSED' => 1]);
     $service->removed(100, 4, notifySender());
     expect(sentMails()->pluck('to')->sort()->values()->all())->toBe(['p3@test', 'p4@test']);
@@ -235,7 +236,7 @@ test('registering a salaried member warns their section schedule managers', func
     app(EventNotificationService::class)->added(100, 7, notifySender());
 
     expect(sentMails()->pluck('to')->all())->toBe(['p8@test'])
-        ->and(sentMails()->first()['body'])->toContain('Nadia VIDAL (salarié)');
+        ->and(sentMails()->first()['body'])->toContain('Nadia VIDAL (salariée)');
 });
 
 test('registering on a reinforcement whose main activity is closed warns the main chiefs', function () {

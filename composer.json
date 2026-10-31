@@ -16,7 +16,8 @@
         "phpoffice/phpspreadsheet": "^3.0",
         "predis/predis": "^3.5",
         "sabre/vobject": "^4.5",
-        "sentry/sentry-laravel": "^4.26"
+        "sentry/sentry-laravel": "^4.26",
+        "symfony/html-sanitizer": "*"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
