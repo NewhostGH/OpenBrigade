@@ -67,9 +67,10 @@ final class TemplateRenderer
     {
         $text = preg_replace('#<a\s[^>]*href="([^"]*)"[^>]*>(.*?)</a>#is', '$2 ($1)', $html) ?? $html;
         $text = preg_replace('#<li[^>]*>#i', '- ', $text) ?? $text;
-        $text = preg_replace('#<br\s*/?>|</(p|div|li|h[1-6]|tr|blockquote)>#i', "\n", $text) ?? $text;
+        $text = preg_replace('#</(p|div|h[1-6]|blockquote|ul|ol|table)>#i', "\n\n", $text) ?? $text;
+        $text = preg_replace('#<br\s*/?>|</(li|tr)>#i', "\n", $text) ?? $text;
         $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        $text = preg_replace("/[ \t]+\n/", "\n", $text) ?? $text;
+        $text = preg_replace("/[ \t]*\n[ \t]*/", "\n", $text) ?? $text;
 
         return trim((string) preg_replace("/\n{3,}/", "\n\n", $text));
     }

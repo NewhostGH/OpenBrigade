@@ -26,6 +26,15 @@ _Changes landing after 6.0.0 are listed here._
 
   The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
   the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
+- Administration ▸ Notifications: GLPI-style HTML notification engine.
+  - One notification per event (activity created, validation, cancellation, absence,
+    reinforcement request, competences expiring…), with its template and recipients: roles of
+    the item, permission or role holders in a section, groups, fixed addresses.
+  - Templates in a rich-text editor, with tags (`##activite.libelle##`), repeated lists and
+    conditions, and a live preview.
+  - Shared layout: banner colour, logo, header, signature and footer.
+  - Mail queue: every e-mail with its status, content and error; retry failed ones, purge old ones.
+  - All member e-mails now use it, in HTML with a text version.
 - Activités: e-mail notifications, as in eBrigade.
   - Sent automatically when an activity is created, and when a participant is removed or reported
     absent. Some registrations also warn managers: a salaried member, a member from outside the

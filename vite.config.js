@@ -8,6 +8,7 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/js/app.js',
                 'resources/js/ob-geolocation.js',
+                'resources/js/ob-notification-editor.js',
                 'resources/js/ob-auth-login.js',
                 'resources/js/ob-personnel-form.js',
                 'resources/js/ob-personnel-index.js',

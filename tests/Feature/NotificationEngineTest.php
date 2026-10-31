@@ -82,7 +82,7 @@ test('tags, lists and conditions render, values are escaped', function () {
 
     expect($html)->toBe('<p>A &amp; &lt;b&gt;</p><ul><li>Léa</li><li>Tom</li></ul>sans motif ##inconnu##')
         ->and(TemplateRenderer::toText('<p>Bonjour</p><ul><li>Un</li></ul><p><a href="https://x.test">Voir</a></p>'))
-        ->toBe("Bonjour\n- Un\nVoir (https://x.test)");
+        ->toBe("Bonjour\n\n- Un\n\nVoir (https://x.test)");
 });
 
 test('the sanitiser drops scripts and handlers but keeps tag links and styles', function () {

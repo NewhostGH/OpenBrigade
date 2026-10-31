@@ -63,6 +63,14 @@ service method called from both paths.
   Exception: the `/api/v1` webservices validate in their services through
   `App\Services\Api\ApiInput`, to keep eBrigade's check order and `errnum` codes
   ([admin/api.md](../admin/api.md)).
+- **Mail to members goes through the notification engine**, never a hand-built body.
+  A sender decides *when* and builds a `NotificationContext` (tags, lists, item roles,
+  addresses, section scopes), then calls `NotificationEngine::raise('domain.event', $context)`.
+  A new event needs an entry in `NotificationCatalogue`, a factory notification in
+  `DefaultNotifications` (plus a migration calling `DefaultNotifications::install()`)
+  and its labels in `lang/fr/notification.php`. Only account mails (password reset)
+  use `NotificationService::sendEmail()` directly. See
+  [admin/notifications.md](../admin/notifications.md).
 
 ## 4. Blade views
 

@@ -74,9 +74,10 @@ class NotificationEngine
     /**
      * Render a template with sample or real data, wrapped in the layout.
      *
+     * @param  array{person_id: ?int, email: string, first_name: string, last_name: string}|null  $recipient
      * @return array{subject: string, html: string, text: string}
      */
-    public function render(string $subject, string $bodyHtml, ?string $bodyText, NotificationContext $context, ?array $recipient = null): array
+    public function render(string $subject, string $bodyHtml, ?string $bodyText, NotificationContext $context, ?array $recipient = null, ?stdClass $layout = null): array
     {
         $tags = array_merge($this->commonTags($context), $context->tags, [
             'destinataire.prenom' => $recipient['first_name'] ?? '',
@@ -87,10 +88,14 @@ class NotificationEngine
         $text = trim((string) $bodyText) !== ''
             ? TemplateRenderer::render((string) $bodyText, $tags, $context->lists, html: false)
             : TemplateRenderer::toText($body);
-        $layout = $this->layout();
+        $layout = clone ($layout ?? $this->layout());
+
+        // Layout parts may use the common tags too.
+        foreach (['header_html', 'signature_html', 'footer_html'] as $part) {
+            $layout->{$part} = filled($layout->{$part} ?? null) ? TemplateRenderer::render((string) $layout->{$part}, $tags, [], html: true) : null;
+        }
 
         $html = view('mail.notification', [
-            'subject' => '',
             'body' => $body,
             'layout' => $layout,
             'logo' => $this->logoUrl($layout),
