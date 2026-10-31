@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Services\DashboardService;
 use App\Services\GeneralSettingService;
+use App\Services\PreferenceService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,11 +16,13 @@ class DashboardController extends Controller
     public function index(Request $request, DashboardService $dash): View
     {
         $user = auth()->user();
-        $limit = (int) $request->query('number_events', 20);
+        $prefs = app(PreferenceService::class);
+        $limit = (int) $request->query('number_events', $prefs->activitiesCount((int) $user->P_ID));
         $layout = $dash->getWidgetLayout($user);
 
         return view('dashboard.index', [
             'stats' => $dash->getStats($user),
+            'showStats' => $prefs->showStats((int) $user->P_ID),
             'passwordExpiry' => $dash->getPasswordExpiry($user),
             'competenceAlerts' => $dash->getCompetenceWarnings($user),
             'welcome' => $dash->getWelcome($user),
@@ -42,6 +45,7 @@ class DashboardController extends Controller
             'sectionLinks' => $dash->getSectionLinks($user),
             'about' => $dash->getAbout($user),
             'numberEvents' => $limit,
+            'activitiesCount' => $prefs->activitiesCount((int) $user->P_ID),
             'widgetsByColumn' => $layout['columns'],
             'hiddenWidgets' => $layout['hidden'],
             'photoNag' => $this->photoNag(),
@@ -92,6 +96,15 @@ class DashboardController extends Controller
                 ]);
             }
         });
+
+        $prefs = [];
+        if ($request->has('show_stats')) {
+            $prefs[PreferenceService::SHOW_STATS] = $request->boolean('show_stats') ? '1' : '0';
+        }
+        if (in_array((string) $request->input('activities_count'), PreferenceService::ACTIVITIES_COUNTS, true)) {
+            $prefs[PreferenceService::ACTIVITIES_COUNT] = (string) $request->input('activities_count');
+        }
+        app(PreferenceService::class)->save($pid, $prefs);
 
         return response()->json(['ok' => true]);
     }

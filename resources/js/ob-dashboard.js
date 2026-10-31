@@ -6,6 +6,9 @@
     const hiddenTray = document.getElementById('ob-hidden-tray');
     const trayItems  = document.getElementById('ob-hidden-tray-items');
     const trayEmpty  = document.getElementById('ob-tray-empty');
+    const statsWrap  = document.getElementById('ob-dash-stats-wrap');
+    const statsBox   = document.getElementById('ob-dash-stats-toggle');
+    const countSel   = document.getElementById('ob-dash-activities-count');
 
     if (!grid || !editBtn) return;
 
@@ -130,6 +133,22 @@
         pill.querySelector('.ob-add-back-btn')?.addEventListener('click', () => addBackWidget(key, pill));
     });
 
+    // ── Statistics bar (stored as a member preference) ─────────────────────
+
+    statsBox?.addEventListener('change', () => {
+        statsWrap?.classList.toggle('d-none', !statsBox.checked);
+        saveLayout();
+    });
+
+    // The activity list is rendered server-side: save, then reload in edit mode.
+    countSel?.addEventListener('change', () => {
+        clearTimeout(saveTimer);
+        postLayout().then(() => {
+            sessionStorage.setItem('ob-dash-edit', '1');
+            location.reload();
+        });
+    });
+
     // ── Layout serialisation ───────────────────────────────────────────────
 
     function collectLayout() {
@@ -147,19 +166,25 @@
         return layout;
     }
 
+    function postLayout() {
+        return fetch(SAVE_URL, {
+            method:  'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': CSRF,
+                'Accept':       'application/json',
+            },
+            body: JSON.stringify({
+                layout: collectLayout(),
+                show_stats: statsBox ? (statsBox.checked ? 1 : 0) : 1,
+                activities_count: countSel?.value,
+            }),
+        });
+    }
+
     function saveLayout() {
         clearTimeout(saveTimer);
-        saveTimer = setTimeout(() => {
-            fetch(SAVE_URL, {
-                method:  'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': CSRF,
-                    'Accept':       'application/json',
-                },
-                body: JSON.stringify({ layout: collectLayout() }),
-            });
-        }, 500);
+        saveTimer = setTimeout(postLayout, 500);
     }
 
     // ── Drag source (delegated, only active in edit mode) ──────────────────
@@ -234,4 +259,10 @@
             saveLayout();
         });
     });
+
+    // Back from an activity-count change: stay in edit mode.
+    if (sessionStorage.getItem('ob-dash-edit') === '1') {
+        sessionStorage.removeItem('ob-dash-edit');
+        enterEditMode();
+    }
 })();

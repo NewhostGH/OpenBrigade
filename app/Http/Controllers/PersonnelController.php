@@ -27,13 +27,16 @@ use App\Models\Personnel;
 use App\Models\Position;
 use App\Models\Qualification;
 use App\Models\Section;
+use App\Models\User;
 use App\Rules\Iban;
 use App\Rules\Phone;
 use App\Services\CompetenceHierarchyService;
 use App\Services\CustomFieldService;
 use App\Services\FeatureService;
+use App\Services\NotificationSubscriptionService;
 use App\Services\PermissionResolver;
 use App\Services\PersonnelExportService;
+use App\Services\PreferenceService;
 use App\Services\QrCodeService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
@@ -2042,62 +2045,91 @@ class PersonnelController extends Controller
             ->with('success', 'Dotation mise à jour.');
     }
 
-    // ── User preferences ──────────────────────────────────────────────────────
+    // ── User preferences (legacy personnel_preferences.php) ──────────────────
 
-    public function preferences(Personnel $personnel): View
-    {
+    private const PREFERENCE_TABS = ['general', 'notifications'];
+
+    public function preferences(
+        Request $request,
+        Personnel $personnel,
+        PreferenceService $prefs,
+        NotificationSubscriptionService $subscriptions,
+        SectionScopeService $scope,
+    ): View {
         $this->authorizePreferences($personnel);
 
-        $prefs = DB::table('personnel_preferences')
-            ->where('P_ID', $personnel->P_ID)
-            ->pluck('PP_VALUE', 'PP_ID');
+        $tab = in_array($request->query('tab'), self::PREFERENCE_TABS, true) ? $request->query('tab') : 'general';
+        $pid = (int) $personnel->P_ID;
+        $values = $prefs->all($pid);
+        $favorite = $prefs->favoriteSection($pid);
+        $favoriteOptions = $this->favoriteSectionOptions($personnel, $scope);
+        $timezone = DB::table('section')->where('S_ID', $personnel->P_SECTION)->value('S_TIMEZONE')
+            ?: config('app.timezone');
 
-        $defaults = [
-            1 => '0',
-            4 => 'hierarchique',
-            15 => '20',
-        ];
+        /** @var User $viewer */
+        $viewer = $request->user();
+        $member = User::find($pid);
+        $notificationTypes = $tab === 'notifications' && $member !== null
+            ? $subscriptions->typesFor($member, $viewer)
+            : [];
 
-        $values = array_merge($defaults, $prefs->toArray());
-
-        return view('personnel.preferences', compact('personnel', 'values'));
+        return view('personnel.preferences', compact(
+            'personnel', 'tab', 'values', 'favorite', 'favoriteOptions', 'timezone', 'notificationTypes',
+        ));
     }
 
-    public function preferencesUpdate(Request $request, Personnel $personnel): RedirectResponse
-    {
+    public function preferencesUpdate(
+        Request $request,
+        Personnel $personnel,
+        PreferenceService $prefs,
+        NotificationSubscriptionService $subscriptions,
+        SectionScopeService $scope,
+    ): RedirectResponse {
         $this->authorizePreferences($personnel);
+        $pid = (int) $personnel->P_ID;
+        $tab = in_array($request->input('tab'), self::PREFERENCE_TABS, true) ? $request->input('tab') : 'general';
 
-        $map = [
-            1 => $request->boolean('pp_1') ? '1' : '0',
-            4 => in_array($request->input('pp_4'), ['hierarchique', 'alphabetique'])
-                ? $request->input('pp_4') : 'hierarchique',
-            15 => in_array($request->input('pp_15'), ['10', '20', '40'])
-                ? $request->input('pp_15') : '20',
-        ];
+        if ($tab === 'general') {
+            $allowed = array_column($this->favoriteSectionOptions($personnel, $scope), 'id');
+            $validated = $request->validate([
+                'section_order' => ['required', Rule::in(PreferenceService::SECTION_ORDERS)],
+                'favorite_section' => ['nullable', 'integer', Rule::in($allowed)],
+            ]);
+            $prefs->save($pid, [PreferenceService::SECTION_ORDER => $validated['section_order']]);
+            $prefs->saveFavoriteSection($pid, isset($validated['favorite_section']) ? (int) $validated['favorite_section'] : null);
+        } else {
+            $offered = array_map('intval', (array) $request->input('offered', []));
+            $subscribed = array_map('intval', (array) $request->input('subscribed', []));
+            $subscriptions->save($pid, $offered, array_values(array_intersect($subscribed, $offered)));
+            Audit::activity('UPDP15', ['target_p_id' => $pid]);
+        }
 
-        foreach ($map as $ppId => $value) {
-            $exists = DB::table('personnel_preferences')
-                ->where('P_ID', $personnel->P_ID)
-                ->where('PP_ID', $ppId)
-                ->exists();
+        return redirect()->route('personnel.preferences', [$personnel, 'tab' => $tab])
+            ->with('success', __('personnel.prefs_saved'));
+    }
 
-            if ($exists) {
-                DB::table('personnel_preferences')
-                    ->where('P_ID', $personnel->P_ID)
-                    ->where('PP_ID', $ppId)
-                    ->update(['PP_VALUE' => $value, 'PP_DATE' => now()]);
-            } else {
-                DB::table('personnel_preferences')->insert([
-                    'P_ID' => $personnel->P_ID,
-                    'PP_ID' => $ppId,
-                    'PP_VALUE' => $value,
-                    'PP_DATE' => now(),
-                ]);
+    /**
+     * Sections a member may pick as favorite: their home section and its
+     * subsections, or every visible section with permission 40 (legacy rule;
+     * external members always keep to their own branch).
+     *
+     * @return list<array{id: int, label: string, depth: int}>
+     */
+    private function favoriteSectionOptions(Personnel $personnel, SectionScopeService $scope): array
+    {
+        $home = (int) $personnel->P_SECTION;
+        $branch = array_flip(array_merge([$home], $scope->descendantIds($home)));
+        $wide = auth()->user()->hasPermission(40) && $personnel->P_STATUT !== 'EXT';
+
+        $out = [];
+        foreach ($scope->options(ignoreChosen: true) as $opt) {
+            if ($wide || isset($branch[$opt['S_ID']])) {
+                $label = trim((string) $opt['S_CODE'].' - '.(string) $opt['S_DESCRIPTION'], ' -');
+                $out[] = ['id' => $opt['S_ID'], 'label' => $label, 'depth' => $opt['depth']];
             }
         }
 
-        return redirect()->route('personnel.preferences', $personnel)
-            ->with('success', 'Préférences enregistrées.');
+        return $out;
     }
 
     private function authorizePreferences(Personnel $personnel): void

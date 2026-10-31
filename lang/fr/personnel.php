@@ -381,12 +381,19 @@ return [
     // ── Préférences ───────────────────────────────────────────────────────────
     'prefs_title' => 'Mes préférences',
     'prefs_title_other' => 'Préférences - :name',
-    'prefs_display_section' => 'Affichage',
-    'prefs_tooltips' => 'Afficher les info-bulles (tooltips)',
-    'prefs_orgchart_order' => 'Ordre de l\'organigramme',
+    'prefs_saved' => 'Préférences enregistrées.',
+    'prefs_tab_general' => 'Général',
+    'prefs_tab_notifications' => 'Notifications',
+    'prefs_favorite_section' => 'Section favorite',
+    'prefs_favorite_none' => 'Aucune (section principale)',
+    'prefs_favorite_hint' => 'Sélectionnée automatiquement dans le sélecteur de section à chaque connexion.',
+    'prefs_section_order' => 'Ordre des sections dans les listes déroulantes',
     'prefs_order_hierarchique' => 'Ordre hiérarchique',
     'prefs_order_alphabetique' => 'Ordre alphabétique',
-    'prefs_per_page' => 'Éléments par page',
+    'prefs_timezone' => 'Fuseau horaire',
+    'prefs_timezone_hint' => 'Celui de votre section principale, défini par l\'administrateur.',
+    'prefs_notifications_hint' => 'Choisissez les notifications que vous recevez par e-mail. Une notification n\'est envoyée qu\'aux membres qui ont le droit correspondant.',
+    'prefs_notification_no_right' => 'vous n\'avez pas ce droit',
 
     // ── Qualifications ────────────────────────────────────────────────────────
     'qual_title' => 'Qualifications de la section',

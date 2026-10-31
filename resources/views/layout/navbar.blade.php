@@ -250,8 +250,7 @@
                             </a>
                         </li>
                         <li>
-                            <a class="dropdown-item dropdown-item-profil" {{-- TODO: Migrate code: preferences.php has
-                                no native route yet --}} href="{{ url('/legacy/preferences.php') }}">
+                            <a class="dropdown-item dropdown-item-profil" href="{{ route('personnel.preferences', auth()->id()) }}">
                                 <i class="fas fa-sliders-h fa-fw ob-nav-item-icon"></i> {{ __('nav.my_preferences') }}
                             </a>
                         </li>

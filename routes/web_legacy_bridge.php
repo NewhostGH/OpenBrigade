@@ -269,7 +269,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'personnel_formation.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.personnel_formation');
     Route::match(['GET', 'POST'], 'personnel_load.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.personnel_load');
     Route::match(['GET', 'POST'], 'personnel_maitre.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.personnel_maitre');
-    Route::match(['GET', 'POST'], 'personnel_preferences.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.personnel_preferences');
+    Route::match(['GET', 'POST'], 'personnel_preferences.php', fn () => redirect()->route('personnel.preferences', [auth()->id(), 'tab' => request('tab') == 1 ? 'notifications' : 'general']))->name('legacy_bridge.personnel_preferences');
     Route::match(['GET', 'POST'], 'personnel_reunion_xls.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.personnel_reunion_xls');
     Route::match(['GET', 'POST'], 'personnel_tenues.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.personnel_tenues');
     Route::match(['GET', 'POST'], 'personnel_xls.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.personnel_xls');
@@ -321,7 +321,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'save_personnel_tenues.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.save_personnel_tenues');
     Route::match(['GET', 'POST'], 'save_piquet.php', [LegacyBridgeController::class, 'show'])->middleware('permission:6')->name('legacy_bridge.save_piquet');
     Route::match(['GET', 'POST'], 'save_poste.php', [LegacyBridgeController::class, 'show'])->middleware('permission:18')->name('legacy_bridge.save_poste');
-    Route::match(['GET', 'POST'], 'save_preferences.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.save_preferences');
+    Route::match(['GET', 'POST'], 'save_preferences.php', fn () => redirect()->route('personnel.preferences', auth()->id()))->name('legacy_bridge.save_preferences');
     Route::match(['GET', 'POST'], 'save_prelevements.php', fn () => redirect()->route('dues.index'))->name('legacy_bridge.save_prelevements');
     Route::match(['GET', 'POST'], 'save_qualif.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.save_qualif');
     Route::match(['GET', 'POST'], 'save_qualif2.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.save_qualif2');

@@ -113,8 +113,8 @@ module names only; `images/` mapped at folder granularity.
 | `personnel_maitre.php`         | `animaux` plugin (official registry): handler/animal management                                    |
 | `personnel_tenues.php`         | `PersonnelController.php` (`tenues`) + `personnel/tenues.blade.php`                                  |
 | `save_personnel_tenues.php`    | `PersonnelController.php` (`tenues` save)                                                            |
-| `personnel_preferences.php`    | `PersonnelController.php` (`preferences`) + `personnel/preferences.blade.php`                       |
-| `save_preferences.php`         | `PersonnelController.php` (`preferences` save)                                                      |
+| `personnel_preferences.php`    | `PersonnelController.php` (`preferences`, tabs Général / Tableau de bord / Notifications) + `PreferenceService`, `NotificationSubscriptionService`; bridge redirects. Retired: PP 1 big tooltips, PP 2 language, PP 10-14 navbar buttons (pinned shortcuts replace them) |
+| `save_preferences.php`         | `PersonnelController.php` (`preferencesUpdate`); bridge redirects                                   |
 | `personnel_formation.php`      | `PersonnelController.php` (`storeTraining`/`updateTraining`/`destroyTraining`) + `personnel/show.blade.php` (Formations card + modals) |
 | `save_personnel_formation.php` | `PersonnelController.php` (`storeTraining`/`updateTraining`)                                                                           |
 | `del_personnel_formation.php`  | `PersonnelController.php` (`destroyTraining`)                                                                                          |

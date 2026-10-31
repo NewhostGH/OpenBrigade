@@ -33,6 +33,8 @@ return [
         'tray_all_visible' => 'Tous les widgets sont visibles.',
         'btn_show_widget' => 'Afficher',
         'btn_customize' => 'Personnaliser',
+        'show_stats' => 'Afficher la barre de statistiques',
+        'activities_count' => 'Nombre d\'activités dans « Activités de la section »',
     ],
 
     // ── Widget : À propos ───────────────────────────────────────────────────

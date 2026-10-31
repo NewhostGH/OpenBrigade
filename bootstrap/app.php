@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\UploadRejectedException;
+use App\Http\Middleware\ApplyFavoriteSection;
 use App\Http\Middleware\AuditRequests;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\MaintenanceMode;
@@ -52,6 +53,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('web', RequireLoginBannerAcknowledgement::class);
         $middleware->appendToGroup('web', RequireAuthSetup::class);
         $middleware->appendToGroup('web', RequireSetup::class);
+        $middleware->appendToGroup('web', ApplyFavoriteSection::class);
         $middleware->appendToGroup('web', TrackSession::class);
 
         // Security headers on every web response

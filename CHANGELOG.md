@@ -19,6 +19,15 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- Mes préférences, now in two tabs:
+  - Général: choose a favorite section, selected automatically at each login, and the order of
+    sections in drop-down lists (hierarchical or alphabetical). The time zone is shown.
+  - Notifications: choose which e-mail notifications you receive.
+
+  The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
+  the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
+- Dashboard ▸ Personnaliser: show or hide the statistics bar, and set how many activities the
+  "Activités de la section" widget lists.
 - Administration ▸ Sécurité ▸ Bandeau de connexion: a message shown on the login page and the
   dashboard, with a level (information or warning), optional start and end dates, and an
   optional "lecture obligatoire" that asks each member to confirm they read it, once per version
