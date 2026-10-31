@@ -363,7 +363,7 @@ module names only; `images/` mapped at folder granularity.
 | `alerte_send.php`       | `AlertController::send`; bridge redirect |
 | `reminder.php`          | `reminders:activities` (`SendActivityReminders`) + `reminders:expiry` |
 | `histo_sms.php`         | **WIP**                                                                                  |
-| `push_monitor.php`      | **WIP**                                                                                  |
+| `push_monitor.php`      | `TelemetryService` + `ob:telemetry:ping`; Maintenance ▸ Télémétrie (anonymous payload) |
 | `rss.php`               | `EventFeedController.php` + `EventFeedService` / `RssFeedService` (`GET /feeds/events`)   |
 
 ## Geolocation / maps

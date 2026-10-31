@@ -219,6 +219,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/maintenance/clear-caches', [MaintenanceController::class, 'clearCaches'])->name('admin.maintenance.clear-caches')->middleware('permission:14');
     Route::post('/admin/maintenance/optimize-db', [MaintenanceController::class, 'optimizeDatabase'])->name('admin.maintenance.optimize-db')->middleware('permission:14');
     Route::post('/admin/maintenance/prune-logs', [MaintenanceController::class, 'pruneLogs'])->name('admin.maintenance.prune-logs')->middleware('permission:14');
+    Route::post('/admin/maintenance/telemetry', [MaintenanceController::class, 'sendTelemetry'])->name('admin.maintenance.telemetry')->middleware('permission:14');
     Route::get('/admin/security', [AdminController::class, 'security'])->name('admin.security')->middleware('permission:14');
     Route::patch('/admin/security/banner', [LoginBannerController::class, 'save'])->name('admin.security.banner.save')->middleware('permission:14');
     Route::get('/admin/security/politique/create', [AdminController::class, 'policyCreate'])->name('admin.policy.create')->middleware('permission:14');

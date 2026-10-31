@@ -50,7 +50,6 @@ The **Backlog** is grouped so earlier groups underpin later ones.
 
 Builds on the notification engine (`NotificationEngine`, [docs/admin/notifications.md](../docs/admin/notifications.md)).
 
-- [ ] Push notification monitor
 
 ### Client / finance (CLI)
 

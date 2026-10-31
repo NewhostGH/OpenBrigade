@@ -26,6 +26,9 @@ _Changes landing after 6.0.0 are listed here._
 
   The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
   the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
+- Administration ▸ Maintenance ▸ Télémétrie: see exactly what the anonymous "Aider à améliorer
+  OpenBrigade" ping sends, when it last went out and whether it arrived, and send it now
+  (replaces eBrigade's "Envoyer feedback").
 - Activités: reminders, as in eBrigade.
   - Participants who asked for it get an e-mail the day before (sent at 18:00). New
     participations ask for it unless the member unticked "Notification participation" in
@@ -109,6 +112,7 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Fixed
 
+- Télémétrie: the anonymous ping always reported 0 members; it now counts active internal members.
 - Activités: editing a participant or a team failed with a "405" error page; both edit windows
   now save.
 - Personnel: a member's competences and cotisations can be edited again: the edit buttons open
