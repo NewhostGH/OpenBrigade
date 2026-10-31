@@ -4,6 +4,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /*
  * Equipment categories (#36, legacy edit_categorie*.php): names like the
@@ -93,10 +94,13 @@ test('a category used by equipment types cannot be deleted; an unused one can', 
 });
 
 test('the ALL pseudo-category cannot be edited or deleted', function () {
-    $this->actingAs(eqAdmin())->patch('/admin/references/equipment-category/ALL', [
+    // Without exception handling: the rendered 404 page needs the full layout schema.
+    $this->withoutExceptionHandling()->actingAs(eqAdmin());
+
+    expect(fn () => $this->patch('/admin/references/equipment-category/ALL', [
         'TM_USAGE' => 'TOUT', 'CM_DESCRIPTION' => 'x',
-    ])->assertNotFound();
-    $this->actingAs(eqAdmin())->delete('/admin/references/equipment-category/ALL')->assertNotFound();
+    ]))->toThrow(NotFoundHttpException::class)
+        ->and(fn () => $this->delete('/admin/references/equipment-category/ALL'))->toThrow(NotFoundHttpException::class);
 
     expect(DB::table('categorie_materiel')->where('TM_USAGE', 'ALL')->exists())->toBeTrue();
 });
