@@ -17,6 +17,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\DutyAutoFillService;
 use App\Services\DutyRosterService;
 use App\Services\SectionScopeService;
 use Carbon\CarbonImmutable;
@@ -55,6 +56,7 @@ class DutyRosterController extends Controller
             'month' => $month,
             'status' => $status,
             'canManage' => $canManage,
+            'canFill' => $type !== null && $status !== null && $request->user()->hasPermissionInSection(6, (int) $type->S_ID),
             'rows' => $visible ? $this->roster->grid($typeId, $month->year, $month->month) : [],
             'hiddenForMe' => $status === DutyRosterService::HIDDEN && ! $canManage,
         ]);
@@ -94,6 +96,24 @@ class DutyRosterController extends Controller
         }
 
         return $this->back($type, $month)->with('success', $message);
+    }
+
+    /** "Remplir" (legacy auto_garde.php): fill the open slots from availabilities. Permission 6. */
+    public function fill(Request $request, DutyAutoFillService $autofill): RedirectResponse
+    {
+        $data = $request->validate(['type' => ['required', 'integer'], 'month' => ['required', 'date_format:Y-m']]);
+        $type = $this->types()->firstWhere('EQ_ID', (int) $data['type']);
+        abort_if($type === null, 404);
+        abort_unless($request->user()->hasPermissionInSection(6, (int) $type->S_ID), 403);
+        $month = CarbonImmutable::parse($data['month'].'-01')->startOfMonth();
+
+        $result = $autofill->fill((int) $type->EQ_ID, $month->year, $month->month, $request->user());
+        $message = trans_choice('duty.roster_filled', $result['assigned'], ['count' => $result['assigned']]);
+        if ($result['missing'] > 0) {
+            $message .= ' '.trans_choice('duty.roster_fill_missing', $result['missing'], ['count' => $result['missing']]);
+        }
+
+        return $this->back($type, $month)->with($result['missing'] > 0 ? 'warning' : 'success', $message);
     }
 
     public function hide(Request $request): RedirectResponse

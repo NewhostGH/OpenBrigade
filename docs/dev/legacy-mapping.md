@@ -294,7 +294,7 @@ module names only; `images/` mapped at folder granularity.
 | `tableau_garde_create.php` | `DutyRosterController::store` + `DutyRosterService::create` (rotation: `sectionOnDuty`) |
 | `tableau_garde_status.php` | `DutyRosterController` (`publish`, `hide`, `destroy`); publish mail: `garde.tableau_publie` |
 | `tableau_garde_xls.php`    | `DutyController.php` (monthly on-call/astreinte roster XLS/CSV)                                          |
-| `auto_garde.php`           | **WIP** (automatic guard generation)                                                                    |
+| `auto_garde.php`           | `DutyRosterController::fill` + `DutyAutoFillService` ("Remplir") |
 | `automaticPiquet.php`      | **WIP** (#117) |
 | `save_piquet.php`          | **WIP** (#117) |
 | `type_garde.php`           | `DutyTypeController.php` (`index`) + `duty/types.blade.php`                                              |
@@ -510,7 +510,7 @@ rather than ported as standalone files.
 | `fonctions_infos.php`       | `DashboardController.php` (widgets)                                   |
 | `fonctions_chart.php`       | `StatisticsController.php`                                            |
 | `fonctions_gardes.php`      | `DutyController.php`                                                  |
-| `fonctions_gardes_auto.php` | **WIP**                                                               |
+| `fonctions_gardes_auto.php` | `DutyAutoFillService` (slots, availability, scoring) |
 | `fonctions_documents.php`   | `DocumentController.php`                                              |
 | `fonctions_map.php`         | `GeolocationController.php`                                           |
 | `fonctions_bank.php`        | `DuesController.php` (partial)                                        |

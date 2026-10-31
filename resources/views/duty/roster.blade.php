@@ -22,6 +22,13 @@
                 @elseif ($status === \App\Services\DutyRosterService::PUBLISHED)
                     <span class="ob-badge ob-badge-actif"><i class="fas fa-eye me-1"></i>{{ __('duty.roster_status_published') }}</span>
                 @endif
+                @if ($canFill ?? false)
+                    <form method="POST" action="{{ route('duty.roster.fill') }}" data-confirm="{{ __('duty.roster_fill_confirm') }}">
+                        @csrf
+                        <input type="hidden" name="type" value="{{ $target['type'] }}"><input type="hidden" name="month" value="{{ $monthKey }}">
+                        <button type="submit" class="btn btn-sm btn-primary" title="{{ __('duty.roster_fill_hint') }}"><i class="fas fa-magic me-1"></i>{{ __('duty.roster_fill') }}</button>
+                    </form>
+                @endif
                 @if ($canManage && $status !== null)
                     @if ($status === \App\Services\DutyRosterService::HIDDEN)
                         <form method="POST" action="{{ route('duty.roster.publish') }}" class="d-flex align-items-center gap-2">

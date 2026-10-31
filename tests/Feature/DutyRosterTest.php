@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\DutyRosterController;
 use App\Models\User;
+use App\Services\DutyAutoFillService;
 use App\Services\DutyRosterService;
 use App\Services\NotificationService;
 use App\Services\SectionScopeService;
@@ -135,6 +136,25 @@ beforeEach(function () {
         $t->date('I_FIN');
         $t->string('I_STATUS');
     });
+    Schema::create('disponibilite', function ($t): void {
+        $t->integer('P_ID');
+        $t->date('D_DATE');
+        $t->integer('PERIOD_ID');
+    });
+    Schema::create('qualification', function ($t): void {
+        $t->integer('P_ID');
+        $t->integer('PS_ID');
+        $t->string('Q_VAL')->nullable();
+        $t->date('Q_EXPIRATION')->nullable();
+    });
+    Schema::create('poste', function ($t): void {
+        $t->integer('PS_ID')->primary();
+        $t->integer('PH_LEVEL')->nullable();
+    });
+    Schema::create('ob_personnel_section', function ($t): void {
+        $t->integer('person_id');
+        $t->integer('section_id');
+    });
     Schema::create('ob_user_assignment', function ($t): void {
         $t->integer('person_id');
         $t->integer('section_id');
@@ -170,7 +190,7 @@ afterEach(function () {
     (require database_path('migrations/2026_10_31_000300_create_notification_engine_tables.php'))->down();
     foreach (['type_garde', 'garde_competences', 'planning_garde_status', 'evenement', 'evenement_horaire', 'evenement_competences',
         'evenement_participation', 'evenement_vehicule', 'evenement_chef', 'evenement_materiel', 'evenement_equipe', 'vehicule', 'section',
-        'pompier', 'indisponibilite', 'ob_user_assignment'] as $table) {
+        'pompier', 'indisponibilite', 'ob_user_assignment', 'disponibilite', 'qualification', 'poste', 'ob_personnel_section'] as $table) {
         Schema::dropIfExists($table);
     }
 });
@@ -274,4 +294,51 @@ test('duty views list shifts with their people; a hidden month only shows to man
 
     $roster->setPublished(7, 2026, 11, true, mail: false, by: rosterUser());
     expect($roster->shiftsBetween(...[...$range, $member]))->toHaveCount(2);
+});
+
+function fillDay(array $people, string $date, array $periods): void
+{
+    foreach ($people as $pid) {
+        foreach ($periods as $period) {
+            DB::table('disponibilite')->insert(['P_ID' => $pid, 'D_DATE' => $date, 'PERIOD_ID' => $period]);
+        }
+    }
+}
+
+test('filling takes available members, competence holders first, fewest hours first', function () {
+    $this->travelTo(CarbonImmutable::parse('2026-11-01 09:00'));
+    $scope = Mockery::mock(SectionScopeService::class);
+    $scope->shouldReceive('descendantIds')->andReturn([30, 31, 32]);
+    app()->instance(SectionScopeService::class, $scope);
+
+    DB::table('poste')->insert(['PS_ID' => 102, 'PH_LEVEL' => 2]);
+    foreach (range(10, 16) as $pid) {
+        DB::table('pompier')->insert(['P_ID' => $pid, 'P_NOM' => 'M'.$pid, 'P_PRENOM' => 'X', 'P_STATUT' => 'BEN', 'P_SECTION' => 31]);
+    }
+    // 10 and 11 hold PSE1 (102); 12 held it but it expired.
+    DB::table('qualification')->insert([
+        ['P_ID' => 10, 'PS_ID' => 102, 'Q_VAL' => '1', 'Q_EXPIRATION' => '2027-01-01'],
+        ['P_ID' => 11, 'PS_ID' => 102, 'Q_VAL' => '1', 'Q_EXPIRATION' => null],
+        ['P_ID' => 12, 'PS_ID' => 102, 'Q_VAL' => '1', 'Q_EXPIRATION' => '2026-10-01'],
+    ]);
+    // Day of the 7th: 10-15 free (16 is not); night: only 14 and 15.
+    fillDay([10, 11, 12, 13, 14, 15], '2026-11-07', [1, 2]);
+    fillDay([14, 15], '2026-11-07', [3, 4]);
+    DB::table('indisponibilite')->insert(['P_ID' => 13, 'I_DEBUT' => '2026-11-07', 'I_FIN' => '2026-11-07', 'I_STATUS' => 'VAL']);
+
+    $roster = app(DutyRosterService::class);
+    $roster->create(7, 2026, 11, [7], vehicles: false, salaried: false, by: rosterUser());
+    $result = app(DutyAutoFillService::class)->fill(7, 2026, 11, rosterUser());
+
+    $day = DB::table('evenement_participation')->where('EH_ID', 1)->pluck('P_ID')->sort()->values()->all();
+    $night = DB::table('evenement_participation')->where('EH_ID', 2)->pluck('P_ID')->sort()->values()->all();
+
+    // Day: 2 PSE1 slots → 10, 11; 2 general slots → 12, 14 (13 absent, 16 not available).
+    expect($day)->toBe([10, 11, 12, 14])
+        // Night: 14 is on the day shift (bonus) and 15 is free; one slot stays empty.
+        ->and($night)->toBe([14, 15])
+        ->and($result)->toBe(['assigned' => 6, 'missing' => 1]);
+
+    // Filling again adds nobody new.
+    expect(app(DutyAutoFillService::class)->fill(7, 2026, 11, rosterUser())['assigned'])->toBe(0);
 });

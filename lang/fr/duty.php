@@ -159,4 +159,9 @@ return [
     'roster_hidden_done' => 'Tableau masqué.',
     'roster_deleted' => '{0} Aucune garde supprimée.|{1} Tableau supprimé (1 garde).|[2,*] Tableau supprimé (:count gardes).',
     'roster_mail_shift' => ':date, :shift (:start - :end)',
+    'roster_fill' => 'Remplir',
+    'roster_fill_hint' => 'Compléter les places libres avec les membres disponibles, à partir d\'aujourd\'hui.',
+    'roster_fill_confirm' => 'Compléter automatiquement les places libres de ce mois avec les membres disponibles ? Les inscriptions existantes sont conservées.',
+    'roster_filled' => '{0} Aucune personne inscrite.|{1} 1 personne inscrite.|[2,*] :count personnes inscrites.',
+    'roster_fill_missing' => '{1} 1 place reste vide faute de disponibles.|[2,*] :count places restent vides faute de disponibles.',
 ];

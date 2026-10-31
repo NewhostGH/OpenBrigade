@@ -185,6 +185,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/duty/roster', [DutyRosterController::class, 'store'])->name('duty.roster.store')->middleware('permission:5');
     Route::post('/duty/roster/publish', [DutyRosterController::class, 'publish'])->name('duty.roster.publish')->middleware('permission:5');
     Route::post('/duty/roster/hide', [DutyRosterController::class, 'hide'])->name('duty.roster.hide')->middleware('permission:5');
+    Route::post('/duty/roster/fill', [DutyRosterController::class, 'fill'])->name('duty.roster.fill')->middleware('permission:6');
     Route::delete('/duty/roster', [DutyRosterController::class, 'destroy'])->name('duty.roster.destroy')->middleware('permission:5');
     Route::get('/garde/types', [DutyTypeController::class, 'index'])->name('duty.types.index')->middleware('permission:5');
     Route::post('/garde/types', [DutyTypeController::class, 'store'])->name('duty.types.store')->middleware('permission:5');

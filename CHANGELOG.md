@@ -37,6 +37,10 @@ _Changes landing after 6.0.0 are listed here._
   - Garde ▸ Calendrier shows each shift with its staffing (green when complete, red when short),
     linked to the duty activity; Garde du jour, de la semaine and du mois list the shifts with the
     people on duty and their phone numbers.
+  - "Remplir" completes the open places of the month from today on with members who entered
+    their availability for that half-day: competence holders first, then fewest duty hours this
+    month, avoiding back-to-back days and anyone absent or on another duty that day. It reports
+    the places still empty.
   - Garde ▸ Types de garde gains required competences per shift, the salaried-staff default and
     the rotation of sub-sections.
 - Planning ▸ Repos: a rest half-day now excuses the member from the matching duty shift that day
