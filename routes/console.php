@@ -18,6 +18,9 @@ Schedule::command('ob:logs:prune')->dailyAt('03:10');
 // Notify members of qualifications / medical aptitudes expiring soon (daily, 07:00).
 Schedule::command('reminders:expiry')->dailyAt('07:00')->withoutOverlapping();
 
+// Day-before participation reminders + missing statistics (legacy reminder.php).
+Schedule::command('reminders:activities')->dailyAt('18:00')->withoutOverlapping();
+
 // Prove the scheduler → queue → worker chain end to end: a worker stamps a
 // cache key the queue health probe checks for staleness. Pointless (and
 // misleading) on the sync driver, where no worker exists.

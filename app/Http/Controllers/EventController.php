@@ -227,14 +227,14 @@ class EventController extends Controller
             ->groupBy(
                 'p.P_ID', 'p.P_NOM', 'p.P_PRENOM', 'p.P_PHOTO',
                 'p.P_GRADE', 'p.P_STATUT', 'ep.TP_ID', 'tp.TP_LIBELLE',
-                'ep.EE_ID', 'ee.EE_NAME', 'ep.EP_COMMENT', 'ep.EP_ABSENT'
+                'ep.EE_ID', 'ee.EE_NAME', 'ep.EP_COMMENT', 'ep.EP_ABSENT', 'ep.EP_REMINDER', 'p.P_SEXE'
             )
             ->orderBy('p.P_NOM')
             ->orderBy('p.P_PRENOM')
             ->select(
                 'p.P_ID', 'p.P_NOM', 'p.P_PRENOM', 'p.P_PHOTO',
                 'p.P_GRADE', 'p.P_STATUT', 'ep.TP_ID', 'tp.TP_LIBELLE',
-                'ep.EE_ID', 'ee.EE_NAME', 'ep.EP_COMMENT', 'ep.EP_ABSENT'
+                'ep.EE_ID', 'ee.EE_NAME', 'ep.EP_COMMENT', 'ep.EP_ABSENT', 'ep.EP_REMINDER', 'p.P_SEXE'
             )
             ->get();
 
@@ -694,6 +694,7 @@ class EventController extends Controller
             'EP_DUREE' => $duree ?? 0,
             'EP_ABSENT' => 0,
             'EP_FLAG1' => 0,
+            'EP_REMINDER' => app(EventNotificationService::class)->wantsReminder((int) $validated['P_ID']) ? 1 : 0,
         ]);
 
         app(EventNotificationService::class)->added((int) $code, (int) $validated['P_ID'], $request->user());
@@ -733,6 +734,7 @@ class EventController extends Controller
             'EE_ID' => ['nullable', 'integer'],
             'EP_COMMENT' => ['nullable', 'string', 'max:150'],
             'EP_ABSENT' => ['boolean'],
+            'EP_REMINDER' => ['boolean'],
         ]);
 
         $wasAbsent = DB::table('evenement_participation')
@@ -746,6 +748,7 @@ class EventController extends Controller
                 'EE_ID' => $validated['EE_ID'] ?? null,
                 'EP_COMMENT' => $validated['EP_COMMENT'] ?? null,
                 'EP_ABSENT' => $request->boolean('EP_ABSENT') ? 1 : 0,
+                'EP_REMINDER' => $request->boolean('EP_REMINDER') ? 1 : 0,
             ]);
 
         if (! $wasAbsent && $request->boolean('EP_ABSENT')) {

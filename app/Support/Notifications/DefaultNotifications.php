@@ -62,6 +62,12 @@ HTML;
             'activite.inscription_exterieure' => ['Inscription à une activité extérieure', 'Inscription : ##activite.type## : ##activite.libelle##',
                 '<p>Pour information, ##personne.nom## (##personne.section##) vient d\'être inscrit##personne.e## à une activité extérieure à sa section :</p>',
                 [['permission', '21@section_personne']]],
+            'activite.rappel' => ['Rappel la veille', 'Rappel : ##activite.type## : ##activite.libelle##',
+                '<p>Vous êtes inscrit##personne.e## pour participer demain à :</p>##IF participation.commentaire##<p>Votre commentaire : ##participation.commentaire##</p>##ENDIF participation.commentaire##',
+                [['item_role', 'personne']]],
+            'activite.statistiques_manquantes' => ['Statistiques manquantes', 'Statistiques manquantes : ##activite.type## : ##activite.libelle##',
+                '<p>Vous n\'avez pas renseigné les statistiques de l\'activité suivante, dont vous êtes responsable. Merci de les compléter.</p>',
+                [['item_role', 'responsables']]],
             'renfort.demande' => ['Demande de renfort', 'Demande de renfort : ##activite.libelle##',
                 '<p>##renfort.demandeur## (##renfort.demandeur_section##) sollicite un renfort de votre section.</p>'
                 .'<p><strong>##activite.libelle##</strong><br>##IF activite.date##Date : ##activite.date##<br>##ENDIF activite.date####IF activite.lieu##Lieu : ##activite.lieu##<br>##ENDIF activite.lieu####IF renfort.nb_vehicules##Véhicules demandés : ##renfort.nb_vehicules##<br>##ENDIF renfort.nb_vehicules####IF renfort.materiel##Matériel : ##renfort.materiel##<br>##ENDIF renfort.materiel####IF renfort.point##Point de regroupement : ##renfort.point####ENDIF renfort.point##</p>'

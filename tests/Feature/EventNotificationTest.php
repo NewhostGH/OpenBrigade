@@ -75,6 +75,16 @@ beforeEach(function () {
         $t->integer('EH_ID');
         $t->integer('P_ID');
         $t->integer('EP_ABSENT')->default(0);
+        $t->integer('EP_REMINDER')->default(0);
+        $t->string('EP_COMMENT')->nullable();
+    });
+    Schema::create('type_bilan', function ($t): void {
+        $t->string('TE_CODE');
+        $t->integer('TB_NUM');
+    });
+    Schema::create('bilan_evenement', function ($t): void {
+        $t->integer('E_CODE');
+        $t->integer('TB_NUM');
     });
     Schema::create('evenement_chef', function ($t): void {
         $t->integer('E_CODE');
@@ -160,7 +170,8 @@ beforeEach(function () {
 afterEach(function () {
     (require database_path('migrations/2026_10_31_000300_create_notification_engine_tables.php'))->down();
     foreach (['section', 'pompier', 'type_evenement', 'evenement', 'evenement_horaire', 'evenement_participation',
-        'evenement_chef', 'evenement_vehicule', 'vehicule', 'ob_personnel_section', 'ob_user_assignment', 'notification_block'] as $table) {
+        'evenement_chef', 'evenement_vehicule', 'vehicule', 'ob_personnel_section', 'ob_user_assignment', 'notification_block',
+        'type_bilan', 'bilan_evenement'] as $table) {
         Schema::dropIfExists($table);
     }
 });
@@ -245,4 +256,28 @@ test('registering on a reinforcement whose main activity is closed warns the mai
     app(EventNotificationService::class)->added(101, 6, notifySender());
 
     expect(sentMails()->pluck('to')->all())->toBe(['p3@test']);
+});
+
+test('the day-before reminder goes to flagged participants of shifts starting that day', function () {
+    DB::table('evenement_participation')->where('P_ID', 4)->update(['EP_REMINDER' => 1, 'EP_COMMENT' => 'Sac lot A']);
+    DB::table('evenement_participation')->insert(['E_CODE' => 100, 'EH_ID' => 1, 'P_ID' => 6, 'EP_ABSENT' => 0, 'EP_REMINDER' => 0]);
+
+    $sent = app(EventNotificationService::class)->dayBeforeReminders(Carbon\Carbon::parse('2026-11-02'));
+
+    expect($sent)->toBe(1)
+        ->and(sentMails()->pluck('to')->all())->toBe(['p4@test'])
+        ->and(sentMails()->first()['subject'])->toBe('Rappel : Renfort : Crue de la Drôme')
+        ->and(sentMails()->first()['body'])->toContain('Sac lot A');
+    expect(app(EventNotificationService::class)->dayBeforeReminders(Carbon\Carbon::parse('2026-11-03')))->toBe(0);
+});
+
+test('missing statistics are reminded to the responsables three days after the end', function () {
+    DB::table('type_bilan')->insert(['TE_CODE' => 'REN', 'TB_NUM' => 1]);
+    $service = app(EventNotificationService::class);
+
+    expect($service->missingStatistics(Carbon\Carbon::parse('2026-11-02')))->toBe(1)
+        ->and(sentMails()->pluck('to')->all())->toBe(['p3@test']);
+
+    DB::table('bilan_evenement')->insert(['E_CODE' => 100, 'TB_NUM' => 1]);
+    expect($service->missingStatistics(Carbon\Carbon::parse('2026-11-02')))->toBe(0);
 });

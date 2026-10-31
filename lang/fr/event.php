@@ -399,6 +399,11 @@ return [
     'competence_status_expired' => 'Expirée',
 
     // ── Notifications (legacy evenement_notify.php) ────────────────────────
+    'participant_absent' => 'Absent(e)',
+    'participant_absent_m' => 'Absent',
+    'participant_absent_f' => 'Absente',
+    'participant_absent_title' => 'Absence signalée sur au moins un créneau',
+    'participant_reminder' => 'Envoyer un e-mail de rappel la veille',
     'notify_btn' => 'Notifier',
     'notify_enroll' => 'Ouvrir les inscriptions',
     'notify_enroll_hint' => 'Prévenir les membres qui peuvent s\'inscrire dans la section et ses sous-sections.',

@@ -68,6 +68,8 @@ final class NotificationCatalogue
             'activite.inscription_salarie' => $activity($person),
             'activite.inscription_renfort_cloture' => $activity($person),
             'activite.inscription_exterieure' => $activity($person),
+            'activite.rappel' => $activity(array_merge($person, ['participation.commentaire'])),
+            'activite.statistiques_manquantes' => $activity(),
             'renfort.demande' => [
                 'group' => 'renfort',
                 'tags' => ['activite.libelle', 'activite.date', 'activite.lieu', 'activite.lien', 'renfort.demandeur',
@@ -113,7 +115,7 @@ final class NotificationCatalogue
                 'activite.commentaire' => 'Prévoir bottes et vêtements de pluie.', 'activite.whatsapp' => '+33600000000',
                 'activite.exterieur' => '', 'activite.lien' => url('/events/960001'), 'activite.motif' => 'décrue',
                 'activite.date' => now()->addDay()->format('d/m/Y').' 07:00',
-                'personne.nom' => 'Léa FAURE', 'personne.section' => 'D26-VAL', 'personne.e' => 'e',
+                'personne.nom' => 'Léa FAURE', 'personne.section' => 'D26-VAL', 'personne.e' => 'e', 'participation.commentaire' => 'Apporter le sac lot A.',
                 'renfort.demandeur' => 'ROUX Julien', 'renfort.demandeur_section' => 'D26',
                 'renfort.nb_vehicules' => '2', 'renfort.materiel' => 'Motopompes, groupes électrogènes',
                 'renfort.point' => 'Parking du gymnase de Livron', 'renfort.demande_specifique' => 'Équipe avec permis bateau.',

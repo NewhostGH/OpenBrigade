@@ -26,6 +26,14 @@ _Changes landing after 6.0.0 are listed here._
 
   The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
   the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
+- Activités: reminders, as in eBrigade.
+  - Participants who asked for it get an e-mail the day before (sent at 18:00). New
+    participations ask for it unless the member unticked "Notification participation" in
+    Mes préférences.
+  - Responsables are reminded 3 days after an activity whose statistics are still missing.
+  - The participant edit window can now mark someone absent and switch the reminder on or off.
+    Saving it no longer clears a recorded absence. Absent participants are flagged and greyed
+    out in the activity's participant list.
 - Communication ▸ Alerte: alert every member of a section and its subsections by e-mail or SMS,
   with no recipient limit, replacing the eBrigade page. Narrow it to holders of a competence
   (expired ones are left out) and/or to members available on a given day; the number of
@@ -101,6 +109,8 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Fixed
 
+- Activités: editing a participant or a team failed with a "405" error page; both edit windows
+  now save.
 - Personnel: a member's competences and cotisations can be edited again: the edit buttons open
   their form, and saving an edited competence is no longer silently blocked by the browser.
 - Equipment categories (Administration > Paramétrage): a description over 50 characters or an

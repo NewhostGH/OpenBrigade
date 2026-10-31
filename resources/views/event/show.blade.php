@@ -302,7 +302,7 @@
                     </thead>
                     <tbody>
                         @foreach($participants as $p)
-                            <tr>
+                            <tr @if($p->EP_ABSENT) style="opacity:.6;" @endif>
                                 <td>
                                     <img src="{{ route('personnel.photo', $p->P_ID) }}"
                                          width="28" height="28"
@@ -314,6 +314,11 @@
                                        class="text-decoration-none fw-semibold">
                                         {{ $p->P_PRENOM }} {{ strtoupper($p->P_NOM) }}
                                     </a>
+                                    @if($p->EP_ABSENT)
+                                        <span class="ob-badge ob-badge-bloqued ms-1" title="{{ __('event.participant_absent_title') }}">
+                                            <i class="fas fa-user-slash me-1"></i>{{ __($p->P_SEXE === 'F' ? 'event.participant_absent_f' : 'event.participant_absent_m') }}
+                                        </span>
+                                    @endif
                                     <x-ob-competence-tags :items="$competences[$p->P_ID] ?? []" />
                                 </td>
                                 @feature('grades')
@@ -371,6 +376,8 @@
                                                     'tp_id'      => $p->TP_ID ?? 0,
                                                     'ee_id'      => $p->EE_ID,
                                                     'ep_comment' => $p->EP_COMMENT ?? '',
+                                                    'ep_absent'  => (int) ($p->EP_ABSENT ?? 0),
+                                                    'ep_reminder' => (int) ($p->EP_REMINDER ?? 0),
                                                 ]) }})">
                                             <i class="fas fa-edit"></i>
                                         </button>
@@ -1496,6 +1503,14 @@
                         <input id="editComment" name="EP_COMMENT" type="text"
                                class="form-control form-control-sm" maxlength="150">
                     </div>
+                    <div class="form-check form-switch mt-3">
+                        <input class="form-check-input" type="checkbox" role="switch" id="editAbsent" name="EP_ABSENT" value="1">
+                        <label class="form-check-label" for="editAbsent" style="font-size:var(--font-size-sm)">{{ __('event.participant_absent') }}</label>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="editReminder" name="EP_REMINDER" value="1">
+                        <label class="form-check-label" for="editReminder" style="font-size:var(--font-size-sm)">{{ __('event.participant_reminder') }}</label>
+                    </div>
                 </div>
                 <div class="modal-footer py-2">
                     <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">{{ __('common.cancel') }}</button>
@@ -2026,7 +2041,7 @@
 @endsection
 
 @push('scripts')
-<script>window.EVT_SHOW_CONFIG = { participantsUrl: '{{ url('/evenements/' . $event->E_CODE . '/participants') }}', equipesUrl: '{{ url('/evenements/' . $event->E_CODE . '/equipes') }}' };</script>
+<script>window.EVT_SHOW_CONFIG = { participantsUrl: @json(url('/events/' . $event->E_CODE . '/participants')), equipesUrl: @json(url('/events/' . $event->E_CODE . '/teams')) };</script>
 @vite('resources/js/ob-event-show.js')
 @if(auth()->user()->hasPermission(15))
 <script>

@@ -22,7 +22,9 @@ goes through the notification engine, except account messages (password reset).
 | `activite.desinscription` / `activite.absence` | A participant is removed / reported absent |
 | `activite.inscription_salarie` / `_renfort_cloture` / `_exterieure` | A registration needs a manager's attention (legacy rules) |
 | `renfort.demande` | A reinforcement request is sent to a section |
-| `competence.expiration` | `php artisan reminders:expiry` (scheduled) |
+| `activite.rappel` | `reminders:activities` (daily 18:00): participations flagged "rappel la veille" on a shift starting tomorrow |
+| `activite.statistiques_manquantes` | `reminders:activities`: main activity of a type with statistics, ended 3 days ago, none entered |
+| `competence.expiration` | `php artisan reminders:expiry` (daily 07:00) |
 
 Messages written in Communication ▸ Écrire un message (permission 43) use the same layout and
 queue (event `message.libre`, no notification to configure). Their body accepts the common
@@ -36,6 +38,10 @@ that has not expired and/or members available on a date. Queue event: `message.a
 
 The factory notifications reproduce the eBrigade messages. "Rétablir le paramétrage
 d'origine" restores an event's template and recipients.
+
+A new participation gets "rappel la veille" when the member holds permission 72 and did not
+opt out of it; it can be changed in the participant's edit window on the activity.
+`php artisan reminders:activities --date=Y-m-d` runs the reminders as if on that day.
 
 ## Templates
 

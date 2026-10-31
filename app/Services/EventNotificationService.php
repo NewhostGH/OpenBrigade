@@ -34,6 +34,9 @@ use stdClass;
  */
 class EventNotificationService
 {
+    /** Notification type "Notification participation": the day-before reminder. */
+    public const PARTICIPATION_REMINDER = 72;
+
     /** Manual actions and the evenement flag each one sets. */
     public const MANUAL = ['enroll' => 'E_MAIL1', 'closed' => 'E_MAIL2', 'canceled' => 'E_MAIL3'];
 
@@ -124,6 +127,79 @@ class EventNotificationService
         }
         if ($home !== $sid && $this->parentSection($home) !== $sid && $this->depth($home) >= $this->depth($sid)) {
             $count += $this->engine->raise('activite.inscription_exterieure', $context);
+        }
+
+        return $count;
+    }
+
+    /** Default of a new participation's "rappel la veille" (legacy get_reminder, F_ID 72). */
+    public function wantsReminder(int $personId): bool
+    {
+        $user = User::find($personId);
+
+        return $user !== null
+            && $user->hasPermission(self::PARTICIPATION_REMINDER)
+            && app(NotificationSubscriptionService::class)->wants($personId, self::PARTICIPATION_REMINDER);
+    }
+
+    /**
+     * Day-before reminders (legacy reminder.php): every participation flagged
+     * EP_REMINDER on a shift starting on $day. One mail per person and activity.
+     *
+     * @return int mails queued
+     */
+    public function dayBeforeReminders(Carbon $day): int
+    {
+        $rows = DB::table('evenement_participation as ep')
+            ->join('evenement_horaire as eh', fn ($j) => $j->on('eh.E_CODE', '=', 'ep.E_CODE')->on('eh.EH_ID', '=', 'ep.EH_ID'))
+            ->join('evenement as e', 'e.E_CODE', '=', 'ep.E_CODE')
+            ->join('pompier as p', 'p.P_ID', '=', 'ep.P_ID')
+            ->where('ep.EP_REMINDER', 1)
+            ->where(fn ($q) => $q->where('ep.EP_ABSENT', 0)->orWhereNull('ep.EP_ABSENT'))
+            ->where('e.E_CANCELED', 0)
+            ->where('p.P_OLD_MEMBER', 0)
+            ->whereDate('eh.EH_DATE_DEBUT', $day->toDateString())
+            ->get(['ep.E_CODE', 'ep.P_ID', 'ep.EH_ID', 'ep.EP_COMMENT'])
+            ->groupBy(fn ($r) => $r->E_CODE.'-'.$r->P_ID);
+
+        $count = 0;
+        foreach ($rows as $group) {
+            $first = $group->first();
+            $e = $this->event((int) $first->E_CODE);
+            if ($e === null) {
+                continue;
+            }
+            $context = $this->context($e, null, (int) $first->P_ID, $group->pluck('EH_ID')->map(fn ($v) => (int) $v)->all())
+                ->tags(['participation.commentaire' => (string) ($first->EP_COMMENT ?? '')]);
+            $count += $this->engine->raise('activite.rappel', $context);
+        }
+
+        return $count;
+    }
+
+    /**
+     * Missing statistics (legacy reminder.php): main activities of a type that
+     * has statistics (type_bilan), ended on $endDay, with none entered yet.
+     *
+     * @return int mails queued
+     */
+    public function missingStatistics(Carbon $endDay): int
+    {
+        $codes = DB::table('evenement as e')
+            ->join('evenement_horaire as eh', fn ($j) => $j->on('eh.E_CODE', '=', 'e.E_CODE')->where('eh.EH_ID', 1))
+            ->whereNull('e.E_PARENT')
+            ->where('e.E_CANCELED', 0)
+            ->whereDate('eh.EH_DATE_FIN', $endDay->toDateString())
+            ->whereExists(fn ($q) => $q->from('type_bilan as tb')->whereColumn('tb.TE_CODE', 'e.TE_CODE'))
+            ->whereNotExists(fn ($q) => $q->from('bilan_evenement as be')->whereColumn('be.E_CODE', 'e.E_CODE'))
+            ->pluck('e.E_CODE');
+
+        $count = 0;
+        foreach ($codes as $code) {
+            $e = $this->event((int) $code);
+            if ($e !== null) {
+                $count += $this->engine->raise('activite.statistiques_manquantes', $this->context($e, null));
+            }
         }
 
         return $count;
