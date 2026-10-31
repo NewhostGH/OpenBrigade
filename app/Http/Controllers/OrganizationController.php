@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Section;
 use App\Models\SectionStopEvenement;
+use App\Models\User;
+use App\Services\SectionRoleService;
 use App\Services\SectionScopeService;
 use App\Services\UploadSecurityService;
 use App\Support\Audit;
@@ -177,17 +179,13 @@ class OrganizationController extends Controller
     {
         $section->load('parent');
 
-        // Organigramme: roles held in this section, grouped by ob_group
-        $orgRows = DB::table('ob_user_assignment as ua')
-            ->join('pompier as p', 'ua.person_id', '=', 'p.P_ID')
-            ->join('ob_group as g', 'ua.group_id', '=', 'g.id')
-            ->where('ua.section_id', $section->S_ID)
-            ->where('g.kind', 'role')
-            ->orderBy('g.ordering')
-            ->orderBy('p.P_NOM')
-            ->get(['p.P_ID', 'p.P_NOM', 'p.P_PRENOM', 'p.P_CODE', 'g.name as role_name', 'g.ordering']);
-
-        $orgByRole = $orgRows->groupBy('role_name');
+        // Organigramme: every offered role with its holders in this section.
+        $roleService = app(SectionRoleService::class);
+        $holders = $roleService->holders((int) $section->S_ID);
+        $roles = $roleService->rolesShown($holders);
+        $offeredRoleIds = $roleService->roles()->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $canManageRoles = $this->canManageRoles($section);
+        $roleCandidates = $canManageRoles ? $roleService->candidates((int) $section->S_ID) : collect();
 
         // Agréments from the legacy `agrement` table, keyed by TA_CODE
         $agrementsMap = DB::table('agrement')
@@ -235,9 +233,43 @@ class OrganizationController extends Controller
             ->groupBy('CEV_DESCRIPTION');
 
         return view('organization.section-show', compact(
-            'section', 'orgByRole', 'agrementsMap', 'agrementCategories', 'rib',
+            'section', 'roles', 'offeredRoleIds', 'holders', 'canManageRoles', 'roleCandidates', 'agrementsMap', 'agrementCategories', 'rib',
             'memberCount', 'activeMemberCount', 'interdictions', 'eventTypes'
         ));
+    }
+
+    /** Add a holder to an organigramme role of the section (legacy upd_responsable.php). */
+    public function storeRole(Request $request, Section $section, SectionRoleService $roles): RedirectResponse
+    {
+        abort_unless($this->canManageRoles($section), 403);
+        $sId = (int) $section->S_ID;
+
+        $data = $request->validate([
+            'group_id' => ['required', 'integer', Rule::in($roles->roles()->pluck('id')->map(fn ($v) => (int) $v)->all())],
+            'person_id' => ['required', 'integer', Rule::in($roles->candidates($sId)->pluck('P_ID')->map(fn ($v) => (int) $v)->all())],
+        ]);
+        $roles->assign($sId, (int) $data['group_id'], (int) $data['person_id']);
+
+        return redirect()->route('organization.sections.show', [$section, 'tab' => 'organigramme'])
+            ->with('success', __('organization.role_assigned'));
+    }
+
+    public function destroyRole(Section $section, int $group, int $person, SectionRoleService $roles): RedirectResponse
+    {
+        abort_unless($this->canManageRoles($section), 403);
+        $roles->revoke((int) $section->S_ID, $group, $person);
+
+        return redirect()->route('organization.sections.show', [$section, 'tab' => 'organigramme'])
+            ->with('success', __('organization.role_revoked'));
+    }
+
+    /** Permission 22 (Gestion des sections) in this section, as in legacy. */
+    private function canManageRoles(Section $section): bool
+    {
+        /** @var User|null $user */
+        $user = auth()->user();
+
+        return $user !== null && $user->hasPermissionInSection(22, (int) $section->S_ID);
     }
 
     public function createSection(): View

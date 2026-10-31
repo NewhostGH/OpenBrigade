@@ -26,6 +26,9 @@ _Changes landing after 6.0.0 are listed here._
 
   The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
   the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
+- Organisation ▸ section ▸ Organigramme: every role of the organisation type is listed, vacant
+  ones included. With the "Gestion des sections" permission, add or remove the holders of each
+  role from the section's active members.
 - Dashboard ▸ Personnaliser: show or hide the statistics bar, and set how many activities the
   "Activités de la section" widget lists.
 - Administration ▸ Sécurité ▸ Bandeau de connexion: a message shown on the login page and the

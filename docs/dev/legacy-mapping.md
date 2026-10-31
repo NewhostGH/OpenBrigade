@@ -113,7 +113,7 @@ module names only; `images/` mapped at folder granularity.
 | `personnel_maitre.php`         | `animaux` plugin (official registry): handler/animal management                                    |
 | `personnel_tenues.php`         | `PersonnelController.php` (`tenues`) + `personnel/tenues.blade.php`                                  |
 | `save_personnel_tenues.php`    | `PersonnelController.php` (`tenues` save)                                                            |
-| `personnel_preferences.php`    | `PersonnelController.php` (`preferences`, tabs Général / Tableau de bord / Notifications) + `PreferenceService`, `NotificationSubscriptionService`; bridge redirects. Retired: PP 1 big tooltips, PP 2 language, PP 10-14 navbar buttons (pinned shortcuts replace them) |
+| `personnel_preferences.php`    | `PersonnelController.php` (`preferences`, tabs Général / Notifications; dashboard prefs in Personnaliser) + `PreferenceService`, `NotificationSubscriptionService`; bridge redirects. Retired: PP 1 big tooltips, PP 2 language, PP 10-14 navbar buttons (pinned shortcuts replace them) |
 | `save_preferences.php`         | `PersonnelController.php` (`preferencesUpdate`); bridge redirects                                   |
 | `personnel_formation.php`      | `PersonnelController.php` (`storeTraining`/`updateTraining`/`destroyTraining`) + `personnel/show.blade.php` (Formations card + modals) |
 | `save_personnel_formation.php` | `PersonnelController.php` (`storeTraining`/`updateTraining`)                                                                           |
@@ -163,7 +163,7 @@ module names only; `images/` mapped at folder granularity.
 | `section_stop.php`         | **WIP**                                                                                            |
 | `radier_section.php`       | **WIP**                                                                                            |
 | `rebuild_section_flat.php` | **WIP**                                                                                            |
-| `choice_section_order.php` | **WIP**                                                                                            |
+| `choice_section_order.php` | Mes préférences ▸ Général (`PreferenceService::SECTION_ORDER`); bridge redirect                    |
 | `equipe.php`               | `ReferenceController.php` (`team*`) + `admin/references/team.blade.php`                            |
 | `ins_groupe.php`           | `ReferenceController.php`                                                                          |
 | `del_groupe.php`           | `ReferenceController.php`                                                                          |
@@ -175,7 +175,7 @@ module names only; `images/` mapped at folder granularity.
 | `upd_poste.php`            | `ReferenceController.php` (`positionUpdate`)                                                       |
 | `save_poste.php`           | `ReferenceController.php` (`positionStore`)                                                        |
 | `del_poste.php`            | `ReferenceController.php` (`positionDestroy`)                                                      |
-| `upd_responsable.php`      | **WIP**                                                                                            |
+| `upd_responsable.php`      | `OrganizationController.php` (`storeRole`, `destroyRole`) + `SectionRoleService`, Organigramme tab |
 
 ## Vehicles
 

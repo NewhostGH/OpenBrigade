@@ -31,7 +31,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'charte.php', fn () => redirect()->route('account.charter'))->name('legacy_bridge.charte');
     Route::match(['GET', 'POST'], 'chat.php', [LegacyBridgeController::class, 'show'])->name('legacy_bridge.chat');
     Route::match(['GET', 'POST'], 'chat_message.php', [LegacyBridgeController::class, 'show'])->name('legacy_bridge.chat_message');
-    Route::match(['GET', 'POST'], 'choice_section_order.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.choice_section_order');
+    Route::match(['GET', 'POST'], 'choice_section_order.php', fn () => redirect()->route('personnel.preferences', auth()->id()))->name('legacy_bridge.choice_section_order');
     Route::match(['GET', 'POST'], 'company.php', fn () => redirect()->route('company.index'))->name('legacy_bridge.company');
     Route::match(['GET', 'POST'], 'company_xls.php', [LegacyBridgeController::class, 'show'])->middleware('permission:29')->name('legacy_bridge.company_xls');
     Route::match(['GET', 'POST'], 'config_doc.php', [LegacyBridgeController::class, 'show'])->name('legacy_bridge.config_doc');
@@ -384,7 +384,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     })->name('legacy_bridge.upd_personnel');
     Route::match(['GET', 'POST'], 'upd_personnel_salarie.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.upd_personnel_salarie');
     Route::match(['GET', 'POST'], 'upd_poste.php', [LegacyBridgeController::class, 'show'])->middleware('permission:18')->name('legacy_bridge.upd_poste');
-    Route::match(['GET', 'POST'], 'upd_responsable.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.upd_responsable');
+    Route::match(['GET', 'POST'], 'upd_responsable.php', fn () => redirect()->route('organization.sections.show', [(int) request('S_ID'), 'tab' => 'organigramme']))->middleware('permission:52')->name('legacy_bridge.upd_responsable');
     Route::match(['GET', 'POST'], 'upd_section.php', [LegacyBridgeController::class, 'show'])->middleware('permission:44')->name('legacy_bridge.upd_section');
     Route::match(['GET', 'POST'], 'upd_type_consommable.php', [LegacyBridgeController::class, 'show'])->middleware('permission:18')->name('legacy_bridge.upd_type_consommable');
     Route::match(['GET', 'POST'], 'upd_type_evenement.php', [LegacyBridgeController::class, 'show'])->middleware('permission:18')->name('legacy_bridge.upd_type_evenement');

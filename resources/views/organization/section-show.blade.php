@@ -222,31 +222,54 @@
                     <i class="fas fa-sitemap me-1"></i>{{ __('organization.view_in_org_chart') }}
                 </a>
             </x-slot:actions>
-            @if ($orgByRole->isEmpty())
+            @if ($roles->isEmpty())
                 <p class="text-muted mb-0" style="font-size:var(--font-size-sm);">{{ __('organization.no_roles') }}</p>
             @else
                 <div class="row g-3">
-                    @foreach ($orgByRole as $roleName => $members)
+                    @foreach ($roles as $role)
+                        @php $members = $holders->get($role->id, collect()); @endphp
                         <div class="col-md-4 col-sm-6">
-                            <div style="border:1px solid var(--component-border); border-radius:var(--radius-md); overflow:hidden;">
-                                <div style="background:var(--bg-subtle); padding:8px 12px;
+                            <div style="border:1px solid var(--component-border); border-radius:var(--radius-md); overflow:hidden; height:100%;">
+                                <div class="d-flex align-items-center" style="background:var(--bg-subtle); padding:8px 12px;
                                             font-size:var(--font-size-sm); font-weight:600;
                                             border-bottom:1px solid var(--component-border);">
-                                    <i class="fas fa-shield-alt me-1 text-muted"></i>{{ $roleName }}
-                                    <span class="ob-badge ob-badge-int ms-1">{{ $members->count() }}</span>
+                                    <span class="flex-grow-1">
+                                        <i class="fas fa-shield-alt me-1 text-muted"></i>{{ $role->name }}
+                                        <span class="ob-badge ob-badge-int ms-1">{{ $members->count() }}</span>
+                                    </span>
+                                    @unless (in_array((int) $role->id, $offeredRoleIds, true))
+                                        <span class="ob-badge ob-badge-archive me-1" title="{{ __('organization.role_not_offered_hint') }}">{{ __('organization.role_not_offered') }}</span>
+                                    @endunless
+                                    @if ($canManageRoles && in_array((int) $role->id, $offeredRoleIds, true))
+                                        <button type="button" class="btn btn-sm btn-outline-success py-0 px-1"
+                                                data-bs-toggle="modal" data-bs-target="#roleModal"
+                                                data-role-id="{{ $role->id }}" data-role-name="{{ $role->name }}"
+                                                title="{{ __('organization.role_add') }}" aria-label="{{ __('organization.role_add') }}">
+                                            <i class="fas fa-user-plus"></i>
+                                        </button>
+                                    @endif
                                 </div>
                                 <ul class="list-unstyled mb-0" style="padding:8px 12px; display:flex; flex-direction:column; gap:6px;">
-                                    @foreach ($members as $m)
-                                        <li style="font-size:var(--font-size-sm);">
-                                            <a href="{{ route('personnel.show', $m->P_ID) }}" class="text-decoration-none">
-                                                <i class="fas fa-user me-1 text-muted"></i>
-                                                {{ strtoupper($m->P_NOM) }} {{ $m->P_PRENOM }}
-                                            </a>
-                                            @if ($m->P_CODE)
-                                                <span class="text-muted" style="font-size:var(--font-size-xs);">({{ $m->P_CODE }})</span>
+                                    @forelse ($members as $m)
+                                        <li class="d-flex align-items-center gap-2" style="font-size:var(--font-size-sm);">
+                                            <span class="flex-grow-1">
+                                                <a href="{{ route('personnel.show', $m->P_ID) }}" class="text-decoration-none">
+                                                    <i class="fas fa-user me-1 text-muted"></i>
+                                                    {{ strtoupper($m->P_NOM) }} {{ $m->P_PRENOM }}
+                                                </a>
+                                                @if ($m->S_CODE)
+                                                    <span class="text-muted" style="font-size:var(--font-size-xs);">({{ $m->S_CODE }})</span>
+                                                @endif
+                                            </span>
+                                            @if ($canManageRoles)
+                                                <x-ob-delete-button class="py-0 px-1"
+                                                    :action="route('organization.sections.roles.destroy', [$section->S_ID, $role->id, $m->P_ID])"
+                                                    :confirm="__('organization.role_revoke_confirm', ['name' => strtoupper($m->P_NOM).' '.$m->P_PRENOM, 'role' => $role->name])" />
                                             @endif
                                         </li>
-                                    @endforeach
+                                    @empty
+                                        <li class="text-muted" style="font-size:var(--font-size-sm);">{{ __('organization.role_vacant') }}</li>
+                                    @endforelse
                                 </ul>
                             </div>
                         </div>
@@ -254,6 +277,60 @@
                 </div>
             @endif
         </x-ob-card>
+
+        @if ($canManageRoles)
+            <div class="modal fade" id="roleModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog">
+                    <form method="POST" class="modal-content" action="{{ route('organization.sections.roles.store', $section->S_ID) }}">
+                        @csrf
+                        <input type="hidden" name="group_id" id="roleGroupId">
+                        <div class="modal-header">
+                            <h5 class="modal-title">{{ __('organization.role_add') }} · <span id="roleModalName"></span></h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('common.close') }}"></button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="search" class="form-control form-control-sm mb-2" id="rolePersonFilter"
+                                   placeholder="{{ __('organization.role_person_filter') }}" autocomplete="off">
+                            <select name="person_id" id="rolePersonId" class="form-select" size="10" required>
+                                @foreach ($roleCandidates as $c)
+                                    <option value="{{ $c->P_ID }}">{{ strtoupper($c->P_NOM) }} {{ $c->P_PRENOM }} ({{ $c->S_CODE }})</option>
+                                @endforeach
+                            </select>
+                            <div class="form-text">{{ __('organization.role_candidates_hint') }}</div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('common.cancel') }}</button>
+                            <button type="submit" class="btn btn-success"><i class="fas fa-save me-1"></i>{{ __('common.save') }}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            @push('scripts')
+            <script>
+                (function () {
+                    var modal = document.getElementById('roleModal');
+                    var filter = document.getElementById('rolePersonFilter');
+                    var select = document.getElementById('rolePersonId');
+                    modal.addEventListener('show.bs.modal', function (e) {
+                        var btn = e.relatedTarget;
+                        document.getElementById('roleGroupId').value = btn.dataset.roleId;
+                        document.getElementById('roleModalName').textContent = btn.dataset.roleName;
+                        filter.value = '';
+                        select.value = '';
+                        Array.prototype.forEach.call(select.options, function (o) { o.hidden = false; });
+                    });
+                    modal.addEventListener('shown.bs.modal', function () { filter.focus(); });
+                    filter.addEventListener('input', function () {
+                        var q = filter.value.trim().toLowerCase();
+                        Array.prototype.forEach.call(select.options, function (o) {
+                            o.hidden = q !== '' && o.text.toLowerCase().indexOf(q) === -1;
+                        });
+                    });
+                })();
+            </script>
+            @endpush
+        @endif
 
     {{-- ════════════════════════════════════════════════════════════════════════
          Tab 3: Personnalisation

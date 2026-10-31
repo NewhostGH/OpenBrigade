@@ -334,7 +334,9 @@ Rules:
 - **Assigning** a member: both global groups (`pompier.GP_ID` / `GP_ID2`,
   `ObGroup::groups()`) and section roles (`ob_user_assignment`) are edited on the
   member's CRUD form, "Accès" tab, and persisted on save: the role editor is only
-  rendered/honoured for users with F_ID 9 (see `PersonnelController::syncRoles`). A
+  rendered/honoured for users with F_ID 9 (see `PersonnelController::syncRoles`).
+  Section responsables are also edited from the section's Organigramme tab with F_ID 22
+  in that section (`SectionRoleService`, legacy `upd_responsable.php`). A
   member belongs to multiple sections through these role rows. The admin matrices
   live under `admin.habilitations` (tabs Plafonds · Groupes · Rôles).
 

@@ -447,6 +447,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/organization/sections/{section}/edit', [OrganizationController::class, 'editSection'])->name('organization.sections.edit')->middleware('permission:52');
     Route::patch('/organization/sections/{section}', [OrganizationController::class, 'updateSection'])->name('organization.sections.update')->middleware('permission:52');
     Route::delete('/organization/sections/{section}', [OrganizationController::class, 'destroySection'])->name('organization.sections.destroy')->middleware('permission:52');
+    Route::post('/organization/sections/{section}/roles', [OrganizationController::class, 'storeRole'])->name('organization.sections.roles.store')->middleware('permission:52');
+    Route::delete('/organization/sections/{section}/roles/{group}/{person}', [OrganizationController::class, 'destroyRole'])->whereNumber(['group', 'person'])->name('organization.sections.roles.destroy')->middleware('permission:52');
     Route::patch('/organization/sections/{section}/deactivate', [OrganizationController::class, 'deactivateSection'])->name('organization.sections.deactivate')->middleware('permission:52');
     Route::patch('/organization/sections/{section}/reactivate', [OrganizationController::class, 'reactivateSection'])->name('organization.sections.reactivate')->middleware('permission:52');
     Route::post('/organization/sections/{section}/interdictions', [OrganizationController::class, 'storeInterdiction'])->name('organization.sections.interdictions.store')->middleware('permission:52');

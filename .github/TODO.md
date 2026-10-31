@@ -69,7 +69,6 @@ Needs the notification / messaging infrastructure above.
 
 ### Organisation (ORGA)
 
-- [ ] Guard order & responsables (`choice_section_order.php`, `upd_responsable.php`)
 
 ### Configuration: Admin (ADMIN)
 

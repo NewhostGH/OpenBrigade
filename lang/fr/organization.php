@@ -122,7 +122,16 @@ return [
     'field_website' => 'Site web',
     // Org tab
     'card_roles' => 'Rôles dans la section',
-    'no_roles' => 'Aucun rôle attribué dans cette section.',
+    'no_roles' => 'Aucun rôle n\'est défini pour ce type d\'organisation.',
+    'role_vacant' => 'Non pourvu',
+    'role_not_offered' => 'Hors type',
+    'role_not_offered_hint' => 'Ce rôle n\'appartient pas au type d\'organisation actif. Ses titulaires gardent leurs permissions tant que vous ne les retirez pas.',
+    'role_add' => 'Ajouter une personne',
+    'role_person_filter' => 'Rechercher un nom…',
+    'role_candidates_hint' => 'Membres actifs de la section et de ses sous-sections (section principale ou secondaire), hors externes.',
+    'role_assigned' => 'Rôle attribué.',
+    'role_revoked' => 'Rôle retiré.',
+    'role_revoke_confirm' => 'Retirer le rôle « :role » à :name ?',
     'view_in_org_chart' => 'Voir dans l\'organigramme',
     // Personnalisation tab: card titles
     'card_letterhead' => 'Papier à entête',
