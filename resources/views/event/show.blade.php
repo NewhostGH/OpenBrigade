@@ -71,6 +71,43 @@
                        class="btn btn-sm btn-outline-secondary">
                         <i class="fas fa-edit me-1"></i> {{ __('event.btn_edit') }}
                     </a>
+                    @php
+                        $notifyItems = [
+                            'enroll' => ['icon' => 'bullhorn', 'flag' => $event->E_MAIL1,
+                                'enabled' => ! $event->E_CLOSED && ! $event->E_CANCELED, 'unavailable' => null],
+                            'closed' => ['icon' => 'check-circle', 'flag' => $event->E_MAIL2,
+                                'enabled' => $event->E_CLOSED && ! $event->E_CANCELED, 'unavailable' => __('event.notify_closed_unavailable')],
+                            'canceled' => ['icon' => 'ban', 'flag' => $event->E_MAIL3,
+                                'enabled' => (bool) $event->E_CANCELED, 'unavailable' => __('event.notify_canceled_unavailable')],
+                        ];
+                    @endphp
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-envelope me-1"></i> {{ __('event.notify_btn') }}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" style="min-width:300px;">
+                            @foreach ($notifyItems as $action => $item)
+                                <li>
+                                    @if ($item['enabled'] && $action === 'canceled')
+                                        <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#notifyCancelModal">
+                                            @include('event._notify-item', ['action' => $action, 'item' => $item])
+                                        </button>
+                                    @elseif ($item['enabled'])
+                                        <form method="POST" action="{{ route('event.notify', [$event->E_CODE, $action]) }}" data-confirm="{{ __('event.notify_confirm') }}">
+                                            @csrf
+                                            <button type="submit" class="dropdown-item">
+                                                @include('event._notify-item', ['action' => $action, 'item' => $item])
+                                            </button>
+                                        </form>
+                                    @else
+                                        <span class="dropdown-item disabled" aria-disabled="true">
+                                            @include('event._notify-item', ['action' => $action, 'item' => $item])
+                                        </span>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
                 @endif
                 <a href="{{ route('event.index') }}" class="btn btn-sm btn-outline-secondary">
                     <i class="fas fa-arrow-left me-1"></i> {{ __('event.btn_back') }}
@@ -1954,6 +1991,30 @@
 </div>
 @endif
 @endforeach
+@endif
+
+@if (auth()->user()->hasPermission(15) && $event->E_CANCELED)
+    <div class="modal fade" id="notifyCancelModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <form method="POST" class="modal-content" action="{{ route('event.notify', [$event->E_CODE, 'canceled']) }}">
+                @csrf
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-ban me-2"></i>{{ __('event.notify_canceled') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('common.close') }}"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted" style="font-size:var(--font-size-sm);">{{ __('event.notify_canceled_hint') }}</p>
+                    <label class="form-label" for="cancelDetail">{{ __('event.notify_cancel_reason') }}</label>
+                    <input type="text" class="form-control" id="cancelDetail" name="E_CANCEL_DETAIL" maxlength="50"
+                           value="{{ $event->E_CANCEL_DETAIL }}">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('common.cancel') }}</button>
+                    <button type="submit" class="btn btn-success"><i class="fas fa-paper-plane me-1"></i>{{ __('event.notify_btn') }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
 @endif
 
 @endsection

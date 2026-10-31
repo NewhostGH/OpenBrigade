@@ -38,7 +38,6 @@ The **Backlog** is grouped so earlier groups underpin later ones.
 
 ### Activité: Events & Interventions (ACT)
 
-- [ ] Participant notifications (`evenement_notify.php`): needs the notification layer
 - [ ] Editable PDF for conventions
 - [ ] Event billing & tariffs (`evenement_facturation*.php`, `evenement_tarif*.php`)
 

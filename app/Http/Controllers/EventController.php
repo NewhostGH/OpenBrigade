@@ -6,11 +6,13 @@ use App\Models\Event;
 use App\Models\Personnel;
 use App\Models\Section;
 use App\Services\CompetenceHierarchyService;
+use App\Services\EventNotificationService;
 use App\Services\GeneralSettingService;
 use App\Services\ICalExportService;
 use App\Services\ReinforcementTransmissionService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
+use App\Support\Audit;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -524,6 +526,8 @@ class EventController extends Controller
             return $code;
         });
 
+        app(EventNotificationService::class)->created((int) $code, $request->user());
+
         return redirect()->route('event.show', $code)
             ->with('success', 'Activité créée avec succès.');
     }
@@ -692,6 +696,8 @@ class EventController extends Controller
             'EP_FLAG1' => 0,
         ]);
 
+        app(EventNotificationService::class)->added((int) $code, (int) $validated['P_ID'], $request->user());
+
         return redirect()->route('event.show', [$code, 'tab' => 'personnel'])
             ->with('success', 'Participant ajouté.');
     }
@@ -729,6 +735,9 @@ class EventController extends Controller
             'EP_ABSENT' => ['boolean'],
         ]);
 
+        $wasAbsent = DB::table('evenement_participation')
+            ->where('E_CODE', $code)->where('P_ID', $pid)->where('EP_ABSENT', 1)->exists();
+
         DB::table('evenement_participation')
             ->where('E_CODE', $code)
             ->where('P_ID', $pid)
@@ -739,21 +748,56 @@ class EventController extends Controller
                 'EP_ABSENT' => $request->boolean('EP_ABSENT') ? 1 : 0,
             ]);
 
+        if (! $wasAbsent && $request->boolean('EP_ABSENT')) {
+            app(EventNotificationService::class)->absent((int) $code, $pid, $request->user());
+        }
+
         return redirect()->route('event.show', [$code, 'tab' => 'personnel'])
             ->with('success', 'Participation mise à jour.');
     }
 
-    public function participantDestroy(string $code, int $pid): RedirectResponse
+    public function participantDestroy(Request $request, string $code, int $pid): RedirectResponse
     {
         Event::findOrFail($code);
 
-        DB::table('evenement_participation')
+        $deleted = DB::table('evenement_participation')
             ->where('E_CODE', $code)
             ->where('P_ID', $pid)
             ->delete();
 
+        if ($deleted > 0) {
+            app(EventNotificationService::class)->removed((int) $code, $pid, $request->user());
+        }
+
         return redirect()->route('event.show', [$code, 'tab' => 'personnel'])
             ->with('success', 'Participant retiré.');
+    }
+
+    /**
+     * "Notifier" menu (legacy evenement_notify.php): open registrations, send
+     * the validation once closed, or the cancellation once canceled.
+     */
+    public function notify(Request $request, string $code, string $action): RedirectResponse
+    {
+        $event = Event::findOrFail($code);
+        $allowed = match ($action) {
+            'enroll' => ! $event->E_CLOSED && ! $event->E_CANCELED,
+            'closed' => (bool) $event->E_CLOSED && ! $event->E_CANCELED,
+            'canceled' => (bool) $event->E_CANCELED,
+            default => false,
+        };
+        abort_unless($allowed, 422);
+
+        if ($action === 'canceled') {
+            $reason = $request->validate(['E_CANCEL_DETAIL' => ['nullable', 'string', 'max:50']])['E_CANCEL_DETAIL'] ?? null;
+            DB::table('evenement')->where('E_CODE', $code)->update(['E_CANCEL_DETAIL' => $reason]);
+        }
+
+        $sent = app(EventNotificationService::class)->manual((int) $code, $action, $request->user());
+        Audit::activity('event.notified', ['event' => (int) $code, 'action' => $action, 'recipients' => $sent]);
+
+        return redirect()->route('event.show', $code)
+            ->with($sent > 0 ? 'success' : 'warning', trans_choice('event.notify_sent', $sent, ['count' => $sent]));
     }
 
     // ── Équipes CRUD ──────────────────────────────────────────────────────────

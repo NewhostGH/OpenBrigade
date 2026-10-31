@@ -26,6 +26,15 @@ _Changes landing after 6.0.0 are listed here._
 
   The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
   the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
+- Activités: e-mail notifications, as in eBrigade.
+  - Sent automatically when an activity is created, and when a participant is removed or reported
+    absent. Some registrations also warn managers: a salaried member, a member from outside the
+    organising branch, or a reinforcement whose main activity is already closed.
+  - New "Notifier" menu on the activity page: open registrations, send the validation with the
+    list of people retained (reinforcement leads get their own message), or send the cancellation
+    with its reason. The menu shows which messages were already sent.
+  - Members who unticked "Notifications activités" in Mes préférences no longer receive the
+    announcements; participants and responsables always do.
 - Organisation ▸ section ▸ Organigramme: every role of the organisation type is listed, vacant
   ones included. With the "Gestion des sections" permission, add or remove the holders of each
   role from the section's active members.
