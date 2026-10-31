@@ -423,4 +423,8 @@ return [
     'qr_desc' => 'Ce QR-code contient les informations de la fiche de :name.',
     'qr_hint' => 'Il peut être lu par une application de lecture de QR-code installée sur un smartphone.',
 
+    'qualification_added' => 'Compétence ajoutée.',
+    'qualification_updated' => 'Compétence mise à jour.',
+    'qualification_lower_prolonged' => '{1} :count compétence inférieure de la hiérarchie a été prolongée.|[2,*] :count compétences inférieures de la hiérarchie ont été prolongées.',
+
 ];

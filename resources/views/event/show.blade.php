@@ -271,6 +271,7 @@
                                        class="text-decoration-none fw-semibold">
                                         {{ $p->P_PRENOM }} {{ strtoupper($p->P_NOM) }}
                                     </a>
+                                    <x-ob-competence-tags :items="$competences[$p->P_ID] ?? []" />
                                 </td>
                                 @feature('grades')
                                 <td style="font-size:var(--font-size-xs);color:var(--text-muted-soft)">

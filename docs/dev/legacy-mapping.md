@@ -77,13 +77,13 @@ module names only; `images/` mapped at folder granularity.
 | `evenement_xls.php`                | `EventController.php` (`exportListXls`/`exportListCsv`)                                      |
 | `evenement_vehicule_xls.php`       | `EventController.php` (per-event vehicle XLS)                                                |
 | `evenement_competences.php`        | `EventController.php` (`Postes requis`: required positions vs enrolled headcount)          |
-| `evenement_diplome.php`            | **WIP**                                                                                      |
+| `evenement_diplome.php`            | **WIP** (hierarchy prolongation ready: `CompetenceHierarchyService::prolongationMode`/`prolongLowerExpiries`) |
 | `evenement_options.php`            | `EventController.php` (`optionGroupStore/Update/Destroy`, `optionStore/Update/Destroy`, `dropdownChoiceStore/Destroy`) + `event/show.blade.php` (Options d'inscription card + modals) |
 | `evenement_option_choix.php`       | `EventController.php` (`participantChoicesSave`) + `event/show.blade.php` (`#choicesModal-{P_ID}` per participant)                                                                    |
 | `evenement_log` (inline in `evenement_display.php`) | `EventController.php` (`logStore/Update/Destroy`) + `event/show.blade.php` (Main courante card + add/edit modals) |
 | `evenement_notify.php`             | **WIP**                                                                                      |
 | `evenement_rapport.php`            | **WIP**                                                                                      |
-| `evenement_trombinoscope.php`      | `EventController.php` (`trombinoscope`) + `event/trombinoscope.blade.php`                   |
+| `evenement_trombinoscope.php`      | `EventController.php` (`trombinoscope`) + `event/trombinoscope.blade.php`, competences via `x-ob-competence-tags` |
 | `evenement_facturation.php`        | **WIP**                                                                                      |
 | `evenement_facturation_detail.php` | **WIP**                                                                                      |
 | `evenement_facturation_num.php`    | **WIP**                                                                                      |
@@ -122,8 +122,8 @@ module names only; `images/` mapped at folder granularity.
 | `diplome_edit.php`             | **WIP** (complex PDF field-positioning admin screen)                                                                                   |
 | `qualifications.php`           | `PersonnelController.php` (`*Qualification`) + `personnel/qualifications.blade.php`                  |
 | `qualifications_xls.php`       | `PersonnelController.php` (qualifications XLS/CSV, section-scoped)                                    |
-| `save_qualif.php`              | `PersonnelController.php` (`storeQualification`)                                                     |
-| `save_qualif2.php`             | `PersonnelController.php` (`updateQualification`)                                                    |
+| `save_qualif.php`              | `PersonnelController.php` (`storeQualification`/`updateQualification`, lower expiries via `CompetenceHierarchyService`) |
+| `save_qualif2.php`             | **WIP** (bulk entry of one competence for many members)                                              |
 | `listecontacts.php`            | `PersonnelController.php` (contacts.csv bulk export)                                                 |
 | `listemails.php`               | `PersonnelController.php` (emails.txt bulk export)                                                   |
 | `search_personnel.php`         | `PersonnelController.php` (`index` filters)                                                          |
@@ -147,7 +147,7 @@ module names only; `images/` mapped at folder granularity.
 | `save_habilitations.php`         | `PermissionController.php` (`setGrant`/`setUserGrant`/`toggleCeiling`/`group*`)                                                                                |
 | `upd_habilitations.php`          | `PermissionController.php`                                                                                                                                     |
 | `habilitations_xls.php`          | `PermissionController.php` (`exportGroup`: per group/role member export XLS/CSV)                                                                              |
-| `hierarchie_competence.php`      | `ReferenceController.php` (`competenceHierarchy*`) + `resources/views/admin/references/competence-hierarchy.blade.php` (list + member management, `poste_hierarchie`) |
+| `hierarchie_competence.php`      | `ReferenceController.php` (`competenceHierarchy*`) + `resources/views/admin/references/competence-hierarchy.blade.php` (list + member management, `poste_hierarchie`); flags consumed by `CompetenceHierarchyService` |
 | `save_hierarchie_competence.php` | `ReferenceController.php` (`competenceHierarchyStore`/`Update`/`Destroy`)                                                                                       |
 | `upd_hierarchie_competence.php`  | `ReferenceController.php` (`competenceHierarchyUpdate`, edit modal in `competence-hierarchy.blade.php`)                                                          |
 

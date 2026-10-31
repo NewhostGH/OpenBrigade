@@ -29,6 +29,7 @@ use App\Models\Qualification;
 use App\Models\Section;
 use App\Rules\Iban;
 use App\Rules\Phone;
+use App\Services\CompetenceHierarchyService;
 use App\Services\CustomFieldService;
 use App\Services\FeatureService;
 use App\Services\PermissionResolver;
@@ -977,7 +978,7 @@ class PersonnelController extends Controller
 
     // ── Qualifications (competences) CRUD ────────────────────────────────────
 
-    public function storeQualification(Request $request, Personnel $personnel)
+    public function storeQualification(Request $request, Personnel $personnel, CompetenceHierarchyService $hierarchy)
     {
         $validated = $request->validate([
             'PS_ID' => ['required', 'integer', 'exists:poste,PS_ID'],
@@ -1003,11 +1004,13 @@ class PersonnelController extends Controller
             'Q_UPDATE_DATE' => now(),
         ]);
 
+        $prolonged = $hierarchy->prolongLowerExpiries((int) $personnel->P_ID, (int) $validated['PS_ID'], $validated['Q_EXPIRATION'] ?? null);
+
         return redirect()->route('personnel.show', $personnel)
-            ->with('success', 'Compétence ajoutée.');
+            ->with('success', $this->qualificationSavedMessage(__('personnel.qualification_added'), $prolonged));
     }
 
-    public function updateQualification(Request $request, Personnel $personnel, int $psId)
+    public function updateQualification(Request $request, Personnel $personnel, int $psId, CompetenceHierarchyService $hierarchy)
     {
         $validated = $request->validate([
             'Q_VAL' => ['nullable', 'string', 'max:100'],
@@ -1023,8 +1026,19 @@ class PersonnelController extends Controller
                 'Q_UPDATE_DATE' => now(),
             ]);
 
+        $prolonged = $hierarchy->prolongLowerExpiries((int) $personnel->P_ID, $psId, $validated['Q_EXPIRATION'] ?? null);
+
         return redirect()->route('personnel.show', $personnel)
-            ->with('success', 'Compétence mise à jour.');
+            ->with('success', $this->qualificationSavedMessage(__('personnel.qualification_updated'), $prolonged));
+    }
+
+    private function qualificationSavedMessage(string $message, int $prolonged): string
+    {
+        if ($prolonged === 0) {
+            return $message;
+        }
+
+        return $message.' '.trans_choice('personnel.qualification_lower_prolonged', $prolonged, ['count' => $prolonged]);
     }
 
     public function destroyQualification(Personnel $personnel, int $psId)

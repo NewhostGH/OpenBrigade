@@ -67,6 +67,7 @@
                                 @endif
                             @endfeature
                         </a>
+                        <x-ob-competence-tags :items="$competences[$p->P_ID] ?? []" class="justify-content-center" />
                     </div>
                 </div>
                 @endforeach
