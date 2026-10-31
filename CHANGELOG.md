@@ -55,8 +55,8 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Fixed
 
-- Personnel: the edit buttons of a member's competences and cotisations open their form again
-  (they filled it in without showing it).
+- Personnel: a member's competences and cotisations can be edited again: the edit buttons open
+  their form, and saving an edited competence is no longer silently blocked by the browser.
 - Equipment categories (Administration > Paramétrage): a description over 50 characters or an
   icon name over 30 crashed the page; names may now be written like the existing ones
   ("Déblais", "Promo-Com"), a category can be renamed (its equipment types follow, as in
