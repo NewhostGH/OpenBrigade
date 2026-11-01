@@ -232,14 +232,6 @@
                                 <i class="fas fa-sliders-h fa-fw ob-nav-item-icon"></i> {{ __('nav.my_preferences') }}
                             </a>
                         </li>
-                        @if (auth()->user()->hasPermission(52))
-                            <li>
-                                <a class="dropdown-item dropdown-item-profil"
-                                    href="{{ route('organization.sections.show', auth()->user()->P_SECTION ?? 0) }}">
-                                    <i class="fas fa-building fa-fw ob-nav-item-icon"></i> {{ __('nav.my_section') }}
-                                </a>
-                            </li>
-                        @endif
                         <li>
                             <hr class="dropdown-divider">
                         </li>

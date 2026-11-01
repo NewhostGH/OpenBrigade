@@ -210,9 +210,9 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Fixed
 
-- Links that still opened eBrigade pages now open OpenBrigade's: Ma section (menu of the user
-  avatar), and the dashboard widgets Main courante, À propos, Congés à valider, Horaires à
-  valider (the right person and week) and Activités impayées. Dead links are removed: Ajouter on
+- Links that still opened eBrigade pages now open OpenBrigade's: the dashboard widgets Main
+  courante, À propos, Congés à valider, Horaires à valider (the right person and week) and
+  Activités impayées. The "Ma section" entry of the avatar menu is removed. Dead links are removed: Ajouter on
   Matériel and Consommables (and in the quick-add menu) and Activités ▸ Géolocalisation; they
   come back with their native screens.
 - Matériel: the list and its exports failed with a database error (unknown equipment type column).
