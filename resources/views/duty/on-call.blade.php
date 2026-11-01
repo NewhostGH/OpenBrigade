@@ -19,8 +19,7 @@
 
 <div class="mx-3 d-flex flex-wrap align-items-center gap-2 gap-md-3">
     @if(auth()->user()->hasPermission(26))
-        {{-- TODO: Migrate code --}}
-        <a href="{{ url('/legacy/astreinte_edit.php') }}" class="btn btn-sm btn-primary">
+        <a href="{{ route('duty.on-call.create') }}" class="btn btn-sm btn-primary">
             <i class="fas fa-plus me-1"></i> {{ __('duty.new_on_call') }}
         </a>
     @endif
@@ -55,8 +54,7 @@
         :items="$slots"
         storage-key="astreintesColsV2"
         :row-actions="[
-            {{-- TODO: Migrate code --}}
-            ['url' => '/legacy/astreinte_edit.php?astreinte={AS_ID}', 'icon' => 'fas fa-edit', 'title' => 'Modifier'],
+            ['url' => '/duty/monthly/{AS_ID}/edit', 'icon' => 'fas fa-edit', 'title' => __('duty.on_call_edit')],
         ]"
         :show-select="false"
         table-id="astreintesTable"

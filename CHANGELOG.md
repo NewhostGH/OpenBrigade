@@ -26,6 +26,8 @@ _Changes landing after 6.0.0 are listed here._
 
   The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
   the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
+- Garde ▸ Astreintes: add, edit and delete an on-call period (role, section, person, start and
+  end), replacing eBrigade's form. The role is one of the section roles of the organisation.
 - Clients: add, edit and delete in OpenBrigade, with the client's responsables (referring
   doctor, training and operations contacts) and secondary establishments, replacing eBrigade's
   forms. A member with permission 45 can update the client they belong to.

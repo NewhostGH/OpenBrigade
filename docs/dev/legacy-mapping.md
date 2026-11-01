@@ -283,8 +283,8 @@ module names only; `images/` mapped at folder granularity.
 | Legacy file                | New implementation                                                                                       |
 | -------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `astreintes.php`           | `app/Http/Controllers/DutyController.php` (`astreintes`) + `resources/views/duty/astreintes.blade.php`   |
-| `astreinte_edit.php`       | `DutyController::onCall` lists only; add / edit still legacy, **WIP** (#120) |
-| `astreinte_save.php`       | `DutyController.php`                                                                                     |
+| `astreinte_edit.php`       | `OnCallController` + `OnCallService` (`/duty/monthly/create`, `/duty/monthly/{id}/edit`; role = OpenBrigade section role, eBrigade groups still shown) |
+| `astreinte_save.php`       | `OnCallService::save` / `delete` (permission 26 in the section); bridge redirects |
 | `astreintes_updates.php`   | `DutyController.php`                                                                                     |
 | `feuille_garde.php`        | `DutyController.php` (`index`) + `duty/index.blade.php`                                                  |
 | `save_garde.php`           | `DutyController.php`                                                                                     |

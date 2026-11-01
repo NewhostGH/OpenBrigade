@@ -312,7 +312,8 @@ class DutyController extends Controller
 
         $query = DB::table('astreinte as a')
             ->join('pompier as p', 'a.P_ID', '=', 'p.P_ID')
-            ->join('groupe as g', 'a.GP_ID', '=', 'g.GP_ID');
+            ->leftJoin('ob_group as og', fn ($j) => $j->on('og.id', '=', 'a.GP_ID')->where('og.kind', 'role'))
+            ->leftJoin('groupe as g', 'a.GP_ID', '=', 'g.GP_ID');
 
         $this->sectionScope->apply($query, 'a.S_ID', $filtSect);
 
@@ -321,7 +322,7 @@ class DutyController extends Controller
             ->select(
                 'a.AS_ID', 'a.AS_DEBUT', 'a.AS_FIN',
                 'p.P_ID', 'p.P_NOM', 'p.P_PRENOM',
-                'g.GP_ID', 'g.GP_DESCRIPTION'
+                'a.GP_ID', DB::raw('COALESCE(og.name, g.GP_DESCRIPTION) as GP_DESCRIPTION')
             );
     }
 
