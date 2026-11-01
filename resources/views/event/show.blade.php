@@ -55,6 +55,14 @@
                         <i class="fas fa-file-pdf me-1 text-danger"></i>{{ __('attestation.button_event') }}
                     </button>
                 @endif
+                @if($conventionAllowed ?? false)
+                    <a href="{{ route('event.convention', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('convention.title') }}">
+                        <i class="fas fa-file-signature me-1"></i> {{ __('convention.button') }}
+                        @if($event->E_DATE_ENVOI_CONVENTION)
+                            <i class="fas fa-paper-plane ms-1 text-success" title="{{ __('event.form_convention_sent') }} {{ \Carbon\Carbon::parse($event->E_DATE_ENVOI_CONVENTION)->format('d/m/Y') }}"></i>
+                        @endif
+                    </a>
+                @endif
                 @if($billingAllowed ?? false)
                     <a href="{{ route('event.billing', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('billing.title') }}">
                         <i class="fas fa-file-invoice-dollar me-1"></i> {{ __('billing.button') }}

@@ -54,7 +54,7 @@ module names only; `images/` mapped at folder granularity.
 | Legacy file                        | New implementation                                                                           |
 | ---------------------------------- | -------------------------------------------------------------------------------------------- |
 | `evenements.php`                   | `app/Http/Controllers/EventController.php` + `resources/views/event/index.blade.php`         |
-| `evenement_edit.php`               | `EventController.php` (`create`/`edit`) + `event/form.blade.php`                            |
+| `evenement_edit.php`               | `EventController.php` (`create`/`edit`) + `event/form.blade.php` (client and convention blocks follow the type flags) |
 | `evenement_save.php`               | `EventController.php` (`store`/`update`)                                                     |
 | `evenement_detail.php`             | `EventController.php` (`show`) + `event/show.blade.php`                                      |
 | `evenement_display.php`            | `EventController.php` (`show`)                                                               |
@@ -341,7 +341,7 @@ module names only; `images/` mapped at folder granularity.
 | `delete_event_file.php`                       | **WIP**                                                                                     |
 | `upload.php`                                  | `DocumentController.php`                                                                    |
 | `showfile.php`                                | `DocumentController@download` for library docs; still bridged for entity files              |
-| `config_doc.php`                              | Not library config: PDF attestation/convention text (tracked under the PDF/billing items)  |
+| `config_doc.php`                              | Not library config: attestation texts → `AttestationService`; convention texts → `DefaultDocumentTemplates` (editable, [document-templates.md](../admin/document-templates.md)) |
 | Document type config                          | `DocumentTypeController.php` + `document/types.blade.php` (`type_document` CRUD, perm 47)   |
 | `observations_modal.php`                      | **WIP**                                                                                     |
 | `document_folders` / `document_security` docs | see `archive/legacy_app/documentation/` below                                               |
@@ -456,7 +456,7 @@ module names only; `images/` mapped at folder granularity.
 | `pdf_carte_adherent.php`           | `PersonnelController.php` (`carteData`) + `PersonnelExportService.php`: client-side pdf-lib (`resources/js/ob-pdf-personnel.js`)  |
 | `pdf_courrier_nouvel_adherent.php` | **WIP**                                                                                                                            |
 | `pdf_diplome.php`                  | **WIP**                                                                                                                            |
-| `pdf_document.php`                 | Partly: expense note → `ExpenseNoteController::pdf` + `ExpenseNoteService::pdfData` + `ob-pdf-expense.js`; other documents **WIP** |
+| `pdf_document.php`                 | Partly: expense note → `ExpenseNoteController::pdf` + `ExpenseNoteService::pdfData` + `ob-pdf-expense.js`; conventions (modes 6, 26) → `EventConventionController` + `ConventionService` + `ob-pdf-convention.js`; other documents **WIP** |
 | `pdf_livret.php`                   | `PersonnelController.php` (`livretData`) + `PersonnelExportService.php`: client-side pdf-lib (`resources/js/ob-pdf-personnel.js`) |
 | `export_badges.php`                | **WIP**                                                                                                                            |
 

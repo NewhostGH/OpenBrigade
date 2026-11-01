@@ -26,6 +26,14 @@ _Changes landing after 6.0.0 are listed here._
 
   The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
   the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
+- Conventions for activities, replacing eBrigade's fixed PDFs:
+  - Administration ▸ Modèles de documents: the DPS and training convention texts, edited with
+    the rich-text editor and ##tags## (client, dates, staff, quote…).
+  - On an activity whose type is flagged "Convention" (Paramétrage ▸ Types d'activité), the
+    "Convention" button opens the text filled in for it; adapt it, save it, then download the PDF
+    on the section letterhead, unsigned or signed with the section's signature image.
+  - The activity form gets the client and the convention details (number, date sent, legal
+    representative, hours, vehicles, meals, transport, installation means, special clauses).
 - Personnel ▸ Notes de frais (feature `notes`): members enter their expenses (mileage priced
   per km, meals, tolls…) with receipts, and submit them. Validators (permissions 73 and 74) validate
   or reject with a reason, never their own notes; treasury (permission 75) reimburses and marks

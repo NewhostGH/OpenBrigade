@@ -76,7 +76,7 @@
                                 @foreach ($groupedTypes as $group)
                                     <optgroup label="{{ ucfirst($group['label']) }}">
                                         @foreach ($group['types'] as $t)
-                                            <option value="{{ $t->TE_CODE }}"
+                                            <option value="{{ $t->TE_CODE }}" data-client="{{ (int) $t->CLIENT }}" data-convention="{{ (int) $t->CONVENTION }}"
                                                     {{ $val('TE_CODE') === $t->TE_CODE ? 'selected' : '' }}>
                                                 {{ $t->TE_LIBELLE }}
                                             </option>
@@ -232,6 +232,83 @@
                             <input type="text" id="E_WHATSAPP" name="E_WHATSAPP"
                                    class="form-control form-control-sm"
                                    value="{{ $val('E_WHATSAPP') }}" maxlength="30">
+                        </div>
+                    </div>
+
+                    {{-- Client (types flagged « Client » or « Convention ») --}}
+                    <div data-type-block="client" hidden>
+                        <p class="ob-form-label"><i class="fas fa-handshake me-1"></i> {{ __('event.form_section_client') }}</p>
+                        <div class="row g-3 mb-4">
+                            <div class="col-sm-6">
+                                <label class="form-label" for="C_ID">{{ __('event.form_client_label') }}</label>
+                                <select id="C_ID" name="C_ID" class="form-select form-select-sm">
+                                    <option value="">{{ __('event.form_client_none') }}</option>
+                                    @foreach ($companies as $cid => $cname)
+                                        <option value="{{ $cid }}" @selected((int) $val('C_ID') === (int) $cid)>{{ $cname }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Convention (legacy evenement_edit.php, #14) --}}
+                    @php
+                        $sentOn = $val('E_DATE_ENVOI_CONVENTION');
+                        $sentOn = $sentOn instanceof \DateTimeInterface ? $sentOn->format('Y-m-d') : ($sentOn ? substr((string) $sentOn, 0, 10) : '');
+                    @endphp
+                    <div data-type-block="convention" hidden>
+                        <p class="ob-form-label"><i class="fas fa-file-signature me-1"></i> {{ __('event.form_section_convention') }}</p>
+                        <div class="row g-3 mb-4">
+                            <div class="col-sm-4">
+                                <label class="form-label" for="E_CONVENTION">{{ __('event.form_convention_number') }}</label>
+                                <input type="text" id="E_CONVENTION" name="E_CONVENTION" class="form-control form-control-sm" value="{{ $val('E_CONVENTION') }}" maxlength="30">
+                            </div>
+                            <div class="col-sm-4">
+                                <label class="form-label" for="E_DATE_ENVOI_CONVENTION">{{ __('event.form_convention_sent') }}</label>
+                                <input type="date" id="E_DATE_ENVOI_CONVENTION" name="E_DATE_ENVOI_CONVENTION" class="form-control form-control-sm" value="{{ $sentOn }}">
+                            </div>
+                            <div class="col-sm-4">
+                                <label class="form-label" for="E_REPRESENTANT_LEGAL">{{ __('event.form_convention_representative') }}</label>
+                                <input type="text" id="E_REPRESENTANT_LEGAL" name="E_REPRESENTANT_LEGAL" class="form-control form-control-sm" value="{{ $val('E_REPRESENTANT_LEGAL') }}" maxlength="200"
+                                       title="{{ __('event.form_convention_representative_hint') }}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="E_CUSTOM_HORAIRE">{{ __('event.form_convention_hours') }}</label>
+                                <textarea id="E_CUSTOM_HORAIRE" name="E_CUSTOM_HORAIRE" class="form-control form-control-sm" rows="2" maxlength="400">{{ $val('E_CUSTOM_HORAIRE') }}</textarea>
+                                <div class="form-text">{{ __('event.form_convention_hours_hint') }}</div>
+                            </div>
+                            <div class="col-auto" style="max-width:150px;">
+                                <label class="form-label" for="E_NB_VPSP">{{ __('event.form_convention_vpsp') }}</label>
+                                <input type="number" id="E_NB_VPSP" name="E_NB_VPSP" class="form-control form-control-sm" value="{{ $val('E_NB_VPSP', 0) }}" min="0" max="99">
+                            </div>
+                            <div class="col-auto" style="max-width:170px;">
+                                <label class="form-label" for="E_NB_AUTRES_VEHICULES">{{ __('event.form_convention_other_vehicles') }}</label>
+                                <input type="number" id="E_NB_AUTRES_VEHICULES" name="E_NB_AUTRES_VEHICULES" class="form-control form-control-sm" value="{{ $val('E_NB_AUTRES_VEHICULES', 0) }}" min="0" max="99">
+                            </div>
+                            <div class="col-auto d-flex align-items-end gap-4 pb-1">
+                                <div class="form-check form-switch">
+                                    <input type="hidden" name="E_REPAS" value="0">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="E_REPAS" name="E_REPAS" value="1" @checked((int) $val('E_REPAS') === 1)>
+                                    <label class="form-check-label" for="E_REPAS">{{ __('event.form_convention_meals') }}</label>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input type="hidden" name="E_TRANSPORT" value="0">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="E_TRANSPORT" name="E_TRANSPORT" value="1" @checked((int) $val('E_TRANSPORT') === 1)>
+                                    <label class="form-check-label" for="E_TRANSPORT">{{ __('event.form_convention_transport') }}</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="E_MOYENS_INSTALLATION">{{ __('event.form_convention_means') }}</label>
+                                <textarea id="E_MOYENS_INSTALLATION" name="E_MOYENS_INSTALLATION" class="form-control form-control-sm" rows="2" maxlength="600">{{ $val('E_MOYENS_INSTALLATION') }}</textarea>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label" for="E_CLAUSES_PARTICULIERES">{{ __('event.form_convention_clauses') }}</label>
+                                <textarea id="E_CLAUSES_PARTICULIERES" name="E_CLAUSES_PARTICULIERES" class="form-control form-control-sm" rows="3" maxlength="500">{{ $val('E_CLAUSES_PARTICULIERES') }}</textarea>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label" for="E_CLAUSES_PARTICULIERES2">{{ __('event.form_convention_clauses2') }}</label>
+                                <textarea id="E_CLAUSES_PARTICULIERES2" name="E_CLAUSES_PARTICULIERES2" class="form-control form-control-sm" rows="3" maxlength="500">{{ $val('E_CLAUSES_PARTICULIERES2') }}</textarea>
+                            </div>
                         </div>
                     </div>
 

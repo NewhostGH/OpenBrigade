@@ -53,6 +53,10 @@
                         <input class="form-check-input" type="checkbox" name="CONVOCATIONS" id="conv_new" value="1" {{ old('CONVOCATIONS') ? 'checked' : '' }}>
                         <label class="form-check-label" for="conv_new" style="font-size:var(--font-size-xs);">{{ __('admin.references.event_type.label_convocations') }}</label>
                     </div>
+                    <div class="form-check form-check-sm">
+                        <input class="form-check-input" type="checkbox" name="CONVENTION" id="cvt_new" value="1" {{ old('CONVENTION') ? 'checked' : '' }}>
+                        <label class="form-check-label" for="cvt_new" style="font-size:var(--font-size-xs);">{{ __('admin.references.event_type.label_convention') }}</label>
+                    </div>
                 </div>
                 <div class="col-auto">
                     <button type="submit" class="btn btn-sm btn-primary">
@@ -74,6 +78,7 @@
                     <th class="text-center" style="width:110px;">{{ __('admin.references.event_type.col_presence') }}</th>
                     <th class="text-center" style="width:120px;">{{ __('admin.references.event_type.col_mission') }}</th>
                     <th class="text-center" style="width:110px;">{{ __('admin.references.event_type.col_convocations') }}</th>
+                    <th class="text-center" style="width:110px;">{{ __('admin.references.event_type.col_convention') }}</th>
                     <th style="width:60px;"></th>
                 </tr>
             </thead>
@@ -99,9 +104,11 @@
                             <input type="hidden" name="FICHE_PRESENCE" value="0">
                             <input type="hidden" name="ORDRE_MISSION" value="0">
                             <input type="hidden" name="CONVOCATIONS" value="0">
+                            <input type="hidden" name="CONVENTION" value="0">
                             <input class="form-check-input" type="checkbox" name="FICHE_PRESENCE" value="1" {{ $item->FICHE_PRESENCE ? 'checked' : '' }} style="margin-top:0;">
                             <input class="form-check-input" type="checkbox" name="ORDRE_MISSION" value="1" {{ $item->ORDRE_MISSION ? 'checked' : '' }} style="margin-top:0;">
                             <input class="form-check-input" type="checkbox" name="CONVOCATIONS" value="1" {{ $item->CONVOCATIONS ? 'checked' : '' }} style="margin-top:0;">
+                            <input class="form-check-input" type="checkbox" name="CONVENTION" value="1" {{ $item->CONVENTION ? 'checked' : '' }} style="margin-top:0;" title="{{ __('admin.references.event_type.col_convention') }}">
                             <button type="submit" class="btn btn-sm btn-outline-primary flex-shrink-0">
                                 <i class="fas fa-save"></i>
                             </button>
@@ -117,12 +124,15 @@
                     <td class="text-center align-middle">
                         @if($item->CONVOCATIONS)<i class="fas fa-check text-success"></i>@else<i class="fas fa-times text-muted"></i>@endif
                     </td>
+                    <td class="text-center align-middle">
+                        @if($item->CONVENTION)<i class="fas fa-check text-success"></i>@else<i class="fas fa-times text-muted"></i>@endif
+                    </td>
                     <td class="align-middle text-end">
                         <x-ob-delete-button :action="route('admin.references.event-type.destroy', $item->TE_CODE)" :confirm="__('admin.references.event_type.delete_confirm', ['label' => $item->TE_LIBELLE])"/>
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="7" class="text-center text-muted py-4">{{ __('admin.references.event_type.empty') }}</td></tr>
+                <tr><td colspan="8" class="text-center text-muted py-4">{{ __('admin.references.event_type.empty') }}</td></tr>
             @endforelse
             </tbody>
         </table>

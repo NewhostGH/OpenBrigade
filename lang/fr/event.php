@@ -437,4 +437,23 @@ return [
     'notify_sent' => '{0} Aucun message envoyé (aucun destinataire avec une adresse e-mail, ou l\'envoi d\'e-mails est désactivé).|{1} Message envoyé à 1 destinataire.|[2,*] Message envoyé à :count destinataires.',
     'notify_line_date_day' => 'Le :date, de :start à :end',
     'notify_line_date_range' => 'Du :from à :start au :to à :end',
+
+    // Client and convention (#14)
+    'form_section_client' => 'Client',
+    'form_client_label' => 'Client ou organisateur',
+    'form_client_none' => '— Aucun —',
+    'form_section_convention' => 'Convention',
+    'form_convention_number' => 'N° de convention',
+    'form_convention_sent' => 'Convention envoyée le',
+    'form_convention_representative' => 'Représentant légal',
+    'form_convention_representative_hint' => 'Imprimé sur la convention à la place du contact du client.',
+    'form_convention_hours' => 'Horaires imprimés sur la convention',
+    'form_convention_hours_hint' => 'Remplace la liste des dates et heures de l\'activité sur la convention.',
+    'form_convention_vpsp' => 'VPSP prévus',
+    'form_convention_other_vehicles' => 'Autres véhicules prévus',
+    'form_convention_meals' => 'Repas fournis par l\'organisateur',
+    'form_convention_transport' => 'Transport des victimes assuré',
+    'form_convention_means' => 'Moyens d\'installation fournis par l\'organisateur',
+    'form_convention_clauses' => 'Clauses particulières',
+    'form_convention_clauses2' => 'Clauses particulières (suite)',
 ];

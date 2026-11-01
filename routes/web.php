@@ -16,6 +16,7 @@ use App\Http\Controllers\CustomFieldController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentAclController;
 use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\DocumentTemplateController;
 use App\Http\Controllers\DocumentTypeController;
 use App\Http\Controllers\DuesController;
 use App\Http\Controllers\DutyController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\DutyTypeController;
 use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\EventBillingController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\EventConventionController;
 use App\Http\Controllers\EventFeedController;
 use App\Http\Controllers\EventSeatController;
 use App\Http\Controllers\ExpenseNoteController;
@@ -144,6 +146,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/events/{code}/seats', [EventSeatController::class, 'assign'])->name('event.seat.assign')->middleware('permission:0');
     Route::post('/events/{code}/seats/auto', [EventSeatController::class, 'auto'])->name('event.seat.auto')->middleware('permission:0');
     // Facturation (replaces evenement_facturation*.php / save_detail_facture.php); access checked in the controller
+    // Convention (#14)
+    Route::get('/events/{code}/convention', [EventConventionController::class, 'show'])->whereNumber('code')->name('event.convention')->middleware('permission:0');
+    Route::put('/events/{code}/convention', [EventConventionController::class, 'update'])->whereNumber('code')->name('event.convention.update')->middleware('permission:0');
+    Route::delete('/events/{code}/convention', [EventConventionController::class, 'reset'])->whereNumber('code')->name('event.convention.reset')->middleware('permission:0');
+    Route::get('/events/{code}/convention/pdf-data', [EventConventionController::class, 'pdf'])->whereNumber('code')->name('event.convention.pdf')->middleware('permission:0');
     Route::get('/events/{code}/billing', [EventBillingController::class, 'show'])->name('event.billing')->middleware(['permission:0', 'feature:client']);
     Route::patch('/events/{code}/billing/{part}', [EventBillingController::class, 'savePart'])->whereIn('part', ['devis', 'facture', 'relance', 'paiement'])->name('event.billing.part')->middleware(['permission:0', 'feature:client']);
     Route::put('/events/{code}/billing/lines/{type}', [EventBillingController::class, 'saveLines'])->whereIn('type', ['devis', 'facture'])->name('event.billing.lines')->middleware(['permission:0', 'feature:client']);
@@ -265,6 +272,12 @@ Route::middleware('auth')->group(function () {
     // keyed by configuration ID), exactly like the other security tabs.
     Route::post('/admin/security/hardening/test-clamav', [AdminController::class, 'testClamav'])->name('admin.security.test-clamav')->middleware('permission:14');
     Route::get('/admin/settings', [AdminController::class, 'settings'])->name('admin.settings')->middleware('permission:14');
+    Route::middleware('permission:14')->prefix('/admin/document-templates')->name('admin.document-templates.')->controller(DocumentTemplateController::class)->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::get('/{key}', 'edit')->name('edit');
+        Route::put('/{key}', 'update')->name('update');
+        Route::post('/{key}/reset', 'reset')->name('reset');
+    });
     Route::get('/admin/notifications', [AdminController::class, 'notifications'])->name('admin.notifications')->middleware('permission:14');
     // Notification engine (#116): notifications, templates, layout, mail queue.
     Route::middleware('permission:14')->prefix('/admin/notifications')->name('admin.notifications.')->controller(NotificationAdminController::class)->group(function (): void {

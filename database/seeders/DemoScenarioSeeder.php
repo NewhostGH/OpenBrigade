@@ -41,8 +41,10 @@ class DemoScenarioSeeder extends Seeder
 
     private const ID_LAST = 9199;
 
-    /** Demo client company (company.C_ID). */
+    /** Demo client companies (company.C_ID): the town hall, and the trail organiser. */
     private const CLIENT_ID = 9001;
+
+    private const TRAIL_CLIENT_ID = 9002;
 
     /** Demo duty type (type_garde.EQ_ID). */
     private const DUTY_TYPE = 90;
@@ -545,6 +547,16 @@ class DemoScenarioSeeder extends Seeder
             'C_CREATED_BY' => $this->accounts['dev.manager'], 'C_CREATE_DATE' => $this->today->toDateString(),
         ]);
 
+        // The trail organiser, for its DPS convention (#14); sports activities print one.
+        DB::table('company')->where('C_ID', self::TRAIL_CLIENT_ID)->delete();
+        DB::table('company')->insert([
+            'C_ID' => self::TRAIL_CLIENT_ID, 'TC_CODE' => 'ASSOC', 'C_NAME' => 'Association Trail des Monts d\'Ardèche', 'S_ID' => 920,
+            'C_ADDRESS' => '12 rue du Serre', 'C_ZIP_CODE' => '07210', 'C_CITY' => 'Saint-Lager-Bressac',
+            'C_EMAIL' => 'contact@trail-ardeche.test', 'C_PHONE' => '04 75 00 00 21', 'C_CONTACT_NAME' => 'M. Faure, président',
+            'C_CREATED_BY' => $this->accounts['dev.manager'], 'C_CREATE_DATE' => $this->today->toDateString(),
+        ]);
+        DB::table('type_evenement')->where('TE_CODE', 'SPO')->update(['CONVENTION' => 1]);
+
         // Business as usual around the crisis.
         $pse1 = $this->postes['PSE1'];
         $this->event(960010, 'FOR', 911, 'chef.valence', 'Recyclage PSE1', 'Antenne de Valence',
@@ -555,7 +567,11 @@ class DemoScenarioSeeder extends Seeder
             extra: ['PS_ID' => $this->postes['PSC1'], 'TF_CODE' => 'I', 'E_OPEN_TO_EXT' => 1, 'E_NB' => 10, 'C_ID' => self::CLIENT_ID, 'E_TARIF' => 60]);
         $this->event(960012, 'SPO', 920, 'chef.ardeche', 'Trail des Monts d\'Ardèche : poste de secours', 'Col de l\'Escrinet',
             [[21, 21, '06:00', '18:00']], array_slice($this->bySection[922], 0, 3), perShift: 3,
-            comment: 'Besoin de 10 secouristes dont 2 chefs d\'équipe. Inscriptions ouvertes.', extra: ['E_NB' => 10]);
+            comment: 'Besoin de 10 secouristes dont 2 chefs d\'équipe. Inscriptions ouvertes.', extra: [
+                'E_NB' => 10, 'C_ID' => self::TRAIL_CLIENT_ID, 'E_CONVENTION' => 'DPS-07-2026-014', 'E_NB_VPSP' => 1, 'E_NB_AUTRES_VEHICULES' => 1,
+                'E_REPAS' => 1, 'E_TRANSPORT' => 0, 'E_CONTACT_LOCAL' => 'M. Faure', 'E_CONTACT_TEL' => '06 00 00 00 21',
+                'E_MOYENS_INSTALLATION' => 'Une tente de 3 x 3 m au départ, un point d\'eau et un accès véhicule au col.',
+            ]);
         $this->event(960013, 'GAR', 930, 'chef.isere', 'Garde week-end : délégation de l\'Isère', 'Local de Grenoble',
             [[$this->daysUntilSaturday(), $this->daysUntilSaturday() + 1, '08:00', '20:00']], $this->bySection[931], perShift: 4);
         $this->event(960014, 'TEC', 930, 'chef.isere', 'Révision VPSP 38-1', 'Garage partenaire, Échirolles',

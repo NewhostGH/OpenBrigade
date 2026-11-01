@@ -216,9 +216,9 @@ class AttestationService
      * Who signs for the section: the holder of its chief role, the section
      * name and its city (legacy: section_role GP_ID 102).
      *
-     * @return array{intro: string, lines: list<string>, city: string}
+     * @return array{intro: string, lines: list<string>, city: string, name: string, role: string}
      */
-    private function signatory(int $sectionId): array
+    public function signatory(int $sectionId): array
     {
         $section = DB::table('section')->where('S_ID', $sectionId)->first(['S_DESCRIPTION', 'S_CITY', 'S_PARENT']);
         $chief = DB::table('ob_user_assignment as ua')->join('ob_group as g', 'g.id', '=', 'ua.group_id')
@@ -238,6 +238,8 @@ class AttestationService
             'intro' => trim(($name !== '' ? $name.', ' : '').($role !== '' ? $role.' - ' : '').$sectionName, ' -,'),
             'lines' => array_values(array_filter([$name, trim($role.($role !== '' && $sectionName !== '' ? ', ' : '').$sectionName)])),
             'city' => $city,
+            'name' => $name,
+            'role' => $role,
         ];
     }
 
