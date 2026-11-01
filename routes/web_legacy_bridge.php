@@ -52,7 +52,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'debug_data.php', [LegacyBridgeController::class, 'show'])->middleware('permission:14')->name('legacy_bridge.debug_data');
     Route::match(['GET', 'POST'], 'decrypt.php', [LegacyBridgeController::class, 'show'])->middleware('permission:14')->name('legacy_bridge.decrypt');
     Route::match(['GET', 'POST'], 'del_categorie_grade.php', [LegacyBridgeController::class, 'show'])->middleware('permission:18')->name('legacy_bridge.del_categorie_grade');
-    Route::match(['GET', 'POST'], 'del_company.php', [LegacyBridgeController::class, 'show'])->middleware('permission:19')->name('legacy_bridge.del_company');
+    Route::match(['GET', 'POST'], 'del_company.php', fn () => redirect()->route('company.index'))->middleware('permission:19')->name('legacy_bridge.del_company');
     Route::match(['GET', 'POST'], 'del_consommable.php', [LegacyBridgeController::class, 'show'])->middleware('permission:71')->name('legacy_bridge.del_consommable');
     Route::match(['GET', 'POST'], 'del_edit_categorie.php', fn () => redirect()->route('admin.references.equipment-category'))->middleware('permission:5')->name('legacy_bridge.del_edit_categorie');
     Route::match(['GET', 'POST'], 'del_edit_categorie_consommable.php', [LegacyBridgeController::class, 'show'])->middleware('permission:19')->name('legacy_bridge.del_edit_categorie_consommable');
@@ -201,7 +201,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'indispo_list_xls.php', [LegacyBridgeController::class, 'show'])->middleware('permission:56')->name('legacy_bridge.indispo_list_xls');
     Route::match(['GET', 'POST'], 'indispo_save.php', [LegacyBridgeController::class, 'show'])->middleware('permission:11')->name('legacy_bridge.indispo_save');
     Route::match(['GET', 'POST'], 'indispo_status.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.indispo_status');
-    Route::match(['GET', 'POST'], 'ins_company.php', [LegacyBridgeController::class, 'show'])->middleware('permission:29')->name('legacy_bridge.ins_company');
+    Route::match(['GET', 'POST'], 'ins_company.php', fn () => redirect()->route('company.create'))->middleware('permission:29')->name('legacy_bridge.ins_company');
     Route::match(['GET', 'POST'], 'ins_groupe.php', [LegacyBridgeController::class, 'show'])->middleware('permission:9')->name('legacy_bridge.ins_groupe');
     Route::match(['GET', 'POST'], 'ins_materiel.php', [LegacyBridgeController::class, 'show'])->middleware('permission:70')->name('legacy_bridge.ins_materiel');
     Route::match(['GET', 'POST'], 'ins_personnel.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.ins_personnel');
@@ -295,7 +295,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'restore.php', [LegacyBridgeController::class, 'show'])->middleware('permission:14')->name('legacy_bridge.restore');
     Route::match(['GET', 'POST'], 'rss.php', [LegacyBridgeController::class, 'show'])->name('legacy_bridge.rss');
     Route::match(['GET', 'POST'], 'save_accueil.php', fn () => redirect()->route('dashboard'))->name('legacy_bridge.save_accueil');
-    Route::match(['GET', 'POST'], 'save_company.php', [LegacyBridgeController::class, 'show'])->middleware('permission:29')->name('legacy_bridge.save_company');
+    Route::match(['GET', 'POST'], 'save_company.php', fn () => redirect()->route('company.index'))->middleware('permission:29')->name('legacy_bridge.save_company');
     Route::match(['GET', 'POST'], 'save_configuration.php', fn () => redirect()->route('admin.settings'))->name('legacy_bridge.save_configuration');
     Route::match(['GET', 'POST'], 'save_consommable.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.save_consommable');
     Route::get('save_cotisations.php', fn () => redirect()->route('dues.index'))->name('legacy_bridge.save_cotisations');
@@ -363,8 +363,8 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'type_garde.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.type_garde');
     Route::match(['GET', 'POST'], 'type_materiel.php', [LegacyBridgeController::class, 'show'])->middleware('permission:18')->name('legacy_bridge.type_materiel');
     Route::match(['GET', 'POST'], 'type_vehicule.php', [LegacyBridgeController::class, 'show'])->middleware('permission:18')->name('legacy_bridge.type_vehicule');
-    Route::match(['GET', 'POST'], 'upd_company.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.upd_company');
-    Route::match(['GET', 'POST'], 'upd_company_role.php', [LegacyBridgeController::class, 'show'])->middleware('permission:37')->name('legacy_bridge.upd_company_role');
+    Route::match(['GET', 'POST'], 'upd_company.php', fn (Request $r) => redirect()->route('company.edit', (int) $r->query('company', $r->query('C_ID', 0))))->middleware('permission:0')->name('legacy_bridge.upd_company');
+    Route::match(['GET', 'POST'], 'upd_company_role.php', fn (Request $r) => redirect()->route('company.edit', (int) $r->query('company', $r->query('C_ID', 0))))->middleware('permission:37')->name('legacy_bridge.upd_company_role');
     Route::match(['GET', 'POST'], 'upd_consommable.php', [LegacyBridgeController::class, 'show'])->middleware('permission:42')->name('legacy_bridge.upd_consommable');
     Route::match(['GET', 'POST'], 'upd_document.php', fn () => redirect()->route('document.index'))->name('legacy_bridge.upd_document'); // migrated → DocumentController
     Route::match(['GET', 'POST'], 'upd_element_facturable.php', fn () => redirect()->route('billable-element.index'))->name('legacy_bridge.upd_element_facturable');

@@ -26,6 +26,9 @@ _Changes landing after 6.0.0 are listed here._
 
   The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
   the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
+- Clients: add, edit and delete in OpenBrigade, with the client's responsables (referring
+  doctor, training and operations contacts) and secondary establishments, replacing eBrigade's
+  forms. A member with permission 45 can update the client they belong to.
 - Matériel and Consommables: add, edit and delete in OpenBrigade (from the list, a row, or the
   quick-add menu), replacing eBrigade's forms. Equipment keeps eBrigade's rules: lots that hold
   other items and consumables (with their contents on the lot's page), placement in a vehicle,

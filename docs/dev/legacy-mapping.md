@@ -403,11 +403,11 @@ module names only; `images/` mapped at folder granularity.
 | `configuration_theme.php` | `AdminController.php` (`uploadSetting`/`deleteSetting`: theme images)                               |
 | `parametrage.php`         | `app/Http/Controllers/ReferenceController.php` (`index`) + `admin/references/index.blade.php`        |
 | `company.php`             | `app/Http/Controllers/CompanyController.php` + `resources/views/company/index.blade.php`             |
-| `save_company.php`        | `CompanyController.php`                                                                              |
-| `upd_company.php`         | `CompanyController.php` lists only; edit still legacy, **WIP** (#120) |
-| `ins_company.php`         | `CompanyController.php` lists only; add still legacy, **WIP** (#120) |
-| `del_company.php`         | `CompanyController.php`                                                                              |
-| `upd_company_role.php`    | **WIP**                                                                                              |
+| `save_company.php`        | `CompanyService::save`; bridge redirects |
+| `upd_company.php`         | `CompanyController::edit` / `update` + `CompanyService` (`/companies/{id}`; 29 in the section, 45 for one's own client) |
+| `ins_company.php`         | `CompanyController::create` / `store` (`/companies/create`; C_ID = max + 1) |
+| `del_company.php`         | `CompanyController::destroy` (19 and 37; members become private persons, activities lose the client) |
+| `upd_company_role.php`    | `CompanyController::roles` + `CompanyService::saveRoles` (responsables, permission 37) |
 | `company_xls.php`         | `CompanyController.php` (client list XLS/CSV export)                                                  |
 | `menu_status_set.php`     | `app/Http/Controllers/ShortcutController.php`                                                        |
 

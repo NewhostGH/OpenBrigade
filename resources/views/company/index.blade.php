@@ -20,8 +20,7 @@
     :export-csv-url="route('company.export.csv', request()->query())">
 
     @if(auth()->user()->hasPermission(29))
-        {{-- TODO: Migrate code --}}
-        <a href="{{ url('/legacy/ins_company.php') }}" class="btn btn-sm btn-primary">
+        <a href="{{ route('company.create') }}" class="btn btn-sm btn-primary">
             <i class="fas fa-plus me-1"></i> {{ __('company.new_client') }}
         </a>
     @endif
@@ -48,9 +47,9 @@
         :items="$items"
         storage-key="companyColsV2"
         :current-order="request('order')"
+        row-url-pattern="/companies/{C_ID}"
         :row-actions="[
-            {{-- TODO: Migrate code --}}
-            ['url' => '/legacy/upd_company.php?company={C_ID}', 'icon' => 'fas fa-edit', 'title' => __('company.action_edit')],
+            ['url' => '/companies/{C_ID}', 'icon' => 'fas fa-edit', 'title' => __('company.action_edit')],
         ]"
         :show-select="false"
         table-id="companyTable"

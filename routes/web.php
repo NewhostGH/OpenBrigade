@@ -687,6 +687,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/companies', [CompanyController::class, 'index'])->name('company.index')->middleware(['permission:29', 'feature:client']);
     Route::get('/companies/export/xls', [CompanyController::class, 'exportXls'])->name('company.export.xls')->middleware(['permission:29', 'feature:client']);
     Route::get('/companies/export/csv', [CompanyController::class, 'exportCsv'])->name('company.export.csv')->middleware(['permission:29', 'feature:client']);
+    Route::get('/companies/create', [CompanyController::class, 'create'])->name('company.create')->middleware(['permission:29', 'feature:client']);
+    Route::post('/companies', [CompanyController::class, 'store'])->name('company.store')->middleware(['permission:29', 'feature:client']);
+    Route::get('/companies/{id}', [CompanyController::class, 'edit'])->whereNumber('id')->name('company.edit')->middleware(['permission:0', 'feature:client']);
+    Route::put('/companies/{id}', [CompanyController::class, 'update'])->whereNumber('id')->name('company.update')->middleware(['permission:0', 'feature:client']);
+    Route::put('/companies/{id}/roles', [CompanyController::class, 'roles'])->whereNumber('id')->name('company.roles')->middleware(['permission:37', 'feature:client']);
+    Route::delete('/companies/{id}', [CompanyController::class, 'destroy'])->whereNumber('id')->name('company.destroy')->middleware(['permission:19', 'feature:client']);
     // Notes de frais (replaces note_frais_edit.php / note_frais_save.php); rights checked in the controller
     Route::middleware(['permission:0', 'feature:notes'])->prefix('/expenses')->name('expense.')->controller(ExpenseNoteController::class)->group(function (): void {
         Route::get('/', 'index')->name('index');
