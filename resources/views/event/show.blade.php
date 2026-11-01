@@ -234,6 +234,11 @@
                     @endif
 
                 </dl>
+                @php $position = app(\App\Services\GeocodingService::class)->position('E', (int) $event->E_CODE); @endphp
+                @if ($position)
+                    <div class="ob-mini-map mt-3 border rounded" style="height:200px;" data-mini-map data-lat="{{ $position[0] }}" data-lng="{{ $position[1] }}"
+                         role="img" aria-label="{{ __('event.map_label', ['place' => $event->E_ADDRESS ?: $event->E_LIEU]) }}"></div>
+                @endif
 
                 @if($event->E_CONSIGNES)
                     <div class="mt-2 p-2 rounded" style="background:var(--bs-warning-bg-subtle); font-size:var(--font-size-sm); border-left:3px solid var(--bs-warning);">
@@ -2181,7 +2186,7 @@
 
 @push('scripts')
 <script>window.EVT_SHOW_CONFIG = { participantsUrl: @json(url('/events/' . $event->E_CODE . '/participants')), equipesUrl: @json(url('/events/' . $event->E_CODE . '/teams')) };</script>
-@vite(['resources/js/ob-event-show.js', 'resources/js/ob-pdf-attestation.js'])
+@vite(['resources/js/ob-event-show.js', 'resources/js/ob-pdf-attestation.js', 'resources/js/ob-mini-map.js'])
 @if(auth()->user()->hasPermission(15))
 <script>
 function openEditLogModal(log) {

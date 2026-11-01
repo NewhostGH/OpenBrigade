@@ -10,6 +10,7 @@ use App\Services\EventBillingService;
 use App\Services\EventNotificationService;
 use App\Services\FeatureService;
 use App\Services\GeneralSettingService;
+use App\Services\GeocodingService;
 use App\Services\ICalExportService;
 use App\Services\ReinforcementTransmissionService;
 use App\Services\SectionScopeService;
@@ -553,6 +554,7 @@ class EventController extends Controller
         });
 
         app(EventNotificationService::class)->created((int) $code, $request->user());
+        app(GeocodingService::class)->queue('E', (int) $code);
 
         return redirect()->route('event.show', $code)
             ->with('success', 'Activité créée avec succès.');
@@ -650,6 +652,7 @@ class EventController extends Controller
                 ->whereNotIn('EH_ID', $submittedIds)
                 ->delete();
         });
+        app(GeocodingService::class)->queue('E', (int) $code);
 
         return redirect()->route('event.show', $code)
             ->with('success', 'Activité mise à jour.');

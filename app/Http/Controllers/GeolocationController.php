@@ -11,7 +11,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Personnel;
 use App\Models\Section;
+use App\Services\GeocodingService;
 use App\Services\SectionScopeService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -19,64 +21,93 @@ use Illuminate\View\View;
 class GeolocationController extends Controller
 {
     /**
-     * Display the map with all members who have GPS coordinates.
+     * Géolocalisation (#60): a tab of the activities in progress (legacy
+     * gmaps_evenement.php) and a tab of the members, at their home address
+     * (geocoded) or their last shared position (legacy gmaps_personnel.php).
      */
     public function index(Request $request): View
     {
-        $sectionId = app(SectionScopeService::class)->sectionFilter($request);
+        $user = $request->user();
+        $scope = app(SectionScopeService::class);
+        $sectionId = $scope->sectionFilter($request);
+        $canActivities = $user->hasPermission(41);
+        $tab = $request->query('tab') === 'members' || ! $canActivities ? 'members' : 'activities';
+        $date = is_string($request->query('date')) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $request->query('date')) === 1 ? (string) $request->query('date') : now()->toDateString();
+        $type = $request->filled('type') ? (string) $request->query('type') : null;
 
-        $query = DB::table('gps as g')
-            ->join('pompier as p', 'g.P_ID', '=', 'p.P_ID')
-            ->leftJoin('section as s', 'p.P_SECTION', '=', 's.S_ID')
-            ->where('p.P_OLD_MEMBER', 0)
-            ->where('p.GP_ID', '<>', -1)
-            ->whereNotNull('g.LAT')
-            ->whereNotNull('g.LNG')
-            ->where('g.LAT', '<>', '')
-            ->where('g.LNG', '<>', '')
-            ->where('g.LAT', '<>', 0)
-            ->where('g.LNG', '<>', 0)
-            ->select(
-                'p.P_ID', 'p.P_NOM', 'p.P_PRENOM', 'p.P_PHONE', 'p.P_PHOTO',
-                'p.P_GRADE', 'p.P_STATUT',
-                'p.P_SECTION',
-                's.S_CODE',
-                'g.LAT', 'g.LNG', 'g.ADDRESS',
-                'g.DATE_LOC'
-            );
-
-        app(SectionScopeService::class)->apply($query, 'p.P_SECTION', $sectionId);
-
-        $members = $query->orderBy('p.P_NOM')->get();
-
-        $sections = Section::query()
-            ->orderBy('S_CODE')
-            ->get(['S_ID', 'S_CODE', 'S_DESCRIPTION']);
-
-        // Transform to array for JSON
-        $markers = $members->map(function ($m) {
-            return [
-                'id' => $m->P_ID,
-                'name' => $m->P_NOM.' '.$m->P_PRENOM,
-                'grade' => $m->P_GRADE,
-                'phone' => $m->P_PHONE,
-                'section' => $m->S_CODE,
-                'statut' => $m->P_STATUT,
-                'lat' => (float) $m->LAT,
-                'lng' => (float) $m->LNG,
-                'address' => $m->ADDRESS,
-                'date_loc' => $m->DATE_LOC,
-                'photo_url' => route('personnel.photo', $m->P_ID),
-                'profile_url' => route('personnel.show', $m->P_ID),
-            ];
-        })->values()->toArray();
+        $markers = $tab === 'activities' ? $this->activityMarkers($date, $type, $sectionId) : $this->memberMarkers($sectionId);
 
         return view('personnel.geolocation', [
+            'tab' => $tab,
+            'canActivities' => $canActivities,
             'markers' => $markers,
-            'sections' => $sections,
+            'sections' => Section::query()->orderBy('S_CODE')->get(['S_ID', 'S_CODE', 'S_DESCRIPTION']),
             'sectionId' => $sectionId,
+            'date' => $date,
+            'type' => $type,
+            'types' => DB::table('type_evenement as te')->leftJoin('categorie_evenement as ce', 'ce.CEV_CODE', '=', 'te.CEV_CODE')
+                ->where('te.TE_CODE', '<>', 'MC')->orderBy('ce.CEV_DESCRIPTION')->orderBy('te.TE_LIBELLE')
+                ->get(['te.TE_CODE', 'te.TE_LIBELLE', 'ce.CEV_CODE', 'ce.CEV_DESCRIPTION'])->groupBy('CEV_DESCRIPTION'),
             'count' => count($markers),
+            'geocoding' => app(GeocodingService::class)->enabled(),
         ]);
+    }
+
+    /** Activities in progress on $date with a known position. @return list<array<string, mixed>> */
+    private function activityMarkers(string $date, ?string $type, ?int $sectionId): array
+    {
+        $query = DB::table('evenement as e')
+            ->joinSub(DB::table('evenement_horaire')->groupBy('E_CODE')
+                ->select('E_CODE', DB::raw('MIN(EH_DATE_DEBUT) as d1'), DB::raw('MAX(COALESCE(EH_DATE_FIN, EH_DATE_DEBUT)) as d2')), 'hh', 'hh.E_CODE', '=', 'e.E_CODE')
+            ->join('geolocalisation as g', fn ($j) => $j->on('g.CODE', '=', 'e.E_CODE')->where('g.TYPE', 'E')->where('g.CODE2', 0))
+            ->leftJoin('type_evenement as te', 'te.TE_CODE', '=', 'e.TE_CODE')
+            ->leftJoin('section as s', 's.S_ID', '=', 'e.S_ID')
+            ->where('e.E_CANCELED', 0)->where('e.TE_CODE', '<>', 'MC')
+            ->where('hh.d1', '<=', $date)->where('hh.d2', '>=', $date)
+            ->when($type !== null, fn ($q) => $q->where(fn ($w) => $w->where('e.TE_CODE', $type)->orWhere('te.CEV_CODE', $type)))
+            ->select('e.E_CODE', 'e.E_LIBELLE', 'e.E_LIEU', 'te.TE_LIBELLE', 'te.CEV_CODE', 's.S_CODE', 'hh.d1', 'hh.d2', 'g.LAT', 'g.LNG');
+        app(SectionScopeService::class)->apply($query, 'e.S_ID', $sectionId);
+
+        return $query->orderBy('hh.d1')->get()->map(fn ($e) => [
+            'kind' => 'activity', 'category' => (string) $e->CEV_CODE,
+            'lat' => (float) $e->LAT, 'lng' => (float) $e->LNG,
+            'title' => (string) $e->E_LIBELLE,
+            'lines' => array_values(array_filter([
+                trim($e->TE_LIBELLE.' · '.$e->S_CODE, ' ·'), (string) $e->E_LIEU,
+                Carbon::parse($e->d1)->format('d/m/Y').($e->d2 !== $e->d1 ? ' → '.Carbon::parse($e->d2)->format('d/m/Y') : ''),
+            ])),
+            'url' => route('event.show', $e->E_CODE),
+        ])->values()->all();
+    }
+
+    /** Members at their shared position (newer) or geocoded home. @return list<array<string, mixed>> */
+    private function memberMarkers(?int $sectionId): array
+    {
+        $query = DB::table('pompier as p')
+            ->leftJoin('gps as gp', 'gp.P_ID', '=', 'p.P_ID')
+            ->leftJoin('geolocalisation as g', fn ($j) => $j->on('g.CODE', '=', 'p.P_ID')->where('g.TYPE', 'P')->where('g.CODE2', 0))
+            ->leftJoin('section as s', 'p.P_SECTION', '=', 's.S_ID')
+            ->where('p.P_OLD_MEMBER', 0)->where('p.GP_ID', '<>', -1)
+            ->where(fn ($q) => $q->where(fn ($w) => $w->whereNotNull('gp.LAT')->where('gp.LAT', '<>', 0))->orWhere(fn ($w) => $w->whereNotNull('g.LAT')->where('g.LAT', '<>', 0)))
+            ->select('p.P_ID', 'p.P_NOM', 'p.P_PRENOM', 'p.P_PHONE', 'p.P_GRADE', 's.S_CODE',
+                'gp.LAT as GPS_LAT', 'gp.LNG as GPS_LNG', 'gp.ADDRESS as GPS_ADDRESS', 'gp.DATE_LOC', 'g.LAT', 'g.LNG', 'g.COMMENT');
+        app(SectionScopeService::class)->apply($query, 'p.P_SECTION', $sectionId);
+
+        return $query->orderBy('p.P_NOM')->get()->map(function ($m) {
+            $shared = $m->GPS_LAT !== null && (float) $m->GPS_LAT !== 0.0;
+
+            return [
+                'kind' => $shared ? 'shared' : 'home',
+                'lat' => (float) ($shared ? $m->GPS_LAT : $m->LAT), 'lng' => (float) ($shared ? $m->GPS_LNG : $m->LNG),
+                'title' => mb_strtoupper((string) $m->P_NOM).' '.$m->P_PRENOM,
+                'lines' => array_values(array_filter([
+                    trim(($m->P_GRADE ?? '').' · '.($m->S_CODE ?? ''), ' ·'), (string) $m->P_PHONE,
+                    $shared ? __('personnel.geo_shared_at', ['date' => Carbon::parse($m->DATE_LOC)->format('d/m/Y H:i')]) : (string) $m->COMMENT,
+                ])),
+                'photo' => route('personnel.photo', $m->P_ID),
+                'url' => route('personnel.show', $m->P_ID),
+            ];
+        })->values()->all();
     }
 
     /**
@@ -84,6 +115,9 @@ class GeolocationController extends Controller
      */
     public function updateGps(Request $request, Personnel $personnel)
     {
+        // One's own position, or a member one may edit.
+        abort_unless((int) $request->user()->P_ID === (int) $personnel->P_ID
+            || $request->user()->hasPermissionInSection(2, (int) $personnel->P_SECTION), 403);
         $validated = $request->validate([
             'lat' => ['required', 'numeric', 'between:-90,90'],
             'lng' => ['required', 'numeric', 'between:-180,180'],

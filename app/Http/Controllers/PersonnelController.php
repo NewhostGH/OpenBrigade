@@ -35,6 +35,7 @@ use App\Services\CompetenceHierarchyService;
 use App\Services\CustomFieldService;
 use App\Services\DiplomaService;
 use App\Services\FeatureService;
+use App\Services\GeocodingService;
 use App\Services\NotificationSubscriptionService;
 use App\Services\PermissionResolver;
 use App\Services\PersonnelExportService;
@@ -1760,6 +1761,7 @@ class PersonnelController extends Controller
         $this->syncRoles($request, $personnel);
         $this->syncGroups($request, $personnel);
         $this->syncSuperAdmin($request, $personnel);
+        app(GeocodingService::class)->queue('P', (int) $personnel->P_ID);
 
         return redirect()
             ->route('personnel.show', $personnel)
@@ -1940,6 +1942,7 @@ class PersonnelController extends Controller
         $this->syncRoles($request, $personnel);
         $this->syncGroups($request, $personnel);
         $warning = $this->syncSuperAdmin($request, $personnel);
+        app(GeocodingService::class)->queue('P', (int) $personnel->P_ID);
 
         $redirect = redirect()
             ->route('personnel.show', $personnel)

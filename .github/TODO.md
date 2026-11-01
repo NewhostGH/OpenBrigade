@@ -35,6 +35,7 @@ The **Backlog** is grouped so earlier groups underpin later ones.
 
 - [ ] Customizable member badges: fields, layout, designer (#118, after 6.0.0)
 - [ ] Native chat (`chat.php`, #121)
+- [ ] Locate a member on request (share position, #122, later)
 
 ### Garde: On-call roster (GAR)
 

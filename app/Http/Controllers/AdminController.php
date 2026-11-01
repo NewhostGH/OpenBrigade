@@ -430,6 +430,10 @@ class AdminController extends Controller
         // only make sense while the disponibilités feature is enabled.
         $featureDependent = $features->isEnabled('disponibilites') ? [] : [47, 144, 145, 146, 147, 148, 149, 150];
         // SEPA bank file settings belong to the Cotisations exports.
+        // Geocoding settings belong to the geolocation feature (#60).
+        if (! $features->isEnabled('geolocalize_enabled')) {
+            $featureDependent = [...$featureDependent, 171, 172, 173];
+        }
         // Expense-note settings belong to the Notes de frais feature.
         if (! $features->isEnabled('notes')) {
             $featureDependent = [...$featureDependent, 170];

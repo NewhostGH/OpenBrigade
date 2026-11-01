@@ -371,13 +371,13 @@ module names only; `images/` mapped at folder granularity.
 | `gps.php`                     | `app/Http/Controllers/GeolocationController.php` + `resources/views/personnel/geolocation.blade.php`            |
 | `gps_save.php`                | `GeolocationController.php`                                                                                     |
 | `gps_save2.php`               | `GeolocationController.php`                                                                                     |
-| `gmaps_personnel.php`         | `GeolocationController.php`                                                                                     |
-| `gmaps_evenement.php`         | **WIP**                                                                                                         |
+| `gmaps_personnel.php`         | `GeolocationController::index` (tab Membres: geocoded home or shared position) |
+| `gmaps_evenement.php`         | `GeolocationController::index` (tab Activités en cours; Leaflet, OpenStreetMap) |
 | `geolocalize_all_persons.php` | `GeolocationController.php`                                                                                     |
-| `localize.php`                | **WIP**                                                                                                         |
-| `localize_me.php`             | **WIP**                                                                                                         |
-| `localize_send.php`           | **WIP**                                                                                                         |
-| `map.php`                     | **WIP**                                                                                                         |
+| `localize.php`                | Not ported yet: locate a member on request, #122 |
+| `localize_me.php`             | Not ported yet, #122 |
+| `localize_send.php`           | Not ported yet, #122 |
+| `map.php`                     | Small map on the activity page (`ob-mini-map.js`, `GeocodingService::position`) |
 | `jvectormap.php`              | `OrganizationController.php` (`cartographie`) + `resources/views/organization/cartographie.blade.php` (Leaflet) |
 | `departement.php`             | `OrganizationController.php` (`sections` + CRUD) + `resources/views/organization/sections.blade.php`            |
 | `zipcode.php`                 | **WIP**                                                                                                         |
@@ -510,7 +510,7 @@ rather than ported as standalone files.
 | `fonctions_gardes.php`      | `DutyController.php`                                                  |
 | `fonctions_gardes_auto.php` | `DutyAutoFillService` (slots, availability, scoring) |
 | `fonctions_documents.php`   | `DocumentController.php`                                              |
-| `fonctions_map.php`         | `GeolocationController.php`                                           |
+| `fonctions_map.php`         | `GeolocationController.php`; geocoding (`gelocalize`, `getaddress` in fonctions.php) → `GeocodingService` (Nominatim) |
 | `fonctions_bank.php`        | `DuesController.php` (partial)                                        |
 | `fonctions_import.php`      | **WIP**                                                               |
 | `fonctions_unzip.php`       | **WIP**                                                               |

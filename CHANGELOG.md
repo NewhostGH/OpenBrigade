@@ -26,6 +26,12 @@ _Changes landing after 6.0.0 are listed here._
 
   The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
   the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
+- Géolocalisation: a map of the activities in progress (by date, section and type) next to the
+  members map, a small map on each activity's page, and geocoding of activity, section and
+  member addresses with OpenStreetMap Nominatim instead of Google. Geocoding is off until an
+  administrator enables it (Administration ▸ Configuration ▸ Localisation); `php artisan
+  geo:geocode` places existing data. Members appear at their home address or their last shared
+  position.
 - Remplacements: ask to be replaced on an activity (all of it or one part), from the
   Remplacements page or the activity's "Remplacement" button, with a proposed substitute among the
   free members of the section; the substitute accepts or declines, the activity's manager approves
@@ -225,6 +231,8 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Fixed
 
+- Géolocalisation: any member could change another member's GPS position; it is now limited to
+  the member and to those who may edit them. Map pop-ups no longer interpret names as HTML.
 - Links that still opened eBrigade pages now open OpenBrigade's: the dashboard widgets Main
   courante, À propos, Congés à valider, Horaires à valider (the right person and week) and
   Activités impayées. The "Ma section" entry of the avatar menu is removed. Dead links are removed: Ajouter on

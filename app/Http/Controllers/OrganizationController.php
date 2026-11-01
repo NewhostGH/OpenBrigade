@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Section;
 use App\Models\SectionStopEvenement;
 use App\Models\User;
+use App\Services\GeocodingService;
 use App\Services\SectionRoleService;
 use App\Services\SectionScopeService;
 use App\Services\UploadSecurityService;
@@ -291,6 +292,7 @@ class OrganizationController extends Controller
         $data['S_INACTIVE'] = $request->boolean('S_INACTIVE');
 
         $section = Section::create($data);
+        app(GeocodingService::class)->queue('S', (int) $section->S_ID);
 
         return redirect()->route('organization.sections.show', $section->S_ID)
             ->with('success', 'Section créée.');
@@ -315,6 +317,7 @@ class OrganizationController extends Controller
         unset($data['S_INACTIVE']);
 
         $section->update($data);
+        app(GeocodingService::class)->queue('S', (int) $section->S_ID);
 
         return redirect()->route('organization.sections.show', $section->S_ID)
             ->with('success', 'Section mise à jour.');

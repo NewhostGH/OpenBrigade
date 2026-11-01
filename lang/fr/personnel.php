@@ -380,6 +380,16 @@ return [
     'geo_title' => 'Géolocalisation',
     'geo_all_sections' => 'Toutes sections',
     'geo_member_count' => ':count membre géolocalisé|:count membres géolocalisés',
+    'geo_tab_activities' => 'Activités en cours',
+    'geo_tab_members' => 'Membres',
+    'geo_activity_count' => ':count activité placée|:count activités placées',
+    'geo_date' => 'Le',
+    'geo_all_types' => 'Tous les types',
+    'geo_shared_at' => 'Position partagée le :date',
+    'geo_home' => 'Domicile',
+    'geo_shared' => 'Position partagée',
+    'geo_open' => 'Ouvrir',
+    'geo_off' => 'Le géocodage est désactivé : seules les positions déjà connues s\'affichent. Un administrateur peut l\'activer dans Administration ▸ Configuration ▸ Localisation.',
 
     // ── Préférences ───────────────────────────────────────────────────────────
     'prefs_title' => 'Mes préférences',

@@ -456,4 +456,6 @@ return [
     'form_convention_means' => 'Moyens d\'installation fournis par l\'organisateur',
     'form_convention_clauses' => 'Clauses particulières',
     'form_convention_clauses2' => 'Clauses particulières (suite)',
+
+    'map_label' => 'Carte : :place',
 ];
