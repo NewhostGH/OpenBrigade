@@ -21,6 +21,8 @@ goes through the notification engine, except account messages (password reset).
 | `activite.annulation` | Notifier ▸ Envoyer l'annulation (cancelled activity) |
 | `activite.desinscription` / `activite.absence` | A participant is removed / reported absent |
 | `activite.inscription_salarie` / `_renfort_cloture` / `_exterieure` | A registration needs a manager's attention (legacy rules) |
+| `activite.formation_resultats` | Activité ▸ Résultats saved with trainees passed (initial, continuing or MAC training) |
+| `activite.diplomes_a_imprimer` | Same, for an initial training of a printable national competence (permission 48 at national level) |
 | `renfort.demande` | A reinforcement request is sent to a section |
 | `activite.rappel` | `reminders:activities` (daily 18:00): participations flagged "rappel la veille" on a shift starting tomorrow |
 | `activite.statistiques_manquantes` | `reminders:activities`: main activity of a type with statistics, ended 3 days ago, none entered |

@@ -55,6 +55,11 @@
                         <i class="fas fa-file-pdf me-1 text-danger"></i>{{ __('attestation.button_event') }}
                     </button>
                 @endif
+                @if($resultsAllowed ?? false)
+                    <a href="{{ route('event.results', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('training.title') }}">
+                        <i class="fas fa-user-graduate me-1"></i> {{ __('training.button') }}
+                    </a>
+                @endif
                 @if($conventionAllowed ?? false)
                     <a href="{{ route('event.convention', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('convention.title') }}">
                         <i class="fas fa-file-signature me-1"></i> {{ __('convention.button') }}

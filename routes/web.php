@@ -57,6 +57,7 @@ use App\Http\Controllers\SmsHistoryController;
 use App\Http\Controllers\StatisticsController;
 use App\Http\Controllers\TimesheetController;
 use App\Http\Controllers\TotpController;
+use App\Http\Controllers\TrainingResultController;
 use App\Http\Controllers\UnavailabilityController;
 use App\Http\Controllers\VehicleController;
 use Illuminate\Support\Facades\Route;
@@ -146,6 +147,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/events/{code}/seats', [EventSeatController::class, 'assign'])->name('event.seat.assign')->middleware('permission:0');
     Route::post('/events/{code}/seats/auto', [EventSeatController::class, 'auto'])->name('event.seat.auto')->middleware('permission:0');
     // Facturation (replaces evenement_facturation*.php / save_detail_facture.php); access checked in the controller
+    // Training results (#119)
+    Route::get('/events/{code}/results', [TrainingResultController::class, 'show'])->whereNumber('code')->name('event.results')->middleware('permission:0');
+    Route::put('/events/{code}/results', [TrainingResultController::class, 'update'])->whereNumber('code')->name('event.results.update')->middleware('permission:0');
     // Convention (#14)
     Route::get('/events/{code}/convention', [EventConventionController::class, 'show'])->whereNumber('code')->name('event.convention')->middleware('permission:0');
     Route::put('/events/{code}/convention', [EventConventionController::class, 'update'])->whereNumber('code')->name('event.convention.update')->middleware('permission:0');

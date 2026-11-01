@@ -13,6 +13,7 @@ use App\Services\ICalExportService;
 use App\Services\ReinforcementTransmissionService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
+use App\Services\TrainingResultService;
 use App\Services\VehicleSeatService;
 use App\Support\Audit;
 use Carbon\Carbon;
@@ -425,10 +426,12 @@ class EventController extends Controller
         $paymentModes = DB::table('type_paiement')->orderBy('TP_ID')->pluck('TP_DESCRIPTION', 'TP_ID');
         $billingAllowed = $eventRow !== null && EventBillingController::allowed(auth()->user(), $eventRow);
         $conventionAllowed = $eventRow !== null && EventConventionController::allowed(auth()->user(), $eventRow);
+        $results = app(TrainingResultService::class);
+        $resultsAllowed = $eventRow !== null && $results->applies($eventRow) && $results->canView(auth()->user(), $eventRow);
         $billingStage = $billingAllowed ? app(EventBillingService::class)->stage(app(EventBillingService::class)->record((int) $code)) : null;
 
         return view('event.show', compact(
-            'event', 'typeLabel', 'participants', 'candidates', 'vehicules', 'allVehicles', 'seatBoard', 'canSeat', 'billingAllowed', 'billingStage', 'conventionAllowed', 'canTariff', 'paymentModes',
+            'event', 'typeLabel', 'participants', 'candidates', 'vehicules', 'allVehicles', 'seatBoard', 'canSeat', 'billingAllowed', 'billingStage', 'conventionAllowed', 'resultsAllowed', 'canTariff', 'paymentModes',
             'functions', 'equipes', 'renforts', 'materiels', 'allMateriels',
             'requiredPositions', 'availablePositions', 'activeCount',
             'renfortRequest', 'renfortVehicleTypes', 'renfortMaterials', 'renfortCandidates',

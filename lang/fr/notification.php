@@ -29,6 +29,8 @@ return [
         'activite.validation' => 'Activité validée',
         'activite.validation_renfort' => 'Activité principale validée (responsables de renfort)',
         'activite.annulation' => 'Activité annulée',
+        'activite.formation_resultats' => 'Résultats de formation enregistrés',
+        'activite.diplomes_a_imprimer' => 'Diplômes nationaux à imprimer',
         'activite.desinscription' => 'Participation annulée',
         'activite.absence' => 'Absence signalée',
         'activite.inscription_salarie' => 'Inscription d\'un salarié',
@@ -71,6 +73,9 @@ return [
         'personne.e' => 'Accord féminin (« e »)',
         'participation.commentaire' => 'Commentaire de la participation',
         'devis.montant' => 'Montant du devis',
+        'formation.competence' => 'Compétence de la formation',
+        'formation.type' => 'Type de formation',
+        'resultat.texte' => 'Stagiaire admis (nom, n° de diplôme, validité)',
         'note.numero' => 'Numéro de la note',
         'note.beneficiaire' => 'Bénéficiaire',
         'note.montant' => 'Montant de la note',
@@ -104,6 +109,7 @@ return [
         'vehicules_demandes' => 'Véhicules demandés',
         'competences' => 'Compétences',
         'gardes' => 'Gardes de la personne',
+        'resultats' => 'Stagiaires admis',
     ],
     'role' => [
         'responsables' => 'Responsables de l\'activité',
@@ -117,6 +123,7 @@ return [
         'emetteur' => 'Personne à l\'origine du message',
         'responsables_section_cible' => 'Responsables de la section sollicitée (organigramme)',
         'beneficiaire' => 'Bénéficiaire de la note',
+        'stagiaires_admis' => 'Stagiaires admis (hors externes)',
     ],
     'address' => [
         'secretariat' => 'Adresse secrétariat de la section',
@@ -132,6 +139,7 @@ return [
         'racine_exterieur' => 'niveau national, si l\'activité est hors département',
         'section_cible' => 'section sollicitée',
         'section_note' => 'section de la note et sa section parente',
+        'racine' => 'niveau national',
     ],
     'target_type' => [
         'item_role' => 'Rôle dans l\'élément',

@@ -41,6 +41,7 @@ final class NotificationCatalogue
         'vehicules_demandes' => ['vehicule.nombre', 'vehicule.type'],
         'competences' => ['competence.libelle', 'competence.date'],
         'gardes' => ['garde.texte'],
+        'resultats' => ['resultat.texte'],
     ];
 
     /**
@@ -57,6 +58,9 @@ final class NotificationCatalogue
             'scopes' => self::ACTIVITY_SCOPES,
         ];
         $person = ['personne.nom', 'personne.section', 'personne.e'];
+        $training = array_merge_recursive($activity(['formation.competence', 'formation.type'], ['resultats']), [
+            'roles' => ['stagiaires_admis'], 'scopes' => ['racine'],
+        ]);
         $note = [
             'group' => 'note',
             'tags' => ['note.numero', 'note.beneficiaire', 'note.montant', 'note.statut', 'note.motif', 'note.commentaire', 'note.lien'],
@@ -79,6 +83,8 @@ final class NotificationCatalogue
             'activite.inscription_exterieure' => $activity($person),
             'activite.rappel' => $activity(array_merge($person, ['participation.commentaire'])),
             'activite.statistiques_manquantes' => $activity(),
+            'activite.formation_resultats' => $training,
+            'activite.diplomes_a_imprimer' => $training,
             'activite.devis' => [
                 'group' => 'activite',
                 'tags' => ['activite.libelle', 'activite.lien', 'devis.montant'],

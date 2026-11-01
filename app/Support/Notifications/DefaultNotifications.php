@@ -71,6 +71,12 @@ HTML;
             'activite.devis' => ['Devis émis', 'Devis émis : ##activite.libelle##',
                 '<p>Un devis de ##devis.montant## a été émis pour l\'activité <strong>##activite.libelle##</strong>.</p><p><a href="##activite.lien##">Voir la facturation de l\'activité</a></p>',
                 [['permission', '35@section']]],
+            'activite.formation_resultats' => ['Résultats de formation', 'Résultats de la formation : ##formation.competence## (##activite.lieu##)',
+                '<p>Les personnes suivantes ont suivi avec succès la formation ##formation.type## ##formation.competence## :</p><ul>##FOREACH resultats##<li>##resultat.texte##</li>##ENDFOREACH resultats##</ul>',
+                [['item_role', 'responsables'], ['item_role', 'stagiaires_admis'], ['item_role', 'emetteur'], ['permission', '33@section'], ['item_address', 'formation']]],
+            'activite.diplomes_a_imprimer' => ['Diplômes nationaux à imprimer', 'Diplômes nationaux à imprimer : ##formation.competence## (##activite.section##)',
+                '<p>Merci de procéder à l\'impression des diplômes nationaux ##formation.competence## des personnes suivantes :</p><ul>##FOREACH resultats##<li>##resultat.texte##</li>##ENDFOREACH resultats##</ul>',
+                [['permission', '48@racine']]],
             'renfort.demande' => ['Demande de renfort', 'Demande de renfort : ##activite.libelle##',
                 '<p>##renfort.demandeur## (##renfort.demandeur_section##) sollicite un renfort de votre section.</p>'
                 .'<p><strong>##activite.libelle##</strong><br>##IF activite.date##Date : ##activite.date##<br>##ENDIF activite.date####IF activite.lieu##Lieu : ##activite.lieu##<br>##ENDIF activite.lieu####IF renfort.nb_vehicules##Véhicules demandés : ##renfort.nb_vehicules##<br>##ENDIF renfort.nb_vehicules####IF renfort.materiel##Matériel : ##renfort.materiel##<br>##ENDIF renfort.materiel####IF renfort.point##Point de regroupement : ##renfort.point####ENDIF renfort.point##</p>'
