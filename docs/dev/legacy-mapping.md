@@ -132,6 +132,7 @@ module names only; `images/` mapped at folder granularity.
 | `user_info.php`                | **WIP**                                                                                              |
 | `specific_info.php`            | `LoginBannerController` + `LoginBannerService` (Sécurité ▸ Bandeau de connexion, `/account/notice`); bridge redirects |
 | `custom_field*` tables (no legacy screen) | `CustomFieldController.php` (Admin > Paramétrage) + `CustomFieldService.php`; values on the profile (`updateCustomFields`) and as personnel list/export columns. `custom_field.CF_ENTITY` (native column) names the object type; new types are added in `CustomFieldService::ENTITIES` |
+| `note_de_frais_type_frais` (no legacy screen) | `ExpenseTypeController.php` (Admin > Paramétrage > Types de frais, permission 5, feature `notes`): labels, categories and the unit price (mileage rate) that prices a line from its quantity |
 | `homonymes_manage.php`         | `PersonnelController.php` (`merge`: homonym detection + merge tool)                                 |
 | `homonymes_modal.php`          | `personnel/merge.blade.php`                                                                          |
 | `vcard.php`                    | `PersonnelController.php` (`exportVcard`) + `app/Services/PersonnelExportService.php` (`buildVcard`) |

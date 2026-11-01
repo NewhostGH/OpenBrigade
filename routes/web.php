@@ -27,6 +27,7 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventFeedController;
 use App\Http\Controllers\EventSeatController;
 use App\Http\Controllers\ExpenseNoteController;
+use App\Http\Controllers\ExpenseTypeController;
 use App\Http\Controllers\FeatureController;
 use App\Http\Controllers\FinancialReportController;
 use App\Http\Controllers\GeolocationController;
@@ -398,6 +399,11 @@ Route::middleware('auth')->group(function () {
     Route::patch('/admin/references/position/{id}', [ReferenceController::class, 'positionUpdate'])->name('admin.references.position.update')->middleware('permission:18');
     Route::delete('/admin/references/position/{id}', [ReferenceController::class, 'positionDestroy'])->name('admin.references.position.destroy')->middleware('permission:18');
     // Contact types (contact handles referential)
+    Route::get('/admin/references/expense-type', [ExpenseTypeController::class, 'index'])->name('admin.references.expense-type')->middleware('permission:5');
+    Route::post('/admin/references/expense-type', [ExpenseTypeController::class, 'store'])->name('admin.references.expense-type.store')->middleware('permission:5');
+    Route::patch('/admin/references/expense-type/{code}', [ExpenseTypeController::class, 'update'])->name('admin.references.expense-type.update')->middleware('permission:5');
+    Route::delete('/admin/references/expense-type/{code}', [ExpenseTypeController::class, 'destroy'])->name('admin.references.expense-type.destroy')->middleware('permission:5');
+
     Route::get('/admin/references/contact-type', [ReferenceController::class, 'contactTypeIndex'])->name('admin.references.contact-type')->middleware('permission:5');
     Route::post('/admin/references/contact-type', [ReferenceController::class, 'contactTypeStore'])->name('admin.references.contact-type.store')->middleware('permission:5');
     Route::patch('/admin/references/contact-type/{id}', [ReferenceController::class, 'contactTypeUpdate'])->name('admin.references.contact-type.update')->middleware('permission:5');

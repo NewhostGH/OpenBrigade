@@ -303,13 +303,28 @@ class ExpenseNoteService
     private function headerColumns(array $header): array
     {
         return [
-            'TM_CODE' => $header['TM_CODE'] ?? null,
+            'TM_CODE' => ! empty($header['TM_CODE']) ? (string) $header['TM_CODE'] : $this->defaultMotif(! empty($header['E_CODE']) ? (int) $header['E_CODE'] : null),
             'E_CODE' => ! empty($header['E_CODE']) ? (int) $header['E_CODE'] : null,
             'COMMENT' => isset($header['COMMENT']) ? mb_substr((string) $header['COMMENT'], 0, 255) : null,
             'NF_DON' => ! empty($header['NF_DON']) ? 1 : 0,
             'NF_FRAIS_DEP' => ! empty($header['NF_FRAIS_DEP']) ? 1 : 0,
             'NF_JUSTIF_RECUS' => ! empty($header['NF_JUSTIF_RECUS']) ? 1 : 0,
         ];
+    }
+
+    /** Legacy automatic motif (TM_CODE is NOT NULL): ND for syndicates, else from the activity type. */
+    private function defaultMotif(?int $eventCode): string
+    {
+        if ((string) DB::table('configuration')->where('NAME', 'syndicate')->value('VALUE') === '1') {
+            return 'ND';
+        }
+        $type = $eventCode !== null ? DB::table('evenement')->where('E_CODE', $eventCode)->value('TE_CODE') : null;
+
+        return match (true) {
+            in_array($type, ['DPS', 'AIP', 'HEB', 'ALERT', 'AH', 'GAR', 'NAUT', 'COOP', 'MED'], true) => 'OP',
+            in_array($type, ['FOR', 'MAN', 'EXE'], true) => 'FG',
+            default => 'AUT',
+        };
     }
 
     /** @param  list<array{date: ?string, type: string, qty: ?int, amount: float, place: ?string, description: ?string}>  $lines */
@@ -325,8 +340,8 @@ class ExpenseNoteService
             $total += $amount;
             DB::table('note_de_frais_detail')->insert([
                 'NF_ID' => $id, 'NFD_ORDER' => $i + 1, 'NFD_DATE_FRAIS' => $l['date'] ?: null, 'TF_CODE' => $l['type'],
-                'QUANTITE' => $l['qty'] ?? null, 'AMOUNT' => $amount, 'LIEU' => $l['place'] ? mb_substr($l['place'], 0, 100) : null,
-                'NFD_DESCRIPTION' => $l['description'] ? mb_substr($l['description'], 0, 200) : null,
+                'QUANTITE' => $l['qty'] ?? null, 'AMOUNT' => $amount, 'LIEU' => mb_substr((string) $l['place'], 0, 100),
+                'NFD_DESCRIPTION' => mb_substr((string) $l['description'], 0, 200),
             ]);
         }
         DB::table('note_de_frais')->where('NF_ID', $id)->update(['TOTAL_AMOUNT' => round($total, 2)]);

@@ -30,7 +30,8 @@ _Changes landing after 6.0.0 are listed here._
   per km, meals, tolls…) with receipts, and submit them. Validators (permissions 73 and 74) validate
   or reject with a reason, never their own notes; treasury (permission 75) reimburses and marks
   notes as verified. A note given up as a donation is closed at its first validation. Each step
-  sends a notification (see Administration ▸ Notifications).
+  sends a notification (see Administration ▸ Notifications). Expense types and the mileage rate
+  are set in Administration ▸ Paramétrage ▸ Types de frais.
 - Attestations as PDF, on the section letterhead with its signature image, replacing eBrigade's.
   - Training: on a training activity, "Attestations (PDF)" makes one page per trainee present
     (trainers left out), and each training on a member's profile has its own attestation. The

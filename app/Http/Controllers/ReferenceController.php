@@ -31,6 +31,7 @@ class ReferenceController extends Controller
             'equipe' => DB::table('equipe')->count(),
             'poste' => DB::table('poste')->count(),
             'contact_type' => DB::table('contact_type')->count(),
+            'note_de_frais_type_frais' => DB::table('note_de_frais_type_frais')->count(),
             'custom_field' => DB::table('custom_field')->count(),
             'poste_hierarchie' => DB::table('poste_hierarchie')->count(),
         ];

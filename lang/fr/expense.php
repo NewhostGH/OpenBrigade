@@ -88,4 +88,26 @@ return [
     'receipt_added' => 'Justificatif ajouté.',
     'receipt_deleted' => 'Justificatif supprimé.',
     'receipt_delete_confirm' => 'Supprimer ce justificatif ?',
+
+    // Administration ▸ Paramétrage ▸ Types de frais
+    'types' => [
+        'title' => 'Types de frais',
+        'tile_desc' => 'Repas, péage, indemnités kilométriques…',
+        'new_title' => 'Nouveau type de frais',
+        'list_title' => 'Types de frais (:count)',
+        'hint' => 'Avec un prix unitaire (par exemple 0,32 € par km), le montant d\'une ligne est calculé à partir de la quantité saisie. Sans prix unitaire, le membre saisit le montant.',
+        'col_code' => 'Code',
+        'col_description' => 'Libellé',
+        'col_category' => 'Catégorie',
+        'col_price' => 'Prix unitaire (€)',
+        'col_unit' => 'Unité',
+        'col_usage' => 'Lignes',
+        'ph_unit' => 'km',
+        'empty' => 'Aucun type de frais.',
+        'created' => 'Type de frais créé.',
+        'updated' => 'Type de frais mis à jour.',
+        'deleted' => 'Type de frais supprimé.',
+        'in_use' => 'Ce type est utilisé par :count ligne(s) de notes de frais et ne peut pas être supprimé.',
+        'delete_confirm' => 'Supprimer le type de frais « :name » ?',
+    ],
 ];

@@ -191,6 +191,7 @@ test('parametrage index renders the admin.references.index view', function () {
             'equipe' => 0,
             'poste' => 0,
             'contact_type' => 0,
+            'note_de_frais_type_frais' => 0,
             'poste_hierarchie' => 0,
         ],
     ]);

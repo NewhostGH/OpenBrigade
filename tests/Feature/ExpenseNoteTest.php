@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\ExpenseTypeController;
 use App\Models\User;
 use App\Services\ExpenseNoteService;
 use App\Services\NotificationService;
 use App\Services\PermissionResolver;
 use App\Services\UploadSecurityService;
+use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +30,7 @@ beforeEach(function () {
         }
         $t->float('TOTAL_AMOUNT')->default(0);
         $t->string('FS_CODE', 5)->nullable();
-        $t->string('TM_CODE', 5)->nullable();
+        $t->string('TM_CODE', 5); // NOT NULL, as in the legacy schema
         $t->string('COMMENT')->nullable();
     });
     Schema::create('note_de_frais_detail', function ($t): void {
@@ -36,16 +38,18 @@ beforeEach(function () {
         $t->integer('NF_ID');
         $t->integer('QUANTITE')->nullable();
         $t->float('AMOUNT');
-        $t->string('LIEU')->nullable();
+        $t->string('LIEU');
         $t->date('NFD_DATE_FRAIS')->nullable();
         $t->string('TF_CODE');
-        $t->string('NFD_DESCRIPTION')->nullable();
+        $t->string('NFD_DESCRIPTION');
         $t->integer('NFD_ORDER');
     });
     Schema::create('note_de_frais_type_frais', function ($t): void {
         $t->string('TF_CODE')->primary();
         $t->string('TF_DESCRIPTION');
+        $t->string('TF_CATEGORIE')->default('');
         $t->float('TF_PRIX_UNITAIRE')->nullable();
+        $t->string('TF_UNITE')->nullable();
     });
     Schema::create('note_de_frais_type_statut', function ($t): void {
         $t->string('FS_CODE')->primary();
@@ -71,6 +75,8 @@ beforeEach(function () {
     foreach (['ob_personnel_section', 'ob_user_assignment'] as $table) {
         Schema::create($table, fn ($t) => [$t->integer('person_id'), $t->integer('section_id')]);
     }
+    Schema::create('configuration', fn ($t) => [$t->string('NAME'), $t->string('VALUE')->nullable()]);
+    Schema::create('evenement', fn ($t) => [$t->integer('E_CODE'), $t->string('TE_CODE')]);
     Schema::create('notification_block', fn ($t) => [$t->integer('P_ID'), $t->integer('F_ID')]);
 
     DB::table('section')->insert(['S_ID' => 10, 'S_PARENT' => 0]);
@@ -102,7 +108,7 @@ beforeEach(function () {
 afterEach(function () {
     (require database_path('migrations/2026_10_31_000300_create_notification_engine_tables.php'))->down();
     foreach (['note_de_frais', 'note_de_frais_detail', 'note_de_frais_type_frais', 'note_de_frais_type_statut', 'note_de_frais_type_motif',
-        'pompier', 'section', 'ob_personnel_section', 'ob_user_assignment', 'notification_block'] as $table) {
+        'pompier', 'section', 'configuration', 'evenement', 'ob_personnel_section', 'ob_user_assignment', 'notification_block'] as $table) {
         Schema::dropIfExists($table);
     }
 });
@@ -136,7 +142,9 @@ test('a new note is numbered per month and mileage is priced from the quantity',
     expect($note->FS_CODE)->toBe('CRE')
         ->and((float) $note->TOTAL_AMOUNT)->toBe(56.9) // 120 km × 0.32 + 18.50
         ->and($service->number($note))->toBe(sprintf('%04d / %02d / 001', now()->year, now()->month))
-        ->and($service->number($service->note($second)))->toEndWith('/ 002');
+        ->and($service->number($service->note($second)))->toEndWith('/ 002')
+        ->and($note->TM_CODE)->toBe('AUT') // legacy automatic motif without an activity
+        ->and(DB::table('note_de_frais_detail')->where('TF_CODE', 'REPAS')->value('LIEU'))->toBe('');
 });
 
 test('submit, two validations and reimbursement notify the right people', function () {
@@ -187,4 +195,16 @@ test('receipts are stored per note and removed with it', function () {
     $service->delete($id);
     expect($service->note($id))->toBeNull()
         ->and(Storage::disk('local')->exists('notes/'.$id))->toBeFalse();
+});
+
+test('the mileage rate is set in Paramétrage ▸ Types de frais and a used type cannot be deleted', function () {
+    $types = app(ExpenseTypeController::class);
+    $types->update(Request::create('/', 'PATCH', ['TF_DESCRIPTION' => 'Kilomètres', 'TF_CATEGORIE' => 'Déplacement', 'TF_PRIX_UNITAIRE' => '0.40', 'TF_UNITE' => 'km']), 'KM');
+
+    $id = newNote();
+    expect((float) app(ExpenseNoteService::class)->note($id)->TOTAL_AMOUNT)->toBe(66.5); // 120 × 0.40 + 18.50
+
+    $response = $types->destroy('KM');
+    expect($response->getSession()?->get('error'))->toContain('1 ligne')
+        ->and(DB::table('note_de_frais_type_frais')->where('TF_CODE', 'KM')->exists())->toBeTrue();
 });
