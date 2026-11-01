@@ -50,6 +50,25 @@
                     </li>
                 @endif
 
+                {{-- Unread chat messages (#121) --}}
+                @if (auth()->user()->hasPermission(51) && ! request()->routeIs('chat.index'))
+                    @php
+                        try {
+                            $chatUnread = app(\App\Services\ChatService::class)->unread(auth()->user());
+                        } catch (\Throwable) {
+                            $chatUnread = 0; // chat tables missing: never break the navbar
+                        }
+                    @endphp
+                    @if ($chatUnread > 0)
+                        <li class="nav-item nav-top-item ob-margin-li d-flex align-items-center">
+                            <a href="{{ route('chat.index') }}" class="nav-link position-relative" title="{{ trans_choice('chat.unread', $chatUnread, ['count' => $chatUnread]) }}" aria-label="{{ trans_choice('chat.unread', $chatUnread, ['count' => $chatUnread]) }}">
+                                <i class="fas fa-comments"></i>
+                                <span class="ob-badge ob-badge-int position-absolute top-0 start-100 translate-middle">{{ $chatUnread > 99 ? '99+' : $chatUnread }}</span>
+                            </a>
+                        </li>
+                    @endif
+                @endif
+
                 {{-- Active section + role context switchers (always visible) --}}
                 @php
                     $ctxSections = $ctxSections ?? collect();

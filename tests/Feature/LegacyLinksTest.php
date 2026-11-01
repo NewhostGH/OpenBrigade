@@ -1,13 +1,12 @@
 <?php
 
 /*
- * No screen links to the legacy app any more, except the forms still awaiting
- * their native version (#120) and the chat (#121). Remove an entry from the
- * allow-list when its native screen lands.
+ * No screen links to the legacy app any more (the last ones, the chat, went
+ * native in #121). Legacy URLs are only reached from old bookmarks and
+ * e-mails, through routes/web_legacy_bridge.php.
  */
 
-test('views and menus only link to legacy pages that have no native version yet', function () {
-    $allowed = ['chat.php'];
+test('views and menus never link to legacy pages', function () {
     $files = [config_path('navigation.php')];
     foreach ([resource_path('views'), resource_path('js')] as $dir) {
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS)) as $file) {
@@ -21,9 +20,7 @@ test('views and menus only link to legacy pages that have no native version yet'
     foreach ($files as $file) {
         preg_match_all('#/legacy/([a-z0-9_\-]+\.php)#i', (string) file_get_contents($file), $m);
         foreach ($m[1] as $page) {
-            if (! in_array($page, $allowed, true)) {
-                $found[] = str_replace(base_path().'/', '', $file).': '.$page;
-            }
+            $found[] = str_replace(base_path().'/', '', $file).': '.$page;
         }
     }
 

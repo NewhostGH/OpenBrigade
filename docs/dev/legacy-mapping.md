@@ -355,8 +355,8 @@ module names only; `images/` mapped at folder granularity.
 | `mailer.php`            | Retired, redirects to the dashboard |
 | `mailto.php`            | Redirect → `communication.compose` |
 | `destinataires.php`     | Redirect → `communication.compose` |
-| `chat.php`              | **WIP** (#121) |
-| `chat_message.php`      | **WIP**                                                                                  |
+| `chat.php`              | `ChatController` + `ChatService` + `chat/index` + `resources/js/ob-chat.js` |
+| `chat_message.php`      | `ChatController::messages` / `store` / `destroy` (JSON polling) |
 | `alerte_create.php`     | `AlertController` (`create`, `count`) + `MessageComposerService::alertRecipients`; bridge redirect |
 | `alerte_send.php`       | `AlertController::send`; bridge redirect |
 | `reminder.php`          | `reminders:activities` (`SendActivityReminders`) + `reminders:expiry` |

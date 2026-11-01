@@ -117,6 +117,14 @@ final class NotificationCatalogue
             'note.soumise' => $note,
             'note.statut' => $note,
             'note.a_rembourser' => $note,
+            'chat.message' => [
+                'group' => 'information',
+                'tags' => ['chat.auteur', 'chat.message', 'chat.lien'],
+                'lists' => [],
+                'roles' => [],
+                'addresses' => [],
+                'scopes' => ['racine'],
+            ],
             'information.publiee' => [
                 'group' => 'information',
                 'tags' => ['information.titre', 'information.texte', 'information.section', 'information.lien'],
@@ -168,6 +176,7 @@ final class NotificationCatalogue
                 'devis.montant' => '1 250,00 €',
                 'note.numero' => '2026 / 11 / 004', 'note.beneficiaire' => 'Thomas GIRARD', 'note.montant' => '86,40 €',
                 'note.statut' => 'validée', 'note.motif' => 'Opérationnel', 'note.commentaire' => '', 'note.lien' => url('/expenses/1'),
+                'chat.auteur' => 'Léa FAURE', 'chat.message' => 'Qui peut passer au local ce soir ?', 'chat.lien' => url('/chat'),
                 'information.titre' => 'Consignes crue', 'information.texte' => "Rendez-vous au PC à 7 h.\nBottes obligatoires.",
                 'information.section' => 'D26 - Délégation de la Drôme', 'information.lien' => url('/messages'),
                 'garde.type' => 'Garde week-end', 'garde.mois' => 'novembre 2026', 'garde.lien' => url('/duty/roster'),

@@ -19,6 +19,8 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- Communication ▸ Chat is now part of OpenBrigade: messages appear without reloading, the
+  members on the chat are listed, and a counter in the top bar shows unread messages.
 - Documents attachés: attach files to a member, a vehicle, an equipment or an activity, choose
   who can open each one (access level), change it or delete the file. Files already attached
   in eBrigade are listed and open from their old folders.

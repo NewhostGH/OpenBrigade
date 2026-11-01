@@ -30,8 +30,8 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'cav_edit.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.cav_edit');
     Route::match(['GET', 'POST'], 'change_password.php', fn () => redirect()->route('account.password'))->name('legacy_bridge.change_password');
     Route::match(['GET', 'POST'], 'charte.php', fn () => redirect()->route('account.charter'))->name('legacy_bridge.charte');
-    Route::match(['GET', 'POST'], 'chat.php', [LegacyBridgeController::class, 'show'])->name('legacy_bridge.chat');
-    Route::match(['GET', 'POST'], 'chat_message.php', [LegacyBridgeController::class, 'show'])->name('legacy_bridge.chat_message');
+    Route::match(['GET', 'POST'], 'chat.php', LegacyBridgeController::to('chat.index'))->name('legacy_bridge.chat');
+    Route::match(['GET', 'POST'], 'chat_message.php', LegacyBridgeController::to('chat.index'))->name('legacy_bridge.chat_message');
     Route::match(['GET', 'POST'], 'choice_section_order.php', fn () => redirect()->route('personnel.preferences', auth()->id()))->name('legacy_bridge.choice_section_order');
     Route::match(['GET', 'POST'], 'company.php', fn () => redirect()->route('company.index'))->name('legacy_bridge.company');
     Route::match(['GET', 'POST'], 'company_xls.php', LegacyBridgeController::to('company.export.xls', []))->middleware('permission:29')->name('legacy_bridge.company_xls');

@@ -34,7 +34,7 @@ The **Backlog** is grouped so earlier groups underpin later ones.
 ### Personnel (PERSO)
 
 - [ ] Customizable member badges: fields, layout, designer (#118, after 6.0.0)
-- [ ] Native chat (`chat.php`, #121)
+- [x] Native chat (`chat.php`, #121)
 - [ ] Locate a member on request (share position, #122, later)
 - [x] Activity statistics and consumables (#123)
 - [x] News and instructions board (#124)
