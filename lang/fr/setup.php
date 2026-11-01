@@ -60,4 +60,9 @@ return [
     'delete_roles_confirm_prompt' => 'Supprimer définitivement les rôles sélectionnés et réaffecter leurs membres ? Cette action est irréversible.',
     'delete_roles_none' => 'Aucun rôle sélectionné.',
     'delete_roles_done' => 'Rôles personnalisés supprimés et membres réaffectés.',
+
+    // Postal codes (#60)
+    'postal_import' => 'Importer les codes postaux pour l\'aide à la saisie des adresses',
+    'postal_countries' => 'Pays des codes postaux',
+    'postal_help' => 'Codes pays à deux lettres (ex. FR, BE). La liste GeoNames est téléchargée en arrière-plan ; vous pourrez aussi l\'importer plus tard (php artisan postal-codes:import FR).',
 ];

@@ -50,6 +50,7 @@ use App\Http\Controllers\PersonnelController;
 use App\Http\Controllers\PhotoController;
 use App\Http\Controllers\PlanningController;
 use App\Http\Controllers\PluginController;
+use App\Http\Controllers\PostalCodeController;
 use App\Http\Controllers\ReferenceController;
 use App\Http\Controllers\ReplacementController;
 use App\Http\Controllers\ReportController;
@@ -686,6 +687,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('personnel/{personnel}/preferences', [PersonnelController::class, 'preferencesUpdate'])
         ->name('personnel.preferences.update')->middleware('permission:0');
     // Géolocalisation
+    Route::get('/postal-codes', PostalCodeController::class)->name('postal-codes')->middleware(['permission:0', 'throttle:120,1']);
     Route::get('/geolocation', [GeolocationController::class, 'index'])
         ->name('geolocation.index')->middleware(['permission:0', 'feature:geolocalize_enabled']);
     Route::post('personnel/{personnel}/gps', [GeolocationController::class, 'updateGps'])

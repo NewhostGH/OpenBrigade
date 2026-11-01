@@ -32,6 +32,9 @@ _Changes landing after 6.0.0 are listed here._
   administrator enables it (Administration ▸ Configuration ▸ Localisation); `php artisan
   geo:geocode` places existing data. Members appear at their home address or their last shared
   position.
+- Postal codes: the postcode and city fields of members, sections and clients suggest matching
+  places, for any country whose list was imported, at setup or with `php artisan
+  postal-codes:import FR`.
 - Remplacements: ask to be replaced on an activity (all of it or one part), from the
   Remplacements page or the activity's "Remplacement" button, with a proposed substitute among the
   free members of the section; the substitute accepts or declines, the activity's manager approves

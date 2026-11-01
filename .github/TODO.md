@@ -67,10 +67,6 @@ settings themselves are live); masked SMS-password input → COMM.)*
 - [ ] SITAC tactical board (`sitac*.php`)
 - [ ] Victim management (`victimes.php`, `liste_victimes.php`, `scan_victime.php`, `intervention_edit.php`)
 
-## API & integrations (Phase 3)
-
-- [ ] Geolocation helpers (`gmaps_evenement.php`, `localize*.php`, `map.php`, `zipcode.php`)
-
 ## Plugins / modules (Phase 3B)
 
 Shipped: marketplace (registries, install pipeline, `ob_plugin` runtime,

@@ -27,3 +27,13 @@ Maps of activities and members (#60) use OpenStreetMap tiles. Positions come fro
 | Activité page | small map when the activity has a position |
 
 The menu entry needs the geolocation feature (`geolocalize_enabled`).
+
+## Postal codes
+
+The postcode and city fields of the member, section and client forms suggest matching places once
+a list is imported (nothing is suggested before).
+
+- At setup: tick "Importer les codes postaux" and give the country codes (default FR).
+- Later, or for more countries: `php artisan postal-codes:import FR BE CH` (re-running replaces a
+  country). The lists come from GeoNames (download.geonames.org, CC-BY 4.0).
+- Stored in `ob_postal_code` (country, code, place, region).

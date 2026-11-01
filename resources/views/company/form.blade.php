@@ -81,7 +81,7 @@
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label" for="C_ZIP_CODE">{{ __('company.field_zip') }}</label>
-                                <input type="text" class="form-control form-control-sm" id="C_ZIP_CODE" name="C_ZIP_CODE" maxlength="10" value="{{ $val('C_ZIP_CODE') }}">
+                                <input type="text" class="form-control form-control-sm" id="C_ZIP_CODE" name="C_ZIP_CODE" data-postal-code data-postal-city="#C_CITY" autocomplete="off" maxlength="10" value="{{ $val('C_ZIP_CODE') }}">
                             </div>
                             <div class="col-md-5">
                                 <label class="form-label" for="C_CITY">{{ __('company.field_city') }}</label>
@@ -152,3 +152,7 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+@vite('resources/js/ob-postal-code.js')
+@endpush

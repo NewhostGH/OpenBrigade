@@ -380,8 +380,8 @@ module names only; `images/` mapped at folder granularity.
 | `map.php`                     | Small map on the activity page (`ob-mini-map.js`, `GeocodingService::position`) |
 | `jvectormap.php`              | `OrganizationController.php` (`cartographie`) + `resources/views/organization/cartographie.blade.php` (Leaflet) |
 | `departement.php`             | `OrganizationController.php` (`sections` + CRUD) + `resources/views/organization/sections.blade.php`            |
-| `zipcode.php`                 | **WIP**                                                                                                         |
-| `buildzipcode.php`            | **WIP**                                                                                                         |
+| `zipcode.php`                 | `PostalCodeController` + `PostalCodeService::suggest` (`/postal-codes`, `ob-postal-code.js`), any country |
+| `buildzipcode.php`            | `php artisan postal-codes:import` / setup wizard (`ImportPostalCodesJob`), GeoNames per country into `ob_postal_code` |
 
 ## Statistics / reporting / audit
 

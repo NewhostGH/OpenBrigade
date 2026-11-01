@@ -73,6 +73,16 @@
                 <div class="form-text">{{ __('setup.logo_help') }}</div>
             </div>
 
+            <div class="mb-4">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="postal_import" name="postal_import" value="1" @checked(old('postal_import'))>
+                    <label class="form-check-label" for="postal_import">{{ __('setup.postal_import') }}</label>
+                </div>
+                <input id="postal_countries" name="postal_countries" type="text" maxlength="60" class="form-control form-control-sm mt-2"
+                       value="{{ old('postal_countries', 'FR') }}" aria-label="{{ __('setup.postal_countries') }}" placeholder="FR, BE, CH">
+                <div class="form-text">{{ __('setup.postal_help') }}</div>
+            </div>
+
             <button type="submit" class="btn btn-success w-100">
                 <i class="fas fa-check me-1"></i> {{ __('setup.submit') }}
             </button>
