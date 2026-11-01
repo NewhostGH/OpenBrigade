@@ -21,6 +21,8 @@ use App\Exceptions\UploadRejectedException;
 use App\Models\User;
 use App\Services\ExpenseNoteService;
 use App\Services\SectionScopeService;
+use App\Services\TableExportService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +30,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use stdClass;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Notes de frais (legacy note_frais_edit.php / note_frais_save.php).
@@ -44,15 +47,38 @@ class ExpenseNoteController extends Controller
     {
         $user = $request->user();
         abort_unless($this->mayUse($user), 403);
-        $status = $request->filled('status') ? (string) $request->query('status') : null;
-        $personId = $request->filled('person') ? (int) $request->query('person') : null;
+        $filters = $this->filters($request);
+        $notes = $this->notes->list($user, $filters);
 
         return view('expense.index', [
-            'notes' => $this->notes->list($user, $personId, $status, $this->scope->visibleSectionIds()),
-            'statuses' => DB::table('note_de_frais_type_statut')->orderBy('FS_ORDER')->pluck('FS_DESCRIPTION', 'FS_CODE'),
-            'status' => $status,
+            'notes' => $notes,
+            'total' => round((float) $notes->sum('TOTAL_AMOUNT'), 2),
+            'statuses' => DB::table('note_de_frais_type_statut')->where('FS_CODE', '<>', 'VAL1')->orderBy('FS_ORDER')->pluck('FS_CODE'),
+            'filters' => $filters,
+            'sectionOptions' => $this->seesOthers($user) ? $this->scope->options(ignoreChosen: true) : [],
             'canCreate' => $user->hasPermission(77),
         ]);
+    }
+
+    /** Legacy 1note_* / 1notN_* reports: the filtered list as XLS or CSV. */
+    public function export(Request $request, string $format): StreamedResponse
+    {
+        $user = $request->user();
+        abort_unless($this->mayUse($user), 403);
+        $filters = $this->filters($request);
+        $filename = 'Notes_de_frais'.($filters['from'] ? '_'.str_replace('-', '', $filters['from']) : '').($filters['to'] ? '_'.str_replace('-', '', $filters['to']) : '');
+        $rows = $this->notes->list($user, $filters)->all();
+        $export = new TableExportService;
+
+        return $format === 'csv'
+            ? $export->toCsv($this->notes->exportColumns(), $rows, $filename)
+            : $export->toXlsx($this->notes->exportColumns(), $rows, $filename, ['sheetTitle' => 'Notes de frais', 'freezeHeader' => true]);
+    }
+
+    /** The note as PDF data for ob-pdf-expense.js. */
+    public function pdf(Request $request, int $id): JsonResponse
+    {
+        return response()->json($this->notes->pdfData($this->noteFor($request->user(), $id)));
     }
 
     public function create(Request $request): View
@@ -185,6 +211,39 @@ class ExpenseNoteController extends Controller
         }
 
         return false;
+    }
+
+    private function seesOthers(User $user): bool
+    {
+        foreach ([59, 73, 74, 75] as $fid) {
+            if ($user->hasPermission($fid)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @return array{person: ?int, status: ?string, sections: list<int>|null, section: int, from: ?string, to: ?string, national: bool} */
+    private function filters(Request $request): array
+    {
+        $date = fn ($v) => is_string($v) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) === 1 ? $v : null;
+        $visible = $this->scope->visibleSectionIds();
+        $section = (int) $request->query('section', 0);
+        $sections = $section > 0 ? $this->scope->descendantIds($section) : $visible;
+        if ($visible !== null && $sections !== null) {
+            $sections = array_values(array_intersect($sections, $visible));
+        }
+
+        return [
+            'person' => $request->filled('person') ? (int) $request->query('person') : null,
+            'status' => $request->filled('status') ? (string) $request->query('status') : null,
+            'sections' => $sections,
+            'section' => $section,
+            'from' => $date($request->query('from')),
+            'to' => $date($request->query('to')),
+            'national' => $request->boolean('national'),
+        ];
     }
 
     private function noteFor(User $user, int $id): stdClass

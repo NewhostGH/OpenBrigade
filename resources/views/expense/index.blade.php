@@ -5,25 +5,63 @@
 @section('content')
 <x-ob-breadcrumb :items="[['label' => __('expense.title')]]"/>
 
-@php($badge = ['CRE' => 'ob-badge-archive', 'ATTV' => 'ob-badge-int', 'VAL' => 'ob-badge-int', 'VAL1' => 'ob-badge-int', 'VAL2' => 'ob-badge-int', 'REMB' => 'ob-badge-actif', 'REJ' => 'ob-badge-bloqued', 'ANN' => 'ob-badge-archive'])
+@php
+    $badge = ['CRE' => 'ob-badge-archive', 'ATTV' => 'ob-badge-int', 'VAL' => 'ob-badge-int', 'VAL1' => 'ob-badge-int', 'VAL2' => 'ob-badge-int', 'REMB' => 'ob-badge-actif', 'REJ' => 'ob-badge-bloqued', 'ANN' => 'ob-badge-archive'];
+@endphp
 
 <div class="mx-3 mt-3">
     <x-ob-card :title="__('expense.title')" icon="file-invoice">
+        @php
+            $query = array_filter(['status' => $filters['status'], 'section' => $filters['section'] ?: null, 'from' => $filters['from'], 'to' => $filters['to'], 'national' => $filters['national'] ? 1 : null, 'person' => $filters['person']]);
+        @endphp
         <x-slot:actions>
             <div class="d-flex gap-2">
-                <form method="GET" action="{{ route('expense.index') }}">
-                    <select name="status" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="{{ __('expense.col_status') }}">
-                        <option value="">{{ __('expense.all_statuses') }}</option>
-                        @foreach ($statuses as $code => $label)
-                            <option value="{{ $code }}" @selected($status === $code)>{{ __('expense.status.'.$code) }}</option>
-                        @endforeach
-                    </select>
-                </form>
+                <a href="{{ route('expense.export', ['format' => 'xls'] + $query) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-file-excel me-1"></i>XLS</a>
+                <a href="{{ route('expense.export', ['format' => 'csv'] + $query) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-file-csv me-1"></i>CSV</a>
                 @if ($canCreate)
                     <a href="{{ route('expense.create') }}" class="btn btn-sm btn-success text-nowrap"><i class="fas fa-plus me-1"></i>{{ __('expense.new') }}</a>
                 @endif
             </div>
         </x-slot:actions>
+
+        <form method="GET" action="{{ route('expense.index') }}" class="row g-2 align-items-end mb-3">
+            <div class="col-md-2">
+                <label class="form-label form-label-sm" for="status">{{ __('expense.col_status') }}</label>
+                <select name="status" id="status" class="form-select form-select-sm">
+                    <option value="">{{ __('expense.all_statuses') }}</option>
+                    @foreach ($statuses as $code)
+                        <option value="{{ $code }}" @selected($filters['status'] === $code)>{{ __('expense.status.'.$code) }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-auto">
+                <label class="form-label form-label-sm" for="from">{{ __('expense.filter_from') }}</label>
+                <input type="date" class="form-control form-control-sm" id="from" name="from" value="{{ $filters['from'] }}">
+            </div>
+            <div class="col-auto">
+                <label class="form-label form-label-sm" for="to">{{ __('expense.filter_to') }}</label>
+                <input type="date" class="form-control form-control-sm" id="to" name="to" value="{{ $filters['to'] }}">
+            </div>
+            @if (! empty($sectionOptions))
+                <div class="col-md-2">
+                    <label class="form-label form-label-sm" for="section">{{ __('expense.filter_section') }}</label>
+                    <select class="form-select form-select-sm" id="section" name="section">
+                        <option value="">{{ __('expense.filter_all_sections') }}</option>
+                        @foreach ($sectionOptions as $o)
+                            <option value="{{ $o['S_ID'] }}" @selected($filters['section'] === (int) $o['S_ID'])>{{ str_repeat('· ', $o['depth']) }}{{ $o['S_CODE'] }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-auto form-check mb-1 ms-2">
+                    <input class="form-check-input" type="checkbox" id="national" name="national" value="1" @checked($filters['national'])>
+                    <label class="form-check-label" for="national" style="font-size:var(--font-size-sm);">{{ __('expense.filter_national') }}</label>
+                </div>
+            @endif
+            @if ($filters['person'])
+                <input type="hidden" name="person" value="{{ $filters['person'] }}">
+            @endif
+            <div class="col-auto"><button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-search me-1"></i>{{ __('expense.filter_show') }}</button></div>
+        </form>
 
         @if ($notes->isEmpty())
             <p class="text-muted mb-0">{{ __('expense.empty') }}</p>
@@ -55,6 +93,12 @@
                             </tr>
                         @endforeach
                     </tbody>
+                    <tfoot>
+                        <tr class="fw-semibold">
+                            <td colspan="5">{{ trans_choice('expense.count', $notes->count(), ['count' => $notes->count()]) }}</td>
+                            <td class="text-end text-nowrap">{{ number_format($total, 2, ',', ' ') }} €</td>
+                        </tr>
+                    </tfoot>
                 </table>
             </div>
         @endif

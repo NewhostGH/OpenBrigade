@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Mockery\MockInterface;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /*
  * Expense notes (#34, legacy note_frais_edit.php / note_frais_save.php).
@@ -54,10 +55,7 @@ beforeEach(function () {
     Schema::create('note_de_frais_type_statut', function ($t): void {
         $t->string('FS_CODE')->primary();
         $t->string('FS_DESCRIPTION');
-    });
-    Schema::create('note_de_frais_type_motif', function ($t): void {
-        $t->string('TM_CODE')->primary();
-        $t->string('TM_DESCRIPTION');
+        $t->integer('FS_ORDER')->default(0);
     });
     Schema::create('pompier', function ($t): void {
         $t->integer('P_ID')->primary();
@@ -67,10 +65,21 @@ beforeEach(function () {
         $t->integer('P_SECTION');
         $t->integer('P_OLD_MEMBER')->default(0);
         $t->string('P_STATUT')->default('BEN');
+        $t->string('P_ADDRESS')->nullable();
+        $t->string('P_ZIP_CODE')->nullable();
+        $t->string('P_CITY')->nullable();
+        $t->string('P_PHONE')->nullable();
     });
     Schema::create('section', function ($t): void {
         $t->integer('S_ID')->primary();
         $t->integer('S_PARENT')->default(0);
+        $t->string('S_CODE')->nullable();
+        $t->string('S_DESCRIPTION')->nullable();
+        $t->string('S_PDF_PAGE')->nullable();
+    });
+    Schema::create('note_de_frais_type_motif', function ($t): void {
+        $t->string('TM_CODE')->primary();
+        $t->string('TM_DESCRIPTION');
     });
     foreach (['ob_personnel_section', 'ob_user_assignment'] as $table) {
         Schema::create($table, fn ($t) => [$t->integer('person_id'), $t->integer('section_id')]);
@@ -79,10 +88,11 @@ beforeEach(function () {
     Schema::create('evenement', fn ($t) => [$t->integer('E_CODE'), $t->string('TE_CODE')]);
     Schema::create('notification_block', fn ($t) => [$t->integer('P_ID'), $t->integer('F_ID')]);
 
-    DB::table('section')->insert(['S_ID' => 10, 'S_PARENT' => 0]);
+    DB::table('section')->insert(['S_ID' => 10, 'S_PARENT' => 0, 'S_CODE' => 'VAL', 'S_DESCRIPTION' => 'Valence']);
+    DB::table('note_de_frais_type_motif')->insert(['TM_CODE' => 'AUT', 'TM_DESCRIPTION' => 'Autre']);
     DB::table('note_de_frais_type_frais')->insert([
-        ['TF_CODE' => 'KM', 'TF_DESCRIPTION' => 'Kilomètres', 'TF_PRIX_UNITAIRE' => 0.32],
-        ['TF_CODE' => 'REPAS', 'TF_DESCRIPTION' => 'Repas', 'TF_PRIX_UNITAIRE' => null],
+        ['TF_CODE' => 'KM', 'TF_DESCRIPTION' => 'Kilomètres', 'TF_PRIX_UNITAIRE' => 0.32, 'TF_UNITE' => 'km'],
+        ['TF_CODE' => 'REPAS', 'TF_DESCRIPTION' => 'Repas', 'TF_PRIX_UNITAIRE' => null, 'TF_UNITE' => null],
     ]);
     foreach (['CRE' => 'en cours', 'ATTV' => 'en attente', 'VAL' => 'validée', 'VAL1' => 'validée', 'VAL2' => 'validée deux fois', 'REMB' => 'remboursée', 'REJ' => 'rejetée', 'ANN' => 'annulée'] as $code => $label) {
         DB::table('note_de_frais_type_statut')->insert(['FS_CODE' => $code, 'FS_DESCRIPTION' => $label]);
@@ -118,7 +128,7 @@ function noteUser(int $pid): User
     /** @var User&MockInterface $user */
     $user = Mockery::mock(User::class)->makePartial();
     $user->forceFill(['P_ID' => $pid, 'P_PRENOM' => 'X', 'P_NOM' => 'Y']);
-    $perms = [2 => [73], 3 => [74], 4 => [75]][$pid] ?? [];
+    $perms = [2 => [73], 3 => [74], 4 => [75], 5 => [73, 74]][$pid] ?? [];
     $user->shouldReceive('hasPermissionInSection')->andReturnUsing(fn (int $fid) => in_array($fid, $perms, true));
     $user->shouldReceive('hasPermission')->andReturnUsing(fn (int $fid) => $fid === 77 || in_array($fid, $perms, true));
 
@@ -207,4 +217,56 @@ test('the mileage rate is set in Paramétrage ▸ Types de frais and a used type
     $response = $types->destroy('KM');
     expect($response->getSession()?->get('error'))->toContain('1 ligne')
         ->and(DB::table('note_de_frais_type_frais')->where('TF_CODE', 'KM')->exists())->toBeTrue();
+});
+
+test('the reports filter by period, status (validée covers both validators) and national notes', function () {
+    $service = app(ExpenseNoteService::class);
+    $a = newNote();
+    $b = newNote();
+    $c = newNote();
+    DB::table('note_de_frais')->where('NF_ID', $a)->update(['FS_CODE' => 'VAL', 'NF_CREATE_DATE' => '2026-03-10 10:00:00']);
+    DB::table('note_de_frais')->where('NF_ID', $b)->update(['FS_CODE' => 'VAL1', 'NF_CREATE_DATE' => '2026-03-20 10:00:00', 'NF_NATIONAL' => 1]);
+    DB::table('note_de_frais')->where('NF_ID', $c)->update(['FS_CODE' => 'VAL1', 'NF_CREATE_DATE' => '2026-05-01 10:00:00']);
+    $ids = fn (array $f) => $service->list(noteUser(2), $f)->pluck('NF_ID')->sort()->values()->all();
+
+    expect($ids(['status' => 'VAL']))->toBe([$a, $b, $c])
+        ->and($ids(['status' => 'VAL', 'from' => '2026-03-01', 'to' => '2026-03-31']))->toBe([$a, $b])
+        ->and($ids(['national' => true]))->toBe([$b])
+        ->and($ids(['status' => 'REMB']))->toBe([]);
+
+    $columns = $service->exportColumns();
+    $row = $service->list(noteUser(2), ['national' => true])->first();
+    $values = array_map(fn ($col) => $col[1]($row), $columns);
+    expect($values[0])->toBe($service->number($row))
+        ->and($values[1])->toBe('GIRARD Thomas')
+        ->and($values[3])->toBe(56.9)
+        ->and($values)->toContain('National');
+});
+
+test('the PDF data carries the lines, the total and who did each step', function () {
+    $service = app(ExpenseNoteService::class);
+    $id = newNote();
+    $service->transition($id, 'submit', noteUser(1));
+    $service->transition($id, 'validate', noteUser(2));
+
+    $d = $service->pdfData($service->note($id));
+    expect($d['lines'])->toHaveCount(2)
+        ->and($d['lines'][0]['qty'])->toBe('120 km')
+        ->and($d['total'])->toBe(56.9)
+        ->and($d['rows'][0][1])->toBe('Thomas GIRARD (VAL - Valence)')
+        ->and($d['steps'][1][1])->toContain('Un VALIDE')
+        ->and($d['steps'][3][1])->toBe('')
+        ->and($d['filename'])->toEndWith('-001.pdf');
+});
+
+test('the first validator cannot give the second validation', function () {
+    DB::table('pompier')->insert(['P_ID' => 5, 'P_NOM' => 'Double', 'P_PRENOM' => 'Droit', 'P_SECTION' => 10]);
+    $service = app(ExpenseNoteService::class);
+    $id = newNote();
+    $service->transition($id, 'submit', noteUser(1));
+
+    expect($service->actions(noteUser(5), $service->note($id)))->toContain('validate', 'validate1');
+    $service->transition($id, 'validate', noteUser(5));
+    expect($service->actions(noteUser(5), $service->note($id)))->not->toContain('validate1')
+        ->and(fn () => $service->transition($id, 'validate1', noteUser(5)))->toThrow(HttpException::class);
 });

@@ -456,7 +456,7 @@ module names only; `images/` mapped at folder granularity.
 | `pdf_carte_adherent.php`           | `PersonnelController.php` (`carteData`) + `PersonnelExportService.php`: client-side pdf-lib (`resources/js/ob-pdf-personnel.js`)  |
 | `pdf_courrier_nouvel_adherent.php` | **WIP**                                                                                                                            |
 | `pdf_diplome.php`                  | **WIP**                                                                                                                            |
-| `pdf_document.php`                 | **WIP**                                                                                                                            |
+| `pdf_document.php`                 | Partly: expense note → `ExpenseNoteController::pdf` + `ExpenseNoteService::pdfData` + `ob-pdf-expense.js`; other documents **WIP** |
 | `pdf_livret.php`                   | `PersonnelController.php` (`livretData`) + `PersonnelExportService.php`: client-side pdf-lib (`resources/js/ob-pdf-personnel.js`) |
 | `export_badges.php`                | **WIP**                                                                                                                            |
 
@@ -466,7 +466,7 @@ module names only; `images/` mapped at folder granularity.
 | ----------------------- | ----------------------------------------------------------------------------------------------- |
 | `export.php`            | **WIP** (per-module XLS/CSV exports exist on individual controllers)                            |
 | `export-html.php`       | **WIP**                                                                                         |
-| `export-sql.php`        | Partly: "facturation" group → `BillingReportController` + `BillingReportService`; other reports **WIP** (#38) |
+| `export-sql.php`        | Partly: "facturation" group → `BillingReportController` + `BillingReportService`; `1note_*` / `1notN_*` → Notes de frais filters + XLS/CSV (`ExpenseNoteController::export`); other reports **WIP** (#38) |
 | `export-sql-liste.php`  | **WIP**                                                                                         |
 | `export-tcd.php`        | **WIP**                                                                                         |
 | `export-txt.php`        | **WIP**                                                                                         |

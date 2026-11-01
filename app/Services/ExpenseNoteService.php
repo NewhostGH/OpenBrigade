@@ -17,6 +17,7 @@
 
 namespace App\Services;
 
+use App\Models\Section;
 use App\Models\User;
 use App\Support\Audit;
 use App\Support\Notifications\NotificationContext;
@@ -67,30 +68,148 @@ class ExpenseNoteService
     {
         return DB::table('note_de_frais_detail as d')->leftJoin('note_de_frais_type_frais as t', 't.TF_CODE', '=', 'd.TF_CODE')
             ->where('d.NF_ID', $id)->orderBy('d.NFD_ORDER')->orderBy('d.NFD_ID')
-            ->get(['d.*', 't.TF_DESCRIPTION', 't.TF_PRIX_UNITAIRE'])->all();
+            ->get(['d.*', 't.TF_DESCRIPTION', 't.TF_PRIX_UNITAIRE', 't.TF_UNITE'])->all();
     }
 
     /**
      * Notes visible to $viewer, newest first: their own, and with permission
-     * 59 or a validation right those of the sections in $sections.
+     * 59 or a validation right those of the sections in $filters['sections'].
+     * Also the legacy 1note_* / 1notN_* reports (export-sql.php): created in a
+     * period, by status (VAL covers VAL and VAL1), national notes only.
      *
-     * @param  list<int>|null  $sections  null = all
+     * @param  array{person?: ?int, status?: ?string, sections?: list<int>|null, from?: ?string, to?: ?string, national?: bool}  $filters
      * @return Collection<int, stdClass>
      */
-    public function list(User $viewer, ?int $personId, ?string $status, ?array $sections): Collection
+    public function list(User $viewer, array $filters = []): Collection
     {
+        $status = $filters['status'] ?? null;
+        $sections = $filters['sections'] ?? null;
+
         return DB::table('note_de_frais as n')->join('pompier as p', 'p.P_ID', '=', 'n.P_ID')
             ->leftJoin('note_de_frais_type_statut as st', 'st.FS_CODE', '=', 'n.FS_CODE')
+            ->leftJoin('note_de_frais_type_motif as m', 'm.TM_CODE', '=', 'n.TM_CODE')
             ->leftJoin('section as s', 's.S_ID', '=', 'n.S_ID')
-            ->when($personId !== null, fn ($q) => $q->where('n.P_ID', $personId))
-            ->when($status !== null && $status !== '', fn ($q) => $q->where('n.FS_CODE', $status))
+            ->when(! empty($filters['person']), fn ($q) => $q->where('n.P_ID', (int) $filters['person']))
+            ->when($status === 'VAL', fn ($q) => $q->whereIn('n.FS_CODE', ['VAL', 'VAL1']))
+            ->when($status !== null && $status !== '' && $status !== 'VAL', fn ($q) => $q->where('n.FS_CODE', $status))
+            ->when(! empty($filters['from']), fn ($q) => $q->where('n.NF_CREATE_DATE', '>=', $filters['from'].' 00:00:00'))
+            ->when(! empty($filters['to']), fn ($q) => $q->where('n.NF_CREATE_DATE', '<=', $filters['to'].' 23:59:59'))
+            ->when(! empty($filters['national']), fn ($q) => $q->where('n.NF_NATIONAL', 1))
             ->when($sections !== null, fn ($q) => $q->where(fn ($w) => $w->whereIn('n.S_ID', $sections)->orWhere('n.P_ID', $viewer->P_ID)))
             ->orderByDesc('n.NF_CREATE_DATE')->orderByDesc('n.NF_ID')
-            ->limit(500)
-            ->get(['n.NF_ID', 'n.NF_CODE1', 'n.NF_CODE2', 'n.NF_CODE3', 'n.NF_CREATE_DATE', 'n.P_ID', 'n.S_ID', 'n.FS_CODE', 'n.TOTAL_AMOUNT',
-                'n.NF_DON', 'n.E_CODE', 'p.P_NOM', 'p.P_PRENOM', 'st.FS_DESCRIPTION', 's.S_CODE'])
+            ->limit(2000)
+            ->get(['n.*', 'p.P_NOM', 'p.P_PRENOM', 'st.FS_DESCRIPTION', 'm.TM_DESCRIPTION', 's.S_CODE'])
             ->filter(fn ($n) => $this->canView($viewer, $n))
             ->values();
+    }
+
+    /**
+     * Export columns of the legacy 1note_* report: [title, getter].
+     *
+     * @return list<array{0: string, 1: callable(stdClass): mixed}>
+     */
+    public function exportColumns(): array
+    {
+        $names = DB::table('pompier')->get(['P_ID', 'P_NOM', 'P_PRENOM'])
+            ->mapWithKeys(fn ($p) => [(int) $p->P_ID => mb_strtoupper((string) $p->P_NOM).' '.$p->P_PRENOM]);
+        $by = fn (string $col) => fn (stdClass $n) => $n->{$col} ? (string) ($names[$n->{$col}] ?? '') : '';
+        $at = fn (string $col) => fn (stdClass $n) => $n->{$col} ? date('d/m/Y H:i', (int) strtotime((string) $n->{$col})) : '';
+        $yes = fn (string $col) => fn (stdClass $n) => (int) $n->{$col} === 1 ? __('expense.yes') : '';
+        $c = fn (string $key) => __('expense.export.'.$key);
+
+        return [
+            [$c('number'), fn (stdClass $n) => $this->number($n)],
+            [$c('person'), fn (stdClass $n) => mb_strtoupper((string) $n->P_NOM).' '.$n->P_PRENOM],
+            [$c('section'), fn (stdClass $n) => (string) $n->S_CODE],
+            [$c('amount'), fn (stdClass $n) => round((float) $n->TOTAL_AMOUNT, 2)],
+            [$c('status'), fn (stdClass $n) => (int) $n->NF_DON === 1 && $n->FS_CODE === 'REMB' ? __('expense.export.donated') : __('expense.status.'.$n->FS_CODE)],
+            [$c('created'), $at('NF_CREATE_DATE')], [$c('by'), $by('NF_CREATE_BY')],
+            [$c('changed'), $at('NF_STATUT_DATE')], [$c('by'), $by('NF_STATUT_BY')],
+            [$c('validated'), $at('NF_VALIDATED_DATE')], [$c('by'), $by('NF_VALIDATED_BY')],
+            [$c('validated2'), $at('NF_VALIDATED2_DATE')], [$c('by'), $by('NF_VALIDATED2_BY')],
+            [$c('reimbursed'), $at('NF_REMBOURSE_DATE')], [$c('by'), $by('NF_REMBOURSE_BY')],
+            [$c('level'), fn (stdClass $n) => (int) $n->NF_NATIONAL === 1 ? __('expense.export.national') : ((int) $n->NF_DEPARTEMENTAL === 1 ? __('expense.export.departmental') : '')],
+            [$c('donation'), $yes('NF_DON')],
+            [$c('frais_dep'), $yes('NF_FRAIS_DEP')],
+            [$c('receipts'), $yes('NF_JUSTIF_RECUS')],
+            [$c('motif'), fn (stdClass $n) => (string) $n->TM_DESCRIPTION],
+        ];
+    }
+
+    /**
+     * The note as a PDF for ob-pdf-expense.js (legacy pdf_document.php note):
+     * section letterhead, beneficiary, lines, total and the four steps.
+     *
+     * @return array<string, mixed>
+     */
+    public function pdfData(stdClass $note): array
+    {
+        $section = Section::find((int) $note->S_ID);
+        $person = DB::table('pompier')->where('P_ID', $note->P_ID)->first(['P_NOM', 'P_PRENOM', 'P_ADDRESS', 'P_ZIP_CODE', 'P_CITY', 'P_PHONE']);
+        $syndicate = (string) DB::table('configuration')->where('NAME', 'syndicate')->value('VALUE') === '1';
+        $name = function ($pid): string {
+            $p = $pid ? DB::table('pompier')->where('P_ID', $pid)->first(['P_NOM', 'P_PRENOM']) : null;
+
+            return $p ? trim($p->P_PRENOM.' '.mb_strtoupper((string) $p->P_NOM)) : '';
+        };
+        $step = fn ($date, $pid) => $date ? __('expense.pdf.step_by', ['date' => date('d/m/Y H:i', (int) strtotime((string) $date)), 'name' => $name($pid)]) : '';
+        $fullName = trim(($person->P_PRENOM ?? '').' '.mb_strtoupper((string) ($person->P_NOM ?? '')));
+        $sectionLabel = trim(($section->S_CODE ?? '').' - '.($section->S_DESCRIPTION ?? ''), ' -');
+
+        $motif = (string) $note->TM_DESCRIPTION;
+        if ((int) $note->NF_NATIONAL === 1) {
+            $motif = __('expense.export.national').', '.$motif;
+        } elseif ((int) $note->NF_DEPARTEMENTAL === 1) {
+            $motif = __('expense.export.departmental').', '.$motif;
+        }
+        $event = null;
+        if ($note->E_CODE) {
+            $e = DB::table('evenement as e')->leftJoin('type_evenement as te', 'te.TE_CODE', '=', 'e.TE_CODE')
+                ->leftJoin('evenement_horaire as eh', fn ($j) => $j->on('eh.E_CODE', '=', 'e.E_CODE')->where('eh.EH_ID', 1))
+                ->where('e.E_CODE', $note->E_CODE)->first(['te.TE_LIBELLE', 'e.E_LIBELLE', 'eh.EH_DATE_DEBUT']);
+            $event = $e ? trim(implode(' - ', array_filter([$e->TE_LIBELLE, $e->E_LIBELLE, $e->EH_DATE_DEBUT ? date('d/m/Y', (int) strtotime((string) $e->EH_DATE_DEBUT)) : null]))) : null;
+        }
+
+        $lines = array_map(fn ($l) => [
+            'date' => $l->NFD_DATE_FRAIS ? date('d/m/Y', (int) strtotime((string) $l->NFD_DATE_FRAIS)) : '',
+            'place' => (string) $l->LIEU,
+            'type' => (string) $l->TF_DESCRIPTION,
+            'description' => (string) $l->NFD_DESCRIPTION,
+            'qty' => $l->QUANTITE !== null && (float) $l->TF_PRIX_UNITAIRE > 0 ? trim($l->QUANTITE.' '.($l->TF_UNITE ?? '')) : (string) ($l->QUANTITE ?? ''),
+            'amount' => round((float) $l->AMOUNT, 2),
+        ], $this->lines((int) $note->NF_ID));
+
+        return [
+            'letterhead' => app(PersonnelExportService::class)->letterheadConfig($section),
+            'title' => __('expense.note'),
+            'number' => $this->number($note),
+            'status' => (int) $note->NF_DON === 1 && $note->FS_CODE === 'REMB' ? __('expense.export.donated') : __('expense.status.'.$note->FS_CODE),
+            'motif' => $motif,
+            'rows' => array_values(array_filter([
+                [__('expense.pdf.event'), $event],
+                [__('expense.pdf.beneficiary'), (int) $note->NF_FRAIS_DEP === 1
+                    ? __('expense.pdf.paid_by_section', ['section' => $sectionLabel, 'name' => $fullName])
+                    : $fullName.($sectionLabel !== '' ? ' ('.$sectionLabel.')' : '')],
+                [__('expense.pdf.address'), $syndicate || $person === null ? null : trim(implode(' ', array_filter([$person->P_ADDRESS, $person->P_ZIP_CODE, $person->P_CITY])))],
+                [__('expense.pdf.phone'), $syndicate ? null : ($person->P_PHONE ?? null)],
+                [__('expense.pdf.comment'), $note->COMMENT],
+            ], fn ($r) => $r[1] !== null && $r[1] !== '')),
+            'lines' => $lines,
+            'total' => round((float) $note->TOTAL_AMOUNT, 2),
+            'steps' => [
+                [__('expense.pdf.created'), $step($note->NF_CREATE_DATE, $note->NF_CREATE_BY)],
+                [$syndicate ? __('expense.pdf.validated_treasurer') : __('expense.pdf.validated'), $step($note->NF_VALIDATED_DATE, $note->NF_VALIDATED_BY)],
+                [$syndicate ? __('expense.pdf.validated_president') : __('expense.pdf.validated2'), $step($note->NF_VALIDATED2_DATE, $note->NF_VALIDATED2_BY)],
+                [__('expense.pdf.reimbursed'), $note->FS_CODE === 'REMB' ? $step($note->NF_REMBOURSE_DATE, $note->NF_REMBOURSE_BY) : ''],
+            ],
+            'filename' => 'note-de-frais-'.str_replace(' / ', '-', $this->number($note)).'.pdf',
+            'labels' => [
+                'date' => __('expense.col_line_date'), 'place' => __('expense.col_line_place'), 'type' => __('expense.col_line_type'),
+                'description' => __('expense.col_line_description'), 'qty' => __('expense.col_line_qty'), 'amount' => __('expense.col_amount'),
+                'total' => __('expense.total'), 'signature' => __('expense.pdf.signature'),
+                'generating' => __('expense.pdf.generating'),
+            ],
+        ];
     }
 
     // ── Rights ───────────────────────────────────────────────────────────────
@@ -132,7 +251,9 @@ class ExpenseNoteService
         if (in_array($note->FS_CODE, self::EDITABLE, true) && ($own || $this->isManager($user, $sid))) {
             $out[] = 'submit';
         }
-        if (in_array($note->FS_CODE, ['ATTV', 'VAL', 'VAL1'], true) && ! $own) {
+        // Legacy: the first validator cannot give the second validation.
+        $validated = (int) ($note->NF_VALIDATED_BY ?? 0) === (int) $user->P_ID;
+        if (in_array($note->FS_CODE, ['ATTV', 'VAL', 'VAL1'], true) && ! $own && ! $validated) {
             if ($user->hasPermissionInSection(73, $sid) && $note->FS_CODE !== 'VAL') {
                 $out[] = 'validate';
             }

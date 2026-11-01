@@ -646,10 +646,12 @@ Route::middleware('auth')->group(function () {
     Route::middleware(['permission:0', 'feature:notes'])->prefix('/expenses')->name('expense.')->controller(ExpenseNoteController::class)->group(function (): void {
         Route::get('/', 'index')->name('index');
         Route::get('/create', 'create')->name('create');
+        Route::get('/export/{format}', 'export')->whereIn('format', ['xls', 'csv'])->name('export');
         Route::post('/', 'store')->name('store');
         Route::get('/{id}', 'show')->whereNumber('id')->name('show');
         Route::put('/{id}', 'update')->whereNumber('id')->name('update');
         Route::post('/{id}/action/{action}', 'action')->whereNumber('id')->whereIn('action', ['submit', 'validate', 'validate1', 'reimburse', 'reject', 'cancel'])->name('action');
+        Route::get('/{id}/pdf', 'pdf')->whereNumber('id')->name('pdf');
         Route::post('/{id}/verify', 'verify')->whereNumber('id')->name('verify');
         Route::delete('/{id}', 'destroy')->whereNumber('id')->name('destroy');
         Route::post('/{id}/receipts', 'receiptStore')->whereNumber('id')->name('receipt.store');

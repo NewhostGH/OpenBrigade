@@ -32,6 +32,11 @@ _Changes landing after 6.0.0 are listed here._
   notes as verified. A note given up as a donation is closed at its first validation. Each step
   sends a notification (see Administration ▸ Notifications). Expense types and the mileage rate
   are set in Administration ▸ Paramétrage ▸ Types de frais.
+  - Each note downloads as a PDF on the section letterhead: beneficiary, activity, lines, total
+    and who created, validated and reimbursed it, with room to sign.
+  - The list filters by period, section, status and national notes, with a total and XLS / CSV
+    export, replacing eBrigade's expense-note reports.
+  - Whoever gave the first validation cannot give the second.
 - Attestations as PDF, on the section letterhead with its signature image, replacing eBrigade's.
   - Training: on a training activity, "Attestations (PDF)" makes one page per trainee present
     (trainers left out), and each training on a member's profile has its own attestation. The
