@@ -210,6 +210,12 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Fixed
 
+- Links that still opened eBrigade pages now open OpenBrigade's: Ma section (menu of the user
+  avatar), and the dashboard widgets Main courante, À propos, Congés à valider, Horaires à
+  valider (the right person and week) and Activités impayées. Dead links are removed: Ajouter on
+  Matériel and Consommables (and in the quick-add menu) and Activités ▸ Géolocalisation; they
+  come back with their native screens.
+- Matériel: the list and its exports failed with a database error (unknown equipment type column).
 - Fiche personnel ▸ Carte adhérent (PDF) failed to download; it works again, and a member's card
   can only be printed by that member or for the sections you see.
 - Télémétrie: the anonymous ping always reported 0 members; it now counts active internal members.

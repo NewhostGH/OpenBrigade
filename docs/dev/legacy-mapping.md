@@ -208,8 +208,8 @@ module names only; `images/` mapped at folder granularity.
 | --------------------------- | ------------------------------------------------------------------------------------------- |
 | `materiel.php`              | `app/Http/Controllers/EquipmentController.php` + `resources/views/equipment/index.blade.php` |
 | `materiel_load.php`         | `EquipmentController.php`                                                                   |
-| `ins_materiel.php`          | `EquipmentController.php`                                                                   |
-| `upd_materiel.php`          | `EquipmentController.php`                                                                   |
+| `ins_materiel.php`          | `EquipmentController.php` lists only; add form **WIP** (#120) |
+| `upd_materiel.php`          | `EquipmentController.php` lists only; edit form **WIP** (#120) |
 | `upd_materiel_selector.php` | `EquipmentController.php`                                                                   |
 | `save_materiel.php`         | `EquipmentController.php`                                                                   |
 | `del_materiel.php`          | `EquipmentController.php`                                                                   |
@@ -228,16 +228,13 @@ module names only; `images/` mapped at folder granularity.
 | `consommable.php`                     | `app/Http/Controllers/ConsumableController.php` + `resources/views/consumable/index.blade.php`    |
 | `consommable_load.php`                | `ConsumableController.php`                                                                        |
 | `save_consommable.php`                | `ConsumableController.php`                                                                        |
-| `upd_consommable.php`                 | `ConsumableController.php`                                                                        |
+| `upd_consommable.php`                 | `ConsumableController.php` lists only; add / edit form **WIP** (#120) |
 | `del_consommable.php`                 | `ConsumableController.php`                                                                        |
 | `consommable_xls.php`                 | `ConsumableController.php` (XLS/CSV export)                                                       |
 | `type_consommable.php`                | `ReferenceController.php` (`typeConsommable*`) + `admin/references/type-consommable.blade.php`    |
 | `save_type_consommable.php`           | `ReferenceController.php` (`typeConsommableStore`)                                               |
 | `upd_type_consommable.php`            | `ReferenceController.php` (`typeConsommableUpdate`)                                              |
 | `del_type_consommable.php`            | `ReferenceController.php` (`typeConsommableDestroy`)                                             |
-| `edit_categorie_consommable.php`      | **WIP**                                                                                           |
-| `save_edit_categorie_consommable.php` | **WIP**                                                                                           |
-| `del_edit_categorie_consommable.php`  | **WIP**                                                                                           |
 
 ## Dues / finance (cotisations)
 
@@ -286,7 +283,7 @@ module names only; `images/` mapped at folder granularity.
 | Legacy file                | New implementation                                                                                       |
 | -------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `astreintes.php`           | `app/Http/Controllers/DutyController.php` (`astreintes`) + `resources/views/duty/astreintes.blade.php`   |
-| `astreinte_edit.php`       | `DutyController.php`                                                                                     |
+| `astreinte_edit.php`       | `DutyController::onCall` lists only; add / edit still legacy, **WIP** (#120) |
 | `astreinte_save.php`       | `DutyController.php`                                                                                     |
 | `astreintes_updates.php`   | `DutyController.php`                                                                                     |
 | `feuille_garde.php`        | `DutyController.php` (`index`) + `duty/index.blade.php`                                                  |
@@ -316,7 +313,7 @@ module names only; `images/` mapped at folder granularity.
 | `indispo_status.php`    | `UnavailabilityController.php`                                                                     |
 | `indispo_list_xls.php`  | **WIP**                                                                                            |
 | `remplacements.php`     | `app/Http/Controllers/ReplacementController.php` + `resources/views/replacement/index.blade.php`   |
-| `remplacement_edit.php` | `ReplacementController.php` (+ list XLS/CSV export)                                                |
+| `remplacement_edit.php` | `ReplacementController.php` list + XLS/CSV; add / edit still legacy, **WIP** (#120) |
 | `intervention_edit.php` | **WIP**                                                                                            |
 | `repos_saisie.php`      | `ReposController` (`index`) + `ReposSuggestionService`; bridge redirect |
 | `repos_save.php`        | `ReposController::save` + `WorkAvailabilityService::syncDutyRest` (excuses the matching garde shift); bridge redirect |
@@ -358,7 +355,7 @@ module names only; `images/` mapped at folder granularity.
 | `mailer.php`            | **WIP**                                                                                  |
 | `mailto.php`            | **WIP**                                                                                  |
 | `destinataires.php`     | **WIP**                                                                                  |
-| `chat.php`              | **WIP**                                                                                  |
+| `chat.php`              | **WIP** (#121) |
 | `chat_message.php`      | **WIP**                                                                                  |
 | `alerte_create.php`     | `AlertController` (`create`, `count`) + `MessageComposerService::alertRecipients`; bridge redirect |
 | `alerte_send.php`       | `AlertController::send`; bridge redirect |
@@ -407,8 +404,8 @@ module names only; `images/` mapped at folder granularity.
 | `parametrage.php`         | `app/Http/Controllers/ReferenceController.php` (`index`) + `admin/references/index.blade.php`        |
 | `company.php`             | `app/Http/Controllers/CompanyController.php` + `resources/views/company/index.blade.php`             |
 | `save_company.php`        | `CompanyController.php`                                                                              |
-| `upd_company.php`         | `CompanyController.php`                                                                              |
-| `ins_company.php`         | `CompanyController.php`                                                                              |
+| `upd_company.php`         | `CompanyController.php` lists only; edit still legacy, **WIP** (#120) |
+| `ins_company.php`         | `CompanyController.php` lists only; add still legacy, **WIP** (#120) |
 | `del_company.php`         | `CompanyController.php`                                                                              |
 | `upd_company_role.php`    | **WIP**                                                                                              |
 | `company_xls.php`         | `CompanyController.php` (client list XLS/CSV export)                                                  |

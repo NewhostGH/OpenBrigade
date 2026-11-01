@@ -1,7 +1,6 @@
 <x-ob-card :title="__('dashboard.mc.title')" icon="ambulance">
     <x-slot:actions>
-        {{-- TODO: Migrate code: ec_mode=MC filter has no native equivalent yet --}}
-        <a class="ob-widget-card-link" href="{{ url('/legacy/evenement_choice.php?ec_mode=MC&page=1') }}">
+        <a class="ob-widget-card-link" href="{{ route('event.index', ['type' => 'MC']) }}">
             <i class="fas fa-external-link-alt"></i>
         </a>
     </x-slot:actions>

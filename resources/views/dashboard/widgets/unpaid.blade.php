@@ -1,12 +1,11 @@
 @if (!empty($unpaidActivities['rows']))
 <x-ob-card icon="file-invoice-dollar">
-    <x-slot:title>{{-- TODO: Migrate code --}}
-            <a href="{{ url('/legacy/export.php?filter=0&subsections=1&exp=1tnonpaye&type_event=ALL&affichage=ecran&show=1') }}"
+    <x-slot:title>
+            <a href="{{ route('billing.reports', ['report' => 'non_payees']) }}"
                style="color:inherit;text-decoration:none;">{{ __('dashboard.unpaid.title') }}</a></x-slot:title>
     <x-slot:actions>
         <a class="ob-widget-card-link"
-           {{-- TODO: Migrate code --}}
-           href="{{ url('/legacy/export.php?filter=0&subsections=1&exp=1tnonpaye&type_event=ALL&affichage=ecran&show=1') }}">
+           href="{{ route('billing.reports', ['report' => 'non_payees']) }}">
             <i class="fas fa-external-link-alt"></i>
         </a>
     </x-slot:actions>
@@ -24,8 +23,7 @@
         <div class="ob-dash-alert-item-row">
             <div class="ob-dash-alert-item-info">
                 <div class="ob-dash-alert-item-label">
-                    {{-- TODO: Migrate code --}}
-                    <a href="{{ url('/legacy/evenement_facturation.php?evenement=' . $row->E_CODE) }}"
+                    <a href="{{ route('event.billing', $row->E_CODE) }}"
                        style="color:inherit">{{ $row->E_LIBELLE }}</a>
                 </div>
                 <div class="ob-dash-alert-item-sub">{{ $row->FORMDATE }} &mdash; {{ \App\Support\Money::format($montant) }}</div>

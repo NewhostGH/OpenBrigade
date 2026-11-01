@@ -43,7 +43,6 @@ return [
                 ['key' => 'activities.list',     'label' => 'Liste',            'url' => '/events',                                        'icon' => 'list-ul',    'permission' => 41],
                 ['key' => 'activities.mc',       'label' => 'Main courante',    'url' => '/events?type=MC',                                'icon' => 'ambulance',  'permission' => 52, 'feature' => 'main_courante'],
                 ['key' => 'activities.news',     'label' => 'Actualités',       'url' => '/messages?category=amicale',                     'icon' => 'newspaper',  'permission' => 44],
-                ['key' => 'activities.geomap',   'label' => 'Géolocalisation',  'url' => '/legacy/gmaps_event.php',                        'icon' => 'map',        'permission' => 76],
             ],
         ],
 

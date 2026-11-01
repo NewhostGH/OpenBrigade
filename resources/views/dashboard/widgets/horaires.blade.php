@@ -2,8 +2,7 @@
 <x-ob-card :title="__('dashboard.horaires.title')" icon="clock">
     @foreach ($horaires['rows'] as $row)
         <a class="ob-dash-horaire-row ob-dash-alert-item-row"
-           {{-- TODO: Migrate code --}}
-           href="{{ url('/legacy/upd_personnel.php?tab=12&from=list&view=week&year=' . $row->ANNEE . '&week=' . $row->SEMAINE . '&pompier=' . $row->P_ID) }}">
+           href="{{ route('timesheet.index', ['person' => $row->P_ID, 'week' => (int) round(now()->startOfWeek()->diffInWeeks(now()->setISODate((int) $row->ANNEE, (int) $row->SEMAINE)->startOfWeek(), false))]) }}">
             <div class="ob-dash-alert-item-info">
                 <div class="ob-dash-alert-item-label">
                     {{ strtoupper($row->P_NOM) }} {{ ucfirst(strtolower($row->P_PRENOM)) }}
