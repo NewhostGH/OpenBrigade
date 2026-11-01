@@ -67,6 +67,17 @@
                         </li>
                     </ul>
                 </div>
+                @if (auth()->id() !== $personnel->P_ID && auth()->user()->hasPermissionInSection(2, (int) $personnel->P_SECTION))
+                    <a href="{{ route('personnel.data', $personnel->P_ID) }}" class="btn btn-sm btn-outline-secondary noprint" title="{{ __('gdpr.member_data') }}" aria-label="{{ __('gdpr.member_data') }}">
+                        <i class="fas fa-file-export"></i>
+                    </a>
+                @endif
+                @if (app(\App\Services\PersonalDataService::class)->canAnonymise(auth()->user(), (object) $personnel->getAttributes()))
+                    <form method="POST" action="{{ route('personnel.anonymise', $personnel->P_ID) }}" class="d-inline noprint" data-confirm="{{ __('gdpr.anonymise_confirm') }}">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-user-slash me-1"></i>{{ __('gdpr.anonymise') }}</button>
+                    </form>
+                @endif
                 <a href="{{ route('personnel.index') }}" class="btn btn-sm btn-outline-secondary">
                     <i class="fas fa-arrow-left"></i>
                 </a>

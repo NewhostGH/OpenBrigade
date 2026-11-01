@@ -19,6 +19,10 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- Personal data (GDPR): download all your data from Mon compte ▸ Charte; export a member's data
+  or anonymise a former member from their page; set retention periods for former members and
+  victim identities (Configuration ▸ Technique), applied by a monthly purge. Opening another
+  member's record is logged. See docs/admin/gdpr.md.
 - Victimes: on activities with a main courante, record interventions (engaged teams, times,
   address, report), victim reception centres and victims (state, care, transport, destination,
   regulation), with the detailed PSE and PSSP assessments and attached documents. A victim can be

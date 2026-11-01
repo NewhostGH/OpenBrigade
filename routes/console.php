@@ -15,6 +15,9 @@ Schedule::command('backup:run-scheduled')->everyMinute();
 // Trim the observability log to its configured retention window (daily, 03:10).
 Schedule::command('ob:logs:prune')->dailyAt('03:10');
 
+// GDPR retention purge (#7): off until a retention period is set.
+Schedule::command('gdpr:purge')->monthlyOn(1, '03:20')->withoutOverlapping();
+
 // Notify members of qualifications / medical aptitudes expiring soon (daily, 07:00).
 Schedule::command('reminders:expiry')->dailyAt('07:00')->withoutOverlapping();
 

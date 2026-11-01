@@ -52,6 +52,7 @@ use App\Http\Controllers\OnCallController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PermissionController;
+use App\Http\Controllers\PersonalDataController;
 use App\Http\Controllers\PersonnelController;
 use App\Http\Controllers\PhotoController;
 use App\Http\Controllers\PlanningController;
@@ -822,6 +823,11 @@ Route::middleware('auth')->group(function () {
     // Legacy redirects
     Route::redirect('/account/password', '/account/authentification')->name('account.password');
     Route::redirect('/account/2fa', '/account/authentification?tab=2fa')->name('totp.setup');
+
+    // GDPR (#7): data export and anonymisation of former members.
+    Route::get('/account/data', [PersonalDataController::class, 'mine'])->name('account.data')->middleware('throttle:10,1');
+    Route::get('/personnel/{id}/data', [PersonalDataController::class, 'member'])->whereNumber('id')->name('personnel.data')->middleware(['permission:2', 'throttle:20,1']);
+    Route::post('/personnel/{id}/anonymise', [PersonalDataController::class, 'anonymise'])->whereNumber('id')->name('personnel.anonymise')->middleware('permission:2');
 
     // Account: charter acceptance
     Route::get('/account/charter', [AccountController::class, 'showCharter'])->name('account.charter');

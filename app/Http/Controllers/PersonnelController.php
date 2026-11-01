@@ -558,6 +558,10 @@ class PersonnelController extends Controller
             ->limit(50)
             ->get();
 
+        // GDPR (#7): who opened another member's record.
+        if ((int) auth()->id() !== (int) $personnel->P_ID) {
+            Audit::activity('personnel.viewed', ['person' => (int) $personnel->P_ID, 'by' => (int) auth()->id()]);
+        }
         $qualificationService = app(QualificationService::class);
         $postes = Position::query()
             ->orderBy('TYPE')

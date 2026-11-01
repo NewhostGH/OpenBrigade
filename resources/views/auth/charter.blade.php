@@ -130,6 +130,10 @@
             </form>
 
         @endif
+
+        <hr>
+        <p class="mb-2 text-muted" style="font-size:var(--font-size-sm);">{{ __('gdpr.my_data_help') }}</p>
+        <a href="{{ route('account.data') }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-download me-1"></i>{{ __('gdpr.my_data') }}</a>
     </x-ob-card>
 
     <div class="text-center mt-3" style="font-size:var(--font-size-xs); color:var(--text-muted-soft);">
