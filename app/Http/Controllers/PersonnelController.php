@@ -45,6 +45,7 @@ use App\Services\UploadSecurityService;
 use App\Support\Audit;
 use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -1494,9 +1495,41 @@ class PersonnelController extends Controller
 
     public function cardData(Personnel $personnel)
     {
+        abort_unless($this->mayPrintCard((int) $personnel->P_ID, (int) $personnel->P_SECTION), 403);
         $personnel->load('section');
 
         return response()->json((new PersonnelExportService)->cardData($personnel));
+    }
+
+    /**
+     * Personnel ▸ Badges (#10, legacy pdf.php?pdf=badge): card data of the
+     * selected members of the sections the user sees, for ob-pdf-personnel.js.
+     */
+    public function badgesData(Request $request): JsonResponse
+    {
+        $ids = collect((array) $request->input('ids', []))->map(fn ($id) => (int) $id)->filter()->unique()->take(500)->values()->all();
+        $export = new PersonnelExportService;
+        $cards = Personnel::with('section')->whereIn('P_ID', $ids)->orderBy('P_NOM')->orderBy('P_PRENOM')->get()
+            ->filter(fn (Personnel $p) => $this->mayPrintCard((int) $p->P_ID, (int) $p->P_SECTION))
+            ->map(fn (Personnel $p) => $export->cardData($p))
+            ->values();
+
+        return response()->json([
+            'cards' => $cards,
+            'filename' => now()->format('Ymd').'-badges.pdf',
+            'empty' => __('personnel.badges_empty'),
+        ]);
+    }
+
+    /** Own card, or a member of a section the user sees. */
+    private function mayPrintCard(int $personId, int $sectionId): bool
+    {
+        if ($personId === (int) auth()->id()) {
+            return true;
+        }
+        $visible = $this->sectionScope->visibleSectionIds();
+
+        return $visible === null || in_array($sectionId, $visible, true);
     }
 
     // ── Shared query builder (used by index() and the XLS/CSV exports) ─────────

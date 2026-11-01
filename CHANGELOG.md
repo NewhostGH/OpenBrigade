@@ -26,6 +26,9 @@ _Changes landing after 6.0.0 are listed here._
 
   The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
   the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
+- Personnel ▸ Badges: the cards of the selected members, on the section's badge background, as
+  an A4 sheet of ten with cut marks or one card per page for card printers. Only members of your
+  sections are printed.
 - Conventions for activities, replacing eBrigade's fixed PDFs:
   - Administration ▸ Modèles de documents: the DPS and training convention texts, edited with
     the rich-text editor and ##tags## (client, dates, staff, quote…).
@@ -185,6 +188,8 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Fixed
 
+- Fiche personnel ▸ Carte adhérent (PDF) failed to download; it works again, and a member's card
+  can only be printed by that member or for the sections you see.
 - Télémétrie: the anonymous ping always reported 0 members; it now counts active internal members.
 - Activités: editing a participant or a team failed with a "405" error page; both edit windows
   now save.

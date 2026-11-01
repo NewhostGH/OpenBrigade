@@ -435,98 +435,136 @@ async function buildLivretPdf(doc, data) {
     return doc.save();
 }
 
-// ── Carte adhérent PDF ─────────────────────────────────────────────────────────
+// ── Carte adhérent / badges PDF ───────────────────────────────────────────────
 
-async function buildCartePdf(doc, data) {
-    const CW = 85.6 * MM;   // 242.6 pt
-    const CH = 53.98 * MM;  // 153.1 pt
+const CW = 85.6 * MM;   // ID-1 card: 242.6 pt
+const CH = 53.98 * MM;  // 153.1 pt
 
+async function cardFonts(doc) {
     const [regular, bold, italic] = await Promise.all([
         doc.embedFont(StandardFonts.Helvetica),
         doc.embedFont(StandardFonts.HelveticaBold),
         doc.embedFont(StandardFonts.HelveticaOblique),
     ]);
+    return { regular, bold, italic };
+}
 
-    const page = doc.addPage([CW, CH]);
-
-    // "Image de fond du badge" from the section settings, full-card background.
-    let badge = null;
-    if (data.badge_url) {
-        try {
-            badge = await embedImage(doc, data.badge_url);
-        } catch (_) { }
+/** Embed an image once per URL (badge backgrounds are shared by a section). */
+async function cachedImage(doc, cache, url) {
+    if (!url) return null;
+    if (!cache.has(url)) {
+        cache.set(url, embedImage(doc, url).catch(() => null));
     }
+    return cache.get(url);
+}
+
+/** Draw one card with its bottom-left corner at (ox, oy). */
+async function drawCard(doc, page, ox, oy, data, f, cache) {
+    const { regular, bold, italic } = f;
+    const badge = await cachedImage(doc, cache, data.badge_url);
 
     if (badge) {
-        page.drawImage(badge, { x: 0, y: 0, width: CW, height: CH });
+        page.drawImage(badge, { x: ox, y: oy, width: CW, height: CH });
     } else {
         // Fallback drawn design when the entity has no badge background
-        page.drawRectangle({ x: 0, y: 0, width: CW, height: CH, color: rgb(0.86, 0.90, 0.96) });
+        page.drawRectangle({ x: ox, y: oy, width: CW, height: CH, color: rgb(0.86, 0.90, 0.96) });
 
         const hdrH = 12 * MM;
-        page.drawRectangle({ x: 0, y: CH - hdrH, width: CW, height: hdrH, color: C.brand });
+        page.drawRectangle({ x: ox, y: oy + CH - hdrH, width: CW, height: hdrH, color: C.brand });
         const appName = data.app_name || 'OpenBrigade';
         const appW = bold.widthOfTextAtSize(appName, 8);
         page.drawText(appName, {
-            x: (CW - appW) / 2, y: CH - hdrH + (hdrH - 8 * 0.72) / 2,
+            x: ox + (CW - appW) / 2, y: oy + CH - hdrH + (hdrH - 8 * 0.72) / 2,
             size: 8, font: bold, color: C.white,
         });
 
         const ftrH = 7 * MM;
-        page.drawRectangle({ x: 0, y: 0, width: CW, height: ftrH, color: C.brand });
+        page.drawRectangle({ x: ox, y: oy, width: CW, height: ftrH, color: C.brand });
         const footTxt = L.carteMembre + new Date().getFullYear();
         const ftW = italic.widthOfTextAtSize(footTxt, 6);
         page.drawText(footTxt, {
-            x: (CW - ftW) / 2, y: (ftrH - 6 * 0.72) / 2,
+            x: ox + (CW - ftW) / 2, y: oy + (ftrH - 6 * 0.72) / 2,
             size: 6, font: italic, color: C.white,
         });
     }
 
     // Photo area: 20mm × 26mm, at x=3mm, top=14mm from card top
-    if (data.photo_url) {
-        try {
-            const img = await embedImage(doc, data.photo_url);
-            if (img) {
-                const photoH = 26 * MM;
-                const photoW = 20 * MM;
-                page.drawImage(img, {
-                    x: 3 * MM,
-                    y: CH - 14 * MM - photoH,
-                    width: photoW,
-                    height: photoH,
-                });
-            }
-        } catch (_) { }
+    const photoH = 26 * MM;
+    const photoW = 20 * MM;
+    const photo = await cachedImage(doc, cache, data.photo_url);
+    if (photo) {
+        page.drawImage(photo, { x: ox + 3 * MM, y: oy + CH - 14 * MM - photoH, width: photoW, height: photoH });
+    } else {
+        page.drawRectangle({ x: ox + 3 * MM, y: oy + CH - 14 * MM - photoH, width: photoW, height: photoH, borderColor: C.gray, borderWidth: 0.4 });
     }
 
     // Member info (right of photo)
-    const infoX = 26 * MM;
-    const infoTopFromCardTop = 15 * MM;
-
-    const nom = (data.nom || '').toUpperCase();
-    const prenom = data.prenom || '';
-
-    const drawAt = (text, size, font, color, topFromCardTop) => {
+    const infoX = ox + 26 * MM;
+    const top = 15 * MM;
+    const drawAt = (text, size, font, color, fromTop) => {
         try {
-            page.drawText(text, {
-                x: infoX,
-                y: CH - topFromCardTop - size * 0.72,
-                size, font, color,
-            });
+            page.drawText(String(text), { x: infoX, y: oy + CH - fromTop - size * 0.72, size, font, color });
         } catch (_) { }
     };
 
-    drawAt(nom, 9, bold, rgb(0, 0, 0.23), infoTopFromCardTop);
-    drawAt(prenom, 8, regular, rgb(0, 0, 0.23), infoTopFromCardTop + 9 * 0.72 + 2 * MM);
+    drawAt((data.nom || '').toUpperCase(), 9, bold, rgb(0, 0, 0.23), top);
+    drawAt(data.prenom || '', 8, regular, rgb(0, 0, 0.23), top + 9 * 0.72 + 2 * MM);
     if (data.grade) {
-        drawAt(data.grade, 7, italic, C.gray, infoTopFromCardTop + 9 * 0.72 + 5 * MM);
+        drawAt(data.grade, 7, italic, C.gray, top + 9 * 0.72 + 5 * MM);
     }
-    drawAt('N\xb0 ' + data.code, 7, regular, C.gray, infoTopFromCardTop + 9 * 0.72 + 9 * MM);
+    if (data.code) {
+        drawAt('N\xb0 ' + data.code, 7, regular, C.gray, top + 9 * 0.72 + 9 * MM);
+    }
     if (data.section) {
-        const secStr = String(data.section).substring(0, 32);
-        drawAt(secStr, 7, regular, C.gray, infoTopFromCardTop + 9 * 0.72 + 13 * MM);
+        drawAt(String(data.section).substring(0, 32), 7, regular, C.gray, top + 9 * 0.72 + 13 * MM);
+    }
+}
+
+async function buildCartePdf(doc, data) {
+    const page = doc.addPage([CW, CH]);
+    await drawCard(doc, page, 0, 0, data, await cardFonts(doc), new Map());
+    return doc.save();
+}
+
+/**
+ * Badges of several members (legacy pdf.php?pdf=badge): an A4 sheet of ten
+ * cards with cut marks, or one card per page for card printers.
+ */
+async function buildBadgesPdf(doc, cards, layout) {
+    const f = await cardFonts(doc);
+    const cache = new Map();
+    if (layout === 'cards') {
+        for (const card of cards) {
+            await drawCard(doc, doc.addPage([CW, CH]), 0, 0, card, f, cache);
+        }
+        return doc.save();
     }
 
+    const A4W = 595.28;
+    const A4H = 841.89;
+    const cols = 2;
+    const rows = 5;
+    const gap = 4 * MM;
+    const left = (A4W - cols * CW - (cols - 1) * gap) / 2;
+    const top = (A4H - rows * CH - (rows - 1) * gap) / 2;
+    const mark = 3 * MM;
+    let page = null;
+    for (let i = 0; i < cards.length; i++) {
+        const slot = i % (cols * rows);
+        if (slot === 0) page = doc.addPage([A4W, A4H]);
+        const col = slot % cols;
+        const row = Math.floor(slot / cols);
+        const x = left + col * (CW + gap);
+        const y = A4H - top - (row + 1) * CH - row * gap;
+        await drawCard(doc, page, x, y, cards[i], f, cache);
+        // Cut marks at the four corners, outside the card.
+        for (const [cx, cy] of [[x, y], [x + CW, y], [x, y + CH], [x + CW, y + CH]]) {
+            const dx = cx === x ? -1 : 1;
+            const dy = cy === y ? -1 : 1;
+            page.drawLine({ start: { x: cx + dx * 1, y: cy }, end: { x: cx + dx * mark, y: cy }, thickness: 0.3, color: C.gray });
+            page.drawLine({ start: { x: cx, y: cy + dy * 1 }, end: { x: cx, y: cy + dy * mark }, thickness: 0.3, color: C.gray });
+        }
+    }
     return doc.save();
 }
 
@@ -575,7 +613,7 @@ export async function downloadCartePdf(personnelId) {
     const btn = document.querySelector('[data-carte-btn]');
     if (btn) { btn.disabled = true; btn.textContent = L.generation; }
     try {
-        const data = await fetchPersonnelData(`/personnel/${personnelId}/carte-data`);
+        const data = await fetchPersonnelData(`/personnel/${personnelId}/card-data`);
         const doc = await PDFDocument.create();
         const bytes = await buildCartePdf(doc, data);
         triggerDownload(bytes, `carte-${(data.nom || personnelId).toLowerCase()}.pdf`);
@@ -590,5 +628,30 @@ export async function downloadCartePdf(personnelId) {
     }
 }
 
+/** Personnel list ▸ Badges: the selected members' cards. */
+export async function downloadBadgesPdf(ids, layout, button) {
+    const original = button ? button.innerHTML : '';
+    if (button) { button.disabled = true; button.textContent = L.generation; }
+    try {
+        const resp = await fetch('/personnel/badges-data', {
+            method: 'POST',
+            headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken() },
+            body: JSON.stringify({ ids }),
+        });
+        if (!resp.ok) throw new Error(L.erreurHttp + resp.status);
+        const data = await resp.json();
+        if (!data.cards.length) { alert(data.empty); return; }
+        const doc = await PDFDocument.create();
+        const bytes = await buildBadgesPdf(doc, data.cards, layout);
+        triggerDownload(bytes, data.filename);
+    } catch (e) {
+        console.error(e);
+        alert(L.erreurPdf);
+    } finally {
+        if (button) { button.disabled = false; button.innerHTML = original; }
+    }
+}
+
+window.__downloadBadgesPdf = downloadBadgesPdf;
 window.__downloadLivretPdf = downloadLivretPdf;
 window.__downloadCartePdf = downloadCartePdf;

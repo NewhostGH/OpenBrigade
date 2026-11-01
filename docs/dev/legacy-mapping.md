@@ -447,18 +447,18 @@ module names only; `images/` mapped at folder granularity.
 
 | Legacy file                        | New implementation                                                                                                                 |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `pdf.php`                          | Partly: `pdf=devis|facture|relance|facturepayee` → `EventBillingController::pdfData` + `ob-pdf-billing.js`; other documents **WIP** |
+| `pdf.php`                          | Partly: `pdf=devis|facture|relance|facturepayee` → `EventBillingController::pdfData` + `ob-pdf-billing.js`; `pdf=badge` → Personnel ▸ Badges (`PersonnelController::badgesData` + `ob-pdf-personnel.js`, A4 sheet of 10 or one card per page); other documents **WIP** |
 | `pdf_asa.php`                      | **WIP**                                                                                                                            |
 | `pdf_attestation_fiscale.php`      | `AttestationController::fiscal` + `AttestationService::fiscal` (profile ▸ Cotisations) |
 | `pdf_attestation_formation.php`    | `AttestationController` (`event`, `record`) + `AttestationService` (activity and profile ▸ Formations) |
 | `pdf_bilans.php`                   | `StatistiqueController.php` (bilan annuel), client-side pdf-lib (`resources/js/ob-pdf-bilan.js`), **WIP** (parity not verified)  |
 | `pdf_bulletin.php`                 | **WIP**                                                                                                                            |
-| `pdf_carte_adherent.php`           | `PersonnelController.php` (`carteData`) + `PersonnelExportService.php`: client-side pdf-lib (`resources/js/ob-pdf-personnel.js`)  |
+| `pdf_carte_adherent.php`           | `PersonnelController.php` (`cardData`, own card or visible sections) + `PersonnelExportService.php`: client-side pdf-lib (`resources/js/ob-pdf-personnel.js`)  |
 | `pdf_courrier_nouvel_adherent.php` | **WIP**                                                                                                                            |
 | `pdf_diplome.php`                  | **WIP**                                                                                                                            |
 | `pdf_document.php`                 | Partly: expense note → `ExpenseNoteController::pdf` + `ExpenseNoteService::pdfData` + `ob-pdf-expense.js`; conventions (modes 6, 26) → `EventConventionController` + `ConventionService` + `ob-pdf-convention.js`; other documents **WIP** |
 | `pdf_livret.php`                   | `PersonnelController.php` (`livretData`) + `PersonnelExportService.php`: client-side pdf-lib (`resources/js/ob-pdf-personnel.js`) |
-| `export_badges.php`                | **WIP**                                                                                                                            |
+| `export_badges.php`                | Not ported: Protection Civile specific files for an external badge printer (hardcoded "Protection Civile de …" names, ADPC addresses). Badges print natively (`pdf.php` row); member data via the personnel XLS export |
 
 ## Exports
 

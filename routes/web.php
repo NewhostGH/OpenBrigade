@@ -579,6 +579,8 @@ Route::middleware('auth')->group(function () {
         ->name('personnel.export.emails')->middleware('permission:0');
     Route::post('personnel/export/contacts', [PersonnelController::class, 'exportContactsCsv'])
         ->name('personnel.export.contacts')->middleware('permission:0');
+    Route::post('personnel/badges-data', [PersonnelController::class, 'badgesData'])
+        ->name('personnel.badges')->middleware('permission:0');
     Route::get('personnel/create', [PersonnelController::class, 'create'])
         ->name('personnel.create')->middleware('permission:1');
     Route::post('personnel', [PersonnelController::class, 'store'])
