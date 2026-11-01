@@ -347,8 +347,8 @@ module names only; `images/` mapped at folder granularity.
 
 | Legacy file             | New implementation                                                                       |
 | ----------------------- | ---------------------------------------------------------------------------------------- |
-| `message.php`           | `app/Http/Controllers/MessageController.php` + `resources/views/message/index.blade.php` |
-| `delete_message.php`    | `MessageController.php`                                                                  |
+| `message.php`           | `MessageController` + `MessageBoardService` + `message/index`, `message/form` (create, edit, attachment, e-mail) |
+| `delete_message.php`    | `MessageController::destroy` (bridge redirects to `message.index`) |
 | `mail_create.php`       | `MessageComposeController` (`create`, `send`) + `MessageComposerService`; bridge redirect |
 | `mail_create_input.php` | `MessageComposeController::search` (recipient autocomplete); bridge redirect |
 | `mail_send.php`         | `MessageComposeController::send`; bridge redirect |

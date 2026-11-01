@@ -550,6 +550,13 @@ Route::middleware('auth')->group(function () {
     Route::patch('/documents/{document}', [DocumentController::class, 'update'])->name('document.update')->middleware('permission:44');
     Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('document.destroy')->middleware('permission:44');
     Route::get('/messages', [MessageController::class, 'index'])->name('message.index')->middleware('permission:44');
+    // Writing: permission 16 (news) or 8 (instructions) in the section, checked in the controller (#124).
+    Route::get('/messages/create', [MessageController::class, 'create'])->name('message.create')->middleware('permission:0');
+    Route::post('/messages', [MessageController::class, 'store'])->name('message.store')->middleware('permission:0');
+    Route::get('/messages/{id}/edit', [MessageController::class, 'edit'])->whereNumber('id')->name('message.edit')->middleware('permission:0');
+    Route::put('/messages/{id}', [MessageController::class, 'update'])->whereNumber('id')->name('message.update')->middleware('permission:0');
+    Route::delete('/messages/{id}', [MessageController::class, 'destroy'])->whereNumber('id')->name('message.destroy')->middleware('permission:0');
+    Route::get('/messages/{id}/file', [MessageController::class, 'file'])->whereNumber('id')->name('message.file')->middleware('permission:0');
     // Photo album (replaces legacy SPGM gallery). Entry: permission 44; upload/delete: 47.
     Route::get('/photos', [PhotoController::class, 'index'])->name('photo.index')->middleware('permission:44');
     Route::get('/photos/{album}', [PhotoController::class, 'albumShow'])->name('photo.album')->middleware('permission:44');

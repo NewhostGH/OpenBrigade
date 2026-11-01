@@ -2,53 +2,173 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\UploadRejectedException;
+use App\Services\MessageBoardService;
 use App\Services\SectionScopeService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use stdClass;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
+/**
+ * Tableau d'affichage: duty instructions (consignes) and news (actualités),
+ * with create / edit / delete for their writers (#124, legacy message.php).
+ */
 class MessageController extends Controller
 {
     public function __construct(
         private readonly SectionScopeService $sectionScope,
+        private readonly MessageBoardService $board,
     ) {}
 
-    /**
-     * Message board: consignes opérationnelles and news (actualités).
-     */
     public function index(Request $request): View
     {
-        // Which category: consigne | amicale (actualité) | all
+        $user = $request->user();
         $category = (string) $request->string('category', 'consigne');
-        $allowed = ['consigne', 'amicale', 'all'];
-        if (! in_array($category, $allowed, true)) {
+        if (! in_array($category, ['consigne', 'amicale', 'all'], true)) {
             $category = 'consigne';
         }
+        // Writers also see the expired messages of their sections (legacy).
+        $writer = $this->board->writableKinds($user) !== [];
+        $showExpired = $writer && $request->boolean('expired');
 
         $query = DB::table('message as m')
-            ->leftJoin('pompier as p', 'm.P_ID', '=', 'p.P_ID');
-
+            ->leftJoin('pompier as p', 'm.P_ID', '=', 'p.P_ID')
+            ->leftJoin('type_message as tm', 'tm.TM_ID', '=', 'm.TM_ID')
+            ->leftJoin('section as s', 's.S_ID', '=', 'm.S_ID');
         $this->sectionScope->apply($query, 'm.S_ID');
-
-        $query
-            ->where(function ($q) {
-                $today = now()->toDateString();
-                $q->whereNull('m.M_DUREE')
-                    ->orWhere(DB::raw('DATE_ADD(m.M_DATE, INTERVAL m.M_DUREE DAY)'), '>=', $today);
-            })
-            ->select(
-                'm.M_ID', 'm.M_OBJET', 'm.M_TEXTE', 'm.M_DATE',
-                'm.M_TYPE', 'm.M_FILE',
-                DB::raw("CONCAT(p.P_PRENOM, ' ', p.P_NOM) as author")
-            )
-            ->orderByDesc('m.M_DATE');
-
+        if (! $showExpired) {
+            $query->where(fn ($q) => $q->whereNull('m.M_DUREE')->orWhere('m.M_DUREE', 0)
+                ->orWhere(DB::raw('DATE_ADD(DATE(m.M_DATE), INTERVAL m.M_DUREE DAY)'), '>=', now()->toDateString()));
+        }
         if ($category !== 'all') {
             $query->where('m.M_TYPE', $category);
         }
+        $items = $query->select('m.*', 'tm.TM_LIBELLE', 'tm.TM_COLOR', 'tm.TM_ICON', 's.S_CODE', DB::raw("CONCAT(p.P_PRENOM, ' ', p.P_NOM) as author"))
+            ->orderByDesc('m.M_DATE')->paginate(20)->withQueryString();
 
-        $items = $query->paginate(20)->withQueryString();
+        $items->getCollection()->transform(function ($m) use ($user) {
+            $m->current = $this->board->isCurrent($m);
+            $m->editable = $this->board->canWrite($user, (string) $m->M_TYPE, (int) $m->S_ID);
 
-        return view('message.index', compact('items', 'category'));
+            return $m;
+        });
+
+        return view('message.index', [
+            'items' => $items,
+            'category' => $category,
+            'kinds' => $this->board->writableKinds($user),
+            'writer' => $writer,
+            'showExpired' => $showExpired,
+        ]);
+    }
+
+    public function create(Request $request): View
+    {
+        $kinds = $this->board->writableKinds($request->user());
+        abort_if($kinds === [], 403);
+        $kind = in_array($request->string('kind')->toString(), $kinds, true) ? $request->string('kind')->toString() : $kinds[0];
+
+        return $this->form($request, null, $kind);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $this->validated($request, true);
+        abort_unless($this->board->canWrite($request->user(), $data['kind'], $data['section']), 403);
+
+        try {
+            $this->board->save(null, $data, $request->file('file'), $request->user());
+        } catch (UploadRejectedException $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('message.index', ['category' => $data['kind']])->with('success', __('message.board_saved'));
+    }
+
+    public function edit(Request $request, int $id): View
+    {
+        $message = $this->writable($request, $id);
+
+        return $this->form($request, $message, (string) $message->M_TYPE);
+    }
+
+    public function update(Request $request, int $id): RedirectResponse
+    {
+        $message = $this->writable($request, $id);
+        $data = $this->validated($request, false) + ['kind' => (string) $message->M_TYPE, 'section' => (int) $message->S_ID];
+
+        try {
+            $this->board->save($message, $data, $request->file('file'), $request->user());
+        } catch (UploadRejectedException $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('message.index', ['category' => $message->M_TYPE])->with('success', __('message.board_saved'));
+    }
+
+    public function destroy(Request $request, int $id): RedirectResponse
+    {
+        $message = $this->writable($request, $id);
+        $this->board->delete($message);
+
+        return redirect()->route('message.index', ['category' => $message->M_TYPE])->with('success', __('message.board_deleted'));
+    }
+
+    public function file(Request $request, int $id): BinaryFileResponse
+    {
+        $message = $this->board->message($id);
+        abort_if($message === null || ! $this->board->canRead($request->user(), $message), 404);
+        $path = $this->board->filePath($message);
+        abort_if($path === null, 404);
+
+        return response()->download($path, (string) $message->M_FILE);
+    }
+
+    private function form(Request $request, ?stdClass $message, string $kind): View
+    {
+        return view('message.form', [
+            'message' => $message,
+            'kind' => $kind,
+            'kinds' => $this->board->writableKinds($request->user()),
+            'sections' => $this->board->sections($request->user(), $kind),
+            'types' => $this->board->types(),
+            'text' => MessageBoardService::toText($message->M_TEXTE ?? ''),
+        ]);
+    }
+
+    /** @return array{kind?: string, section?: int, title: string, text: string, duration: int, type: int, notify: bool, remove_file: bool} */
+    private function validated(Request $request, bool $creating): array
+    {
+        $v = $request->validate(array_merge($creating ? [
+            'kind' => ['required', 'in:consigne,amicale'],
+            'section' => ['required', 'integer'],
+        ] : [], [
+            'title' => ['required', 'string', 'max:50'],
+            'text' => ['required', 'string', 'max:1500'],
+            'duration' => ['required', 'integer', 'min:0', 'max:3650'],
+            'type' => ['required', 'integer'],
+            'file' => ['nullable', 'file'],
+        ]));
+
+        return array_merge($creating ? ['kind' => (string) $v['kind'], 'section' => (int) $v['section']] : [], [
+            'title' => (string) $v['title'],
+            'text' => (string) $v['text'],
+            'duration' => (int) $v['duration'],
+            'type' => (int) $v['type'],
+            'notify' => $request->boolean('notify'),
+            'remove_file' => $request->boolean('remove_file'),
+        ]);
+    }
+
+    private function writable(Request $request, int $id): stdClass
+    {
+        $message = $this->board->message($id);
+        abort_if($message === null, 404);
+        abort_unless($this->board->canWrite($request->user(), (string) $message->M_TYPE, (int) $message->S_ID), 403);
+
+        return $message;
     }
 }

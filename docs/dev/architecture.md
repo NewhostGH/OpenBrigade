@@ -72,6 +72,7 @@ app/
   | `DutyAutoFillService`     | "Remplir" a duty roster: competence slots, availability per half-day, legacy select_pid scoring |
   | `ActivityStatisticsService` | Activity statistics: fields per activity type (`type_bilan`, numbered, last one deletable), values per main activity (`bilan_evenement`), rights (15, chief, AH participants) |
   | `EventConsumableService`  | Consumables used on an activity (`evenement_consommable`): from a stock (decrement, capped, returned on removal) or by type alone, reinforcement lines included |
+  | `MessageBoardService`     | Tableau d'affichage (`message`): news (16) and instructions (8) per section, duration, type, attachment (`storage/app/messages/{id}`), HTML text through `EmailHtmlSanitizer`, `information.publiee` e-mail |
   | `DutyStaffingService`     | "Composer la garde" grid of a GAR activity: members of the organising tree with availability and absences per shift, registration sync (permission 6 or chief) |
   | `QualificationService`    | Who may edit a competence (`poste.F_ID` in the member's section, or self when `PS_USER_MODIFIABLE`) and the bulk entry of one competence for many members |
   | `VehicleSeatService`      | Crew seats per shift (`evenement_piquets_feu`): roles per vehicle type, one seat per person, automatic seating |

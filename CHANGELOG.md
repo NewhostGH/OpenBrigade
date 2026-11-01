@@ -19,6 +19,9 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- Tableau d'affichage: write, edit and delete news and duty instructions for a section (and
+  its sub-sections), with a display duration, a type, an attachment and an optional e-mail to
+  the members concerned. Writers can also show the expired messages.
 - Activity statistics: Paramétrage ▸ Types d'activité ▸ Statistiques defines the figures of each
   type (people helped, evacuations…), the activity page records them, and they appear in the
   annual report and in Reporting (new "Statistiques des activités" subject).
@@ -248,6 +251,8 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Fixed
 
+- Tableau d'affichage: messages with no end date (0 days) were hidden after their first day,
+  and the formatting of eBrigade messages showed as raw tags on the dashboard.
 - Géolocalisation: any member could change another member's GPS position; it is now limited to
   the member and to those who may edit them. Map pop-ups no longer interpret names as HTML.
 - Links that still opened eBrigade pages now open OpenBrigade's: the dashboard widgets Main
