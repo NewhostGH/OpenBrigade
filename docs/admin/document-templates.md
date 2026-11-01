@@ -7,7 +7,7 @@ Conventions printed from an activity (#14) replace eBrigade's fixed texts
 
 | Screen | Who | What |
 | --- | --- | --- |
-| Administration ▸ Modèles de documents (`/admin/document-templates`) | permission 14 | Edit the templates; "Rétablir le texte d'origine" restores OpenBrigade's text |
+| Administration ▸ Modèles de documents ▸ Conventions (`/admin/document-templates`) | permission 14 | Edit the templates; "Rétablir le texte d'origine" restores OpenBrigade's text |
 | Paramétrage ▸ Types d'activité ▸ Convention | permission 5 | Which activity types print a convention |
 | Activité ▸ Modifier ▸ Client, Convention | permission 15 | Client, convention number, date sent, representative, hours, vehicles, meals, transport, installation means, special clauses |
 | Activité ▸ Convention (`/events/{code}/convention`) | activity responsable, or permission 15 in its section | The activity's text, editable, then PDF / PDF signé |
@@ -30,9 +30,11 @@ Conventions printed from an activity (#14) replace eBrigade's fixed texts
 
 ## Diplomas
 
+The Diplômes tab of Modèles de documents; the menu entry shows with permission 14 or 54.
+
 | Screen | Who | What |
 | --- | --- | --- |
-| Paramétrage ▸ Diplômes (`/admin/diplomas`) | permission 54 (national level: 54 at the root) | Per competence with a diploma: 12 fields dragged on an A4 landscape preview (content, font, size, style, x / y in mm, y = baseline); national level also sets the background image and the print settings (printable, numbered, print the image) |
+| Modèles de documents ▸ Diplômes (`/admin/document-templates/diplomas`) | permission 54 (national level: 54 at the root) | Per competence with a diploma: 12 fields dragged on an A4 landscape preview (content, font, size, style, x / y in mm, y = baseline); national level also sets the background image and the print settings (printable, numbered, print the image) |
 | Activité ▸ Résultats ▸ Diplômes | permission 48 in the section, at the root for a national competence | Diplomas of the trainees who passed: pre-printed numbered, pre-printed, white paper with the image, or preview (DUPLICATA) |
 | Fiche personnel ▸ Formations | the member, or permission 48 | Duplicata of a diploma |
 

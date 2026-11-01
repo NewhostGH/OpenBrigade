@@ -277,8 +277,17 @@ Route::middleware('auth')->group(function () {
     // keyed by configuration ID), exactly like the other security tabs.
     Route::post('/admin/security/hardening/test-clamav', [AdminController::class, 'testClamav'])->name('admin.security.test-clamav')->middleware('permission:14');
     Route::get('/admin/settings', [AdminController::class, 'settings'])->name('admin.settings')->middleware('permission:14');
+    // Modèles de documents: conventions (permission 14) and diplomas (54), checked in the controllers.
+    Route::get('/admin/document-templates', [DocumentTemplateController::class, 'index'])->name('admin.document-templates.index')->middleware('permission:0');
+    Route::middleware('permission:54')->prefix('/admin/document-templates/diplomas')->name('admin.diplomas')->controller(DiplomaController::class)->group(function (): void {
+        Route::get('/', 'edit');
+        Route::put('/{ps}', 'update')->whereNumber('ps')->name('.update');
+        Route::post('/{ps}/reset', 'reset')->whereNumber('ps')->name('.reset');
+        Route::post('/{ps}/background', 'backgroundStore')->whereNumber('ps')->name('.background.store');
+        Route::delete('/{ps}/background', 'backgroundDestroy')->whereNumber('ps')->name('.background.destroy');
+    });
+    Route::get('/admin/document-templates/diplomas/{ps}/background', [DiplomaController::class, 'background'])->whereNumber('ps')->name('admin.diplomas.background')->middleware('permission:0');
     Route::middleware('permission:14')->prefix('/admin/document-templates')->name('admin.document-templates.')->controller(DocumentTemplateController::class)->group(function (): void {
-        Route::get('/', 'index')->name('index');
         Route::get('/{key}', 'edit')->name('edit');
         Route::put('/{key}', 'update')->name('update');
         Route::post('/{key}/reset', 'reset')->name('reset');
@@ -417,15 +426,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/admin/references/position/{id}', [ReferenceController::class, 'positionUpdate'])->name('admin.references.position.update')->middleware('permission:18');
     Route::delete('/admin/references/position/{id}', [ReferenceController::class, 'positionDestroy'])->name('admin.references.position.destroy')->middleware('permission:18');
     // Contact types (contact handles referential)
-    // Diplomas (#8)
-    Route::middleware('permission:54')->prefix('/admin/diplomas')->name('admin.diplomas')->controller(DiplomaController::class)->group(function (): void {
-        Route::get('/', 'edit');
-        Route::put('/{ps}', 'update')->whereNumber('ps')->name('.update');
-        Route::post('/{ps}/reset', 'reset')->whereNumber('ps')->name('.reset');
-        Route::post('/{ps}/background', 'backgroundStore')->whereNumber('ps')->name('.background.store');
-        Route::delete('/{ps}/background', 'backgroundDestroy')->whereNumber('ps')->name('.background.destroy');
-    });
-    Route::get('/admin/diplomas/{ps}/background', [DiplomaController::class, 'background'])->whereNumber('ps')->name('admin.diplomas.background')->middleware('permission:0');
+    // Diplomas (#8): editor under Modèles de documents; printing
     Route::get('/events/{code}/diplomas/{mode}', [DiplomaController::class, 'print'])->whereNumber('code')->whereIn('mode', ['numbered', 'preprinted', 'full', 'preview'])->name('event.diplomas')->middleware('permission:0');
     Route::get('/personnel/{personnel}/diplomas/{code}', [DiplomaController::class, 'duplicata'])->whereNumber('personnel')->whereNumber('code')->name('personnel.diploma')->middleware('permission:0');
 

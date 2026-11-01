@@ -9,6 +9,8 @@
     ['label' => $template->name],
 ]"/>
 
+@include('admin.document-templates._tabs', ['active' => 'conventions'])
+
 <div class="mx-3 mt-3">
     <div class="row g-3">
         <div class="col-xl-8">

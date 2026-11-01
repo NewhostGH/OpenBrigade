@@ -8,6 +8,8 @@
     ['label' => __('convention.templates.title')],
 ]"/>
 
+@include('admin.document-templates._tabs', ['active' => 'conventions'])
+
 <div class="mx-3 mt-3">
     <x-ob-card :title="__('convention.templates.title')" icon="file-signature">
         <p class="text-muted" style="font-size:var(--font-size-sm);">{{ __('convention.templates.intro') }}</p>

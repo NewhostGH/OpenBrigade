@@ -32,8 +32,16 @@ use stdClass;
  */
 class DocumentTemplateController extends Controller
 {
-    public function index(): View
+    /** Conventions tab (permission 14); with diplomas only (54), go to that tab. */
+    public function index(Request $request): View|RedirectResponse
     {
+        $user = $request->user();
+        if (! $user->hasPermission(14)) {
+            abort_unless($user->hasPermission(54), 403);
+
+            return redirect()->route('admin.diplomas');
+        }
+
         return view('admin.document-templates.index', [
             'templates' => DB::table('ob_document_template')->orderBy('name')->get(),
         ]);

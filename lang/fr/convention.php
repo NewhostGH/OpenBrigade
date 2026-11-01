@@ -26,6 +26,8 @@ return [
     // Administration ▸ Modèles de documents
     'templates' => [
         'title' => 'Modèles de documents',
+        'tab_conventions' => 'Conventions',
+        'tab_diplomas' => 'Diplômes',
         'intro' => 'Textes des documents imprimés depuis les activités. Les balises ##…## sont remplacées par les informations de l\'activité.',
         'col_name' => 'Modèle',
         'col_updated' => 'Modifié le',

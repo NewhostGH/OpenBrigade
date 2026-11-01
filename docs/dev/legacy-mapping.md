@@ -119,7 +119,7 @@ module names only; `images/` mapped at folder granularity.
 | `save_personnel_formation.php` | `PersonnelController.php` (`storeTraining`/`updateTraining`)                                                                           |
 | `del_personnel_formation.php`  | `PersonnelController.php` (`destroyTraining`)                                                                                          |
 | `formations_xls.php`           | `PersonnelController::exportFormationsXls()`: GET `/personnel/{id}/export/formations`, XLS button in Formations card                  |
-| `diplome_edit.php`             | `DiplomaController::edit` + `DiplomaService` (Paramétrage ▸ Diplômes, permission 54; drag on a preview; `diplome_param` kept) |
+| `diplome_edit.php`             | `DiplomaController::edit` + `DiplomaService` (Administration ▸ Modèles de documents ▸ Diplômes, permission 54; drag on a preview; `diplome_param` kept) |
 | `qualifications.php`           | `PersonnelController.php` (`*Qualification`) + `personnel/qualifications.blade.php`                  |
 | `qualifications_xls.php`       | `PersonnelController.php` (qualifications XLS/CSV, section-scoped)                                    |
 | `save_qualif.php`              | `PersonnelController.php` (`storeQualification`/`updateQualification`, lower expiries via `CompetenceHierarchyService`) |

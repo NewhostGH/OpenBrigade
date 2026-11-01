@@ -27,9 +27,9 @@ _Changes landing after 6.0.0 are listed here._
   The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
   the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
 - Diplomas, replacing eBrigade's:
-  - Paramétrage ▸ Diplômes (permission 54): for each competence with a diploma, drag its fields
-    (name, birth date, diploma number, dates, trainers, signature, custom text…) onto a preview of
-    the diploma, choose font, size and style, upload the background image and set whether the
+  - Administration ▸ Modèles de documents ▸ Diplômes (permission 54): for each competence with a
+    diploma, drag its fields (name, birth date, diploma number, dates, trainers, signature, custom
+    text…) onto a preview of the diploma, choose font, size and style, upload the background image and set whether the
     diploma is printable, numbered and printed with its image. A section can have its own layout.
   - Activité ▸ Résultats ▸ Diplômes: print the diplomas of the trainees who passed, on
     pre-printed sheets (numbered or not), on white paper with the image, or as a preview.

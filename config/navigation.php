@@ -166,7 +166,7 @@ return [
                 ['key' => 'admin.features',      'label' => 'Fonctionnalités', 'url' => '/admin/features',     'icon' => 'toggle-on',    'permission' => 14],
                 ['key' => 'admin.references',    'label' => 'Paramétrage',     'url' => '/admin/references',   'icon' => 'wrench',       'permission' => 5],
                 ['key' => 'admin.notifications', 'label' => 'Notifications',   'url' => '/admin/notifications', 'icon' => 'bell',        'permission' => 14],
-                ['key' => 'admin.document-templates', 'label' => 'Modèles de documents', 'url' => '/admin/document-templates', 'icon' => 'file-signature', 'permission' => 14],
+                ['key' => 'admin.document-templates', 'label' => 'Modèles de documents', 'url' => '/admin/document-templates', 'icon' => 'file-signature', 'permission' => [14, 54]],
                 null,
                 ['key' => 'admin.security',    'label' => 'Sécurité',    'url' => '/admin/security',    'icon' => 'shield-alt', 'permission' => 14],
                 ['key' => 'admin.permissions', 'label' => 'Permissions', 'url' => '/admin/permissions', 'icon' => 'id-badge',   'permission' => 9],

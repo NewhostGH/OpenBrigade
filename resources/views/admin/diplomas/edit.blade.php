@@ -5,9 +5,11 @@
 @section('content')
 <x-ob-breadcrumb :items="[
     ['label' => __('admin.administration')], {{-- i18n-ignore --}}
-    ['label' => __('admin.references.title'), 'url' => route('admin.references')],
+    ['label' => __('convention.templates.title'), 'url' => route('admin.document-templates.index')],
     ['label' => __('diploma.title')],
 ]"/>
+
+@include('admin.document-templates._tabs', ['active' => 'diplomas'])
 
 @php
     $sizes = \App\Services\DiplomaService::SIZES;

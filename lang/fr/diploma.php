@@ -4,7 +4,6 @@
 
 return [
     'title' => 'Diplômes',
-    'tile_desc' => 'Mise en page des diplômes imprimés',
     'competence' => 'Compétence',
     'level' => 'Niveau',
     'national' => 'National',
