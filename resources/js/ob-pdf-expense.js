@@ -147,7 +147,7 @@ function build(w, d) {
     w.y += 26;
 
     // Steps: creation, validations, reimbursement, with room to sign
-    const boxW = w.width / 4;
+    const boxW = w.width / d.steps.length;
     const boxH = 90;
     w.ensure(boxH + 20);
     d.steps.forEach(([label, done], k) => {

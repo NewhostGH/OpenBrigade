@@ -42,6 +42,7 @@ class GeneralSettingService
         'repos_timesheet_threshold_min' => 0,
         'repos_min_rest_days' => 0,
         'repos_min_rest_days_week' => 0,
+        'notes_double_validation' => 1,
         'sepa_creditor_name' => '',
         'sepa_creditor_id' => '',
         'sepa_debit_label' => 'Cotisation',

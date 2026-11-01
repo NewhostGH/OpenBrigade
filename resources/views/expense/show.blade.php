@@ -33,10 +33,13 @@
                             <i class="fas fa-times me-1"></i>{{ __('expense.action.reject') }}
                         </button>
                     @elseif ($action !== 'submit' || ! $editable)
-                        <form method="POST" action="{{ route('expense.action', [$note->NF_ID, $action]) }}" data-confirm="{{ __('expense.action_confirm.'.$action) }}">
+                        @php
+                            $label = in_array($action, ['validate', 'validate1'], true) && in_array($note->FS_CODE, ['VAL', 'VAL1'], true) ? 'validate_second' : $action;
+                        @endphp
+                        <form method="POST" action="{{ route('expense.action', [$note->NF_ID, $action]) }}" data-confirm="{{ __('expense.action_confirm.'.$label) }}">
                             @csrf
                             <button type="submit" class="btn btn-sm {{ in_array($action, ['validate', 'validate1', 'reimburse'], true) ? 'btn-success' : 'btn-outline-secondary' }}">
-                                {{ __('expense.action.'.$action) }}
+                                {{ __('expense.action.'.$label) }}
                             </button>
                         </form>
                     @endif

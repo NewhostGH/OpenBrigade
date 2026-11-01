@@ -430,6 +430,10 @@ class AdminController extends Controller
         // only make sense while the disponibilités feature is enabled.
         $featureDependent = $features->isEnabled('disponibilites') ? [] : [47, 144, 145, 146, 147, 148, 149, 150];
         // SEPA bank file settings belong to the Cotisations exports.
+        // Expense-note settings belong to the Notes de frais feature.
+        if (! $features->isEnabled('notes')) {
+            $featureDependent = [...$featureDependent, 170];
+        }
         if (! $features->isEnabled('cotisations')) {
             $featureDependent = [...$featureDependent, 151, 152, 153, 154];
         }

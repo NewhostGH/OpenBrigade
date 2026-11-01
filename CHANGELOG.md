@@ -36,7 +36,9 @@ _Changes landing after 6.0.0 are listed here._
     and who created, validated and reimbursed it, with room to sign.
   - The list filters by period, section, status and national notes, with a total and XLS / CSV
     export, replacing eBrigade's expense-note reports.
-  - Whoever gave the first validation cannot give the second.
+  - Whoever gave the first validation cannot give the second. Administration ▸ Configuration ▸
+    Options ▸ "Notes de frais : deuxième validation" (on by default) can make one validation
+    enough.
 - Attestations as PDF, on the section letterhead with its signature image, replacing eBrigade's.
   - Training: on a training activity, "Attestations (PDF)" makes one page per trainee present
     (trainers left out), and each training on a member's profile has its own attestation. The

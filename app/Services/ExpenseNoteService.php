@@ -196,12 +196,15 @@ class ExpenseNoteService
             ], fn ($r) => $r[1] !== null && $r[1] !== '')),
             'lines' => $lines,
             'total' => round((float) $note->TOTAL_AMOUNT, 2),
-            'steps' => [
+            'steps' => array_values(array_filter([
                 [__('expense.pdf.created'), $step($note->NF_CREATE_DATE, $note->NF_CREATE_BY)],
                 [$syndicate ? __('expense.pdf.validated_treasurer') : __('expense.pdf.validated'), $step($note->NF_VALIDATED_DATE, $note->NF_VALIDATED_BY)],
-                [$syndicate ? __('expense.pdf.validated_president') : __('expense.pdf.validated2'), $step($note->NF_VALIDATED2_DATE, $note->NF_VALIDATED2_BY)],
+                // Second validation: only when required, or when the note had one.
+                $this->doubleValidation() || $note->NF_VALIDATED2_DATE
+                    ? [$syndicate ? __('expense.pdf.validated_president') : __('expense.pdf.validated2'), $step($note->NF_VALIDATED2_DATE, $note->NF_VALIDATED2_BY)]
+                    : null,
                 [__('expense.pdf.reimbursed'), $note->FS_CODE === 'REMB' ? $step($note->NF_REMBOURSE_DATE, $note->NF_REMBOURSE_BY) : ''],
-            ],
+            ])),
             'filename' => 'note-de-frais-'.str_replace(' / ', '-', $this->number($note)).'.pdf',
             'labels' => [
                 'date' => __('expense.col_line_date'), 'place' => __('expense.col_line_place'), 'type' => __('expense.col_line_type'),
@@ -254,10 +257,16 @@ class ExpenseNoteService
         // Legacy: the first validator cannot give the second validation.
         $validated = (int) ($note->NF_VALIDATED_BY ?? 0) === (int) $user->P_ID;
         if (in_array($note->FS_CODE, ['ATTV', 'VAL', 'VAL1'], true) && ! $own && ! $validated) {
-            if ($user->hasPermissionInSection(73, $sid) && $note->FS_CODE !== 'VAL') {
+            $can73 = $user->hasPermissionInSection(73, $sid);
+            $can74 = $user->hasPermissionInSection(74, $sid);
+            if (! $this->doubleValidation()) {
+                // One validation completes the note; either validation right gives it.
+                if ($can73 || $can74) {
+                    $out[] = 'validate';
+                }
+            } elseif ($can73 && $note->FS_CODE !== 'VAL') {
                 $out[] = 'validate';
-            }
-            if ($user->hasPermissionInSection(74, $sid) && $note->FS_CODE !== 'VAL1') {
+            } elseif ($can74 && $note->FS_CODE !== 'VAL1') {
                 $out[] = 'validate1';
             }
         }
@@ -340,7 +349,9 @@ class ExpenseNoteService
             'submit' => ['FS_CODE' => 'ATTV'],
             'validate', 'validate1' => in_array($note->FS_CODE, ['VAL', 'VAL1'], true)
                 ? ['FS_CODE' => $don ? 'REMB' : 'VAL2', 'NF_VALIDATED2_DATE' => now(), 'NF_VALIDATED2_BY' => $who]
-                : ['FS_CODE' => $don ? 'REMB' : ($action === 'validate' ? 'VAL' : 'VAL1'), 'NF_VALIDATED_DATE' => now(), 'NF_VALIDATED_BY' => $who],
+                : (! $this->doubleValidation()
+                    ? ['FS_CODE' => $don ? 'REMB' : 'VAL2', 'NF_VALIDATED_DATE' => now(), 'NF_VALIDATED_BY' => $who]
+                    : ['FS_CODE' => $don ? 'REMB' : ($action === 'validate' ? 'VAL' : 'VAL1'), 'NF_VALIDATED_DATE' => now(), 'NF_VALIDATED_BY' => $who]),
             'reimburse' => ['FS_CODE' => 'REMB', 'NF_REMBOURSE_DATE' => now(), 'NF_REMBOURSE_BY' => $who],
             'reject' => ['FS_CODE' => 'REJ', 'NF_VALIDATED_DATE' => null, 'NF_VALIDATED_BY' => null, 'NF_VALIDATED2_DATE' => null,
                 'NF_VALIDATED2_BY' => null, 'NF_REMBOURSE_DATE' => null, 'NF_REMBOURSE_BY' => null,
@@ -361,6 +372,12 @@ class ExpenseNoteService
         }
 
         return $values['FS_CODE'];
+    }
+
+    /** Administration ▸ Configuration: does a note need a second validation (legacy behaviour)? */
+    public function doubleValidation(): bool
+    {
+        return app(GeneralSettingService::class)->int('notes_double_validation') === 1;
     }
 
     public function delete(int $id): void

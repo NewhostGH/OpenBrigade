@@ -89,7 +89,7 @@ HTML;
                 '<p>Votre note de frais <strong>##note.numero##</strong> d\'un montant de ##note.montant## est maintenant : <strong>##note.statut##</strong>.</p>##IF note.commentaire##<p>##note.commentaire##</p>##ENDIF note.commentaire##<p><a href="##note.lien##">Voir la note de frais</a></p>',
                 [['item_role', 'beneficiaire']]],
             'note.a_rembourser' => ['Note de frais à rembourser', 'Note de frais à rembourser : ##note.numero##',
-                '<p>La note de frais <strong>##note.numero##</strong> de ##note.beneficiaire## (##note.montant##) a reçu ses deux validations et peut maintenant être remboursée.</p><p><a href="##note.lien##">Voir la note de frais</a></p>',
+                '<p>La note de frais <strong>##note.numero##</strong> de ##note.beneficiaire## (##note.montant##) est validée et peut maintenant être remboursée.</p><p><a href="##note.lien##">Voir la note de frais</a></p>',
                 [['permission', '75@section_note']]],
             'competence.expiration' => ['Compétences à renouveler', 'Compétences à renouveler',
                 '<p>Les compétences suivantes arrivent à échéance :</p><ul>##FOREACH competences##<li>##competence.libelle## : expire le ##competence.date##</li>##ENDFOREACH competences##</ul><p>Merci de prendre contact avec votre responsable pour les renouveler.</p>',

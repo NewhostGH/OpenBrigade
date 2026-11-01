@@ -3,6 +3,7 @@
 use App\Http\Controllers\ExpenseTypeController;
 use App\Models\User;
 use App\Services\ExpenseNoteService;
+use App\Services\GeneralSettingService;
 use App\Services\NotificationService;
 use App\Services\PermissionResolver;
 use App\Services\UploadSecurityService;
@@ -112,6 +113,8 @@ beforeEach(function () {
     $mailer->shouldReceive('isMailAllowed')->andReturn(true);
     app()->instance(NotificationService::class, $mailer);
     (require database_path('migrations/2026_10_31_000300_create_notification_engine_tables.php'))->up();
+    // TestCase mocks every general setting to '0'; read this test's configuration table instead.
+    app()->instance(GeneralSettingService::class, new GeneralSettingService);
     Bus::fake();
 });
 
@@ -255,6 +258,7 @@ test('the PDF data carries the lines, the total and who did each step', function
         ->and($d['total'])->toBe(56.9)
         ->and($d['rows'][0][1])->toBe('Thomas GIRARD (VAL - Valence)')
         ->and($d['steps'][1][1])->toContain('Un VALIDE')
+        ->and($d['steps'][2][0])->toBe('Deuxième validation')
         ->and($d['steps'][3][1])->toBe('')
         ->and($d['filename'])->toEndWith('-001.pdf');
 });
@@ -265,8 +269,22 @@ test('the first validator cannot give the second validation', function () {
     $id = newNote();
     $service->transition($id, 'submit', noteUser(1));
 
-    expect($service->actions(noteUser(5), $service->note($id)))->toContain('validate', 'validate1');
+    $first = $service->actions(noteUser(5), $service->note($id)); // one button per step
+    expect(in_array('validate', $first, true) && ! in_array('validate1', $first, true))->toBeTrue();
     $service->transition($id, 'validate', noteUser(5));
     expect($service->actions(noteUser(5), $service->note($id)))->not->toContain('validate1')
         ->and(fn () => $service->transition($id, 'validate1', noteUser(5)))->toThrow(HttpException::class);
+});
+
+test('without the second validation, the first one completes the note', function () {
+    DB::table('configuration')->insert(['NAME' => 'notes_double_validation', 'VALUE' => '0']);
+    $service = app(ExpenseNoteService::class);
+    $id = newNote();
+    $service->transition($id, 'submit', noteUser(1));
+
+    $actions = $service->actions(noteUser(3), $service->note($id)); // 74 alone validates
+    expect(in_array('validate', $actions, true) && ! in_array('validate1', $actions, true))->toBeTrue()
+        ->and($service->transition($id, 'validate', noteUser(3)))->toBe('VAL2')
+        ->and(DB::table('ob_mail_queue')->where('recipient', 'tresor@brigade.test')->exists())->toBeTrue()
+        ->and(array_column(app(ExpenseNoteService::class)->pdfData($service->note($id))['steps'], 0))->not->toContain('Deuxième validation');
 });
