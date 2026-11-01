@@ -474,9 +474,9 @@ module names only; `images/` mapped at folder granularity.
 
 | Legacy file             | New implementation |
 | ----------------------- | ------------------ |
-| `dps.php`               | **WIP**            |
-| `dps_calc.php`          | **WIP**            |
-| `dps_save.php`          | **WIP**            |
+| `dps.php`               | `EventDpsController` + `DpsSizingService` + `event/_dps` (section Dimensionnement DPS of the activity page) |
+| `dps_calc.php`          | `EventDpsController::preview` (`DpsSizingService::calculate`, port of CalcRIS) |
+| `dps_save.php`          | `EventDpsController::save` |
 | `sitac.php`             | **WIP**            |
 | `sitac_options.php`     | **WIP**            |
 | `sitac_save.php`        | **WIP**            |
@@ -516,7 +516,7 @@ rather than ported as standalone files.
 | `fonctions_unzip.php`       | **WIP**                                                               |
 | `fonctions_mail.php`        | **WIP**                                                               |
 | `fonctions_sms.php`         | `App\Services\Sms` (smsgatewayme, smsmode, Clickatell, SMSEagle, http); credits not ported |
-| `fonctions_dps.php`         | **WIP**                                                               |
+| `fonctions_dps.php`         | `DpsSizingService` |
 | `fonctions_specific.php`    | **WIP**                                                               |
 
 ---

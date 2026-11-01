@@ -850,6 +850,9 @@
         </div>
     </div>
 
+    @if (! empty($dps))
+        @include('event._dps')
+    @endif
     @include('event._statistics-consumables')
 
     @isset($attachments)

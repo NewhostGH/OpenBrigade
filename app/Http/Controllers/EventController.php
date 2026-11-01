@@ -8,6 +8,7 @@ use App\Models\Section;
 use App\Services\ActivityStatisticsService;
 use App\Services\AttachmentService;
 use App\Services\CompetenceHierarchyService;
+use App\Services\DpsSizingService;
 use App\Services\EventBillingService;
 use App\Services\EventConsumableService;
 use App\Services\EventNotificationService;
@@ -458,7 +459,10 @@ class EventController extends Controller
             'renfortRequest', 'renfortVehicleTypes', 'renfortMaterials', 'renfortCandidates',
             'optionGroups', 'eventOptions',
             'eventLog', 'logTypes', 'competences', 'stats', 'consumables'
-        ) + ['attachments' => app(AttachmentService::class)->panel(auth()->user(), 'evenement', (int) $code)]);
+        ) + [
+            'attachments' => app(AttachmentService::class)->panel(auth()->user(), 'evenement', (int) $code),
+            'dps' => $eventRow !== null ? $this->dpsSection($eventRow) : null,
+        ]);
     }
 
     /** Teams (equipes) for an event with member + vehicle counts. */
@@ -747,6 +751,22 @@ class EventController extends Controller
 
         return redirect()->route('event.show', [$code, 'tab' => 'personnel'])
             ->with('success', 'Participant ajouté.');
+    }
+
+    /** @return array{inputs: array<string, mixed>, result: array<string, mixed>, canEdit: bool}|null */
+    private function dpsSection(\stdClass $event): ?array
+    {
+        $dps = app(DpsSizingService::class);
+        if (! $dps->applies($event)) {
+            return null;
+        }
+        $inputs = $dps->inputs((int) $event->E_CODE);
+
+        return [
+            'inputs' => $inputs,
+            'result' => $dps->calculate($inputs['P1'], $inputs['P2'], $inputs['E1'], $inputs['E2'], $inputs['actors']),
+            'canEdit' => $dps->canEdit(auth()->user(), $event),
+        ];
     }
 
     /**

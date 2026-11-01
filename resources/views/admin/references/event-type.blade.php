@@ -57,6 +57,10 @@
                         <input class="form-check-input" type="checkbox" name="CONVENTION" id="cvt_new" value="1" {{ old('CONVENTION') ? 'checked' : '' }}>
                         <label class="form-check-label" for="cvt_new" style="font-size:var(--font-size-xs);">{{ __('admin.references.event_type.label_convention') }}</label>
                     </div>
+                    <div class="form-check form-check-sm">
+                        <input class="form-check-input" type="checkbox" name="TE_DPS" id="dps_new" value="1" {{ old('TE_DPS') ? 'checked' : '' }}>
+                        <label class="form-check-label" for="dps_new" style="font-size:var(--font-size-xs);">{{ __('dps.type_flag') }}</label>
+                    </div>
                 </div>
                 <div class="col-auto">
                     <button type="submit" class="btn btn-sm btn-primary">
@@ -79,6 +83,7 @@
                     <th class="text-center" style="width:120px;">{{ __('admin.references.event_type.col_mission') }}</th>
                     <th class="text-center" style="width:110px;">{{ __('admin.references.event_type.col_convocations') }}</th>
                     <th class="text-center" style="width:110px;">{{ __('admin.references.event_type.col_convention') }}</th>
+                    <th class="text-center" style="width:80px;">DPS</th>
                     <th class="text-center" style="width:110px;">{{ __('admin.references.event_type.col_stats') }}</th>
                     <th style="width:60px;"></th>
                 </tr>
@@ -106,10 +111,12 @@
                             <input type="hidden" name="ORDRE_MISSION" value="0">
                             <input type="hidden" name="CONVOCATIONS" value="0">
                             <input type="hidden" name="CONVENTION" value="0">
+                            <input type="hidden" name="TE_DPS" value="0">
                             <input class="form-check-input" type="checkbox" name="FICHE_PRESENCE" value="1" {{ $item->FICHE_PRESENCE ? 'checked' : '' }} style="margin-top:0;">
                             <input class="form-check-input" type="checkbox" name="ORDRE_MISSION" value="1" {{ $item->ORDRE_MISSION ? 'checked' : '' }} style="margin-top:0;">
                             <input class="form-check-input" type="checkbox" name="CONVOCATIONS" value="1" {{ $item->CONVOCATIONS ? 'checked' : '' }} style="margin-top:0;">
                             <input class="form-check-input" type="checkbox" name="CONVENTION" value="1" {{ $item->CONVENTION ? 'checked' : '' }} style="margin-top:0;" title="{{ __('admin.references.event_type.col_convention') }}">
+                            <input class="form-check-input" type="checkbox" name="TE_DPS" value="1" {{ $item->TE_DPS ? 'checked' : '' }} style="margin-top:0;" title="{{ __('dps.type_flag') }}" aria-label="{{ __('dps.type_flag') }}">
                             <button type="submit" class="btn btn-sm btn-outline-primary flex-shrink-0">
                                 <i class="fas fa-save"></i>
                             </button>
@@ -129,6 +136,9 @@
                         @if($item->CONVENTION)<i class="fas fa-check text-success"></i>@else<i class="fas fa-times text-muted"></i>@endif
                     </td>
                     <td class="text-center align-middle">
+                        @if($item->TE_DPS)<i class="fas fa-check text-success"></i>@else<i class="fas fa-times text-muted"></i>@endif
+                    </td>
+                    <td class="text-center align-middle">
                         <a href="{{ route('admin.references.event-type.statistics', $item->TE_CODE) }}" class="btn btn-sm btn-outline-secondary py-0" title="{{ __('admin.references.event_type.col_stats') }}">
                             <i class="fas fa-chart-bar me-1"></i>{{ $item->stats_count }}
                         </a>
@@ -138,7 +148,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="9" class="text-center text-muted py-4">{{ __('admin.references.event_type.empty') }}</td></tr>
+                <tr><td colspan="10" class="text-center text-muted py-4">{{ __('admin.references.event_type.empty') }}</td></tr>
             @endforelse
             </tbody>
         </table>

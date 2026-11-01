@@ -90,9 +90,9 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'download_addon.php', fn () => redirect()->route('admin.plugins'))->middleware('permission:14')->name('legacy_bridge.download_addon');
     Route::match(['GET', 'POST'], 'download_module.php', fn () => redirect()->route('admin.plugins'))->middleware('permission:14')->name('legacy_bridge.download_module');
     Route::match(['GET', 'POST'], 'download_package.php', fn () => redirect()->route('admin.plugins'))->middleware('permission:14')->name('legacy_bridge.download_package');
-    Route::match(['GET', 'POST'], 'dps.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.dps');
-    Route::match(['GET', 'POST'], 'dps_calc.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.dps_calc');
-    Route::match(['GET', 'POST'], 'dps_save.php', [LegacyBridgeController::class, 'show'])->middleware('permission:15')->name('legacy_bridge.dps_save');
+    Route::match(['GET', 'POST'], 'dps.php', LegacyBridgeController::to('event.show', ['evenement'], 'event.index'))->middleware('permission:0')->name('legacy_bridge.dps');
+    Route::match(['GET', 'POST'], 'dps_calc.php', LegacyBridgeController::to('event.show', ['evenement'], 'event.index'))->middleware('permission:0')->name('legacy_bridge.dps_calc');
+    Route::match(['GET', 'POST'], 'dps_save.php', LegacyBridgeController::to('event.show', ['evenement'], 'event.index'))->middleware('permission:15')->name('legacy_bridge.dps_save');
     Route::match(['GET', 'POST'], 'edit_categorie.php', fn () => redirect()->route('admin.references.equipment-category'))->middleware('permission:5')->name('legacy_bridge.edit_categorie');
     Route::match(['GET', 'POST'], 'edit_categorie_consommable.php', LegacyBridgeController::to('admin.references.consumable-category', []))->middleware('permission:18')->name('legacy_bridge.edit_categorie_consommable');
     Route::match(['GET', 'POST'], 'edit_categorie_grades.php', LegacyBridgeController::to('admin.references.grade-category', []))->middleware('permission:18')->name('legacy_bridge.edit_categorie_grades');

@@ -19,6 +19,10 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- Dimensionnement DPS: on activities of a type marked "Dimensionnement DPS" (Paramétrage ▸ Types
+  d'activité), fill in the national risk grid (public, activity, site, response time, actors) to
+  get the type of first-aid post, the number of first-aiders, a split into sectors, posts, teams
+  and pairs, and the minimum staff of the activity.
 - Communication ▸ Chat is now part of OpenBrigade: messages appear without reloading, the
   members on the chat are listed, and a counter in the top bar shows unread messages.
 - Documents attachés: attach files to a member, a vehicle, an equipment or an activity, choose

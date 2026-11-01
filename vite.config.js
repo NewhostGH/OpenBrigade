@@ -18,6 +18,7 @@ export default defineConfig({
                 'resources/js/ob-diploma-editor.js',
                 'resources/js/ob-mini-map.js',
                 'resources/js/ob-chat.js',
+                'resources/js/ob-dps.js',
                 'resources/js/ob-qualif-bulk.js',
                 'resources/js/ob-postal-code.js',
                 'resources/js/ob-pdf-attestation.js',

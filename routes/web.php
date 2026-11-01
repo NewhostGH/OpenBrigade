@@ -30,6 +30,7 @@ use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\EventBillingController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventConventionController;
+use App\Http\Controllers\EventDpsController;
 use App\Http\Controllers\EventFeedController;
 use App\Http\Controllers\EventSeatController;
 use App\Http\Controllers\EventStatisticsController;
@@ -138,6 +139,9 @@ Route::middleware('auth')->group(function () {
     Route::delete('/events/{code}', [EventController::class, 'destroy'])->name('event.destroy')->middleware('permission:19');
     Route::post('/events/{code}/duplicate', [EventController::class, 'duplicate'])->name('event.duplicate')->middleware('permission:15');
     Route::post('/events/{code}/notify/{action}', [EventController::class, 'notify'])->whereIn('action', ['enroll', 'closed', 'canceled'])->name('event.notify')->middleware('permission:15');
+    // DPS sizing (#54): rights checked in the controller.
+    Route::post('/events/{code}/dps/preview', [EventDpsController::class, 'preview'])->whereNumber('code')->name('event.dps.preview')->middleware('permission:0');
+    Route::put('/events/{code}/dps', [EventDpsController::class, 'save'])->whereNumber('code')->name('event.dps.save')->middleware('permission:0');
     // Statistics and consumables of an activity (#123): rights checked in the controller.
     Route::put('/events/{code}/statistics', [EventStatisticsController::class, 'saveStatistics'])->whereNumber('code')->name('event.statistics.save')->middleware('permission:0');
     Route::post('/events/{code}/consumables', [EventStatisticsController::class, 'addConsumable'])->whereNumber('code')->name('event.consumable.store')->middleware('permission:0');
