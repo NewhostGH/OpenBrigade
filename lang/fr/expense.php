@@ -121,6 +121,7 @@ return [
     'filter_all_sections' => 'Toutes les sections',
     'filter_national' => 'Notes nationales uniquement',
     'filter_show' => 'Afficher',
+    'reports_link' => 'Rapports',
     'count' => '{0} Aucune note|{1} 1 note|[2,*] :count notes',
     'export' => [
         'number' => 'Numéro',

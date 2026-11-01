@@ -3,7 +3,8 @@
 @section('title', __('billing.report.title') . ' | ' . config('app.name'))
 
 @section('content')
-<x-ob-breadcrumb :items="[['label' => __('billing.report.title')]]"/>
+<x-ob-breadcrumb :items="[['label' => __('reports.title'), 'url' => route('reports.index')], ['label' => __('reports.tab_billing')]]"/>
+@include('reports._tabs', ['active' => 'billing'])
 
 @php
     $query = ['report' => $report, 'from' => $from, 'to' => $to, 'section' => $section ?: null, 'type' => $type, 'no_reinforcements' => $reinforcements ? null : 1];

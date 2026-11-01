@@ -32,7 +32,8 @@ _Changes landing after 6.0.0 are listed here._
   status…), optionally group by one or two columns to count and total hours or kilometres, then
   show, print or export to XLS / CSV. Reports can be saved, for yourself or shared; ten ready-made
   ones cover the most used eBrigade reports (headcount per section, hours per person, expired
-  competences, vehicle deadlines…).
+  competences, vehicle deadlines…). Billing and expense-note reports are tabs of the same page;
+  the Clients ▸ Suivi de facturation menu entry is gone (its address redirects).
 - Diplomas, replacing eBrigade's:
   - Administration ▸ Modèles de documents ▸ Diplômes (permission 54): for each competence with a
     diploma, drag its fields (name, birth date, diploma number, dates, trainers, signature, custom
@@ -65,8 +66,9 @@ _Changes landing after 6.0.0 are listed here._
   are set in Administration ▸ Paramétrage ▸ Types de frais.
   - Each note downloads as a PDF on the section letterhead: beneficiary, activity, lines, total
     and who created, validated and reimbursed it, with room to sign.
-  - The list filters by period, section, status and national notes, with a total and XLS / CSV
-    export, replacing eBrigade's expense-note reports.
+  - Statistiques ▸ Reporting ▸ Notes de frais filters notes by period, section, status and
+    national notes, with a total and XLS / CSV export, replacing eBrigade's expense-note reports.
+    The Notes de frais list filters by status.
   - Whoever gave the first validation cannot give the second. Administration ▸ Configuration ▸
     Options ▸ "Notes de frais : deuxième validation" (on by default) can make one validation
     enough.
@@ -78,7 +80,7 @@ _Changes landing after 6.0.0 are listed here._
   - Fiscal: on a member's profile, the certificate of dues paid last year for the income-tax
     reduction, net of rejected payments; unavailable while rejections remain to be settled,
     except for treasury (permission 159).
-- Clients ▸ Suivi de facturation (accounting, permission 29): the eBrigade billing reports,
+- Statistiques ▸ Reporting ▸ Facturation (accounting, permission 29): the eBrigade billing reports,
   for a period, a section and an activity type, with totals and XLS / CSV export: commercial
   follow-up, quote-to-payment recap, activities to invoice, unpaid activities, unpaid invoices,
   paid invoices, all invoices, turnover (with or without reinforcements), money received

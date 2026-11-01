@@ -45,9 +45,26 @@ class ExpenseNoteController extends Controller
 
     public function index(Request $request): View
     {
+        return $this->listing($request, false);
+    }
+
+    /** Statistiques ▸ Reporting ▸ Notes de frais: the legacy 1note_* reports (period, section, national, exports). */
+    public function report(Request $request): View
+    {
+        abort_unless($this->seesOthers($request->user()), 403);
+
+        return $this->listing($request, true);
+    }
+
+    private function listing(Request $request, bool $report): View
+    {
         $user = $request->user();
         abort_unless($this->mayUse($user), 403);
         $filters = $this->filters($request);
+        if (! $report) {
+            // The list only filters by status; period, section and national notes are reporting filters.
+            $filters = array_merge($filters, ['from' => null, 'to' => null, 'section' => 0, 'sections' => $this->scope->visibleSectionIds(), 'national' => false]);
+        }
         $notes = $this->notes->list($user, $filters);
 
         return view('expense.index', [
@@ -57,6 +74,8 @@ class ExpenseNoteController extends Controller
             'filters' => $filters,
             'sectionOptions' => $this->seesOthers($user) ? $this->scope->options(ignoreChosen: true) : [],
             'canCreate' => $user->hasPermission(77),
+            'report' => $report,
+            'reportUrl' => $this->seesOthers($user) ? route('reports.expenses') : null,
         ]);
     }
 

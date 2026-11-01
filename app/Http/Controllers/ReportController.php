@@ -17,6 +17,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\FeatureService;
 use App\Services\ReportBuilderService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
@@ -37,9 +38,14 @@ class ReportController extends Controller
         private readonly SectionScopeService $scope,
     ) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $user = $request->user();
+        if (! $user->hasPermission(27)) {
+            abort_unless($user->hasPermission(29) && app(FeatureService::class)->isEnabled('client'), 403);
+
+            return redirect()->route('billing.reports');
+        }
         $saved = $request->filled('report') ? $this->reports->find((int) $request->query('report'), $user) : null;
         $def = $this->definition($request, $saved);
         $subjects = $this->reports->subjects();

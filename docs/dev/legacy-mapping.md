@@ -466,7 +466,7 @@ module names only; `images/` mapped at folder granularity.
 | ----------------------- | ----------------------------------------------------------------------------------------------- |
 | `export.php`            | `ReportController` + `ReportBuilderService` (Statistiques ▸ Reporting, `/statistics/reports`): report builder over `ReportCatalogue` subjects, saved and ready-made reports (`ob_report`) |
 | `export-html.php`       | Reporting ▸ Imprimer (browser print of the result)                                              |
-| `export-sql.php`        | Partly: "facturation" group → `BillingReportController` + `BillingReportService`; `1note_*` / `1notN_*` → Notes de frais filters + XLS/CSV (`ExpenseNoteController::export`); other generic reports → report builder subjects (`ReportCatalogue`); organisation-specific ones (union, Protection Civile, SOAP) not ported |
+| `export-sql.php`        | Partly: "facturation" group → `BillingReportController` + `BillingReportService`; `1note_*` / `1notN_*` → Reporting ▸ Notes de frais (`ExpenseNoteController::report` / `export`); other generic reports → report builder subjects (`ReportCatalogue`); organisation-specific ones (union, Protection Civile, SOAP) not ported |
 | `export-sql-liste.php`  | Replaced by the report builder: subject, columns, filters, grouping instead of a fixed list     |
 | `export-tcd.php`        | Reporting grouping (up to two "regrouper par" columns with count and sums) + XLS export          |
 | `export-txt.php`        | Reporting ▸ CSV                                                                                  |

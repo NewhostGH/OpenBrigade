@@ -72,7 +72,7 @@ app/
   | `DutyAutoFillService`     | "Remplir" a duty roster: competence slots, availability per half-day, legacy select_pid scoring |
   | `VehicleSeatService`      | Crew seats per shift (`evenement_piquets_feu`): roles per vehicle type, one seat per person, automatic seating |
   | `EventBillingService`     | Activity billing (`evenement_facturation*`): quote, invoice, reminder, payment, lines with optional VAT, numbering, stage |
-  | `BillingReportService`    | Clients ▸ Suivi de facturation: the legacy export-sql.php billing reports (typed columns, money totals) |
+  | `BillingReportService`    | Statistiques ▸ Reporting ▸ Facturation: the legacy export-sql.php billing reports (typed columns, money totals) |
   | `AttestationService`      | Training and fiscal attestations as page texts for `ob-pdf-attestation.js` (letterhead, section signature) |
   | `ExpenseNoteService`      | Expense notes (`note_de_frais*`): lines, numbering, workflow CRE→ATTV→VAL/VAL1→VAL2→REMB, rejection, receipts, engine notifications, report filters and export columns, PDF data for `ob-pdf-expense.js` |
   | `ReportBuilderService`    | Statistiques ▸ Reporting: validates and runs report definitions over `App\Support\Reports\ReportCatalogue` (subjects: base query, whitelisted column expressions, filters, section and date columns), saved reports `ob_report`. New report data: add a subject or a column there |

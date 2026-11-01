@@ -172,3 +172,30 @@ test('ready-made reports are shared and run; own reports are managed by their ow
     $result = $service->run($service->normalize(json_decode($predefined->definition, true)));
     expect($result['rows'])->toBe([['section' => 'D26 - Drôme', '_count' => 2]]);
 });
+
+test('billing and expense reports are tabs of Reporting; the old billing URL redirects', function () {
+    expect(route('billing.reports'))->toEndWith('/statistics/reports/billing')
+        ->and(route('reports.expenses'))->toEndWith('/statistics/reports/expenses');
+
+    $redirect = collect(app('router')->getRoutes()->getRoutes())->first(fn ($r) => $r->uri() === 'billing/reports');
+    expect($redirect)->not->toBeNull()
+        ->and($redirect->defaults['destination'] ?? null)->toBe('/statistics/reports/billing');
+
+    $find = function (mixed $node, string $key) use (&$find): ?array {
+        if (! is_array($node)) {
+            return null;
+        }
+        if (($node['key'] ?? null) === $key) {
+            return $node;
+        }
+        foreach ($node as $child) {
+            if (($hit = $find($child, $key)) !== null) {
+                return $hit;
+            }
+        }
+
+        return null;
+    };
+    expect($find(config('navigation'), 'companies.billing'))->toBeNull()
+        ->and($find(config('navigation'), 'stats.reporting')['permission'])->toBe([27, 29]);
+});

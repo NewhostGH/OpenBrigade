@@ -693,15 +693,18 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{id}/receipts/{name}', 'receiptDestroy')->whereNumber('id')->name('receipt.destroy');
     });
     // Statistiques ▸ Reporting (#38): report builder, replaces export.php
+    // Reporting opens on the first tab the user may use (Rapports 27, Facturation 29).
+    Route::get('/statistics/reports', [ReportController::class, 'index'])->name('reports.index')->middleware('permission:0');
     Route::middleware('permission:27')->prefix('/statistics/reports')->name('reports.')->controller(ReportController::class)->group(function (): void {
-        Route::get('/', 'index')->name('index');
         Route::get('/export/{format}', 'export')->whereIn('format', ['xls', 'csv'])->name('export');
         Route::post('/', 'store')->name('store');
         Route::delete('/{id}', 'destroy')->whereNumber('id')->name('destroy');
     });
     // Suivi de facturation (replaces the "facturation" reports of export-sql.php)
-    Route::get('/billing/reports', [BillingReportController::class, 'index'])->name('billing.reports')->middleware(['permission:29', 'feature:client']);
-    Route::get('/billing/reports/export/{format}', [BillingReportController::class, 'export'])->whereIn('format', ['xls', 'csv'])->name('billing.reports.export')->middleware(['permission:29', 'feature:client']);
+    Route::get('/statistics/reports/billing', [BillingReportController::class, 'index'])->name('billing.reports')->middleware(['permission:29', 'feature:client']);
+    Route::get('/statistics/reports/billing/export/{format}', [BillingReportController::class, 'export'])->whereIn('format', ['xls', 'csv'])->name('billing.reports.export')->middleware(['permission:29', 'feature:client']);
+    Route::redirect('/billing/reports', '/statistics/reports/billing');
+    Route::get('/statistics/reports/expenses', [ExpenseNoteController::class, 'report'])->name('reports.expenses')->middleware(['permission:0', 'feature:notes']);
     Route::get('/billable-elements', [BillableElementController::class, 'index'])->name('billable-element.index')->middleware(['permission:29', 'feature:client']);
     Route::post('/billable-elements', [BillableElementController::class, 'store'])->name('billable-element.store')->middleware(['permission:29', 'feature:client']);
     Route::patch('/billable-elements/{billableElement}', [BillableElementController::class, 'update'])->name('billable-element.update')->middleware(['permission:29', 'feature:client']);

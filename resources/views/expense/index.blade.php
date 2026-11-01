@@ -3,7 +3,12 @@
 @section('title', __('expense.title') . ' | ' . config('app.name'))
 
 @section('content')
-<x-ob-breadcrumb :items="[['label' => __('expense.title')]]"/>
+@if ($report)
+    <x-ob-breadcrumb :items="[['label' => __('reports.title'), 'url' => route('reports.index')], ['label' => __('expense.title')]]"/>
+    @include('reports._tabs', ['active' => 'expenses'])
+@else
+    <x-ob-breadcrumb :items="[['label' => __('expense.title')]]"/>
+@endif
 
 @php
     $badge = ['CRE' => 'ob-badge-archive', 'ATTV' => 'ob-badge-int', 'VAL' => 'ob-badge-int', 'VAL1' => 'ob-badge-int', 'VAL2' => 'ob-badge-int', 'REMB' => 'ob-badge-actif', 'REJ' => 'ob-badge-bloqued', 'ANN' => 'ob-badge-archive'];
@@ -16,24 +21,29 @@
         @endphp
         <x-slot:actions>
             <div class="d-flex gap-2">
-                <a href="{{ route('expense.export', ['format' => 'xls'] + $query) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-file-excel me-1"></i>XLS</a>
-                <a href="{{ route('expense.export', ['format' => 'csv'] + $query) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-file-csv me-1"></i>CSV</a>
-                @if ($canCreate)
+                @if ($report)
+                    <a href="{{ route('expense.export', ['format' => 'xls'] + $query) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-file-excel me-1"></i>XLS</a>
+                    <a href="{{ route('expense.export', ['format' => 'csv'] + $query) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-file-csv me-1"></i>CSV</a>
+                @elseif ($reportUrl)
+                    <a href="{{ $reportUrl }}" class="btn btn-sm btn-outline-secondary text-nowrap"><i class="fas fa-table me-1"></i>{{ __('expense.reports_link') }}</a>
+                @endif
+                @if (! $report && $canCreate)
                     <a href="{{ route('expense.create') }}" class="btn btn-sm btn-success text-nowrap"><i class="fas fa-plus me-1"></i>{{ __('expense.new') }}</a>
                 @endif
             </div>
         </x-slot:actions>
 
-        <form method="GET" action="{{ route('expense.index') }}" class="row g-2 align-items-end mb-3">
+        <form method="GET" action="{{ $report ? route('reports.expenses') : route('expense.index') }}" class="row g-2 align-items-end mb-3">
             <div class="col-md-2">
                 <label class="form-label form-label-sm" for="status">{{ __('expense.col_status') }}</label>
-                <select name="status" id="status" class="form-select form-select-sm">
+                <select name="status" id="status" class="form-select form-select-sm" @if (! $report) onchange="this.form.submit()" @endif>
                     <option value="">{{ __('expense.all_statuses') }}</option>
                     @foreach ($statuses as $code)
                         <option value="{{ $code }}" @selected($filters['status'] === $code)>{{ __('expense.status.'.$code) }}</option>
                     @endforeach
                 </select>
             </div>
+            @if ($report)
             <div class="col-auto">
                 <label class="form-label form-label-sm" for="from">{{ __('expense.filter_from') }}</label>
                 <input type="date" class="form-control form-control-sm" id="from" name="from" value="{{ $filters['from'] }}">
@@ -57,10 +67,11 @@
                     <label class="form-check-label" for="national" style="font-size:var(--font-size-sm);">{{ __('expense.filter_national') }}</label>
                 </div>
             @endif
+            <div class="col-auto"><button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-search me-1"></i>{{ __('expense.filter_show') }}</button></div>
+            @endif
             @if ($filters['person'])
                 <input type="hidden" name="person" value="{{ $filters['person'] }}">
             @endif
-            <div class="col-auto"><button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-search me-1"></i>{{ __('expense.filter_show') }}</button></div>
         </form>
 
         @if ($notes->isEmpty())
