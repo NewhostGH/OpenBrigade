@@ -19,6 +19,8 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- Administration ▸ Maintenance: apply pending migrations after an update from the browser, with
+  a backup first, and see when the code version differs from the installed one.
 - Personal data (GDPR): download all your data from Mon compte ▸ Charte; export a member's data
   or anonymise a former member from their page; set retention periods for former members and
   victim identities (Configuration ▸ Technique), applied by a monthly purge. Opening another

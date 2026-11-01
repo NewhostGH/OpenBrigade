@@ -312,6 +312,7 @@ Route::middleware('auth')->group(function () {
     // Maintenance (upgrade.php superseded by artisan migrate)
     Route::get('/admin/maintenance', [MaintenanceController::class, 'index'])->name('admin.maintenance')->middleware('permission:14');
     Route::post('/admin/maintenance/clear-caches', [MaintenanceController::class, 'clearCaches'])->name('admin.maintenance.clear-caches')->middleware('permission:14');
+    Route::post('/admin/maintenance/migrate', [MaintenanceController::class, 'migrate'])->name('admin.maintenance.migrate')->middleware('permission:14');
     Route::post('/admin/maintenance/optimize-db', [MaintenanceController::class, 'optimizeDatabase'])->name('admin.maintenance.optimize-db')->middleware('permission:14');
     Route::post('/admin/maintenance/prune-logs', [MaintenanceController::class, 'pruneLogs'])->name('admin.maintenance.prune-logs')->middleware('permission:14');
     Route::post('/admin/maintenance/telemetry', [MaintenanceController::class, 'sendTelemetry'])->name('admin.maintenance.telemetry')->middleware('permission:14');
