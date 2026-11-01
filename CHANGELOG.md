@@ -26,6 +26,13 @@ _Changes landing after 6.0.0 are listed here._
 
   The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
   the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
+- Statistiques ▸ Reporting, replacing eBrigade's list of fixed reports with a report builder:
+  choose a subject (members, participations, activities, competences, training, vehicles,
+  equipment, clients, sections), the columns and the filters (section and sub-sections, period,
+  status…), optionally group by one or two columns to count and total hours or kilometres, then
+  show, print or export to XLS / CSV. Reports can be saved, for yourself or shared; ten ready-made
+  ones cover the most used eBrigade reports (headcount per section, hours per person, expired
+  competences, vehicle deadlines…).
 - Diplomas, replacing eBrigade's:
   - Administration ▸ Modèles de documents ▸ Diplômes (permission 54): for each competence with a
     diploma, drag its fields (name, birth date, diploma number, dates, trainers, signature, custom

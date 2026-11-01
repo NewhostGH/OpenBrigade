@@ -51,6 +51,7 @@ use App\Http\Controllers\PlanningController;
 use App\Http\Controllers\PluginController;
 use App\Http\Controllers\ReferenceController;
 use App\Http\Controllers\ReplacementController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReposController;
 use App\Http\Controllers\SetupController;
 use App\Http\Controllers\ShortcutController;
@@ -690,6 +691,13 @@ Route::middleware('auth')->group(function () {
         Route::post('/{id}/receipts', 'receiptStore')->whereNumber('id')->name('receipt.store');
         Route::get('/{id}/receipts/{name}', 'receipt')->whereNumber('id')->name('receipt');
         Route::delete('/{id}/receipts/{name}', 'receiptDestroy')->whereNumber('id')->name('receipt.destroy');
+    });
+    // Statistiques ▸ Reporting (#38): report builder, replaces export.php
+    Route::middleware('permission:27')->prefix('/statistics/reports')->name('reports.')->controller(ReportController::class)->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::get('/export/{format}', 'export')->whereIn('format', ['xls', 'csv'])->name('export');
+        Route::post('/', 'store')->name('store');
+        Route::delete('/{id}', 'destroy')->whereNumber('id')->name('destroy');
     });
     // Suivi de facturation (replaces the "facturation" reports of export-sql.php)
     Route::get('/billing/reports', [BillingReportController::class, 'index'])->name('billing.reports')->middleware(['permission:29', 'feature:client']);

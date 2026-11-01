@@ -49,7 +49,6 @@ Builds on the notification engine (`NotificationEngine`, [docs/admin/notificatio
 
 ### Statistique (STAT)
 
-- [ ] Custom exports (XLS, TCD, HTML, TXT, SQL)
 
 ### Organisation (ORGA)
 

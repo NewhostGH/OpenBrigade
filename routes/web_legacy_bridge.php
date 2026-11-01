@@ -172,7 +172,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'export-tcd.php', [LegacyBridgeController::class, 'show'])->middleware('permission:27')->name('legacy_bridge.export_tcd');
     Route::match(['GET', 'POST'], 'export-txt.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.export_txt');
     Route::match(['GET', 'POST'], 'export-xls.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.export_xls');
-    Route::match(['GET', 'POST'], 'export.php', [LegacyBridgeController::class, 'show'])->middleware('permission:27')->name('legacy_bridge.export');
+    Route::match(['GET', 'POST'], 'export.php', fn () => redirect()->route('reports.index'))->middleware('permission:27')->name('legacy_bridge.export');
     Route::match(['GET', 'POST'], 'export_badges.php', [LegacyBridgeController::class, 'show'])->middleware('permission:14')->name('legacy_bridge.export_badges');
     Route::match(['GET', 'POST'], 'feuille_garde.php', fn () => redirect()->route('duty.index'))->name('legacy_bridge.feuille_garde');
     Route::match(['GET', 'POST'], 'formations_xls.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.formations_xls');
