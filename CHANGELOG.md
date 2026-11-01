@@ -19,6 +19,12 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- Activity statistics: Paramétrage ▸ Types d'activité ▸ Statistiques defines the figures of each
+  type (people helped, evacuations…), the activity page records them, and they appear in the
+  annual report and in Reporting (new "Statistiques des activités" subject).
+- Activity consumables: a Consommables section on the activity page takes items from a stock
+  (or records a type alone), adjusts the stock when the quantity changes and puts it back when a
+  line is removed. Reporting gains a "Consommables utilisés" subject.
 - Quick member search in the top bar (name, first name or code), and a native "À propos" page
   (version, licence, credits, links to the documentation and issues).
 - Qualifications ▸ Saisie par compétence: grant, change or remove one competence for many

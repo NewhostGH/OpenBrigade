@@ -95,6 +95,28 @@
             </div>
         </div>
 
+        {{-- ── Activity statistics (#123) ─────────────────────────────────────── --}}
+        @if($figures->isNotEmpty())
+            <div class="ob-bilan-header-title">
+                <i class="fas fa-chart-bar me-2"></i>{{ __('statistics.section_figures') }}
+            </div>
+            <div class="row g-3 mb-4">
+                @foreach($figures as $type => $rows)
+                    <div class="col-md-6 col-lg-4">
+                        <x-ob-card :title="$type" body-class="ob-widget-card-body p-0">
+                            <table class="table table-sm ob-table mb-0">
+                                <tbody>
+                                    @foreach($rows as $r)
+                                        <tr><td>{{ $r->label }}</td><td class="text-end fw-semibold">{{ (int) $r->total }}</td></tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </x-ob-card>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+
         {{-- ── Top participants ────────────────────────────────────────────────── --}}
         <div class="ob-bilan-header-title">
             <i class="fas fa-trophy me-2"></i>{{ __('statistics.section_top10') }}

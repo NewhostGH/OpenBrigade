@@ -74,7 +74,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'delete_event_file.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.delete_event_file');
     Route::match(['GET', 'POST'], 'delete_file.php', LegacyBridgeController::to('document.index', []))->middleware('permission:14')->name('legacy_bridge.delete_file');
     Route::match(['GET', 'POST'], 'delete_message.php', [LegacyBridgeController::class, 'show'])->name('legacy_bridge.delete_message');
-    Route::match(['GET', 'POST'], 'delete_statistique.php', [LegacyBridgeController::class, 'show'])->middleware('permission:18')->name('legacy_bridge.delete_statistique');
+    Route::match(['GET', 'POST'], 'delete_statistique.php', LegacyBridgeController::to('admin.references.event-type'))->middleware('permission:5')->name('legacy_bridge.delete_statistique');
     Route::match(['GET', 'POST'], 'deletePompier.php', [LegacyBridgeController::class, 'show'])->middleware('permission:6')->name('legacy_bridge.deletePompier');
     Route::match(['GET', 'POST'], 'demande_renfort.php', LegacyBridgeController::to('event.show', ['evenement', 'E_CODE', 'event'], 'event.index'))->middleware('permission:41')->name('legacy_bridge.demande_renfort');
     Route::match(['GET', 'POST'], 'departement.php', fn () => redirect()->route('organization.sections'))->name('legacy_bridge.departement');
@@ -108,8 +108,8 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
             : redirect()->route('event.index');
     })->name('legacy_bridge.evenement_choice');
     Route::match(['GET', 'POST'], 'evenement_competences.php', LegacyBridgeController::to('event.show', ['evenement', 'E_CODE', 'event'], 'event.index'))->middleware('permission:0')->name('legacy_bridge.evenement_competences');
-    Route::match(['GET', 'POST'], 'evenement_consommable.php', [LegacyBridgeController::class, 'show'])->middleware('permission:42')->name('legacy_bridge.evenement_consommable');
-    Route::match(['GET', 'POST'], 'evenement_consommable_add.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.evenement_consommable_add');
+    Route::match(['GET', 'POST'], 'evenement_consommable.php', LegacyBridgeController::to('consumable.edit', ['cid'], 'consumable.index'))->middleware('permission:42')->name('legacy_bridge.evenement_consommable');
+    Route::match(['GET', 'POST'], 'evenement_consommable_add.php', LegacyBridgeController::to('event.show', ['evenement'], 'event.index'))->middleware('permission:0')->name('legacy_bridge.evenement_consommable_add');
     Route::match(['GET', 'POST'], 'evenement_detail.php', function (Request $r) {
         $code = $r->query('evenement');
 

@@ -30,6 +30,8 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventConventionController;
 use App\Http\Controllers\EventFeedController;
 use App\Http\Controllers\EventSeatController;
+use App\Http\Controllers\EventStatisticsController;
+use App\Http\Controllers\EventTypeStatisticsController;
 use App\Http\Controllers\ExpenseNoteController;
 use App\Http\Controllers\ExpenseTypeController;
 use App\Http\Controllers\FeatureController;
@@ -134,6 +136,11 @@ Route::middleware('auth')->group(function () {
     Route::delete('/events/{code}', [EventController::class, 'destroy'])->name('event.destroy')->middleware('permission:19');
     Route::post('/events/{code}/duplicate', [EventController::class, 'duplicate'])->name('event.duplicate')->middleware('permission:15');
     Route::post('/events/{code}/notify/{action}', [EventController::class, 'notify'])->whereIn('action', ['enroll', 'closed', 'canceled'])->name('event.notify')->middleware('permission:15');
+    // Statistics and consumables of an activity (#123): rights checked in the controller.
+    Route::put('/events/{code}/statistics', [EventStatisticsController::class, 'saveStatistics'])->whereNumber('code')->name('event.statistics.save')->middleware('permission:0');
+    Route::post('/events/{code}/consumables', [EventStatisticsController::class, 'addConsumable'])->whereNumber('code')->name('event.consumable.store')->middleware('permission:0');
+    Route::patch('/events/{code}/consumables/{line}', [EventStatisticsController::class, 'updateConsumable'])->whereNumber(['code', 'line'])->name('event.consumable.update')->middleware('permission:0');
+    Route::delete('/events/{code}/consumables/{line}', [EventStatisticsController::class, 'removeConsumable'])->whereNumber(['code', 'line'])->name('event.consumable.destroy')->middleware('permission:0');
     // Participant management: inscription, fonction, équipe (permission 10 = inscrire)
     Route::post('/events/{code}/participants', [EventController::class, 'participantStore'])->name('event.participant.store')->middleware('permission:10');
     Route::patch('/events/{code}/participants/{pid}', [EventController::class, 'participantUpdate'])->name('event.participant.update')->middleware('permission:10');
@@ -371,6 +378,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/references/event-type', [ReferenceController::class, 'eventTypeIndex'])->name('admin.references.event-type')->middleware('permission:5');
     Route::post('/admin/references/event-type', [ReferenceController::class, 'eventTypeStore'])->name('admin.references.event-type.store')->middleware('permission:5');
     Route::patch('/admin/references/event-type/{code}', [ReferenceController::class, 'eventTypeUpdate'])->name('admin.references.event-type.update')->middleware('permission:5');
+    Route::get('/admin/references/event-type/{code}/statistics', [EventTypeStatisticsController::class, 'edit'])->name('admin.references.event-type.statistics')->middleware('permission:5');
+    Route::post('/admin/references/event-type/{code}/statistics', [EventTypeStatisticsController::class, 'store'])->name('admin.references.event-type.statistics.store')->middleware('permission:5');
+    Route::put('/admin/references/event-type/{code}/statistics', [EventTypeStatisticsController::class, 'update'])->name('admin.references.event-type.statistics.update')->middleware('permission:5');
+    Route::delete('/admin/references/event-type/{code}/statistics', [EventTypeStatisticsController::class, 'destroy'])->name('admin.references.event-type.statistics.destroy')->middleware('permission:5');
     Route::delete('/admin/references/event-type/{code}', [ReferenceController::class, 'eventTypeDestroy'])->name('admin.references.event-type.destroy')->middleware('permission:5');
     // Type participation
     Route::get('/admin/references/participation-type', [ReferenceController::class, 'participationTypeIndex'])->name('admin.references.participation-type')->middleware('permission:5');

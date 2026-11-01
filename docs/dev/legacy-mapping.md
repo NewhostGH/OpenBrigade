@@ -66,8 +66,8 @@ module names only; `images/` mapped at folder granularity.
 | `evenement_equipes.php`            | `EventController.php` (`equipe*`)                                                            |
 | `evenement_materiel_add.php`       | `EventController.php` (`materielAttach`)                                                     |
 | `evenement_vehicule_add.php`       | `EventController.php` (`vehiculeAttach`)                                                     |
-| `evenement_consommable.php`        | `EventController.php` (consommables)                                                         |
-| `evenement_consommable_add.php`    | `EventController.php`                                                                        |
+| `evenement_consommable.php`        | Redirect → `consumable.edit` (activities using a stock); activity lines: `EventStatisticsController` + `EventConsumableService` |
+| `evenement_consommable_add.php`    | `EventStatisticsController` (`*Consumable`) + `EventConsumableService`, section Consommables of the activity page |
 | `evenement_add_renfort.php`        | `EventController.php` (`renfortAttach`)                                                      |
 | `evenement_multi_renforts.php`     | `EventController.php` (`renfortAttach`)                                                      |
 | `evenement_horaires.php`           | `EventController.php` (horaires)                                                             |
@@ -389,7 +389,7 @@ module names only; `images/` mapped at folder granularity.
 | ------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `bilans.php`              | `app/Http/Controllers/StatisticsController.php` + `resources/views/statistics/index.blade.php`           |
 | `bilan_participation.php` | `StatisticsController.php`                                                                              |
-| `delete_statistique.php`  | `StatisticsController.php`                                                                              |
+| `delete_statistique.php`  | `EventTypeStatisticsController::destroy` + `ActivityStatisticsService` (Types d'activité ▸ Statistiques) |
 | `history.php`             | `app/Http/Controllers/AdminController.php` (`monitoring`) + `resources/views/admin/monitoring.blade.php` |
 | `audit.php`               | `AdminController.php` (`monitoring`)                                                                     |
 

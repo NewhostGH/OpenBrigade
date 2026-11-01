@@ -850,6 +850,8 @@
         </div>
     </div>
 
+    @include('event._statistics-consumables')
+
     {{-- ── Section: Renforts ──────────────────────────────────────────────── --}}
     <div id="section-renforts" data-evt-section data-nav-icon="fas fa-plus-circle" data-nav-label="Renforts" data-nav-badge="{{ count($renforts) ?: '' }}" class="ob-widget-card mb-3">
         <div class="ob-widget-card-header">

@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Event;
 use App\Models\Personnel;
 use App\Models\Section;
+use App\Services\ActivityStatisticsService;
 use App\Services\CompetenceHierarchyService;
 use App\Services\EventBillingService;
+use App\Services\EventConsumableService;
 use App\Services\EventNotificationService;
 use App\Services\FeatureService;
 use App\Services\GeneralSettingService;
@@ -436,6 +438,16 @@ class EventController extends Controller
                 || DB::table('evenement_participation')->where(['E_CODE' => $code, 'P_ID' => auth()->id(), 'EP_ABSENT' => 0])->exists());
         $results = app(TrainingResultService::class);
         $resultsAllowed = $eventRow !== null && $results->applies($eventRow) && $results->canView(auth()->user(), $eventRow);
+        $statsService = app(ActivityStatisticsService::class);
+        $stats = $eventRow !== null && $statsService->applies($eventRow)
+            ? ['fields' => $statsService->forEvent($eventRow), 'canEnter' => $statsService->canEnter(auth()->user(), $eventRow)] : null;
+        $consumableService = app(EventConsumableService::class);
+        $canConsume = $eventRow !== null && $consumableService->canManage(auth()->user(), $eventRow);
+        $consumables = [
+            'lines' => $eventRow !== null ? $consumableService->lines($eventRow) : collect(),
+            'canManage' => $canConsume,
+            'choices' => $canConsume ? $consumableService->choices() : ['stocks' => collect(), 'types' => collect()],
+        ];
         $billingStage = $billingAllowed ? app(EventBillingService::class)->stage(app(EventBillingService::class)->record((int) $code)) : null;
 
         return view('event.show', compact(
@@ -444,7 +456,7 @@ class EventController extends Controller
             'requiredPositions', 'availablePositions', 'activeCount',
             'renfortRequest', 'renfortVehicleTypes', 'renfortMaterials', 'renfortCandidates',
             'optionGroups', 'eventOptions',
-            'eventLog', 'logTypes', 'competences'
+            'eventLog', 'logTypes', 'competences', 'stats', 'consumables'
         ));
     }
 

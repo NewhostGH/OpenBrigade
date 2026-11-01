@@ -36,10 +36,10 @@ The **Backlog** is grouped so earlier groups underpin later ones.
 - [ ] Customizable member badges: fields, layout, designer (#118, after 6.0.0)
 - [ ] Native chat (`chat.php`, #121)
 - [ ] Locate a member on request (share position, #122, later)
-- [ ] Activity statistics and consumables (#123)
+- [x] Activity statistics and consumables (#123)
 - [ ] News and instructions board (#124)
 - [ ] Attachments on members, vehicles, equipment, activities (#125)
-- [ ] Small legacy gaps and bridge redirects (#126)
+- [x] Small legacy gaps and bridge redirects (#126)
 - [ ] Activity and dues documents (PDF), batch direct debits (#127, after the UI redesign)
 
 ### Garde: On-call roster (GAR)

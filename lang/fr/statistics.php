@@ -101,6 +101,7 @@ return [
     'chart_events_month_bilan' => 'Activités par mois',
     'chart_participants_month_bilan' => 'Participants par mois',
     'section_by_type' => 'Répartition par type',
+    'section_figures' => 'Statistiques des activités',
     'activity_types_title' => 'Types d\'activités',
     'activity_types_detail' => 'Détail par type',
     'no_activities' => 'Aucune activité.',

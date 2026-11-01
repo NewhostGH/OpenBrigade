@@ -79,6 +79,7 @@
                     <th class="text-center" style="width:120px;">{{ __('admin.references.event_type.col_mission') }}</th>
                     <th class="text-center" style="width:110px;">{{ __('admin.references.event_type.col_convocations') }}</th>
                     <th class="text-center" style="width:110px;">{{ __('admin.references.event_type.col_convention') }}</th>
+                    <th class="text-center" style="width:110px;">{{ __('admin.references.event_type.col_stats') }}</th>
                     <th style="width:60px;"></th>
                 </tr>
             </thead>
@@ -127,12 +128,17 @@
                     <td class="text-center align-middle">
                         @if($item->CONVENTION)<i class="fas fa-check text-success"></i>@else<i class="fas fa-times text-muted"></i>@endif
                     </td>
+                    <td class="text-center align-middle">
+                        <a href="{{ route('admin.references.event-type.statistics', $item->TE_CODE) }}" class="btn btn-sm btn-outline-secondary py-0" title="{{ __('admin.references.event_type.col_stats') }}">
+                            <i class="fas fa-chart-bar me-1"></i>{{ $item->stats_count }}
+                        </a>
+                    </td>
                     <td class="align-middle text-end">
                         <x-ob-delete-button :action="route('admin.references.event-type.destroy', $item->TE_CODE)" :confirm="__('admin.references.event_type.delete_confirm', ['label' => $item->TE_LIBELLE])"/>
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="8" class="text-center text-muted py-4">{{ __('admin.references.event_type.empty') }}</td></tr>
+                <tr><td colspan="9" class="text-center text-muted py-4">{{ __('admin.references.event_type.empty') }}</td></tr>
             @endforelse
             </tbody>
         </table>

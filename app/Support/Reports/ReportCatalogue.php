@@ -181,6 +181,54 @@ final class ReportCatalogue
                 ],
             ],
 
+            // ── Statistiques des activités (#123) ─────────────────────────────
+            'statistiques' => [
+                'base' => fn () => DB::table('bilan_evenement as be')->join('evenement as e', 'e.E_CODE', '=', 'be.E_CODE')
+                    ->join('type_bilan as tb', fn ($j) => $j->on('tb.TE_CODE', '=', 'e.TE_CODE')->on('tb.TB_NUM', '=', 'be.TB_NUM'))
+                    ->joinSub(DB::table('evenement_horaire')->groupBy('E_CODE')->select('E_CODE', DB::raw('MIN(EH_DATE_DEBUT) as d1')), 'hh', 'hh.E_CODE', '=', 'e.E_CODE')
+                    ->leftJoin('type_evenement as te', 'te.TE_CODE', '=', 'e.TE_CODE')->leftJoin('section as s', 's.S_ID', '=', 'e.S_ID')
+                    ->where('e.E_CANCELED', 0),
+                'sections' => ['activite' => 'e.S_ID'],
+                'date' => 'hh.d1',
+                'columns' => [
+                    'date' => $col('reports.col.date', 'hh.d1', 'date'),
+                    'mois' => $col('reports.col.month', $month('hh.d1'), 'text', true),
+                    'annee' => $col('reports.col.year', $year('hh.d1'), 'text', true),
+                    'activite' => $col('reports.col.activity', 'e.E_LIBELLE', 'text', true),
+                    'type' => $col('reports.col.activity_type', 'te.TE_LIBELLE', 'text', true),
+                    'section' => $col('reports.col.organiser', $section, 'text', true),
+                    'statistique' => $col('reports.col.statistic', 'tb.TB_LIBELLE', 'text', true),
+                    'valeur' => $col('reports.col.value', 'be.BE_VALUE', 'int', false, true),
+                ],
+                'default' => ['type', 'statistique', 'valeur'],
+                'filters' => [
+                    'type' => ['label' => 'reports.col.activity_type', 'type' => 'select', 'options' => $options('type_evenement', 'TE_CODE', 'TE_LIBELLE'),
+                        'apply' => fn (Builder $q, string $v) => $q->where('e.TE_CODE', $v)],
+                ],
+            ],
+
+            // ── Consommables utilisés (#123) ──────────────────────────────────
+            'consommations' => [
+                'base' => fn () => DB::table('evenement_consommable as ec')->join('evenement as e', 'e.E_CODE', '=', 'ec.E_CODE')
+                    ->join('type_consommable as tc', 'tc.TC_ID', '=', 'ec.TC_ID')->leftJoin('categorie_consommable as cc', 'cc.CC_CODE', '=', 'tc.CC_CODE')
+                    ->leftJoin('type_evenement as te', 'te.TE_CODE', '=', 'e.TE_CODE')->leftJoin('section as s', 's.S_ID', '=', 'e.S_ID'),
+                'sections' => ['activite' => 'e.S_ID'],
+                'date' => 'ec.EC_DATE_CONSO',
+                'columns' => [
+                    'date' => $col('reports.col.date', 'ec.EC_DATE_CONSO', 'date'),
+                    'mois' => $col('reports.col.month', $month('ec.EC_DATE_CONSO'), 'text', true),
+                    'annee' => $col('reports.col.year', $year('ec.EC_DATE_CONSO'), 'text', true),
+                    'activite' => $col('reports.col.activity', 'e.E_LIBELLE', 'text', true),
+                    'type' => $col('reports.col.activity_type', 'te.TE_LIBELLE', 'text', true),
+                    'section' => $col('reports.col.organiser', $section, 'text', true),
+                    'consommable' => $col('reports.col.consumable', 'tc.TC_DESCRIPTION', 'text', true),
+                    'categorie' => $col('reports.col.category', 'cc.CC_NAME', 'text', true),
+                    'quantite' => $col('reports.col.quantity', 'ec.EC_NOMBRE', 'int', false, true),
+                ],
+                'default' => ['consommable', 'quantite'],
+                'filters' => [],
+            ],
+
             // ── Compétences ───────────────────────────────────────────────────
             'competences' => [
                 'base' => fn () => DB::table('qualification as q')->join('pompier as p', 'p.P_ID', '=', 'q.P_ID')->join('poste as ps', 'ps.PS_ID', '=', 'q.PS_ID')
