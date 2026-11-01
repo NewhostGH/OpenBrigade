@@ -285,7 +285,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'radier_section.php', [LegacyBridgeController::class, 'show'])->middleware('permission:22')->name('legacy_bridge.radier_section');
     Route::match(['GET', 'POST'], 'rebuild_section_flat.php', [LegacyBridgeController::class, 'show'])->middleware('permission:14')->name('legacy_bridge.rebuild_section_flat');
     Route::match(['GET', 'POST'], 'reminder.php', [LegacyBridgeController::class, 'show'])->middleware('permission:14')->name('legacy_bridge.reminder');
-    Route::match(['GET', 'POST'], 'remplacement_edit.php', [LegacyBridgeController::class, 'show'])->name('legacy_bridge.remplacement_edit');
+    Route::match(['GET', 'POST'], 'remplacement_edit.php', fn (Request $r) => (int) $r->query('rid', 0) > 0 ? redirect()->route('replacement.show', (int) $r->query('rid')) : redirect()->route('replacement.create', array_filter(['event' => (int) $r->query('evenement', 0)])))->name('legacy_bridge.remplacement_edit');
     Route::match(['GET', 'POST'], 'remplacements.php', fn () => redirect()->route('replacement.index'))->name('legacy_bridge.remplacements');
     Route::match(['GET', 'POST'], 'repo_events.php', fn () => redirect()->route('statistics.index'))->name('legacy_bridge.repo_events');
     Route::match(['GET', 'POST'], 'report_cotisations.php', fn () => redirect()->route('statistics.financial-report'))->name('legacy_bridge.report_cotisations');

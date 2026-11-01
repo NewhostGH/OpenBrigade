@@ -313,7 +313,7 @@ module names only; `images/` mapped at folder granularity.
 | `indispo_status.php`    | `UnavailabilityController.php`                                                                     |
 | `indispo_list_xls.php`  | **WIP**                                                                                            |
 | `remplacements.php`     | `app/Http/Controllers/ReplacementController.php` + `resources/views/replacement/index.blade.php`   |
-| `remplacement_edit.php` | `ReplacementController.php` list + XLS/CSV; add / edit still legacy, **WIP** (#120) |
+| `remplacement_edit.php` | `ReplacementController` (`create`, `store`, `show`, `act`) + `ReplacementService` (workflow, swap on approval, `activite.remplacement` notification) |
 | `intervention_edit.php` | **WIP**                                                                                            |
 | `repos_saisie.php`      | `ReposController` (`index`) + `ReposSuggestionService`; bridge redirect |
 | `repos_save.php`        | `ReposController::save` + `WorkAvailabilityService::syncDutyRest` (excuses the matching garde shift); bridge redirect |

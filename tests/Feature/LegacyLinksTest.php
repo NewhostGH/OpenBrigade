@@ -7,7 +7,7 @@
  */
 
 test('views and menus only link to legacy pages that have no native version yet', function () {
-    $allowed = ['remplacement_edit.php', 'chat.php'];
+    $allowed = ['chat.php'];
     $files = [config_path('navigation.php')];
     foreach ([resource_path('views'), resource_path('js')] as $dir) {
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS)) as $file) {

@@ -233,6 +233,10 @@ Route::middleware('auth')->group(function () {
     // Repos (régime de travail mixte): monthly Jour/Nuit half-day rest grid.
     Route::get('/rest', [ReposController::class, 'index'])->name('repos.index')->middleware(['permission:0', 'feature:disponibilites']);
     Route::post('/rest', [ReposController::class, 'save'])->name('repos.save')->middleware(['permission:0', 'feature:disponibilites']);
+    Route::get('/replacements/create', [ReplacementController::class, 'create'])->name('replacement.create')->middleware(['permission:41', 'feature:remplacements']);
+    Route::post('/replacements', [ReplacementController::class, 'store'])->name('replacement.store')->middleware(['permission:41', 'feature:remplacements']);
+    Route::get('/replacements/{id}', [ReplacementController::class, 'show'])->whereNumber('id')->name('replacement.show')->middleware(['permission:0', 'feature:remplacements']);
+    Route::post('/replacements/{id}/{action}', [ReplacementController::class, 'act'])->whereNumber('id')->whereIn('action', ['update', 'accept', 'refuse', 'approve', 'reject', 'delete'])->name('replacement.act')->middleware(['permission:0', 'feature:remplacements']);
     Route::get('/replacements', [ReplacementController::class, 'index'])->name('replacement.index')->middleware(['permission:0', 'feature:remplacements']);
     Route::get('/replacements/export/xls', [ReplacementController::class, 'exportXls'])->name('replacement.export.xls')->middleware(['permission:0', 'feature:remplacements']);
     Route::get('/replacements/export/csv', [ReplacementController::class, 'exportCsv'])->name('replacement.export.csv')->middleware(['permission:0', 'feature:remplacements']);

@@ -26,6 +26,12 @@ _Changes landing after 6.0.0 are listed here._
 
   The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
   the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
+- Remplacements: ask to be replaced on an activity (all of it or one part), from the
+  Remplacements page or the activity's "Remplacement" button, with a proposed substitute among the
+  free members of the section; the substitute accepts or declines, the activity's manager approves
+  or rejects. Approval swaps them on the activity (absence excused, places and crew seats taken
+  over). Each step is e-mailed (Administration ▸ Notifications). Requests without a substitute yet,
+  or for a whole activity, now show in the list.
 - Garde ▸ Astreintes: add, edit and delete an on-call period (role, section, person, start and
   end), replacing eBrigade's form. The role is one of the section roles of the organisation.
 - Clients: add, edit and delete in OpenBrigade, with the client's responsables (referring

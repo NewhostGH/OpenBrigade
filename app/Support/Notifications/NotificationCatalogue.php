@@ -83,6 +83,9 @@ final class NotificationCatalogue
             'activite.inscription_exterieure' => $activity($person),
             'activite.rappel' => $activity(array_merge($person, ['participation.commentaire'])),
             'activite.statistiques_manquantes' => $activity(),
+            'activite.remplacement' => array_merge_recursive($activity(['remplacement.statut', 'remplacement.remplace', 'remplacement.remplacant', 'remplacement.periode', 'remplacement.lien']), [
+                'roles' => ['remplace', 'remplacant'],
+            ]),
             'activite.formation_resultats' => $training,
             'activite.diplomes_a_imprimer' => $training,
             'activite.devis' => [

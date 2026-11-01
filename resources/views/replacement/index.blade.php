@@ -28,10 +28,11 @@
     :export-xls-url="route('replacement.export.xls', request()->query())"
     :export-csv-url="route('replacement.export.csv', request()->query())">
 
-    {{-- TODO: Migrate code --}}
-    <a href="{{ url('/legacy/remplacement_edit.php') }}" class="btn btn-sm btn-primary">
-        <i class="fas fa-plus me-1"></i> Demander un remplacement
-    </a>
+    @if (auth()->user()->hasPermission(41))
+        <a href="{{ route('replacement.create') }}" class="btn btn-sm btn-primary">
+            <i class="fas fa-plus me-1"></i> {{ __('replacement.new') }}
+        </a>
+    @endif
 </x-ob-toolbar>
 
 <x-ob-commandbar table-id="remplacementTable" :total="$items->total()" total-label="remplacement">
@@ -41,6 +42,7 @@
         storage-key="remplacementColsV2"
         :show-select="false"
         table-id="remplacementTable"
+        row-url-pattern="/replacements/{R_ID}"
     />
     <x-slot:pagination>{{ $items->links() }}</x-slot:pagination>
 </x-ob-commandbar>

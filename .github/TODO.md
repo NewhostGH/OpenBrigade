@@ -34,7 +34,6 @@ The **Backlog** is grouped so earlier groups underpin later ones.
 ### Personnel (PERSO)
 
 - [ ] Customizable member badges: fields, layout, designer (#118, after 6.0.0)
-- [ ] Native add / edit for replacements and on-call (#120; equipment, consumables and clients done)
 - [ ] Native chat (`chat.php`, #121)
 
 ### Garde: On-call roster (GAR)

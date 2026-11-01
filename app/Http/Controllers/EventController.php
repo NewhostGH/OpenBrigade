@@ -8,6 +8,7 @@ use App\Models\Section;
 use App\Services\CompetenceHierarchyService;
 use App\Services\EventBillingService;
 use App\Services\EventNotificationService;
+use App\Services\FeatureService;
 use App\Services\GeneralSettingService;
 use App\Services\ICalExportService;
 use App\Services\ReinforcementTransmissionService;
@@ -426,12 +427,18 @@ class EventController extends Controller
         $paymentModes = DB::table('type_paiement')->orderBy('TP_ID')->pluck('TP_DESCRIPTION', 'TP_ID');
         $billingAllowed = $eventRow !== null && EventBillingController::allowed(auth()->user(), $eventRow);
         $conventionAllowed = $eventRow !== null && EventConventionController::allowed(auth()->user(), $eventRow);
+        // Replacement request: participant or manager of an upcoming, not cancelled activity (#120).
+        $canAskReplacement = $eventRow !== null && app(FeatureService::class)->isEnabled('remplacements') && ! $eventRow->E_CANCELED
+            && auth()->user()->hasPermission(41)
+            && DB::table('evenement_horaire')->where('E_CODE', $code)->where('EH_DATE_DEBUT', '>=', now()->toDateString())->exists()
+            && (auth()->user()->hasPermissionInSection(15, (int) $eventRow->S_ID)
+                || DB::table('evenement_participation')->where(['E_CODE' => $code, 'P_ID' => auth()->id(), 'EP_ABSENT' => 0])->exists());
         $results = app(TrainingResultService::class);
         $resultsAllowed = $eventRow !== null && $results->applies($eventRow) && $results->canView(auth()->user(), $eventRow);
         $billingStage = $billingAllowed ? app(EventBillingService::class)->stage(app(EventBillingService::class)->record((int) $code)) : null;
 
         return view('event.show', compact(
-            'event', 'typeLabel', 'participants', 'candidates', 'vehicules', 'allVehicles', 'seatBoard', 'canSeat', 'billingAllowed', 'billingStage', 'conventionAllowed', 'resultsAllowed', 'canTariff', 'paymentModes',
+            'event', 'typeLabel', 'participants', 'candidates', 'vehicules', 'allVehicles', 'seatBoard', 'canSeat', 'billingAllowed', 'billingStage', 'conventionAllowed', 'resultsAllowed', 'canAskReplacement', 'canTariff', 'paymentModes',
             'functions', 'equipes', 'renforts', 'materiels', 'allMateriels',
             'requiredPositions', 'availablePositions', 'activeCount',
             'renfortRequest', 'renfortVehicleTypes', 'renfortMaterials', 'renfortCandidates',
