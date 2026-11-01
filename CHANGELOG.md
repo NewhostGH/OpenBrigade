@@ -26,6 +26,14 @@ _Changes landing after 6.0.0 are listed here._
 
   The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
   the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
+- Attestations as PDF, on the section letterhead with its signature image, replacing eBrigade's.
+  - Training: on a training activity, "Attestations (PDF)" makes one page per trainee present
+    (trainers left out), and each training on a member's profile has its own attestation. The
+    wording follows the training type (initial, continuing, initiation) and shows the result and
+    the diploma number.
+  - Fiscal: on a member's profile, the certificate of dues paid last year for the income-tax
+    reduction, net of rejected payments; unavailable while rejections remain to be settled,
+    except for treasury (permission 159).
 - Clients ▸ Suivi de facturation (accounting, permission 29): the eBrigade billing reports,
   for a period, a section and an activity type, with totals and XLS / CSV export: commercial
   follow-up, quote-to-payment recap, activities to invoice, unpaid activities, unpaid invoices,

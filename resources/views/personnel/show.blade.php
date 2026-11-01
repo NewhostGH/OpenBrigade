@@ -455,6 +455,13 @@
                                             @if($pf->PS_DESC)
                                                 <small class="text-muted">- {{ $pf->PS_DESC }}</small>
                                             @endif
+                                            @if($canAttest ?? false)
+                                                <button type="button" class="btn btn-xs btn-light py-0 px-1 ms-1 noprint"
+                                                        data-attestation-pdf="{{ route('attestation.record', $pf->PF_ID) }}" data-error="{{ __('attestation.error') }}"
+                                                        title="{{ __('attestation.button_one') }}" aria-label="{{ __('attestation.button_one') }}">
+                                                    <i class="fas fa-file-pdf text-danger"></i>
+                                                </button>
+                                            @endif
                                         </td>
                                         <td>{{ $pf->TF_LIBELLE }}</td>
                                         <td>{{ $pf->PF_DIPLOME ?: __('common.empty_value') }}</td>
@@ -506,6 +513,13 @@
                                 <span class="ob-badge ob-badge-archive ms-1">{{ $cotisations->count() }}</span>
                             @endif</x-slot:title>
                     <x-slot:actions>
+                        @if($fiscalYear ?? null)
+                            <button type="button" class="btn btn-sm btn-outline-secondary noprint me-1"
+                                    data-attestation-pdf="{{ route('attestation.fiscal', [$personnel->P_ID, 'year' => $fiscalYear]) }}" data-error="{{ __('attestation.error') }}"
+                                    title="{{ __('attestation.button_fiscal_hint', ['year' => $fiscalYear]) }}">
+                                <i class="fas fa-file-pdf me-1 text-danger"></i>{{ __('attestation.button_fiscal', ['year' => $fiscalYear]) }}
+                            </button>
+                        @endif
                         <button type="button" class="btn btn-sm btn-success noprint"
                                 data-bs-toggle="modal" data-bs-target="#cotisModal"
                                 onclick="openCotisModal(null)">
@@ -1430,5 +1444,5 @@ function openEditTrainingModal(data) {
 
 @push('scripts')
 <script>window.PERS_SHOW_CONFIG = { cotisUrl: '{{ url('personnel/' . $personnel->P_ID . '/dues') }}', qualUrl: '{{ url('personnel/' . $personnel->P_ID . '/qualifications') }}' };</script>
-@vite(['resources/js/ob-personnel-show.js', 'resources/js/ob-pdf-personnel.js'])
+@vite(['resources/js/ob-personnel-show.js', 'resources/js/ob-pdf-personnel.js', 'resources/js/ob-pdf-attestation.js'])
 @endpush

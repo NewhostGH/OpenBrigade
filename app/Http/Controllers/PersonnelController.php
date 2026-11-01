@@ -30,6 +30,7 @@ use App\Models\Section;
 use App\Models\User;
 use App\Rules\Iban;
 use App\Rules\Phone;
+use App\Services\AttestationService;
 use App\Services\CompetenceHierarchyService;
 use App\Services\CustomFieldService;
 use App\Services\FeatureService;
@@ -666,6 +667,8 @@ class PersonnelController extends Controller
             'homonyms' => $homonyms,
             'tenues' => $tenues,
             'formations' => $formations,
+            'canAttest' => $this->mayAttest($personnel),
+            'fiscalYear' => $this->fiscalYear($personnel),
             'formationTypes' => $formationTypes,
         ]);
     }
@@ -2043,6 +2046,34 @@ class PersonnelController extends Controller
 
         return redirect()->route('personnel.show', $personnel)
             ->with('success', 'Dotation mise à jour.');
+    }
+
+    // ── Attestations (legacy pdf_attestation_*.php) ──────────────────────────
+
+    /** Training attestations: the member, or permission 4 / 48 in their section. */
+    private function mayAttest(Personnel $personnel): bool
+    {
+        $user = auth()->user();
+
+        return (int) $user->P_ID === (int) $personnel->P_ID
+            || $user->hasPermissionInSection(4, (int) $personnel->P_SECTION)
+            || $user->hasPermissionInSection(48, (int) $personnel->P_SECTION);
+    }
+
+    /** Last year, when dues were paid and the viewer may print the fiscal attestation (member or permission 59). */
+    private function fiscalYear(Personnel $personnel): ?int
+    {
+        $user = auth()->user();
+        if ((int) $user->P_ID !== (int) $personnel->P_ID && ! $user->hasPermissionInSection(59, (int) $personnel->P_SECTION)) {
+            return null;
+        }
+        $year = (int) now()->year - 1;
+
+        try {
+            return app(AttestationService::class)->duesPaid((int) $personnel->P_ID, $year) !== null ? $year : null;
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     // ── User preferences (legacy personnel_preferences.php) ──────────────────

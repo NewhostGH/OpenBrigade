@@ -49,6 +49,12 @@
                    class="btn btn-sm btn-outline-secondary" title="{{ __('event.btn_trombinoscope_title') }}">
                     <i class="fas fa-id-badge me-1"></i> {{ __('event.btn_trombinoscope') }}
                 </a>
+                @if($event->TE_CODE === 'FOR' && auth()->user()->hasPermissionInSection(15, (int) $event->S_ID))
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-attestation-pdf="{{ route('attestation.event', $event->E_CODE) }}"
+                            data-error="{{ __('attestation.error') }}" title="{{ __('attestation.button_event_hint') }}">
+                        <i class="fas fa-file-pdf me-1 text-danger"></i>{{ __('attestation.button_event') }}
+                    </button>
+                @endif
                 @if($billingAllowed ?? false)
                     <a href="{{ route('event.billing', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('billing.title') }}">
                         <i class="fas fa-file-invoice-dollar me-1"></i> {{ __('billing.button') }}
@@ -2157,7 +2163,7 @@
 
 @push('scripts')
 <script>window.EVT_SHOW_CONFIG = { participantsUrl: @json(url('/events/' . $event->E_CODE . '/participants')), equipesUrl: @json(url('/events/' . $event->E_CODE . '/teams')) };</script>
-@vite('resources/js/ob-event-show.js')
+@vite(['resources/js/ob-event-show.js', 'resources/js/ob-pdf-attestation.js'])
 @if(auth()->user()->hasPermission(15))
 <script>
 function openEditLogModal(log) {

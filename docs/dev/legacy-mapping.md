@@ -448,8 +448,8 @@ module names only; `images/` mapped at folder granularity.
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `pdf.php`                          | Partly: `pdf=devis|facture|relance|facturepayee` → `EventBillingController::pdfData` + `ob-pdf-billing.js`; other documents **WIP** |
 | `pdf_asa.php`                      | **WIP**                                                                                                                            |
-| `pdf_attestation_fiscale.php`      | **WIP**                                                                                                                            |
-| `pdf_attestation_formation.php`    | **WIP**                                                                                                                            |
+| `pdf_attestation_fiscale.php`      | `AttestationController::fiscal` + `AttestationService::fiscal` (profile ▸ Cotisations) |
+| `pdf_attestation_formation.php`    | `AttestationController` (`event`, `record`) + `AttestationService` (activity and profile ▸ Formations) |
 | `pdf_bilans.php`                   | `StatistiqueController.php` (bilan annuel), client-side pdf-lib (`resources/js/ob-pdf-bilan.js`), **WIP** (parity not verified)  |
 | `pdf_bulletin.php`                 | **WIP**                                                                                                                            |
 | `pdf_carte_adherent.php`           | `PersonnelController.php` (`carteData`) + `PersonnelExportService.php`: client-side pdf-lib (`resources/js/ob-pdf-personnel.js`)  |
