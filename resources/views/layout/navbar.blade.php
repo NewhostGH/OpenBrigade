@@ -41,6 +41,15 @@
         <div class="collapse navbar-collapse ob-nav-right" id="navbarMain">
             <ul class="navbar-nav nav-top">
 
+                {{-- Quick member search (#126, legacy livesearch.php) --}}
+                @if (auth()->user()->hasPermission(40))
+                    <li class="nav-item nav-top-item ob-margin-li d-flex align-items-center position-relative" data-quick-search data-url="{{ route('quick-search') }}">
+                        <input type="search" class="form-control form-control-sm" style="width:180px;" autocomplete="off"
+                               placeholder="{{ __('nav.quick_search') }}" aria-label="{{ __('nav.quick_search') }}">
+                        <div class="list-group position-absolute shadow-sm" style="top:100%;left:0;z-index:1060;min-width:260px;max-height:320px;overflow:auto;" hidden></div>
+                    </li>
+                @endif
+
                 {{-- Active section + role context switchers (always visible) --}}
                 @php
                     $ctxSections = $ctxSections ?? collect();

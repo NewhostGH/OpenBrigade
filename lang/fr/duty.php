@@ -13,6 +13,14 @@ return [
     'title_schedule' => 'Garde de la semaine',
     'title_today' => 'Garde du jour',
     'title_on_call' => 'Garde du mois',
+    'staffing_title' => 'Composer la garde',
+    'staffing_help' => 'Cochez les créneaux de chaque membre puis enregistrez. Les membres déjà inscrits puis les disponibles apparaissent en premier.',
+    'staffing_available' => 'Disponible',
+    'staffing_absent' => 'Absent',
+    'staffing_member' => 'Membre',
+    'staffing_section' => 'Section',
+    'staffing_empty' => 'Aucun membre actif ou aucun créneau pour cette garde.',
+    'staffing_saved' => 'Garde enregistrée : :added inscription(s) ajoutée(s), :removed retirée(s).',
     'title_types' => 'Types de garde',
 
     // Period switcher (day / week / month: all read the same astreinte data)

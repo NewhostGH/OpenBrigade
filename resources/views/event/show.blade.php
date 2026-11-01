@@ -310,12 +310,19 @@
                     <span class="ob-badge ob-badge-archive ms-1">{{ count($participants) }}</span>
                 @endif
             </div>
+            <div class="d-flex gap-1">
+            @if($event->TE_CODE === 'GAR' && app(\App\Services\DutyStaffingService::class)->canStaff(auth()->user(), (object) $event->getAttributes()))
+                <a href="{{ route('duty.staffing', $event->E_CODE) }}" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-th-list me-1"></i> {{ __('duty.staffing_title') }}
+                </a>
+            @endif
             @if(auth()->user()->hasPermission(10) && !$event->E_CLOSED && !$event->E_CANCELED)
                 <button type="button" class="btn btn-sm btn-success"
                         data-bs-toggle="modal" data-bs-target="#addParticipantModal">
                     <i class="fas fa-user-plus me-1"></i> {{ __('event.btn_enroll') }}
                 </button>
             @endif
+            </div>
         </div>
         <div class="ob-widget-card-body p-0">
             @if(count($participants) === 0)

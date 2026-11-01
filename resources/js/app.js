@@ -13,3 +13,4 @@ import './ob-table.js';
 import './ob-lightbox.js';
 import './ob-confirm.js';
 import './ob-form-busy.js';
+import './ob-quick-search.js';

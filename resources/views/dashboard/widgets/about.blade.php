@@ -4,7 +4,7 @@
             <i class="fas fa-external-link-alt"></i>
         </a>
     </x-slot:actions>
-    <a class="ob-dash-about-row" href="{{ config('brigade.wiki_url', 'https://docs.ebrigade.app') }}" target="_blank" rel="noopener">
+    <a class="ob-dash-about-row" href="{{ config('brigade.wiki_url', 'https://github.com/NewhostGH/OpenBrigade/tree/main/docs') }}" target="_blank" rel="noopener">
         <div class="ob-dash-about-icon ob-dash-stat-icon-blue">
             <i class="fas fa-book"></i>
         </div>
@@ -12,7 +12,7 @@
         <i class="fas fa-arrow-right ob-dash-about-arrow"></i>
     </a>
 
-    <a class="ob-dash-about-row" href="{{ config('brigade.community_url', 'https://community.ebrigade.app') }}" target="_blank" rel="noopener">
+    <a class="ob-dash-about-row" href="{{ config('brigade.community_url', 'https://github.com/NewhostGH/OpenBrigade/issues') }}" target="_blank" rel="noopener">
         <div class="ob-dash-about-icon" style="background:var(--color-purple-bg);color:var(--color-purple);">
             <i class="fas fa-hands-helping"></i>
         </div>

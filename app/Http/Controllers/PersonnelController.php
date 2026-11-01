@@ -41,6 +41,7 @@ use App\Services\PermissionResolver;
 use App\Services\PersonnelExportService;
 use App\Services\PreferenceService;
 use App\Services\QrCodeService;
+use App\Services\QualificationService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
 use App\Services\UploadSecurityService;
@@ -417,7 +418,7 @@ class PersonnelController extends Controller
         $items = $this->buildQualificationsQuery($request)->paginate(50)->withQueryString();
 
         return view('personnel.qualifications', compact('items', 'filter')
-            + ['columns' => $this->qualificationsColumns()]);
+            + ['columns' => $this->qualificationsColumns(), 'canBulk' => app(QualificationService::class)->editablePostes($request->user())->isNotEmpty()]);
     }
 
     /**
@@ -556,9 +557,13 @@ class PersonnelController extends Controller
             ->limit(50)
             ->get();
 
+        $qualificationService = app(QualificationService::class);
         $postes = Position::query()
             ->orderBy('TYPE')
-            ->get(['PS_ID', 'TYPE', 'DESCRIPTION', 'PS_EXPIRABLE', 'PS_DIPLOMA', 'PS_RECYCLE']);
+            ->get(['PS_ID', 'TYPE', 'DESCRIPTION', 'PS_EXPIRABLE', 'PS_DIPLOMA', 'PS_RECYCLE', 'F_ID', 'PS_USER_MODIFIABLE']);
+        // Competences the viewer may grant to this member (poste.F_ID in their section).
+        $editableCompetences = $postes->filter(fn ($p) => $qualificationService->canEdit(auth()->user(), (object) $p->getAttributes(), (int) $personnel->P_ID, (int) $personnel->P_SECTION))
+            ->pluck('PS_ID')->map(fn ($id) => (int) $id)->all();
 
         $formations = DB::table('personnel_formation as pf')
             ->join('type_formation as tf', 'tf.TF_CODE', '=', 'pf.TF_CODE')
@@ -652,6 +657,7 @@ class PersonnelController extends Controller
             'company' => $company,
             'participation' => $participation,
             'postes' => $postes,
+            'editableCompetences' => $editableCompetences,
             'typesPaiement' => $typesPaiement,
             'periodes' => $periodes,
             'gps' => $gps,
@@ -995,6 +1001,7 @@ class PersonnelController extends Controller
             'Q_VAL' => ['nullable', 'string', 'max:100'],
             'Q_EXPIRATION' => ['nullable', 'date'],
         ]);
+        $this->authorizeQualification($personnel, (int) $validated['PS_ID']);
 
         $existing = Qualification::where('P_ID', $personnel->P_ID)
             ->where('PS_ID', $validated['PS_ID'])
@@ -1026,6 +1033,7 @@ class PersonnelController extends Controller
             'Q_VAL' => ['nullable', 'string', 'max:100'],
             'Q_EXPIRATION' => ['nullable', 'date'],
         ]);
+        $this->authorizeQualification($personnel, $psId);
 
         Qualification::where('P_ID', $personnel->P_ID)
             ->where('PS_ID', $psId)
@@ -1042,6 +1050,14 @@ class PersonnelController extends Controller
             ->with('success', $this->qualificationSavedMessage(__('personnel.qualification_updated'), $prolonged));
     }
 
+    /** The competence's own permission (poste.F_ID) in the member's section, as in legacy. */
+    private function authorizeQualification(Personnel $personnel, int $psId): void
+    {
+        $service = app(QualificationService::class);
+        $poste = $service->poste($psId);
+        abort_if($poste === null || ! $service->canEdit(auth()->user(), $poste, (int) $personnel->P_ID, (int) $personnel->P_SECTION), 403);
+    }
+
     private function qualificationSavedMessage(string $message, int $prolonged): string
     {
         if ($prolonged === 0) {
@@ -1053,6 +1069,7 @@ class PersonnelController extends Controller
 
     public function destroyQualification(Personnel $personnel, int $psId)
     {
+        $this->authorizeQualification($personnel, $psId);
         Qualification::where('P_ID', $personnel->P_ID)
             ->where('PS_ID', $psId)
             ->delete();

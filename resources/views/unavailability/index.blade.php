@@ -32,6 +32,8 @@
     :title="__('unavailability.page_title')"
     :total="$items->total()"
     :columns="$columns"
+    :export-xls-url="route('unavailability.export.xls', request()->query())"
+    :export-csv-url="route('unavailability.export.csv', request()->query())"
     table-id="indispoTable">
 
     <a href="{{ route('unavailability.create') }}" class="btn btn-sm btn-primary">

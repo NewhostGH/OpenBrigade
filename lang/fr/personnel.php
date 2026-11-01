@@ -413,6 +413,18 @@ return [
     'qual_filter_all' => 'Toutes',
     'qual_filter_expiring' => 'Expirant bientôt',
     'qual_filter_expired' => 'Expirées',
+    'qual_tab_list' => 'Liste',
+    'qual_tab_bulk' => 'Saisie par compétence',
+    'bulk_choose' => 'Choisir une compétence…',
+    'bulk_all_sections' => 'Toutes les sections',
+    'bulk_help' => 'Choisissez une compétence pour l’attribuer, la modifier ou la retirer à plusieurs membres à la fois.',
+    'bulk_empty' => 'Aucun membre actif dans cette sélection.',
+    'bulk_col_member' => 'Membre',
+    'bulk_col_section' => 'Section',
+    'bulk_main' => 'Principale',
+    'bulk_secondary' => 'Secondaire',
+    'bulk_none' => 'Non',
+    'bulk_saved' => '{0} Aucune modification enregistrée.|{1} :count membre mis à jour.|[2,*] :count membres mis à jour.',
 
     // ── Fusion homonymes ──────────────────────────────────────────────────────
     'merge_title' => 'Fusion homonymes',

@@ -22,6 +22,7 @@ use App\Http\Controllers\DocumentTypeController;
 use App\Http\Controllers\DuesController;
 use App\Http\Controllers\DutyController;
 use App\Http\Controllers\DutyRosterController;
+use App\Http\Controllers\DutyStaffingController;
 use App\Http\Controllers\DutyTypeController;
 use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\EventBillingController;
@@ -51,6 +52,8 @@ use App\Http\Controllers\PhotoController;
 use App\Http\Controllers\PlanningController;
 use App\Http\Controllers\PluginController;
 use App\Http\Controllers\PostalCodeController;
+use App\Http\Controllers\QualificationBulkController;
+use App\Http\Controllers\QuickSearchController;
 use App\Http\Controllers\ReferenceController;
 use App\Http\Controllers\ReplacementController;
 use App\Http\Controllers\ReportController;
@@ -216,6 +219,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/duty/monthly/export/xls', [DutyController::class, 'exportOnCallXls'])->name('duty.on-call.export.xls')->middleware('permission:52');
     Route::get('/duty/monthly/export/csv', [DutyController::class, 'exportOnCallCsv'])->name('duty.on-call.export.csv')->middleware('permission:52');
     // Tableau de garde (replaces tableau_garde.php / _create / _status)
+    Route::get('/duty/staffing/{code}', [DutyStaffingController::class, 'edit'])->whereNumber('code')->name('duty.staffing')->middleware('permission:0');
+    Route::post('/duty/staffing/{code}', [DutyStaffingController::class, 'update'])->whereNumber('code')->name('duty.staffing.update')->middleware('permission:0');
     Route::get('/duty/roster', [DutyRosterController::class, 'index'])->name('duty.roster')->middleware('permission:61');
     Route::post('/duty/roster', [DutyRosterController::class, 'store'])->name('duty.roster.store')->middleware('permission:5');
     Route::post('/duty/roster/publish', [DutyRosterController::class, 'publish'])->name('duty.roster.publish')->middleware('permission:5');
@@ -227,6 +232,8 @@ Route::middleware('auth')->group(function () {
     Route::patch('/garde/types/{id}', [DutyTypeController::class, 'update'])->name('duty.types.update')->middleware('permission:5');
     Route::delete('/garde/types/{id}', [DutyTypeController::class, 'destroy'])->name('duty.types.destroy')->middleware('permission:5');
     Route::get('/unavailability', [UnavailabilityController::class, 'index'])->name('unavailability.index')->middleware(['permission:11', 'feature:disponibilites']);
+    Route::get('/unavailability/export/xls', [UnavailabilityController::class, 'exportXls'])->name('unavailability.export.xls')->middleware(['permission:11', 'feature:disponibilites']);
+    Route::get('/unavailability/export/csv', [UnavailabilityController::class, 'exportCsv'])->name('unavailability.export.csv')->middleware(['permission:11', 'feature:disponibilites']);
     Route::get('/unavailability/create', [UnavailabilityController::class, 'create'])->name('unavailability.create')->middleware(['permission:11', 'feature:disponibilites']);
     Route::post('/unavailability', [UnavailabilityController::class, 'store'])->name('unavailability.store')->middleware(['permission:11', 'feature:disponibilites']);
     Route::post('/unavailability/{code}/decide', [UnavailabilityController::class, 'decide'])->name('unavailability.decide')->middleware(['permission:12', 'feature:disponibilites'])->whereNumber('code');
@@ -694,6 +701,8 @@ Route::middleware('auth')->group(function () {
         ->name('personnel.gps.update')->middleware('permission:0');
     Route::get('/personnel/photos', [PersonnelController::class, 'trombinoscope'])->name('personnel.photo-directory')->middleware('permission:0');
     Route::get('/qualifications', [PersonnelController::class, 'qualifications'])->name('personnel.qualifications')->middleware(['permission:56', 'feature:competences']);
+    Route::get('/qualifications/bulk', [QualificationBulkController::class, 'edit'])->name('personnel.qualifications.bulk')->middleware(['permission:56', 'feature:competences']);
+    Route::post('/qualifications/bulk', [QualificationBulkController::class, 'update'])->name('personnel.qualifications.bulk.update')->middleware(['permission:56', 'feature:competences']);
     Route::get('/qualifications/export/xls', [PersonnelController::class, 'exportQualificationsXls'])->name('personnel.qualifications.export.xls')->middleware(['permission:56', 'feature:competences']);
     Route::get('/qualifications/export/csv', [PersonnelController::class, 'exportQualificationsCsv'])->name('personnel.qualifications.export.csv')->middleware(['permission:56', 'feature:competences']);
     Route::get('/companies', [CompanyController::class, 'index'])->name('company.index')->middleware(['permission:29', 'feature:client']);
@@ -739,10 +748,8 @@ Route::middleware('auth')->group(function () {
     Route::patch('/billable-elements/{billableElement}', [BillableElementController::class, 'update'])->name('billable-element.update')->middleware(['permission:29', 'feature:client']);
     Route::delete('/billable-elements/{billableElement}', [BillableElementController::class, 'destroy'])->name('billable-element.destroy')->middleware(['permission:29', 'feature:client']);
     Route::get('/legacy', fn () => redirect()->route('dashboard'))->name('dashboard.legacy');
-    Route::get('/about', function () {
-        // TODO: Migrate code
-        return redirect('/legacy/about.php');
-    })->name('about');
+    Route::view('/about', 'about.index')->name('about');
+    Route::get('/quick-search', QuickSearchController::class)->name('quick-search')->middleware(['permission:40', 'throttle:120,1']);
     Route::post('/shortcuts/toggle', [ShortcutController::class, 'toggle'])->name('shortcuts.toggle');
 
     // Account: combined authentication page (password + 2FA)

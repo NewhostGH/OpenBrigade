@@ -70,6 +70,8 @@ app/
   | `NotificationEngine`     | HTML notifications (`raise(event, NotificationContext)`): targets, templates with `##tags##`, layout, `ob_mail_queue` + `SendQueuedMail` job |
   | `DutyRosterService`       | Duty roster (tableau de garde): monthly GAR activities per duty type, shifts, required competences, rotation, publish/hide/delete |
   | `DutyAutoFillService`     | "Remplir" a duty roster: competence slots, availability per half-day, legacy select_pid scoring |
+  | `DutyStaffingService`     | "Composer la garde" grid of a GAR activity: members of the organising tree with availability and absences per shift, registration sync (permission 6 or chief) |
+  | `QualificationService`    | Who may edit a competence (`poste.F_ID` in the member's section, or self when `PS_USER_MODIFIABLE`) and the bulk entry of one competence for many members |
   | `VehicleSeatService`      | Crew seats per shift (`evenement_piquets_feu`): roles per vehicle type, one seat per person, automatic seating |
   | `EventBillingService`     | Activity billing (`evenement_facturation*`): quote, invoice, reminder, payment, lines with optional VAT, numbering, stage |
   | `BillingReportService`    | Statistiques ▸ Reporting ▸ Facturation: the legacy export-sql.php billing reports (typed columns, money totals) |

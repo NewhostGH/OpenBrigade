@@ -19,6 +19,14 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- Quick member search in the top bar (name, first name or code), and a native "À propos" page
+  (version, licence, credits, links to the documentation and issues).
+- Qualifications ▸ Saisie par compétence: grant, change or remove one competence for many
+  members at once.
+- Composer la garde: on a duty activity, a grid of the members with their availability and
+  absences per shift, to register or unregister them in one go.
+- Absences: XLS and CSV export of the list.
+- Old eBrigade links (bookmarks, e-mails) now open the matching OpenBrigade page.
 - Mes préférences, now in two tabs:
   - Général: choose a favorite section, selected automatically at each login, and the order of
     sections in drop-down lists (hierarchical or alphabetical). The time zone is shown.
@@ -268,6 +276,11 @@ _Changes landing after 6.0.0 are listed here._
   instead of keeping the previous release's Composer packages.
 - `.env.example.prod` ships `APP_DEBUG=false` and `LOG_LEVEL=info` (it had debug on, which
   `ob:release:verify` rejects in production).
+
+### Security
+
+- A member's competences can only be added, changed or removed with the competence's own
+  permission in the member's section (or by the member when the competence allows it).
 
 ## [6.0.0]
 
