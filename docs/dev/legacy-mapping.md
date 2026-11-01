@@ -477,9 +477,9 @@ module names only; `images/` mapped at folder granularity.
 | `dps.php`               | `EventDpsController` + `DpsSizingService` + `event/_dps` (section Dimensionnement DPS of the activity page) |
 | `dps_calc.php`          | `EventDpsController::preview` (`DpsSizingService::calculate`, port of CalcRIS) |
 | `dps_save.php`          | `EventDpsController::save` |
-| `sitac.php`             | **WIP**            |
-| `sitac_options.php`     | **WIP**            |
-| `sitac_save.php`        | **WIP**            |
+| `sitac.php`             | `SitacController` + `SitacService` + `event/sitac` + `resources/js/ob-sitac.js` (Leaflet/OSM) |
+| `sitac_options.php`     | `event/sitac` toolbar (flags, traces, teams, interventions) |
+| `sitac_save.php`        | `SitacController::action` (JSON) |
 | `victimes.php`          | **WIP**            |
 | `liste_victimes.php`    | **WIP**            |
 | `scan_victime.php`      | **WIP**            |

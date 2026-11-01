@@ -60,6 +60,11 @@
                         <i class="fas fa-exchange-alt me-1"></i> {{ __('replacement.button') }}
                     </a>
                 @endif
+                @if($sitacAllowed ?? false)
+                    <a href="{{ route('event.sitac', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('sitac.title') }}">
+                        <i class="fas fa-map-marked-alt me-1"></i> {{ __('sitac.open') }}
+                    </a>
+                @endif
                 @if($resultsAllowed ?? false)
                     <a href="{{ route('event.results', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('training.title') }}">
                         <i class="fas fa-user-graduate me-1"></i> {{ __('training.button') }}

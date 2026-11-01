@@ -65,6 +65,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReposController;
 use App\Http\Controllers\SetupController;
 use App\Http\Controllers\ShortcutController;
+use App\Http\Controllers\SitacController;
 use App\Http\Controllers\SmsHistoryController;
 use App\Http\Controllers\StatisticsController;
 use App\Http\Controllers\TimesheetController;
@@ -139,6 +140,10 @@ Route::middleware('auth')->group(function () {
     Route::delete('/events/{code}', [EventController::class, 'destroy'])->name('event.destroy')->middleware('permission:19');
     Route::post('/events/{code}/duplicate', [EventController::class, 'duplicate'])->name('event.duplicate')->middleware('permission:15');
     Route::post('/events/{code}/notify/{action}', [EventController::class, 'notify'])->whereIn('action', ['enroll', 'closed', 'canceled'])->name('event.notify')->middleware('permission:15');
+    // SITAC tactical board (#55): view 76 or managers; edit 15 / chiefs (checked in SitacService).
+    Route::get('/events/{code}/sitac', [SitacController::class, 'show'])->whereNumber('code')->name('event.sitac')->middleware('permission:0');
+    Route::get('/events/{code}/sitac/board', [SitacController::class, 'board'])->whereNumber('code')->name('event.sitac.board')->middleware('permission:0');
+    Route::post('/events/{code}/sitac', [SitacController::class, 'action'])->whereNumber('code')->name('event.sitac.action')->middleware(['permission:0', 'throttle:120,1']);
     // DPS sizing (#54): rights checked in the controller.
     Route::post('/events/{code}/dps/preview', [EventDpsController::class, 'preview'])->whereNumber('code')->name('event.dps.preview')->middleware('permission:0');
     Route::put('/events/{code}/dps', [EventDpsController::class, 'save'])->whereNumber('code')->name('event.dps.save')->middleware('permission:0');

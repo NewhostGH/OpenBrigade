@@ -19,6 +19,10 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- SITAC: a situation map for activities of a type marked "SITAC" (Paramétrage ▸ Types
+  d'activité). Place flags with a text, draw four coloured traces, place the teams and change
+  their status, place interventions and victim reception centres. The map refreshes every
+  30 seconds; it uses OpenStreetMap.
 - Dimensionnement DPS: on activities of a type marked "Dimensionnement DPS" (Paramétrage ▸ Types
   d'activité), fill in the national risk grid (public, activity, site, response time, actors) to
   get the type of first-aid post, the number of first-aiders, a split into sectors, posts, teams

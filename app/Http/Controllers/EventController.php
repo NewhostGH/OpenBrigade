@@ -18,6 +18,7 @@ use App\Services\GeocodingService;
 use App\Services\ICalExportService;
 use App\Services\ReinforcementTransmissionService;
 use App\Services\SectionScopeService;
+use App\Services\SitacService;
 use App\Services\TableExportService;
 use App\Services\TrainingResultService;
 use App\Services\VehicleSeatService;
@@ -462,6 +463,8 @@ class EventController extends Controller
         ) + [
             'attachments' => app(AttachmentService::class)->panel(auth()->user(), 'evenement', (int) $code),
             'dps' => $eventRow !== null ? $this->dpsSection($eventRow) : null,
+            'sitacAllowed' => ($sitacEvent = app(SitacService::class)->event((int) $code)) !== null
+                && app(SitacService::class)->applies($sitacEvent) && app(SitacService::class)->canView(auth()->user(), $sitacEvent),
         ]);
     }
 
