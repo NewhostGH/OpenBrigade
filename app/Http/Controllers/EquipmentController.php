@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Section;
+use App\Services\AttachmentService;
 use App\Services\EquipmentService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
@@ -49,6 +50,7 @@ class EquipmentController extends Controller
             'item' => $item, 'editable' => $editable, 'canDelete' => $this->equipment->canDelete($request->user(), $item),
             'sections' => $editable ? $this->equipment->sections($request->user()) : Section::where('S_ID', $item->S_ID)->get(['S_ID', 'S_CODE', 'S_DESCRIPTION']),
             'contents' => (int) $item->TM_LOT === 1 ? $this->equipment->contents($id) : null, 'defaultSection' => null,
+            'attachments' => app(AttachmentService::class)->panel($request->user(), 'materiel', $id),
         ] + $this->equipment->lookups($item));
     }
 

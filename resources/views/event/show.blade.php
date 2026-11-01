@@ -852,6 +852,12 @@
 
     @include('event._statistics-consumables')
 
+    @isset($attachments)
+        <div id="section-documents" data-evt-section data-nav-icon="fas fa-paperclip" data-nav-label="{{ __('attachments.title') }}" data-nav-badge="{{ $attachments['files']->count() ?: '' }}">
+            @include('attachments._panel', ['attachments' => $attachments])
+        </div>
+    @endisset
+
     {{-- ── Section: Renforts ──────────────────────────────────────────────── --}}
     <div id="section-renforts" data-evt-section data-nav-icon="fas fa-plus-circle" data-nav-label="Renforts" data-nav-badge="{{ count($renforts) ?: '' }}" class="ob-widget-card mb-3">
         <div class="ob-widget-card-header">

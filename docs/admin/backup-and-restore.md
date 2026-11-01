@@ -33,7 +33,9 @@ which roots at `storage/app/private`).
   under their real paths, so extracting at the project root restores both.
   Bundled: `storage/app/private/profile_pictures` (profile photos),
   `storage/app/photos` (album photos), `storage/app/private/documents`
-  (document library), `storage/app/private/sections` (section assets, RIB),
+  (document library), `storage/app/private/attachments` (files attached to members, vehicles,
+  equipment and activities), `storage/app/private/messages` (board attachments),
+  `storage/app/private/sections` (section assets, RIB),
   `storage/app/private/charte` (charter), `storage/app/public/theme`
   (theme/logo). The backups directory itself is excluded.
 - **`include_files = false`**: a plain **`.sql`** dump (DB only, legacy).

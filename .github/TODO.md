@@ -38,7 +38,7 @@ The **Backlog** is grouped so earlier groups underpin later ones.
 - [ ] Locate a member on request (share position, #122, later)
 - [x] Activity statistics and consumables (#123)
 - [x] News and instructions board (#124)
-- [ ] Attachments on members, vehicles, equipment, activities (#125)
+- [x] Attachments on members, vehicles, equipment, activities (#125)
 - [x] Small legacy gaps and bridge redirects (#126)
 - [ ] Activity and dues documents (PDF), batch direct debits (#127, after the UI redesign)
 

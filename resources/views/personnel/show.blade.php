@@ -779,14 +779,9 @@
 
             {{-- ▸ Documents ──────────────────────────────────────────────── --}}
             <div id="section-documents" data-pers-section data-nav-icon="fas fa-file-alt" data-nav-label="Documents">
-                <x-ob-card class="mb-3" :title="__('personnel.section_documents')" icon="file-alt">
-                    <x-slot:actions>
-                        <button class="btn btn-sm btn-success noprint" disabled title="{{ __('personnel.feature_coming') }}">
-                            <i class="fas fa-plus me-1"></i> {{ __('common.add') }}
-                        </button>
-                    </x-slot:actions>
-                    <p class="ob-widget-empty mb-0">{{ __('personnel.empty_documents') }}</p>
-                </x-ob-card>
+                @if (! empty($attachments))
+                    @include('attachments._panel', ['attachments' => $attachments])
+                @endif
             </div>{{-- /section-documents --}}
 
             {{-- ▸ Notes de frais ─────────────────────────────────────────── --}}

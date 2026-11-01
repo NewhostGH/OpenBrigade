@@ -19,6 +19,9 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- Documents attachés: attach files to a member, a vehicle, an equipment or an activity, choose
+  who can open each one (access level), change it or delete the file. Files already attached
+  in eBrigade are listed and open from their old folders.
 - Tableau d'affichage: write, edit and delete news and duty instructions for a section (and
   its sub-sections), with a display duration, a type, an attachment and an optional e-mail to
   the members concerned. Writers can also show the expired messages.

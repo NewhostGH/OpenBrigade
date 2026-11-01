@@ -30,6 +30,7 @@ use App\Models\Section;
 use App\Models\User;
 use App\Rules\Iban;
 use App\Rules\Phone;
+use App\Services\AttachmentService;
 use App\Services\AttestationService;
 use App\Services\CompetenceHierarchyService;
 use App\Services\CustomFieldService;
@@ -658,6 +659,8 @@ class PersonnelController extends Controller
             'participation' => $participation,
             'postes' => $postes,
             'editableCompetences' => $editableCompetences,
+            'attachments' => app(AttachmentService::class)->canSeeRecord(auth()->user(), 'personnel', (int) $personnel->P_ID)
+                ? app(AttachmentService::class)->panel(auth()->user(), 'personnel', (int) $personnel->P_ID) : null,
             'typesPaiement' => $typesPaiement,
             'periodes' => $periodes,
             'gps' => $gps,

@@ -6,6 +6,7 @@ use App\Models\Event;
 use App\Models\Personnel;
 use App\Models\Section;
 use App\Services\ActivityStatisticsService;
+use App\Services\AttachmentService;
 use App\Services\CompetenceHierarchyService;
 use App\Services\EventBillingService;
 use App\Services\EventConsumableService;
@@ -457,7 +458,7 @@ class EventController extends Controller
             'renfortRequest', 'renfortVehicleTypes', 'renfortMaterials', 'renfortCandidates',
             'optionGroups', 'eventOptions',
             'eventLog', 'logTypes', 'competences', 'stats', 'consumables'
-        ));
+        ) + ['attachments' => app(AttachmentService::class)->panel(auth()->user(), 'evenement', (int) $code)]);
     }
 
     /** Teams (equipes) for an event with member + vehicle counts. */

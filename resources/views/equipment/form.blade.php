@@ -210,6 +210,11 @@
             </div>
         @endif
     </div>
+    @if (! empty($attachments))
+        <div id="documents" class="mt-3">
+            @include('attachments._panel', ['attachments' => $attachments])
+        </div>
+    @endif
 </div>
 @endsection
 

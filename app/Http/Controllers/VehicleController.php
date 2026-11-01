@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Vehicle;
+use App\Services\AttachmentService;
 use App\Services\FeatureService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
@@ -473,18 +474,13 @@ class VehicleController extends Controller
                 ->get()
             : collect();
 
-        // Documents linked to this vehicle
-        $documents = DB::table('document as d')
-            ->leftJoin('type_document as td', 'd.TD_CODE', '=', 'td.TD_CODE')
-            ->where('d.V_ID', $vehicule->V_ID)
-            ->orderByDesc('d.D_CREATED_DATE')
-            ->select('d.D_ID', 'd.D_NAME', 'd.D_CREATED_DATE', 'td.TD_LIBELLE')
-            ->get();
+        // Files attached to this vehicle (#125).
+        $attachments = app(AttachmentService::class)->panel(auth()->user(), 'vehicule', (int) $vehicule->V_ID);
 
         return view('vehicle.show', compact(
             'vehicule', 'position', 'vehicleType',
             'eventHistory', 'vehicleStats', 'eventYears', 'year',
-            'materiels', 'availableEquipment', 'documents'
+            'materiels', 'availableEquipment', 'attachments'
         ));
     }
 

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\Legacy\LegacyBridgeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -71,7 +72,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'del_type_materiel.php', LegacyBridgeController::to('admin.references.equipment-type', []))->middleware('permission:18')->name('legacy_bridge.del_type_materiel');
     Route::match(['GET', 'POST'], 'del_type_vehicule.php', LegacyBridgeController::to('admin.references.vehicle-type', []))->middleware('permission:18')->name('legacy_bridge.del_type_vehicule');
     Route::match(['GET', 'POST'], 'del_vehicule.php', fn () => redirect()->route('vehicle.index'))->name('legacy_bridge.del_vehicule');
-    Route::match(['GET', 'POST'], 'delete_event_file.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.delete_event_file');
+    Route::match(['GET', 'POST'], 'delete_event_file.php', LegacyBridgeController::to('event.show', ['number'], 'event.index'))->middleware('permission:0')->name('legacy_bridge.delete_event_file');
     Route::match(['GET', 'POST'], 'delete_file.php', LegacyBridgeController::to('document.index', []))->middleware('permission:14')->name('legacy_bridge.delete_file');
     Route::match(['GET', 'POST'], 'delete_message.php', LegacyBridgeController::to('message.index'))->name('legacy_bridge.delete_message');
     Route::match(['GET', 'POST'], 'delete_statistique.php', LegacyBridgeController::to('admin.references.event-type'))->middleware('permission:5')->name('legacy_bridge.delete_statistique');
@@ -348,7 +349,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
             ? redirect()->route('personnel.send-credentials.show', $pid)
             : redirect()->route('personnel.index');
     })->name('legacy_bridge.send_id');
-    Route::match(['GET', 'POST'], 'showfile.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.showfile');
+    Route::match(['GET', 'POST'], 'showfile.php', [AttachmentController::class, 'legacy'])->middleware('permission:0')->name('legacy_bridge.showfile');
     Route::match(['GET', 'POST'], 'sitac.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.sitac');
     Route::match(['GET', 'POST'], 'sitac_options.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.sitac_options');
     Route::match(['GET', 'POST'], 'sitac_save.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.sitac_save');

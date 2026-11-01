@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AlertController;
+use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\AttestationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AvailabilityController;
@@ -549,6 +550,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/documents', [DocumentController::class, 'store'])->name('document.store')->middleware('permission:44');
     Route::patch('/documents/{document}', [DocumentController::class, 'update'])->name('document.update')->middleware('permission:44');
     Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('document.destroy')->middleware('permission:44');
+    // Files attached to members, vehicles, equipment, activities (#125): rights checked in AttachmentService.
+    Route::post('/attachments/{kind}/{id}', [AttachmentController::class, 'store'])->whereIn('kind', ['personnel', 'vehicule', 'materiel', 'evenement'])->whereNumber('id')->name('attachment.store')->middleware('permission:0');
+    Route::get('/attachments/{doc}', [AttachmentController::class, 'download'])->whereNumber('doc')->name('attachment.download')->middleware('permission:0');
+    Route::patch('/attachments/{doc}', [AttachmentController::class, 'update'])->whereNumber('doc')->name('attachment.update')->middleware('permission:0');
+    Route::delete('/attachments/{doc}', [AttachmentController::class, 'destroy'])->whereNumber('doc')->name('attachment.destroy')->middleware('permission:0');
     Route::get('/messages', [MessageController::class, 'index'])->name('message.index')->middleware('permission:44');
     // Writing: permission 16 (news) or 8 (instructions) in the section, checked in the controller (#124).
     Route::get('/messages/create', [MessageController::class, 'create'])->name('message.create')->middleware('permission:0');
