@@ -26,6 +26,11 @@ _Changes landing after 6.0.0 are listed here._
 
   The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
   the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
+- Personnel ▸ Notes de frais (feature `notes`): members enter their expenses (mileage priced
+  per km, meals, tolls…) with receipts, and submit them. Validators (permissions 73 and 74) validate
+  or reject with a reason, never their own notes; treasury (permission 75) reimburses and marks
+  notes as verified. A note given up as a donation is closed at its first validation. Each step
+  sends a notification (see Administration ▸ Notifications).
 - Attestations as PDF, on the section letterhead with its signature image, replacing eBrigade's.
   - Training: on a training activity, "Attestations (PDF)" makes one page per trainee present
     (trainers left out), and each training on a member's profile has its own attestation. The

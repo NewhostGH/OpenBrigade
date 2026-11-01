@@ -140,10 +140,12 @@ class DemoScenarioSeeder extends Seeder
         $setup->saveIdentity(['organisation_name' => 'Brigade régionale Vallée-Rhône']);
         $setup->markCompleted();
 
-        // Activity billing (Facturation) is part of the demo.
-        $client = ObFeature::query()->where('key', 'client')->first();
-        if ($client !== null && ! $client->enabled) {
-            app(FeatureService::class)->setEnabled($client, true);
+        // Activity billing (Facturation) and expense notes are part of the demo.
+        foreach (['client', 'notes'] as $key) {
+            $feature = ObFeature::query()->where('key', $key)->first();
+            if ($feature !== null && ! $feature->enabled) {
+                app(FeatureService::class)->setEnabled($feature, true);
+            }
         }
 
         // Preset roles are seeded by CoreSeeder; resolve their ids without

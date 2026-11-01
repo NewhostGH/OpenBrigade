@@ -74,6 +74,7 @@ app/
   | `EventBillingService`     | Activity billing (`evenement_facturation*`): quote, invoice, reminder, payment, lines with optional VAT, numbering, stage |
   | `BillingReportService`    | Clients ▸ Suivi de facturation: the legacy export-sql.php billing reports (typed columns, money totals) |
   | `AttestationService`      | Training and fiscal attestations as page texts for `ob-pdf-attestation.js` (letterhead, section signature) |
+  | `ExpenseNoteService`      | Expense notes (`note_de_frais*`): lines, numbering, workflow CRE→ATTV→VAL/VAL1→VAL2→REMB, rejection, receipts, engine notifications |
   | `MessageComposerService` | Communication ▸ Écrire un message and Alerte: recipients in visible sections (alert filters: section tree, competence, availability), e-mail via `NotificationEngine::compose`, SMS + `smslog` |
   | `EventNotificationService` | When activity notifications are raised (legacy `evenement_notify.php`) and their context; content and recipients come from the engine |
   | `NotificationSubscriptionService`| Member opt-outs per notification type (`notification_block`): senders call `wants(P_ID, F_ID)` before mailing                      |

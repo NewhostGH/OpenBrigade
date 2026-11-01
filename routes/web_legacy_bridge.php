@@ -240,8 +240,8 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     })->name('legacy_bridge.message');
     Route::match(['GET', 'POST'], 'myagenda.php', fn () => redirect()->route('planning.index'))->name('legacy_bridge.myagenda');
     Route::match(['GET', 'POST'], 'noscript.php', [LegacyBridgeController::class, 'show'])->name('legacy_bridge.noscript');
-    Route::match(['GET', 'POST'], 'note_frais_edit.php', [LegacyBridgeController::class, 'show'])->middleware('permission:77')->name('legacy_bridge.note_frais_edit');
-    Route::match(['GET', 'POST'], 'note_frais_save.php', [LegacyBridgeController::class, 'show'])->middleware('permission:77')->name('legacy_bridge.note_frais_save');
+    Route::match(['GET', 'POST'], 'note_frais_edit.php', fn () => request('nfid') ? redirect()->route('expense.show', (int) request('nfid')) : redirect()->route('expense.index'))->middleware('permission:77')->name('legacy_bridge.note_frais_edit');
+    Route::match(['GET', 'POST'], 'note_frais_save.php', fn () => redirect()->route('expense.index'))->middleware('permission:77')->name('legacy_bridge.note_frais_save');
     Route::match(['GET', 'POST'], 'observations_modal.php', [LegacyBridgeController::class, 'show'])->middleware('permission:53')->name('legacy_bridge.observations_modal');
     Route::match(['GET', 'POST'], 'organigramme.php', fn () => redirect()->route('organization.index'))->name('legacy_bridge.organigramme');
     Route::match(['GET', 'POST'], 'parametrage.php', fn () => redirect()->route('admin.references'))->name('legacy_bridge.parametrage');

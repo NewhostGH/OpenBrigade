@@ -57,6 +57,14 @@ final class NotificationCatalogue
             'scopes' => self::ACTIVITY_SCOPES,
         ];
         $person = ['personne.nom', 'personne.section', 'personne.e'];
+        $note = [
+            'group' => 'note',
+            'tags' => ['note.numero', 'note.beneficiaire', 'note.montant', 'note.statut', 'note.motif', 'note.commentaire', 'note.lien'],
+            'lists' => [],
+            'roles' => ['beneficiaire'],
+            'addresses' => [],
+            'scopes' => ['section_note'],
+        ];
 
         return [
             'activite.creee' => $activity(),
@@ -97,6 +105,9 @@ final class NotificationCatalogue
                 'addresses' => [],
                 'scopes' => [],
             ],
+            'note.soumise' => $note,
+            'note.statut' => $note,
+            'note.a_rembourser' => $note,
             'competence.expiration' => [
                 'group' => 'competence',
                 'tags' => [],
@@ -138,6 +149,8 @@ final class NotificationCatalogue
                 'renfort.point' => 'Parking du gymnase de Livron', 'renfort.demande_specifique' => 'Équipe avec permis bateau.',
                 'renfort.message' => 'Merci de répondre avant 18 h.',
                 'devis.montant' => '1 250,00 €',
+                'note.numero' => '2026 / 11 / 004', 'note.beneficiaire' => 'Thomas GIRARD', 'note.montant' => '86,40 €',
+                'note.statut' => 'validée', 'note.motif' => 'Opérationnel', 'note.commentaire' => '', 'note.lien' => url('/expenses/1'),
                 'garde.type' => 'Garde week-end', 'garde.mois' => 'novembre 2026', 'garde.lien' => url('/duty/roster'),
             ],
             'lists' => [

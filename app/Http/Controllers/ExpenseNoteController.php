@@ -1,0 +1,267 @@
+<?php
+
+// project: OpenBrigade
+
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 2 of the License, or
+// (at your option) any later version.
+
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+// You should have received a copy of the GNU General Public License
+// along with this program; if not, write to the Free Software
+// Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+
+namespace App\Http\Controllers;
+
+use App\Exceptions\UploadRejectedException;
+use App\Models\User;
+use App\Services\ExpenseNoteService;
+use App\Services\SectionScopeService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+use stdClass;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+
+/**
+ * Notes de frais (legacy note_frais_edit.php / note_frais_save.php).
+ * Feature `notes`; rights in ExpenseNoteService.
+ */
+class ExpenseNoteController extends Controller
+{
+    public function __construct(
+        private readonly ExpenseNoteService $notes,
+        private readonly SectionScopeService $scope,
+    ) {}
+
+    public function index(Request $request): View
+    {
+        $user = $request->user();
+        abort_unless($this->mayUse($user), 403);
+        $status = $request->filled('status') ? (string) $request->query('status') : null;
+        $personId = $request->filled('person') ? (int) $request->query('person') : null;
+
+        return view('expense.index', [
+            'notes' => $this->notes->list($user, $personId, $status, $this->scope->visibleSectionIds()),
+            'statuses' => DB::table('note_de_frais_type_statut')->orderBy('FS_ORDER')->pluck('FS_DESCRIPTION', 'FS_CODE'),
+            'status' => $status,
+            'canCreate' => $user->hasPermission(77),
+        ]);
+    }
+
+    public function create(Request $request): View
+    {
+        $user = $request->user();
+        $person = $this->beneficiary($request, $user);
+
+        return view('expense.show', $this->formData($user, null, $person) + [
+            'eventCode' => $request->filled('event') ? (int) $request->query('event') : null,
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        $person = $this->beneficiary($request, $user);
+        [$header, $lines] = $this->validated($request);
+
+        $id = $this->notes->create((int) $person->P_ID, (int) $person->P_SECTION, $header, $lines, $user);
+        if ($request->input('then') === 'submit') {
+            $this->notes->transition($id, 'submit', $user);
+        }
+
+        return redirect()->route('expense.show', $id)->with('success', __('expense.saved'));
+    }
+
+    public function show(Request $request, int $id): View
+    {
+        $user = $request->user();
+        $note = $this->noteFor($user, $id);
+
+        return view('expense.show', $this->formData($user, $note, null) + ['eventCode' => $note->E_CODE]);
+    }
+
+    public function update(Request $request, int $id): RedirectResponse
+    {
+        $user = $request->user();
+        $note = $this->noteFor($user, $id);
+        abort_unless($this->notes->canEdit($user, $note), 403);
+        [$header, $lines] = $this->validated($request);
+
+        $this->notes->update($id, $header, $lines);
+        if ($request->input('then') === 'submit') {
+            $this->notes->transition($id, 'submit', $user);
+        }
+
+        return redirect()->route('expense.show', $id)->with('success', __('expense.saved'));
+    }
+
+    public function action(Request $request, int $id, string $action): RedirectResponse
+    {
+        $user = $request->user();
+        $this->noteFor($user, $id);
+        $reason = null;
+        if ($action === 'reject') {
+            $reason = (string) $request->validate(['reason' => ['required', 'string', 'max:200']])['reason'];
+        }
+
+        $status = $this->notes->transition($id, $action, $user, $reason);
+
+        return redirect()->route('expense.show', $id)->with('success', __('expense.status_now', ['status' => __('expense.status.'.$status)]));
+    }
+
+    public function verify(Request $request, int $id): RedirectResponse
+    {
+        $user = $request->user();
+        $note = $this->noteFor($user, $id);
+        abort_unless($user->hasPermissionInSection(75, (int) $note->S_ID), 403);
+        $this->notes->setVerified($id, $request->boolean('verified'), $user);
+
+        return redirect()->route('expense.show', $id)->with('success', __('expense.saved'));
+    }
+
+    public function destroy(Request $request, int $id): RedirectResponse
+    {
+        $user = $request->user();
+        $note = $this->noteFor($user, $id);
+        $own = (int) $note->P_ID === (int) $user->P_ID && $note->FS_CODE === 'CRE';
+        abort_unless($own || $user->hasPermissionInSection(19, (int) $note->S_ID), 403);
+        $this->notes->delete($id);
+
+        return redirect()->route('expense.index')->with('success', __('expense.deleted'));
+    }
+
+    // ── Receipts ─────────────────────────────────────────────────────────────
+
+    public function receiptStore(Request $request, int $id): RedirectResponse
+    {
+        $user = $request->user();
+        $note = $this->noteFor($user, $id);
+        abort_unless($this->notes->canEdit($user, $note) || $this->notes->isManager($user, (int) $note->S_ID), 403);
+        $request->validate(['receipt' => ['required', 'file']]);
+
+        try {
+            $this->notes->storeReceipt($id, $request->file('receipt'));
+        } catch (UploadRejectedException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('expense.show', $id)->with('success', __('expense.receipt_added'));
+    }
+
+    public function receipt(Request $request, int $id, string $name): BinaryFileResponse
+    {
+        $this->noteFor($request->user(), $id);
+        $path = $this->notes->receiptPath($id, $name);
+        abort_if($path === null, 404);
+
+        return response()->download($path, basename($name));
+    }
+
+    public function receiptDestroy(Request $request, int $id, string $name): RedirectResponse
+    {
+        $user = $request->user();
+        $note = $this->noteFor($user, $id);
+        abort_unless($this->notes->canEdit($user, $note), 403);
+        $this->notes->deleteReceipt($id, $name);
+
+        return redirect()->route('expense.show', $id)->with('success', __('expense.receipt_deleted'));
+    }
+
+    // ── Helpers ──────────────────────────────────────────────────────────────
+
+    private function mayUse(User $user): bool
+    {
+        foreach ([77, 59, 73, 74, 75] as $fid) {
+            if ($user->hasPermission($fid)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function noteFor(User $user, int $id): stdClass
+    {
+        $note = $this->notes->note($id);
+        abort_if($note === null, 404);
+        abort_unless($this->notes->canView($user, $note), 403);
+
+        return $note;
+    }
+
+    /** The member the new note is for: oneself (permission 77), or someone of a section one validates for. */
+    private function beneficiary(Request $request, User $user): stdClass
+    {
+        $pid = (int) ($request->input('person') ?? $user->P_ID);
+        $person = DB::table('pompier')->where('P_ID', $pid)->first(['P_ID', 'P_NOM', 'P_PRENOM', 'P_SECTION']);
+        abort_if($person === null, 404);
+        $own = $pid === (int) $user->P_ID;
+        abort_unless(($own && $user->hasPermission(77)) || (! $own && $this->notes->isManager($user, (int) $person->P_SECTION)), 403);
+
+        return $person;
+    }
+
+    /** @return array{0: array<string, mixed>, 1: list<array{date: ?string, type: string, qty: ?int, amount: float, place: ?string, description: ?string}>} */
+    private function validated(Request $request): array
+    {
+        $types = DB::table('note_de_frais_type_frais')->pluck('TF_CODE')->all();
+        $data = $request->validate([
+            'TM_CODE' => ['nullable', Rule::exists('note_de_frais_type_motif', 'TM_CODE')],
+            'E_CODE' => ['nullable', 'integer', Rule::exists('evenement', 'E_CODE')],
+            'COMMENT' => ['nullable', 'string', 'max:255'],
+            'lines' => ['nullable', 'array', 'max:50'],
+            'lines.*.date' => ['nullable', 'date'],
+            'lines.*.type' => ['nullable', Rule::in($types)],
+            'lines.*.qty' => ['nullable', 'integer', 'min:0', 'max:100000'],
+            'lines.*.amount' => ['nullable', 'numeric', 'min:0', 'max:100000'],
+            'lines.*.place' => ['nullable', 'string', 'max:100'],
+            'lines.*.description' => ['nullable', 'string', 'max:200'],
+        ]);
+        $header = [
+            'TM_CODE' => $data['TM_CODE'] ?? null, 'E_CODE' => $data['E_CODE'] ?? null, 'COMMENT' => $data['COMMENT'] ?? null,
+            'NF_DON' => $request->boolean('NF_DON'), 'NF_FRAIS_DEP' => $request->boolean('NF_FRAIS_DEP'), 'NF_JUSTIF_RECUS' => $request->boolean('NF_JUSTIF_RECUS'),
+        ];
+        $lines = collect($data['lines'] ?? [])
+            ->filter(fn ($l) => ! empty($l['type']) && ((float) ($l['amount'] ?? 0) > 0 || (int) ($l['qty'] ?? 0) > 0))
+            ->map(fn ($l) => [
+                'date' => $l['date'] ?? null, 'type' => (string) $l['type'], 'qty' => isset($l['qty']) ? (int) $l['qty'] : null,
+                'amount' => (float) ($l['amount'] ?? 0), 'place' => $l['place'] ?? null, 'description' => $l['description'] ?? null,
+            ])->values()->all();
+
+        return [$header, $lines];
+    }
+
+    /** @return array<string, mixed> */
+    private function formData(User $user, ?stdClass $note, ?stdClass $person): array
+    {
+        $person ??= DB::table('pompier')->where('P_ID', $note?->P_ID)->first(['P_ID', 'P_NOM', 'P_PRENOM', 'P_SECTION']);
+        $types = DB::table('note_de_frais_type_frais')->orderBy('TF_DESCRIPTION')->get(['TF_CODE', 'TF_DESCRIPTION', 'TF_PRIX_UNITAIRE', 'TF_UNITE']);
+        $syndicate = (string) DB::table('configuration')->where('NAME', 'syndicate')->value('VALUE') === '1';
+
+        return [
+            'note' => $note,
+            'person' => $person,
+            'number' => $note !== null ? $this->notes->number($note) : null,
+            'lines' => $note !== null ? $this->notes->lines((int) $note->NF_ID) : [],
+            'editable' => $note === null || $this->notes->canEdit($user, $note),
+            'actions' => $note !== null ? $this->notes->actions($user, $note) : [],
+            'canVerify' => $note !== null && $user->hasPermissionInSection(75, (int) $note->S_ID),
+            'canDelete' => $note !== null && (((int) $note->P_ID === (int) $user->P_ID && $note->FS_CODE === 'CRE') || $user->hasPermissionInSection(19, (int) $note->S_ID)),
+            'receipts' => $note !== null ? $this->notes->receipts((int) $note->NF_ID) : [],
+            'types' => $types,
+            'motifs' => DB::table('note_de_frais_type_motif')->when(! $syndicate, fn ($q) => $q->where('TM_SYNDICATE', 0))
+                ->orderBy('TM_DESCRIPTION')->pluck('TM_DESCRIPTION', 'TM_CODE'),
+            'events' => DB::table('evenement as e')->join('evenement_participation as ep', 'ep.E_CODE', '=', 'e.E_CODE')
+                ->join('evenement_horaire as eh', fn ($j) => $j->on('eh.E_CODE', '=', 'e.E_CODE')->where('eh.EH_ID', 1))
+                ->where('ep.P_ID', $person->P_ID)->where('eh.EH_DATE_DEBUT', '>=', now()->subYear()->toDateString())
+                ->orderByDesc('eh.EH_DATE_DEBUT')->distinct()->limit(60)->get(['e.E_CODE', 'e.E_LIBELLE', 'eh.EH_DATE_DEBUT']),
+        ];
+    }
+}

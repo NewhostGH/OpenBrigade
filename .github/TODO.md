@@ -50,7 +50,6 @@ Builds on the notification engine (`NotificationEngine`, [docs/admin/notificatio
 
 ### Client / finance (CLI)
 
-- [ ] Expense notes (`note_frais_*.php`)
 - [ ] Batch "enregistrer les prélèvements" for a period (`prelevements.php`, `save_prelevements.php`)
 
 ### Statistique (STAT)

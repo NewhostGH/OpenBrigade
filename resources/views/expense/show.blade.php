@@ -1,0 +1,276 @@
+@extends('layout.app')
+
+@section('title', ($number ?? __('expense.new')) . ' | ' . __('expense.title') . ' | ' . config('app.name'))
+
+@section('content')
+<x-ob-breadcrumb :items="[
+    ['label' => __('expense.title'), 'url' => route('expense.index')],
+    ['label' => $number ?? __('expense.new')],
+]"/>
+
+@php
+    $badge = ['CRE' => 'ob-badge-archive', 'ATTV' => 'ob-badge-int', 'VAL' => 'ob-badge-int', 'VAL1' => 'ob-badge-int', 'VAL2' => 'ob-badge-int', 'REMB' => 'ob-badge-actif', 'REJ' => 'ob-badge-bloqued', 'ANN' => 'ob-badge-archive'];
+    $v = fn (string $k, $default = null) => old($k, $note->{$k} ?? $default);
+    $prices = $types->mapWithKeys(fn ($t) => [$t->TF_CODE => (float) $t->TF_PRIX_UNITAIRE])->all();
+    $rows = old('lines', array_map(fn ($l) => ['date' => $l->NFD_DATE_FRAIS, 'type' => $l->TF_CODE, 'qty' => $l->QUANTITE,
+        'amount' => $l->AMOUNT, 'place' => $l->LIEU, 'description' => $l->NFD_DESCRIPTION], $lines));
+@endphp
+
+<div class="mx-3 mt-3">
+    <x-ob-card icon="file-invoice">
+        <x-slot:title>
+            {{ $number ? __('expense.note').' '.$number : __('expense.new') }}
+            · {{ __('expense.for', ['name' => $person->P_PRENOM.' '.mb_strtoupper($person->P_NOM)]) }}
+            @if ($note)
+                <span class="ob-badge {{ $badge[$note->FS_CODE] ?? 'ob-badge-int' }} ms-2">{{ __('expense.status.'.$note->FS_CODE) }}</span>
+            @endif
+        </x-slot:title>
+        <x-slot:actions>
+            <div class="d-flex gap-2 flex-wrap">
+                @foreach ($actions as $action)
+                    @if ($action === 'reject')
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#rejectModal">
+                            <i class="fas fa-times me-1"></i>{{ __('expense.action.reject') }}
+                        </button>
+                    @elseif ($action !== 'submit' || ! $editable)
+                        <form method="POST" action="{{ route('expense.action', [$note->NF_ID, $action]) }}" data-confirm="{{ __('expense.action_confirm.'.$action) }}">
+                            @csrf
+                            <button type="submit" class="btn btn-sm {{ in_array($action, ['validate', 'validate1', 'reimburse'], true) ? 'btn-success' : 'btn-outline-secondary' }}">
+                                {{ __('expense.action.'.$action) }}
+                            </button>
+                        </form>
+                    @endif
+                @endforeach
+                @if ($canDelete ?? false)
+                    <form method="POST" action="{{ route('expense.destroy', $note->NF_ID) }}" data-confirm="{{ __('expense.delete_confirm') }}">
+                        @csrf @method('DELETE')
+                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash me-1"></i>{{ __('expense.delete') }}</button>
+                    </form>
+                @endif
+                <a href="{{ route('expense.index') }}" class="btn btn-sm btn-light"><i class="fas fa-arrow-left me-1"></i>{{ __('common.back') }}</a>
+            </div>
+        </x-slot:actions>
+
+        <x-ob-form-errors />
+
+        <form method="POST" action="{{ $note ? route('expense.update', $note->NF_ID) : route('expense.store') }}" id="expenseForm">
+            @csrf
+            @if ($note) @method('PUT') @else <input type="hidden" name="person" value="{{ $person->P_ID }}"> @endif
+            <fieldset @disabled(! $editable)>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label form-label-sm" for="TM_CODE">{{ __('expense.field_motif') }}</label>
+                        <select class="form-select form-select-sm" id="TM_CODE" name="TM_CODE">
+                            <option value=""></option>
+                            @foreach ($motifs as $code => $label)
+                                <option value="{{ $code }}" @selected($v('TM_CODE') === $code)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label form-label-sm" for="E_CODE">{{ __('expense.field_event') }}</label>
+                        <select class="form-select form-select-sm" id="E_CODE" name="E_CODE">
+                            <option value="">{{ __('expense.field_event_none') }}</option>
+                            @foreach ($events as $e)
+                                <option value="{{ $e->E_CODE }}" @selected((int) old('E_CODE', $eventCode) === (int) $e->E_CODE)>{{ \Carbon\Carbon::parse($e->EH_DATE_DEBUT)->format('d/m/Y') }} · {{ $e->E_LIBELLE }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label form-label-sm" for="COMMENT">{{ __('expense.field_comment') }}</label>
+                        <textarea class="form-control form-control-sm" id="COMMENT" name="COMMENT" rows="2" maxlength="255">{{ $v('COMMENT') }}</textarea>
+                    </div>
+                    <div class="col-12 d-flex flex-wrap gap-4">
+                        <div class="form-check" title="{{ __('expense.field_don_hint') }}">
+                            <input class="form-check-input" type="checkbox" id="NF_DON" name="NF_DON" value="1" @checked((int) $v('NF_DON', 0) === 1)>
+                            <label class="form-check-label" for="NF_DON" style="font-size:var(--font-size-sm);">{{ __('expense.field_don') }}</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="NF_FRAIS_DEP" name="NF_FRAIS_DEP" value="1" @checked((int) $v('NF_FRAIS_DEP', 0) === 1)>
+                            <label class="form-check-label" for="NF_FRAIS_DEP" style="font-size:var(--font-size-sm);">{{ __('expense.field_frais_dep') }}</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="NF_JUSTIF_RECUS" name="NF_JUSTIF_RECUS" value="1" @checked((int) $v('NF_JUSTIF_RECUS', 0) === 1)>
+                            <label class="form-check-label" for="NF_JUSTIF_RECUS" style="font-size:var(--font-size-sm);">{{ __('expense.field_justif') }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <h6>{{ __('expense.lines') }}</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle" style="font-size:var(--font-size-sm);" data-prices='@json($prices)'>
+                        <thead>
+                            <tr>
+                                <th style="width:9rem;">{{ __('expense.col_line_date') }}</th>
+                                <th style="width:12rem;">{{ __('expense.col_line_type') }}</th>
+                                <th style="width:6rem;">{{ __('expense.col_line_qty') }}</th>
+                                <th style="width:7rem;">{{ __('expense.col_line_amount') }}</th>
+                                <th>{{ __('expense.col_line_place') }}</th>
+                                <th>{{ __('expense.col_line_description') }}</th>
+                                <th style="width:2.5rem;"></th>
+                            </tr>
+                        </thead>
+                        <tbody data-lines>
+                            @foreach (array_merge(array_values($rows), [null]) as $i => $r)
+                                <tr data-line @if ($r === null) data-template class="d-none" @endif>
+                                    <td><input type="date" class="form-control form-control-sm" data-name="date" value="{{ $r['date'] ?? '' }}" aria-label="{{ __('expense.col_line_date') }}" @if ($r !== null) name="lines[{{ $i }}][date]" @endif></td>
+                                    <td>
+                                        <select class="form-select form-select-sm" data-name="type" aria-label="{{ __('expense.col_line_type') }}" @if ($r !== null) name="lines[{{ $i }}][type]" @endif>
+                                            @foreach ($types as $t)
+                                                <option value="{{ $t->TF_CODE }}" @selected(($r['type'] ?? '') === $t->TF_CODE)>{{ $t->TF_DESCRIPTION }}</option>
+                                            @endforeach
+                                        </select>
+                                    </td>
+                                    <td><input type="number" min="0" class="form-control form-control-sm" data-name="qty" value="{{ $r['qty'] ?? '' }}" aria-label="{{ __('expense.col_line_qty') }}" @if ($r !== null) name="lines[{{ $i }}][qty]" @endif></td>
+                                    <td><input type="number" min="0" step="0.01" class="form-control form-control-sm" data-name="amount" value="{{ $r['amount'] ?? '' }}" aria-label="{{ __('expense.col_line_amount') }}" @if ($r !== null) name="lines[{{ $i }}][amount]" @endif></td>
+                                    <td><input type="text" maxlength="100" class="form-control form-control-sm" data-name="place" value="{{ $r['place'] ?? '' }}" aria-label="{{ __('expense.col_line_place') }}" @if ($r !== null) name="lines[{{ $i }}][place]" @endif></td>
+                                    <td><input type="text" maxlength="200" class="form-control form-control-sm" data-name="description" value="{{ $r['description'] ?? '' }}" aria-label="{{ __('expense.col_line_description') }}" @if ($r !== null) name="lines[{{ $i }}][description]" @endif></td>
+                                    <td>@if ($editable)<button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" data-remove title="{{ __('expense.remove_line') }}" aria-label="{{ __('expense.remove_line') }}"><i class="fas fa-times"></i></button>@endif</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                        <tfoot><tr class="fw-semibold"><td colspan="3" class="text-end">{{ __('expense.total') }}</td><td data-total class="text-nowrap"></td><td colspan="3"></td></tr></tfoot>
+                    </table>
+                </div>
+                @php($km = $types->firstWhere('TF_PRIX_UNITAIRE', '>', 0))
+                @if ($km)
+                    <p class="text-muted" style="font-size:var(--font-size-xs);"><i class="fas fa-info-circle me-1"></i>{{ $km->TF_DESCRIPTION }} : {{ __('expense.unit_price_hint', ['price' => number_format((float) $km->TF_PRIX_UNITAIRE, 2, ',', ' '), 'unit' => $km->TF_UNITE ?: 'km']) }}</p>
+                @endif
+            </fieldset>
+
+            @if ($editable)
+                <div class="d-flex justify-content-between">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-add><i class="fas fa-plus me-1"></i>{{ __('expense.add_line') }}</button>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-sm btn-success"><i class="fas fa-save me-1"></i>{{ __('expense.save') }}</button>
+                        <button type="submit" name="then" value="submit" class="btn btn-sm btn-primary" data-confirm-click="{{ __('expense.action_confirm.submit') }}"><i class="fas fa-paper-plane me-1"></i>{{ __('expense.save_submit') }}</button>
+                    </div>
+                </div>
+            @endif
+        </form>
+    </x-ob-card>
+
+    @if ($note)
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <x-ob-card :title="__('expense.receipts')" icon="paperclip">
+                    @forelse ($receipts as $r)
+                        <div class="d-flex justify-content-between align-items-center mb-1" style="font-size:var(--font-size-sm);">
+                            <a href="{{ route('expense.receipt', [$note->NF_ID, $r['name']]) }}"><i class="fas fa-file me-1 text-muted"></i>{{ $r['name'] }}</a>
+                            @if ($editable)
+                                <x-ob-delete-button class="py-0 px-1" :action="route('expense.receipt.destroy', [$note->NF_ID, $r['name']])" :confirm="__('expense.receipt_delete_confirm')" />
+                            @endif
+                        </div>
+                    @empty
+                        <p class="text-muted mb-2" style="font-size:var(--font-size-sm);">{{ __('expense.receipts_empty') }}</p>
+                    @endforelse
+                    @if ($editable || $actions !== [])
+                        <form method="POST" action="{{ route('expense.receipt.store', $note->NF_ID) }}" enctype="multipart/form-data" class="d-flex gap-2 mt-2">
+                            @csrf
+                            <input type="file" name="receipt" class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png,.heic,.webp" required aria-label="{{ __('expense.receipt_add') }}">
+                            <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap"><i class="fas fa-upload me-1"></i>{{ __('expense.receipt_add') }}</button>
+                        </form>
+                        <div class="form-text">{{ __('expense.receipt_hint') }}</div>
+                    @endif
+                </x-ob-card>
+            </div>
+            <div class="col-lg-6">
+                <x-ob-card :title="__('expense.history')" icon="history">
+                    <ul class="list-unstyled mb-2" style="font-size:var(--font-size-sm);">
+                        <li>{{ __('expense.history_created', ['date' => \Carbon\Carbon::parse($note->NF_CREATE_DATE)->format('d/m/Y')]) }}</li>
+                        @if ($note->NF_VALIDATED_DATE)<li>{{ __('expense.history_validated', ['date' => \Carbon\Carbon::parse($note->NF_VALIDATED_DATE)->format('d/m/Y')]) }}</li>@endif
+                        @if ($note->NF_VALIDATED2_DATE)<li>{{ __('expense.history_validated2', ['date' => \Carbon\Carbon::parse($note->NF_VALIDATED2_DATE)->format('d/m/Y')]) }}</li>@endif
+                        @if ($note->NF_REMBOURSE_DATE)<li>{{ __('expense.history_reimbursed', ['date' => \Carbon\Carbon::parse($note->NF_REMBOURSE_DATE)->format('d/m/Y')]) }}</li>@endif
+                    </ul>
+                    @if ($canVerify)
+                        <form method="POST" action="{{ route('expense.verify', $note->NF_ID) }}">
+                            @csrf
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="verified" name="verified" value="1" @checked((int) $note->NF_VERIFIED === 1) onchange="this.form.submit()">
+                                <label class="form-check-label" for="verified" style="font-size:var(--font-size-sm);">{{ __('expense.field_verified') }}</label>
+                            </div>
+                        </form>
+                    @endif
+                </x-ob-card>
+            </div>
+        </div>
+
+        @if (in_array('reject', $actions, true))
+            <div class="modal fade" id="rejectModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog">
+                    <form method="POST" action="{{ route('expense.action', [$note->NF_ID, 'reject']) }}" class="modal-content">
+                        @csrf
+                        <div class="modal-header">
+                            <h5 class="modal-title">{{ __('expense.action.reject') }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('common.close') }}"></button>
+                        </div>
+                        <div class="modal-body">
+                            <label class="form-label" for="reason">{{ __('expense.reject_reason') }}</label>
+                            <textarea class="form-control" id="reason" name="reason" rows="3" maxlength="200" required></textarea>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('common.cancel') }}</button>
+                            <button type="submit" class="btn btn-danger">{{ __('expense.action.reject') }}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        @endif
+    @endif
+</div>
+@endsection
+
+@push('scripts')
+<script>
+    (function () {
+        var form = document.getElementById('expenseForm');
+        var body = form.querySelector('[data-lines]');
+        var template = body.querySelector('[data-template]');
+        var prices = JSON.parse(form.querySelector('[data-prices]').dataset.prices || '{}');
+        var fmt = function (n) { return n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; };
+        function renumber() {
+            body.querySelectorAll('[data-line]:not([data-template])').forEach(function (row, i) {
+                row.querySelectorAll('[data-name]').forEach(function (input) { input.name = 'lines[' + i + '][' + input.dataset.name + ']'; });
+            });
+        }
+        function recompute() {
+            var total = 0;
+            body.querySelectorAll('[data-line]:not([data-template])').forEach(function (row) {
+                var type = row.querySelector('[data-name="type"]').value;
+                var amount = row.querySelector('[data-name="amount"]');
+                if (prices[type] > 0) {
+                    var qty = parseFloat(row.querySelector('[data-name="qty"]').value) || 0;
+                    amount.value = (Math.round(prices[type] * qty * 100) / 100).toFixed(2);
+                    amount.readOnly = true;
+                } else {
+                    amount.readOnly = false;
+                }
+                total += parseFloat(amount.value) || 0;
+            });
+            form.querySelector('[data-total]').textContent = fmt(total);
+        }
+        var add = form.querySelector('[data-add]');
+        if (add) {
+            add.addEventListener('click', function () {
+                var row = template.cloneNode(true);
+                row.removeAttribute('data-template');
+                row.classList.remove('d-none');
+                body.insertBefore(row, template);
+                renumber();
+                recompute();
+            });
+            if (body.querySelectorAll('[data-line]:not([data-template])').length === 0) add.click();
+        }
+        body.addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-remove]');
+            if (btn) { btn.closest('[data-line]').remove(); renumber(); recompute(); }
+        });
+        body.addEventListener('input', recompute);
+        body.addEventListener('change', recompute);
+        form.querySelectorAll('[data-confirm-click]').forEach(function (btn) {
+            btn.addEventListener('click', function (e) { if (!window.confirm(btn.dataset.confirmClick)) e.preventDefault(); });
+        });
+        recompute();
+    })();
+</script>
+@endpush

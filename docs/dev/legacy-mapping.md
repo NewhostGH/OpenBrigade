@@ -257,8 +257,8 @@ module names only; `images/` mapped at folder granularity.
 | `save_element_facturable.php` | `BillableElementController` (`store` / `update`)                                                |
 | `del_element_facturable.php`  | `BillableElementController` (`destroy`)                                                         |
 | `save_detail_facture.php`     | `EventBillingController::saveLines` / `copyQuote` |
-| `note_frais_edit.php`         | **WIP**                                                                                         |
-| `note_frais_save.php`         | **WIP**                                                                                         |
+| `note_frais_edit.php`         | `ExpenseNoteController` (`/expenses`, show/create/update/action) + `ExpenseNoteService` |
+| `note_frais_save.php`         | `ExpenseNoteController` (store, update, action, receipts)                                    |
 | `edit_categorie.php`          | Equipment categories (not payments): `ReferenceController` (`equipmentCategory*`) + `admin/references/equipment-category.blade.php`; bridge redirects |
 | `save_edit_categorie.php`     | `ReferenceController` (`equipmentCategoryStore` / `Update`, rename carries over to `type_materiel`) |
 | `del_edit_categorie.php`      | `ReferenceController` (`equipmentCategoryDestroy`, refused while types use it)                 |

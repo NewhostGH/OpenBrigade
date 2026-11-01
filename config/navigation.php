@@ -29,6 +29,7 @@ return [
                 ['key' => 'personnel.list',        'label' => 'Liste',           'url' => '/personnel',      'icon' => 'list'],
                 ['key' => 'personnel.skills',      'label' => 'Compétences',     'url' => '/qualifications', 'icon' => 'certificate',      'permission' => 56, 'feature' => 'competences'],
                 ['key' => 'personnel.dues',        'label' => 'Cotisations',     'url' => '/dues',           'icon' => 'receipt',          'permission' => 53, 'feature' => 'cotisations'],
+                ['key' => 'personnel.expenses',    'label' => 'Notes de frais',  'url' => '/expenses',       'icon' => 'file-invoice',     'permission' => 77, 'feature' => 'notes'],
                 ['key' => 'personnel.geolocation', 'label' => 'Géolocalisation', 'url' => '/geolocation',    'icon' => 'map-marker-alt',   'permission' => 76, 'feature' => 'geolocalize_enabled'],
             ],
         ],

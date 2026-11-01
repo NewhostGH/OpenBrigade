@@ -26,6 +26,7 @@ use App\Http\Controllers\EventBillingController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventFeedController;
 use App\Http\Controllers\EventSeatController;
+use App\Http\Controllers\ExpenseNoteController;
 use App\Http\Controllers\FeatureController;
 use App\Http\Controllers\FinancialReportController;
 use App\Http\Controllers\GeolocationController;
@@ -635,6 +636,20 @@ Route::middleware('auth')->group(function () {
     Route::get('/companies', [CompanyController::class, 'index'])->name('company.index')->middleware(['permission:29', 'feature:client']);
     Route::get('/companies/export/xls', [CompanyController::class, 'exportXls'])->name('company.export.xls')->middleware(['permission:29', 'feature:client']);
     Route::get('/companies/export/csv', [CompanyController::class, 'exportCsv'])->name('company.export.csv')->middleware(['permission:29', 'feature:client']);
+    // Notes de frais (replaces note_frais_edit.php / note_frais_save.php); rights checked in the controller
+    Route::middleware(['permission:0', 'feature:notes'])->prefix('/expenses')->name('expense.')->controller(ExpenseNoteController::class)->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{id}', 'show')->whereNumber('id')->name('show');
+        Route::put('/{id}', 'update')->whereNumber('id')->name('update');
+        Route::post('/{id}/action/{action}', 'action')->whereNumber('id')->whereIn('action', ['submit', 'validate', 'validate1', 'reimburse', 'reject', 'cancel'])->name('action');
+        Route::post('/{id}/verify', 'verify')->whereNumber('id')->name('verify');
+        Route::delete('/{id}', 'destroy')->whereNumber('id')->name('destroy');
+        Route::post('/{id}/receipts', 'receiptStore')->whereNumber('id')->name('receipt.store');
+        Route::get('/{id}/receipts/{name}', 'receipt')->whereNumber('id')->name('receipt');
+        Route::delete('/{id}/receipts/{name}', 'receiptDestroy')->whereNumber('id')->name('receipt.destroy');
+    });
     // Suivi de facturation (replaces the "facturation" reports of export-sql.php)
     Route::get('/billing/reports', [BillingReportController::class, 'index'])->name('billing.reports')->middleware(['permission:29', 'feature:client']);
     Route::get('/billing/reports/export/{format}', [BillingReportController::class, 'export'])->whereIn('format', ['xls', 'csv'])->name('billing.reports.export')->middleware(['permission:29', 'feature:client']);
