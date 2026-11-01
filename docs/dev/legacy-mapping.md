@@ -314,7 +314,7 @@ module names only; `images/` mapped at folder granularity.
 | `indispo_list_xls.php`  | `UnavailabilityController::exportXls` / `exportCsv` |
 | `remplacements.php`     | `app/Http/Controllers/ReplacementController.php` + `resources/views/replacement/index.blade.php`   |
 | `remplacement_edit.php` | `ReplacementController` (`create`, `store`, `show`, `act`) + `ReplacementService` (workflow, swap on approval, `activite.remplacement` notification) |
-| `intervention_edit.php` | **WIP**                                                                                            |
+| `intervention_edit.php` | `VictimController::interventionForm` / `interventionSave` (engaged teams, SITAC status) |
 | `repos_saisie.php`      | `ReposController` (`index`) + `ReposSuggestionService`; bridge redirect |
 | `repos_save.php`        | `ReposController::save` + `WorkAvailabilityService::syncDutyRest` (excuses the matching garde shift); bridge redirect |
 
@@ -480,18 +480,17 @@ module names only; `images/` mapped at folder granularity.
 | `sitac.php`             | `SitacController` + `SitacService` + `event/sitac` + `resources/js/ob-sitac.js` (Leaflet/OSM) |
 | `sitac_options.php`     | `event/sitac` toolbar (flags, traces, teams, interventions) |
 | `sitac_save.php`        | `SitacController::action` (JSON) |
-| `victimes.php`          | **WIP**            |
-| `liste_victimes.php`    | **WIP**            |
-| `scan_victime.php`      | **WIP**            |
-| `intervention_edit.php` | **WIP**            |
-
+| `victimes.php`          | `VictimController` (`edit`, `saveAssessment`) + `VictimService` + `victim/form`, `victim/_assessment` (PSE / PSSP) |
+| `liste_victimes.php`    | `VictimController::index` + `victim/index` (filters, centres, interventions) |
+| `scan_victime.php`      | `VictimController::scan` + `resources/js/ob-victim-scan.js` (BarcodeDetector, typed fallback) |
+| `intervention_edit.php` | `VictimController::interventionForm` / `interventionSave` (engaged teams, SITAC status) |
 ## QR codes / scanning / misc utilities
 
 | Legacy file           | New implementation                   |
 | --------------------- | ------------------------------------ |
 | `qrcode.php`          | `PersonnelController::qrCode` → `personnel/qr-code.blade.php` |
 | `qrcode_pic.php`      | `QrCodeService` (SVG, inline): identity payload; URL variant deferred |
-| `cav_edit.php`        | **WIP**                              |
+| `cav_edit.php`        | `VictimController::cavForm` / `cavSave` / `cavDestroy` |
 | `paginator.class.php` | N/A: replaced by Laravel pagination |
 
 ## Shared procedural helper library (`fonctions_*`)

@@ -73,6 +73,7 @@ use App\Http\Controllers\TotpController;
 use App\Http\Controllers\TrainingResultController;
 use App\Http\Controllers\UnavailabilityController;
 use App\Http\Controllers\VehicleController;
+use App\Http\Controllers\VictimController;
 use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -140,6 +141,27 @@ Route::middleware('auth')->group(function () {
     Route::delete('/events/{code}', [EventController::class, 'destroy'])->name('event.destroy')->middleware('permission:19');
     Route::post('/events/{code}/duplicate', [EventController::class, 'duplicate'])->name('event.duplicate')->middleware('permission:15');
     Route::post('/events/{code}/notify/{action}', [EventController::class, 'notify'])->whereIn('action', ['enroll', 'closed', 'canceled'])->name('event.notify')->middleware('permission:15');
+    // Victims, centres and interventions (#56): rights checked in VictimService.
+    Route::prefix('/events/{code}')->whereNumber('code')->middleware('permission:0')->group(function (): void {
+        Route::get('/victims', [VictimController::class, 'index'])->name('victim.index');
+        Route::get('/victims/create', [VictimController::class, 'create'])->name('victim.create');
+        Route::post('/victims', [VictimController::class, 'store'])->name('victim.store');
+        Route::get('/victims/scan', [VictimController::class, 'scan'])->name('victim.scan');
+        Route::get('/cav/create', [VictimController::class, 'cavForm'])->name('victim.cav.create');
+        Route::post('/cav', [VictimController::class, 'cavSave'])->name('victim.cav.store');
+        Route::get('/cav/{cav}', [VictimController::class, 'cavForm'])->whereNumber('cav')->name('victim.cav.edit');
+        Route::put('/cav/{cav}', [VictimController::class, 'cavSave'])->whereNumber('cav')->name('victim.cav.update');
+        Route::delete('/cav/{cav}', [VictimController::class, 'cavDestroy'])->whereNumber('cav')->name('victim.cav.destroy');
+        Route::get('/interventions/create', [VictimController::class, 'interventionForm'])->name('victim.intervention.create');
+        Route::post('/interventions', [VictimController::class, 'interventionSave'])->name('victim.intervention.store');
+        Route::get('/interventions/{intervention}', [VictimController::class, 'interventionForm'])->whereNumber('intervention')->name('victim.intervention.edit');
+        Route::put('/interventions/{intervention}', [VictimController::class, 'interventionSave'])->whereNumber('intervention')->name('victim.intervention.update');
+        Route::delete('/interventions/{intervention}', [VictimController::class, 'interventionDestroy'])->whereNumber('intervention')->name('victim.intervention.destroy');
+    });
+    Route::get('/victims/{victim}', [VictimController::class, 'edit'])->whereNumber('victim')->name('victim.edit')->middleware('permission:0');
+    Route::put('/victims/{victim}', [VictimController::class, 'update'])->whereNumber('victim')->name('victim.update')->middleware('permission:0');
+    Route::put('/victims/{victim}/assessment/{page}', [VictimController::class, 'saveAssessment'])->whereNumber('victim')->whereIn('page', ['pse', 'pssp'])->name('victim.assessment')->middleware('permission:0');
+    Route::delete('/victims/{victim}', [VictimController::class, 'destroy'])->whereNumber('victim')->name('victim.destroy')->middleware('permission:0');
     // SITAC tactical board (#55): view 76 or managers; edit 15 / chiefs (checked in SitacService).
     Route::get('/events/{code}/sitac', [SitacController::class, 'show'])->whereNumber('code')->name('event.sitac')->middleware('permission:0');
     Route::get('/events/{code}/sitac/board', [SitacController::class, 'board'])->whereNumber('code')->name('event.sitac.board')->middleware('permission:0');
@@ -566,7 +588,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/chat/messages', [ChatController::class, 'store'])->name('chat.store')->middleware(['permission:51', 'throttle:30,1']);
     Route::delete('/chat/messages/{id}', [ChatController::class, 'destroy'])->whereNumber('id')->name('chat.destroy')->middleware('permission:51');
     // Files attached to members, vehicles, equipment, activities (#125): rights checked in AttachmentService.
-    Route::post('/attachments/{kind}/{id}', [AttachmentController::class, 'store'])->whereIn('kind', ['personnel', 'vehicule', 'materiel', 'evenement'])->whereNumber('id')->name('attachment.store')->middleware('permission:0');
+    Route::post('/attachments/{kind}/{id}', [AttachmentController::class, 'store'])->whereIn('kind', ['personnel', 'vehicule', 'materiel', 'evenement', 'victime'])->whereNumber('id')->name('attachment.store')->middleware('permission:0');
     Route::get('/attachments/{doc}', [AttachmentController::class, 'download'])->whereNumber('doc')->name('attachment.download')->middleware('permission:0');
     Route::patch('/attachments/{doc}', [AttachmentController::class, 'update'])->whereNumber('doc')->name('attachment.update')->middleware('permission:0');
     Route::delete('/attachments/{doc}', [AttachmentController::class, 'destroy'])->whereNumber('doc')->name('attachment.destroy')->middleware('permission:0');

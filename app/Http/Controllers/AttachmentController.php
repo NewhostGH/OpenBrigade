@@ -61,7 +61,7 @@ class AttachmentController extends Controller
     public function legacy(Request $request): RedirectResponse
     {
         $file = basename((string) $request->query('file', ''));
-        foreach (['pompier' => 'personnel', 'vehicule' => 'vehicule', 'materiel' => 'materiel', 'evenement' => 'evenement'] as $param => $kind) {
+        foreach (['pompier' => 'personnel', 'vehicule' => 'vehicule', 'materiel' => 'materiel', 'evenement' => 'evenement', 'victime' => 'victime'] as $param => $kind) {
             $id = (int) $request->query($param, 0);
             if ($id > 0 && $file !== '') {
                 $docId = DB::table('document')->where(AttachmentService::KINDS[$kind]['column'], $id)->where('D_NAME', $file)->value('D_ID');

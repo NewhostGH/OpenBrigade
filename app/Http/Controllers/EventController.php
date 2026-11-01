@@ -22,6 +22,7 @@ use App\Services\SitacService;
 use App\Services\TableExportService;
 use App\Services\TrainingResultService;
 use App\Services\VehicleSeatService;
+use App\Services\VictimService;
 use App\Support\Audit;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
@@ -463,6 +464,9 @@ class EventController extends Controller
         ) + [
             'attachments' => app(AttachmentService::class)->panel(auth()->user(), 'evenement', (int) $code),
             'dps' => $eventRow !== null ? $this->dpsSection($eventRow) : null,
+            'victimsAllowed' => ($victimEvent = app(VictimService::class)->event((int) $code)) !== null
+                && ((int) $victimEvent->TE_VICTIMES === 1 || (int) $victimEvent->TE_MAIN_COURANTE === 1)
+                && app(VictimService::class)->canView(auth()->user(), $victimEvent),
             'sitacAllowed' => ($sitacEvent = app(SitacService::class)->event((int) $code)) !== null
                 && app(SitacService::class)->applies($sitacEvent) && app(SitacService::class)->canView(auth()->user(), $sitacEvent),
         ]);
@@ -2059,9 +2063,9 @@ class EventController extends Controller
             'TEL_CODE' => ['required', 'string', 'max:10', 'exists:type_evenement_log,TEL_CODE'],
             'EL_DEBUT' => ['required', 'date_format:Y-m-d\TH:i'],
             'EL_FIN' => ['nullable', 'date_format:Y-m-d\TH:i'],
-            'EL_SLL' => ['nullable', 'date_format:Y-m-d\TH:i'],
-            'EL_TITLE' => ['nullable', 'string', 'max:255'],
-            'EL_COMMENTAIRE' => ['nullable', 'string', 'max:2000'],
+            'EL_SLL' => ['nullable', 'date_format:H:i'],
+            'EL_TITLE' => ['nullable', 'string', 'max:50'],
+            'EL_COMMENTAIRE' => ['nullable', 'string', 'max:3000'],
             'EL_IMPORTANT' => ['boolean'],
         ]);
 
@@ -2070,7 +2074,7 @@ class EventController extends Controller
             'TEL_CODE' => $validated['TEL_CODE'],
             'EL_DEBUT' => $validated['EL_DEBUT'],
             'EL_FIN' => $validated['EL_FIN'] ?? null,
-            'EL_SLL' => $validated['EL_SLL'] ?? null,
+            'EL_SLL' => $validated['EL_SLL'] ?? null, // TIME column ("sur les lieux")
             'EL_TITLE' => $validated['EL_TITLE'] ?? null,
             'EL_COMMENTAIRE' => $validated['EL_COMMENTAIRE'] ?? null,
             'EL_IMPORTANT' => (int) ($validated['EL_IMPORTANT'] ?? 0),
@@ -2091,9 +2095,9 @@ class EventController extends Controller
             'TEL_CODE' => ['required', 'string', 'max:10', 'exists:type_evenement_log,TEL_CODE'],
             'EL_DEBUT' => ['required', 'date_format:Y-m-d\TH:i'],
             'EL_FIN' => ['nullable', 'date_format:Y-m-d\TH:i'],
-            'EL_SLL' => ['nullable', 'date_format:Y-m-d\TH:i'],
-            'EL_TITLE' => ['nullable', 'string', 'max:255'],
-            'EL_COMMENTAIRE' => ['nullable', 'string', 'max:2000'],
+            'EL_SLL' => ['nullable', 'date_format:H:i'],
+            'EL_TITLE' => ['nullable', 'string', 'max:50'],
+            'EL_COMMENTAIRE' => ['nullable', 'string', 'max:3000'],
             'EL_IMPORTANT' => ['boolean'],
         ]);
 
@@ -2105,6 +2109,8 @@ class EventController extends Controller
             'EL_TITLE' => $validated['EL_TITLE'] ?? null,
             'EL_COMMENTAIRE' => $validated['EL_COMMENTAIRE'] ?? null,
             'EL_IMPORTANT' => (int) ($validated['EL_IMPORTANT'] ?? 0),
+            'EL_DATE_UPDATE' => now(),
+            'EL_UPDATED_BY' => auth()->id(),
         ]);
 
         return back()->with('success', 'Entrée modifiée.');

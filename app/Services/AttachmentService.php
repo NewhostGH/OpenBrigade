@@ -44,6 +44,7 @@ class AttachmentService
         'vehicule' => ['column' => 'V_ID', 'legacy' => 'files_vehicule', 'manage' => [17]],
         'materiel' => ['column' => 'M_ID', 'legacy' => 'files_materiel', 'manage' => [70]],
         'evenement' => ['column' => 'E_CODE', 'legacy' => 'files', 'manage' => [15, 47]],
+        'victime' => ['column' => 'VI_ID', 'legacy' => 'files_victime', 'manage' => [15]],
     ];
 
     public const EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'heic', 'doc', 'docx', 'xls', 'xlsx', 'odt', 'ods', 'txt', 'csv', 'zip'];
@@ -60,6 +61,7 @@ class AttachmentService
             'vehicule' => DB::table('vehicule')->where('V_ID', $id)->value('S_ID'),
             'materiel' => DB::table('materiel')->where('MA_ID', $id)->value('S_ID'),
             'evenement' => DB::table('evenement')->where('E_CODE', $id)->value('S_ID'),
+            'victime' => ($v = app(VictimService::class)->victim($id)) && $v->E_CODE ? DB::table('evenement')->where('E_CODE', $v->E_CODE)->value('S_ID') : null,
             default => null,
         };
 
@@ -218,6 +220,7 @@ class AttachmentService
             'personnel' => route('personnel.show', $id).'#documents',
             'vehicule' => route('vehicle.show', $id).'#documents',
             'materiel' => route('equipment.edit', $id).'#documents',
+            'victime' => route('victim.edit', $id).'#documents',
             default => route('event.show', $id).'#section-documents',
         };
     }

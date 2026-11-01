@@ -19,6 +19,11 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- Victimes: on activities with a main courante, record interventions (engaged teams, times,
+  address, report), victim reception centres and victims (state, care, transport, destination,
+  regulation), with the detailed PSE and PSSP assessments and attached documents. A victim can be
+  identified by scanning a code. The list filters by place, victims in progress and victims to
+  regulate, and the activity statistics count victims automatically.
 - SITAC: a situation map for activities of a type marked "SITAC" (Paramétrage ▸ Types
   d'activité). Place flags with a text, draw four coloured traces, place the teams and change
   their status, place interventions and victim reception centres. The map refreshes every
@@ -264,6 +269,8 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Fixed
 
+- Main courante: titles longer than 50 characters and the "sur les lieux" time could not be
+  saved.
 - Tableau d'affichage: messages with no end date (0 days) were hidden after their first day,
   and the formatting of eBrigade messages showed as raw tags on the dashboard.
 - Géolocalisation: any member could change another member's GPS position; it is now limited to

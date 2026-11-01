@@ -60,6 +60,11 @@
                         <i class="fas fa-exchange-alt me-1"></i> {{ __('replacement.button') }}
                     </a>
                 @endif
+                @if($victimsAllowed ?? false)
+                    <a href="{{ route('victim.index', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('victim.title') }}">
+                        <i class="fas fa-user-injured me-1"></i> {{ __('victim.open') }}
+                    </a>
+                @endif
                 @if($sitacAllowed ?? false)
                     <a href="{{ route('event.sitac', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('sitac.title') }}">
                         <i class="fas fa-map-marked-alt me-1"></i> {{ __('sitac.open') }}
@@ -1269,7 +1274,9 @@
                             {{ $log->TEL_DESCRIPTION ?? $log->TEL_CODE ?? __('common.empty_value') }}
                         </td>
                         <td style="font-size:var(--font-size-sm)">
-                            @if($log->EL_TITLE)
+                            @if($log->TEL_CODE === 'I')
+                                <a href="{{ route('victim.intervention.edit', [$event->E_CODE, $log->EL_ID]) }}" class="fw-semibold">{{ $log->EL_TITLE ?: __('victim.intervention') }}</a>
+                            @elseif($log->EL_TITLE)
                                 <span class="fw-semibold">{{ $log->EL_TITLE }}</span>
                             @endif
                             @if($log->EL_COMMENTAIRE)
@@ -1348,12 +1355,12 @@
                         </div>
                         <div class="col">
                             <label class="form-label" style="font-size:var(--font-size-sm)">{{ __('event.log_sll_label') }}</label>
-                            <input type="datetime-local" name="EL_SLL" class="form-control form-control-sm">
+                            <input type="time" name="EL_SLL" class="form-control form-control-sm">
                         </div>
                     </div>
                     <div class="mb-2">
                         <label class="form-label" style="font-size:var(--font-size-sm)">{{ __('event.log_title_label') }}</label>
-                        <input type="text" name="EL_TITLE" class="form-control form-control-sm" maxlength="255">
+                        <input type="text" name="EL_TITLE" class="form-control form-control-sm" maxlength="50">
                     </div>
                     <div class="mb-2">
                         <label class="form-label" style="font-size:var(--font-size-sm)">{{ __('event.log_comment_label') }}</label>
@@ -1404,12 +1411,12 @@
                         </div>
                         <div class="col">
                             <label class="form-label" style="font-size:var(--font-size-sm)">{{ __('event.log_sll_label') }}</label>
-                            <input type="datetime-local" name="EL_SLL" id="editLogSll" class="form-control form-control-sm">
+                            <input type="time" name="EL_SLL" id="editLogSll" class="form-control form-control-sm">
                         </div>
                     </div>
                     <div class="mb-2">
                         <label class="form-label" style="font-size:var(--font-size-sm)">{{ __('event.log_title_label') }}</label>
-                        <input type="text" name="EL_TITLE" id="editLogTitle" class="form-control form-control-sm" maxlength="255">
+                        <input type="text" name="EL_TITLE" id="editLogTitle" class="form-control form-control-sm" maxlength="50">
                     </div>
                     <div class="mb-2">
                         <label class="form-label" style="font-size:var(--font-size-sm)">{{ __('event.log_comment_label') }}</label>
@@ -2217,7 +2224,7 @@ function openEditLogModal(log) {
     document.getElementById('editLogTelCode').value  = log.TEL_CODE   ?? '';
     document.getElementById('editLogDebut').value    = fmt(log.EL_DEBUT);
     document.getElementById('editLogFin').value      = fmt(log.EL_FIN);
-    document.getElementById('editLogSll').value      = fmt(log.EL_SLL);
+    document.getElementById('editLogSll').value      = (log.EL_SLL || '').slice(0, 5);
     document.getElementById('editLogTitle').value    = log.EL_TITLE   ?? '';
     document.getElementById('editLogComment').value  = log.EL_COMMENTAIRE ?? '';
     document.getElementById('editLogImportant').checked = !!parseInt(log.EL_IMPORTANT);
