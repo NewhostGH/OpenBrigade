@@ -75,6 +75,8 @@ app/
   | `BillingReportService`    | Statistiques ▸ Reporting ▸ Facturation: the legacy export-sql.php billing reports (typed columns, money totals) |
   | `AttestationService`      | Training and fiscal attestations as page texts for `ob-pdf-attestation.js` (letterhead, section signature) |
   | `ExpenseNoteService`      | Expense notes (`note_de_frais*`): lines, numbering, workflow CRE→ATTV→VAL/VAL1→VAL2→REMB, rejection, receipts, engine notifications, report filters and export columns, PDF data for `ob-pdf-expense.js` |
+  | `EquipmentService`        | Equipment add / edit / delete: lots and their contents, vehicle placement, position stamp, rights (70, 24, 19) |
+  | `ConsumableService`       | Consumable stocks add / edit / delete (71), best-before for expiring types, activity movements kept |
   | `ReportBuilderService`    | Statistiques ▸ Reporting: validates and runs report definitions over `App\Support\Reports\ReportCatalogue` (subjects: base query, whitelisted column expressions, filters, section and date columns), saved reports `ob_report`. New report data: add a subject or a column there |
   | `DiplomaService`          | Diplomas: layout per competence and level (`diplome_param`), background image, print modes, page texts for `ob-pdf-diploma.js` |
   | `TrainingResultService`   | Training results: trainees, passed / diploma number / validity, `personnel_formation` + `qualification`, hierarchy prolongation, notifications |

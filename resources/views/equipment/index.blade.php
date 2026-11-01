@@ -19,6 +19,14 @@
     :export-xls-url="route('equipment.export.xls', request()->query())"
     :export-csv-url="route('equipment.export.csv', request()->query())">
 
+    @feature('materiel')
+    @if(auth()->user()->hasPermission(70))
+        <a href="{{ route('equipment.create') }}" class="btn btn-sm btn-primary">
+            <i class="fas fa-plus me-1"></i> {{ __('equipment.new_equipment') }}
+        </a>
+    @endif
+    @endfeature
+
 
     <x-slot:filters>
         <input type="text" name="q" value="{{ $search }}"
@@ -45,6 +53,7 @@
         storage-key="materielColsV2"
         :show-select="false"
         table-id="materielTable"
+        row-url-pattern="/equipment/{MA_ID}"
     />
     <x-slot:pagination>{{ $items->links() }}</x-slot:pagination>
 </x-ob-commandbar>

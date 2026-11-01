@@ -208,11 +208,11 @@ module names only; `images/` mapped at folder granularity.
 | --------------------------- | ------------------------------------------------------------------------------------------- |
 | `materiel.php`              | `app/Http/Controllers/EquipmentController.php` + `resources/views/equipment/index.blade.php` |
 | `materiel_load.php`         | `EquipmentController.php`                                                                   |
-| `ins_materiel.php`          | `EquipmentController.php` lists only; add form **WIP** (#120) |
-| `upd_materiel.php`          | `EquipmentController.php` lists only; edit form **WIP** (#120) |
+| `ins_materiel.php`          | `EquipmentController::create` / `store` + `EquipmentService` (`/equipment/create`) |
+| `upd_materiel.php`          | `EquipmentController::edit` / `update` (`/equipment/{id}`; lot contents panel, `removeFromLot`) |
 | `upd_materiel_selector.php` | `EquipmentController.php`                                                                   |
-| `save_materiel.php`         | `EquipmentController.php`                                                                   |
-| `del_materiel.php`          | `EquipmentController.php`                                                                   |
+| `save_materiel.php`         | `EquipmentService::save` (lot rules, non-operational position stamp, clothing size) |
+| `del_materiel.php`          | `EquipmentController::destroy` + `EquipmentService::delete` (24 h with 70, then 19) |
 | `materiel_embarquer.php`    | **WIP**                                                                                     |
 | `materiel_xls.php`          | `EquipmentController.php` (XLS/CSV export)                                                  |
 | `type_materiel.php`         | `ReferenceController.php` (`typeMateriel*` + `categorieMateriel*`) + `admin/references/`    |
@@ -227,9 +227,9 @@ module names only; `images/` mapped at folder granularity.
 | ------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `consommable.php`                     | `app/Http/Controllers/ConsumableController.php` + `resources/views/consumable/index.blade.php`    |
 | `consommable_load.php`                | `ConsumableController.php`                                                                        |
-| `save_consommable.php`                | `ConsumableController.php`                                                                        |
-| `upd_consommable.php`                 | `ConsumableController.php` lists only; add / edit form **WIP** (#120) |
-| `del_consommable.php`                 | `ConsumableController.php`                                                                        |
+| `save_consommable.php`                | `ConsumableService::save` (best-before only for expiring types) |
+| `upd_consommable.php`                 | `ConsumableController::create` / `edit` (`/consumables/create`, `/consumables/{id}`) |
+| `del_consommable.php`                 | `ConsumableController::destroy` (activity movements kept, unlinked) |
 | `consommable_xls.php`                 | `ConsumableController.php` (XLS/CSV export)                                                       |
 | `type_consommable.php`                | `ReferenceController.php` (`typeConsommable*`) + `admin/references/type-consommable.blade.php`    |
 | `save_type_consommable.php`           | `ReferenceController.php` (`typeConsommableStore`)                                               |

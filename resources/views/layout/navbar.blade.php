@@ -142,7 +142,9 @@
                 @php
                     $canAdd = auth()->user()->hasPermission(1)
                         || auth()->user()->hasPermission(15)
-                        || auth()->user()->hasPermission(17);
+                        || auth()->user()->hasPermission(17)
+                        || auth()->user()->hasPermission(70)
+                        || auth()->user()->hasPermission(71);
                 @endphp
                 @if ($canAdd)
                     <li class="nav-item dropdown nav-top-item ob-navtop-hover ob-margin-li" style="position:relative;">
@@ -175,6 +177,20 @@
                                     <a class="dropdown-item dropdown-item-profil" href="{{ route('vehicle.create') }}">
                                         <i class="fas fa-truck fa-fw ob-nav-item-icon" style="color:var(--color-nav-add);"></i>
                                         {{ __('nav.add_vehicle') }}
+                                    </a>
+                                </li>
+                            @endif
+                            @if (auth()->user()->hasPermission(70) && app(\App\Services\FeatureService::class)->isEnabled('materiel'))
+                                <li>
+                                    <a class="dropdown-item dropdown-item-profil" href="{{ route('equipment.create') }}">
+                                        <i class="fas fa-toolbox fa-fw ob-nav-item-icon" style="color:var(--color-nav-add);"></i> {{ __('nav.add_equipment') }}
+                                    </a>
+                                </li>
+                            @endif
+                            @if (auth()->user()->hasPermission(71) && app(\App\Services\FeatureService::class)->isEnabled('consommables'))
+                                <li>
+                                    <a class="dropdown-item dropdown-item-profil" href="{{ route('consumable.create') }}">
+                                        <i class="fas fa-boxes fa-fw ob-nav-item-icon" style="color:var(--color-nav-add);"></i> {{ __('nav.add_consumable') }}
                                     </a>
                                 </li>
                             @endif

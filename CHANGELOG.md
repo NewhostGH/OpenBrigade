@@ -26,6 +26,10 @@ _Changes landing after 6.0.0 are listed here._
 
   The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
   the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
+- Matériel and Consommables: add, edit and delete in OpenBrigade (from the list, a row, or the
+  quick-add menu), replacing eBrigade's forms. Equipment keeps eBrigade's rules: lots that hold
+  other items and consumables (with their contents on the lot's page), placement in a vehicle,
+  assignment to a member, clothing sizes, and who reformed or sold an item and when.
 - Statistiques ▸ Reporting, replacing eBrigade's list of fixed reports with a report builder:
   choose a subject (members, participations, activities, competences, training, vehicles,
   equipment, clients, sections), the columns and the filters (section and sub-sections, period,
@@ -215,7 +219,8 @@ _Changes landing after 6.0.0 are listed here._
   Activités impayées. The "Ma section" entry of the avatar menu is removed. Dead links are removed: Ajouter on
   Matériel and Consommables (and in the quick-add menu) and Activités ▸ Géolocalisation; they
   come back with their native screens.
-- Matériel: the list and its exports failed with a database error (unknown equipment type column).
+- Matériel and Consommables: the lists and their exports failed with a database error (unknown
+  type column).
 - Fiche personnel ▸ Carte adhérent (PDF) failed to download; it works again, and a member's card
   can only be printed by that member or for the sections you see.
 - Télémétrie: the anonymous ping always reported 0 members; it now counts active internal members.
