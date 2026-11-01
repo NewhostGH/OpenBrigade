@@ -119,7 +119,7 @@ module names only; `images/` mapped at folder granularity.
 | `save_personnel_formation.php` | `PersonnelController.php` (`storeTraining`/`updateTraining`)                                                                           |
 | `del_personnel_formation.php`  | `PersonnelController.php` (`destroyTraining`)                                                                                          |
 | `formations_xls.php`           | `PersonnelController::exportFormationsXls()`: GET `/personnel/{id}/export/formations`, XLS button in Formations card                  |
-| `diplome_edit.php`             | **WIP** (complex PDF field-positioning admin screen)                                                                                   |
+| `diplome_edit.php`             | `DiplomaController::edit` + `DiplomaService` (Paramétrage ▸ Diplômes, permission 54; drag on a preview; `diplome_param` kept) |
 | `qualifications.php`           | `PersonnelController.php` (`*Qualification`) + `personnel/qualifications.blade.php`                  |
 | `qualifications_xls.php`       | `PersonnelController.php` (qualifications XLS/CSV, section-scoped)                                    |
 | `save_qualif.php`              | `PersonnelController.php` (`storeQualification`/`updateQualification`, lower expiries via `CompetenceHierarchyService`) |
@@ -455,7 +455,7 @@ module names only; `images/` mapped at folder granularity.
 | `pdf_bulletin.php`                 | **WIP**                                                                                                                            |
 | `pdf_carte_adherent.php`           | `PersonnelController.php` (`cardData`, own card or visible sections) + `PersonnelExportService.php`: client-side pdf-lib (`resources/js/ob-pdf-personnel.js`)  |
 | `pdf_courrier_nouvel_adherent.php` | **WIP**                                                                                                                            |
-| `pdf_diplome.php`                  | **WIP**                                                                                                                            |
+| `pdf_diplome.php`                  | `DiplomaController::print` / `duplicata` + `DiplomaService::printData` + `ob-pdf-diploma.js` (modes 1-4 → numbered, preprinted, full, preview) |
 | `pdf_document.php`                 | Partly: expense note → `ExpenseNoteController::pdf` + `ExpenseNoteService::pdfData` + `ob-pdf-expense.js`; conventions (modes 6, 26) → `EventConventionController` + `ConventionService` + `ob-pdf-convention.js`; other documents **WIP** |
 | `pdf_livret.php`                   | `PersonnelController.php` (`livretData`) + `PersonnelExportService.php`: client-side pdf-lib (`resources/js/ob-pdf-personnel.js`) |
 | `export_badges.php`                | Not ported: Protection Civile specific files for an external badge printer (hardcoded "Protection Civile de …" names, ADPC addresses). Badges print natively (`pdf.php` row); member data via the personnel XLS export |

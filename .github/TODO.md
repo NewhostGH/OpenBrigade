@@ -33,7 +33,6 @@ The **Backlog** is grouped so earlier groups underpin later ones.
 
 ### Personnel (PERSO)
 
-- [ ] Diploma print layout config (`diplome_edit.php`): complex PDF field positioning admin screen
 - [ ] Customizable member badges: fields, layout, designer (#118, after 6.0.0)
 
 ### Garde: On-call roster (GAR)

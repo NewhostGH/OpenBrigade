@@ -14,6 +14,8 @@ export default defineConfig({
                 'resources/js/ob-pdf-billing.js',
                 'resources/js/ob-pdf-expense.js',
                 'resources/js/ob-pdf-convention.js',
+                'resources/js/ob-pdf-diploma.js',
+                'resources/js/ob-diploma-editor.js',
                 'resources/js/ob-pdf-attestation.js',
                 'resources/js/ob-auth-login.js',
                 'resources/js/ob-personnel-form.js',

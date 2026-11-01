@@ -33,6 +33,7 @@ use App\Rules\Phone;
 use App\Services\AttestationService;
 use App\Services\CompetenceHierarchyService;
 use App\Services\CustomFieldService;
+use App\Services\DiplomaService;
 use App\Services\FeatureService;
 use App\Services\NotificationSubscriptionService;
 use App\Services\PermissionResolver;
@@ -669,6 +670,7 @@ class PersonnelController extends Controller
             'tenues' => $tenues,
             'formations' => $formations,
             'canAttest' => $this->mayAttest($personnel),
+            'duplicatas' => $this->duplicataEvents($personnel, $formations),
             'fiscalYear' => $this->fiscalYear($personnel),
             'formationTypes' => $formationTypes,
         ]);
@@ -1491,6 +1493,30 @@ class PersonnelController extends Controller
         $personnel->load('section');
 
         return response()->json((new PersonnelExportService)->logbookData($personnel));
+    }
+
+    /**
+     * Training activities of the member whose diploma can be printed again as
+     * a duplicata (#8): passed, printable diploma, own profile or permission 48.
+     *
+     * @param  Collection<int, \stdClass>  $formations
+     * @return list<int>
+     */
+    private function duplicataEvents(Personnel $personnel, Collection $formations): array
+    {
+        $diplomas = app(DiplomaService::class);
+        $codes = $formations->pluck('E_CODE')->filter()->unique();
+        $passed = DB::table('personnel_formation')->where('P_ID', $personnel->P_ID)->where('PF_ADMIS', 1)->whereIn('E_CODE', $codes)->pluck('E_CODE')->all();
+        $out = [];
+        foreach (DB::table('evenement')->whereIn('E_CODE', $passed)->get() as $event) {
+            $modes = $diplomas->modes($event);
+            $allowed = (int) $personnel->P_ID === (int) auth()->id() || $diplomas->canPrint(auth()->user(), $event);
+            if ($allowed && (in_array('preview', $modes, true) || in_array('full', $modes, true))) {
+                $out[] = (int) $event->E_CODE;
+            }
+        }
+
+        return $out;
     }
 
     public function cardData(Personnel $personnel)

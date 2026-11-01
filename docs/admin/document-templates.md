@@ -1,4 +1,4 @@
-# Document templates and conventions
+# Document templates, conventions and diplomas
 
 Conventions printed from an activity (#14) replace eBrigade's fixed texts
 (`config_doc.php`, `pdf_document.php` modes 6 and 26).
@@ -27,3 +27,15 @@ Conventions printed from an activity (#14) replace eBrigade's fixed texts
 - An activity follows the template until its text is saved; "Revenir au modèle" drops the copy.
   Tags typed into a saved copy are still filled in when printing.
 - The PDF is drawn in the browser on the section letterhead.
+
+## Diplomas
+
+| Screen | Who | What |
+| --- | --- | --- |
+| Paramétrage ▸ Diplômes (`/admin/diplomas`) | permission 54 (national level: 54 at the root) | Per competence with a diploma: 12 fields dragged on an A4 landscape preview (content, font, size, style, x / y in mm, y = baseline); national level also sets the background image and the print settings (printable, numbered, print the image) |
+| Activité ▸ Résultats ▸ Diplômes | permission 48 in the section, at the root for a national competence | Diplomas of the trainees who passed: pre-printed numbered, pre-printed, white paper with the image, or preview (DUPLICATA) |
+| Fiche personnel ▸ Formations | the member, or permission 48 | Duplicata of a diploma |
+
+- A section (non-national competence) can have its own layout; an antenna uses its parent's, else the national one.
+- Numbered competences print only trainees whose diploma number is entered (Activité ▸ Résultats).
+- Printing (not the preview) records who printed and when on the training record.

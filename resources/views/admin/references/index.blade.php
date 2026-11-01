@@ -18,6 +18,7 @@
             ['route' => 'admin.references.team',           'icon' => 'sitemap',        'label' => 'Types de compétence',  'count' => $counts['equipe'],            'desc' => 'Groupes de compétences (PSE, CFF…)'],
             ['route' => 'admin.references.position',       'icon' => 'id-badge',       'label' => 'Compétences',          'count' => $counts['poste'],             'desc' => 'Diplômes et qualifications'],
             ['route' => 'admin.references.contact-type',   'icon' => 'address-card',   'label' => 'Identifiants de contact','count' => $counts['contact_type'],     'desc' => 'Skype, WhatsApp, Zello…'],
+            ['route' => 'admin.diplomas',                 'icon' => 'certificate',    'label' => __('diploma.title'), 'count' => 0, 'desc' => __('diploma.tile_desc'), 'permission' => 54],
             ['route' => 'admin.references.expense-type',   'icon' => 'receipt',        'label' => __('expense.types.title'), 'count' => $counts['note_de_frais_type_frais'] ?? 0, 'desc' => __('expense.types.tile_desc'), 'feature' => 'notes'],
             ['route' => 'admin.references.custom-field',   'icon' => 'list-alt',       'label' => __('admin.references.custom_field.title'), 'count' => $counts['custom_field'] ?? 0, 'desc' => __('admin.references.custom_field.tile_desc')],
             ['route' => 'admin.references.competence-hierarchy','icon' => 'stream',     'label' => 'Hiérarchies de compétences','count' => $counts['poste_hierarchie'], 'desc' => 'Niveaux, prolongation et recyclage'],
@@ -33,6 +34,7 @@
         @endphp
         @foreach($sections as $s)
         @continue(isset($s['feature']) && ! app(\App\Services\FeatureService::class)->isEnabled($s['feature']))
+        @continue(isset($s['permission']) && ! auth()->user()->hasPermission($s['permission']))
         <div class="col-12 col-sm-6 col-lg-4">
             <a href="{{ route($s['route']) }}" class="text-decoration-none">
                 <div class="ob-widget-card p-3 h-100 d-flex align-items-center gap-3" style="transition:box-shadow .15s;cursor:pointer;">

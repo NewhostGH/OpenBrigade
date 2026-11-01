@@ -18,7 +18,25 @@
         @csrf @method('PUT')
         <x-ob-card :title="__('training.title').' · '.$event->E_LIBELLE" icon="user-graduate">
             <x-slot:actions>
-                <a href="{{ route('event.show', $event->E_CODE) }}" class="btn btn-sm btn-light"><i class="fas fa-arrow-left me-1"></i>{{ __('common.back') }}</a>
+                <div class="d-flex gap-2">
+                    @if ($printModes !== [] && collect($trainees)->contains('passed', true))
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-certificate me-1"></i>{{ __('diploma.print') }}
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                @foreach ($printModes as $mode)
+                                    <li>
+                                        <button type="button" class="dropdown-item" title="{{ __('diploma.mode_hint.'.$mode) }}"
+                                                data-diploma-pdf="{{ route('event.diplomas', [$event->E_CODE, $mode]) }}"
+                                                data-error="{{ __('diploma.error') }}" data-generating="{{ __('diploma.generating') }}">{{ __('diploma.mode.'.$mode) }}</button>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+                    <a href="{{ route('event.show', $event->E_CODE) }}" class="btn btn-sm btn-light"><i class="fas fa-arrow-left me-1"></i>{{ __('common.back') }}</a>
+                </div>
             </x-slot:actions>
             <x-ob-form-errors />
 
@@ -112,6 +130,7 @@
 @endsection
 
 @push('scripts')
+<script type="module" src="{{ Vite::asset('resources/js/ob-pdf-diploma.js') }}"></script>
 <script>
     // Legacy change_date_exp: a passed trainee gets 31/12 of the year as validity by default.
     (function () {

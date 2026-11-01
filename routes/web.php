@@ -14,6 +14,7 @@ use App\Http\Controllers\ConsumableController;
 use App\Http\Controllers\ContextController;
 use App\Http\Controllers\CustomFieldController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DiplomaController;
 use App\Http\Controllers\DocumentAclController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\DocumentTemplateController;
@@ -416,6 +417,18 @@ Route::middleware('auth')->group(function () {
     Route::patch('/admin/references/position/{id}', [ReferenceController::class, 'positionUpdate'])->name('admin.references.position.update')->middleware('permission:18');
     Route::delete('/admin/references/position/{id}', [ReferenceController::class, 'positionDestroy'])->name('admin.references.position.destroy')->middleware('permission:18');
     // Contact types (contact handles referential)
+    // Diplomas (#8)
+    Route::middleware('permission:54')->prefix('/admin/diplomas')->name('admin.diplomas')->controller(DiplomaController::class)->group(function (): void {
+        Route::get('/', 'edit');
+        Route::put('/{ps}', 'update')->whereNumber('ps')->name('.update');
+        Route::post('/{ps}/reset', 'reset')->whereNumber('ps')->name('.reset');
+        Route::post('/{ps}/background', 'backgroundStore')->whereNumber('ps')->name('.background.store');
+        Route::delete('/{ps}/background', 'backgroundDestroy')->whereNumber('ps')->name('.background.destroy');
+    });
+    Route::get('/admin/diplomas/{ps}/background', [DiplomaController::class, 'background'])->whereNumber('ps')->name('admin.diplomas.background')->middleware('permission:0');
+    Route::get('/events/{code}/diplomas/{mode}', [DiplomaController::class, 'print'])->whereNumber('code')->whereIn('mode', ['numbered', 'preprinted', 'full', 'preview'])->name('event.diplomas')->middleware('permission:0');
+    Route::get('/personnel/{personnel}/diplomas/{code}', [DiplomaController::class, 'duplicata'])->whereNumber('personnel')->whereNumber('code')->name('personnel.diploma')->middleware('permission:0');
+
     Route::get('/admin/references/expense-type', [ExpenseTypeController::class, 'index'])->name('admin.references.expense-type')->middleware('permission:5');
     Route::post('/admin/references/expense-type', [ExpenseTypeController::class, 'store'])->name('admin.references.expense-type.store')->middleware('permission:5');
     Route::patch('/admin/references/expense-type/{code}', [ExpenseTypeController::class, 'update'])->name('admin.references.expense-type.update')->middleware('permission:5');

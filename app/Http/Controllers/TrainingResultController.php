@@ -18,6 +18,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\CompetenceHierarchyService;
+use App\Services\DiplomaService;
 use App\Services\TrainingResultService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,7 +34,7 @@ class TrainingResultController extends Controller
 {
     public function __construct(private readonly TrainingResultService $results) {}
 
-    public function show(Request $request, int $code): View
+    public function show(Request $request, int $code, DiplomaService $diplomas): View
     {
         $event = $this->event($request, $code);
         $training = $this->results->training($event);
@@ -47,6 +48,7 @@ class TrainingResultController extends Controller
             'numbered' => $this->results->numbered($event, $training),
             'expirable' => (int) $training->PS_EXPIRABLE === 1,
             'prolongation' => $this->results->prolongationMode((int) $training->PS_ID),
+            'printModes' => $diplomas->canPrint($request->user(), $event) ? $diplomas->modes($event) : [],
         ]);
     }
 
