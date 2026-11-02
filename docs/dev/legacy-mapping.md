@@ -336,7 +336,7 @@ module names only; `images/` mapped at folder granularity.
 | `save_folder.php` / `upd_folder.php`          | `DocumentController@folderStore/folderUpdate/folderDestroy`                                 |
 | `delete_file.php`                             | `DocumentController.php`                                                                    |
 | `delete_event_file.php`                       | `AttachmentController::destroy` (bridge redirects to the activity) |
-| `upload.php`                                  | `DocumentController.php`                                                                    |
+| `upload.php`                                  | `ReferenceController::gradeIconUpload` (grade images; bridge redirects to Paramétrage ▸ Grades) |
 | `showfile.php`                                | `DocumentController@download` (library), `AttachmentController::download` (member, vehicle, equipment, activity files; old links resolved by `AttachmentController::legacy`), `MessageController::file` |
 | `config_doc.php`                              | Not library config: attestation texts → `AttestationService`; convention texts → `DefaultDocumentTemplates` (editable, [document-templates.md](../admin/document-templates.md)) |
 | Document type config                          | `DocumentTypeController.php` + `document/types.blade.php` (`type_document` CRUD, perm 47)   |

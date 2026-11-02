@@ -99,6 +99,21 @@ service method called from both paths.
   do not rename or prefix them.
 - One CSS file and one JS file per module under `resources/css/` and `resources/js/`.
 
+### Cascade layers (Transition design)
+
+`app.css` declares `@layer tokens, bootstrap, base, components, objects, pages, motion;`. Order
+decides, not specificity:
+
+| Layer | Holds |
+| ----- | ----- |
+| `tokens` | `variables.css`: Transition and Nuit tokens, old aliases |
+| `bootstrap` | Bootstrap itself (`@import … layer(bootstrap)`) |
+| `base` | `ob-bootstrap.css`: Bootstrap markup in the Transition look |
+| `components`, `objects`, `pages`, `motion` | Migrated component, desk-object, page and motion files |
+
+Old-look files stay unlayered, so they still win until their page migrates and they leave the
+`LEGACY` list of `stylelint.config.mjs`.
+
 ### Migrating a module's CSS to the prefix
 
 Collision-safe Perl one-liner (lookbehind/lookahead prevent double-prefixing

@@ -1,0 +1,308 @@
+/*
+|--------------------------------------------------------------------------
+| Bootstrap in the Transition design (UI migration plan phase 1)
+|--------------------------------------------------------------------------
+|
+| Restyles plain Bootstrap markup with the --ob-* tokens: cards, menus,
+| modals, tables, buttons, forms, switches, badges, alerts, pagination.
+| Buttons and the like only reassign tokens, so Nuit needs no rule here.
+| Layer "base": the old-look files (unlayered) still win where they style
+| the same element, until their page migrates.
+|
+*/
+
+@layer base {
+    :root {
+        --bs-body-font-family: var(--ob-font);
+        --bs-body-color: var(--ob-text);
+        --bs-body-bg: var(--ob-page-solid);
+        --bs-secondary-color: var(--ob-muted);
+        --bs-border-color: var(--ob-divider);
+        --bs-border-radius: var(--ob-radius-sm);
+        --bs-border-radius-lg: var(--ob-radius);
+        --bs-emphasis-color: var(--ob-text);
+        --bs-tertiary-bg: var(--ob-header-solid);
+        --bs-secondary-bg: var(--ob-header-solid);
+    }
+
+    body {
+        background: var(--ob-page-bg);
+        background-attachment: fixed;
+        color: var(--ob-text);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    .form-label,
+    .card-header,
+    .modal-title {
+        font-family: var(--ob-heading-font);
+        text-shadow: var(--ob-emboss);
+    }
+
+    .card,
+    .modal-content,
+    .dropdown-menu,
+    .offcanvas,
+    .popover {
+        background: var(--ob-surface);
+        border: 1px solid var(--ob-surface-border);
+        border-radius: var(--ob-radius);
+        box-shadow: var(--ob-surface-shadow);
+        backdrop-filter: var(--ob-surface-blur);
+        color: var(--ob-text);
+    }
+
+    .card,
+    .modal-content {
+        overflow: hidden;
+    }
+
+    .dropdown-menu {
+        --bs-dropdown-color: var(--ob-text);
+        --bs-dropdown-link-color: var(--ob-text);
+        --bs-dropdown-link-hover-color: var(--ob-text);
+        --bs-dropdown-link-hover-bg: var(--ob-hover);
+        --bs-dropdown-link-active-bg: var(--ob-check-on);
+        --bs-dropdown-divider-bg: var(--ob-divider);
+
+        border-radius: var(--ob-radius-sm);
+        box-shadow: 0 12px 32px -8px rgb(0 0 0 / 35%);
+    }
+
+    .card-header,
+    .card-footer,
+    .modal-header,
+    .modal-footer,
+    .table thead th {
+        background: var(--ob-header-bg);
+        color: var(--ob-header-text);
+        text-shadow: var(--ob-header-text-shadow);
+        border-color: var(--ob-surface-border);
+        box-shadow: inset 0 1px 0 var(--ob-highlight);
+    }
+
+    .card-header {
+        font-weight: 600;
+    }
+
+    .list-group-item {
+        background: transparent;
+        color: var(--ob-text);
+        border-color: var(--ob-divider);
+    }
+
+    .table {
+        --bs-table-bg: transparent;
+        --bs-table-color: var(--ob-text);
+        --bs-table-striped-bg: var(--ob-stripe);
+        --bs-table-striped-color: var(--ob-text);
+        --bs-table-hover-bg: var(--ob-hover);
+        --bs-table-hover-color: var(--ob-text);
+        --bs-table-border-color: var(--ob-divider);
+    }
+
+    .table thead th {
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    /* Buttons: each variant only reassigns the four --ob-btn-* tokens. */
+    .btn {
+        --ob-btn-bg: var(--ob-control-bg);
+        --ob-btn-border: var(--ob-control-border);
+        --ob-btn-text: var(--ob-control-text);
+        --ob-btn-text-shadow: var(--ob-control-text-shadow);
+        --bs-btn-bg: transparent;
+        --bs-btn-hover-bg: transparent;
+        --bs-btn-active-bg: transparent;
+        --bs-btn-disabled-bg: transparent;
+        --bs-btn-color: var(--ob-btn-text);
+        --bs-btn-hover-color: var(--ob-btn-text);
+        --bs-btn-active-color: var(--ob-btn-text);
+        --bs-btn-disabled-color: var(--ob-btn-text);
+        --bs-btn-border-color: var(--ob-btn-border);
+        --bs-btn-hover-border-color: var(--ob-btn-border);
+        --bs-btn-active-border-color: var(--ob-btn-border);
+        --bs-btn-disabled-border-color: var(--ob-btn-border);
+        --bs-btn-focus-box-shadow: 0 0 0 3px var(--ob-focus);
+
+        background-image: var(--ob-btn-bg);
+        text-shadow: var(--ob-btn-text-shadow);
+        box-shadow: inset 0 1px 0 var(--ob-highlight), 0 1px 1px var(--ob-drop);
+        font-weight: 600;
+    }
+
+    .btn-primary,
+    .btn-success,
+    .btn-danger {
+        --ob-btn-text: var(--ob-on-color);
+        --ob-btn-text-shadow: var(--ob-ink-shadow);
+    }
+
+    .btn-primary {
+        --ob-btn-bg: var(--ob-primary-bg);
+        --ob-btn-border: var(--ob-primary-border);
+    }
+
+    .btn-success {
+        --ob-btn-bg: var(--ob-success-bg);
+        --ob-btn-border: var(--ob-success-border);
+    }
+
+    .btn-danger {
+        --ob-btn-bg: var(--ob-danger-bg);
+        --ob-btn-border: var(--ob-danger-border);
+    }
+
+    .btn-outline-danger {
+        --ob-btn-text: var(--bs-danger);
+    }
+
+    .btn-link,
+    .btn-close {
+        --ob-btn-bg: none;
+        --ob-btn-border: transparent;
+
+        box-shadow: none;
+        text-shadow: none;
+    }
+
+    .btn-link {
+        --ob-btn-text: var(--bs-link-color);
+
+        font-weight: 400;
+    }
+
+    .btn:hover {
+        filter: brightness(1.05);
+    }
+
+    .btn.btn:active,
+    .btn-check:checked + .btn {
+        box-shadow: inset 0 2px 4px rgb(0 0 0 / 25%);
+    }
+
+    /* Segmented control = a btn-group of radio buttons. */
+    .btn-check:checked + .btn {
+        background-image: var(--ob-seg-active-bg);
+        color: var(--ob-seg-active-text);
+        box-shadow: inset 0 1px 3px rgb(0 0 0 / 20%);
+    }
+
+    .form-control,
+    .form-select {
+        background-color: var(--ob-inset-bg);
+        border-color: var(--ob-inset-border);
+        box-shadow: var(--ob-inset-shadow);
+        color: var(--ob-text);
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        background-color: var(--ob-inset-bg);
+        border-color: var(--ob-check-on);
+        box-shadow: var(--ob-inset-shadow), 0 0 0 3px var(--ob-focus);
+        color: var(--ob-text);
+    }
+
+    .form-control::placeholder {
+        color: var(--ob-muted);
+        opacity: 0.8;
+    }
+
+    .form-check-input {
+        background-color: var(--ob-inset-bg);
+        border-color: var(--ob-inset-border);
+        box-shadow: var(--ob-inset-shadow);
+    }
+
+    .form-check-input:checked {
+        background-color: var(--ob-check-on);
+        border-color: var(--ob-check-on);
+    }
+
+    .input-group-text {
+        background: var(--ob-header-bg);
+        border-color: var(--ob-inset-border);
+        color: var(--ob-muted);
+    }
+
+    /* Switch: inset track, glossy knob in both states. */
+    .form-switch .form-check-input,
+    .form-switch .form-check-input:focus,
+    .form-switch .form-check-input:checked {
+        --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3cdefs%3e%3clinearGradient id='g' x2='0' y2='1'%3e%3cstop offset='0' stop-color='%23fff'/%3e%3cstop offset='1' stop-color='%23d4d6da'/%3e%3c/linearGradient%3e%3c/defs%3e%3ccircle r='3.5' fill='url(%23g)' stroke='%23999' stroke-width='.25'/%3e%3c/svg%3e");
+
+        width: 2.6em;
+        height: 1.4em;
+        margin-top: 0;
+        box-shadow: inset 0 1px 3px rgb(0 0 0 / 30%);
+    }
+
+    .form-switch .form-check-input:checked {
+        background-color: var(--ob-switch-on);
+        border-color: var(--ob-switch-on);
+    }
+
+    /* Glossy colour chips over any text-bg-* / bg-* class. */
+    .badge,
+    .progress-bar {
+        background-image: var(--ob-gloss);
+        text-shadow: var(--ob-ink-shadow);
+    }
+
+    .badge {
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%), 0 1px 1px rgb(0 0 0 / 20%);
+    }
+
+    .alert {
+        background-image: linear-gradient(rgb(255 255 255 / 35%), rgb(255 255 255 / 0%));
+        border-radius: var(--ob-radius-sm);
+        box-shadow: inset 0 1px 0 var(--ob-highlight), 0 1px 2px var(--ob-drop);
+    }
+
+    .pagination {
+        --bs-pagination-bg: transparent;
+        --bs-pagination-color: var(--ob-control-text);
+        --bs-pagination-border-color: var(--ob-control-border);
+        --bs-pagination-hover-bg: transparent;
+        --bs-pagination-hover-color: var(--ob-control-text);
+        --bs-pagination-active-bg: transparent;
+        --bs-pagination-active-color: var(--ob-seg-active-text);
+        --bs-pagination-active-border-color: var(--ob-control-border);
+        --bs-pagination-disabled-bg: transparent;
+        --bs-pagination-focus-box-shadow: 0 0 0 3px var(--ob-focus);
+
+        margin: 0;
+    }
+
+    .page-link {
+        background-image: var(--ob-control-bg);
+        box-shadow: inset 0 1px 0 var(--ob-highlight);
+        text-shadow: var(--ob-control-text-shadow);
+        font-weight: 600;
+    }
+
+    .page-item.active .page-link {
+        background-image: var(--ob-seg-active-bg);
+        box-shadow: inset 0 1px 3px rgb(0 0 0 / 20%);
+    }
+
+    .table-light {
+        --bs-table-bg: var(--ob-header-solid);
+        --bs-table-color: var(--ob-text);
+    }
+
+    .nav-tabs {
+        --bs-nav-tabs-border-color: var(--ob-divider);
+        --bs-nav-tabs-link-active-bg: var(--ob-surface-solid);
+        --bs-nav-tabs-link-active-color: var(--ob-text);
+        --bs-nav-tabs-link-active-border-color: var(--ob-divider) var(--ob-divider) var(--ob-surface-solid);
+    }
+}

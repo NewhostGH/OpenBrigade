@@ -3,10 +3,11 @@
    (the old look) still wins over every layer until phase 6 removes it. */
 @layer tokens, bootstrap, base, components, objects, pages, motion;
 
-@import 'bootstrap/dist/css/bootstrap.min.css';
+@import 'bootstrap/dist/css/bootstrap.min.css' layer(bootstrap);
 @import '@fortawesome/fontawesome-free/css/all.min.css';
 
 @import './variables.css';
+@import './ob-bootstrap.css';
 @import './base.css';
 @import './ob-navbar.css';
 @import './ob-sidebar.css';

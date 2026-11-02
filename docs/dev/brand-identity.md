@@ -47,10 +47,17 @@ mail layout footer.
 ## 5. Colors
 
 - Every color is a token in `resources/css/variables.css`, named for its role. No raw hex in
-  module CSS or Blade (legacy hex values: move them when you touch the file).
+  module CSS or Blade (legacy hex values: move them when you touch the file). Stylelint enforces
+  it on migrated files (`npm run lint-css`).
+- Two variants of the Transition design: **Transition** (light, default) and **Nuit** (dark), set
+  on `<html data-theme>`. The user's choice (`data-theme-pref`: `transition`, `nuit` or `auto`)
+  defaults to `auto`, which follows the device (`public/js/ob-theme.js`). A variant only
+  overrides `--ob-*` tokens; components never test `[data-theme]`.
+- `--ob-*` tokens come from the frozen mockup (`tests/e2e/reference/mockups/skeuo.css`, `--sk-*`
+  there). The older token names at the end of `variables.css` are aliases removed in phase 6.
 - Bootstrap classes carry meaning: `primary` main action (one per view), `secondary` neutral,
   `success` done/valid, `danger` destructive/error, `warning` attention, `info` neutral info.
-- Brand: navy `--brand-bg` for brand surfaces, coral `--accent` for active states only (never
+- Brand: navy (`--bs-primary`, `--ob-mod`, `--brand-bg`) for brand surfaces, coral `--accent` for active states only (never
   text on white, never danger).
 - Color never carries meaning alone; text meets WCAG AA contrast.
 

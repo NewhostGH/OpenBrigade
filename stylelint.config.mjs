@@ -48,6 +48,7 @@ export default {
         'custom-property-pattern': null,
         'no-descending-specificity': null,
         'import-notation': 'string',
+        'custom-property-empty-line-before': null,
     },
     overrides: [
         { files: ['resources/css/variables.css'], rules: { 'color-no-hex': null, 'color-named': null } },

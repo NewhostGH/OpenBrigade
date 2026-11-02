@@ -107,11 +107,21 @@ test('W18 role switch: the menu follows the role, then comes back', async ({ bro
 test('W23 pins: a menu item is pinned to the navbar and unpinned', async ({ browser }) => {
     const { context, page } = await as(browser, personas.membre);
     const pin = () => page.locator('.sidebar-item-row-active .ob-sidebar-pin-btn');
+    // Below lg the sidebar is a drawer opened from the navbar.
+    const openDrawer = async () => {
+        const toggler = page.locator('button[data-bs-target="#navLateral"]');
+        if (await toggler.isVisible()) {
+            await toggler.click();
+            await expect(pin()).toBeVisible();
+        }
+    };
     await page.goto('/personnel');
+    await openDrawer();
     const wasPinned = await pin().evaluate((b) => b.classList.contains('pinned'));
     await pin().hover();
     await Promise.all([page.waitForResponse((r) => r.url().includes('/shortcuts/toggle')), pin().click()]);
     await page.reload();
+    await openDrawer();
     expect(await pin().evaluate((b) => b.classList.contains('pinned'))).toBe(!wasPinned);
     await pin().hover();
     await Promise.all([page.waitForResponse((r) => r.url().includes('/shortcuts/toggle')), pin().click()]);
@@ -210,6 +220,7 @@ test('W8 main courante: an entry is written on the day log activity', async ({ b
     await page.goto('/events/960006'); // DemoScenarioSeeder: "Main courante : crue de la Drôme"
     await page.locator('[data-bs-target="#addLogModal"]').click();
     const modal = page.locator('#addLogModal');
+    await expect(modal.locator('input[name="EL_TITLE"]')).toBeVisible();
     await modal.locator('select[name="TEL_CODE"]').selectOption('M');
     await modal.locator('input[name="EL_DEBUT"]').fill(`${day(0)}T10:30`);
     await modal.locator('input[name="EL_TITLE"]').fill('e2e-main-courante');

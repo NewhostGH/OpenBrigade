@@ -402,7 +402,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'update_app.php', LegacyBridgeController::to('admin.maintenance', []))->middleware('permission:14')->name('legacy_bridge.update_app');
     Route::match(['GET', 'POST'], 'update_page.php', LegacyBridgeController::to('event.show', ['evenement', 'E_CODE', 'event'], 'event.index'))->middleware('permission:6')->name('legacy_bridge.update_page');
     Route::match(['GET', 'POST'], 'upgrade.php', fn () => redirect()->route('admin.maintenance'))->name('legacy_bridge.upgrade');
-    Route::match(['GET', 'POST'], 'upload.php', [LegacyBridgeController::class, 'show'])->middleware('permission:18')->name('legacy_bridge.upload');
+    Route::match(['GET', 'POST'], 'upload.php', LegacyBridgeController::to('admin.references.grade'))->middleware('permission:18')->name('legacy_bridge.upload');
     Route::match(['GET', 'POST'], 'user_info.php', LegacyBridgeController::to('personnel.show', ['pompier', 'P_ID', 'pid', 'person'], 'personnel.index'))->middleware('permission:0')->name('legacy_bridge.user_info');
     Route::match(['GET', 'POST'], 'vcard.php', LegacyBridgeController::to('personnel.vcard', ['pompier', 'P_ID', 'pid', 'person'], 'personnel.index'))->middleware('permission:0')->name('legacy_bridge.vcard');
     Route::match(['GET', 'POST'], 'vehicule.php', fn () => redirect()->route('vehicle.index'))->name('legacy_bridge.vehicule');

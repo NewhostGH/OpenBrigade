@@ -3,128 +3,331 @@
 | Design tokens
 |--------------------------------------------------------------------------
 |
-| All hardcoded colours, sizes and font values live here.
-| To create a theme, override these in a separate file imported after this
-| one, or via a [data-theme="dark"] selector on <html>.
+| The single source of colours, sizes, fonts and motion (UI migration plan
+| §3). Two variants, chosen on <html data-theme>:
+|   - Transition (light, default) : :root, [data-theme="transition"]
+|   - Nuit (dark)                  : [data-theme="nuit"]
+| "auto" follows the device (public/js/ob-theme.js resolves it before paint).
+|
+| A variant only overrides tokens; components never test [data-theme].
+| The --ob-* tokens come from the frozen mockup (tests/e2e/reference). The
+| older names at the end are aliases kept while pages migrate (phase 6
+| deletes them).
 |
 */
 
-:root {
-    /* ── Brand (navbar + dropdowns) ──────────────────────────────────────── */
-    --brand-bg: #2B2350;
-    --brand-bg-hover: rgb(209 209 240 / 20%);
-    --brand-bg-hover-strong: rgb(209 209 240 / 28%);
-    --brand-bg-active: rgb(209 209 240 / 30%);
-    --brand-text: rgb(188 188 207);
-    --brand-text-active: #fff;
-    --brand-text-muted: rgb(188 188 207 / 50%);
-    --brand-text-check: #86efac;
-    --brand-border: rgb(188 188 207 / 20%);
-    --brand-separator: #6868b9;
+@layer tokens {
+    :root,
+    [data-theme="transition"] {
+        color-scheme: light;
 
-    /* ── Accent (sidebar active bar, pin button) ──────────────────────────── */
-    --accent: #FA7070;
+        /* ── Shape and layout ─────────────────────────────────────────────── */
+        --ob-font: system-ui, -apple-system, "Segoe UI", roboto, sans-serif;
+        --ob-heading-font: var(--ob-font);
+        --ob-radius: 14px;
+        --ob-radius-sm: 10px;
+        --ob-nav-h: 52px;
+        --ob-side-w: 236px;
+        --ob-rail-w: 64px;
 
-    /* ── Siglets ─────────────────────────────────────────────────────────── */
-    --siglet-bg: rgb(209 209 240 / 22%);
-    --siglet-bg-hover: rgb(209 209 240 / 38%);
-    --siglet-border: rgb(209 209 240 / 45%);
-    --siglet-hint-color: rgb(188 188 207 / 45%);
+        /* ── Page and ink ─────────────────────────────────────────────────── */
+        --ob-page-bg:
+            radial-gradient(circle at 1px 1px, rgb(15 23 42 / 3.5%) 1px, transparent 0) 0 0 / 4px 4px,
+            linear-gradient(160deg, #eef1f6, #e2e6ee);
+        --ob-page-solid: #e8ebf2;
+        --ob-text: #1f2430;
+        --ob-muted: #5b6575;
+        --ob-emboss: 0 1px 0 rgb(255 255 255 / 90%);
+        --ob-highlight: rgb(255 255 255 / 95%);
+        --ob-drop: rgb(15 23 42 / 12%);
+        --ob-ink-shadow: 0 -1px 0 rgb(0 0 0 / 20%);
+        --ob-gloss: linear-gradient(rgb(255 255 255 / 30%), rgb(255 255 255 / 5%) 55%, rgb(0 0 0 / 8%));
+        --ob-icon-gloss:
+            radial-gradient(ellipse 140% 90% at 50% -20%, rgb(255 255 255 / 55%), rgb(255 255 255 / 12%) 60%, transparent 61%),
+            linear-gradient(rgb(255 255 255 / 10%), rgb(0 0 0 / 22%));
 
-    /* ── Sidebar ─────────────────────────────────────────────────────────── */
-    --sidebar-bg: #fafafa;
-    --sidebar-bg-hover: #f1f1f1;
-    --sidebar-bg-active: #e6e6e6;
-    --sidebar-border: #D8D8D8;
-    --sidebar-text: #666;
-    --sidebar-item-text: #808080;
-    --sidebar-item-active: #303030;
-    --sidebar-accent-bar: 4px solid var(--accent);
+        /* ── Navbar ───────────────────────────────────────────────────────── */
+        --ob-bar-bg: linear-gradient(rgb(255 255 255 / 88%), rgb(238 240 246 / 80%));
+        --ob-bar-border: rgb(15 23 42 / 12%);
+        --ob-bar-highlight: #fff;
+        --ob-bar-text: #2b2350;
+        --ob-bar-text-shadow: 0 1px 0 #fff;
+        --ob-bar-blur: saturate(180%) blur(16px);
+        --ob-bar-btn-bg: var(--ob-control-bg);
+        --ob-bar-btn-border: var(--ob-control-border);
 
-    /* ── Page / body ─────────────────────────────────────────────────────── */
-    --page-bg: #eef1f5;
-    --page-text: #1f2937;
+        /* ── Sidebar ──────────────────────────────────────────────────────── */
+        --ob-side-bg: linear-gradient(90deg, rgb(255 255 255 / 80%), rgb(244 246 250 / 80%));
+        --ob-side-border: rgb(15 23 42 / 10%);
+        --ob-side-text: #3a4252;
+        --ob-side-title: #8a93a3;
+        --ob-side-text-shadow: 0 1px 0 #fff;
+        --ob-side-active-bg: linear-gradient(#fff, #eceef4);
+        --ob-side-active-text: #2b2350;
+        --ob-side-active-icon: #fa7070;
+        --ob-side-active-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(15 23 42 / 18%), 0 0 0 1px rgb(15 23 42 / 7%);
 
-    /* ── Components (tables, toolbars) ───────────────────────────────────── */
-    --component-bg: #fff;
-    --component-border: #d3dae3;
-    --table-header-bg: #495565;
-    --table-header-text: #f8fafc;
-    --card-subheader-bg: #eef0f3;
-    --card-subheader-border: #dde1e8;
-    --table-odd-row: #f9fbfd;
-    --text-muted-soft: #5b6575;
-    --avatar-bg: #e5e7eb;
-    --avatar-border: #c9d3df;
+        /* ── Surfaces (cards, modals, menus) ──────────────────────────────── */
+        --ob-surface: linear-gradient(#fff, #fafbfc);
+        --ob-surface-solid: #fff;
+        --ob-surface-border: rgb(15 23 42 / 11%);
+        --ob-surface-shadow: inset 0 1px 0 #fff, 0 1px 1px rgb(15 23 42 / 8%), 0 10px 24px -8px rgb(15 23 42 / 18%);
+        --ob-surface-blur: none;
+        --ob-divider: #e9ecf1;
+        --ob-header-bg: linear-gradient(#fff, #f0f2f6);
+        --ob-header-solid: #f0f2f6;
+        --ob-header-text: #1f2430;
+        --ob-header-text-shadow: 0 1px 0 #fff;
 
-    /* ── ob-nav (in-page secondary nav) ──────────────────────────────────── */
-    --ob-nav-bg-from: #3a4354;
-    --ob-nav-bg-to: #2f3746;
-    --ob-nav-border: #202736;
-    --ob-nav-text: #f4f6f8;
+        /* ── Controls ─────────────────────────────────────────────────────── */
+        --ob-control-bg: linear-gradient(#fff, #e9ecf2);
+        --ob-control-border: #c9ced8;
+        --ob-control-text: #2b2350;
+        --ob-control-text-shadow: 0 1px 0 #fff;
+        --ob-primary-bg: linear-gradient(#6a62a4, #3a3170 55%, #2b2350);
+        --ob-primary-border: #1f1940;
+        --ob-success-bg: linear-gradient(#5cc77d, #2f9e55 55%, #23874a);
+        --ob-success-border: #1a6338;
+        --ob-danger-bg: linear-gradient(#ec7a72, #cf3b30 55%, #b52d23);
+        --ob-danger-border: #7d1d14;
+        --ob-seg-active-bg: linear-gradient(#fff, #f4f5f9);
+        --ob-seg-active-text: #2b2350;
+        --ob-inset-bg: #fbfcfd;
+        --ob-inset-border: #cdd2db;
+        --ob-inset-shadow: inset 0 1px 3px rgb(15 23 42 / 12%), 0 1px 0 #fff;
+        --ob-focus: rgb(91 82 160 / 30%);
+        --ob-switch-on: #2fb35a;
+        --ob-check-on: #3a3170;
+        --ob-stripe: rgb(43 35 80 / 2.5%);
+        --ob-hover: rgb(127 127 127 / 8%);
+        --ob-on-color: #fff; /* text on primary, success and danger buttons */
 
-    /* ── Layout sizes ────────────────────────────────────────────────────── */
-    --navbar-height: 44px;
-    --sidebar-width: 220px;
-    --sidebar-collapsed-width: 49px;
-    --sidebar-collapse-btn-height: 40px;
+        /* ── Display type, dates, module colour ───────────────────────────── */
+        --ob-display-font: var(--ob-font);
+        --ob-display-text: var(--ob-text);
+        --ob-display-text-shadow: 0 1px 0 #fff;
+        --ob-date-top: linear-gradient(#ef6b62, #c0392b);
+        --ob-mod: #2b2350;
+        --ob-gicon: 1.2rem;
 
-    /* ── Typography ──────────────────────────────────────────────────────── */
-    --font-family: "Segoe UI", tahoma, geneva, verdana, sans-serif;
-    --font-size-xs: 11px;
-    --font-size-sm: 0.875rem;
-    --font-size-base: 1rem;
-    --font-size-nav: 12px;
-    --font-size-nav-item: 13px;
+        /* ── Paper sheet behind tables ────────────────────────────────────── */
+        --ob-sheet-bg: #fffefa;
+        --ob-sheet-grid: none;
+        --ob-sheet-text: #1f2430;
+        --ob-sheet-ink: #2b3a67;
+        --ob-sheet-rule: rgb(70 110 190 / 22%);
+        --ob-sheet-margin: rgb(220 70 70 / 45%);
+        --ob-sheet-hole: rgb(15 23 42 / 14%);
+        --ob-sheet-under-1: #f5f4ef;
+        --ob-sheet-under-2: #ebe9e2;
+        --ob-sheet-mark: rgb(255 222 60 / 45%);
 
-    /* ── Radii ───────────────────────────────────────────────────────────── */
-    --radius-sm: 4px;
-    --radius-md: 6px;
-    --radius-pill: 14px;
-    --radius-avatar: 10px;
-    --radius-avatar-sm: 15px;
+        /* ── Sticky note ──────────────────────────────────────────────────── */
+        --ob-note-bg: linear-gradient(#fff8c8, #fdee9c);
+        --ob-note-text: #5a4810;
 
-    /* ── Motion (ob-motion.css) ──────────────────────────────────────────── */
+        /* ── Status colours (badges, danger zones, semantic icons) ────────── */
+        --ob-danger-soft-bg: #fff1f2;
+        --ob-danger-soft-border: #fca5a5;
+        --ob-danger-soft-text: #991b1b;
+        --ob-info-soft-bg: #e0f2fe;
+        --ob-info-soft-text: #0369a1;
 
-    /* Keep motion short and subtle; prefers-reduced-motion zeroes it out. */
-    --motion-duration-fast: 150ms;     /* hover, focus, colour changes */
-    --motion-duration-base: 200ms;     /* dropdowns, tabs, alerts, drawer */
-    --motion-duration-slow: 250ms;     /* modals, page content */
-    --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
-    --motion-ease-out: cubic-bezier(0, 0, 0.2, 1);
-    --motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
-    --motion-distance: 6px;            /* slide offset for enter animations */
+        /* ── Bootstrap hooks ──────────────────────────────────────────────── */
+        --bs-primary: #2b2350;
+        --bs-primary-rgb: 43, 35, 80;
 
-    /* Shorthands kept for existing rules. */
-    --transition-fast: var(--motion-duration-fast) var(--motion-ease-standard);
-    --transition-med: var(--motion-duration-base) var(--motion-ease-standard);
+        /* ── Typography scale ─────────────────────────────────────────────── */
+        --font-size-xs: 11px;
+        --font-size-sm: 0.875rem;
+        --font-size-base: 1rem;
+        --font-size-lg: 1.125rem;
+        --font-size-nav: 12px;
+        --font-size-nav-item: 13px;
 
-    /* ── Elevation ───────────────────────────────────────────────────────── */
-    --shadow-drawer: 4px 0 16px rgb(15 23 42 / 18%);
-    --backdrop-bg: rgb(15 23 42 / 40%);
+        /* ── Motion (ob-motion.css): short, prefers-reduced-motion zeroes it ─ */
+        --motion-duration-fast: 150ms;
+        --motion-duration-base: 200ms;
+        --motion-duration-slow: 250ms;
+        --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+        --motion-ease-out: cubic-bezier(0, 0, 0.2, 1);
+        --motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
+        --motion-distance: 6px;
+        --transition-fast: var(--motion-duration-fast) var(--motion-ease-standard);
+        --transition-med: var(--motion-duration-base) var(--motion-ease-standard);
 
-    /* ── Breakpoints (reference only: custom properties cannot be used in
-          @media). Same as Bootstrap 5, max-width queries use .98:
-          sm 576 · md 768 · lg 992 (sidebar becomes a drawer below) · xl 1200 */
+        /* Breakpoints (reference only, custom properties cannot be used in
+           @media): Bootstrap's sm 576 · md 768 · lg 992 (drawer below) · xl 1200. */
+    }
 
-    /* ── Semantic icon / badge colours ──────────────────────────────────── */
-    --color-success-icon: #16a34a;
-    --color-folder: #e67e22;
-    --color-excel: #1d6f42;
-    --color-whatsapp: #25d366;
-    --color-whatsapp-dark: #1da851;
-    --color-whatsapp-bg: rgb(37 211 102 / 12%);
-    --color-purple: #76448a;
-    --color-purple-dark: #8950fc;
-    --color-purple-bg: rgb(142 68 173 / 12%);
-    --color-nav-add: #28A745;
+    /* Nuit: dark Transition for night shifts. Tokens only. */
+    [data-theme="nuit"] {
+        color-scheme: dark;
 
-    /* ── Danger card (delete zones, destructive actions) ─────────────────── */
-    --card-danger-border: #fca5a5;
-    --card-danger-bg: #fff1f2;
-    --card-danger-title: #991b1b;
+        --ob-page-bg:
+            radial-gradient(circle at 1px 1px, rgb(255 255 255 / 2.5%) 1px, transparent 0) 0 0 / 4px 4px,
+            linear-gradient(160deg, #1d212a, #13161c);
+        --ob-page-solid: #181b22;
+        --ob-text: #e6e8ee;
+        --ob-muted: #9aa3b2;
+        --ob-emboss: 0 -1px 0 rgb(0 0 0 / 60%);
+        --ob-highlight: rgb(255 255 255 / 7%);
+        --ob-drop: rgb(0 0 0 / 50%);
+        --ob-ink-shadow: 0 -1px 0 rgb(0 0 0 / 40%);
 
-    /* ── Info badge ──────────────────────────────────────────────────────── */
-    --badge-info-bg: #e0f2fe;
-    --badge-info-color: #0369a1;
+        --ob-bar-bg: linear-gradient(rgb(46 50 61 / 92%), rgb(32 35 43 / 88%));
+        --ob-bar-border: rgb(0 0 0 / 60%);
+        --ob-bar-highlight: rgb(255 255 255 / 8%);
+        --ob-bar-text: #eef0f4;
+        --ob-bar-text-shadow: 0 -1px 0 rgb(0 0 0 / 60%);
+
+        --ob-side-bg: linear-gradient(90deg, rgb(31 34 42 / 92%), rgb(26 29 36 / 92%));
+        --ob-side-border: rgb(0 0 0 / 50%);
+        --ob-side-text: #c3c9d4;
+        --ob-side-title: #737c8c;
+        --ob-side-text-shadow: 0 -1px 0 rgb(0 0 0 / 60%);
+        --ob-side-active-bg: linear-gradient(#3b404c, #30343f);
+        --ob-side-active-text: #fff;
+        --ob-side-active-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 1px 2px rgb(0 0 0 / 50%);
+
+        --ob-surface: linear-gradient(#2a2e38, #252932);
+        --ob-surface-solid: #282c35;
+        --ob-surface-border: rgb(0 0 0 / 55%);
+        --ob-surface-shadow: inset 0 1px 0 rgb(255 255 255 / 6%), 0 10px 24px -8px rgb(0 0 0 / 60%);
+        --ob-divider: rgb(255 255 255 / 7%);
+        --ob-header-bg: linear-gradient(#333845, #2a2e38);
+        --ob-header-solid: #2f333e;
+        --ob-header-text: #e6e8ee;
+        --ob-header-text-shadow: 0 -1px 0 rgb(0 0 0 / 60%);
+
+        --ob-control-bg: linear-gradient(#474d5a, #363b46);
+        --ob-control-border: #15181d;
+        --ob-control-text: #eef0f4;
+        --ob-control-text-shadow: 0 -1px 0 rgb(0 0 0 / 60%);
+        --ob-primary-bg: linear-gradient(#8a82d0, #5a50a6 55%, #4a418a);
+        --ob-primary-border: #14102b;
+        --ob-seg-active-bg: linear-gradient(#5a6070, #474d5a);
+        --ob-seg-active-text: #fff;
+        --ob-inset-bg: #1a1d24;
+        --ob-inset-border: #0e1014;
+        --ob-inset-shadow: inset 0 1px 3px rgb(0 0 0 / 60%), 0 1px 0 rgb(255 255 255 / 5%);
+        --ob-focus: rgb(138 130 208 / 35%);
+        --ob-check-on: #6a62b0;
+        --ob-stripe: rgb(255 255 255 / 2%);
+        --ob-hover: rgb(255 255 255 / 5%);
+        --ob-display-text-shadow: 0 -1px 0 rgb(0 0 0 / 60%);
+        --ob-mod: #8a82d0;
+
+        /* Blueprint sheet. */
+        --ob-sheet-bg: #1c3760;
+        --ob-sheet-grid:
+            linear-gradient(rgb(255 255 255 / 5%) 1px, transparent 1px) 0 0 / 18px 18px,
+            linear-gradient(90deg, rgb(255 255 255 / 5%) 1px, transparent 1px) 0 0 / 18px 18px;
+        --ob-sheet-text: #e8f0ff;
+        --ob-sheet-ink: #a9c8ff;
+        --ob-sheet-rule: rgb(170 200 255 / 20%);
+        --ob-sheet-margin: rgb(255 140 140 / 45%);
+        --ob-sheet-hole: rgb(0 0 0 / 40%);
+        --ob-sheet-under-1: #183152;
+        --ob-sheet-under-2: #132844;
+        --ob-sheet-mark: rgb(120 190 255 / 20%);
+
+        --ob-note-bg: linear-gradient(#4d4426, #3e3720);
+        --ob-note-text: #f3e7b5;
+
+        --ob-danger-soft-bg: #3a1d20;
+        --ob-danger-soft-border: #7d2b2b;
+        --ob-danger-soft-text: #fca5a5;
+        --ob-info-soft-bg: #13324a;
+        --ob-info-soft-text: #7cc4f5;
+
+        --bs-primary: #6a62b0;
+        --bs-primary-rgb: 106, 98, 176;
+    }
+
+    /*
+    | Older token names, kept while pages migrate (removed in phase 6).
+    | Content tokens follow the variant; shell tokens (brand bar, sidebar,
+    | in-page nav) keep the old look until the shell is rebuilt (phase 2).
+    */
+    :root {
+        /* Brand bar (old navbar and dropdowns). */
+        --brand-bg: #2b2350;
+        --brand-bg-hover: rgb(209 209 240 / 20%);
+        --brand-bg-hover-strong: rgb(209 209 240 / 28%);
+        --brand-bg-active: rgb(209 209 240 / 30%);
+        --brand-text: rgb(188 188 207);
+        --brand-text-active: #fff;
+        --brand-text-muted: rgb(188 188 207 / 50%);
+        --brand-text-check: #86efac;
+        --brand-border: rgb(188 188 207 / 20%);
+        --brand-separator: #6868b9;
+        --brand: var(--brand-bg);
+        --accent: #fa7070;
+        --siglet-bg: rgb(209 209 240 / 22%);
+        --siglet-bg-hover: rgb(209 209 240 / 38%);
+        --siglet-border: rgb(209 209 240 / 45%);
+        --siglet-hint-color: rgb(188 188 207 / 45%);
+
+        /* Old sidebar. */
+        --sidebar-bg: #fafafa;
+        --sidebar-bg-hover: #f1f1f1;
+        --sidebar-bg-active: #e6e6e6;
+        --sidebar-border: #d8d8d8;
+        --sidebar-text: #666;
+        --sidebar-item-text: #808080;
+        --sidebar-item-active: #303030;
+        --sidebar-accent-bar: 4px solid var(--accent);
+        --ob-nav-bg-from: #3a4354;
+        --ob-nav-bg-to: #2f3746;
+        --ob-nav-border: #202736;
+        --ob-nav-text: #f4f6f8;
+        --navbar-height: 44px;
+        --sidebar-width: 220px;
+        --sidebar-collapsed-width: 49px;
+        --sidebar-collapse-btn-height: 40px;
+
+        /* Content: follow the variant. */
+        --page-bg: var(--ob-page-solid);
+        --page-text: var(--ob-text);
+        --component-bg: var(--ob-surface-solid);
+        --component-border: var(--ob-surface-border);
+        --table-header-bg: var(--ob-header-solid);
+        --table-header-text: var(--ob-header-text);
+        --card-subheader-bg: var(--ob-header-solid);
+        --card-subheader-border: var(--ob-divider);
+        --table-odd-row: var(--ob-stripe);
+        --text-muted-soft: var(--ob-muted);
+        --text-muted: var(--ob-muted);
+        --border-color: var(--ob-divider);
+        --bg-subtle: var(--ob-header-solid);
+        --color-primary: var(--bs-primary);
+        --avatar-bg: var(--ob-header-solid);
+        --avatar-border: var(--ob-control-border);
+        --font-family: var(--ob-font);
+        --radius-sm: 4px;
+        --radius-md: 6px;
+        --radius-pill: 14px;
+        --radius-avatar: 10px;
+        --radius-avatar-sm: 15px;
+        --shadow-drawer: 4px 0 16px rgb(15 23 42 / 18%);
+        --backdrop-bg: rgb(15 23 42 / 40%);
+
+        /* Semantic colours. */
+        --color-success-icon: #16a34a;
+        --color-folder: #e67e22;
+        --color-excel: #1d6f42;
+        --color-whatsapp: #25d366;
+        --color-whatsapp-dark: #1da851;
+        --color-whatsapp-bg: rgb(37 211 102 / 12%);
+        --color-purple: #76448a;
+        --color-purple-dark: #8950fc;
+        --color-purple-bg: rgb(142 68 173 / 12%);
+        --color-nav-add: #28a745;
+        --card-danger-border: var(--ob-danger-soft-border);
+        --card-danger-bg: var(--ob-danger-soft-bg);
+        --card-danger-title: var(--ob-danger-soft-text);
+        --badge-info-bg: var(--ob-info-soft-bg);
+        --badge-info-color: var(--ob-info-soft-text);
+    }
 }

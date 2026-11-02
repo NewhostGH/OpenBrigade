@@ -19,6 +19,8 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- New look, first step: buttons, fields, cards, tables and menus take the "Transition" design,
+  and a dark variant (Nuit) follows the device's dark mode.
 - Members register themselves to an activity ("Je m'inscris", choosing the shifts and accepting
   the instructions when there are some) and unregister until it is closed. The activity list now
   also shows the activities of the sections above the member's and those open to every section.
