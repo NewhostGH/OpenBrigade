@@ -4,20 +4,40 @@
 
     if (!container || !addBtn) return;
 
+    var removeLabel = container.dataset.removeLabel || '';
+
+    // Keep each label tied to its field (unique ids per part).
+    function relabel(fs, i) {
+        fs.querySelectorAll('input[id]').forEach(function (inp) {
+            var id = inp.id.replace(/^h\d+_/, 'h' + i + '_');
+            var label = fs.querySelector('label[for="' + inp.id + '"]');
+            inp.id = id;
+            if (label) label.htmlFor = id;
+        });
+    }
+
+    function removeButton() {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-xs btn-light py-0 px-1 text-danger ob-remove-horaire';
+        btn.title = removeLabel;
+        btn.setAttribute('aria-label', removeLabel);
+        btn.innerHTML = '<i class="fas fa-times" aria-hidden="true"></i>';
+        return btn;
+    }
+
     function renumber() {
         container.querySelectorAll('.ob-horaire-fieldset').forEach(function (fs, i) {
             fs.querySelector('.ob-partie-num').textContent = i + 1;
             fs.querySelectorAll('input').forEach(function (inp) {
                 inp.name = inp.name.replace(/horaires\[\d+\]/, 'horaires[' + i + ']');
             });
+            relabel(fs, i);
             var removeBtn = fs.querySelector('.ob-remove-horaire');
             if (i === 0) {
                 if (removeBtn) removeBtn.remove();
             } else if (!removeBtn) {
-                var btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'btn btn-xs btn-light py-0 px-1 text-danger ob-remove-horaire';
-                btn.innerHTML = '<i class="fas fa-times"></i>';
+                var btn = removeButton();
                 fs.querySelector('.d-flex').appendChild(btn);
                 btn.addEventListener('click', function () { fs.remove(); renumber(); });
             }
@@ -34,11 +54,9 @@
             inp.required = (inp.name.indexOf('EH_DATE_DEBUT') !== -1);
         });
         tpl.querySelector('.ob-partie-num').textContent = idx + 1;
+        relabel(tpl, idx);
 
-        var removeBtn = document.createElement('button');
-        removeBtn.type = 'button';
-        removeBtn.className = 'btn btn-xs btn-light py-0 px-1 text-danger ob-remove-horaire';
-        removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+        var removeBtn = removeButton();
         removeBtn.addEventListener('click', function () { tpl.remove(); renumber(); });
         tpl.querySelector('.d-flex').appendChild(removeBtn);
 

@@ -58,7 +58,7 @@
                         <td class="text-end">
                             <a href="{{ route('organization.sections.show', $s->S_ID) }}"
                                class="btn btn-sm btn-outline-secondary"
-                               onclick="event.stopPropagation()">
+                               onclick="event.stopPropagation()" title="{{ __('common.view') }}" aria-label="{{ __('common.view') }}">
                                 <i class="fas fa-eye"></i>
                             </a>
                         </td>

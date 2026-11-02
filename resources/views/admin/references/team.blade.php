@@ -67,7 +67,7 @@
                                    class="form-control form-control-sm" maxlength="50" required style="min-width:200px;">
                             <input type="number" name="EQ_ORDER" value="{{ $team->EQ_ORDER }}"
                                    class="form-control form-control-sm" min="0" max="9999" style="width:70px;" required>
-                            <button type="submit" class="btn btn-sm btn-outline-primary flex-shrink-0">
+                            <button type="submit" class="btn btn-sm btn-outline-primary flex-shrink-0" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}">
                                 <i class="fas fa-save"></i>
                             </button>
                         </form>

@@ -42,7 +42,7 @@
                                 @csrf @method('PATCH')
                                 <input type="hidden" name="_back" value="maintenance">
                                 <textarea name="VALUE" rows="3" class="form-control form-control-sm" style="min-width:280px;">{{ $text->VALUE }}</textarea>
-                                <button type="submit" class="btn btn-sm btn-outline-primary"><i class="fas fa-save"></i></button>
+                                <button type="submit" class="btn btn-sm btn-outline-primary" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}"><i class="fas fa-save"></i></button>
                             </form>
                         @else
                             <span class="text-muted">{{ __('common.empty_value') }}</span>

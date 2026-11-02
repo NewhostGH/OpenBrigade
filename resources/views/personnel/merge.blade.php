@@ -49,7 +49,7 @@
                             {{ __('personnel.merge_card_principale') }} <span class="badge bg-primary ms-2">N°{{ $personnel->P_ID }}</span></x-slot:title>
                     <x-slot:actions>
                         <div class="ob-widget-card-actions">
-                            <a href="{{ route('personnel.show', $personnel) }}" class="btn btn-xs btn-light" target="_blank">
+                            <a href="{{ route('personnel.show', $personnel) }}" class="btn btn-xs btn-light" target="_blank" title="{{ __('common.open') }}" aria-label="{{ __('common.open') }}">
                                 <i class="fas fa-external-link-alt"></i>
                             </a>
                         </div>
@@ -88,7 +88,7 @@
                             {{ __('personnel.merge_card_doublon') }} <span class="badge bg-warning text-dark ms-2">N°{{ $doublon->P_ID }}</span></x-slot:title>
                     <x-slot:actions>
                         <div class="ob-widget-card-actions">
-                            <a href="{{ route('personnel.show', $doublon) }}" class="btn btn-xs btn-light" target="_blank">
+                            <a href="{{ route('personnel.show', $doublon) }}" class="btn btn-xs btn-light" target="_blank" title="{{ __('common.open') }}" aria-label="{{ __('common.open') }}">
                                 <i class="fas fa-external-link-alt"></i>
                             </a>
                         </div>

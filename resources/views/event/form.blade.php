@@ -352,7 +352,7 @@
                         </button>
                     </div>
 
-                    <div id="horairesContainer">
+                    <div id="horairesContainer" data-remove-label="{{ __('common.remove') }}">
                         @foreach($horaireRows as $i => $h)
                         <fieldset class="border rounded p-3 mb-2 ob-horaire-fieldset">
                             <div class="d-flex justify-content-between align-items-center mb-2">
@@ -362,33 +362,33 @@
                                     {{ __('event.form_partie_label') }} <span class="ob-partie-num">{{ $i + 1 }}</span>
                                 </legend>
                                 @if($i > 0)
-                                <button type="button" class="btn btn-xs btn-light py-0 px-1 text-danger ob-remove-horaire">
+                                <button type="button" class="btn btn-xs btn-light py-0 px-1 text-danger ob-remove-horaire" title="{{ __('common.remove') }}" aria-label="{{ __('common.remove') }}">
                                     <i class="fas fa-times"></i>
                                 </button>
                                 @endif
                             </div>
                             <div class="row g-2">
                                 <div class="col-6">
-                                    <label class="form-label">{{ __('event.form_date_debut_label') }} <span class="text-danger">*</span></label>
-                                    <input type="date" name="horaires[{{ $i }}][EH_DATE_DEBUT]"
+                                    <label class="form-label" for="h{{ $i }}_EH_DATE_DEBUT">{{ __('event.form_date_debut_label') }} <span class="text-danger">*</span></label>
+                                    <input type="date" name="horaires[{{ $i }}][EH_DATE_DEBUT]" id="h{{ $i }}_EH_DATE_DEBUT"
                                            class="form-control form-control-sm"
                                            value="{{ $h['EH_DATE_DEBUT'] ?? '' }}" required>
                                 </div>
                                 <div class="col-6">
-                                    <label class="form-label">{{ __('event.form_date_fin_label') }}</label>
-                                    <input type="date" name="horaires[{{ $i }}][EH_DATE_FIN]"
+                                    <label class="form-label" for="h{{ $i }}_EH_DATE_FIN">{{ __('event.form_date_fin_label') }}</label>
+                                    <input type="date" name="horaires[{{ $i }}][EH_DATE_FIN]" id="h{{ $i }}_EH_DATE_FIN"
                                            class="form-control form-control-sm"
                                            value="{{ $h['EH_DATE_FIN'] ?? '' }}">
                                 </div>
                                 <div class="col-6">
-                                    <label class="form-label">{{ __('event.form_heure_debut_label') }}</label>
-                                    <input type="time" name="horaires[{{ $i }}][EH_DEBUT]"
+                                    <label class="form-label" for="h{{ $i }}_EH_DEBUT">{{ __('event.form_heure_debut_label') }}</label>
+                                    <input type="time" name="horaires[{{ $i }}][EH_DEBUT]" id="h{{ $i }}_EH_DEBUT"
                                            class="form-control form-control-sm"
                                            value="{{ $h['EH_DEBUT'] ?? '' }}">
                                 </div>
                                 <div class="col-6">
-                                    <label class="form-label">{{ __('event.form_heure_fin_label') }}</label>
-                                    <input type="time" name="horaires[{{ $i }}][EH_FIN]"
+                                    <label class="form-label" for="h{{ $i }}_EH_FIN">{{ __('event.form_heure_fin_label') }}</label>
+                                    <input type="time" name="horaires[{{ $i }}][EH_FIN]" id="h{{ $i }}_EH_FIN"
                                            class="form-control form-control-sm"
                                            value="{{ $h['EH_FIN'] ?? '' }}">
                                 </div>
@@ -468,13 +468,13 @@
 
             {{-- ── Full-width bottom fields ─────────────────────────────────────── --}}
 
-            <p class="ob-form-label mt-2"><i class="fas fa-lock me-1"></i> {{ __('event.form_consignes_label') }} <span class="text-muted fw-normal" style="font-size:var(--font-size-xs)">{{ __('event.form_consignes_hint') }}</span></p>
+            <label for="E_CONSIGNES" class="ob-form-label d-block mt-2"><i class="fas fa-lock me-1" aria-hidden="true"></i> {{ __('event.form_consignes_label') }} <span class="text-muted fw-normal" style="font-size:var(--font-size-xs)">{{ __('event.form_consignes_hint') }}</span></label>
             <div class="mb-4">
                 <textarea id="E_CONSIGNES" name="E_CONSIGNES" rows="2"
                           class="form-control form-control-sm" maxlength="500">{{ $val('E_CONSIGNES') }}</textarea>
             </div>
 
-            <p class="ob-form-label"><i class="fas fa-sticky-note me-1"></i> {{ __('event.form_comment_label') }} <span class="text-muted fw-normal" style="font-size:var(--font-size-xs)">{{ __('event.form_comment_hint') }}</span></p>
+            <label for="E_COMMENT" class="ob-form-label d-block"><i class="fas fa-sticky-note me-1" aria-hidden="true"></i> {{ __('event.form_comment_label') }} <span class="text-muted fw-normal" style="font-size:var(--font-size-xs)">{{ __('event.form_comment_hint') }}</span></label>
             <div class="mb-4">
                 <textarea id="E_COMMENT" name="E_COMMENT" rows="3"
                           class="form-control form-control-sm" maxlength="5000">{{ $val('E_COMMENT') }}</textarea>

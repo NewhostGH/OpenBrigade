@@ -30,7 +30,7 @@
                 <a href="{{ route('organization.sections.edit', $section->S_ID) }}" class="btn btn-sm btn-outline-secondary">
                     <i class="fas fa-edit me-1"></i>{{ __('common.edit') }}
                 </a>
-                <a href="{{ route('organization.sections') }}" class="btn btn-sm btn-outline-secondary">
+                <a href="{{ route('organization.sections') }}" class="btn btn-sm btn-outline-secondary" title="{{ __('common.back') }}" aria-label="{{ __('common.back') }}">
                     <i class="fas fa-arrow-left"></i>
                 </a>
             </div>
@@ -780,14 +780,14 @@
                                         <td class="text-center text-nowrap">
                                             <button type="button" class="btn btn-sm btn-outline-secondary"
                                                     data-bs-toggle="modal" data-bs-target="#interdictionModal"
-                                                    onclick='obInterdictionModal(@json($it))'>
+                                                    onclick='obInterdictionModal(@json($it))' title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}">
                                                 <i class="fas fa-edit"></i>
                                             </button>
                                             <form method="POST" class="d-inline"
                                                   action="{{ route('organization.sections.interdictions.destroy', [$section->S_ID, $it->SSE_ID]) }}"
                                                   data-confirm="{{ __('organization.interdiction_delete_confirm') }}">
                                                 @csrf @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}"><i class="fas fa-trash"></i></button>
                                             </form>
                                         </td>
                                     </tr>

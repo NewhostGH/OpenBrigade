@@ -338,7 +338,7 @@
                                     <form method="POST" action="{{ route('admin.plugins.registries.destroy', $registry) }}" class="d-inline"
                                           data-confirm="{{ __('admin.plugins.confirm_registry_delete') }}">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger"><i class="fas fa-trash"></i></button>
+                                        <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}"><i class="fas fa-trash"></i></button>
                                     </form>
                                 @endunless
                             </td>

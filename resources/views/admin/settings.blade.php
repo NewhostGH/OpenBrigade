@@ -129,7 +129,7 @@
                                                             @csrf @method('DELETE')
                                                             <input type="hidden" name="_tab" value="{{ $tabId }}">
                                                             <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                                    data-confirm="{{ __('admin.settings.delete_image_confirm') }}">
+                                                                    data-confirm="{{ __('admin.settings.delete_image_confirm') }}" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}">
                                                                 <i class="fas fa-trash"></i>
                                                             </button>
                                                         </form>
@@ -142,7 +142,7 @@
                                                         <input type="hidden" name="_tab" value="{{ $tabId }}">
                                                         <input type="file" name="file" class="form-control form-control-sm"
                                                                accept="image/*" style="max-width:220px;">
-                                                        <button type="submit" class="btn btn-sm btn-primary">
+                                                        <button type="submit" class="btn btn-sm btn-primary" title="{{ __('common.upload') }}" aria-label="{{ __('common.upload') }}">
                                                             <i class="fas fa-upload"></i>
                                                         </button>
                                                     </form>
@@ -180,7 +180,7 @@
                                                             </optgroup>
                                                         @endforeach
                                                     </select>
-                                                    <button type="submit" class="btn btn-sm btn-primary">
+                                                    <button type="submit" class="btn btn-sm btn-primary" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}">
                                                         <i class="fas fa-save"></i>
                                                     </button>
                                                 </form>
@@ -197,7 +197,7 @@
                                                         <option value="2" @selected($row->VALUE=='2')>{{ __('admin.settings.error_errors_warn') }}</option>
                                                         <option value="3" @selected($row->VALUE=='3')>{{ __('admin.settings.error_all') }}</option>
                                                     </select>
-                                                    <button type="submit" class="btn btn-sm btn-primary">
+                                                    <button type="submit" class="btn btn-sm btn-primary" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}">
                                                         <i class="fas fa-save"></i>
                                                     </button>
                                                 </form>
@@ -214,7 +214,7 @@
                                                         <option value="3" @selected($row->VALUE=='3')>{{ __('admin.settings.dispo_periodes_3') }}</option>
                                                         <option value="4" @selected($row->VALUE=='4')>{{ __('admin.settings.dispo_periodes_4') }}</option>
                                                     </select>
-                                                    <button type="submit" class="btn btn-sm btn-primary">
+                                                    <button type="submit" class="btn btn-sm btn-primary" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}">
                                                         <i class="fas fa-save"></i>
                                                     </button>
                                                 </form>
@@ -230,7 +230,7 @@
                                                         <option value="jour" @selected($row->VALUE=='jour')>{{ __('admin.settings.repos_scope_jour') }}</option>
                                                         <option value="nuit" @selected($row->VALUE=='nuit')>{{ __('admin.settings.repos_scope_nuit') }}</option>
                                                     </select>
-                                                    <button type="submit" class="btn btn-sm btn-primary">
+                                                    <button type="submit" class="btn btn-sm btn-primary" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}">
                                                         <i class="fas fa-save"></i>
                                                     </button>
                                                 </form>
@@ -245,7 +245,7 @@
                                                         <option value="md5"    @selected($row->VALUE=='md5')>MD5</option>
                                                         <option value="pbkdf2" @selected($row->VALUE=='pbkdf2')>PBKDF2</option>
                                                     </select>
-                                                    <button type="submit" class="btn btn-sm btn-primary">
+                                                    <button type="submit" class="btn btn-sm btn-primary" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}">
                                                         <i class="fas fa-save"></i>
                                                     </button>
                                                 </form>
@@ -261,7 +261,7 @@
                                                         <option value="1" @selected($row->VALUE=='1')>{{ __('admin.settings.pwd_minimum') }}</option>
                                                         <option value="2" @selected($row->VALUE=='2')>{{ __('admin.settings.pwd_strong') }}</option>
                                                     </select>
-                                                    <button type="submit" class="btn btn-sm btn-primary">
+                                                    <button type="submit" class="btn btn-sm btn-primary" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}">
                                                         <i class="fas fa-save"></i>
                                                     </button>
                                                 </form>
@@ -276,7 +276,7 @@
                                                            value="{{ $row->VALUE }}"
                                                            class="form-control form-control-sm"
                                                            style="max-width:280px;">
-                                                    <button type="submit" class="btn btn-sm btn-primary">
+                                                    <button type="submit" class="btn btn-sm btn-primary" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}">
                                                         <i class="fas fa-save"></i>
                                                     </button>
                                                 </form>

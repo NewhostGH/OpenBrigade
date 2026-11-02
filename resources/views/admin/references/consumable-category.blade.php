@@ -96,7 +96,7 @@
                             @endif
                             <input type="number" name="CC_ORDER" value="{{ $item->CC_ORDER }}"
                                    class="form-control form-control-sm" style="width:70px;" min="0">
-                            <button type="submit" class="btn btn-sm btn-outline-primary flex-shrink-0">
+                            <button type="submit" class="btn btn-sm btn-outline-primary flex-shrink-0" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}">
                                 <i class="fas fa-save"></i>
                             </button>
                         </form>
@@ -111,7 +111,7 @@
                             <form method="POST" action="{{ route('admin.references.consumable-category.destroy', $item->CC_CODE) }}"
                                   data-confirm="Supprimer la catégorie {{ $item->CC_NAME }} ?">
                                 @csrf @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}">
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </form>

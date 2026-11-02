@@ -26,14 +26,14 @@
         </a>
     @endif
     <a href="{{ route('duty.on-call', ['month' => $prevMonth, 'year' => $prevYear]) }}"
-       class="btn btn-sm btn-outline-secondary">
+       class="btn btn-sm btn-outline-secondary" title="{{ __('common.previous') }}" aria-label="{{ __('common.previous') }}">
         <i class="fas fa-chevron-left"></i>
     </a>
     <span class="fw-semibold" style="font-size:var(--font-size-sm)">
         {{ ucfirst($first->locale('fr')->isoFormat('MMMM YYYY')) }}
     </span>
     <a href="{{ route('duty.on-call', ['month' => $nextMonth, 'year' => $nextYear]) }}"
-       class="btn btn-sm btn-outline-secondary">
+       class="btn btn-sm btn-outline-secondary" title="{{ __('common.next') }}" aria-label="{{ __('common.next') }}">
         <i class="fas fa-chevron-right"></i>
     </a>
     <a href="{{ route('duty.on-call.print', ['month' => $month, 'year' => $year] + request()->only('section')) }}"

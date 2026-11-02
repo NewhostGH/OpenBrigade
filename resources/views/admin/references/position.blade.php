@@ -139,7 +139,7 @@
                     </td>
                     <td class="align-middle text-end">
                         <button type="button" class="btn btn-sm btn-outline-secondary"
-                                data-bs-toggle="modal" data-bs-target="#editPoste{{ $pos->PS_ID }}">
+                                data-bs-toggle="modal" data-bs-target="#editPoste{{ $pos->PS_ID }}" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}">
                             <i class="fas fa-pen"></i>
                         </button>
                         <x-ob-delete-button :action="route('admin.references.position.destroy', $pos->PS_ID)" :confirm="__('admin.references.position.delete_confirm', ['type' => $pos->TYPE, 'description' => $pos->DESCRIPTION])"/>

@@ -25,7 +25,7 @@
             <input type="{{ $type ?? 'text' }}" name="VALUE" value="{{ $s?->VALUE ?? ($default ?? '') }}"
                    class="form-control form-control-sm" style="min-width:280px;"
                    @if (! empty($placeholder)) placeholder="{{ $placeholder }}" @endif>
-            <button type="submit" class="btn btn-sm btn-outline-primary"><i class="fas fa-save"></i></button>
+            <button type="submit" class="btn btn-sm btn-outline-primary" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}"><i class="fas fa-save"></i></button>
         </form>
     </td>
 </tr>

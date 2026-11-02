@@ -138,14 +138,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 <td style="vertical-align:middle;" class="pe-3">
                     <div class="d-flex gap-1 justify-content-end">
                         <a href="{{ route('admin.policy.edit', $pol->id) }}"
-                           class="btn btn-xs btn-outline-secondary">
+                           class="btn btn-xs btn-outline-secondary" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}">
                             <i class="fas fa-edit"></i>
                         </a>
                         @if (! $pol->is_default)
                         <form method="POST" action="{{ route('admin.policy.destroy', $pol->id) }}">
                             @csrf @method('DELETE')
                             <button type="submit" class="btn btn-xs btn-outline-danger"
-                                    data-confirm="{{ __('admin.policy.delete_confirm') }}">
+                                    data-confirm="{{ __('admin.policy.delete_confirm') }}" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </form>
@@ -344,7 +344,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             <input type="number" name="VALUE" min="1" max="365"
                                    value="{{ $s?->VALUE ?? '100' }}"
                                    class="form-control form-control-sm" style="max-width:100px;">
-                            <button type="submit" class="btn btn-sm btn-outline-primary">
+                            <button type="submit" class="btn btn-sm btn-outline-primary" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}">
                                 <i class="fas fa-save"></i>
                             </button>
                         </form>
@@ -480,16 +480,16 @@ document.addEventListener('DOMContentLoaded', function () {
                         <div class="d-flex gap-1 justify-content-end">
                             <button type="button" class="btn btn-xs btn-outline-secondary ldap-test-btn"
                                     data-url="{{ route('admin.ldap.test', $dom->id) }}"
-                                    data-id="{{ $dom->id }}">
+                                    data-id="{{ $dom->id }}" title="{{ __('common.test_connection') }}" aria-label="{{ __('common.test_connection') }}">
                                 <i class="fas fa-plug"></i>
                             </button>
-                            <a href="{{ route('admin.ldap.edit', $dom->id) }}" class="btn btn-xs btn-outline-secondary">
+                            <a href="{{ route('admin.ldap.edit', $dom->id) }}" class="btn btn-xs btn-outline-secondary" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}">
                                 <i class="fas fa-edit"></i>
                             </a>
                             <form method="POST" action="{{ route('admin.ldap.destroy', $dom->id) }}">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="btn btn-xs btn-outline-danger"
-                                        data-confirm="{{ __('admin.security.ldap_delete_confirm') }}">
+                                        data-confirm="{{ __('admin.security.ldap_delete_confirm') }}" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}">
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </form>
@@ -814,7 +814,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             <input type="hidden" name="_tab" value="hardening">
                             <input type="text" name="VALUE" id="sec_clamav_host" value="{{ $s?->VALUE ?? 'clamav' }}"
                                    class="form-control form-control-sm" style="max-width:180px;">
-                            <button type="submit" class="btn btn-sm btn-outline-primary"><i class="fas fa-save"></i></button>
+                            <button type="submit" class="btn btn-sm btn-outline-primary" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}"><i class="fas fa-save"></i></button>
                         </form>
                     </td>
                 </tr>
@@ -832,7 +832,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             <input type="hidden" name="_tab" value="hardening">
                             <input type="number" name="VALUE" id="sec_clamav_port" min="1" max="65535" value="{{ $s?->VALUE ?? '3310' }}"
                                    class="form-control form-control-sm" style="max-width:100px;">
-                            <button type="submit" class="btn btn-sm btn-outline-primary"><i class="fas fa-save"></i></button>
+                            <button type="submit" class="btn btn-sm btn-outline-primary" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}"><i class="fas fa-save"></i></button>
                             <button type="button" class="btn btn-sm btn-outline-secondary" id="clamav-test-btn"
                                     data-url="{{ route('admin.security.test-clamav') }}">
                                 <i class="fas fa-plug me-1"></i> {{ __('admin.test') }}

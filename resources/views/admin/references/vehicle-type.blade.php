@@ -84,7 +84,7 @@
                                    class="form-control form-control-sm text-uppercase" style="width:100px;" maxlength="12" required>
                             <input type="number" name="TV_NB" value="{{ $item->TV_NB ?? 0 }}"
                                    class="form-control form-control-sm" style="width:70px;" min="0">
-                            <button type="submit" class="btn btn-sm btn-outline-primary flex-shrink-0">
+                            <button type="submit" class="btn btn-sm btn-outline-primary flex-shrink-0" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}">
                                 <i class="fas fa-save"></i>
                             </button>
                         </form>

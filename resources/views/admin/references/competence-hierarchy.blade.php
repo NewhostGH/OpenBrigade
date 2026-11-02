@@ -131,7 +131,7 @@
                                 <input type="number" name="PH_LEVEL" value="1" min="1" max="99" required
                                        class="form-control form-control-sm" style="width:64px;font-size:var(--font-size-xs);"
                                        title="{{ __('admin.references.competence_hierarchy.member_level') }}">
-                                <button type="submit" class="btn btn-sm btn-outline-primary flex-shrink-0">
+                                <button type="submit" class="btn btn-sm btn-outline-primary flex-shrink-0" title="{{ __('common.add') }}" aria-label="{{ __('common.add') }}">
                                     <i class="fas fa-plus"></i>
                                 </button>
                             </form>
@@ -141,7 +141,7 @@
                     </td>
                     <td class="text-end">
                         <button type="button" class="btn btn-sm btn-outline-secondary"
-                                data-bs-toggle="modal" data-bs-target="#editHierarchy{{ $loop->index }}">
+                                data-bs-toggle="modal" data-bs-target="#editHierarchy{{ $loop->index }}" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}">
                             <i class="fas fa-pen"></i>
                         </button>
                         <x-ob-delete-button :action="route('admin.references.competence-hierarchy.destroy', $h->PH_CODE)" :confirm="__('admin.references.competence_hierarchy.delete_confirm', ['code' => $h->PH_CODE])"/>

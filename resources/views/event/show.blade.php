@@ -360,7 +360,7 @@
                         @foreach($participants as $p)
                             <tr @if($p->EP_ABSENT) style="opacity:.6;" @endif>
                                 <td>
-                                    <img src="{{ route('personnel.photo', $p->P_ID) }}"
+                                    <img src="{{ route('personnel.photo', $p->P_ID) }}" alt=""
                                          width="28" height="28"
                                          style="border-radius:6px;object-fit:cover;"
                                          onerror="this.src='{{ asset('images/autre.png') }}'">
@@ -446,7 +446,7 @@
                                                     'mode'       => (int) ($p->MODE_PAIEMENT ?? 0),
                                                     'cheque'     => $p->NUM_CHEQUE ?? '',
                                                     'payeur'     => $p->NOM_PAYEUR ?? '',
-                                                ]) }})">
+                                                ]) }})" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}">
                                             <i class="fas fa-edit"></i>
                                         </button>
                                         <form method="POST"
@@ -454,7 +454,7 @@
                                               class="d-inline"
                                               data-confirm="{{ __('event.confirm_unsubscribe', ['name' => $p->P_PRENOM . ' ' . strtoupper($p->P_NOM)]) }}">
                                             @csrf @method('DELETE')
-                                            <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger">
+                                            <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger" title="{{ __('common.remove') }}" aria-label="{{ __('common.remove') }}">
                                                 <i class="fas fa-user-minus"></i>
                                             </button>
                                         </form>
@@ -522,7 +522,7 @@
                                             'ee_order' => $eq->EE_ORDER,
                                             'ee_desc'  => $eq->EE_DESCRIPTION ?? '',
                                             'ee_radio' => $eq->EE_ID_RADIO ?? '',
-                                        ]) }})">
+                                        ]) }})" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}">
                                     <i class="fas fa-edit"></i>
                                 </button>
                                 <form method="POST"
@@ -530,7 +530,7 @@
                                       class="d-inline"
                                       data-confirm="{{ __('event.confirm_delete_team', ['name' => $eq->EE_NAME]) }}">
                                     @csrf @method('DELETE')
-                                    <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger">
+                                    <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}">
                                         <i class="fas fa-trash"></i>
                                     </button>
                                 </form>
@@ -589,7 +589,7 @@
                                             </option>
                                         @endforeach
                                     </select>
-                                    <button type="submit" class="btn btn-xs btn-success flex-shrink-0">
+                                    <button type="submit" class="btn btn-xs btn-success flex-shrink-0" title="{{ __('common.add') }}" aria-label="{{ __('common.add') }}">
                                         <i class="fas fa-plus"></i>
                                     </button>
                                 </form>
@@ -637,7 +637,7 @@
                                     <input type="number" name="EM_NB" value="1" min="1" max="9999"
                                            class="form-control form-control-sm flex-shrink-0"
                                            style="width:50px;font-size:var(--font-size-xs);">
-                                    <button type="submit" class="btn btn-xs btn-success flex-shrink-0">
+                                    <button type="submit" class="btn btn-xs btn-success flex-shrink-0" title="{{ __('common.add') }}" aria-label="{{ __('common.add') }}">
                                         <i class="fas fa-plus"></i>
                                     </button>
                                 </form>
@@ -710,7 +710,7 @@
                                               class="d-inline"
                                               data-confirm="{{ __('event.confirm_remove_vehicle') }}">
                                             @csrf @method('DELETE')
-                                            <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger">
+                                            <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger" title="{{ __('common.unlink') }}" aria-label="{{ __('common.unlink') }}">
                                                 <i class="fas fa-unlink"></i>
                                             </button>
                                         </form>
@@ -848,7 +848,7 @@
                                               class="d-inline"
                                               data-confirm="{{ __('event.confirm_remove_materiel', ['name' => $m->MA_MODELE]) }}">
                                             @csrf @method('DELETE')
-                                            <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger">
+                                            <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger" title="{{ __('common.unlink') }}" aria-label="{{ __('common.unlink') }}">
                                                 <i class="fas fa-unlink"></i>
                                             </button>
                                         </form>
@@ -2107,7 +2107,7 @@
                         @csrf
                         <input name="EOD_TEXTE" type="text" class="form-control form-control-sm" maxlength="80" placeholder="{{ __('event.choice_placeholder') }}" required>
                         <input name="EOD_ORDER" type="number" class="form-control form-control-sm" min="1" max="99" value="1" style="width:60px" title="{{ __('event.th_order') }}">
-                        <button type="submit" class="btn btn-sm btn-success"><i class="fas fa-plus"></i></button>
+                        <button type="submit" class="btn btn-sm btn-success" title="{{ __('common.add') }}" aria-label="{{ __('common.add') }}"><i class="fas fa-plus"></i></button>
                     </form>
                     @endif
                 </div>

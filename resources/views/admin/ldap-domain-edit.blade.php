@@ -198,7 +198,7 @@
                     <td style="vertical-align:middle;">
                         <form method="POST" action="{{ route('admin.ldap.attr.destroy', [$domain->id, $map->id]) }}">
                             @csrf @method('DELETE')
-                            <button type="submit" class="btn btn-xs btn-outline-danger"><i class="fas fa-trash"></i></button>
+                            <button type="submit" class="btn btn-xs btn-outline-danger" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}"><i class="fas fa-trash"></i></button>
                         </form>
                     </td>
                 </tr>
@@ -291,7 +291,7 @@
                 </div>
             </div>
             <div class="col-2">
-                <button type="submit" class="btn btn-sm btn-outline-primary w-100">
+                <button type="submit" class="btn btn-sm btn-outline-primary w-100" title="{{ __('common.add') }}" aria-label="{{ __('common.add') }}">
                     <i class="fas fa-plus"></i>
                 </button>
             </div>
@@ -349,7 +349,7 @@
                     <td style="vertical-align:middle;">
                         <form method="POST" action="{{ route('admin.ldap.ou.destroy', [$domain->id, $rule->id]) }}">
                             @csrf @method('DELETE')
-                            <button type="submit" class="btn btn-xs btn-outline-danger"><i class="fas fa-trash"></i></button>
+                            <button type="submit" class="btn btn-xs btn-outline-danger" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}"><i class="fas fa-trash"></i></button>
                         </form>
                     </td>
                 </tr>

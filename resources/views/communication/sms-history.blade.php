@@ -34,7 +34,7 @@
                    class="form-control form-control-sm">
         </div>
 
-        <button type="submit" class="btn btn-sm btn-secondary">
+        <button type="submit" class="btn btn-sm btn-secondary" title="{{ __('common.search') }}" aria-label="{{ __('common.search') }}">
             <i class="fas fa-search"></i>
         </button>
     </x-slot:filters>

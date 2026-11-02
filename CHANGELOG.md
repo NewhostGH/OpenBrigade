@@ -41,6 +41,8 @@ _Changes landing after 6.0.0 are listed here._
   on cork, Personnaliser beside the page path, readable links and calendar in both looks.
 - Personnel pages in the new look (list, Trombinoscope, member card and form, competences):
   every control has a name for screen readers, and status pills stay readable at night.
+- Activities, duty and main courante pages checked in the new look; every icon-only button in
+  the app now has a name for screen readers.
 - Windows (wide screens): open a page in a window from the side menu or its path bar, keep up to
   four open over the current page, reduce them to the navbar and bring them back (Alt+1…9).
 - Members register themselves to an activity ("Je m'inscris", choosing the shifts and accepting

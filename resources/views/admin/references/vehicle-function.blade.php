@@ -68,7 +68,7 @@
                                    placeholder="{{ __('admin.references.vehicle_function.ph_desc') }}">
                             <input type="number" name="TFV_ORDER" value="{{ $item->TFV_ORDER }}"
                                    class="form-control form-control-sm" min="0" max="9999" style="width:70px;" required>
-                            <button type="submit" class="btn btn-sm btn-outline-primary flex-shrink-0">
+                            <button type="submit" class="btn btn-sm btn-outline-primary flex-shrink-0" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}">
                                 <i class="fas fa-save"></i>
                             </button>
                         </form>

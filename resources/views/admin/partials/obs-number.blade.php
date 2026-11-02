@@ -26,7 +26,7 @@
             <input type="number" name="VALUE" min="{{ $min ?? 0 }}" max="{{ $max ?? 999999 }}" value="{{ $s?->VALUE ?? $default }}"
                    class="form-control form-control-sm" style="max-width:120px;">
             @if (! empty($unit))<span class="text-muted" style="font-size:var(--font-size-sm);">{{ __('admin.monitoring.settings.'.$unit) }}</span>@endif
-            <button type="submit" class="btn btn-sm btn-outline-primary"><i class="fas fa-save"></i></button>
+            <button type="submit" class="btn btn-sm btn-outline-primary" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}"><i class="fas fa-save"></i></button>
         </form>
     </td>
 </tr>

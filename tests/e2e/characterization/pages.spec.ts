@@ -20,6 +20,15 @@ export const MIGRATED: [string, string, string][] = [
     ['personnel-show', '/personnel/9005', personas.chefCentre],
     ['personnel-edit', '/personnel/9005/edit', personas.chefCentre],
     ['personnel-skills', '/qualifications', personas.chefCentre],
+    ['events-list', '/events', personas.chefCentre],
+    ['event-show', '/events/960006', personas.chefCentre],
+    ['event-create', '/events/create', personas.chefCentre],
+    ['main-courante', '/main-courante', personas.chefCentre],
+    ['duty-today', '/duty/today', personas.chefGarde],
+    ['duty-week', '/duty', personas.chefGarde],
+    ['duty-month', '/duty/monthly', personas.chefCentre],
+    ['duty-calendar', '/duty/calendar', personas.chefGarde],
+    ['duty-roster', '/duty/roster', personas.chefGarde],
 ];
 
 for (const [slug, url, login] of MIGRATED) {

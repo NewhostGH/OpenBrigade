@@ -490,7 +490,7 @@
                                                             'pf_responsable' => $pf->PF_RESPONSABLE ?? '',
                                                             'pf_diplome'     => $pf->PF_DIPLOME ?? '',
                                                             'pf_comment'     => $pf->PF_COMMENT ?? '',
-                                                        ]) }})">
+                                                        ]) }})" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}">
                                                     <i class="fas fa-edit"></i>
                                                 </button>
                                                 <form method="POST"
@@ -498,7 +498,7 @@
                                                       class="d-inline"
                                                       data-confirm="{{ __('personnel.confirm_del_formation') }}">
                                                     @csrf @method('DELETE')
-                                                    <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger">
+                                                    <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}">
                                                         <i class="fas fa-trash"></i>
                                                     </button>
                                                 </form>
