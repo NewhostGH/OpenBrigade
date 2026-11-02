@@ -1,6 +1,6 @@
 {{-- Scoped section dropdown: see App\View\Components\ObSectionSelect. --}}
 @if($multiSite)
-<select {{ $attributes->merge(['class' => 'form-select form-select-sm']) }}
+<select {{ $attributes->merge(['class' => 'form-select form-select-sm', 'aria-label' => __('components.section_label')]) }}
         name="{{ $name }}"
         @if($autoSubmit) onchange="this.form.submit()" @endif
         @if($required) required @endif>

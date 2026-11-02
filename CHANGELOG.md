@@ -39,6 +39,8 @@ _Changes landing after 6.0.0 are listed here._
   corkboard, logbook, filing drawer), shown together on a gallery page for checking.
 - Tableau de bord in the new look: key figures as cards, instructions and news as notes pinned
   on cork, Personnaliser beside the page path, readable links and calendar in both looks.
+- Personnel pages in the new look (list, Trombinoscope, member card and form, competences):
+  every control has a name for screen readers, and status pills stay readable at night.
 - Windows (wide screens): open a page in a window from the side menu or its path bar, keep up to
   four open over the current page, reduce them to the navbar and bring them back (Alt+1…9).
 - Members register themselves to an activity ("Je m'inscris", choosing the shifts and accepting
@@ -299,6 +301,8 @@ _Changes landing after 6.0.0 are listed here._
   `api/import/*.php` paths keep working (#57, #58).
 
 ### Fixed
+
+- The member card showed the age with decimals ("50.09 ans").
 
 - Buttons inside list rows (accept or refuse an absence, delete, etc.) did nothing: the list's
   selection form swallowed them.

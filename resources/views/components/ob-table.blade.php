@@ -141,7 +141,7 @@
                 @if ($showSelect)
                 <td class="ob-select-col" onclick="event.stopPropagation()">
                     <input type="checkbox" name="ids[]" form="{{ $tableId }}_form"
-                           class="{{ $tableId }}-row-check"
+                           class="{{ $tableId }}-row-check" aria-label="{{ __('components.select_row') }}"
                            value="{{ $item->{$selectIdField} ?? '' }}"
                            @if ($selectEmailField) data-email="{{ $item->{$selectEmailField} ?? '' }}" @endif>
                 </td>

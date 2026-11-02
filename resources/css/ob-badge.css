@@ -1,27 +1,49 @@
-/* =============================================================================
-   ob-badge.css: Pill-shaped status labels
-   ============================================================================= */
+/*
+ * Status pills (.ob-badge .ob-badge-*): personnel category and position.
+ * Colors from tokens, readable in both variants (axe color-contrast).
+ */
+@layer components {
+    .ob-badge {
+        --badge-bg: var(--ob-inset-bg);
+        --badge-text: var(--ob-text);
 
-.ob-badge {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: var(--radius-pill);
-    font-size: 0.68rem;
-    font-weight: 600;
-    white-space: nowrap;
-    line-height: 1.5;
-    letter-spacing: 0.01em;
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 50rem;
+        background: var(--badge-bg);
+        color: var(--badge-text);
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        line-height: 1.5;
+        white-space: nowrap;
+    }
+
+    .ob-badge-ben,
+    .ob-badge-adh {
+        --badge-bg: var(--ob-note-bg);
+        --badge-text: var(--ob-note-text);
+    }
+
+    .ob-badge-int,
+    .ob-badge-info {
+        --badge-bg: var(--ob-info-soft-bg);
+        --badge-text: var(--ob-info-soft-text);
+    }
+
+    .ob-badge-pres {
+        --badge-bg: var(--ob-seg-active-bg);
+        --badge-text: var(--ob-mod);
+    }
+
+    .ob-badge-sal,
+    .ob-badge-actif {
+        --badge-bg: color-mix(in srgb, var(--ob-ok-ink) 14%, var(--ob-surface-solid));
+        --badge-text: var(--ob-ok-ink);
+    }
+
+    .ob-badge-bloqued {
+        --badge-bg: var(--ob-danger-soft-bg);
+        --badge-text: var(--ob-danger-soft-text);
+    }
 }
-
-/* ── Personnel statut ───────────────────────────────────────────────────── */
-.ob-badge-ben  { background: #fef3c7; color: #78350f; }
-.ob-badge-ext  { background: #f1f5f9; color: #475569; }
-.ob-badge-pres { background: #f3e8ff; color: #6b21a8; }
-.ob-badge-int  { background: #dbeafe; color: #1e40af; }
-.ob-badge-sal  { background: #ccfbf1; color: #115e59; }
-.ob-badge-adh  { background: #fed7aa; color: #9a3412; }
-
-/* ── Personnel position ─────────────────────────────────────────────────── */
-.ob-badge-actif   { background: #dcfce7; color: #166534; }
-.ob-badge-archive { background: #f1f5f9; color: #64748b; }
-.ob-badge-bloqued { background: #fee2e2; color: #991b1b; }

@@ -15,6 +15,10 @@ return [
     // ── Index ────────────────────────────────────────────────────────────────
     'title' => 'Personnel',
     'photo_directory' => 'Trombinoscope',
+    'filter_category' => 'Catégorie',
+    'filter_position' => 'Position',
+    'per_page_label' => 'Lignes par page',
+    'clear_search' => 'Effacer la recherche « :q »',
     'photo_directory_empty' => 'Aucun membre ne correspond.',
     'photo_directory_search' => 'Nom ou prénom…',
     'add_title' => 'Ajouter du personnel',

@@ -40,7 +40,7 @@
 
         <x-ob-section-select :selected="$sectionId" all-label="{{ __('personnel.all_sections_option') }}" :auto-submit="true" />
 
-        <select name="category" class="form-select form-select-sm" onchange="this.form.submit()">
+        <select name="category" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="{{ __('personnel.filter_category') }}">
             <option value="ALL"  {{ $category === 'ALL'  ? 'selected' : '' }}>{{ __('personnel.cat_all') }}</option>
             <option value="INT"  {{ $category === 'INT'  ? 'selected' : '' }}>{{ __('personnel.cat_int') }}</option>
             <option value="BEN"  {{ $category === 'BEN'  ? 'selected' : '' }}>{{ __('personnel.cat_ben') }}</option>
@@ -48,7 +48,7 @@
             <option value="PRES" {{ $category === 'PRES' ? 'selected' : '' }}>{{ __('personnel.cat_pres') }}</option>
         </select>
 
-        <select name="position" class="form-select form-select-sm" onchange="this.form.submit()">
+        <select name="position" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="{{ __('personnel.filter_position') }}">
             <option value="all"     {{ $position === 'all'     ? 'selected' : '' }}>{{ __('personnel.pos_all') }}</option>
             <option value="actif"   {{ $position === 'actif'   ? 'selected' : '' }}>{{ __('personnel.pos_actif') }}</option>
             <option value="archive" {{ $position === 'archive' ? 'selected' : '' }}>{{ __('personnel.pos_archive') }}</option>
@@ -59,6 +59,7 @@
                class="form-control form-control-sm"
                placeholder="{{ __('common.search_placeholder') }}"
                value="{{ $search }}"
+               aria-label="{{ __('common.search_placeholder') }}"
                data-ob-search>
 
         <button type="submit" class="btn btn-sm btn-secondary">
@@ -82,7 +83,7 @@
         @endif
         @endfeature
 
-        <select class="form-select form-select-sm" style="width:auto;"
+        <select class="form-select form-select-sm" style="width:auto;" aria-label="{{ __('personnel.per_page_label') }}"
                 onchange="updateParam('perPage', this.value)">
             @foreach ([12, 24, 48, 100, 500] as $ps)
                 <option value="{{ $ps }}" {{ $perPage == $ps ? 'selected' : '' }}>
@@ -93,8 +94,8 @@
 
         @if ($search)
             <a href="{{ route('personnel.index', array_filter(request()->query(), fn($k) => $k !== 'q', ARRAY_FILTER_USE_KEY)) }}"
-               class="btn btn-sm btn-outline-secondary">
-                <i class="fas fa-times me-1"></i> "{{ $search }}"
+               class="btn btn-sm btn-outline-secondary" aria-label="{{ __('personnel.clear_search', ['q' => $search]) }}">
+                <i class="fas fa-times me-1" aria-hidden="true"></i> "{{ $search }}"
             </a>
         @endif
     </x-slot:secondary>

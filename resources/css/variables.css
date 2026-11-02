@@ -137,7 +137,7 @@
         /* Desk objects (ob-objects.css). Paper objects use --ob-sheet-*, so Nuit turns them into blueprints. */
         --ob-ink: #2b3a67;
         --ob-red-ink: #c8372d;
-        --ob-ok-ink: #23874a;
+        --ob-ok-ink: #1d7440;
         --ob-stamp-blend: multiply;
         --ob-tape-text: #2b2620;
         --ob-tape-garde: #f4b8b0;
