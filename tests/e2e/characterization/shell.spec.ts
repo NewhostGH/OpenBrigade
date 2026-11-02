@@ -22,7 +22,10 @@ async function openMenu(page: import('@playwright/test').Page) {
 /** Below lg the user menu sits in the folded navbar panel. */
 async function openUserMenu(page: import('@playwright/test').Page) {
     const more = page.locator('button[data-bs-target="#navbarMain"]');
-    if (await more.isVisible()) await more.click();
+    if ((await more.isVisible()) && (await more.getAttribute('aria-expanded')) !== 'true') {
+        await more.click();
+        await expect(page.locator('#navbarMain')).toHaveClass(/show/);
+    }
     await page.locator('.ob-user').click();
 }
 
@@ -137,13 +140,17 @@ test('S6 windows: open from the menu, reduce to the dock, restore, keep after re
     await page.reload();
     await expect(page.locator('.ob-win')).toHaveCount(1);
 
-    for (const key of ['logistics.vehicles', 'docs.library', 'admin.backup']) await openFromMenu(key);
+    for (const key of ['logistics.vehicles', 'docs.library', 'personnel.photos']) await openFromMenu(key);
     await expect(page.locator('.ob-win')).toHaveCount(4);
-    await openFromMenu('admin.maintenance');
+    await openFromMenu('planning.calendar');
     await expect(page.locator('.ob-win')).toHaveCount(4);
     await expect(page.locator('#obToasts .toast')).toBeVisible();
 
-    for (const close of await page.locator('.ob-win [data-win-close]').all()) await close.click();
+    while ((await page.locator('.ob-win').count()) > 0) {
+        const before = await page.locator('.ob-win').count();
+        await page.locator('.ob-win:visible [data-win-close]').last().click();
+        await expect(page.locator('.ob-win')).toHaveCount(before - 1);
+    }
     await expect(page.locator('.ob-win')).toHaveCount(0);
     await context.close();
 });
@@ -154,5 +161,23 @@ test('S7 framing: pages say only OpenBrigade may frame them', async ({ browser }
     const csp = response?.headers()['content-security-policy'] ?? '';
     expect(csp).toContain("frame-ancestors 'self'");
     expect(response?.headers()['x-frame-options']).toBe('SAMEORIGIN');
+    await context.close();
+});
+
+test('S8 gallery: every component and object renders without errors or overflow', async ({ browser }, info) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const response = await page.goto('/dev/gallery');
+    expect(response?.status()).toBe(200);
+    for (const sel of ['.ob-sheet, .ob-commandbar-wrap', '.ob-stamp', '.ob-flap', '.ob-gauge', '.ob-wallcal', '.ob-board', '.ob-cork', '.ob-logbook', '.ob-folder', '.ob-dossier-cover']) {
+        await expect(page.locator(sel).first()).toBeVisible();
+    }
+    await page.getByRole('button', { name: 'Changer les chiffres' }).click();
+    await expect(page.locator('#galleryFlap')).toHaveAttribute('data-value', '1301');
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: `storage/e2e/gallery-${info.project.name}.png`, fullPage: true });
+    expect(errors).toEqual([]);
     await context.close();
 });

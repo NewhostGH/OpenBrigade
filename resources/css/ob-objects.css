@@ -1,0 +1,876 @@
+/*
+ * Desk objects (UI migration plan phase 4): generic components drawn as the
+ * real object they replace. Markup through Blade components (x-ob-stamp,
+ * x-ob-flap, x-ob-gauge, x-ob-logbook, x-ob-drawer, x-ob-board, x-ob-cork,
+ * x-ob-wallcal, x-ob-dossier); behaviors in resources/js/ob-objects.js.
+ * Variants are tokens only (variables.css): nothing here tests data-theme.
+ */
+@layer objects {
+    /* ── Rubber stamp ─────────────────────────────────────────────────── */
+    .ob-stamp {
+        display: inline-block;
+        padding: 0.15rem 0.55rem;
+        border: 3px double currentcolor;
+        border-radius: 6px;
+        color: var(--ob-red-ink);
+        font: 800 0.75rem/1.2 var(--ob-font);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        opacity: 0.85;
+        mix-blend-mode: var(--ob-stamp-blend);
+        transform: rotate(-7deg);
+    }
+
+    .ob-stamp-ok {
+        color: var(--ob-ok-ink);
+    }
+
+    .ob-stamp-ink {
+        color: var(--ob-ink);
+    }
+
+    .ob-stamp.ob-thump {
+        animation: ob-thump 380ms cubic-bezier(0.3, 1.2, 0.5, 1) both;
+    }
+
+    @keyframes ob-thump {
+        0% {
+            opacity: 0;
+            scale: 1.8;
+        }
+
+        70% {
+            opacity: 0.9;
+            scale: 0.95;
+        }
+
+        100% {
+            scale: 1;
+        }
+    }
+
+    /* ── Washi tape label ─────────────────────────────────────────────── */
+    .ob-tape {
+        --tape: var(--ob-tape-garde);
+
+        display: block;
+        padding: 0.12rem 0.45rem;
+        overflow: hidden;
+        background: repeating-linear-gradient(45deg, rgb(255 255 255 / 28%) 0 4px, transparent 4px 8px), var(--tape);
+        clip-path: polygon(0 8%, 3% 0, 97% 4%, 100% 0, 99% 50%, 100% 100%, 96% 94%, 2% 100%, 0 92%, 1.5% 50%);
+        color: var(--ob-tape-text);
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-decoration: none;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        opacity: 0.92;
+        transition: opacity var(--motion-duration-fast);
+    }
+
+    .ob-tape:nth-child(odd) {
+        transform: rotate(-0.8deg);
+    }
+
+    .ob-tape:nth-child(even) {
+        transform: rotate(0.6deg);
+    }
+
+    .ob-tape:hover {
+        color: var(--ob-tape-text);
+        opacity: 1;
+    }
+
+    .ob-tape-formation {
+        --tape: var(--ob-tape-formation);
+    }
+
+    .ob-tape-dps {
+        --tape: var(--ob-tape-dps);
+    }
+
+    .ob-tape-manoeuvre {
+        --tape: var(--ob-tape-manoeuvre);
+    }
+
+    /* ── Split-flap counter ───────────────────────────────────────────── */
+    .ob-flap {
+        display: inline-flex;
+        gap: 3px;
+    }
+
+    .ob-flap > span {
+        position: relative;
+        display: inline-grid;
+        place-items: center;
+        width: 1.35em;
+        height: 1.8em;
+        border-radius: 4px;
+        background: var(--ob-flap-bg);
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%), 0 2px 3px var(--ob-drop);
+        color: var(--ob-flap-text);
+        font: 700 1.25rem/1 var(--ob-mono-font);
+        text-shadow: 0 1px 0 rgb(0 0 0 / 60%);
+    }
+
+    .ob-flap > span::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        right: 0;
+        left: 0;
+        height: 1px;
+        background: rgb(0 0 0 / 70%);
+    }
+
+    .ob-flap > .ob-flap-gap {
+        width: 0.2em;
+        background: none;
+        box-shadow: none;
+    }
+
+    .ob-flap > .ob-flap-gap::after {
+        display: none;
+    }
+
+    .ob-flap > .ob-flipping {
+        transform-origin: 50% 50%;
+        animation: ob-flip 260ms cubic-bezier(0.3, 1.3, 0.5, 1) both;
+    }
+
+    @keyframes ob-flip {
+        from {
+            transform: perspective(200px) rotateX(-90deg);
+        }
+    }
+
+    .ob-flapboard {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+        gap: 0.75rem 1.5rem;
+        padding: 0.85rem 1.25rem;
+        border-radius: 8px;
+        background: var(--ob-flapboard-bg);
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), inset 0 0 0 1px rgb(0 0 0 / 60%), 0 10px 18px -10px var(--ob-drop);
+    }
+
+    .ob-flapboard > div {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+    }
+
+    .ob-flap-label {
+        color: var(--ob-flapboard-label);
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        line-height: 1.25;
+        text-transform: uppercase;
+    }
+
+    /* ── Analog dial ──────────────────────────────────────────────────── */
+    .ob-gauge {
+        position: relative;
+        width: 100%;
+        max-width: 170px;
+        aspect-ratio: 2 / 1.4;
+        margin: 0 auto;
+        color: var(--ob-ink);
+    }
+
+    .ob-gauge svg {
+        width: 100%;
+        height: auto;
+        overflow: visible;
+    }
+
+    .ob-gauge-needle {
+        transform: rotate(calc(var(--v, 0) * 1.8deg - 90deg));
+        transform-origin: 100px 100px;
+        transition: transform 700ms cubic-bezier(0.3, 1.4, 0.5, 1);
+    }
+
+    .ob-gauge-value {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        font: 700 1.1rem var(--ob-display-font);
+        text-align: center;
+    }
+
+    .ob-gauge-label {
+        color: var(--ob-muted);
+        font-size: var(--font-size-xs);
+        text-align: center;
+    }
+
+    /* ── Graph paper for charts ───────────────────────────────────────── */
+    .ob-graph {
+        background:
+            linear-gradient(var(--ob-sheet-rule) 1px, transparent 1px) 0 0 / 30px 30px,
+            linear-gradient(90deg, var(--ob-sheet-rule) 1px, transparent 1px) 0 0 / 30px 30px,
+            linear-gradient(color-mix(in srgb, var(--ob-sheet-rule) 40%, transparent) 1px, transparent 1px) 0 0 / 6px 6px,
+            linear-gradient(90deg, color-mix(in srgb, var(--ob-sheet-rule) 40%, transparent) 1px, transparent 1px) 0 0 / 6px 6px,
+            var(--ob-sheet-bg);
+        color: var(--ob-sheet-text);
+    }
+
+    /* ── Wall calendar ────────────────────────────────────────────────── */
+    .ob-wallcal {
+        position: relative;
+        margin-top: 14px;
+        padding: 1.6rem 1rem 1rem;
+        border-radius: 6px;
+        background: var(--ob-sheet-grid), var(--ob-sheet-bg);
+        box-shadow: 0 1px 1px var(--ob-drop), 0 4px 0 -2px var(--ob-sheet-under-1), 0 14px 20px -12px var(--ob-drop);
+        color: var(--ob-sheet-text);
+    }
+
+    .ob-wallcal::before {
+        content: "";
+        position: absolute;
+        top: -12px;
+        right: 1.5rem;
+        left: 1.5rem;
+        height: 26px;
+        background: var(--ob-wire);
+        filter: drop-shadow(0 2px 1px var(--ob-drop));
+    }
+
+    .ob-wallcal::after {
+        content: "";
+        position: absolute;
+        top: 6px;
+        right: 1.5rem;
+        left: 1.5rem;
+        height: 8px;
+        background: radial-gradient(circle, var(--ob-sheet-hole) 0 3px, transparent 3.5px) 6px 0 / 24px 8px repeat-x;
+    }
+
+    .ob-cal-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        border-top: 2px solid var(--ob-ink);
+        border-left: 1px solid var(--ob-sheet-rule);
+    }
+
+    .ob-cal-grid > * {
+        min-width: 0;
+        border-right: 1px solid var(--ob-sheet-rule);
+        border-bottom: 1px solid var(--ob-sheet-rule);
+    }
+
+    .ob-cal-head {
+        padding: 0.35rem;
+        color: var(--ob-ink);
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-align: center;
+        text-transform: uppercase;
+    }
+
+    .ob-cal-day {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-height: 6.5rem;
+        padding: 0.3rem;
+    }
+
+    .ob-cal-day.ob-out {
+        opacity: 0.35;
+    }
+
+    .ob-cal-day.ob-weekend {
+        background: color-mix(in srgb, var(--ob-sheet-rule) 25%, transparent);
+    }
+
+    .ob-cal-num {
+        display: grid;
+        align-self: flex-start;
+        place-items: center;
+        width: 1.8rem;
+        height: 1.8rem;
+        color: var(--ob-ink);
+        font-weight: 700;
+    }
+
+    /* Today: circled by hand in red marker. */
+    .ob-today .ob-cal-num {
+        border: 2px solid var(--ob-red-ink);
+        border-radius: 48% 52% 45% 55% / 55% 45%;
+        transform: rotate(-8deg);
+    }
+
+    @container main (width < 576px) {
+        .ob-cal-day {
+            min-height: 3.5rem;
+        }
+    }
+
+    /* ── Magnetic planning board ──────────────────────────────────────── */
+    .ob-board {
+        position: relative;
+        padding: 0.9rem 1rem 0;
+        border: 9px solid transparent;
+        border-radius: 6px;
+        background: var(--ob-enamel) padding-box, var(--ob-board-frame) border-box;
+        box-shadow: 0 1px 0 var(--ob-board-frame-edge), 0 16px 26px -14px var(--ob-drop);
+        color: var(--ob-print-ink);
+    }
+
+    .ob-board-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.25rem 1rem;
+        margin-bottom: 0.6rem;
+    }
+
+    .ob-board-title {
+        font-size: 0.95rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+
+    .ob-board-hint {
+        font-size: 0.75rem;
+        opacity: 0.75;
+    }
+
+    .ob-board-scroll {
+        overflow-x: auto;
+    }
+
+    .ob-board-tray {
+        display: flex;
+        align-items: flex-end;
+        gap: 0.6rem;
+        height: 1.4rem;
+        margin: 0.9rem -1rem 0;
+        padding: 0 1.5rem 0.25rem;
+        background: var(--ob-tray);
+        box-shadow: inset 0 1px 0 var(--ob-highlight), 0 3px 4px -1px var(--ob-drop);
+    }
+
+    .ob-pen {
+        width: 3.6rem;
+        height: 0.6rem;
+        border-radius: 0.3rem 0.15rem 0.15rem 0.3rem;
+        background: linear-gradient(90deg, var(--pen) 0 0.9rem, var(--ob-flap-text) 0.9rem);
+        box-shadow: inset 0 -2px 2px rgb(0 0 0 / 20%), 0 1px 1px var(--ob-drop);
+    }
+
+    .ob-eraser {
+        width: 3rem;
+        height: 0.85rem;
+        margin-left: auto;
+        border-radius: 2px;
+        background: linear-gradient(var(--ob-binding) 0 55%, var(--ob-drawer-label-bg) 55%);
+        box-shadow: 0 1px 1px var(--ob-drop);
+    }
+
+    .ob-magnet {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        height: 1.95rem;
+        padding: 0 0.55rem 0 0.75rem;
+        overflow: hidden;
+        border: 1px solid rgb(0 0 0 / 18%);
+        border-radius: 3px;
+        background: linear-gradient(90deg, var(--band, var(--ob-magnet-band)) 0 5px, transparent 5px), var(--ob-magnet-bg);
+        box-shadow: 0 1px 0 rgb(0 0 0 / 20%), 0 2px 3px rgb(0 0 0 / 18%);
+        color: var(--ob-magnet-text);
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        cursor: grab;
+        user-select: none;
+        touch-action: manipulation;
+        transition: box-shadow var(--motion-duration-fast), rotate var(--motion-duration-fast);
+    }
+
+    .ob-magnet-trainee {
+        --band: var(--ob-magnet-trainee);
+    }
+
+    .ob-magnet.ob-held {
+        rotate: -2deg;
+        box-shadow: 0 1px 0 rgb(0 0 0 / 20%), 0 12px 16px -4px var(--ob-drop);
+        cursor: grabbing;
+    }
+
+    .ob-dot {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        margin-left: auto;
+        font-size: 0.65rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+    }
+
+    .ob-dot::before {
+        content: "";
+        width: 0.95rem;
+        height: 0.95rem;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 85%), transparent 45%), var(--dot, var(--ob-dot-off));
+        box-shadow: 0 1px 0 rgb(0 0 0 / 35%), 0 2px 3px rgb(0 0 0 / 30%);
+    }
+
+    .ob-dot-ok {
+        --dot: var(--ob-dot-on);
+    }
+
+    /* ── Corkboard org chart ──────────────────────────────────────────── */
+    .ob-cork {
+        padding: 1.5rem 1rem 2rem;
+        overflow-x: auto;
+        border: 14px solid transparent;
+        border-radius: 8px;
+        background: var(--ob-cork) padding-box, var(--ob-wood) border-box;
+        box-shadow: inset 0 0 18px var(--ob-drop), 0 14px 24px -12px var(--ob-drop);
+    }
+
+    .ob-index {
+        position: relative;
+        display: inline-block;
+        width: 13.5rem;
+        padding: 0.6rem 0.75rem 0.5rem;
+        border-radius: 2px;
+        background:
+            linear-gradient(transparent 2.1rem, var(--ob-sheet-margin) 2.1rem 2.2rem, transparent 2.2rem),
+            repeating-linear-gradient(transparent 0 1.35rem, var(--ob-sheet-rule) 1.35rem calc(1.35rem + 1px)) 0 2.2rem / 100% calc(100% - 2.2rem) no-repeat,
+            var(--ob-sheet-bg);
+        box-shadow: 0 1px 2px var(--ob-drop), 0 8px 12px -8px var(--ob-drop);
+        color: var(--ob-sheet-text);
+        font-size: 0.8rem;
+        line-height: 1.35rem;
+        text-align: left;
+        rotate: var(--tilt, 0deg);
+    }
+
+    .ob-index .ob-note-pin {
+        top: -0.7rem;
+        left: calc(50% - 0.4rem);
+    }
+
+    .ob-index-title {
+        margin-bottom: 0.2rem;
+        overflow: hidden;
+        color: var(--ob-ink);
+        font-weight: 800;
+        line-height: 1.4rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .ob-org,
+    .ob-org ul {
+        display: flex;
+        justify-content: center;
+        margin: 0;
+        padding: 0;
+    }
+
+    .ob-org ul {
+        position: relative;
+        padding-top: 26px;
+    }
+
+    .ob-org li {
+        position: relative;
+        padding: 26px 0.6rem 0;
+        list-style: none;
+        text-align: center;
+    }
+
+    .ob-org > li {
+        padding-top: 0;
+    }
+
+    .ob-org li::before,
+    .ob-org li::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 50%;
+        width: 50%;
+        height: 26px;
+        border-top: 2px solid var(--ob-string);
+    }
+
+    .ob-org li::after {
+        right: auto;
+        left: 50%;
+        border-left: 2px solid var(--ob-string);
+    }
+
+    .ob-org li:only-child::before,
+    .ob-org li:only-child::after,
+    .ob-org > li::before,
+    .ob-org > li::after {
+        display: none;
+    }
+
+    .ob-org li:first-child::before,
+    .ob-org li:last-child::after {
+        border: 0;
+    }
+
+    :where(.ob-org) li:last-child:not(:only-child)::before {
+        border-right: 2px solid var(--ob-string);
+        border-radius: 0 6px 0 0;
+    }
+
+    :where(.ob-org) li:first-child:not(:only-child)::after {
+        border-radius: 6px 0 0;
+    }
+
+    .ob-org ul::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 50%;
+        height: 26px;
+        border-left: 2px solid var(--ob-string);
+    }
+
+    .ob-org ul.ob-folded {
+        display: none;
+    }
+
+    .ob-org ul.ob-unfolding {
+        transform-origin: top center;
+        animation: ob-unfold 300ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+    }
+
+    @keyframes ob-unfold {
+        from {
+            opacity: 0;
+            translate: 0 -16px;
+            scale: 0.9;
+        }
+    }
+
+    /* ── Logbook ──────────────────────────────────────────────────────── */
+    .ob-logbook {
+        --line: 2rem;
+
+        position: relative;
+        padding: 1rem 1rem 1rem 3.2rem;
+        border-radius: 4px 10px 10px 4px;
+        background:
+            linear-gradient(90deg, transparent 8.6rem, var(--ob-sheet-margin) 8.6rem calc(8.6rem + 1px), transparent 0),
+            repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), var(--ob-sheet-rule) calc(var(--line) - 1px) var(--line)) 0 1rem / 100% 100%,
+            var(--ob-sheet-grid),
+            var(--ob-sheet-bg);
+        box-shadow: 0 1px 1px var(--ob-drop), 3px 4px 0 -1px var(--ob-sheet-under-1), 6px 8px 0 -2px var(--ob-sheet-under-2), 0 16px 24px -12px var(--ob-drop);
+        color: var(--ob-sheet-text);
+        line-height: var(--line);
+    }
+
+    .ob-logbook::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 2.2rem;
+        border-radius: 4px 0 0 4px;
+        background: var(--ob-binding);
+        box-shadow: inset -3px 0 4px var(--ob-drop);
+    }
+
+    .ob-logbook::after {
+        content: "";
+        position: absolute;
+        top: 0.6rem;
+        bottom: 0.6rem;
+        left: 1.05rem;
+        border-left: 2px dashed rgb(255 255 255 / 35%);
+    }
+
+    .ob-log-row {
+        display: grid;
+        grid-template-columns: 5.4rem 1fr auto;
+        gap: 0 0.75rem;
+        align-items: start;
+    }
+
+    .ob-log-time {
+        color: var(--ob-ink);
+        font: 700 0.85rem/var(--line) var(--ob-mono-font);
+    }
+
+    .ob-log-text {
+        min-width: 0;
+    }
+
+    .ob-log-text b {
+        color: var(--ob-ink);
+    }
+
+    .ob-log-row.ob-written {
+        animation: ob-write 600ms steps(24) both;
+    }
+
+    @keyframes ob-write {
+        from {
+            clip-path: inset(0 100% 0 0);
+        }
+    }
+
+    .ob-log-input {
+        width: 100%;
+        padding: 0;
+        border: 0;
+        border-bottom: 1px dashed var(--ob-ink);
+        outline: 0;
+        background: transparent;
+        color: var(--ob-sheet-text);
+        line-height: calc(var(--line) - 1px);
+    }
+
+    @container main (width < 576px) {
+        .ob-logbook {
+            padding-left: 2.6rem;
+            background-position: -3rem 0, 0 1rem, 0 0, 0 0;
+        }
+
+        .ob-logbook::before {
+            width: 1.6rem;
+        }
+
+        .ob-logbook::after {
+            left: 0.75rem;
+        }
+
+        .ob-log-row {
+            grid-template-columns: 1fr auto;
+        }
+
+        .ob-log-time {
+            grid-column: 1 / -1;
+            line-height: 1.4rem;
+        }
+    }
+
+    /* ── Filing drawer and folders ────────────────────────────────────── */
+    .ob-folder-tabs {
+        display: flex;
+        gap: 0.3rem;
+        padding: 0 0.75rem;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .ob-folder-tab {
+        flex: 0 0 auto;
+        padding: 0.45rem 1.1rem 0.35rem;
+        border: 1px solid var(--ob-folder-edge, var(--ob-manila-edge));
+        border-bottom: 0;
+        border-radius: 10px 10px 0 0;
+        background: var(--ob-folder, var(--ob-manila));
+        box-shadow: inset 0 1px 0 var(--ob-highlight);
+        color: var(--ob-folder-ink, var(--ob-manila-ink));
+        font-size: 0.82rem;
+        font-weight: 700;
+        text-decoration: none;
+        transform: translateY(6px);
+        transition: transform 220ms cubic-bezier(0.3, 1.3, 0.5, 1);
+    }
+
+    .ob-folder-tab:hover {
+        color: var(--ob-folder-ink, var(--ob-manila-ink));
+        transform: translateY(3px);
+    }
+
+    .ob-folder-tab.active {
+        transform: none;
+    }
+
+    .ob-folder {
+        position: relative;
+        z-index: 1;
+        padding: 1.25rem;
+        border: 1px solid var(--ob-folder-edge, var(--ob-manila-edge));
+        border-radius: 4px 4px 10px 10px;
+        background: var(--ob-folder, var(--ob-manila));
+        box-shadow: inset 0 1px 0 var(--ob-highlight), 0 14px 22px -12px var(--ob-drop);
+        color: var(--ob-folder-ink, var(--ob-manila-ink));
+    }
+
+    .ob-folder.ob-pulled {
+        animation: ob-pull 320ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+    }
+
+    @keyframes ob-pull {
+        from {
+            opacity: 0.2;
+            translate: 0 22px;
+        }
+    }
+
+    .ob-doc {
+        position: relative;
+        display: block;
+        height: 100%;
+        padding: 1.4rem 0.9rem 0.8rem;
+        border-radius: 2px;
+        background: linear-gradient(225deg, transparent 14px, var(--ob-sheet-bg) 14px);
+        color: var(--ob-sheet-text);
+        text-decoration: none;
+        filter: drop-shadow(0 1px 1px var(--ob-drop));
+        transition: translate var(--motion-duration-base);
+    }
+
+    .ob-doc::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 20px;
+        height: 20px;
+        border-bottom-left-radius: 3px;
+        background: linear-gradient(225deg, transparent 50%, var(--ob-sheet-under-2) 50%);
+    }
+
+    .ob-doc:hover {
+        color: var(--ob-sheet-text);
+        translate: 0 -3px;
+    }
+
+    .ob-doc-clip {
+        position: absolute;
+        top: -0.55rem;
+        left: 1rem;
+        color: var(--ob-clip-metal);
+        font-size: 1.3rem;
+        transform: rotate(-20deg);
+    }
+
+    .ob-doc-name {
+        color: var(--ob-ink);
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .ob-doc .ob-stamp {
+        position: absolute;
+        right: 0.6rem;
+        bottom: 0.6rem;
+        font-size: 0.6rem;
+    }
+
+    .ob-drawer-front {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 2rem;
+        margin-top: -4px;
+        padding: 1rem;
+        border-radius: 0 0 10px 10px;
+        background: var(--ob-drawer-front);
+        box-shadow: inset 0 1px 0 var(--ob-highlight), 0 10px 18px -10px var(--ob-drop);
+    }
+
+    .ob-drawer-label {
+        padding: 0.15rem 0.8rem;
+        border: 2px solid var(--ob-clip-metal);
+        border-radius: 3px;
+        background: var(--ob-drawer-label-bg);
+        box-shadow: inset 0 1px 2px var(--ob-drop);
+        color: var(--ob-drawer-label-text);
+        font-size: 0.78rem;
+        font-weight: 700;
+    }
+
+    .ob-drawer-handle {
+        width: 7rem;
+        height: 0.9rem;
+        border-radius: 50rem;
+        background: var(--ob-handle);
+        box-shadow: 0 2px 3px var(--ob-drop), inset 0 1px 0 var(--ob-highlight);
+    }
+
+    /* ── Activity dossier: grey pressboard folder ─────────────────────── */
+    .ob-dossier {
+        --ob-folder: var(--ob-pressboard);
+        --ob-folder-edge: var(--ob-pressboard-edge);
+        --ob-folder-ink: var(--ob-pressboard-ink);
+    }
+
+    .ob-dossier-cover {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        padding: 0.9rem 1.1rem;
+        border: 1px solid var(--ob-folder-edge, var(--ob-manila-edge));
+        border-radius: 8px;
+        background: var(--ob-folder, var(--ob-manila));
+        box-shadow: inset 0 1px 0 var(--ob-highlight), 0 8px 14px -10px var(--ob-drop);
+        color: var(--ob-folder-ink, var(--ob-manila-ink));
+    }
+
+    .ob-dossier-kicker {
+        font-size: 0.68rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        opacity: 0.7;
+    }
+
+    .ob-steps {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+    }
+
+    .ob-step {
+        padding: 0.1rem 0.45rem;
+        border: 2px solid currentcolor;
+        border-radius: 4px;
+        color: color-mix(in srgb, currentcolor 35%, transparent);
+        font-size: 0.68rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .ob-step.done {
+        color: var(--ob-ok-ink);
+    }
+
+    .ob-step.current {
+        color: var(--ob-red-ink);
+        transform: rotate(-4deg);
+    }
+
+    /* ── Cork notice board strip ──────────────────────────────────────── */
+    .ob-noticeboard {
+        display: flex;
+        gap: 1rem;
+        padding: 1rem;
+        overflow-x: auto;
+        border: 8px solid transparent;
+        border-radius: 6px;
+        background: var(--ob-cork) padding-box, var(--ob-wood) border-box;
+        box-shadow: inset 0 0 12px var(--ob-drop), 0 10px 18px -10px var(--ob-drop);
+    }
+
+    .ob-noticeboard > * {
+        flex: 0 0 auto;
+        width: min(22rem, 80vw);
+    }
+}

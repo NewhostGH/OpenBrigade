@@ -17,7 +17,9 @@
 @import './ob-motion.css';
 
 /* ── OB UI components (one file per module) ───────────────────────── */
-@import './ob-breadcrumb.css';
+@import './ob-pagebar.css';
+@import './ob-forms.css';
+@import './ob-objects.css';
 @import './ob-toolbar.css';
 @import './ob-table.css';
 @import './ob-commandbar.css';

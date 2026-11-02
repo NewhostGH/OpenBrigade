@@ -39,6 +39,7 @@ use App\Http\Controllers\ExpenseNoteController;
 use App\Http\Controllers\ExpenseTypeController;
 use App\Http\Controllers\FeatureController;
 use App\Http\Controllers\FinancialReportController;
+use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\GeolocationController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Legacy\LegacyBridgeController;
@@ -828,6 +829,7 @@ Route::middleware('auth')->group(function () {
     Route::view('/about', 'about.index')->name('about');
     Route::get('/quick-search', QuickSearchController::class)->name('quick-search')->middleware(['permission:40', 'throttle:120,1']);
     Route::post('/shortcuts/toggle', [ShortcutController::class, 'toggle'])->name('shortcuts.toggle');
+    Route::get('/dev/gallery', [GalleryController::class, 'index'])->name('dev.gallery')->middleware('permission:0');
     Route::post('/preferences/ui', [UiPreferenceController::class, 'update'])->name('preferences.ui')->middleware(['permission:0', 'throttle:60,1']);
 
     // Account: combined authentication page (password + 2FA)

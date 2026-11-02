@@ -32,6 +32,11 @@ _Changes landing after 6.0.0 are listed here._
   and role, a menu search, and a side menu that folds to icons. Your choices of look (Jour,
   Nuit or like the device) and of a folded menu are kept on your account.
 - Personnel ▸ Trombinoscope: the members as photos, with the list's search and sections.
+- Lists sit on paper sheets, page paths are a pill strip with the page commands beside them, tabs
+  are segmented, and dialogs open out of the button you pressed. In a narrow page each row of a
+  list becomes a card.
+- Desk objects for the coming pages (stamps, counters, dials, wall calendar, magnetic board,
+  corkboard, logbook, filing drawer), shown together on a gallery page for checking.
 - Windows (wide screens): open a page in a window from the side menu or its path bar, keep up to
   four open over the current page, reduce them to the navbar and bring them back (Alt+1…9).
 - Members register themselves to an activity ("Je m'inscris", choosing the shifts and accepting

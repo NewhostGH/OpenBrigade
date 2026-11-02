@@ -207,6 +207,7 @@ bottom of `app.css`.
 | `base.css`                                                                                     | `body`, resets, global utilities                                       |
 | `ob-motion.css`                                                                                | Motion system: Bootstrap timings, enter animations, reduced motion    |
 | `ob-card.css`                                                                                  | `<x-ob-card>` / `ob-widget-card`                                       |
+| `ob-pagebar.css` / `ob-forms.css` / `ob-objects.css`                                           | Page bar and segmented tabs; fieldset and note; desk objects           |
 | `ob-navbar.css` / `ob-sidebar.css` / `ob-window.css`                                           | Shell: navbar, sidebar, rail, content offset (`.ob-content`), windows  |
 | `ob-components.css` + `ob-toolbar.css` / `ob-table.css` / `ob-badge.css` / `ob-avatar.css` / … | Reusable `ob-*` components, one file per component                     |
 | `ob-<module>.css`                                                                              | One file per feature module (`ob-personnel.css`, `ob-planning.css`, …) |

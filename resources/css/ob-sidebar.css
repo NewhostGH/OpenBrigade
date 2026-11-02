@@ -236,6 +236,9 @@
     .ob-content {
         padding-top: var(--ob-nav-h);
         padding-bottom: 4rem;
+
+        /* Pages lay out by their own width (phone, window, desktop), UI plan §3. */
+        container: main / inline-size;
     }
 
     @media (width >= 992px) {

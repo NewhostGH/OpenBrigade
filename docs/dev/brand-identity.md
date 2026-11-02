@@ -78,6 +78,30 @@ download `fa-download`, print `fa-print`.
 - Avatars via `HasAvatar::getAvatarUrl()`. No hotlinking; external URLs go through `config/`.
 - Nothing above 500 KB in the repo.
 
+## 7b. Objects and motion (Transition design)
+
+Things on screen are drawn as the real object they replace; pick the object, not a decoration.
+Gallery of all of them: `/dev/gallery` (debug mode or super-admin).
+
+| Object | Use for | Component |
+|--------|---------|-----------|
+| Paper sheet | Lists and tables | `<x-ob-commandbar>` + `<x-ob-table>` |
+| Sticky note | Explanations, never errors | `<x-ob-note>` |
+| Rubber stamp | A state reached (Clôturé, Validé) | `<x-ob-stamp tone="red\|ok\|ink">` |
+| Washi tape | Events on a calendar | `.ob-tape .ob-tape-{garde,formation,dps,manoeuvre}` |
+| Split-flap counter | Key totals | `<x-ob-flap :value>` in `.ob-flapboard` |
+| Dial | A rate (0-100) | `<x-ob-gauge :value text label>` |
+| Wall calendar | Month views | `.ob-wallcal` + `.ob-cal-grid` |
+| Magnetic board | Duty planning, drag or tap-then-tap | `<x-ob-board>` + `.ob-magnet` |
+| Corkboard + index cards | Org charts | `<x-ob-cork>`, `<x-ob-index>`, `ul.ob-org` |
+| Logbook | Main courante, history | `<x-ob-logbook :entries>` |
+| Filing drawer / dossier | Documents, activity dossier | `<x-ob-drawer>` (`pressboard` for the dossier) |
+
+Motion explains a move and nothing else: a dialog opens out of its button, a tab pane enters from
+the side of the tab you left, a pin flies into the navbar, a window shrinks into the dock, a stamp
+thumps down when its state becomes true. Nothing animates on load or on its own, except live
+state. `prefers-reduced-motion` turns it all off (`ob-motion.css`).
+
 ## 8. Enforcement
 
 - `ConventionsTest`: no en dash.

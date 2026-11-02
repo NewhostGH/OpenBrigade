@@ -8,16 +8,12 @@ const LEGACY = [
         'resources/css/ob-avatar.css',
         'resources/css/ob-badge.css',
         'resources/css/ob-billable.css',
-        'resources/css/ob-breadcrumb.css',
         'resources/css/ob-calendar.css',
-        'resources/css/ob-card.css',
-        'resources/css/ob-commandbar.css',
         'resources/css/ob-components.css',
         'resources/css/ob-dashboard.css',
         'resources/css/ob-documents.css',
         'resources/css/ob-errors.css',
         'resources/css/ob-login.css',
-        'resources/css/ob-motion.css',
         'resources/css/ob-organization.css',
         'resources/css/ob-permissions.css',
         'resources/css/ob-personnel.css',
@@ -26,10 +22,8 @@ const LEGACY = [
         'resources/css/ob-plugins.css',
         'resources/css/ob-section-planning.css',
         'resources/css/ob-statistics.css',
-        'resources/css/ob-table.css',
         'resources/css/ob-timesheet.css',
         'resources/css/ob-toggle.css',
-        'resources/css/ob-toolbar.css',
 ];
 
 export default {

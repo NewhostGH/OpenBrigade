@@ -89,8 +89,8 @@
         <thead>
             <tr>
                 @if ($showSelect)
-                <th style="width:28px;">
-                    <input type="checkbox" data-check-all title="{{ __('components.select_all_title') }}">
+                <th class="ob-select-col" style="width:28px;">
+                    <input type="checkbox" data-check-all title="{{ __('components.select_all_title') }}" aria-label="{{ __('components.select_all_title') }}">
                 </th>
                 @endif
 
@@ -139,7 +139,7 @@
             <tr @if ($rowUrl) data-href="{{ $rowUrl }}" @endif>
 
                 @if ($showSelect)
-                <td onclick="event.stopPropagation()">
+                <td class="ob-select-col" onclick="event.stopPropagation()">
                     <input type="checkbox" name="ids[]" form="{{ $tableId }}_form"
                            class="{{ $tableId }}-row-check"
                            value="{{ $item->{$selectIdField} ?? '' }}"
@@ -159,7 +159,7 @@
                         ? ($col['value'])($item)
                         : ($item->{$col['value']} ?? '');
                 @endphp
-                <td data-col="{{ $col['key'] }}"
+                <td data-col="{{ $col['key'] }}" data-label="{{ $col['label'] }}"
                     @if ($tdClass) class="{{ $tdClass }}" @endif>
 
                     @switch($col['type'] ?? 'text')
@@ -218,7 +218,7 @@
                 @endforeach
 
                 @if (count($rowActions) > 0)
-                <td onclick="event.stopPropagation()">
+                <td class="ob-row-actions" onclick="event.stopPropagation()">
                     @foreach ($rowActions as $act)
                     @php
                         $actUrl = preg_replace_callback(
@@ -229,7 +229,7 @@
                     @endphp
                     <a href="{{ $actUrl }}"
                        class="btn btn-sm {{ $act['class'] ?? 'btn-outline-secondary' }} py-0 px-1"
-                       title="{{ $act['title'] ?? '' }}"
+                       title="{{ $act['title'] ?? '' }}" aria-label="{{ $act['title'] ?? '' }}"
                        @if (!empty($act['target'])) target="{{ $act['target'] }}" @endif
                        onclick="event.stopPropagation()">
                         <i class="{{ $act['icon'] ?? '' }} fa-xs"></i>

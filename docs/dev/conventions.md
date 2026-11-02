@@ -183,10 +183,14 @@ patterns rather than hand-rolling markup.
 
 | Component      | Tag / class                          | File                                                               |
 | -------------- | ------------------------------------ | ------------------------------------------------------------------ |
-| Breadcrumb     | `<x-ob-breadcrumb>`                  | `resources/views/components/ob-breadcrumb.blade.php`               |
+| Page bar       | `<x-ob-pagebar :items>` + commands slot (`<x-ob-breadcrumb>` is the old name) | `components/ob-pagebar.blade.php`, `ob-pagebar.css`   |
+| Segmented tabs | `.nav-tabs`, `.ob-segmented`, `.ob-subnav` (same look) | `resources/css/ob-pagebar.css`                       |
+| Fieldset       | `<x-ob-fieldset legend=… help=…>`    | `components/ob-fieldset.blade.php`, `ob-forms.css`                 |
+| Sticky note    | `<x-ob-note title=…>`                | `components/ob-note.blade.php`, `ob-forms.css`                     |
+| Desk objects   | stamp, flap, gauge, board, cork, index, logbook, drawer | `components/ob-*.blade.php`, `ob-objects.css`, `js/ob-objects.js` ([brand-identity.md §7b](brand-identity.md)) |
 | Toolbar        | `<x-ob-toolbar>`                     | `resources/views/components/ob-toolbar.blade.php`                  |
-| Command bar    | `<x-ob-commandbar>`                  | `resources/views/components/ob-commandbar.blade.php`               |
-| Table          | `<x-ob-table>`                       | `resources/views/components/ob-table.blade.php`                    |
+| Command bar    | `<x-ob-commandbar>` (the paper sheet) | `resources/views/components/ob-commandbar.blade.php`              |
+| Table          | `<x-ob-table>` (rows turn into cards below 576 px of page width) | `resources/views/components/ob-table.blade.php` |
 | Section select | `<x-ob-section-select>`              | `resources/views/components/ob-section-select.blade.php` (see §10) |
 | Card           | `<x-ob-card>`                        | `resources/views/components/ob-card.blade.php`, `ob-card.css`      |
 | Flash messages | `<x-ob-flash>` (layouts only)        | `resources/views/components/ob-flash.blade.php`                    |
@@ -202,13 +206,12 @@ patterns rather than hand-rolling markup.
 ```blade
 @extends('layout.app')
 
-<x-ob-breadcrumb :items="[['label' => 'Foos', 'url' => route('foo.index')], ['label' => 'Foos']]"/>
+<x-ob-pagebar :items="[['label' => 'Foos']]">
+    <a href="{{ route('foo.create') }}" class="btn btn-sm btn-primary"><i class="fas fa-plus me-1"></i> Nouveau</a>
+</x-ob-pagebar>
 
 <x-ob-toolbar title="Foos" :total="$items->total()" filter-action="{{ route('foo.index') }}"
     filter-id="filterForm" :columns="$columns" table-id="fooTable">
-    <a href="{{ route('foo.create') }}" class="btn btn-sm btn-primary">
-        <i class="fas fa-plus me-1"></i> Nouveau
-    </a>
     <x-slot:filters>
         <input type="text" name="q" value="{{ $search }}" class="form-control form-control-sm"
                placeholder="Rechercher…" data-ob-search="filterForm">
@@ -219,6 +222,11 @@ patterns rather than hand-rolling markup.
     <x-ob-table :columns="$columns" :items="$items" table-id="fooTable" route-show="foo.show"/>
 </x-ob-commandbar>
 ```
+
+Pages lay out by their own width, not the screen's: `main` is a size container (`main`), so
+components switch with `@container main (width < …)` at Bootstrap's widths and work the same on a
+phone and in a 560 px window. Bulk selection shows from 768 px of page width; narrower pages use
+row actions.
 
 The bulk form of `<x-ob-commandbar>` is an empty `<form id="{tableId}_form">` placed before the
 table: row checkboxes and footer buttons join it with `form="{tableId}_form"`, so forms inside

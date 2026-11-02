@@ -1,0 +1,62 @@
+/*
+ * Fieldset and sticky note (x-ob-fieldset, x-ob-note), UI migration plan §3.
+ */
+@layer components {
+    .ob-fieldset {
+        min-width: 0;
+        margin: 0 0 1rem;
+        padding: 0.4rem 1rem 1rem;
+        border: 1px solid var(--ob-inset-border);
+        border-radius: var(--ob-radius-sm);
+        background: color-mix(in srgb, var(--ob-inset-bg) 50%, transparent);
+    }
+
+    .ob-fieldset > legend {
+        float: none;
+        width: auto;
+        margin: 0 0 0.2rem -0.35rem;
+        padding: 0 0.35rem;
+        color: var(--ob-muted);
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .ob-fieldset-help {
+        margin: -0.1rem 0 0.75rem;
+        color: var(--ob-muted);
+        font-size: var(--font-size-sm);
+    }
+
+    .ob-note {
+        position: relative;
+        max-width: 44rem;
+        margin: 0.5rem 0;
+        padding: 1.1rem 1rem 0.85rem;
+        background: linear-gradient(var(--ob-hover) 0 0.9rem, transparent 0.9rem), var(--ob-note-bg);
+        box-shadow: 0 1px 1px var(--ob-drop), 0 10px 10px -8px var(--ob-drop);
+        color: var(--ob-note-text);
+        font-size: var(--font-size-base);
+        transform: rotate(-0.6deg);
+    }
+
+    .ob-note p:last-child {
+        margin-bottom: 0;
+    }
+
+    .ob-note-title {
+        margin-bottom: 0.25rem;
+        font-weight: 700;
+    }
+
+    .ob-note-pin {
+        position: absolute;
+        top: -0.6rem;
+        left: 50%;
+        color: var(--ob-danger-bg);
+        font-size: 1.1rem;
+        transform: rotate(25deg);
+        filter: drop-shadow(1px 2px 1px var(--ob-drop));
+    }
+}

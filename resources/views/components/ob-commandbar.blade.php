@@ -71,7 +71,7 @@
                     {{ $pagination }}
                 @endif
                 @if ($total !== null)
-                <span class="text-muted" style="font-size:var(--font-size-xs); white-space:nowrap;">
+                <span class="ob-commandbar-total">
                     {{ number_format($total) }}&nbsp;{{ $totalLabel }}{{ $total > 1 ? 's' : '' }}
                 </span>
                 @endif

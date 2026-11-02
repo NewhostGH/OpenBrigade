@@ -14,6 +14,7 @@ return [
     // ob-breadcrumb
     'breadcrumb_nav_label' => 'Fil d\'Ariane',
     'breadcrumb_home_title' => 'Tableau de bord',
+    'fold_children' => 'Replier ou déplier les sous-éléments',
 
     // ob-commandbar
     'selected_count' => 'sélectionné(s)',

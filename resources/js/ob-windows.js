@@ -190,7 +190,7 @@ if (layer && dock && !root.classList.contains('ob-embed')) {
     if (landed && elOf(landed.id)) morph(landed.from, elOf(landed.id).getBoundingClientRect());
 
     // Detach button on the breadcrumb row.
-    const crumb = document.querySelector('#ob-space-left .ob-breadcrumb');
+    const crumb = document.querySelector('#ob-space-left .ob-pagebar-actions');
     const tpl = document.getElementById('obDetachTemplate');
     if (crumb && tpl) {
         const btn = tpl.content.firstElementChild.cloneNode(true);

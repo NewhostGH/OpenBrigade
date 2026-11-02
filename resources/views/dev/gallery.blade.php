@@ -1,0 +1,156 @@
+@extends('layout.app')
+
+@section('title', __('gallery.title').' | '.config('app.name'))
+
+@section('content')
+<x-ob-pagebar :items="[['label' => __('gallery.title')]]">
+    <button type="button" class="btn btn-sm btn-primary"><i class="fas fa-plus me-1" aria-hidden="true"></i>{{ __('gallery.add') }}</button>
+</x-ob-pagebar>
+
+<div class="mx-3 mb-5 d-flex flex-column gap-4">
+    <x-ob-note :title="__('gallery.note_title')"><p>{{ __('gallery.intro') }}</p></x-ob-note>
+
+    <section>
+        <h2 class="h6">{{ __('gallery.sheet') }}</h2>
+        <x-ob-commandbar table-id="galleryTable" :total="3">
+            <x-ob-table table-id="galleryTable" :show-select="true" select-id-field="id"
+                :columns="[
+                    ['key' => 'name', 'label' => __('gallery.field_name'), 'value' => fn ($r) => $r->name],
+                    ['key' => 'city', 'label' => __('gallery.field_city'), 'value' => fn ($r) => $r->city],
+                    ['key' => 'state', 'label' => __('gallery.stamps'), 'type' => 'html', 'value' => fn ($r) => e($r->state)],
+                ]"
+                :items="collect(__('gallery.table_rows'))->map(fn ($r, $i) => (object) ['id' => $i, 'name' => $r[0], 'city' => $r[1], 'state' => $r[2]])"/>
+        </x-ob-commandbar>
+    </section>
+
+    <section>
+        <h2 class="h6">{{ __('gallery.tabs') }}</h2>
+        <ul class="nav nav-tabs" role="tablist">
+            @foreach (['general', 'skills', 'history'] as $i => $tab)
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link {{ $i === 0 ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#g-{{ $tab }}" type="button" role="tab">{{ __('gallery.tab_'.$tab) }}</button>
+                </li>
+            @endforeach
+        </ul>
+        <div class="tab-content pt-3">
+            @foreach (['general', 'skills', 'history'] as $i => $tab)
+                <div class="tab-pane {{ $i === 0 ? 'show active' : '' }}" id="g-{{ $tab }}" role="tabpanel">
+                    <x-ob-fieldset :legend="__('gallery.fieldset')" :help="__('gallery.fieldset_help')">
+                        <div class="row g-2">
+                            <div class="col-md-6"><label class="form-label" for="g-name-{{ $tab }}">{{ __('gallery.field_name') }}</label><input class="form-control" id="g-name-{{ $tab }}"></div>
+                            <div class="col-md-6"><label class="form-label" for="g-city-{{ $tab }}">{{ __('gallery.field_city') }}</label><input class="form-control" id="g-city-{{ $tab }}"></div>
+                        </div>
+                    </x-ob-fieldset>
+                </div>
+            @endforeach
+        </div>
+    </section>
+
+    <section class="d-flex flex-wrap gap-4 align-items-center">
+        <h2 class="h6 w-100">{{ __('gallery.stamps') }} · {{ __('gallery.tapes') }}</h2>
+        <x-ob-stamp>{{ __('gallery.stamp_closed') }}</x-ob-stamp>
+        <x-ob-stamp tone="ok">{{ __('gallery.stamp_valid') }}</x-ob-stamp>
+        <x-ob-stamp tone="ink">{{ __('gallery.stamp_draft') }}</x-ob-stamp>
+        <div style="width: 12rem">
+            <span class="ob-tape">{{ __('gallery.tab_general') }}</span>
+            <span class="ob-tape ob-tape-formation">{{ __('gallery.tab_skills') }}</span>
+            <span class="ob-tape ob-tape-dps">{{ __('gallery.dossier_kicker') }}</span>
+            <span class="ob-tape ob-tape-manoeuvre">{{ __('gallery.tab_history') }}</span>
+        </div>
+    </section>
+
+    <section>
+        <h2 class="h6">{{ __('gallery.flaps') }} · {{ __('gallery.gauges') }}</h2>
+        <div class="ob-flapboard mb-3">
+            <div><x-ob-flap :value="1284" :label="__('gallery.flap_members')" id="galleryFlap"/><span class="ob-flap-label">{{ __('gallery.flap_members') }}</span></div>
+            <div><x-ob-flap :value="312" :label="__('gallery.flap_hours')"/><span class="ob-flap-label">{{ __('gallery.flap_hours') }}</span></div>
+        </div>
+        <button type="button" class="btn btn-sm btn-light mb-3" onclick="const f = document.getElementById('galleryFlap'); f.dataset.value = String(Number(f.dataset.value) + 17)">{{ __('gallery.flap_change') }}</button>
+        <div class="d-flex flex-wrap gap-4">
+            <x-ob-gauge :value="72" text="72 %" :label="__('gallery.gauge_staffing')"/>
+            <x-ob-gauge :value="35" text="35 %" :label="__('gallery.flap_hours')"/>
+        </div>
+    </section>
+
+    <section>
+        <h2 class="h6">{{ __('gallery.calendar') }}</h2>
+        <div class="ob-wallcal">
+            <div class="ob-cal-grid">
+                @foreach (__('gallery.weekdays') as $d)
+                    <div class="ob-cal-head">{{ $d }}</div>
+                @endforeach
+                @for ($day = 1; $day <= 14; $day++)
+                    <div @class(['ob-cal-day', 'ob-weekend' => $day % 7 === 6 || $day % 7 === 0, 'ob-today' => $day === 9])>
+                        <span class="ob-cal-num">{{ $day }}</span>
+                        @if ($day === 3)<a class="ob-tape" href="#">{{ __('gallery.tab_general') }}</a>@endif
+                        @if ($day === 9)<a class="ob-tape ob-tape-formation" href="#">{{ __('gallery.tab_skills') }}</a>@endif
+                    </div>
+                @endfor
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2 class="h6">{{ __('gallery.board') }}</h2>
+        <x-ob-board :title="__('gallery.board')" :hint="__('gallery.board_hint')">
+            <div class="d-grid gap-2" style="grid-template-columns: repeat(3, minmax(9rem, 1fr)); min-width: 30rem">
+                <div><span class="ob-dot">{{ __('gallery.board_incomplete') }}</span><div class="ob-magnet mt-1">Martin</div></div>
+                <div><span class="ob-dot ob-dot-ok">{{ __('gallery.board_armed') }}</span><div class="ob-magnet mt-1">Durand</div><div class="ob-magnet ob-magnet-trainee mt-1">Petit</div></div>
+                <div><span class="small fw-bold">{{ __('gallery.board_available') }}</span><div class="ob-magnet ob-held mt-1">Roux</div></div>
+            </div>
+        </x-ob-board>
+    </section>
+
+    <section>
+        <h2 class="h6">{{ __('gallery.cork') }}</h2>
+        <x-ob-cork>
+            <ul class="ob-org">
+                <li>
+                    <x-ob-index :title="__('gallery.org')[0]" :fold="true">{{ __('gallery.flap_members') }}</x-ob-index>
+                    <ul>
+                        <li><x-ob-index :title="__('gallery.org')[1]" tilt="-1deg">24</x-ob-index></li>
+                        <li><x-ob-index :title="__('gallery.org')[2]" tilt="1deg">18</x-ob-index></li>
+                    </ul>
+                </li>
+            </ul>
+        </x-ob-cork>
+    </section>
+
+    <section>
+        <h2 class="h6">{{ __('gallery.logbook') }}</h2>
+        <x-ob-logbook :entries="[
+            ['time' => '08:42', 'text' => __('gallery.log_1'), 'author' => 'Martin'],
+            ['time' => '09:15', 'text' => __('gallery.log_2'), 'author' => 'Durand'],
+        ]"/>
+    </section>
+
+    <section>
+        <h2 class="h6">{{ __('gallery.drawer') }} · {{ __('gallery.dossier') }}</h2>
+        <x-ob-drawer :local="true" active="a" :label="__('gallery.drawer_label')"
+            :tabs="['a' => ['label' => __('gallery.tab_general')], 'b' => ['label' => __('gallery.tab_history')]]">
+            <div data-folder-pane="a" class="row g-3">
+                <div class="col-sm-6 col-lg-3"><a class="ob-doc" href="#"><i class="fas fa-paperclip ob-doc-clip" aria-hidden="true"></i><span class="ob-doc-name">{{ __('gallery.doc_name') }}</span><x-ob-stamp tone="ok">{{ __('gallery.stamp_valid') }}</x-ob-stamp></a></div>
+            </div>
+            <div data-folder-pane="b" hidden><p class="mb-0">{{ __('gallery.log_2') }}</p></div>
+        </x-ob-drawer>
+        <div class="ob-dossier mt-4">
+            <div class="ob-dossier-cover">
+                <div>
+                    <div class="ob-dossier-kicker">{{ __('gallery.dossier_kicker') }}</div>
+                    <div class="h5 m-0">{{ __('gallery.dossier_title') }}</div>
+                </div>
+                <div class="ob-steps ms-auto">
+                    <span class="ob-step done">{{ __('gallery.step_draft') }}</span>
+                    <span class="ob-step current">{{ __('gallery.step_open') }}</span>
+                    <span class="ob-step">{{ __('gallery.step_done') }}</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2 class="h6">{{ __('gallery.graph') }}</h2>
+        <div class="ob-graph p-3" style="height: 8rem"></div>
+    </section>
+</div>
+@endsection
