@@ -4,6 +4,14 @@
     Renders the outer card (ob-commandbar-wrap), a <form> for bulk actions,
     and a footer with selection count, action buttons, and pagination.
 
+    The bulk form is a standalone, empty <form id="{tableId}_form"> placed
+    before the table: row checkboxes, footer buttons and hidden fields join
+    it with the form="" attribute, so forms inside rows (accept, delete…)
+    are never nested in it (a nested form is dropped by the browser and its
+    button would submit the bulk form instead). `wrap` keeps the old
+    behaviour for whole-table edit forms such as dues, whose rows hold no
+    forms of their own.
+
     Props
     ─────
     tableId      string   id of the associated <x-ob-table>
@@ -24,12 +32,21 @@
     'totalLabel'   => 'résultat',
     'action'       => '',
     'showSelCount' => true,
+    'wrap'         => false,
 ])
 
 <div class="ob-commandbar-wrap">
-    <form id="{{ $tableId }}_form" method="POST"
-          @if($action) action="{{ $action }}" @endif>
+    @if ($wrap)
+    <form id="{{ $tableId }}_form" method="POST" @if($action) action="{{ $action }}" @endif>
         @csrf
+    @else
+    <form id="{{ $tableId }}_form" method="POST" @if($action) action="{{ $action }}" @endif hidden>
+        @csrf
+        @if (isset($hidden) && !$hidden->isEmpty())
+            {{ $hidden }}
+        @endif
+    </form>
+    @endif
 
         {{-- The table (default slot) --}}
         {{ $slot }}
@@ -63,10 +80,10 @@
 
         </div>
 
-        {{-- Hidden fields for form submission (SelectionMail etc.) --}}
+    @if ($wrap)
         @if (isset($hidden) && !$hidden->isEmpty())
             {{ $hidden }}
         @endif
-
     </form>
+    @endif
 </div>

@@ -142,6 +142,7 @@
     :total="$items->count()"
     total-label="membre"
     action="{{ route('dues.save') }}"
+    :wrap="true"
     :show-sel-count="false">
 
     {{-- Hidden filter params so the save redirect goes back to the same view --}}

@@ -8,9 +8,11 @@ use App\Models\Section;
 use App\Services\ActivityStatisticsService;
 use App\Services\AttachmentService;
 use App\Services\CompetenceHierarchyService;
+use App\Services\DashboardService;
 use App\Services\DpsSizingService;
 use App\Services\EventBillingService;
 use App\Services\EventConsumableService;
+use App\Services\EventDeletionService;
 use App\Services\EventNotificationService;
 use App\Services\FeatureService;
 use App\Services\GeneralSettingService;
@@ -18,6 +20,7 @@ use App\Services\GeocodingService;
 use App\Services\ICalExportService;
 use App\Services\ReinforcementTransmissionService;
 use App\Services\SectionScopeService;
+use App\Services\SelfRegistrationService;
 use App\Services\SitacService;
 use App\Services\TableExportService;
 use App\Services\TrainingResultService;
@@ -115,7 +118,16 @@ class EventController extends Controller
             $query->where('evenement.TE_CODE', $type);
         }
 
-        $this->sectionScope->apply($query, 'evenement.S_ID', $filtSect);
+        $scope = $this->sectionScope->resolveScope($filtSect);
+        if ($scope !== null && $filtSect === null) {
+            // As in eBrigade, a member also sees the activities of the sections above
+            // his own and those open to every section: the ones he may sign up for.
+            $up = app(DashboardService::class)->getSectionFamilyUp((int) auth()->user()->P_SECTION);
+            $query->where(fn ($q) => $q->whereIn('evenement.S_ID', $scope)->orWhereIn('evenement.S_ID', array_merge($up, [0]))
+                ->orWhere('evenement.E_OPEN_TO_EXT', 1));
+        } else {
+            $this->sectionScope->apply($query, 'evenement.S_ID', $filtSect);
+        }
 
         if ($search !== '') {
             $query->where(function ($q) use ($search): void {
@@ -464,6 +476,7 @@ class EventController extends Controller
         ) + [
             'attachments' => app(AttachmentService::class)->panel(auth()->user(), 'evenement', (int) $code),
             'dps' => $eventRow !== null ? $this->dpsSection($eventRow) : null,
+            'self' => $this->selfRegistration((int) $code),
             'victimsAllowed' => ($victimEvent = app(VictimService::class)->event((int) $code)) !== null
                 && ((int) $victimEvent->TE_VICTIMES === 1 || (int) $victimEvent->TE_MAIN_COURANTE === 1)
                 && app(VictimService::class)->canView(auth()->user(), $victimEvent),
@@ -516,7 +529,7 @@ class EventController extends Controller
         $validated = $this->validateEventRequest($request, isCreate: true);
 
         $code = DB::transaction(function () use ($validated, $request) {
-            $code = (int) DB::table('evenement')->max('E_CODE') + 1;
+            $code = EventDeletionService::nextCode();
 
             DB::table('evenement')->insert([
                 'E_CODE' => $code,
@@ -688,15 +701,7 @@ class EventController extends Controller
     {
         $event = Event::findOrFail($code);
 
-        DB::transaction(function () use ($event) {
-            $c = $event->E_CODE;
-            DB::table('evenement_participation')->where('E_CODE', $c)->delete();
-            DB::table('evenement_vehicule')->where('E_CODE', $c)->delete();
-            DB::table('evenement_materiel')->where('E_CODE', $c)->delete();
-            DB::table('evenement_chef')->where('E_CODE', $c)->delete();
-            DB::table('evenement_horaire')->where('E_CODE', $c)->delete();
-            $event->delete();
-        });
+        app(EventDeletionService::class)->delete((int) $event->E_CODE);
 
         return redirect()->route('event.index')
             ->with('success', 'Activité supprimée.');
@@ -758,6 +763,25 @@ class EventController extends Controller
 
         return redirect()->route('event.show', [$code, 'tab' => 'personnel'])
             ->with('success', 'Participant ajouté.');
+    }
+
+    /** The member's own registration block. @return array<string, mixed>|null */
+    private function selfRegistration(int $code): ?array
+    {
+        $service = app(SelfRegistrationService::class);
+        $event = $service->event($code);
+        if ($event === null) {
+            return null;
+        }
+        $user = auth()->user();
+
+        return [
+            'registered' => $service->isRegistered($user, $event),
+            'refusal' => $service->refusal($user, $event),
+            'canUnregister' => $service->canUnregister($user, $event),
+            'shifts' => $service->shifts($code),
+            'instructions' => trim((string) ($event->E_CONSIGNES ?? '')),
+        ];
     }
 
     /** @return array{inputs: array<string, mixed>, result: array<string, mixed>, canEdit: bool}|null */
@@ -1453,7 +1477,7 @@ class EventController extends Controller
             : 0;
 
         $newCode = DB::transaction(function () use ($source, $dayShift, $validated) {
-            $newCode = (int) DB::table('evenement')->max('E_CODE') + 1;
+            $newCode = EventDeletionService::nextCode();
 
             $row = DB::table('evenement')->where('E_CODE', $source->E_CODE)->first();
             $data = (array) $row;

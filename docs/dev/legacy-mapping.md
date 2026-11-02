@@ -61,7 +61,7 @@ module names only; `images/` mapped at folder granularity.
 | `evenement_modal.php`              | `event/show.blade.php`                                                                       |
 | `evenement_choice.php`             | `EventController.php`                                                                        |
 | `evenement_duplicate.php`          | `EventController.php` (`duplicate`): copy with date-shift, optional participants/vehicles  |
-| `evenement_inscription.php`        | `EventController.php` (`participantStore`)                                                   |
+| `evenement_inscription.php`        | `SelfRegistrationController` + `SelfRegistrationService` (self); `EventController::participantStore` (managers) |
 | `evenement_info_participant.php`   | `EventController.php` (`participantUpdate`)                                                  |
 | `evenement_equipes.php`            | `EventController.php` (`equipe*`)                                                            |
 | `evenement_materiel_add.php`       | `EventController.php` (`materielAttach`)                                                     |

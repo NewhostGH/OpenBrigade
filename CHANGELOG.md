@@ -19,6 +19,9 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- Members register themselves to an activity ("Je m'inscris", choosing the shifts and accepting
+  the instructions when there are some) and unregister until it is closed. The activity list now
+  also shows the activities of the sections above the member's and those open to every section.
 - Administration ▸ Maintenance: apply pending migrations after an update from the browser, with
   a backup first, and see when the code version differs from the installed one.
 - Personal data (GDPR): download all your data from Mon compte ▸ Charte; export a member's data
@@ -275,6 +278,12 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Fixed
 
+- Buttons inside list rows (accept or refuse an absence, delete, etc.) did nothing: the list's
+  selection form swallowed them.
+- A member could validate or refuse their own absence.
+- Deleting an activity left its competences, teams, main courante and other rows behind, which
+  the next activity could inherit, or which made creating a duty roster fail.
+- The "Cartographie" menu entry led to a missing page when the map module was off.
 - Main courante: titles longer than 50 characters and the "sur les lieux" time could not be
   saved.
 - Tableau d'affichage: messages with no end date (0 days) were hidden after their first day,

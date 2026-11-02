@@ -102,7 +102,9 @@ class DemoScenarioSeeder extends Seeder
 
         $events = fn ($q) => $q->whereBetween('E_CODE', [self::EVENT_FIRST, self::EVENT_LAST])
             ->orWhereBetween('E_CODE', [900000, 900099]); // previous dev fixtures
-        foreach (['evenement_participation', 'evenement_vehicule', 'evenement_materiel', 'evenement_horaire', 'evenement'] as $table) {
+        // Every table keyed by E_CODE: a leftover row would collide with the next activity number.
+        foreach (['evenement_participation', 'evenement_vehicule', 'evenement_materiel', 'evenement_chef', 'evenement_competences',
+            'evenement_equipe', 'evenement_log', 'evenement_consommable', 'evenement_horaire', 'evenement'] as $table) {
             DB::table($table)->where($events)->delete();
         }
         DB::table('evenement_facturation')->where(fn ($q) => $q->whereBetween('E_ID', [self::EVENT_FIRST, self::EVENT_LAST]))->delete();

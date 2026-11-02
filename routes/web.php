@@ -64,6 +64,7 @@ use App\Http\Controllers\ReferenceController;
 use App\Http\Controllers\ReplacementController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReposController;
+use App\Http\Controllers\SelfRegistrationController;
 use App\Http\Controllers\SetupController;
 use App\Http\Controllers\ShortcutController;
 use App\Http\Controllers\SitacController;
@@ -175,6 +176,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/events/{code}/consumables', [EventStatisticsController::class, 'addConsumable'])->whereNumber('code')->name('event.consumable.store')->middleware('permission:0');
     Route::patch('/events/{code}/consumables/{line}', [EventStatisticsController::class, 'updateConsumable'])->whereNumber(['code', 'line'])->name('event.consumable.update')->middleware('permission:0');
     Route::delete('/events/{code}/consumables/{line}', [EventStatisticsController::class, 'removeConsumable'])->whereNumber(['code', 'line'])->name('event.consumable.destroy')->middleware('permission:0');
+    // Self-registration (permission 39 "S'inscrire"; rules in SelfRegistrationService).
+    Route::post('/events/{code}/registration', [SelfRegistrationController::class, 'store'])->whereNumber('code')->name('event.registration.store')->middleware('permission:39');
+    Route::delete('/events/{code}/registration', [SelfRegistrationController::class, 'destroy'])->whereNumber('code')->name('event.registration.destroy')->middleware('permission:0');
     // Participant management: inscription, fonction, équipe (permission 10 = inscrire)
     Route::post('/events/{code}/participants', [EventController::class, 'participantStore'])->name('event.participant.store')->middleware('permission:10');
     Route::patch('/events/{code}/participants/{pid}', [EventController::class, 'participantUpdate'])->name('event.participant.update')->middleware('permission:10');

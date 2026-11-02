@@ -140,7 +140,7 @@
 
                 @if ($showSelect)
                 <td onclick="event.stopPropagation()">
-                    <input type="checkbox" name="ids[]"
+                    <input type="checkbox" name="ids[]" form="{{ $tableId }}_form"
                            class="{{ $tableId }}-row-check"
                            value="{{ $item->{$selectIdField} ?? '' }}"
                            @if ($selectEmailField) data-email="{{ $item->{$selectEmailField} ?? '' }}" @endif>

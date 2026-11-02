@@ -205,6 +205,11 @@ patterns rather than hand-rolling markup.
 </x-ob-commandbar>
 ```
 
+The bulk form of `<x-ob-commandbar>` is an empty `<form id="{tableId}_form">` placed before the
+table: row checkboxes and footer buttons join it with `form="{tableId}_form"`, so forms inside
+rows (accept, delete…) work. Never wrap a table in a form that rows also put forms in (a nested
+form is dropped by the browser). Whole-table edit forms with no row forms use `:wrap="true"`.
+
 Controller side: `$columns` is defined once and reused for the export (rule 1 + 6):
 
 ```php

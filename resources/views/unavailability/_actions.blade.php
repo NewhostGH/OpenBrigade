@@ -4,7 +4,7 @@
     $isActive = in_array($status, ['ATT', 'VAL'], true);
 @endphp
 <div class="d-flex gap-1 justify-content-end">
-    @if($canManage && $isPending)
+    @if($canManage && $isPending && ! ($isSelf ?? false))
         <form method="POST" action="{{ route('unavailability.decide', $i->I_CODE) }}">
             @csrf
             <button type="submit" name="decision" value="accept" class="btn btn-xs btn-success" title="{{ __('unavailability.accept') }}">

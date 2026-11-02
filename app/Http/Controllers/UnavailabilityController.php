@@ -212,6 +212,8 @@ class UnavailabilityController extends Controller
         ]);
 
         $absence = $this->findManageable($code);
+        // Nobody validates or refuses their own absence.
+        abort_if((int) $absence->P_ID === (int) auth()->user()->P_ID, 403);
 
         if ($validated['decision'] === 'accept') {
             DB::table('indisponibilite')->where('I_CODE', $code)->update([

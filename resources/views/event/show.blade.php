@@ -312,6 +312,8 @@
         <div style="flex:1; min-width:0;">
 
     {{-- ── Section: Participants ───────────────────────────────────────────── --}}
+    @include('event._self-registration')
+
     <div id="section-participants" data-evt-section data-nav-icon="fas fa-users" data-nav-label="Participants" data-nav-badge="{{ count($participants) ?: '' }}" class="ob-widget-card mb-3">
         <div class="ob-widget-card-header">
             <div class="ob-widget-card-title">
