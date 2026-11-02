@@ -15,6 +15,6 @@
     @vite('resources/css/app.css')
 </head>
 <body class="ob-error-page">
-    @yield('content')
+    <main>@yield('content')</main>
 </body>
 </html>

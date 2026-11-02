@@ -205,16 +205,17 @@ bottom of `app.css`.
 | `app.css`                                                                                      | Import hub only                                                        |
 | `variables.css`                                                                                | Design tokens (`--sidebar-*`, `--font-size-*`, `--motion-*`, colors)  |
 | `base.css`                                                                                     | `body`, resets, global utilities                                       |
-| `ob-layout.css`                                                                                | Content offset, responsive `@media`                                    |
 | `ob-motion.css`                                                                                | Motion system: Bootstrap timings, enter animations, reduced motion    |
 | `ob-card.css`                                                                                  | `<x-ob-card>` / `ob-widget-card`                                       |
-| `ob-navbar.css` / `ob-sidebar.css`                                                             | Shell chrome                                                           |
+| `ob-navbar.css` / `ob-sidebar.css` / `ob-window.css`                                           | Shell: navbar, sidebar, rail, content offset (`.ob-content`), windows  |
 | `ob-components.css` + `ob-toolbar.css` / `ob-table.css` / `ob-badge.css` / `ob-avatar.css` / … | Reusable `ob-*` components, one file per component                     |
 | `ob-<module>.css`                                                                              | One file per feature module (`ob-personnel.css`, `ob-planning.css`, …) |
 
 ### JS structure (`resources/js/`)
 
-`app.js` is the single global entry (jQuery + Bootstrap + layout logic). Page-specific
+`app.js` is the single global entry (jQuery + Bootstrap + layout logic: `ob-sidebar.js` rail,
+menu search, context pill and theme picker; `ob-shortcuts.js` pins; `ob-windows.js` and
+`ob-embed.js` windows). Page-specific
 scripts are their own files (`ob-<module>-<page>.js`) loaded with
 `@push('scripts') @vite('resources/js/ob-foo.js') @endpush`.
 
@@ -244,9 +245,19 @@ docker compose exec app php artisan view:clear
 ### Navigation menu
 
 Top-level navigation is defined in **`config/navigation.php`** (not the
-database), rendered server-side by `NavigationService`. Each group/item
-carries an optional `permission` key (integer feature ID); adding an entry
-needs no rebuild. Field reference: inline comments in that file.
+database), rendered server-side by `NavigationService`. Field reference: inline
+comments in that file. Rules:
+
+- An entry names a **route**, never a URL. The highlighted entry follows the route name
+  (`active` patterns, most specific wins).
+- `permission` and `feature` repeat the route's middleware; `NavigationAlignmentTest`
+  fails when they drift. A list of permissions means the route is `permission:0` and the
+  controller checks the list.
+- Labels are `lang/fr/nav.php` keys, or `vocab` terms that change with the organisation
+  type (`lang/fr/vocabulary/{sdis,association,armee,hopital}.php`, helper `vocab()`).
+- A group's `owners` lists the role archetypes using it; the others fade (still clickable)
+  when the user acts as one role.
+- One entry, one page: tabs of a page (e.g. the duty `_tabs` partial) are not menu entries.
 
 ---
 

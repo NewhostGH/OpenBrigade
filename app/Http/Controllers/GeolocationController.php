@@ -14,6 +14,7 @@ use App\Models\Section;
 use App\Services\GeocodingService;
 use App\Services\SectionScopeService;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -25,13 +26,32 @@ class GeolocationController extends Controller
      * gmaps_evenement.php) and a tab of the members, at their home address
      * (geocoded) or their last shared position (legacy gmaps_personnel.php).
      */
-    public function index(Request $request): View
+    /** Old URL (?tab=): each map is now its own page (one menu item = one page). */
+    public function index(Request $request): RedirectResponse
+    {
+        $members = $request->query('tab') === 'members' || ! $request->user()->hasPermission(41);
+
+        return redirect()->route($members ? 'geolocation.members' : 'geolocation.activities', $request->except('tab'));
+    }
+
+    /** Opérations ▸ Carte des activités. */
+    public function activities(Request $request): View
+    {
+        return $this->map($request, 'activities');
+    }
+
+    /** Personnel ▸ Géolocalisation (members' positions). */
+    public function members(Request $request): View
+    {
+        return $this->map($request, 'members');
+    }
+
+    private function map(Request $request, string $tab): View
     {
         $user = $request->user();
         $scope = app(SectionScopeService::class);
         $sectionId = $scope->sectionFilter($request);
         $canActivities = $user->hasPermission(41);
-        $tab = $request->query('tab') === 'members' || ! $canActivities ? 'members' : 'activities';
         $date = is_string($request->query('date')) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $request->query('date')) === 1 ? (string) $request->query('date') : now()->toDateString();
         $type = $request->filled('type') ? (string) $request->query('type') : null;
 

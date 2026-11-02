@@ -9,6 +9,8 @@
     ['label' => __('duty.title_calendar')],
 ]"/>
 
+@include('duty._tabs')
+
 <div class="mx-3 mt-3">
     <x-duty-period-nav active="calendar" />
 </div>

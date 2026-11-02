@@ -842,7 +842,7 @@
             <div id="section-geo" data-pers-section data-nav-icon="fas fa-map-marker-alt" data-nav-label="Géolocalisation">
                 <x-ob-card class="mb-3" :title="__('personnel.section_geo')" icon="map-marker-alt">
                     <x-slot:actions>
-                        <a href="{{ route('geolocation.index') }}" class="btn btn-sm btn-light noprint">
+                        <a href="{{ route('geolocation.members') }}" class="btn btn-sm btn-light noprint">
                             <i class="fas fa-map-marked-alt me-1"></i> {{ __('personnel.btn_carte_globale') }}
                         </a>
                     </x-slot:actions>

@@ -91,7 +91,7 @@ service method called from both paths.
   | -------------------- | ------------- | ------------------- |
   | Dashboard-specific   | `ob-dash-*`   | `ob-dash-stat-tile` |
   | Reusable widget card | `ob-widget-*` | `ob-widget-card`    |
-  | Sidebar / navbar     | `ob-*`        | `ob-navbar-lateral` |
+  | Sidebar / navbar     | `ob-*`        | `ob-side-item`      |
   | Login page           | `ob-login-*`  | `ob-login-card`     |
   | Personnel module     | `ob-pers-*`   | `ob-pers-sidenav`   |
 
@@ -278,13 +278,21 @@ private function fooColumns(): array
 - **Busy state**: POST forms disable their submit button with a spinner while submitting
   (`ob-form-busy.js`). Opt out with `data-ob-no-busy`. `.ob-skeleton` is the placeholder for
   content loaded asynchronously.
-- **Breakpoints** are Bootstrap's: `sm 576 · md 768 · lg 992 · xl 1200`; max-width queries use
-  `.98` (`max-width: 767.98px`). Below `lg` the sidebar is an off-canvas drawer and the user
-  menu a panel under the navbar (`ob-layout.css`).
+- **Breakpoints** are Bootstrap's: `sm 576 · md 768 · lg 992 · xl 1200`, written in range
+  notation (`width < 992px`). Below `lg` the sidebar is a Bootstrap offcanvas (`#obSidebar`) and
+  the navbar's right side folds into a panel (`#navbarMain`). From `lg` up the sidebar can fold
+  to an icon rail (`html[data-rail="1"]`, saved per user).
 - **Narrow screens**: tables go in `table-responsive` or a `p-0` card body (both scroll
   sideways); tab strips scroll instead of wrapping; card headers wrap their actions. Side-nav
   detail pages use `ob-sidenav-layout`, which stacks below `md`. Touch targets are at least
   44px tall in the mobile menus.
+- **Windows** (desktop): any page opens in a window, from the sidebar (window button next to the
+  pin) or its breadcrumb row (detach). The window loads the page with `?embed=1`: the layout
+  drops the shell (`html.ob-embed`), `EmbedMode` keeps the flag on redirects and
+  `ob-embed.js` on links and forms, so a page needs nothing special to work in a window.
+  Up to four windows, kept per browser tab (`sessionStorage`), reduced ones in the navbar dock
+  (Alt+1…9). Login and 419 pages break out to the whole tab; a 403 stays inside.
+  `frame-ancestors 'self'` is sent on every response, even with the CSP off.
 
 ### Badge classes
 

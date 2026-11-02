@@ -9,6 +9,8 @@
     ['label' => __('duty.title_on_call')],
 ]"/>
 
+@include('duty._tabs')
+
 <div class="mx-3 mt-3">
     <x-duty-period-nav active="month" />
 </div>

@@ -35,6 +35,14 @@ class PreferenceService
 
     public const SHOW_STATS = 16;
 
+    /** Theme variant: auto (follow the device), transition or nuit (UI migration plan §4). */
+    public const THEME = 17;
+
+    /** Sidebar folded to an icon rail on desktop: '1' or '0'. */
+    public const SIDEBAR_RAIL = 18;
+
+    public const THEMES = ['auto', 'transition', 'nuit'];
+
     public const ACTIVITIES_COUNTS = ['10', '20', '40'];
 
     public const SECTION_ORDERS = ['hierarchique', 'alphabetique'];
@@ -44,6 +52,8 @@ class PreferenceService
         self::SECTION_ORDER => 'hierarchique',
         self::ACTIVITIES_COUNT => '20',
         self::SHOW_STATS => '1',
+        self::THEME => 'auto',
+        self::SIDEBAR_RAIL => '0',
     ];
 
     /** @var array<int, array<int, string>> per-request cache, by P_ID */
@@ -91,6 +101,18 @@ class PreferenceService
     public function showStats(int $personId): bool
     {
         return $this->get($personId, self::SHOW_STATS) === '1';
+    }
+
+    public function theme(int $personId): string
+    {
+        $theme = $this->get($personId, self::THEME);
+
+        return in_array($theme, self::THEMES, true) ? $theme : 'auto';
+    }
+
+    public function sidebarRail(int $personId): bool
+    {
+        return $this->get($personId, self::SIDEBAR_RAIL) === '1';
     }
 
     /** @param  array<int, string>  $values  PP_ID => value (unknown ids are ignored) */

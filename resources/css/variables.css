@@ -126,6 +126,14 @@
         --ob-note-bg: linear-gradient(#fff8c8, #fdee9c);
         --ob-note-text: #5a4810;
 
+        /* Window clipboard (ob-window.css): aluminium board, chrome clip. */
+        --ob-metal-edge: #a3a9b2;
+        --ob-chrome: linear-gradient(#fbfbfc, #c3c8cf 55%, #a5abb4);
+        --ob-chrome-edge: #868c95;
+        --ob-chrome-text: #2b2f36;
+        --ob-chrome-shadow: 0 1px 0 rgb(255 255 255 / 70%);
+        --ob-board: linear-gradient(160deg, #e3e6eb, #bcc2ca);
+
         /* ── Status colours (badges, danger zones, semantic icons) ────────── */
         --ob-danger-soft-bg: #fff1f2;
         --ob-danger-soft-border: #fca5a5;
@@ -235,6 +243,13 @@
         --ob-note-bg: linear-gradient(#4d4426, #3e3720);
         --ob-note-text: #f3e7b5;
 
+        --ob-metal-edge: #15181d;
+        --ob-chrome: linear-gradient(#6b717c, #4a4f59 55%, #3a3e47);
+        --ob-chrome-edge: #15181d;
+        --ob-chrome-text: #eef0f4;
+        --ob-chrome-shadow: 0 -1px 0 rgb(0 0 0 / 60%);
+        --ob-board: linear-gradient(160deg, #3d424c, #2a2e36);
+
         --ob-danger-soft-bg: #3a1d20;
         --ob-danger-soft-border: #7d2b2b;
         --ob-danger-soft-text: #fca5a5;
@@ -282,9 +297,9 @@
         --ob-nav-bg-to: #2f3746;
         --ob-nav-border: #202736;
         --ob-nav-text: #f4f6f8;
-        --navbar-height: 44px;
-        --sidebar-width: 220px;
-        --sidebar-collapsed-width: 49px;
+        --navbar-height: var(--ob-nav-h);
+        --sidebar-width: var(--ob-side-w);
+        --sidebar-collapsed-width: var(--ob-rail-w);
         --sidebar-collapse-btn-height: 40px;
 
         /* Content: follow the variant. */

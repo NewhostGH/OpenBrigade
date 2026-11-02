@@ -85,7 +85,7 @@ test('W12 personnel list: search narrows the list, XLS and CSV export download',
 
 test('W18 role switch: the menu follows the role, then comes back', async ({ browser }) => {
     const { context, page } = await as(browser, personas.chefCentre);
-    const menu = async () => page.locator('.ob-sidebar-item-row a.ob-link-lateral').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
+    const menu = async () => page.locator('#obSidebar a[data-nav-key]').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
     await page.goto('/dashboard');
     const all = await menu();
     const roles = await page.locator('a[href*="/context/role?r="]').evaluateAll((l) => l.map((a) => (a as HTMLAnchorElement).href).filter((h) => !h.endsWith('r=all')));
@@ -106,10 +106,10 @@ test('W18 role switch: the menu follows the role, then comes back', async ({ bro
 
 test('W23 pins: a menu item is pinned to the navbar and unpinned', async ({ browser }) => {
     const { context, page } = await as(browser, personas.membre);
-    const pin = () => page.locator('.sidebar-item-row-active .ob-sidebar-pin-btn');
+    const pin = () => page.locator('.ob-side-item:has(a.active) .ob-pin');
     // Below lg the sidebar is a drawer opened from the navbar.
     const openDrawer = async () => {
-        const toggler = page.locator('button[data-bs-target="#navLateral"]');
+        const toggler = page.locator('button[data-bs-toggle="offcanvas"][data-bs-target="#obSidebar"]');
         if (await toggler.isVisible()) {
             await toggler.click();
             await expect(pin()).toBeVisible();
@@ -193,7 +193,7 @@ test('W20 module off: the menu entry disappears and the route refuses, then back
     };
     await flip(); // off
     await page.goto('/dashboard');
-    await expect(page.locator('.ob-sidebar-item-row a.ob-link-lateral[href$="/timesheet"]')).toHaveCount(0);
+    await expect(page.locator('#obSidebar a[data-nav-key][href$="/timesheet"]')).toHaveCount(0);
     expect((await page.goto('/timesheet'))?.status()).toBeGreaterThanOrEqual(400);
     await flip(); // back on
     expect((await page.goto('/timesheet'))?.status()).toBeLessThan(400);

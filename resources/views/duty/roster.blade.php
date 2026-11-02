@@ -8,6 +8,8 @@
     ['label' => __('duty.roster_title')],
 ]"/>
 
+@include('duty._tabs')
+
 @php
     $monthKey = $month->format('Y-m');
     $target = ['type' => $type->EQ_ID ?? 0, 'month' => $monthKey];

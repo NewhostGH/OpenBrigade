@@ -10,6 +10,7 @@
 namespace App\Services;
 
 use App\Support\Habilitations\BaseHabilitations;
+use App\Support\Vocabulary;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -159,6 +160,7 @@ class OrganisationSetupService
             ['ID' => self::ORG_TYPE_ID],
             ['NAME' => self::ORG_TYPE_NAME, 'VALUE' => (string) $orgType],
         );
+        Vocabulary::flush();
     }
 
     /** Flip the first-run gate to done. */

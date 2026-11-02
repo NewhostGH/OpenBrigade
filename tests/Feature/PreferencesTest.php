@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\UiPreferenceController;
 use App\Http\Middleware\ApplyFavoriteSection;
 use App\Models\User;
 use App\Services\FeatureService;
@@ -10,6 +11,7 @@ use App\Services\SectionScopeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 use Mockery\MockInterface;
 
 /*
@@ -176,3 +178,29 @@ test('the dashboard customize mode saves the statistics bar and activity count',
 
     Schema::dropIfExists('ob_dashboard_layout');
 });
+
+test('the theme and sidebar rail are saved from the shell and read back', function () {
+    $prefs = new PreferenceService;
+    app()->instance(PreferenceService::class, $prefs);
+    expect($prefs->theme(7))->toBe('auto')->and($prefs->sidebarRail(7))->toBeFalse();
+
+    $controller = app(UiPreferenceController::class);
+    $request = Request::create('/preferences/ui', 'POST', ['theme' => 'nuit', 'rail' => true]);
+    $request->setUserResolver(fn () => prefsUser());
+    $data = $controller->update($request, $prefs)->getData(true);
+
+    expect($data)->toBe(['theme' => 'nuit', 'rail' => true])
+        ->and($prefs->theme(7))->toBe('nuit')
+        ->and($prefs->sidebarRail(7))->toBeTrue();
+
+    $request = Request::create('/preferences/ui', 'POST', ['rail' => false]);
+    $request->setUserResolver(fn () => prefsUser());
+    expect($controller->update($request, $prefs)->getData(true))->toBe(['theme' => 'nuit', 'rail' => false]);
+});
+
+test('an unknown theme is refused', function () {
+    $request = Request::create('/preferences/ui', 'POST', ['theme' => 'rose']);
+    $request->setUserResolver(fn () => prefsUser());
+
+    app(UiPreferenceController::class)->update($request, new PreferenceService);
+})->throws(ValidationException::class);

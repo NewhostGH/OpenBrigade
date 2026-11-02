@@ -20,9 +20,9 @@ test('the billable element routes are registered', function () {
 });
 
 test('the Clients menu links to the billable elements page', function () {
-    $clients = collect(config('navigation.top'))->firstWhere('code', 'companies');
+    $clients = collect(config('navigation.top'))->firstWhere('code', 'clients');
 
-    expect(collect($clients['items'])->pluck('url'))->toContain('/billable-elements');
+    expect(collect($clients['items'])->pluck('route'))->toContain('billable-element.index');
 });
 
 // ── Validation ───────────────────────────────────────────────────────────────

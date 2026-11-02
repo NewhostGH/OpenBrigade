@@ -197,5 +197,5 @@ test('billing and expense reports are tabs of Reporting; the old billing URL red
         return null;
     };
     expect($find(config('navigation'), 'companies.billing'))->toBeNull()
-        ->and($find(config('navigation'), 'stats.reporting')['permission'])->toBe([27, 29]);
+        ->and($find(config('navigation'), 'stats.reporting')['permission'])->toBe([27, 29, 73, 74, 75]);
 });

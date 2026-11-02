@@ -1,0 +1,47 @@
+<?php
+
+use App\Models\User;
+use App\Services\FeatureService;
+use App\Services\NavigationService;
+use Mockery\MockInterface;
+
+/**
+ * The highlighted menu entry follows the route name: the most specific
+ * `active` pattern wins, so two entries leading to related pages never light
+ * up together (UI migration plan §4). Real navigation config, no database.
+ */
+function navActiveKey(string $routeName): ?string
+{
+    /** @var FeatureService&MockInterface $features */
+    $features = Mockery::mock(FeatureService::class);
+    $features->shouldReceive('isEnabled')->andReturn(true);
+    /** @var User&MockInterface $user */
+    $user = Mockery::mock(User::class)->makePartial();
+    $user->shouldReceive('hasPermission')->andReturn(true);
+
+    return (new NavigationService($features))->activeKey($user, $routeName);
+}
+
+test('each duty page lights its own entry', function () {
+    expect(navActiveKey('duty.today'))->toBe('duty.today')
+        ->and(navActiveKey('duty.index'))->toBe('duty.board')
+        ->and(navActiveKey('duty.roster'))->toBe('duty.board')
+        ->and(navActiveKey('duty.types.index'))->toBe('duty.types');
+});
+
+test('pages under an entry keep it lit', function () {
+    expect(navActiveKey('event.show'))->toBe('activities.list')
+        ->and(navActiveKey('victim.show'))->toBe('activities.list')
+        ->and(navActiveKey('personnel.show'))->toBe('personnel.list')
+        ->and(navActiveKey('personnel.photo-directory'))->toBe('personnel.photos')
+        ->and(navActiveKey('reports.expenses'))->toBe('stats.reporting');
+});
+
+test('the two maps never light up together', function () {
+    expect(navActiveKey('geolocation.activities'))->toBe('activities.map')
+        ->and(navActiveKey('geolocation.members'))->toBe('personnel.geolocation');
+});
+
+test('an unknown route lights nothing', function () {
+    expect(navActiveKey('login'))->toBeNull();
+});

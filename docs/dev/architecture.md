@@ -57,7 +57,7 @@ app/
   | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
   | `Auth/AuthService`       | Login against `pompier`, legacy-hash upgrade                                                                                               |
   | `Auth/LdapAuthService`   | LDAP authentication delegation (see [../security/ldap.md](../security/ldap.md))                                                            |
-  | `NavigationService`      | Render `config/navigation.php` with permission + feature filtering                                                                         |
+  | `NavigationService`      | Render `config/navigation.php`: permission + feature filtering, active entry by route name, role fading                                   |
   | `FeatureService`         | Read/toggle feature-module flags (`ob_feature`), kept in sync with legacy `configuration`                                                  |
   | `DashboardService`       | Aggregate dashboard widget data                                                                                                            |
   | `BrigadeService`         | Brigade identity / global settings                                                                                                         |
@@ -103,7 +103,7 @@ app/
   | `EventNotificationService` | When activity notifications are raised (legacy `evenement_notify.php`) and their context; content and recipients come from the engine |
   | `NotificationSubscriptionService`| Member opt-outs per notification type (`notification_block`): senders call `wants(P_ID, F_ID)` before mailing                      |
   | `SectionRoleService`     | Section responsables: holders of organigramme roles (`ob_user_assignment`) per section, candidates, assign/revoke                           |
-  | `PreferenceService`      | Member preferences (`personnel_preferences`, `P_FAVORITE_SECTION`): section order, dashboard (set from Personnaliser), favorite section                           |
+  | `PreferenceService`      | Member preferences (`personnel_preferences`, `P_FAVORITE_SECTION`): section order, dashboard (set from Personnaliser), favorite section, theme (17) and sidebar rail (18) saved by `UiPreferenceController` (`POST /preferences/ui`) |
   | `TableExportService`     | Universal XLSX / CSV export                                                                                                                |
   | `ICalExportService`      | iCal export                                                                                                                                |
   | `PersonnelExportService` | vCard / PDF data (livret, carte adhérent: rendered client-side with pdf-lib + section letterhead)                                         |

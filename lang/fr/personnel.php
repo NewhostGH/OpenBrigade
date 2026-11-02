@@ -14,6 +14,9 @@ return [
 
     // ── Index ────────────────────────────────────────────────────────────────
     'title' => 'Personnel',
+    'photo_directory' => 'Trombinoscope',
+    'photo_directory_empty' => 'Aucun membre ne correspond.',
+    'photo_directory_search' => 'Nom ou prénom…',
     'add_title' => 'Ajouter du personnel',
     'print_title' => 'Imprimer',
     'filter_btn' => 'Filtrer',

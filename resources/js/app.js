@@ -6,6 +6,8 @@ window.bootstrap = bootstrap;
 
 import './ob-sidebar.js';
 import './ob-shortcuts.js';
+import './ob-embed.js';
+import './ob-windows.js';
 
 /* ── OB UI components ─────────────────────────────────────────────── */
 import './ob-toolbar.js';

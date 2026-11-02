@@ -21,6 +21,19 @@ _Changes landing after 6.0.0 are listed here._
 
 - New look, first step: buttons, fields, cards, tables and menus take the "Transition" design,
   and a dark variant (Nuit) follows the device's dark mode.
+- New menu: Tableau de bord, Mon planning, Opérations, Personnel, Logistique, Communication,
+  Documents, Clients, Organisation, Statistiques, Administration. Each entry opens its own page
+  (Main courante, Actualités, Carte des activités and Géolocalisation des membres are now
+  separate), only one entry is highlighted at a time, and words follow the organisation type
+  (Membres, Effectifs, Agents…). When you act as one role, the groups it does not use fade.
+- The duty pages (Semaine, Mois, Calendrier, Tableau du mois) share tabs.
+- A page opened by its address now asks for the same right as its menu entry.
+- New navbar and side menu: pinned shortcuts fly into the bar, one pill for the active section
+  and role, a menu search, and a side menu that folds to icons. Your choices of look (Jour,
+  Nuit or like the device) and of a folded menu are kept on your account.
+- Personnel ▸ Trombinoscope: the members as photos, with the list's search and sections.
+- Windows (wide screens): open a page in a window from the side menu or its path bar, keep up to
+  four open over the current page, reduce them to the navbar and bring them back (Alt+1…9).
 - Members register themselves to an activity ("Je m'inscris", choosing the shifts and accepting
   the instructions when there are some) and unregister until it is closed. The activity list now
   also shows the activities of the sections above the member's and those open to every section.

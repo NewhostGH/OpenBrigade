@@ -116,15 +116,15 @@ test('the activities tab shows the placed activities of the day, the members tab
     $user->shouldReceive('hasPermission')->andReturn(true);
     $controller = app(GeolocationController::class);
 
-    $request = Request::create('/geolocation', 'GET', ['date' => '2026-11-21']);
+    $request = Request::create('/geolocation/activities', 'GET', ['date' => '2026-11-21']);
     $request->setUserResolver(fn () => $user);
-    $data = $controller->index($request)->getData();
+    $data = $controller->activities($request)->getData();
     expect($data['tab'])->toBe('activities')
         ->and(array_column($data['markers'], 'title'))->toBe(['Trail']);
 
-    $request = Request::create('/geolocation', 'GET', ['tab' => 'members']);
+    $request = Request::create('/geolocation/members', 'GET');
     $request->setUserResolver(fn () => $user);
-    $markers = collect($controller->index($request)->getData()['markers'])->keyBy('title');
+    $markers = collect($controller->members($request)->getData()['markers'])->keyBy('title');
     expect($markers['ROUX Ana']['kind'])->toBe('home')
         ->and($markers['BLANC Léo']['kind'])->toBe('shared');
 });

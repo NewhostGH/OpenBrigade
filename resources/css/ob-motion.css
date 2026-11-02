@@ -45,11 +45,6 @@
     animation: ob-enter-down var(--motion-duration-base) var(--motion-ease-out);
 }
 
-/* Light fade on page load, opacity only so fixed/sticky children are unaffected. */
-.ob-space-left {
-    animation: ob-fade-in var(--motion-duration-slow) var(--motion-ease-out);
-}
-
 /* Busy submit button (resources/js/ob-form-busy.js). */
 .btn.ob-is-busy {
     cursor: progress;

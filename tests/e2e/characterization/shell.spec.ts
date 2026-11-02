@@ -1,0 +1,158 @@
+// Shell workflows (UI migration plan §2/§4, phase 2): theme and rail saved on
+// the server, menu search, one highlighted entry, groups fading with the role.
+import { test, expect, type Browser } from '@playwright/test';
+import { personas, stateFile } from '../support/personas';
+
+const as = async (browser: Browser, login: string) => {
+    const context = await browser.newContext({ storageState: stateFile(login) });
+    return { context, page: await context.newPage() };
+};
+
+test.describe.configure({ mode: 'serial' });
+
+/** Below lg the sidebar is a drawer: open it first. */
+async function openMenu(page: import('@playwright/test').Page) {
+    const toggler = page.locator('button[data-bs-toggle="offcanvas"][data-bs-target="#obSidebar"]');
+    if (await toggler.isVisible()) {
+        await toggler.click();
+        await expect(page.locator('#obSidebar')).toBeVisible();
+    }
+}
+
+/** Below lg the user menu sits in the folded navbar panel. */
+async function openUserMenu(page: import('@playwright/test').Page) {
+    const more = page.locator('button[data-bs-target="#navbarMain"]');
+    if (await more.isVisible()) await more.click();
+    await page.locator('.ob-user').click();
+}
+
+test('S1 theme: the choice is applied at once and kept after reload', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.membre);
+    await page.goto('/dashboard');
+    const pick = async (theme: string) => {
+        await openUserMenu(page);
+        await Promise.all([page.waitForResponse((r) => r.url().includes('/preferences/ui')), page.locator(`[data-theme-choice="${theme}"]`).click()]);
+    };
+    await pick('nuit');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'nuit');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme-pref', 'nuit');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'nuit');
+    await pick('transition');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'transition');
+    await pick('auto');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme-pref', 'auto');
+    await context.close();
+});
+
+test('S2 rail: the menu folds to icons and stays folded (desktop)', async ({ browser }, info) => {
+    test.skip(!info.project.name.endsWith('desktop'), 'the rail is a desktop state');
+    const { context, page } = await as(browser, personas.membre);
+    await page.goto('/dashboard');
+    const toggle = page.locator('#railToggle');
+    const set = async () => Promise.all([page.waitForResponse((r) => r.url().includes('/preferences/ui')), toggle.click()]);
+    await set();
+    await expect(page.locator('html')).toHaveAttribute('data-rail', '1');
+    expect((await page.locator('#obSidebar').boundingBox())?.width ?? 999).toBeLessThan(100);
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-rail', '1');
+    await set();
+    await expect(page.locator('html')).toHaveAttribute('data-rail', '0');
+    await context.close();
+});
+
+test('S3 menu search: only matching entries stay, Escape brings the menu back', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.admin);
+    await page.goto('/dashboard');
+    await openMenu(page);
+    const visible = () => page.locator('#obSidebar .ob-side-item:visible');
+    const before = await visible().count();
+    await page.fill('#sidebarSearch', 'trombino');
+    await expect(visible()).toHaveCount(1);
+    await expect(visible().first()).toContainText('Trombinoscope');
+    await page.fill('#sidebarSearch', 'zzzz');
+    await expect(page.locator('#obSidebar .ob-side-empty')).toBeVisible();
+    await page.locator('#sidebarSearch').press('Escape');
+    await expect(visible()).toHaveCount(before);
+    await context.close();
+});
+
+test('S4 one highlighted entry: related pages light up one menu item', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.chefCentre);
+    for (const [url, key] of [['/duty/roster', 'duty.board'], ['/duty/today', 'duty.today'], ['/personnel', 'personnel.list']] as const) {
+        await page.goto(url);
+        await expect(page.locator('#obSidebar [data-nav-key].active')).toHaveCount(1);
+        await expect(page.locator('#obSidebar [data-nav-key].active')).toHaveAttribute('data-nav-key', key);
+    }
+    await context.close();
+});
+
+test('S5 role switch: the groups the role never uses fade, then come back', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.formateur);
+    await page.goto('/dashboard');
+    await expect(page.locator('#obSidebar .ob-navgroup.ob-dim')).toHaveCount(0);
+    const trainer = await page.locator('a.ob-pick[data-ctx="role"]', { hasText: 'Formateur' }).first().getAttribute('href');
+    expect(trainer).toBeTruthy();
+    await page.goto(trainer!);
+    await page.goto('/dashboard');
+    expect(await page.locator('#obSidebar .ob-navgroup.ob-dim').count()).toBeGreaterThan(0);
+    await page.goto('/context/role?r=all');
+    await page.goto('/dashboard');
+    await expect(page.locator('#obSidebar .ob-navgroup.ob-dim')).toHaveCount(0);
+    await context.close();
+});
+
+test('S6 windows: open from the menu, reduce to the dock, restore, keep after reload, at most four', async ({ browser }, info) => {
+    test.skip(!info.project.name.endsWith('desktop'), 'windows are a desktop feature');
+    const { context, page } = await as(browser, personas.admin);
+    await page.goto('/dashboard');
+    await page.evaluate(() => sessionStorage.removeItem('ob-wins-v1'));
+    await page.reload();
+    const openFromMenu = async (key: string) => {
+        const item = page.locator('#obSidebar .ob-side-item', { has: page.locator(`a[data-nav-key="${key}"]`) });
+        const group = item.locator('xpath=ancestor::div[contains(@class,"ob-navgroup")]').locator('[data-bs-toggle="collapse"]');
+        if (!(await item.isVisible())) await group.click();
+        await item.hover();
+        await item.locator('.ob-side-open').click();
+    };
+    await openFromMenu('personnel.list');
+    const win = page.locator('.ob-win').first();
+    await expect(win).toBeVisible();
+    const frame = page.frameLocator('.ob-win iframe').first();
+    await expect(frame.locator('html.ob-embed')).toHaveCount(1);
+    await expect(frame.locator('.ob-navbar')).toHaveCount(0);
+    await expect(page).toHaveURL(/\/dashboard/); // you stay where you are
+
+    // A link followed inside the window stays in the window.
+    await frame.locator('a[href*="/personnel/"]').first().click();
+    await expect.poll(async () => page.locator('.ob-win iframe').first().evaluate((f) => (f as HTMLIFrameElement).contentWindow?.location.search ?? '')).toContain('embed=1');
+
+    await win.locator('[data-win-min]').click();
+    await expect(win).toBeHidden();
+    await expect(page.locator('#winDock .ob-dock-win')).toHaveCount(1);
+    await page.keyboard.press('Alt+1');
+    await expect(win).toBeVisible();
+
+    await page.reload();
+    await expect(page.locator('.ob-win')).toHaveCount(1);
+
+    for (const key of ['logistics.vehicles', 'docs.library', 'admin.backup']) await openFromMenu(key);
+    await expect(page.locator('.ob-win')).toHaveCount(4);
+    await openFromMenu('admin.maintenance');
+    await expect(page.locator('.ob-win')).toHaveCount(4);
+    await expect(page.locator('#obToasts .toast')).toBeVisible();
+
+    for (const close of await page.locator('.ob-win [data-win-close]').all()) await close.click();
+    await expect(page.locator('.ob-win')).toHaveCount(0);
+    await context.close();
+});
+
+test('S7 framing: pages say only OpenBrigade may frame them', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.membre);
+    const response = await page.goto('/dashboard');
+    const csp = response?.headers()['content-security-policy'] ?? '';
+    expect(csp).toContain("frame-ancestors 'self'");
+    expect(response?.headers()['x-frame-options']).toBe('SAMEORIGIN');
+    await context.close();
+});

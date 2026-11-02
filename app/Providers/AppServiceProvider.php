@@ -16,6 +16,7 @@ use App\Services\NavigationService;
 use App\Services\PermissionResolver;
 use App\Services\Plugins\PluginLoader;
 use App\Services\Plugins\PluginStateService;
+use App\Services\PreferenceService;
 use App\Services\SectionScopeService;
 use App\Services\SecuritySettingService;
 use App\Services\Sms\SmsManager;
@@ -223,6 +224,30 @@ class AppServiceProvider extends ServiceProvider
                 }
             }
             $view->with($ctx);
+        });
+
+        // Theme and sidebar rail on <html> before first paint (UI migration plan §4).
+        View::composer(['layout.app', 'layout.popup', 'auth.*', 'errors.standalone', 'setup.wizard'], function ($view): void {
+            $user = auth()->user();
+            if ($user === null) {
+                return;
+            }
+            try {
+                $prefs = app(PreferenceService::class);
+                $view->with('themePref', $prefs->theme((int) $user->P_ID));
+                $view->with('railPref', $prefs->sidebarRail((int) $user->P_ID));
+            } catch (\Throwable) {
+                // no preferences table yet: defaults
+            }
+        });
+
+        // Icon of the page, for its window (UI plan §4): the highlighted menu entry's.
+        View::composer('layout.app', function ($view): void {
+            try {
+                $view->with('pageIcon', app(NavigationService::class)->activeItem(auth()->user())['icon'] ?? 'file-alt');
+            } catch (\Throwable) {
+                $view->with('pageIcon', 'file-alt');
+            }
         });
 
         View::composer('layout.sidebar', function ($view): void {

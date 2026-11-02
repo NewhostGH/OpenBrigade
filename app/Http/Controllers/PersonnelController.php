@@ -108,6 +108,19 @@ class PersonnelController extends Controller
         ]);
     }
 
+    /** Personnel ▸ Trombinoscope: the member list as photos (same filters and scope). */
+    public function trombinoscope(Request $request): View
+    {
+        $search = trim((string) $request->string('q'));
+        $items = $this->buildFilteredQuery($request)
+            ->with(['section'])
+            ->select(['P_ID', 'P_PHOTO', 'P_PRENOM', 'P_NOM', 'P_GRADE', 'P_SECTION', 'P_CIVILITE', 'P_SEXE'])
+            ->paginate(48)
+            ->withQueryString();
+
+        return view('personnel.photo-directory', ['items' => $items, 'search' => $search]);
+    }
+
     /**
      * Single source of truth for personnel list columns: used by both
      * the index view (via <x-ob-table>) and the XLS/CSV export.

@@ -11,7 +11,7 @@ const logins = [...new Set(Object.values(personas))];
 
 async function menuLinks(page: Page): Promise<string[]> {
     await page.goto('/dashboard');
-    const hrefs = await page.locator('.ob-sidebar-item-row a.ob-link-lateral').evaluateAll(
+    const hrefs = await page.locator('#obSidebar a[data-nav-key]').evaluateAll(
         (links) => links.map((a) => (a as HTMLAnchorElement).getAttribute('href') ?? ''),
     );
     return [...new Set(hrefs.filter((h) => h && !h.startsWith('#') && !h.includes('logout')))]
