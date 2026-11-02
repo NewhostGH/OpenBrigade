@@ -1,8 +1,8 @@
 @if ($cp['count'] > 0)
 <x-ob-card :title="__('dashboard.cp.title')" icon="umbrella-beach">
     <x-slot:actions>
-        <a class="ob-widget-card-link" href="{{ route('unavailability.index', ['tab' => 'section', 'status' => 'all']) }}">
-            <i class="fas fa-external-link-alt"></i>
+        <a class="ob-widget-card-link" href="{{ route('unavailability.index', ['tab' => 'section', 'status' => 'all']) }}" aria-label="{{ __('dashboard.open_page') }}">
+            <i class="fas fa-external-link-alt" aria-hidden="true"></i>
         </a>
     </x-slot:actions>
     @foreach ($cp['items'] as $item)

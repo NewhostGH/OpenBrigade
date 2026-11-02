@@ -873,4 +873,19 @@
         flex: 0 0 auto;
         width: min(22rem, 80vw);
     }
+
+    /* In a narrow column: notes stacked down the cork. */
+    .ob-noticeboard-stack {
+        flex-direction: column;
+        overflow-x: visible;
+    }
+
+    .ob-noticeboard-stack > * {
+        width: auto;
+        max-width: none;
+    }
+
+    .ob-noticeboard-stack > :nth-child(even) {
+        transform: rotate(0.6deg);
+    }
 }

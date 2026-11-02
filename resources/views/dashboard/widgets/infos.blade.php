@@ -1,49 +1,26 @@
-@if (!empty($infos['consignes']))
-<x-ob-card :title="__('dashboard.infos.consignes_title')" icon="bullhorn">
-    <x-slot:actions>
-        <a class="ob-widget-card-link" href="{{ route('duty.index') }}">
-            <i class="fas fa-external-link-alt"></i>
-        </a>
-    </x-slot:actions>
-    @foreach ($infos['consignes'] as $msg)
-        <div class="ob-dash-info-row">
-            <div class="ob-dash-info-date">{{ $msg->FORMDATE }}</div>
-            <div class="ob-dash-info-content">
-                <div class="ob-dash-info-title">
-                    <i class="far fa-circle" style="color:{{ $msg->TM_COLOR ?? '#666' }}"></i>
-                    {{ $msg->M_OBJET }}
-                </div>
-                <div class="ob-dash-info-body">{!! \App\Support\Notifications\EmailHtmlSanitizer::clean($msg->M_TEXTE) !!}</div>
+{{-- Instructions and news pinned on the board (consignes, actualités). --}}
+@foreach (['consignes' => ['duty.index', 'bullhorn'], 'actualites' => ['news.index', 'newspaper']] as $kind => [$route, $icon])
+    @if (! empty($infos[$kind]))
+        <x-ob-card :title="__('dashboard.infos.'.$kind.'_title')" :icon="$icon" body-class="p-2">
+            <x-slot:actions>
+                <a class="ob-widget-card-link" href="{{ route($route) }}" title="{{ __('dashboard.infos.'.$kind.'_title') }}" aria-label="{{ __('dashboard.infos.'.$kind.'_title') }}">
+                    <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                </a>
+            </x-slot:actions>
+            <div class="ob-noticeboard ob-noticeboard-stack">
+                @foreach ($infos[$kind] as $msg)
+                    <x-ob-note :title="$msg->M_OBJET" class="m-0">
+                        <div class="small opacity-75 mb-1">{{ $msg->FORMDATE }}</div>
+                        <div class="ob-dash-info-body">{!! \App\Support\Notifications\EmailHtmlSanitizer::clean($msg->M_TEXTE) !!}</div>
+                    </x-ob-note>
+                @endforeach
             </div>
-        </div>
-    @endforeach
-</x-ob-card>
-@endif
-
-@if (!empty($infos['actualites']))
-<x-ob-card :title="__('dashboard.infos.actualites_title')" icon="newspaper">
-    <x-slot:actions>
-        <a class="ob-widget-card-link" href="{{ route('message.index') }}">
-            <i class="fas fa-external-link-alt"></i>
-        </a>
-    </x-slot:actions>
-    @foreach ($infos['actualites'] as $msg)
-        <div class="ob-dash-info-row">
-            <div class="ob-dash-info-date">{{ $msg->FORMDATE }}</div>
-            <div class="ob-dash-info-content">
-                <div class="ob-dash-info-title">
-                    <i class="far fa-circle" style="color:{{ $msg->TM_COLOR ?? '#666' }}"></i>
-                    {{ $msg->M_OBJET }}
-                </div>
-                <div class="ob-dash-info-body">{!! \App\Support\Notifications\EmailHtmlSanitizer::clean($msg->M_TEXTE) !!}</div>
-            </div>
-        </div>
-    @endforeach
-</x-ob-card>
-@endif
+        </x-ob-card>
+    @endif
+@endforeach
 
 @if (empty($infos['consignes']) && empty($infos['actualites']))
-<x-ob-card :title="__('dashboard.infos.fallback_title')" icon="newspaper">
-    <p class="ob-widget-empty">{{ __('dashboard.infos.empty') }}</p>
-</x-ob-card>
+    <x-ob-card :title="__('dashboard.infos.fallback_title')" icon="newspaper">
+        <p class="ob-widget-empty">{{ __('dashboard.infos.empty') }}</p>
+    </x-ob-card>
 @endif

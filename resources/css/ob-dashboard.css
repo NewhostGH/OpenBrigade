@@ -1,632 +1,499 @@
-/* ── Dashboard layout ──────────────────────────────────────────────────── */
-.ob-dash-wrap {
-    padding: 12px 16px 32px;
+/*
+ * Dashboard (UI migration plan phase 5, mockup index.html): KPI cards, the
+ * message board as notes on cork, widget cards in up to three columns that
+ * the member arranges (ob-dashboard.js). Lays out by the page's width.
+ */
+@layer pages {
+    .ob-dash-wrap {
+        padding: 0 0.75rem 2rem;
+    }
+
+    /* ── KPI cards ────────────────────────────────────────────────────── */
+    .ob-dash-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+    }
+
+    .ob-dash-stat-tile {
+        display: block;
+        padding: 0.85rem 1rem;
+        border: 1px solid var(--ob-surface-border);
+        border-radius: var(--ob-radius);
+        background: var(--ob-surface);
+        box-shadow: var(--ob-surface-shadow);
+        color: var(--ob-text);
+        text-decoration: none;
+        backdrop-filter: var(--ob-surface-blur);
+        transition: transform var(--motion-duration-base);
+    }
+
+    a.ob-dash-stat-tile:hover {
+        color: var(--ob-text);
+        transform: translateY(-2px);
+    }
+
+    .ob-dash-stat-tile-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .ob-dash-stat-tile-icon {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 2.4rem;
+        height: 2.4rem;
+        border-radius: 0.65rem;
+        background: var(--ob-icon-gloss), var(--ob-primary-bg);
+        box-shadow: inset 0 1px 0 var(--ob-highlight), 0 1px 2px var(--ob-drop);
+        color: var(--ob-on-color);
+    }
+
+    .ob-dash-stat-icon-green {
+        background: var(--ob-icon-gloss), var(--ob-success-bg);
+    }
+
+    .ob-dash-stat-icon-orange {
+        background: var(--ob-icon-gloss), var(--ob-note-text);
+    }
+
+    .ob-dash-stat-icon-red {
+        background: var(--ob-icon-gloss), var(--ob-danger-bg);
+    }
+
+    .ob-dash-stat-tile-title {
+        font-size: var(--font-size-sm);
+        font-weight: 700;
+    }
+
+    .ob-dash-stat-tile-subtitle {
+        overflow: hidden;
+        color: var(--ob-muted);
+        font-size: var(--font-size-xs);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .ob-dash-stat-tile-numbers {
+        display: flex;
+        gap: 1.5rem;
+    }
+
+    .ob-dash-stat-number-item {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .ob-dash-stat-number-label {
+        color: var(--ob-muted);
+        font-size: var(--font-size-xs);
+    }
+
+    .ob-dash-stat-number-value {
+        color: var(--ob-display-text);
+        font-family: var(--ob-display-font);
+        font-size: 1.6rem;
+        font-weight: 700;
+        line-height: 1.1;
+        text-shadow: var(--ob-display-text-shadow);
+    }
+
+    /* ── Widget columns ───────────────────────────────────────────────── */
+    .ob-dash-columns {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.75rem;
+        align-items: start;
+    }
+
+    /* Edit mode: every column as tall as the tallest, so empty ones still take drops. */
+    .ob-dash-columns.ob-dash-edit-mode {
+        align-items: stretch;
+    }
+
+    .ob-dash-column {
+        min-width: 0;
+    }
+
+    @container main (width < 1100px) {
+        .ob-dash-columns {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @container main (width < 900px) {
+        .ob-dash-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @container main (width < 700px) {
+        .ob-dash-columns {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    @container main (width < 420px) {
+        .ob-dash-stats {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    /* ── Rows inside widgets ──────────────────────────────────────────── */
+    .ob-dash-event-row,
+    .ob-dash-alert-item-row,
+    .ob-duty-row,
+    .ob-dash-info-row,
+    .ob-dash-birthday-row,
+    .ob-dash-training-row,
+    .ob-dash-about-row,
+    .ob-dash-horaire-row {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.45rem 0;
+        border-bottom: 1px solid var(--ob-divider);
+        color: var(--ob-text);
+        font-size: var(--font-size-sm);
+        text-decoration: none;
+    }
+
+    .ob-dash-event-row:last-child,
+    .ob-dash-alert-item-row:last-child,
+    .ob-duty-row:last-child,
+    .ob-dash-info-row:last-child,
+    .ob-dash-birthday-row:last-child,
+    .ob-dash-training-row:last-child,
+    .ob-dash-about-row:last-child,
+    .ob-dash-horaire-row:last-child {
+        border-bottom: 0;
+    }
+
+    .ob-dash-alert-item-row:hover,
+    .ob-dash-about-row:hover {
+        color: var(--ob-text);
+        background: var(--ob-hover);
+    }
+
+    .ob-dash-info-row {
+        align-items: flex-start;
+    }
+
+    .ob-dash-event-info,
+    .ob-dash-alert-item-info,
+    .ob-duty-info,
+    .ob-dash-info-content,
+    .ob-dash-about-text {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .ob-dash-event-title {
+        display: block;
+        overflow: hidden;
+        color: var(--ob-text);
+        font-weight: 600;
+        text-decoration: none;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .ob-dash-event-title:hover {
+        text-decoration: underline;
+    }
+
+    .ob-dash-event-status {
+        flex: none;
+        font-size: var(--font-size-xs);
+    }
+
+    .ob-dash-event-open {
+        color: var(--ob-ok-ink);
+    }
+
+    .ob-dash-event-closed,
+    .ob-dash-event-meta,
+    .ob-dash-event-date,
+    .ob-dash-alert-item-sub,
+    .ob-duty-role,
+    .ob-duty-phone,
+    .ob-dash-info-date,
+    .ob-dash-training-hours,
+    .ob-dash-welcome-meta,
+    .ob-dash-welcome-date,
+    .ob-dash-about-arrow,
+    .ob-dash-about-icon {
+        color: var(--ob-muted);
+        font-size: var(--font-size-xs);
+    }
+
+    .ob-dash-info-date {
+        flex: none;
+        width: 4.5rem;
+    }
+
+    .ob-dash-alert-item-label,
+    .ob-duty-name,
+    .ob-dash-info-title,
+    .ob-dash-birthday-name,
+    .ob-dash-training-code {
+        font-weight: 600;
+    }
+
+    .ob-dash-info-body {
+        color: var(--ob-muted);
+        font-size: var(--font-size-xs);
+        overflow-wrap: anywhere;
+    }
+
+    .ob-dash-alert-badge {
+        flex: none;
+        font-size: var(--font-size-xs);
+        font-weight: 700;
+    }
+
+    .ob-dash-badge-danger {
+        color: var(--ob-red-ink);
+    }
+
+    .ob-dash-badge-warning {
+        color: var(--ob-note-text);
+    }
+
+    .ob-dash-badge-info {
+        color: var(--ob-ink);
+    }
+
+    .ob-dash-badge-success {
+        color: var(--ob-ok-ink);
+    }
+
+    .ob-duty-avatar,
+    .ob-dash-birthday-avatar {
+        flex: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .ob-dash-day-label {
+        flex: none;
+        margin-left: auto;
+        padding: 0.05rem 0.5rem;
+        border-radius: 50rem;
+        background: var(--ob-info-soft-bg);
+        color: var(--ob-info-soft-text);
+        font-size: var(--font-size-xs);
+        font-weight: 600;
+    }
+
+    .ob-dash-day-label-orange {
+        background: var(--ob-note-bg);
+        color: var(--ob-note-text);
+    }
+
+    .ob-dash-day-label-violet {
+        background: var(--ob-seg-active-bg);
+        color: var(--ob-mod);
+    }
+
+    /* ── Welcome widget ───────────────────────────────────────────────── */
+    .ob-dash-welcome-avatar {
+        flex: none;
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        object-fit: cover;
+        box-shadow: 0 1px 3px var(--ob-drop);
+    }
+
+    .ob-dash-welcome-info {
+        min-width: 0;
+    }
+
+    .ob-dash-welcome-name {
+        font-family: var(--ob-heading-font);
+        font-size: 1.15rem;
+        font-weight: 600;
+    }
+
+    .ob-dash-missing-fields {
+        margin-top: 0.75rem;
+        padding: 0.6rem 0.75rem;
+        background: var(--ob-note-bg);
+        box-shadow: 0 1px 1px var(--ob-drop), 0 8px 8px -8px var(--ob-drop);
+        color: var(--ob-note-text);
+        font-size: var(--font-size-xs);
+    }
+
+    .ob-dash-missing-fields-title {
+        margin-bottom: 0.3rem;
+        font-weight: 700;
+    }
+
+    .ob-dash-missing-field-tag {
+        display: inline-block;
+        margin: 0 0.25rem 0.25rem 0;
+        padding: 0.05rem 0.45rem;
+        border-radius: 50rem;
+        background: color-mix(in srgb, var(--ob-note-text) 12%, transparent);
+    }
+
+    /* ── Banners above the widgets ────────────────────────────────────── */
+    .ob-dash-alert {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+        padding: 0.6rem 0.9rem;
+        border: 1px solid var(--ob-surface-border);
+        border-radius: var(--ob-radius-sm);
+        font-size: var(--font-size-sm);
+    }
+
+    .ob-dash-alert-warning {
+        background: var(--ob-note-bg);
+        color: var(--ob-note-text);
+    }
+
+    .ob-dash-alert-danger {
+        border-color: var(--ob-danger-soft-border);
+        background: var(--ob-danger-soft-bg);
+        color: var(--ob-danger-soft-text);
+    }
+
+    /* ── Arranging the widgets ────────────────────────────────────────── */
+    .ob-widget-hidden {
+        display: none;
+    }
+
+    .ob-dash-edit-mode .ob-widget-wrapper {
+        cursor: grab;
+    }
+
+    .ob-dash-edit-mode .ob-widget-wrapper.ob-widget-dragging {
+        opacity: 0.35;
+    }
+
+    .ob-dash-edit-mode .ob-widget-card-header {
+        user-select: none;
+    }
+
+    .ob-drop-line {
+        height: 3px;
+        margin: 0.25rem 0;
+        border-radius: 2px;
+        background: var(--ob-check-on);
+        pointer-events: none;
+    }
+
+    .ob-widget-drag-handle {
+        flex: none;
+        padding: 0.1rem 0.25rem;
+        color: var(--ob-muted);
+        font-size: 0.7rem;
+        cursor: grab;
+    }
+
+    .ob-widget-hide-btn {
+        flex: none;
+        padding: 0.1rem 0.4rem;
+        border: 0;
+        border-radius: var(--ob-radius-sm);
+        background: none;
+        color: var(--ob-muted);
+        font-size: var(--font-size-xs);
+    }
+
+    .ob-widget-hide-btn:hover {
+        color: var(--ob-red-ink);
+    }
+
+    .ob-col-drop-hint {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 80px;
+        margin-bottom: 0.75rem;
+        border: 2px dashed var(--ob-divider);
+        border-radius: var(--ob-radius);
+        color: var(--ob-muted);
+        font-size: var(--font-size-sm);
+    }
+
+    .ob-dash-edit-mode .ob-col-drop-hint.ob-hint-visible {
+        display: flex;
+    }
+
+    .ob-btn-edit-mode.ob-edit-active {
+        border-color: var(--ob-primary-border);
+        background: var(--ob-primary-bg);
+        color: var(--ob-on-color);
+    }
+
+    .ob-hidden-tray {
+        margin-top: 1.25rem;
+        padding: 0.85rem 1rem;
+        border: 1px dashed var(--ob-divider);
+        border-radius: var(--ob-radius);
+        background: var(--ob-inset-bg);
+    }
+
+    .ob-hidden-tray-header {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.6rem;
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+    }
+
+    .ob-hidden-tray-empty,
+    .ob-widget-empty {
+        color: var(--ob-muted);
+        font-size: var(--font-size-sm);
+        font-style: italic;
+    }
+
+    .ob-widget-empty {
+        padding: 0.35rem 0;
+    }
+
+    .ob-hidden-tray-items {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        min-height: 24px;
+    }
+
+    .ob-hidden-widget-pill {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.25rem 0.4rem 0.25rem 0.75rem;
+        border: 1px solid var(--ob-control-border);
+        border-radius: 50rem;
+        background: var(--ob-control-bg);
+        font-size: var(--font-size-sm);
+    }
+
+    .ob-add-back-btn {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 20px;
+        height: 20px;
+        border: 0;
+        border-radius: 50%;
+        background: var(--ob-primary-bg);
+        color: var(--ob-on-color);
+        font-size: 0.6rem;
+    }
 }
-
-/* ── Stats KPI bar ─────────────────────────────────────────────────────── */
-.ob-dash-stats {
-    display:               grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap:                   12px;
-    margin-bottom:         16px;
-}
-
-@media (max-width: 900px) {
-    .ob-dash-stats { grid-template-columns: repeat(2, 1fr); }
-}
-@media (max-width: 500px) {
-    .ob-dash-stats { grid-template-columns: 1fr; }
-}
-
-.ob-dash-stat-tile {
-    background:    var(--component-bg);
-    border:        1px solid var(--component-border);
-    border-radius: var(--radius-md);
-    padding:       14px 16px;
-    cursor:        pointer;
-    transition:    box-shadow var(--transition-fast);
-    text-decoration: none;
-    display:       block;
-    color:         inherit;
-}
-
-.ob-dash-stat-tile:hover {
-    box-shadow:      0 2px 8px rgba(0,0,0,0.10);
-    text-decoration: none;
-    color:           inherit;
-}
-
-.ob-dash-stat-tile-header {
-    display:     flex;
-    align-items: center;
-    gap:         10px;
-    margin-bottom: 10px;
-}
-
-.ob-dash-stat-tile-icon {
-    width:         36px;
-    height:        36px;
-    border-radius: var(--radius-sm);
-    display:       flex;
-    align-items:   center;
-    justify-content: center;
-    font-size:     16px;
-    flex-shrink:   0;
-}
-
-.ob-dash-stat-icon-blue   { background: rgba(52,152,219,0.15); color: #2980b9; }
-.ob-dash-stat-icon-green  { background: rgba(39,174,96,0.15);  color: #27ae60; }
-.ob-dash-stat-icon-orange { background: rgba(230,126,34,0.15); color: #e67e22; }
-.ob-dash-stat-icon-red    { background: rgba(231,76,60,0.15);  color: #c0392b; }
-
-.ob-dash-stat-tile-title {
-    font-size:   var(--font-size-sm);
-    font-weight: 600;
-    color:       var(--page-text);
-    line-height: 1.2;
-}
-
-.ob-dash-stat-tile-subtitle {
-    font-size: var(--font-size-xs);
-    color:     var(--text-muted-soft);
-}
-
-.ob-dash-stat-tile-numbers {
-    display: flex;
-    gap:     16px;
-}
-
-.ob-dash-stat-number-item {
-    display:       flex;
-    flex-direction: column;
-}
-
-.ob-dash-stat-number-label {
-    font-size: var(--font-size-xs);
-    color:     var(--text-muted-soft);
-}
-
-.ob-dash-stat-number-value {
-    font-size:   1.4rem;
-    font-weight: 700;
-    color:       var(--page-text);
-    line-height: 1;
-}
-
-/* ── Widget columns ────────────────────────────────────────────────────── */
-.ob-dash-columns {
-    display:               grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap:                   12px;
-    align-items:           start;
-}
-
-/* In edit mode every column stretches to the height of the tallest one so
-   empty columns remain reachable as drop targets (align-items:start would
-   collapse a 0-content column to 0px height, blocking dragover). */
-.ob-dash-columns.ob-dash-edit-mode {
-    align-items: stretch;
-}
-
-@media (max-width: 1100px) {
-    .ob-dash-columns { grid-template-columns: repeat(2, 1fr); }
-}
-@media (max-width: 700px) {
-    .ob-dash-columns { grid-template-columns: 1fr; }
-}
-
-/* ── Alert banners ─────────────────────────────────────────────────────── */
-.ob-dash-alert {
-    border-radius: var(--radius-md);
-    padding:       10px 14px;
-    font-size:     var(--font-size-sm);
-    margin-bottom: 10px;
-    display:       flex;
-    align-items:   center;
-    gap:           10px;
-}
-
-.ob-dash-alert-warning { background: rgba(255,168,0,0.12); border: 1px solid rgba(255,168,0,0.35); color: #7a5000; }
-.ob-dash-alert-danger  { background: rgba(220,53,69,0.10); border: 1px solid rgba(220,53,69,0.30); color: #842029; }
-
-/* ── Welcome widget ────────────────────────────────────────────────────── */
-.ob-dash-welcome-avatar {
-    width:         72px;
-    height:        72px;
-    border-radius: var(--radius-avatar);
-    object-fit:    cover;
-    border:        2px solid var(--component-border);
-    flex-shrink:   0;
-}
-
-.ob-dash-welcome-info {
-    flex: 1;
-    min-width: 0;
-}
-
-.ob-dash-welcome-name {
-    font-size:   1rem;
-    font-weight: 700;
-    color:       var(--page-text);
-    margin:      0 0 2px;
-    white-space: nowrap;
-    overflow:    hidden;
-    text-overflow: ellipsis;
-}
-
-.ob-dash-welcome-meta {
-    font-size: var(--font-size-xs);
-    color:     var(--text-muted-soft);
-    margin:    0;
-}
-
-.ob-dash-welcome-date {
-    font-size: var(--font-size-xs);
-    color:     var(--text-muted-soft);
-    margin-top: 6px;
-}
-
-.ob-dash-missing-fields {
-    margin-top: 10px;
-    padding:    8px 10px;
-    background: rgba(255,193,7,0.10);
-    border:     1px solid rgba(255,193,7,0.30);
-    border-radius: var(--radius-sm);
-}
-
-.ob-dash-missing-fields-title {
-    font-size:   var(--font-size-xs);
-    font-weight: 600;
-    color:       #856404;
-    margin-bottom: 4px;
-}
-
-.ob-dash-missing-field-tag {
-    display:       inline-block;
-    font-size:     var(--font-size-xs);
-    background:    rgba(255,193,7,0.20);
-    border-radius: 10px;
-    padding:       2px 7px;
-    margin:        2px 2px 0 0;
-    color:         #856404;
-}
-
-/* ── Event list ────────────────────────────────────────────────────────── */
-.ob-dash-event-row {
-    display:       flex;
-    align-items:   flex-start;
-    gap:           10px;
-    padding:       7px 0;
-    border-bottom: 1px solid var(--component-border);
-    font-size:     var(--font-size-sm);
-}
-
-.ob-dash-event-row:last-child { border-bottom: none; }
-
-.ob-dash-event-status {
-    flex-shrink: 0;
-    margin-top:  2px;
-}
-
-.ob-dash-event-open   { color: #27ae60; }
-.ob-dash-event-closed { color: var(--text-muted-soft); }
-
-.ob-dash-event-info { flex: 1; min-width: 0; }
-
-.ob-dash-event-title {
-    font-weight:   600;
-    color:         var(--page-text);
-    text-overflow: ellipsis;
-    overflow:      hidden;
-    white-space:   nowrap;
-    text-decoration: none;
-}
-
-.ob-dash-event-title:hover { color: var(--accent); text-decoration: none; }
-
-.ob-dash-event-meta {
-    font-size: var(--font-size-xs);
-    color:     var(--text-muted-soft);
-}
-
-.ob-dash-event-date {
-    flex-shrink:  0;
-    font-size:    var(--font-size-xs);
-    color:        var(--text-muted-soft);
-    text-align:   right;
-    min-width:    70px;
-}
-
-/* ── Alert item rows ───────────────────────────────────────────────────── */
-.ob-dash-alert-item-row {
-    display:       flex;
-    align-items:   center;
-    padding:       6px 0;
-    border-bottom: 1px solid var(--component-border);
-    gap:           8px;
-    font-size:     var(--font-size-sm);
-    text-decoration: none;
-    color:         inherit;
-}
-
-.ob-dash-alert-item-row:last-child { border-bottom: none; }
-
-.ob-dash-alert-item-row:hover { text-decoration: none; }
-
-.ob-dash-alert-item-info { flex: 1; }
-
-.ob-dash-alert-item-label {
-    font-weight: 600;
-    color:       var(--page-text);
-    font-size:   var(--font-size-sm);
-}
-
-.ob-dash-alert-item-sub {
-    font-size: var(--font-size-xs);
-    color:     var(--text-muted-soft);
-}
-
-.ob-dash-alert-badge {
-    font-size:     var(--font-size-sm);
-    font-weight:   700;
-    min-width:     32px;
-    text-align:    right;
-    flex-shrink:   0;
-}
-
-.ob-dash-badge-danger  { color: #c0392b; }
-.ob-dash-badge-warning { color: #e67e22; }
-.ob-dash-badge-info    { color: #2980b9; }
-.ob-dash-badge-success { color: #27ae60; }
-
-/* ── Duty / personnel rows ─────────────────────────────────────────────── */
-.ob-duty-row {
-    display:       flex;
-    align-items:   center;
-    gap:           10px;
-    padding:       6px 0;
-    border-bottom: 1px solid var(--component-border);
-    font-size:     var(--font-size-sm);
-}
-
-.ob-duty-row:last-child { border-bottom: none; }
-
-.ob-duty-avatar {
-    width:         36px;
-    height:        36px;
-    border-radius: 20%;
-    object-fit:    cover;
-    flex-shrink:   0;
-}
-
-.ob-duty-info { flex: 1; }
-
-.ob-duty-name {
-    font-weight: 600;
-    color:       var(--page-text);
-}
-
-.ob-duty-role {
-    font-size: var(--font-size-xs);
-    color:     var(--text-muted-soft);
-}
-
-.ob-duty-phone {
-    font-size:       var(--font-size-xs);
-    color:           var(--text-muted-soft);
-    text-decoration: none;
-}
-
-/* ── Infos / notices ───────────────────────────────────────────────────── */
-.ob-dash-info-row {
-    display:       flex;
-    gap:           10px;
-    padding:       8px 0;
-    border-bottom: 1px solid var(--component-border);
-    font-size:     var(--font-size-sm);
-}
-
-.ob-dash-info-row:last-child { border-bottom: none; }
-
-.ob-dash-info-date {
-    flex-shrink: 0;
-    font-size:   var(--font-size-xs);
-    color:       var(--text-muted-soft);
-    min-width:   72px;
-}
-
-.ob-dash-info-content { flex: 1; }
-
-.ob-dash-info-title {
-    font-weight: 600;
-    color:       var(--page-text);
-}
-
-.ob-dash-info-body {
-    color: var(--text-muted-soft);
-    font-size: var(--font-size-xs);
-    margin-top: 2px;
-}
-
-/* ── Birthday rows ─────────────────────────────────────────────────────── */
-.ob-dash-birthday-row {
-    display:       flex;
-    align-items:   center;
-    gap:           10px;
-    padding:       5px 0;
-    border-bottom: 1px solid var(--component-border);
-    font-size:     var(--font-size-sm);
-}
-
-.ob-dash-birthday-row:last-child { border-bottom: none; }
-
-.ob-dash-birthday-avatar {
-    width:         32px;
-    height:        32px;
-    border-radius: 20%;
-    object-fit:    cover;
-    flex-shrink:   0;
-}
-
-.ob-dash-birthday-name {
-    flex:        1;
-    font-weight: 600;
-    color:       var(--page-text);
-}
-
-.ob-dash-day-label {
-    display:       inline-block;
-    font-size:     var(--font-size-xs);
-    border-radius: 10px;
-    padding:       2px 8px;
-    font-weight:   600;
-}
-
-.ob-dash-day-label-blue   { background: rgba(41,128,185,0.12); color: #2471a3; }
-.ob-dash-day-label-orange { background: rgba(230,126,34,0.12); color: #b7770d; }
-.ob-dash-day-label-violet { background: rgba(142,68,173,0.12); color: #76448a; }
-
-/* ── Training table ────────────────────────────────────────────────────── */
-.ob-dash-training-row {
-    display:       flex;
-    justify-content: space-between;
-    padding:       5px 0;
-    border-bottom: 1px solid var(--component-border);
-    font-size:     var(--font-size-sm);
-}
-
-.ob-dash-training-row:last-child { border-bottom: none; }
-
-.ob-dash-training-code {
-    font-weight: 600;
-    color:       var(--page-text);
-}
-
-.ob-dash-training-hours {
-    color: var(--text-muted-soft);
-}
-
-/* ── About widget ──────────────────────────────────────────────────────── */
-.ob-dash-about-row {
-    display:       flex;
-    align-items:   center;
-    gap:           12px;
-    padding:       8px 0;
-    border-bottom: 1px solid var(--component-border);
-    font-size:     var(--font-size-sm);
-    text-decoration: none;
-    color:         inherit;
-}
-
-.ob-dash-about-row:last-child { border-bottom: none; }
-.ob-dash-about-row:hover { text-decoration: none; }
-
-.ob-dash-about-icon {
-    width:         32px;
-    height:        32px;
-    border-radius: var(--radius-sm);
-    display:       flex;
-    align-items:   center;
-    justify-content: center;
-    font-size:     13px;
-    flex-shrink:   0;
-}
-
-.ob-dash-about-text { flex: 1; color: var(--page-text); }
-
-.ob-dash-about-arrow { color: var(--text-muted-soft); }
-
-/* ── Edit mode toggle: fixed pill at bottom-right, takes no layout space ── */
-.ob-btn-edit-mode {
-    position:      fixed;
-    bottom:        24px;
-    right:         24px;
-    z-index:       200;
-    display:       flex;
-    align-items:   center;
-    gap:           6px;
-    font-size:     var(--font-size-sm);
-    padding:       8px 16px;
-    border:        1px solid var(--component-border);
-    border-radius: 20px;
-    background:    var(--component-bg);
-    color:         var(--text-muted-soft);
-    cursor:        pointer;
-    box-shadow:    0 2px 8px rgba(0, 0, 0, 0.12);
-    transition:    background var(--transition-fast), color var(--transition-fast),
-                   border-color var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.ob-btn-edit-mode:hover {
-    background:  var(--sidebar-hover-bg);
-    color:       var(--page-text);
-    box-shadow:  0 4px 12px rgba(0, 0, 0, 0.16);
-}
-
-.ob-btn-edit-mode.ob-edit-active {
-    background:   var(--accent, #0d6efd);
-    color:        #fff;
-    border-color: transparent;
-    box-shadow:   0 4px 12px rgba(13, 110, 253, 0.35);
-}
-
-/* ── Widget drag-and-drop (edit mode only) ─────────────────────────────── */
-.ob-widget-hidden {
-    display: none !important;
-}
-
-.ob-dash-edit-mode .ob-widget-wrapper {
-    cursor: grab;
-}
-
-.ob-dash-edit-mode .ob-widget-wrapper:active {
-    cursor: grabbing;
-}
-
-.ob-dash-edit-mode .ob-widget-wrapper.ob-widget-dragging {
-    opacity: 0.35;
-}
-
-.ob-dash-edit-mode .ob-widget-card-header {
-    user-select: none;
-}
-
-.ob-drop-line {
-    height:        3px;
-    background:    var(--accent, #0d6efd);
-    border-radius: 2px;
-    margin:        4px 0;
-    pointer-events: none;
-}
-
-/* ── Drag handle ───────────────────────────────────────────────────────── */
-.ob-widget-drag-handle {
-    flex-shrink:  0;
-    margin-right: 4px;
-    color:        var(--text-muted-soft);
-    font-size:    11px;
-    cursor:       grab;
-    padding:      2px 4px;
-}
-
-.ob-widget-drag-handle:active { cursor: grabbing; }
-
-/* ── Widget hide button ────────────────────────────────────────────────── */
-.ob-widget-hide-btn {
-    flex-shrink:   0;
-    margin-left:   4px;
-    background:    none;
-    border:        none;
-    color:         var(--text-muted-soft);
-    font-size:     12px;
-    cursor:        pointer;
-    padding:       2px 6px;
-    border-radius: var(--radius-sm);
-    line-height:   1;
-    transition:    color var(--transition-fast);
-}
-
-.ob-widget-hide-btn:hover { color: var(--danger, #dc3545); }
-
-/* ── Column empty drop hint ────────────────────────────────────────────── */
-.ob-col-drop-hint {
-    display:         none;
-    align-items:     center;
-    justify-content: center;
-    gap:             8px;
-    min-height:      80px;
-    border:          2px dashed var(--component-border);
-    border-radius:   var(--radius-md);
-    color:           var(--text-muted-soft);
-    font-size:       var(--font-size-sm);
-    margin-bottom:   12px;
-}
-
-.ob-dash-edit-mode .ob-col-drop-hint.ob-hint-visible {
-    display: flex;
-}
-
-/* ── Hidden widgets tray ───────────────────────────────────────────────── */
-.ob-hidden-tray {
-    margin-top:    20px;
-    padding:       14px 16px;
-    border:        1px solid var(--component-border);
-    border-radius: var(--radius-md);
-    background:    var(--component-bg);
-}
-
-.ob-hidden-tray-header {
-    display:       flex;
-    align-items:   center;
-    gap:           8px;
-    font-size:     var(--font-size-sm);
-    font-weight:   600;
-    color:         var(--page-text);
-    margin-bottom: 10px;
-}
-
-.ob-hidden-tray-empty {
-    font-size:  var(--font-size-sm);
-    color:      var(--text-muted-soft);
-    font-style: italic;
-}
-
-.ob-hidden-tray-items {
-    display:   flex;
-    flex-wrap: wrap;
-    gap:       8px;
-    min-height: 24px;
-}
-
-.ob-hidden-widget-pill {
-    display:       flex;
-    align-items:   center;
-    gap:           8px;
-    background:    var(--sidebar-hover-bg, #f5f5f5);
-    border:        1px solid var(--component-border);
-    border-radius: 20px;
-    padding:       4px 6px 4px 12px;
-    font-size:     var(--font-size-sm);
-}
-
-.ob-hidden-widget-name {
-    color: var(--page-text);
-}
-
-.ob-add-back-btn {
-    display:         flex;
-    align-items:     center;
-    justify-content: center;
-    width:           20px;
-    height:          20px;
-    border:          none;
-    border-radius:   50%;
-    background:      var(--accent, #0d6efd);
-    color:           #fff;
-    font-size:       10px;
-    cursor:          pointer;
-    flex-shrink:     0;
-    transition:      opacity var(--transition-fast);
-}
-
-.ob-add-back-btn:hover { opacity: 0.8; }
-
-/* ── Empty / no-content ────────────────────────────────────────────────── */
-.ob-widget-empty {
-    font-size:  var(--font-size-sm);
-    color:      var(--text-muted-soft);
-    font-style: italic;
-    padding:    6px 0;
-}
-
-/* ── Horaire validation rows ───────────────────────────────────────────── */
-.ob-dash-horaire-row {
-    display:       flex;
-    align-items:   center;
-    gap:           8px;
-    padding:       5px 0;
-    border-bottom: 1px solid var(--component-border);
-    font-size:     var(--font-size-sm);
-}
-
-.ob-dash-horaire-row:last-child { border-bottom: none; }

@@ -305,4 +305,13 @@
         --bs-nav-tabs-link-active-color: var(--ob-text);
         --bs-nav-tabs-link-active-border-color: var(--ob-divider) var(--ob-divider) var(--ob-surface-solid);
     }
+
+    /* Links in ink: Bootstrap's blue is too light on paper (axe color-contrast). */
+    a {
+        color: var(--ob-ink);
+    }
+
+    a:hover {
+        color: var(--ob-text);
+    }
 }

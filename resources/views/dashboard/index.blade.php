@@ -3,6 +3,13 @@
 @section('title', __('dashboard.index.title') . ' | ' . config('app.name'))
 
 @section('content')
+<x-ob-pagebar :items="[['label' => __('dashboard.index.title')]]">
+    <button id="ob-dash-edit-toggle" class="btn btn-sm btn-light ob-btn-edit-mode" type="button" aria-pressed="false"
+            data-label-edit="{{ __('dashboard.index.btn_customize') }}" data-label-done="{{ __('dashboard.index.btn_done') }}">
+        <i class="fas fa-sliders-h me-1" aria-hidden="true"></i>{{ __('dashboard.index.btn_customize') }}
+    </button>
+</x-ob-pagebar>
+
 <div class="ob-dash-wrap">
 
     {{-- ── Stats KPI bar ─────────────────────────────────────────────────── --}}
@@ -108,11 +115,6 @@
         </div>
     </div>
 </div>
-
-{{-- Fixed edit-mode toggle: position:fixed, takes no layout space --}}
-<button id="ob-dash-edit-toggle" class="ob-btn-edit-mode" type="button">
-    <i class="fas fa-sliders-h"></i> {{ __('dashboard.index.btn_customize') }}
-</button>
 
 @endsection
 

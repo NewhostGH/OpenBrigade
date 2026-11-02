@@ -1,8 +1,8 @@
 @if (!empty($consumables['items']))
 <x-ob-card :title="__('dashboard.consumables.title')" icon="boxes">
     <x-slot:actions>
-        <a class="ob-widget-card-link" href="{{ route('consumable.index') }}">
-            <i class="fas fa-external-link-alt"></i>
+        <a class="ob-widget-card-link" href="{{ route('consumable.index') }}" aria-label="{{ __('dashboard.open_page') }}">
+            <i class="fas fa-external-link-alt" aria-hidden="true"></i>
         </a>
     </x-slot:actions>
     @foreach ($consumables['items'] as $item)

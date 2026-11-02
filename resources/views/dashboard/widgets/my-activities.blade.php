@@ -1,8 +1,8 @@
 <x-ob-card :title="__('dashboard.my_activities.title')" icon="calendar">
     <x-slot:actions>
         <a class="ob-widget-card-link"
-           href="{{ route('personnel.show', auth()->id()) }}">
-            <i class="fas fa-external-link-alt"></i>
+           href="{{ route('personnel.show', auth()->id()) }}" aria-label="{{ __('dashboard.open_page') }}">
+            <i class="fas fa-external-link-alt" aria-hidden="true"></i>
         </a>
     </x-slot:actions>
 {{-- i18n-ignore --}}

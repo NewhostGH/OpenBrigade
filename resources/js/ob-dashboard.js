@@ -30,7 +30,8 @@
         editMode = true;
         grid.classList.add('ob-dash-edit-mode');
         editBtn.classList.add('ob-edit-active');
-        editBtn.innerHTML = '<i class="fas fa-check"></i> Terminer';
+        editBtn.innerHTML = `<i class="fas fa-check me-1" aria-hidden="true"></i>${editBtn.dataset.labelDone}`;
+        editBtn.setAttribute('aria-pressed', 'true');
 
         grid.querySelectorAll('.ob-widget-wrapper').forEach(addEditControls);
 
@@ -42,7 +43,8 @@
         editMode = false;
         grid.classList.remove('ob-dash-edit-mode');
         editBtn.classList.remove('ob-edit-active');
-        editBtn.innerHTML = '<i class="fas fa-sliders-h"></i> Personnaliser';
+        editBtn.innerHTML = `<i class="fas fa-sliders-h me-1" aria-hidden="true"></i>${editBtn.dataset.labelEdit}`;
+        editBtn.setAttribute('aria-pressed', 'false');
 
         grid.querySelectorAll('.ob-widget-drag-handle, .ob-widget-hide-btn').forEach(el => el.remove());
 

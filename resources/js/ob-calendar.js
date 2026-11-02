@@ -68,6 +68,8 @@ function mount(el) {
     });
 
     calendar.render();
+    // FullCalendar's arrow icons are role="img" without a name; the buttons carry it.
+    el.querySelectorAll('.fc-icon').forEach((i) => i.setAttribute('aria-hidden', 'true'));
 }
 
 document.addEventListener('DOMContentLoaded', () => {

@@ -1,7 +1,7 @@
 <x-ob-card :title="__('dashboard.about.title')" icon="info-circle">
     <x-slot:actions>
-        <a class="ob-widget-card-link" href="{{ route('about') }}">
-            <i class="fas fa-external-link-alt"></i>
+        <a class="ob-widget-card-link" href="{{ route('about') }}" aria-label="{{ __('dashboard.open_page') }}">
+            <i class="fas fa-external-link-alt" aria-hidden="true"></i>
         </a>
     </x-slot:actions>
     <a class="ob-dash-about-row" href="{{ config('brigade.wiki_url', 'https://github.com/NewhostGH/OpenBrigade/tree/main/docs') }}" target="_blank" rel="noopener">

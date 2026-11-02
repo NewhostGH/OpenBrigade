@@ -1,12 +1,12 @@
 <x-ob-card :title="__('dashboard.welcome.title')" icon="user">
     <x-slot:actions>
-        <a class="ob-widget-card-link" href="{{ route('personnel.show', $welcome['user']->P_ID) }}">
-            <i class="fas fa-external-link-alt"></i>
+        <a class="ob-widget-card-link" href="{{ route('personnel.show', $welcome['user']->P_ID) }}" aria-label="{{ __('dashboard.open_page') }}">
+            <i class="fas fa-external-link-alt" aria-hidden="true"></i>
         </a>
     </x-slot:actions>
     <div class="d-flex gap-3 align-items-center">
-        <a href="{{ route('personnel.show', $welcome['user']->P_ID) }}">
-            <img src="{{ $welcome['avatarSrc'] }}"
+        <a href="{{ route('personnel.show', $welcome['user']->P_ID) }}" tabindex="-1" aria-hidden="true">
+            <img src="{{ $welcome['avatarSrc'] }}" alt=""
                  class="ob-dash-welcome-avatar"
                  onerror="this.src='{{ $welcome['avatarFallback'] }}'">
         </a>

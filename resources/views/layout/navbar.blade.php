@@ -76,7 +76,7 @@
             {{-- Section + role: one pill, one panel with two columns --}}
             <div class="dropdown ob-ctx">
                 <button class="ob-ctx-btn" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside"
-                        aria-expanded="false" aria-label="{{ __('nav.context_aria') }}">
+                        aria-expanded="false" title="{{ __('nav.context_aria') }}">
                     @if ($multiSite)
                         <span class="ob-ctx-part" data-ctx-focus="section" title="{{ __('nav.active_section') }}">
                             <i class="fas fa-sitemap" aria-hidden="true"></i><b>{{ $activeSectionLabel }}</b>

@@ -8,7 +8,7 @@
 
 :is([data-ob-calendar], [data-ob-section-planning]) {
     --fc-border-color: var(--brand-border, #e3e6ea);
-    --fc-neutral-bg-color: var(--sidebar-bg, #fafafa);
+    --fc-neutral-bg-color: var(--ob-inset-bg);
     --fc-page-bg-color: transparent;
     --fc-today-bg-color: color-mix(in srgb, var(--brand-bg, #2B2350) 6%, transparent);
     --fc-highlight-color: color-mix(in srgb, var(--brand-bg, #2B2350) 10%, transparent);
@@ -141,4 +141,13 @@
 .ob-cal-legend-dot--abs-pending {
     background: repeating-linear-gradient(45deg, #fce7f3, #fce7f3 4px, #f9a8d4 4px, #f9a8d4 8px);
     border: 1px solid #f472b6;
+}
+
+/* List view day headers: readable in both variants (axe color-contrast). */
+:is([data-ob-calendar], [data-ob-section-planning]) .fc .fc-list-day-cushion {
+    background: var(--ob-inset-bg);
+}
+
+:is([data-ob-calendar], [data-ob-section-planning]) .fc .fc-list-day-cushion a {
+    color: var(--ob-text);
 }

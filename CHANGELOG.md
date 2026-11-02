@@ -37,6 +37,8 @@ _Changes landing after 6.0.0 are listed here._
   list becomes a card.
 - Desk objects for the coming pages (stamps, counters, dials, wall calendar, magnetic board,
   corkboard, logbook, filing drawer), shown together on a gallery page for checking.
+- Tableau de bord in the new look: key figures as cards, instructions and news as notes pinned
+  on cork, Personnaliser beside the page path, readable links and calendar in both looks.
 - Windows (wide screens): open a page in a window from the side menu or its path bar, keep up to
   four open over the current page, reduce them to the navbar and bring them back (Alt+1…9).
 - Members register themselves to an activity ("Je m'inscris", choosing the shifts and accepting

@@ -10,7 +10,6 @@ const LEGACY = [
         'resources/css/ob-billable.css',
         'resources/css/ob-calendar.css',
         'resources/css/ob-components.css',
-        'resources/css/ob-dashboard.css',
         'resources/css/ob-documents.css',
         'resources/css/ob-errors.css',
         'resources/css/ob-login.css',
