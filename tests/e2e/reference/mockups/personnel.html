@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Personnel | OpenBrigade</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="skeuo.css">
+    <script src="shell.js"></script>
+</head>
+<body>
+<main class="mx-2 mx-sm-3 mt-3">
+<div class="sk-pagebar"><nav class="sk-breadcrumb" aria-label="Fil d'Ariane"><a href="index.html" title="Accueil" aria-label="Accueil"><i class="fas fa-home" aria-hidden="true"></i></a><i class="fas fa-chevron-right" aria-hidden="true"></i><span>Personnel</span></nav></div>
+<div class="sk-panel">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <span class="sk-toolbar-title me-auto">Personnel <span class="badge rounded-pill text-bg-secondary align-middle">48</span></span>
+        <a href="#" class="btn btn-sm" title="Imprimer" aria-label="Imprimer"><i class="fas fa-print" aria-hidden="true"></i></a>
+        <a href="personnel-edit.html" class="btn btn-sm btn-success"><i class="fas fa-user-plus me-1" aria-hidden="true"></i> Ajouter</a>
+    </div>
+    <form class="row g-2">
+        <div class="col-md-6 col-xl-3"><select class="form-select form-select-sm" aria-label="Section"><option>Toutes sections</option><option>Section 1 - Centre</option><option>Section 2 - Nord</option></select></div>
+        <div class="col-6 col-md-3 col-xl-2"><select class="form-select form-select-sm" aria-label="Catégorie"><option>Tous</option><option>Sauf externes</option><option>Bénévoles</option><option>Externes</option></select></div>
+        <div class="col-6 col-md-3 col-xl-2"><select class="form-select form-select-sm" aria-label="Position"><option>Actif</option><option>Archivé</option><option>Bloqué</option><option>Tous</option></select></div>
+        <div class="col"><input class="form-control form-control-sm" type="search" placeholder="Rechercher…" aria-label="Rechercher"></div>
+        <div class="col-auto"><button class="btn btn-sm btn-primary" type="button"><i class="fas fa-filter me-1" aria-hidden="true"></i> Filtrer</button></div>
+    </form>
+    <div class="sk-toolbar-secondary d-flex flex-wrap align-items-center gap-3">
+        <div class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" role="switch" id="sub" checked><label class="form-check-label" for="sub">Sous-sections</label></div>
+        <select class="form-select form-select-sm w-auto" aria-label="Par page"><option>12 / page</option><option selected>24 / page</option><option>48 / page</option></select>
+        <div class="ms-auto d-flex align-items-center gap-2">
+            <div class="dropdown">
+                <button class="btn btn-sm dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside"><i class="fas fa-columns me-1" aria-hidden="true"></i><span class="d-none d-sm-inline">Colonnes</span></button>
+                <ul class="dropdown-menu dropdown-menu-end"><li><label class="dropdown-item d-flex gap-2"><input class="form-check-input" type="checkbox" checked> Photo</label></li><li><label class="dropdown-item d-flex gap-2"><input class="form-check-input" type="checkbox" checked> Grade</label></li><li><label class="dropdown-item d-flex gap-2"><input class="form-check-input" type="checkbox" checked> Nom Prénom</label></li><li><label class="dropdown-item d-flex gap-2"><input class="form-check-input" type="checkbox" checked> Date naissance</label></li><li><label class="dropdown-item d-flex gap-2"><input class="form-check-input" type="checkbox" checked> Téléphone</label></li><li><label class="dropdown-item d-flex gap-2"><input class="form-check-input" type="checkbox" checked> Matricule</label></li><li><label class="dropdown-item d-flex gap-2"><input class="form-check-input" type="checkbox"> Email</label></li><li><label class="dropdown-item d-flex gap-2"><input class="form-check-input" type="checkbox"> Ville</label></li></ul>
+            </div>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Affichage">
+                <input type="radio" class="btn-check" name="view" id="vTable" checked data-view="table"><label class="btn" for="vTable" title="Tableau" aria-label="Tableau"><i class="fas fa-table" aria-hidden="true"></i></label>
+                <input type="radio" class="btn-check" name="view" id="vCards" data-view="cards"><label class="btn" for="vCards" title="Cartes" aria-label="Cartes"><i class="fas fa-th-large" aria-hidden="true"></i></label>
+            </div>
+            <a href="#" class="btn btn-sm " title="Exporter en XLS" aria-label="Exporter en XLS"><i class="fas fa-file-excel" aria-hidden="true"></i></a>
+            <a href="#" class="btn btn-sm " title="Exporter en CSV" aria-label="Exporter en CSV"><i class="fas fa-file-csv" aria-hidden="true"></i></a>
+        </div>
+    </div>
+</div>
+<div class="card sk-sheet mt-3">
+    <div data-view-pane="table" class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th class="d-none d-md-table-cell" style="width:1%"><input class="form-check-input" type="checkbox" aria-label="Tout sélectionner"></th><th>Photo</th><th class="d-none d-sm-table-cell">Grade</th><th>Nom Prénom <i class="fas fa-sort-up" aria-hidden="true"></i></th><th class="d-none d-xl-table-cell">Date naissance</th><th class="d-none d-md-table-cell">Téléphone</th><th class="d-none d-lg-table-cell">Matricule</th><th class="d-none d-md-table-cell">Section principale</th><th class="d-none d-xl-table-cell">Date d'entrée</th><th class="d-none d-lg-table-cell">Statut</th><th>Position</th><th></th></tr></thead>
+            <tbody><tr>
+    <td class="d-none d-md-table-cell"><input class="form-check-input" type="checkbox" aria-label="Sélectionner"></td>
+    <td><span class="sk-avatar">CM</span></td>
+    <td class="d-none d-sm-table-cell"><span class="sk-grade">SGT</span></td>
+    <td><a href="personnel-edit.html" class="fw-semibold text-reset text-decoration-none">MARTIN Camille</a><div class="small text-muted d-md-none">Section 1 - Centre</div></td>
+    <td class="d-none d-xl-table-cell">12/03/1990</td>
+    <td class="d-none d-md-table-cell text-nowrap">06 12 34 56 78</td>
+    <td class="d-none d-lg-table-cell">0412</td>
+    <td class="d-none d-md-table-cell">Section 1 - Centre</td>
+    <td class="d-none d-xl-table-cell">01/09/2012</td>
+    <td class="d-none d-lg-table-cell"><span class="badge text-bg-primary">Bénévole</span></td>
+    <td><span class="badge text-bg-success">Actif</span></td>
+    <td class="text-end"><a href="personnel-edit.html" class="btn btn-sm " title="Modifier" aria-label="Modifier"><i class="fas fa-edit" aria-hidden="true"></i></a></td>
+</tr><tr>
+    <td class="d-none d-md-table-cell"><input class="form-check-input" type="checkbox" aria-label="Sélectionner"></td>
+    <td><span class="sk-avatar">JB</span></td>
+    <td class="d-none d-sm-table-cell"><span class="sk-grade">CCH</span></td>
+    <td><a href="personnel-edit.html" class="fw-semibold text-reset text-decoration-none">BERNARD Julien</a><div class="small text-muted d-md-none">Section 1 - Centre</div></td>
+    <td class="d-none d-xl-table-cell">04/07/1995</td>
+    <td class="d-none d-md-table-cell text-nowrap">06 98 76 54 32</td>
+    <td class="d-none d-lg-table-cell">0587</td>
+    <td class="d-none d-md-table-cell">Section 1 - Centre</td>
+    <td class="d-none d-xl-table-cell">15/01/2016</td>
+    <td class="d-none d-lg-table-cell"><span class="badge text-bg-primary">Bénévole</span></td>
+    <td><span class="badge text-bg-success">Actif</span></td>
+    <td class="text-end"><a href="personnel-edit.html" class="btn btn-sm " title="Modifier" aria-label="Modifier"><i class="fas fa-edit" aria-hidden="true"></i></a></td>
+</tr><tr>
+    <td class="d-none d-md-table-cell"><input class="form-check-input" type="checkbox" aria-label="Sélectionner"></td>
+    <td><span class="sk-avatar">SL</span></td>
+    <td class="d-none d-sm-table-cell"><span class="sk-grade">ADJ</span></td>
+    <td><a href="personnel-edit.html" class="fw-semibold text-reset text-decoration-none">LAURENT Sophie</a><div class="small text-muted d-md-none">Section 2 - Nord</div></td>
+    <td class="d-none d-xl-table-cell">22/11/1985</td>
+    <td class="d-none d-md-table-cell text-nowrap">07 11 22 33 44</td>
+    <td class="d-none d-lg-table-cell">0233</td>
+    <td class="d-none d-md-table-cell">Section 2 - Nord</td>
+    <td class="d-none d-xl-table-cell">03/04/2008</td>
+    <td class="d-none d-lg-table-cell"><span class="badge text-bg-primary">Salarié</span></td>
+    <td><span class="badge text-bg-success">Actif</span></td>
+    <td class="text-end"><a href="personnel-edit.html" class="btn btn-sm " title="Modifier" aria-label="Modifier"><i class="fas fa-edit" aria-hidden="true"></i></a></td>
+</tr><tr>
+    <td class="d-none d-md-table-cell"><input class="form-check-input" type="checkbox" aria-label="Sélectionner"></td>
+    <td><span class="sk-avatar">TP</span></td>
+    <td class="d-none d-sm-table-cell"><span class="sk-grade">1CL</span></td>
+    <td><a href="personnel-edit.html" class="fw-semibold text-reset text-decoration-none">PETIT Thomas</a><div class="small text-muted d-md-none">Section 2 - Nord</div></td>
+    <td class="d-none d-xl-table-cell">30/01/2001</td>
+    <td class="d-none d-md-table-cell text-nowrap">06 55 44 33 22</td>
+    <td class="d-none d-lg-table-cell">0761</td>
+    <td class="d-none d-md-table-cell">Section 2 - Nord</td>
+    <td class="d-none d-xl-table-cell">10/10/2021</td>
+    <td class="d-none d-lg-table-cell"><span class="badge text-bg-primary">Bénévole</span></td>
+    <td><span class="badge text-bg-warning">Bloqué</span></td>
+    <td class="text-end"><a href="personnel-edit.html" class="btn btn-sm " title="Modifier" aria-label="Modifier"><i class="fas fa-edit" aria-hidden="true"></i></a></td>
+</tr><tr>
+    <td class="d-none d-md-table-cell"><input class="form-check-input" type="checkbox" aria-label="Sélectionner"></td>
+    <td><span class="sk-avatar">LM</span></td>
+    <td class="d-none d-sm-table-cell"><span class="sk-grade">LTN</span></td>
+    <td><a href="personnel-edit.html" class="fw-semibold text-reset text-decoration-none">MOREAU Léa</a><div class="small text-muted d-md-none">Section 1 - Centre</div></td>
+    <td class="d-none d-xl-table-cell">18/05/1988</td>
+    <td class="d-none d-md-table-cell text-nowrap">06 21 43 65 87</td>
+    <td class="d-none d-lg-table-cell">0198</td>
+    <td class="d-none d-md-table-cell">Section 1 - Centre</td>
+    <td class="d-none d-xl-table-cell">12/06/2010</td>
+    <td class="d-none d-lg-table-cell"><span class="badge text-bg-primary">Bénévole</span></td>
+    <td><span class="badge text-bg-success">Actif</span></td>
+    <td class="text-end"><a href="personnel-edit.html" class="btn btn-sm " title="Modifier" aria-label="Modifier"><i class="fas fa-edit" aria-hidden="true"></i></a></td>
+</tr><tr>
+    <td class="d-none d-md-table-cell"><input class="form-check-input" type="checkbox" aria-label="Sélectionner"></td>
+    <td><span class="sk-avatar">ND</span></td>
+    <td class="d-none d-sm-table-cell"><span class="sk-grade">2CL</span></td>
+    <td><a href="personnel-edit.html" class="fw-semibold text-reset text-decoration-none">DUBOIS Nicolas</a><div class="small text-muted d-md-none">Section 2 - Nord</div></td>
+    <td class="d-none d-xl-table-cell">09/09/2003</td>
+    <td class="d-none d-md-table-cell text-nowrap">07 89 01 23 45</td>
+    <td class="d-none d-lg-table-cell">0904</td>
+    <td class="d-none d-md-table-cell">Section 2 - Nord</td>
+    <td class="d-none d-xl-table-cell">01/02/2024</td>
+    <td class="d-none d-lg-table-cell"><span class="badge text-bg-primary">Externe</span></td>
+    <td><span class="badge text-bg-secondary">Archivé</span></td>
+    <td class="text-end"><a href="personnel-edit.html" class="btn btn-sm " title="Modifier" aria-label="Modifier"><i class="fas fa-edit" aria-hidden="true"></i></a></td>
+</tr></tbody>
+        </table>
+    </div>
+    <div data-view-pane="cards" class="card-body d-none"><div class="row g-3"><div class="col-sm-6 col-xl-4"><div class="card h-100"><div class="card-body d-flex gap-3 align-items-center">
+    <span class="sk-avatar sk-avatar-lg">CM</span>
+    <div class="min-w-0"><div class="fw-semibold">MARTIN Camille</div><div class="small text-muted d-flex gap-2 align-items-center"><span class="sk-grade">SGT</span> Section 1 - Centre</div>
+    <div class="small mt-1"><i class="fas fa-phone me-1" aria-hidden="true"></i> 06 12 34 56 78</div><span class="badge text-bg-success mt-1">Actif</span></div>
+</div></div></div><div class="col-sm-6 col-xl-4"><div class="card h-100"><div class="card-body d-flex gap-3 align-items-center">
+    <span class="sk-avatar sk-avatar-lg">JB</span>
+    <div class="min-w-0"><div class="fw-semibold">BERNARD Julien</div><div class="small text-muted d-flex gap-2 align-items-center"><span class="sk-grade">CCH</span> Section 1 - Centre</div>
+    <div class="small mt-1"><i class="fas fa-phone me-1" aria-hidden="true"></i> 06 98 76 54 32</div><span class="badge text-bg-success mt-1">Actif</span></div>
+</div></div></div><div class="col-sm-6 col-xl-4"><div class="card h-100"><div class="card-body d-flex gap-3 align-items-center">
+    <span class="sk-avatar sk-avatar-lg">SL</span>
+    <div class="min-w-0"><div class="fw-semibold">LAURENT Sophie</div><div class="small text-muted d-flex gap-2 align-items-center"><span class="sk-grade">ADJ</span> Section 2 - Nord</div>
+    <div class="small mt-1"><i class="fas fa-phone me-1" aria-hidden="true"></i> 07 11 22 33 44</div><span class="badge text-bg-success mt-1">Actif</span></div>
+</div></div></div><div class="col-sm-6 col-xl-4"><div class="card h-100"><div class="card-body d-flex gap-3 align-items-center">
+    <span class="sk-avatar sk-avatar-lg">TP</span>
+    <div class="min-w-0"><div class="fw-semibold">PETIT Thomas</div><div class="small text-muted d-flex gap-2 align-items-center"><span class="sk-grade">1CL</span> Section 2 - Nord</div>
+    <div class="small mt-1"><i class="fas fa-phone me-1" aria-hidden="true"></i> 06 55 44 33 22</div><span class="badge text-bg-warning mt-1">Bloqué</span></div>
+</div></div></div><div class="col-sm-6 col-xl-4"><div class="card h-100"><div class="card-body d-flex gap-3 align-items-center">
+    <span class="sk-avatar sk-avatar-lg">LM</span>
+    <div class="min-w-0"><div class="fw-semibold">MOREAU Léa</div><div class="small text-muted d-flex gap-2 align-items-center"><span class="sk-grade">LTN</span> Section 1 - Centre</div>
+    <div class="small mt-1"><i class="fas fa-phone me-1" aria-hidden="true"></i> 06 21 43 65 87</div><span class="badge text-bg-success mt-1">Actif</span></div>
+</div></div></div><div class="col-sm-6 col-xl-4"><div class="card h-100"><div class="card-body d-flex gap-3 align-items-center">
+    <span class="sk-avatar sk-avatar-lg">ND</span>
+    <div class="min-w-0"><div class="fw-semibold">DUBOIS Nicolas</div><div class="small text-muted d-flex gap-2 align-items-center"><span class="sk-grade">2CL</span> Section 2 - Nord</div>
+    <div class="small mt-1"><i class="fas fa-phone me-1" aria-hidden="true"></i> 07 89 01 23 45</div><span class="badge text-bg-secondary mt-1">Archivé</span></div>
+</div></div></div></div></div>
+    <div class="card-footer d-flex flex-wrap align-items-center gap-2">
+        <span class="small text-muted me-1 d-none d-md-inline" data-sel-count>0 sélectionné(s)</span>
+        <div class="btn-group btn-group-sm flex-wrap sk-bulk d-none d-md-inline-flex">
+            <button class="btn" type="button"><i class="fas fa-envelope me-1" aria-hidden="true"></i><span class="d-none d-sm-inline">Envoyer</span></button>
+            <button class="btn" type="button"><i class="fas fa-id-badge me-1" aria-hidden="true"></i><span class="d-none d-sm-inline">Badges</span></button>
+            <button class="btn" type="button"><i class="fas fa-at me-1" aria-hidden="true"></i><span class="d-none d-sm-inline">Mail</span></button>
+            <button class="btn" type="button"><i class="fas fa-address-book me-1" aria-hidden="true"></i><span class="d-none d-sm-inline">Contacts.csv</span></button>
+        </div>
+        <div class="ms-auto d-flex align-items-center gap-2"><ul class="pagination pagination-sm">
+                <li class="page-item disabled"><a class="page-link" href="#" aria-label="Page précédente"><i class="fas fa-chevron-left" aria-hidden="true"></i></a></li>
+                <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                <li class="page-item"><a class="page-link" href="#">2</a></li>
+                <li class="page-item"><a class="page-link" href="#">3</a></li>
+                <li class="page-item"><a class="page-link" href="#" aria-label="Page suivante"><i class="fas fa-chevron-right" aria-hidden="true"></i></a></li>
+            </ul><span class="small text-muted">48 personnes</span></div>
+    </div>
+</div>
+<script>
+document.addEventListener('change', e => {
+    if (!e.target.dataset.view) return;
+    document.querySelectorAll('[data-view-pane]').forEach(p => p.classList.toggle('d-none', p.dataset.viewPane !== e.target.dataset.view));
+});
+</script>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

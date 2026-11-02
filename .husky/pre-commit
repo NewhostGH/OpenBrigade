@@ -57,6 +57,13 @@ npm run lint-i18n
 
 echo "i18n check passed"
 
+# 3a. CSS lint (UI migration plan §3)
+echo "Running CSS lint..."
+
+npm run lint-css --silent
+
+echo "CSS lint passed"
+
 # 3b. Compiled-Blade syntax check: view:cache alone never parses its output,
 # so e.g. adjacent directives (@endif@endfeature) ship a render-time fatal.
 # Lint only staged templates (the full sweep runs in CI via BladeLintTest).

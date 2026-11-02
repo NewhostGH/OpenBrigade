@@ -79,7 +79,7 @@
                     <label class="form-check-label" for="postal_import">{{ __('setup.postal_import') }}</label>
                 </div>
                 <input id="postal_countries" name="postal_countries" type="text" maxlength="60" class="form-control form-control-sm mt-2"
-                       value="{{ old('postal_countries', 'FR') }}" aria-label="{{ __('setup.postal_countries') }}" placeholder="FR, BE, CH">
+                       value="{{ old('postal_countries', 'FR') }}" aria-label="{{ __('setup.postal_countries') }}" placeholder="{{ __('setup.postal_countries_placeholder') }}">
                 <div class="form-text">{{ __('setup.postal_help') }}</div>
             </div>
 

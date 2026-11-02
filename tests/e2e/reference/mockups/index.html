@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tableau de bord | OpenBrigade</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="skeuo.css">
+    <script src="shell.js"></script>
+</head>
+<body>
+<main class="mx-2 mx-sm-3 mt-3">
+<div class="sk-pagebar"><nav class="sk-breadcrumb" aria-label="Fil d'Ariane"><a href="index.html" title="Accueil" aria-label="Accueil"><i class="fas fa-home" aria-hidden="true"></i></a><i class="fas fa-chevron-right" aria-hidden="true"></i><span>Tableau de bord</span></nav></div>
+<div class="row g-3 mb-3"><div class="col-6 col-md-4 col-xl"><div class="card h-100"><div class="card-body d-flex align-items-center gap-3 p-3">
+    <span class="sk-icon text-bg-primary"><i class="fas fa-calendar-alt" aria-hidden="true"></i></span>
+    <div><div class="sk-display">12</div><div class="small fw-semibold">Activités</div><div class="small text-muted">ce mois</div></div>
+</div></div></div><div class="col-6 col-md-4 col-xl"><div class="card h-100"><div class="card-body d-flex align-items-center gap-3 p-3">
+    <span class="sk-icon text-bg-success"><i class="fas fa-user-check" aria-hidden="true"></i></span>
+    <div><div class="sk-display">34</div><div class="small fw-semibold">Participations</div><div class="small text-muted">ce trimestre</div></div>
+</div></div></div><div class="col-6 col-md-4 col-xl"><div class="card h-100"><div class="card-body d-flex align-items-center gap-3 p-3">
+    <span class="sk-icon text-bg-secondary"><i class="fas fa-tasks" aria-hidden="true"></i></span>
+    <div><div class="sk-display">05</div><div class="small fw-semibold">Tâches</div><div class="small text-muted">à faire</div></div>
+</div></div></div><div class="col-6 col-md-4 col-xl"><div class="card h-100"><div class="card-body d-flex align-items-center gap-3 p-3">
+    <span class="sk-icon text-bg-light"><i class="fas fa-user-plus" aria-hidden="true"></i></span>
+    <div><div class="sk-display">03</div><div class="small fw-semibold">Nouveaux membres</div><div class="small text-muted">ce mois</div></div>
+</div></div></div><div class="col-6 col-md-4 col-xl"><div class="card h-100"><div class="card-body d-flex align-items-center gap-3 p-3">
+    <span class="sk-icon text-bg-danger"><i class="fas fa-bell" aria-hidden="true"></i></span>
+    <div><div class="sk-display">02</div><div class="small fw-semibold">Mes alarmes</div><div class="small text-muted">à venir</div></div>
+</div></div></div></div>
+<div class="sk-noticeboard mb-3" aria-label="Panneau d'affichage">
+    <div class="sk-note"><i class="fas fa-thumbtack sk-note-pin" aria-hidden="true"></i><div class="sk-note-title"><i class="fas fa-bullhorn me-1" aria-hidden="true"></i> Message de la section</div><p>Assemblée générale le samedi 14/11/2026 à 10:00, salle polyvalente. Votre présence compte.</p></div>
+    <div class="sk-note"><i class="fas fa-thumbtack sk-note-pin" aria-hidden="true"></i><div class="sk-note-title"><i class="fas fa-heart-pulse me-1" aria-hidden="true"></i> Rappel</div><p>Vérification des DAE le jeudi 05/11/2026. Deux volontaires sont encore attendus.</p></div>
+    <div class="sk-index"><i class="fas fa-thumbtack sk-note-pin" aria-hidden="true"></i><div class="sk-index-title">Recyclages PSE 2026</div><div>18/11 · 25/11 · 02/12</div><div>Inscription auprès de S. LAURENT</div></div>
+</div>
+<div class="alert alert-warning d-flex flex-wrap gap-2 align-items-center"><i class="fas fa-certificate" aria-hidden="true"></i><span class="me-auto">Votre compétence « Chef d'agrès » expire le 15/12/2026.</span><a href="#" class="btn btn-sm">Voir mes compétences</a></div>
+<div class="row g-3">
+    <div class="col-lg-4 d-flex flex-column gap-3">
+        <div class="card mod-personnel">
+    <div class="card-header d-flex align-items-center gap-2"><span class="sk-mod"><i class="fas fa-user" aria-hidden="true"></i></span><span class="me-auto">Mon profil</span><i class="fas fa-grip-vertical text-muted" title="Déplacer" aria-hidden="true"></i></div>
+    <div class="card-body"><div class="d-flex gap-3 align-items-center mb-3"><span class="sk-avatar sk-avatar-lg">CM</span>
+            <div><div class="h5 mb-0">Camille MARTIN</div><div class="small text-muted d-flex align-items-center gap-2"><span class="sk-grade">SGT</span> Sergent · Section 1 - Centre</div></div></div>
+            <dl class="sk-dl small"><dt>Prochaine garde</dt><dd>02/11/2026 20:00</dd><dt>Heures ce mois</dt><dd>42 h</dd><dt>Dernière connexion</dt><dd>31/10/2026 08:12</dd></dl></div>
+</div>
+        <div class="card mod-organisation">
+    <div class="card-header d-flex align-items-center gap-2"><span class="sk-mod"><i class="fas fa-building" aria-hidden="true"></i></span><span class="me-auto">Ma section</span><i class="fas fa-grip-vertical text-muted" title="Déplacer" aria-hidden="true"></i></div>
+    <div class="card-body"><dl class="sk-dl small"><dt>Section</dt><dd>Section 1 - Centre</dd><dt>Chef de section</dt><dd>Léa MOREAU</dd><dt>Effectif</dt><dd>24 personnels</dd><dt>Téléphone</dt><dd>03 12 34 56 78</dd></dl></div>
+</div>
+    </div>
+    <div class="col-lg-4 d-flex flex-column gap-3">
+        <div class="card mod-activites">
+    <div class="card-header d-flex align-items-center gap-2"><span class="sk-mod"><i class="fas fa-calendar-check" aria-hidden="true"></i></span><span class="me-auto">Mes activités</span><i class="fas fa-grip-vertical text-muted" title="Déplacer" aria-hidden="true"></i></div>
+    <div class="p-0"><ul class="list-group list-group-flush"><li class="list-group-item d-flex align-items-center gap-3">
+    <span class="sk-date"><small>Nov.</small><strong>02</strong></span>
+    <div class="me-auto min-w-0"><div class="fw-semibold text-truncate">Garde de nuit</div><div class="small text-muted">20:00 - 08:00</div></div>
+    <span class="badge rounded-pill text-bg-primary">8/10</span></li><li class="list-group-item d-flex align-items-center gap-3">
+    <span class="sk-date"><small>Nov.</small><strong>04</strong></span>
+    <div class="me-auto min-w-0"><div class="fw-semibold text-truncate">Formation PSE1</div><div class="small text-muted">08:00 - 17:00</div></div>
+    <span class="badge rounded-pill text-bg-success">Complet</span></li><li class="list-group-item d-flex align-items-center gap-3">
+    <span class="sk-date"><small>Nov.</small><strong>07</strong></span>
+    <div class="me-auto min-w-0"><div class="fw-semibold text-truncate">Poste de secours - Marathon</div><div class="small text-muted">07:00 - 14:00</div></div>
+    <span class="badge rounded-pill text-bg-warning">3 places</span></li><li class="list-group-item d-flex align-items-center gap-3">
+    <span class="sk-date"><small>Nov.</small><strong>09</strong></span>
+    <div class="me-auto min-w-0"><div class="fw-semibold text-truncate">Manœuvre incendie</div><div class="small text-muted">09:00 - 12:00</div></div>
+    <span class="badge rounded-pill text-bg-primary">5/12</span></li></ul></div>
+</div>
+        <div class="card mod-statistiques">
+    <div class="card-header d-flex align-items-center gap-2"><span class="sk-mod"><i class="fas fa-chart-bar" aria-hidden="true"></i></span><span class="me-auto">Statistiques manquantes</span><i class="fas fa-grip-vertical text-muted" title="Déplacer" aria-hidden="true"></i></div>
+    <div class="p-0"><ul class="list-group list-group-flush"><li class="list-group-item d-flex gap-2"><span class="me-auto">Garde de nuit du 28/10/2026</span><a href="#" class="btn btn-sm">Saisir</a></li><li class="list-group-item d-flex gap-2"><span class="me-auto">Poste de secours du 25/10/2026</span><a href="#" class="btn btn-sm">Saisir</a></li></ul></div>
+</div>
+    </div>
+    <div class="col-lg-4 d-flex flex-column gap-3">
+        <div class="card mod-logistique">
+    <div class="card-header d-flex align-items-center gap-2"><span class="sk-mod"><i class="fas fa-truck" aria-hidden="true"></i></span><span class="me-auto">Véhicules</span><i class="fas fa-grip-vertical text-muted" title="Déplacer" aria-hidden="true"></i></div>
+    <div class="p-0"><ul class="list-group list-group-flush"><li class="list-group-item d-flex align-items-center gap-2"><span class="sk-icon sk-icon-xs text-bg-light"><i class="fas fa-truck-medical" aria-hidden="true"></i></span><span class="me-auto">VSAV 1</span><span class="sk-led sk-led-on"></span><span class="small text-muted">Disponible</span></li><li class="list-group-item d-flex align-items-center gap-2"><span class="sk-icon sk-icon-xs text-bg-light"><i class="fas fa-truck-medical" aria-hidden="true"></i></span><span class="me-auto">VSAV 2</span><span class="sk-led sk-led-busy"></span><span class="small text-muted">En intervention</span></li><li class="list-group-item d-flex align-items-center gap-2"><span class="sk-icon sk-icon-xs text-bg-danger"><i class="fas fa-truck-droplet" aria-hidden="true"></i></span><span class="me-auto">FPT</span><span class="sk-led sk-led-on"></span><span class="small text-muted">Disponible</span></li><li class="list-group-item d-flex align-items-center gap-2"><span class="sk-icon sk-icon-xs text-bg-danger"><i class="fas fa-fire-extinguisher" aria-hidden="true"></i></span><span class="me-auto">CCF</span><span class="sk-led sk-led-off"></span><span class="small text-muted">Indisponible</span></li></ul></div>
+</div>
+        <div class="card mod-planning">
+    <div class="card-header d-flex align-items-center gap-2"><span class="sk-mod"><i class="fas fa-exchange-alt" aria-hidden="true"></i></span><span class="me-auto">Remplacements</span><i class="fas fa-grip-vertical text-muted" title="Déplacer" aria-hidden="true"></i></div>
+    <div class="p-0"><ul class="list-group list-group-flush"><li class="list-group-item d-flex align-items-center gap-2"><span class="sk-avatar">JB</span><span class="me-auto small"><b>Julien BERNARD</b> cherche un remplaçant<br><span class="text-muted">Garde du 05/11/2026</span></span><a href="#" class="btn btn-sm btn-success">Accepter</a></li></ul></div>
+</div>
+    </div>
+</div>
+<div class="sk-panel mt-3 small d-flex flex-wrap align-items-center gap-3">
+    <span class="fw-semibold"><i class="fas fa-eye-slash me-1" aria-hidden="true"></i> Widgets masqués</span>
+    <div class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" role="switch" id="showStats" checked><label class="form-check-label" for="showStats">Afficher les statistiques</label></div>
+    <span class="badge rounded-pill text-bg-secondary">Agenda</span><span class="badge rounded-pill text-bg-secondary">Consommables</span>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

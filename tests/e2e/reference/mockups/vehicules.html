@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Véhicules | OpenBrigade</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="skeuo.css">
+    <script src="shell.js"></script>
+</head>
+<body>
+<main class="mx-2 mx-sm-3 mt-3">
+<div class="sk-pagebar"><nav class="sk-breadcrumb" aria-label="Fil d'Ariane"><a href="index.html" title="Accueil" aria-label="Accueil"><i class="fas fa-home" aria-hidden="true"></i></a><i class="fas fa-chevron-right" aria-hidden="true"></i><span>Véhicules</span></nav></div>
+<div class="sk-panel">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <span class="sk-toolbar-title me-auto">Véhicules <span class="badge rounded-pill text-bg-secondary align-middle">6</span></span>
+        <a href="#" class="btn btn-sm btn-primary"><i class="fas fa-plus me-1" aria-hidden="true"></i> Nouveau véhicule</a>
+    </div>
+    <form class="row g-2">
+        <div class="col-md-5"><input class="form-control form-control-sm" type="search" placeholder="Immatriculation ou libellé…" aria-label="Rechercher"></div>
+        <div class="col-6 col-md-3"><select class="form-select form-select-sm" aria-label="Statut"><option>Tous</option><option>Opérationnels</option><option>Non opérationnels</option></select></div>
+        <div class="col-6 col-md-4"><select class="form-select form-select-sm" aria-label="Section"><option>Toutes les sections</option><option>Section 1 - Centre</option><option>Section 2 - Nord</option></select></div>
+    </form>
+    <div class="sk-toolbar-secondary d-flex flex-wrap align-items-center gap-3">
+        <select class="form-select form-select-sm w-auto" aria-label="Par page"><option>24 / page</option></select>
+        <div class="ms-auto d-flex align-items-center gap-2">
+            <div class="dropdown">
+                <button class="btn btn-sm dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside"><i class="fas fa-columns me-1" aria-hidden="true"></i><span class="d-none d-sm-inline">Colonnes</span></button>
+                <ul class="dropdown-menu dropdown-menu-end"><li><label class="dropdown-item d-flex gap-2"><input class="form-check-input" type="checkbox" checked> Type</label></li><li><label class="dropdown-item d-flex gap-2"><input class="form-check-input" type="checkbox" checked> Indicatif</label></li><li><label class="dropdown-item d-flex gap-2"><input class="form-check-input" type="checkbox" checked> Immatriculation</label></li><li><label class="dropdown-item d-flex gap-2"><input class="form-check-input" type="checkbox" checked> Section</label></li><li><label class="dropdown-item d-flex gap-2"><input class="form-check-input" type="checkbox" checked> Modèle</label></li><li><label class="dropdown-item d-flex gap-2"><input class="form-check-input" type="checkbox"> Assurance</label></li><li><label class="dropdown-item d-flex gap-2"><input class="form-check-input" type="checkbox"> Neige</label></li><li><label class="dropdown-item d-flex gap-2"><input class="form-check-input" type="checkbox"> Clim</label></li></ul>
+            </div>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Affichage">
+                <input type="radio" class="btn-check" name="view" id="vTable" checked data-view="table"><label class="btn" for="vTable" title="Tableau" aria-label="Tableau"><i class="fas fa-table" aria-hidden="true"></i></label>
+                <input type="radio" class="btn-check" name="view" id="vCards" data-view="cards"><label class="btn" for="vCards" title="Cartes" aria-label="Cartes"><i class="fas fa-th-large" aria-hidden="true"></i></label>
+            </div>
+            <a href="#" class="btn btn-sm " title="Exporter en XLS" aria-label="Exporter en XLS"><i class="fas fa-file-excel" aria-hidden="true"></i></a>
+            <a href="#" class="btn btn-sm " title="Exporter en CSV" aria-label="Exporter en CSV"><i class="fas fa-file-csv" aria-hidden="true"></i></a>
+        </div>
+    </div>
+</div>
+<div class="card sk-sheet mt-3">
+    <div data-view-pane="table" class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Type</th><th>Indicatif</th><th>Immatriculation</th><th class="d-none d-lg-table-cell">Section</th><th class="d-none d-md-table-cell">Modèle</th><th class="d-none d-xl-table-cell">Année</th><th>Statut</th><th class="d-none d-md-table-cell">Contrôle technique</th><th class="d-none d-sm-table-cell"></th></tr></thead>
+            <tbody><tr>
+    <td><span class="d-flex align-items-center gap-2"><span class="sk-icon sk-icon-xs text-bg-light"><i class="fas fa-truck-medical" aria-hidden="true"></i></span><span class="d-none d-sm-inline">VSAV</span></span></td>
+    <td><a href="vehicule.html" class="fw-semibold text-reset text-decoration-none">VSAV 1</a></td>
+    <td><span class="sk-plate">AB-123-CD</span></td>
+    <td class="d-none d-lg-table-cell">Section 1 - Centre</td>
+    <td class="d-none d-md-table-cell">Renault Master</td>
+    <td class="d-none d-xl-table-cell">2019</td>
+    <td><span class="badge text-bg-success d-none d-sm-inline-block">Opérationnel</span><span class="sk-led sk-led-on d-sm-none" title="Opérationnel" aria-label="Opérationnel"></span></td>
+    <td class="d-none d-md-table-cell">12/03/2027</td>
+    <td class="text-end d-none d-sm-table-cell"><a href="vehicule.html" class="btn btn-sm " title="Voir" aria-label="Voir"><i class="fas fa-eye" aria-hidden="true"></i></a></td>
+</tr><tr>
+    <td><span class="d-flex align-items-center gap-2"><span class="sk-icon sk-icon-xs text-bg-light"><i class="fas fa-truck-medical" aria-hidden="true"></i></span><span class="d-none d-sm-inline">VSAV</span></span></td>
+    <td><a href="vehicule.html" class="fw-semibold text-reset text-decoration-none">VSAV 2</a></td>
+    <td><span class="sk-plate">EF-456-GH</span></td>
+    <td class="d-none d-lg-table-cell">Section 1 - Centre</td>
+    <td class="d-none d-md-table-cell">Renault Master</td>
+    <td class="d-none d-xl-table-cell">2016</td>
+    <td><span class="badge text-bg-warning d-none d-sm-inline-block">En intervention</span><span class="sk-led sk-led-busy d-sm-none" title="En intervention" aria-label="En intervention"></span></td>
+    <td class="d-none d-md-table-cell">04/01/2027</td>
+    <td class="text-end d-none d-sm-table-cell"><a href="vehicule.html" class="btn btn-sm " title="Voir" aria-label="Voir"><i class="fas fa-eye" aria-hidden="true"></i></a></td>
+</tr><tr>
+    <td><span class="d-flex align-items-center gap-2"><span class="sk-icon sk-icon-xs text-bg-danger"><i class="fas fa-truck-droplet" aria-hidden="true"></i></span><span class="d-none d-sm-inline">FPT</span></span></td>
+    <td><a href="vehicule.html" class="fw-semibold text-reset text-decoration-none">FPT 1</a></td>
+    <td><span class="sk-plate">IJ-789-KL</span></td>
+    <td class="d-none d-lg-table-cell">Section 1 - Centre</td>
+    <td class="d-none d-md-table-cell">Renault Midlum</td>
+    <td class="d-none d-xl-table-cell">2014</td>
+    <td><span class="badge text-bg-success d-none d-sm-inline-block">Opérationnel</span><span class="sk-led sk-led-on d-sm-none" title="Opérationnel" aria-label="Opérationnel"></span></td>
+    <td class="d-none d-md-table-cell">28/07/2027</td>
+    <td class="text-end d-none d-sm-table-cell"><a href="vehicule.html" class="btn btn-sm " title="Voir" aria-label="Voir"><i class="fas fa-eye" aria-hidden="true"></i></a></td>
+</tr><tr>
+    <td><span class="d-flex align-items-center gap-2"><span class="sk-icon sk-icon-xs text-bg-danger"><i class="fas fa-fire-extinguisher" aria-hidden="true"></i></span><span class="d-none d-sm-inline">CCF</span></span></td>
+    <td><a href="vehicule.html" class="fw-semibold text-reset text-decoration-none">CCF 1</a></td>
+    <td><span class="sk-plate">MN-012-OP</span></td>
+    <td class="d-none d-lg-table-cell">Section 2 - Nord</td>
+    <td class="d-none d-md-table-cell">Iveco Eurocargo</td>
+    <td class="d-none d-xl-table-cell">2011</td>
+    <td><span class="badge text-bg-danger d-none d-sm-inline-block">Non opérationnel</span><span class="sk-led sk-led-off d-sm-none" title="Non opérationnel" aria-label="Non opérationnel"></span></td>
+    <td class="d-none d-md-table-cell text-danger fw-semibold">Expiré</td>
+    <td class="text-end d-none d-sm-table-cell"><a href="vehicule.html" class="btn btn-sm " title="Voir" aria-label="Voir"><i class="fas fa-eye" aria-hidden="true"></i></a></td>
+</tr><tr>
+    <td><span class="d-flex align-items-center gap-2"><span class="sk-icon sk-icon-xs text-bg-primary"><i class="fas fa-car" aria-hidden="true"></i></span><span class="d-none d-sm-inline">VL</span></span></td>
+    <td><a href="vehicule.html" class="fw-semibold text-reset text-decoration-none">VLCG</a></td>
+    <td><span class="sk-plate">QR-345-ST</span></td>
+    <td class="d-none d-lg-table-cell">Section 2 - Nord</td>
+    <td class="d-none d-md-table-cell">Peugeot 5008</td>
+    <td class="d-none d-xl-table-cell">2022</td>
+    <td><span class="badge text-bg-success d-none d-sm-inline-block">Opérationnel</span><span class="sk-led sk-led-on d-sm-none" title="Opérationnel" aria-label="Opérationnel"></span></td>
+    <td class="d-none d-md-table-cell">19/09/2027</td>
+    <td class="text-end d-none d-sm-table-cell"><a href="vehicule.html" class="btn btn-sm " title="Voir" aria-label="Voir"><i class="fas fa-eye" aria-hidden="true"></i></a></td>
+</tr><tr>
+    <td><span class="d-flex align-items-center gap-2"><span class="sk-icon sk-icon-xs text-bg-secondary"><i class="fas fa-truck-pickup" aria-hidden="true"></i></span><span class="d-none d-sm-inline">VTU</span></span></td>
+    <td><a href="vehicule.html" class="fw-semibold text-reset text-decoration-none">VTU 1</a></td>
+    <td><span class="sk-plate">UV-678-WX</span></td>
+    <td class="d-none d-lg-table-cell">Section 2 - Nord</td>
+    <td class="d-none d-md-table-cell">Ford Ranger</td>
+    <td class="d-none d-xl-table-cell">2018</td>
+    <td><span class="badge text-bg-success d-none d-sm-inline-block">Opérationnel</span><span class="sk-led sk-led-on d-sm-none" title="Opérationnel" aria-label="Opérationnel"></span></td>
+    <td class="d-none d-md-table-cell">12/11/2026</td>
+    <td class="text-end d-none d-sm-table-cell"><a href="vehicule.html" class="btn btn-sm " title="Voir" aria-label="Voir"><i class="fas fa-eye" aria-hidden="true"></i></a></td>
+</tr></tbody>
+        </table>
+    </div>
+    <div data-view-pane="cards" class="card-body d-none"><div class="row g-3"><div class="col-sm-6 col-xl-4"><a href="vehicule.html" class="card h-100 text-reset text-decoration-none"><div class="card-body d-flex gap-3">
+    <span class="sk-icon sk-icon-lg text-bg-light"><i class="fas fa-truck-medical" aria-hidden="true"></i></span>
+    <div class="min-w-0"><div class="h5 mb-0">VSAV 1</div><div class="small text-muted mb-2">Renault Master · 2019</div><span class="sk-plate">AB-123-CD</span><div class="mt-2"><span class="badge text-bg-success">Opérationnel</span></div></div>
+</div></a></div><div class="col-sm-6 col-xl-4"><a href="vehicule.html" class="card h-100 text-reset text-decoration-none"><div class="card-body d-flex gap-3">
+    <span class="sk-icon sk-icon-lg text-bg-light"><i class="fas fa-truck-medical" aria-hidden="true"></i></span>
+    <div class="min-w-0"><div class="h5 mb-0">VSAV 2</div><div class="small text-muted mb-2">Renault Master · 2016</div><span class="sk-plate">EF-456-GH</span><div class="mt-2"><span class="badge text-bg-warning">En intervention</span></div></div>
+</div></a></div><div class="col-sm-6 col-xl-4"><a href="vehicule.html" class="card h-100 text-reset text-decoration-none"><div class="card-body d-flex gap-3">
+    <span class="sk-icon sk-icon-lg text-bg-danger"><i class="fas fa-truck-droplet" aria-hidden="true"></i></span>
+    <div class="min-w-0"><div class="h5 mb-0">FPT 1</div><div class="small text-muted mb-2">Renault Midlum · 2014</div><span class="sk-plate">IJ-789-KL</span><div class="mt-2"><span class="badge text-bg-success">Opérationnel</span></div></div>
+</div></a></div><div class="col-sm-6 col-xl-4"><a href="vehicule.html" class="card h-100 text-reset text-decoration-none"><div class="card-body d-flex gap-3">
+    <span class="sk-icon sk-icon-lg text-bg-danger"><i class="fas fa-fire-extinguisher" aria-hidden="true"></i></span>
+    <div class="min-w-0"><div class="h5 mb-0">CCF 1</div><div class="small text-muted mb-2">Iveco Eurocargo · 2011</div><span class="sk-plate">MN-012-OP</span><div class="mt-2"><span class="badge text-bg-danger">Non opérationnel</span></div></div>
+</div></a></div><div class="col-sm-6 col-xl-4"><a href="vehicule.html" class="card h-100 text-reset text-decoration-none"><div class="card-body d-flex gap-3">
+    <span class="sk-icon sk-icon-lg text-bg-primary"><i class="fas fa-car" aria-hidden="true"></i></span>
+    <div class="min-w-0"><div class="h5 mb-0">VLCG</div><div class="small text-muted mb-2">Peugeot 5008 · 2022</div><span class="sk-plate">QR-345-ST</span><div class="mt-2"><span class="badge text-bg-success">Opérationnel</span></div></div>
+</div></a></div><div class="col-sm-6 col-xl-4"><a href="vehicule.html" class="card h-100 text-reset text-decoration-none"><div class="card-body d-flex gap-3">
+    <span class="sk-icon sk-icon-lg text-bg-secondary"><i class="fas fa-truck-pickup" aria-hidden="true"></i></span>
+    <div class="min-w-0"><div class="h5 mb-0">VTU 1</div><div class="small text-muted mb-2">Ford Ranger · 2018</div><span class="sk-plate">UV-678-WX</span><div class="mt-2"><span class="badge text-bg-success">Opérationnel</span></div></div>
+</div></a></div></div></div>
+    <div class="card-footer d-flex flex-wrap align-items-center gap-2"><div class="ms-auto d-flex align-items-center gap-2"><ul class="pagination pagination-sm">
+                <li class="page-item disabled"><a class="page-link" href="#" aria-label="Page précédente"><i class="fas fa-chevron-left" aria-hidden="true"></i></a></li>
+                <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                <li class="page-item"><a class="page-link" href="#">2</a></li>
+                <li class="page-item"><a class="page-link" href="#">3</a></li>
+                <li class="page-item"><a class="page-link" href="#" aria-label="Page suivante"><i class="fas fa-chevron-right" aria-hidden="true"></i></a></li>
+            </ul><span class="small text-muted">6 unités</span></div></div>
+</div>
+<script>
+document.addEventListener('change', e => {
+    if (!e.target.dataset.view) return;
+    document.querySelectorAll('[data-view-pane]').forEach(p => p.classList.toggle('d-none', p.dataset.viewPane !== e.target.dataset.view));
+});
+</script>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

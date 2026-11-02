@@ -1,0 +1,302 @@
+// Characterization workflows on the current UI (migration plan §1 gate, §6).
+// They pin today's behaviour so the redesign keeps it; selectors use field
+// names and visible French labels, which the new design keeps.
+import { test, expect, type Browser } from '@playwright/test';
+import { personas, stateFile, PASSWORD } from '../support/personas';
+
+const as = async (browser: Browser, login: string) => {
+    const context = await browser.newContext({ storageState: stateFile(login) });
+    return { context, page: await context.newPage() };
+};
+const day = (offset: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    return d.toISOString().slice(0, 10);
+};
+
+test.describe.configure({ mode: 'serial' });
+
+test('login: wrong password is refused, right one opens the dashboard', async ({ page }) => {
+    test.setTimeout(240_000);
+    // The login route is rate-limited per IP (the setup just used it): wait the window out when hit.
+    const attempt = async (password: string) => {
+        for (let i = 0; i < 3; i++) {
+            await page.goto('/login');
+            await page.fill('input[name="login"]', personas.membre);
+            await page.fill('input[name="password"]', password);
+            const [response] = await Promise.all([
+                page.waitForResponse((r) => r.url().endsWith('/login') && r.request().method() === 'POST'),
+                page.click('button[type="submit"]'),
+            ]);
+            if (response.status() !== 429) return;
+            await page.waitForTimeout(61_000);
+        }
+    };
+    await attempt('not-the-password');
+    await expect(page).toHaveURL(/\/login/);
+    await attempt(PASSWORD);
+    await expect(page).toHaveURL(/\/dashboard/);
+});
+
+test('W3 absence: requested by a salaried member, validated by the chief', async ({ browser }) => {
+    // Absences with a validation circuit (CP) are for salaried staff only.
+    const member = await as(browser, personas.salarie);
+    await member.page.goto('/unavailability/create');
+    await member.page.selectOption('select[name="type"]', 'CP');
+    await member.page.fill('input[name="debut"]', day(20));
+    await member.page.fill('input[name="fin"]', day(22));
+    await member.page.fill('input[name="comment"]', 'e2e-absence');
+    await Promise.all([member.page.waitForURL(/\/unavailability(\?|$)/), member.page.locator('form[action$="/unavailability"] button[type="submit"]').click()]);
+    // The requester cannot decide their own absence.
+    await expect(member.page.locator('tr:visible', { hasText: 'e2e-absence' }).first().locator('button[value="accept"]')).toHaveCount(0);
+    await expect(member.page).toHaveURL(/\/unavailability$|\/unavailability\?/);
+    await member.context.close();
+
+    const chief = await as(browser, personas.chefCentre);
+    await chief.page.goto('/unavailability?status=pending');
+    const row = chief.page.locator('tr:visible', { hasText: 'Morin' }).filter({ has: chief.page.locator('button[value="accept"]') }).first();
+    await expect(row).toBeVisible();
+    await Promise.all([
+        chief.page.waitForResponse((r) => r.url().includes('/decide') && r.request().method() === 'POST'),
+        row.locator('button[value="accept"]').click(),
+    ]);
+    await chief.page.waitForLoadState('load');
+    await chief.page.goto('/unavailability?status=accepted');
+    await expect(chief.page.locator('tr', { hasText: 'Morin' }).first()).toBeVisible();
+    await chief.context.close();
+});
+
+test('W12 personnel list: search narrows the list, XLS and CSV export download', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.secretariat);
+    await page.goto('/personnel');
+    const rows = page.locator('table tbody tr:visible');
+    const before = await rows.count();
+    expect(before).toBeGreaterThan(1);
+    await page.goto('/personnel?q=Girard');
+    await expect(page.locator('table tbody tr', { hasText: 'Girard' }).first()).toBeVisible();
+    expect(await rows.count()).toBeLessThan(before);
+    for (const format of ['xls', 'csv']) {
+        const download = page.waitForEvent('download');
+        await page.evaluate((f) => { window.location.href = `/personnel/export/${f}`; }, format);
+        expect((await download).suggestedFilename()).toMatch(format === 'xls' ? /\.xlsx$/ : /\.csv$/);
+    }
+    await context.close();
+});
+
+test('W18 role switch: the menu follows the role, then comes back', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.chefCentre);
+    const menu = async () => page.locator('.ob-sidebar-item-row a.ob-link-lateral').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
+    await page.goto('/dashboard');
+    const all = await menu();
+    const roles = await page.locator('a[href*="/context/role?r="]').evaluateAll((l) => l.map((a) => (a as HTMLAnchorElement).href).filter((h) => !h.endsWith('r=all')));
+    expect(roles.length).toBeGreaterThan(1);
+    // Formateur (training role) has fewer rights than Chef de section.
+    const sizes: number[] = [];
+    for (const href of roles) {
+        await page.goto(href);
+        sizes.push((await menu()).length);
+    }
+    expect(Math.min(...sizes)).toBeLessThan(all.length);
+    await page.goto('/context/role?r=all');
+    await page.goto('/dashboard');
+    const back = await menu();
+    expect({ missing: all.filter((h) => !back.includes(h)), extra: back.filter((h) => !all.includes(h)) }).toEqual({ missing: [], extra: [] });
+    await context.close();
+});
+
+test('W23 pins: a menu item is pinned to the navbar and unpinned', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.membre);
+    const pin = () => page.locator('.sidebar-item-row-active .ob-sidebar-pin-btn');
+    await page.goto('/personnel');
+    const wasPinned = await pin().evaluate((b) => b.classList.contains('pinned'));
+    await pin().hover();
+    await Promise.all([page.waitForResponse((r) => r.url().includes('/shortcuts/toggle')), pin().click()]);
+    await page.reload();
+    expect(await pin().evaluate((b) => b.classList.contains('pinned'))).toBe(!wasPinned);
+    await pin().hover();
+    await Promise.all([page.waitForResponse((r) => r.url().includes('/shortcuts/toggle')), pin().click()]);
+    await context.close();
+});
+
+test('W24 board: news written by a writer reaches the board', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.admin);
+    await page.goto('/messages/create?kind=amicale');
+    await page.fill('input[name="title"]', 'e2e-actualite');
+    await page.fill('textarea[name="text"]', 'Texte de test');
+    await page.locator('form[action$="/messages"] button[type="submit"]').click();
+    await expect(page.getByText('e2e-actualite').first()).toBeVisible();
+    await context.close();
+});
+
+test('W19 annual report: the year switch reloads the report', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.admin);
+    const response = await page.goto(`/statistics/annual-report/activities?year=${new Date().getFullYear() - 1}`);
+    expect(response?.status()).toBeLessThan(400);
+    await context.close();
+});
+
+test('U14 direct URL to a page the menu hides: refused', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.membre);
+    const response = await page.goto('/admin/maintenance');
+    expect(response?.status()).toBe(403);
+    await context.close();
+});
+
+test('U15 old legacy bookmark: redirected to the native page', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.membre);
+    await page.goto('/legacy/chat.php');
+    await expect(page).toHaveURL(/\/chat$/);
+    await context.close();
+});
+
+test('W6 month roster: created hidden, filled, published', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.chefGarde);
+    page.on('dialog', (dialog) => dialog.accept());
+    const d = new Date();
+    d.setMonth(d.getMonth() + 3);
+    const month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    await page.goto(`/duty/roster?month=${month}`);
+    const create = page.locator('form[method="POST"][action$="/duty/roster"]:not(:has(input[name="_method"]))');
+    if (await create.count()) {
+        await create.locator('button[type="submit"]').click();
+        await page.waitForLoadState('networkidle');
+    }
+    // A month left published by an earlier run is hidden again first.
+    const hide = page.locator('form[action$="/duty/roster/hide"] button[type="submit"]');
+    if (await hide.count()) {
+        await hide.click();
+        await page.waitForLoadState('networkidle');
+    }
+    await page.locator('form[action$="/duty/roster/fill"] button[type="submit"]').click();
+    await page.waitForLoadState('networkidle');
+    await page.locator('form[action$="/duty/roster/publish"] button[type="submit"]').click();
+    await expect(page.locator('form[action$="/duty/roster/hide"]')).toBeVisible();
+    await context.close();
+});
+
+test('W20 module off: the menu entry disappears and the route refuses, then back on', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    const toggle = () => page.locator('tr:visible', { hasText: 'Horaires de travail' }).locator('input.ob-feature-toggle');
+    const flip = async () => {
+        await page.goto('/admin/features');
+        await Promise.all([page.waitForResponse((r) => r.url().includes('/admin/features/') && r.request().method() !== 'GET'), toggle().click()]);
+    };
+    await flip(); // off
+    await page.goto('/dashboard');
+    await expect(page.locator('.ob-sidebar-item-row a.ob-link-lateral[href$="/timesheet"]')).toHaveCount(0);
+    expect((await page.goto('/timesheet'))?.status()).toBeGreaterThanOrEqual(400);
+    await flip(); // back on
+    expect((await page.goto('/timesheet'))?.status()).toBeLessThan(400);
+    await context.close();
+});
+
+test('W14 vehicle: the inspection date is saved', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.logisticien);
+    await page.goto('/vehicles');
+    const first = page.locator('table tbody tr a[href*="/vehicles/"]').first();
+    const href = (await first.getAttribute('href')) ?? '';
+    await page.goto(href.replace(/\/?$/, '/edit'));
+    await page.fill('input[name="V_CT_DATE"]', day(200));
+    await page.locator('input[name="V_CT_DATE"]').evaluate((i) => (i as HTMLInputElement).form?.requestSubmit());
+    await page.waitForLoadState('networkidle');
+    await page.goto(href.replace(/\/?$/, '/edit'));
+    await expect(page.locator('input[name="V_CT_DATE"]')).toHaveValue(day(200));
+    await context.close();
+});
+
+test('W8 main courante: an entry is written on the day log activity', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.admin);
+    // The menu link (/events?type=MC) lists no MC activity today (IA §7): open the demo one.
+    await page.goto('/events/960006'); // DemoScenarioSeeder: "Main courante : crue de la Drôme"
+    await page.locator('[data-bs-target="#addLogModal"]').click();
+    const modal = page.locator('#addLogModal');
+    await modal.locator('select[name="TEL_CODE"]').selectOption('M');
+    await modal.locator('input[name="EL_DEBUT"]').fill(`${day(0)}T10:30`);
+    await modal.locator('input[name="EL_TITLE"]').fill('e2e-main-courante');
+    await Promise.all([page.waitForResponse((r) => r.url().includes('/log') && r.request().method() === 'POST'), modal.locator('button[type="submit"]').click()]);
+    await expect(page.getByText('e2e-main-courante').first()).toBeVisible();
+    await context.close();
+});
+
+test('W17 section switch: choosing a section narrows the personnel list', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.admin);
+    await page.goto('/context/section?s=all');
+    await page.goto('/personnel');
+    const all = await page.locator('table tbody tr:visible').count();
+    await page.goto('/context/section?s=911');
+    await page.goto('/personnel');
+    expect(await page.locator('table tbody tr:visible').count()).toBeLessThan(all);
+    await page.goto('/context/section?s=all');
+    await context.close();
+});
+
+test('W2 availability: a member declares a slot next week, it stays after reload', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.membre);
+    await page.goto('/availability?week=1');
+    const first = page.locator('[data-av-slot]').first();
+    await expect(first).toBeVisible();
+    const date = await first.getAttribute('data-date');
+    const period = await first.getAttribute('data-period');
+    const slot = () => page.locator(`[data-av-slot][data-date="${date}"][data-period="${period}"]`);
+    const before = await slot().evaluate((b) => b.classList.contains('is-on'));
+    await Promise.all([page.waitForResponse((r) => r.url().includes('/availability/toggle')), slot().click()]);
+    await page.reload();
+    expect(await slot().evaluate((b) => b.classList.contains('is-on'))).toBe(!before);
+    await context.close();
+});
+
+test('W16 documents: a file uploaded to the library is listed', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.secretariat);
+    await page.goto('/documents');
+    await page.locator('[data-bs-target="#docUploadModal"]').click();
+    const modal = page.locator('#docUploadModal');
+    await modal.locator('input[name="userfile[]"]').setInputFiles({ name: 'e2e-note.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%%EOF\n') });
+    await Promise.all([page.waitForResponse((r) => r.url().endsWith('/documents') && r.request().method() === 'POST'), modal.locator('button[type="submit"]').click()]);
+    await expect(page.getByText('e2e-note').first()).toBeVisible();
+    await context.close();
+});
+
+test('W11 member: the secretariat edits a member and the change shows on the profile', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.secretariat);
+    const found = await (await page.request.get('/quick-search?q=Girard')).json() as { name: string; url: string }[];
+    const profile = found.find((p) => p.name.startsWith('GIRARD Thomas'))?.url ?? '';
+    expect(profile).toMatch(/\/personnel\/\d+$/);
+    await page.goto(profile.replace(/\/?$/, '/edit'));
+    // The field sits in another tab of the edit form.
+    await page.locator('input[name="P_CITY"]').evaluate((i) => {
+        (i as HTMLInputElement).value = 'Crest-e2e';
+        i.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await Promise.all([page.waitForResponse((r) => r.request().method() === 'POST' && /\/personnel\/\d+$/.test(r.url())), page.locator('#editForm button[type="submit"]').first().click()]);
+    await expect(page.getByText('Fiche personnel mise à jour.')).toBeVisible();
+    await page.goto(profile);
+    await expect(page.getByText('Crest-e2e').first()).toBeVisible();
+    await context.close();
+});
+
+test('W1 member: signs up for an upcoming activity and unregisters', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.membre);
+    page.on('dialog', (dialog) => dialog.accept());
+    await page.goto('/events');
+    // Rows open their activity through data-href (ob-table), some cells hold links.
+    const links = await page.evaluate(() => [...new Set([
+        ...Array.from(document.querySelectorAll<HTMLElement>('tbody tr[data-href]')).map((r) => r.dataset.href ?? ''),
+        ...Array.from(document.querySelectorAll<HTMLAnchorElement>('tbody a[href*="/events/"]')).map((a) => a.href),
+    ].filter((h) => /\/events\/\d+$/.test(h)))]);
+    let found = false;
+    for (const href of links) {
+        await page.goto(href);
+        const register = page.locator('form[action$="/registration"] button[type="submit"]', { hasText: "Je m'inscris" });
+        if (!(await register.count())) continue;
+        const instructions = page.locator('#selfInstructions');
+        if (await instructions.count()) await instructions.check();
+        await Promise.all([page.waitForURL(href), register.click()]);
+        await expect(page.getByText('Vous êtes inscrit(e) à cette activité.')).toBeVisible();
+        await page.locator('form[action$="/registration"] button[type="submit"]', { hasText: 'Me désinscrire' }).click();
+        await expect(page.locator('form[action$="/registration"] button', { hasText: "Je m'inscris" })).toBeVisible();
+        found = true;
+        break;
+    }
+    expect(found, 'an upcoming activity open to the member').toBe(true);
+    await context.close();
+});

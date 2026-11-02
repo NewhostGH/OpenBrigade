@@ -1,3 +1,8 @@
+/* Cascade order of the Transition design (UI migration plan §3): layers decide,
+   not specificity. Files move into their layer as they migrate; unlayered CSS
+   (the old look) still wins over every layer until phase 6 removes it. */
+@layer tokens, bootstrap, base, components, objects, pages, motion;
+
 @import 'bootstrap/dist/css/bootstrap.min.css';
 @import '@fortawesome/fontawesome-free/css/all.min.css';
 

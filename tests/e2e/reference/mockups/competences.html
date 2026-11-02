@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hiérarchies de compétences | OpenBrigade</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="skeuo.css">
+    <script src="shell.js"></script>
+</head>
+<body>
+<main class="mx-2 mx-sm-3 mt-3">
+<div class="sk-pagebar"><nav class="sk-breadcrumb" aria-label="Fil d'Ariane"><a href="index.html" title="Accueil" aria-label="Accueil"><i class="fas fa-home" aria-hidden="true"></i></a><i class="fas fa-chevron-right" aria-hidden="true"></i><a href="#">Administration</a><i class="fas fa-chevron-right" aria-hidden="true"></i><a href="#">Paramétrage</a><i class="fas fa-chevron-right" aria-hidden="true"></i><span>Hiérarchies de compétences</span></nav></div>
+<div class="row g-3">
+    <div class="col-xxl-4 d-flex flex-column gap-3">
+        <div class="sk-note"><div class="sk-note-title"><i class="fas fa-lightbulb me-1" aria-hidden="true"></i> Comment ça marche</div><p>Une hiérarchie classe des compétences par niveau croissant. Le niveau supérieur implique les niveaux inférieurs : un titulaire du PSE2 compte aussi comme PSE1 et PSC1.</p></div>
+        <div class="card">
+    <div class="card-header d-flex align-items-center gap-2"><span class="sk-mod"><i class="fas fa-plus" aria-hidden="true"></i></span><span class="me-auto">Nouvelle hiérarchie</span></div>
+    <div class="card-body"><div class="row g-3 mb-3"><div class="col-5"><label class="form-label small">Code</label><input class="form-control" type="text" value="" placeholder="ex. SAP"></div><div class="col-7"><label class="form-label small">Description</label><input class="form-control" type="text" value="" placeholder="ex. Secourisme"></div></div>
+            <ul class="list-group mb-3"><li class="list-group-item sk-setting"><div><div class="fw-semibold">Masquer les compétences inférieures</div><div class="small text-muted">Seul le plus haut niveau apparaît sur la fiche.</div></div><div class="form-check form-switch sk-switch-only"><input class="form-check-input" type="checkbox" role="switch" aria-label="Masquer les compétences inférieures" checked></div></li><li class="list-group-item sk-setting"><div><div class="fw-semibold">Prolonger les compétences inférieures</div><div class="small text-muted">Recycler un niveau prolonge les niveaux en dessous.</div></div><div class="form-check form-switch sk-switch-only"><input class="form-check-input" type="checkbox" role="switch" aria-label="Prolonger les compétences inférieures" checked></div></li><li class="list-group-item sk-setting"><div><div class="fw-semibold">Prolongation obligatoire</div><div class="small text-muted">Un niveau expire si le niveau supérieur expire.</div></div><div class="form-check form-switch sk-switch-only"><input class="form-check-input" type="checkbox" role="switch" aria-label="Prolongation obligatoire"></div></li></ul>
+            <button class="btn btn-success w-100" type="button" data-sk-toast="Hiérarchie ajoutée."><i class="fas fa-plus me-1" aria-hidden="true"></i> Ajouter</button></div>
+</div>
+    </div>
+    <div class="col-xxl-8">
+        <div class="card sk-sheet">
+    <div class="card-header d-flex align-items-center gap-2"><span class="sk-mod"><i class="fas fa-stream" aria-hidden="true"></i></span><span class="me-auto">Hiérarchies (4)</span><input class="form-control form-control-sm w-auto" type="search" placeholder="Rechercher…" aria-label="Rechercher"></div>
+    <div class="p-0"><div class="table-responsive"><table class="table align-middle mb-0 sk-stack"><thead><tr><th>Hiérarchie</th><th title="Masquer les compétences inférieures">Masquer</th><th title="Prolonger les compétences inférieures">Prolonger</th><th title="Prolongation obligatoire">Obligatoire</th><th>Compétences (niveau croissant)</th><th></th></tr></thead><tbody><tr>
+    <td><code class="fw-bold">SAP</code><div class="small fw-semibold">Secourisme</div></td>
+    <td data-label="Masquer"><div class="form-check form-switch sk-switch-only"><input class="form-check-input" type="checkbox" role="switch" aria-label="Masquer les compétences inférieures" checked></div></td>
+    <td data-label="Prolonger"><div class="form-check form-switch sk-switch-only"><input class="form-check-input" type="checkbox" role="switch" aria-label="Prolonger les compétences inférieures" checked></div></td>
+    <td data-label="Obligatoire"><div class="form-check form-switch sk-switch-only"><input class="form-check-input" type="checkbox" role="switch" aria-label="Prolongation obligatoire" checked></div></td>
+    <td style="min-width:14rem" data-label="Compétences">
+        <div class="d-flex flex-wrap align-items-center gap-1 mb-2"><span class="sk-chip"><b>Niv.1</b><span>PSC1</span><button type="button" title="Retirer" aria-label="Retirer PSC1"><i class="fas fa-times" aria-hidden="true"></i></button></span><i class="fas fa-angle-right small opacity-50" aria-hidden="true"></i><span class="sk-chip"><b>Niv.2</b><span>PSE1</span><button type="button" title="Retirer" aria-label="Retirer PSE1"><i class="fas fa-times" aria-hidden="true"></i></button></span><i class="fas fa-angle-right small opacity-50" aria-hidden="true"></i><span class="sk-chip"><b>Niv.3</b><span>PSE2</span><button type="button" title="Retirer" aria-label="Retirer PSE2"><i class="fas fa-times" aria-hidden="true"></i></button></span><i class="fas fa-angle-right small opacity-50" aria-hidden="true"></i><span class="sk-chip"><b>Niv.4</b><span>FPSE</span><button type="button" title="Retirer" aria-label="Retirer FPSE"><i class="fas fa-times" aria-hidden="true"></i></button></span></div>
+        <div class="input-group input-group-sm" style="max-width:20rem"><select class="form-select" aria-label="Compétence"><option>- compétence -</option><optgroup label="Secourisme"><option>PSC1</option><option>PSE1</option><option>PSE2</option></optgroup><optgroup label="Incendie"><option>INC1</option><option>CA</option></optgroup><optgroup label="Conduite"><option>PL</option><option>COD1</option></optgroup></select><input class="form-control" type="number" value="5" min="1" max="99" style="max-width:4.5rem" aria-label="Niveau"><button class="btn btn-success" type="button" title="Ajouter" aria-label="Ajouter" data-chip-add><i class="fas fa-plus" aria-hidden="true"></i></button></div>
+    </td>
+    <td class="text-end text-nowrap"><button class="btn btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#editHier" title="Modifier" aria-label="Modifier"><i class="fas fa-pen" aria-hidden="true"></i></button> <button class="btn btn-sm btn-outline-danger" type="button" title="Supprimer" aria-label="Supprimer"><i class="fas fa-trash" aria-hidden="true"></i></button></td>
+</tr><tr>
+    <td><code class="fw-bold">INC</code><div class="small fw-semibold">Incendie</div></td>
+    <td data-label="Masquer"><div class="form-check form-switch sk-switch-only"><input class="form-check-input" type="checkbox" role="switch" aria-label="Masquer les compétences inférieures" checked></div></td>
+    <td data-label="Prolonger"><div class="form-check form-switch sk-switch-only"><input class="form-check-input" type="checkbox" role="switch" aria-label="Prolonger les compétences inférieures"></div></td>
+    <td data-label="Obligatoire"><div class="form-check form-switch sk-switch-only"><input class="form-check-input" type="checkbox" role="switch" aria-label="Prolongation obligatoire" checked></div></td>
+    <td style="min-width:14rem" data-label="Compétences">
+        <div class="d-flex flex-wrap align-items-center gap-1 mb-2"><span class="sk-chip"><b>Niv.1</b><span>INC1</span><button type="button" title="Retirer" aria-label="Retirer INC1"><i class="fas fa-times" aria-hidden="true"></i></button></span><i class="fas fa-angle-right small opacity-50" aria-hidden="true"></i><span class="sk-chip"><b>Niv.2</b><span>INC2</span><button type="button" title="Retirer" aria-label="Retirer INC2"><i class="fas fa-times" aria-hidden="true"></i></button></span><i class="fas fa-angle-right small opacity-50" aria-hidden="true"></i><span class="sk-chip"><b>Niv.3</b><span>CA</span><button type="button" title="Retirer" aria-label="Retirer CA"><i class="fas fa-times" aria-hidden="true"></i></button></span><i class="fas fa-angle-right small opacity-50" aria-hidden="true"></i><span class="sk-chip"><b>Niv.4</b><span>CG</span><button type="button" title="Retirer" aria-label="Retirer CG"><i class="fas fa-times" aria-hidden="true"></i></button></span></div>
+        <div class="input-group input-group-sm" style="max-width:20rem"><select class="form-select" aria-label="Compétence"><option>- compétence -</option><optgroup label="Secourisme"><option>PSC1</option><option>PSE1</option><option>PSE2</option></optgroup><optgroup label="Incendie"><option>INC1</option><option>CA</option></optgroup><optgroup label="Conduite"><option>PL</option><option>COD1</option></optgroup></select><input class="form-control" type="number" value="5" min="1" max="99" style="max-width:4.5rem" aria-label="Niveau"><button class="btn btn-success" type="button" title="Ajouter" aria-label="Ajouter" data-chip-add><i class="fas fa-plus" aria-hidden="true"></i></button></div>
+    </td>
+    <td class="text-end text-nowrap"><button class="btn btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#editHier" title="Modifier" aria-label="Modifier"><i class="fas fa-pen" aria-hidden="true"></i></button> <button class="btn btn-sm btn-outline-danger" type="button" title="Supprimer" aria-label="Supprimer"><i class="fas fa-trash" aria-hidden="true"></i></button></td>
+</tr><tr>
+    <td><code class="fw-bold">COND</code><div class="small fw-semibold">Conduite</div></td>
+    <td data-label="Masquer"><div class="form-check form-switch sk-switch-only"><input class="form-check-input" type="checkbox" role="switch" aria-label="Masquer les compétences inférieures"></div></td>
+    <td data-label="Prolonger"><div class="form-check form-switch sk-switch-only"><input class="form-check-input" type="checkbox" role="switch" aria-label="Prolonger les compétences inférieures" checked></div></td>
+    <td data-label="Obligatoire"><div class="form-check form-switch sk-switch-only"><input class="form-check-input" type="checkbox" role="switch" aria-label="Prolongation obligatoire"></div></td>
+    <td style="min-width:14rem" data-label="Compétences">
+        <div class="d-flex flex-wrap align-items-center gap-1 mb-2"><span class="sk-chip"><b>Niv.1</b><span>VL</span><button type="button" title="Retirer" aria-label="Retirer VL"><i class="fas fa-times" aria-hidden="true"></i></button></span><i class="fas fa-angle-right small opacity-50" aria-hidden="true"></i><span class="sk-chip"><b>Niv.2</b><span>PL</span><button type="button" title="Retirer" aria-label="Retirer PL"><i class="fas fa-times" aria-hidden="true"></i></button></span><i class="fas fa-angle-right small opacity-50" aria-hidden="true"></i><span class="sk-chip"><b>Niv.3</b><span>COD1</span><button type="button" title="Retirer" aria-label="Retirer COD1"><i class="fas fa-times" aria-hidden="true"></i></button></span></div>
+        <div class="input-group input-group-sm" style="max-width:20rem"><select class="form-select" aria-label="Compétence"><option>- compétence -</option><optgroup label="Secourisme"><option>PSC1</option><option>PSE1</option><option>PSE2</option></optgroup><optgroup label="Incendie"><option>INC1</option><option>CA</option></optgroup><optgroup label="Conduite"><option>PL</option><option>COD1</option></optgroup></select><input class="form-control" type="number" value="4" min="1" max="99" style="max-width:4.5rem" aria-label="Niveau"><button class="btn btn-success" type="button" title="Ajouter" aria-label="Ajouter" data-chip-add><i class="fas fa-plus" aria-hidden="true"></i></button></div>
+    </td>
+    <td class="text-end text-nowrap"><button class="btn btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#editHier" title="Modifier" aria-label="Modifier"><i class="fas fa-pen" aria-hidden="true"></i></button> <button class="btn btn-sm btn-outline-danger" type="button" title="Supprimer" aria-label="Supprimer"><i class="fas fa-trash" aria-hidden="true"></i></button></td>
+</tr><tr>
+    <td><code class="fw-bold">CYNO</code><div class="small fw-semibold">Cynotechnie</div></td>
+    <td data-label="Masquer"><div class="form-check form-switch sk-switch-only"><input class="form-check-input" type="checkbox" role="switch" aria-label="Masquer les compétences inférieures"></div></td>
+    <td data-label="Prolonger"><div class="form-check form-switch sk-switch-only"><input class="form-check-input" type="checkbox" role="switch" aria-label="Prolonger les compétences inférieures"></div></td>
+    <td data-label="Obligatoire"><div class="form-check form-switch sk-switch-only"><input class="form-check-input" type="checkbox" role="switch" aria-label="Prolongation obligatoire"></div></td>
+    <td style="min-width:14rem" data-label="Compétences">
+        <div class="d-flex flex-wrap align-items-center gap-1 mb-2"><span class="sk-chip"><b>Niv.1</b><span>CYN1</span><button type="button" title="Retirer" aria-label="Retirer CYN1"><i class="fas fa-times" aria-hidden="true"></i></button></span><i class="fas fa-angle-right small opacity-50" aria-hidden="true"></i><span class="sk-chip"><b>Niv.2</b><span>CYN2</span><button type="button" title="Retirer" aria-label="Retirer CYN2"><i class="fas fa-times" aria-hidden="true"></i></button></span></div>
+        <div class="input-group input-group-sm" style="max-width:20rem"><select class="form-select" aria-label="Compétence"><option>- compétence -</option><optgroup label="Secourisme"><option>PSC1</option><option>PSE1</option><option>PSE2</option></optgroup><optgroup label="Incendie"><option>INC1</option><option>CA</option></optgroup><optgroup label="Conduite"><option>PL</option><option>COD1</option></optgroup></select><input class="form-control" type="number" value="3" min="1" max="99" style="max-width:4.5rem" aria-label="Niveau"><button class="btn btn-success" type="button" title="Ajouter" aria-label="Ajouter" data-chip-add><i class="fas fa-plus" aria-hidden="true"></i></button></div>
+    </td>
+    <td class="text-end text-nowrap"><button class="btn btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#editHier" title="Modifier" aria-label="Modifier"><i class="fas fa-pen" aria-hidden="true"></i></button> <button class="btn btn-sm btn-outline-danger" type="button" title="Supprimer" aria-label="Supprimer"><i class="fas fa-trash" aria-hidden="true"></i></button></td>
+</tr></tbody></table></div></div>
+</div>
+    </div>
+</div>
+
+<div class="modal fade" id="editHier" tabindex="-1" aria-labelledby="editHierTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down"><div class="modal-content">
+        <div class="modal-header"><h2 class="modal-title h5" id="editHierTitle"><i class="fas fa-pen me-1" aria-hidden="true"></i> Modifier la hiérarchie SAP</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
+        <div class="modal-body">
+            <div class="row g-3 mb-3"><div class="col-5"><label class="form-label small">Code</label><input class="form-control" type="text" value="SAP"></div><div class="col-7"><label class="form-label small">Description</label><input class="form-control" type="text" value="Secourisme"></div></div>
+            <ul class="list-group"><li class="list-group-item sk-setting"><div><div class="fw-semibold">Masquer les compétences inférieures</div><div class="small text-muted">Seul le plus haut niveau apparaît sur la fiche.</div></div><div class="form-check form-switch sk-switch-only"><input class="form-check-input" type="checkbox" role="switch" aria-label="Masquer les compétences inférieures" checked></div></li><li class="list-group-item sk-setting"><div><div class="fw-semibold">Prolonger les compétences inférieures</div><div class="small text-muted">Recycler un niveau prolonge les niveaux en dessous.</div></div><div class="form-check form-switch sk-switch-only"><input class="form-check-input" type="checkbox" role="switch" aria-label="Prolonger les compétences inférieures" checked></div></li><li class="list-group-item sk-setting"><div><div class="fw-semibold">Prolongation obligatoire</div><div class="small text-muted">Un niveau expire si le niveau supérieur expire.</div></div><div class="form-check form-switch sk-switch-only"><input class="form-check-input" type="checkbox" role="switch" aria-label="Prolongation obligatoire"></div></li></ul>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn" data-bs-dismiss="modal">Annuler</button><button type="button" class="btn btn-primary" data-bs-dismiss="modal" data-sk-toast="Hiérarchie enregistrée."><i class="fas fa-save me-1" aria-hidden="true"></i> Enregistrer</button></div>
+    </div></div>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

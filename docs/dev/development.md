@@ -260,6 +260,29 @@ composer analyse            # PHPStan / Larastan, level 5
 composer test               # Pest test suite
 ```
 
+```bash
+npm run lint-i18n           # hardcoded French text in Blade views (pre-commit hook)
+npm run lint-css            # Stylelint: tokens only, specificity <= 0,3,0, no !important (pre-commit hook, CI)
+```
+
+`stylelint.config.mjs` lists the files still in the old look in `LEGACY`; a file leaves the
+list when its page moves to the Transition design.
+
+### Browser tests
+
+Run with `.remote/e2e.sh` (reseeds the stack, then Playwright in its container on the Docker
+host) or `npx playwright test` against a disposable stack: the workflows write data.
+
+- Personas: `DemoScenarioSeeder` plus `PersonaSeeder` (chef.garde, salarie.valence, auditeur),
+  password `Brigade-Test-2026!`; map in `tests/e2e/support/personas.ts`.
+- Each persona logs in once (`storage/e2e/auth`); when the login rate limit (Sécurité ▸
+  Renforcement) is hit, the setup waits a minute.
+- `tests/e2e/characterization/crawl.spec.ts` visits every menu page per persona and viewport:
+  status, JavaScript errors, overflow; screenshots and axe reports in
+  `storage/e2e/reference/{variant}/{viewport}/{login}`.
+- `tests/e2e/characterization/workflows.spec.ts`: the §6 workflows of the UI migration plan.
+- `tests/e2e/reference/mockups`: frozen copy of the Transition mockups (`SHA256SUMS`).
+
 `tests/Feature/ConventionsTest.php` mechanically enforces the most important
 [conventions](conventions.md) (no inline `<style>`, legacy refs flagged, no missing
 `/legacy/` prefix). Keep it green.

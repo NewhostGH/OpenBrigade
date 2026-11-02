@@ -1,0 +1,1948 @@
+/*
+|--------------------------------------------------------------------------
+| OpenBrigade "Transition" skin (mockup)
+|--------------------------------------------------------------------------
+|
+| A thin layer loaded after Bootstrap 5.3. Markup stays plain Bootstrap;
+| the extra sk-* classes are listed in section 4.
+| Each variant is a block of tokens. To make a new one, copy a block and
+| change values. No component rule needs to change.
+|
+*/
+
+/* 1. Base variant: Transition ============================================== */
+
+:root,
+[data-theme="soft"] {
+    --sk-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --sk-heading-font: var(--sk-font);
+    --sk-radius: 14px;
+    --sk-radius-sm: 10px;
+    --sk-nav-h: 52px;
+    --sk-side-w: 236px;
+    --sk-rail-w: 64px;
+
+    --sk-page-bg:
+        radial-gradient(circle at 1px 1px, rgba(15, 23, 42, 0.035) 1px, transparent 0) 0 0 / 4px 4px,
+        linear-gradient(160deg, #eef1f6, #e2e6ee);
+    --sk-text: #1f2430;
+    --sk-muted: #5b6575;
+    --sk-emboss: 0 1px 0 rgba(255, 255, 255, 0.9);
+    --sk-highlight: rgba(255, 255, 255, 0.95);
+    --sk-drop: rgba(15, 23, 42, 0.12);
+    --sk-ink-shadow: 0 -1px 0 rgba(0, 0, 0, 0.2);
+    --sk-gloss: linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.05) 55%, rgba(0, 0, 0, 0.08));
+    --sk-icon-gloss:
+        radial-gradient(ellipse 140% 90% at 50% -20%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12) 60%, transparent 61%),
+        linear-gradient(rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0.22));
+
+    --sk-bar-bg: linear-gradient(rgba(255, 255, 255, 0.88), rgba(238, 240, 246, 0.8));
+    --sk-bar-border: rgba(15, 23, 42, 0.12);
+    --sk-bar-highlight: #fff;
+    --sk-bar-text: #2b2350;
+    --sk-bar-text-shadow: 0 1px 0 #fff;
+    --sk-bar-blur: saturate(180%) blur(16px);
+    --sk-bar-btn-bg: var(--sk-control-bg);
+    --sk-bar-btn-border: var(--sk-control-border);
+
+    --sk-side-bg: linear-gradient(90deg, rgba(255, 255, 255, 0.8), rgba(244, 246, 250, 0.8));
+    --sk-side-border: rgba(15, 23, 42, 0.1);
+    --sk-side-text: #3a4252;
+    --sk-side-title: #8a93a3;
+    --sk-side-text-shadow: 0 1px 0 #fff;
+    --sk-side-active-bg: linear-gradient(#fff, #eceef4);
+    --sk-side-active-text: #2b2350;
+    --sk-side-active-icon: #fa7070;
+    --sk-side-active-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.07);
+
+    --sk-surface: linear-gradient(#fff, #fafbfc);
+    --sk-surface-border: rgba(15, 23, 42, 0.11);
+    --sk-surface-shadow: inset 0 1px 0 #fff, 0 1px 1px rgba(15, 23, 42, 0.08), 0 10px 24px -8px rgba(15, 23, 42, 0.18);
+    --sk-surface-blur: none;
+    --sk-divider: #e9ecf1;
+    --sk-header-bg: linear-gradient(#fff, #f0f2f6);
+    --sk-header-text: #1f2430;
+    --sk-header-text-shadow: 0 1px 0 #fff;
+
+    --sk-control-bg: linear-gradient(#fff, #e9ecf2);
+    --sk-control-border: #c9ced8;
+    --sk-control-text: #2b2350;
+    --sk-control-text-shadow: 0 1px 0 #fff;
+    --sk-primary-bg: linear-gradient(#6a62a4, #3a3170 55%, #2b2350);
+    --sk-primary-border: #1f1940;
+    --sk-success-bg: linear-gradient(#5cc77d, #2f9e55 55%, #23874a);
+    --sk-success-border: #1a6338;
+    --sk-danger-bg: linear-gradient(#ec7a72, #cf3b30 55%, #b52d23);
+    --sk-danger-border: #7d1d14;
+    --sk-seg-active-bg: linear-gradient(#fff, #f4f5f9);
+    --sk-seg-active-text: #2b2350;
+
+    --sk-inset-bg: #fbfcfd;
+    --sk-inset-border: #cdd2db;
+    --sk-inset-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.12), 0 1px 0 #fff;
+    --sk-focus: rgba(91, 82, 160, 0.3);
+    --sk-switch-on: #2fb35a;
+    --sk-check-on: #3a3170;
+    --sk-stripe: rgba(43, 35, 80, 0.025);
+
+    --sk-display-font: var(--sk-font);
+    --sk-display-text: var(--sk-text);
+    --sk-display-text-shadow: 0 1px 0 #fff;
+    --sk-date-top: linear-gradient(#ef6b62, #c0392b);
+
+    --mod: #2b2350;
+    --sk-gicon: 1.2rem;
+
+    /* Paper sheet behind tables. */
+    --sk-sheet-bg: #fffefa;
+    --sk-sheet-grid: none;
+    --sk-sheet-text: #1f2430;
+    --sk-sheet-ink: #2b3a67;
+    --sk-sheet-rule: rgba(70, 110, 190, 0.22);
+    --sk-sheet-margin: rgba(220, 70, 70, 0.45);
+    --sk-sheet-hole: rgba(15, 23, 42, 0.14);
+    --sk-sheet-under-1: #f5f4ef;
+    --sk-sheet-under-2: #ebe9e2;
+    --sk-sheet-mark: rgba(255, 222, 60, 0.45);
+
+    /* Sticky note. */
+    --sk-note-bg: linear-gradient(#fff8c8, #fdee9c);
+    --sk-note-text: #5a4810;
+
+    --bs-primary: #2b2350;
+    --bs-primary-rgb: 43, 35, 80;
+}
+
+/* 2. Dark variant =============================================================== */
+
+/* Nuit: dark Transition for night shifts. */
+[data-theme="nuit"] {
+    --sk-page-bg:
+        radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.025) 1px, transparent 0) 0 0 / 4px 4px,
+        linear-gradient(160deg, #1d212a, #13161c);
+    --sk-text: #e6e8ee;
+    --sk-muted: #9aa3b2;
+    --sk-emboss: 0 -1px 0 rgba(0, 0, 0, 0.6);
+    --sk-highlight: rgba(255, 255, 255, 0.07);
+    --sk-drop: rgba(0, 0, 0, 0.5);
+    --sk-ink-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4);
+
+    --sk-bar-bg: linear-gradient(rgba(46, 50, 61, 0.92), rgba(32, 35, 43, 0.88));
+    --sk-bar-border: rgba(0, 0, 0, 0.6);
+    --sk-bar-highlight: rgba(255, 255, 255, 0.08);
+    --sk-bar-text: #eef0f4;
+    --sk-bar-text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6);
+
+    --sk-side-bg: linear-gradient(90deg, rgba(31, 34, 42, 0.92), rgba(26, 29, 36, 0.92));
+    --sk-side-border: rgba(0, 0, 0, 0.5);
+    --sk-side-text: #c3c9d4;
+    --sk-side-title: #737c8c;
+    --sk-side-text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6);
+    --sk-side-active-bg: linear-gradient(#3b404c, #30343f);
+    --sk-side-active-text: #fff;
+    --sk-side-active-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.5);
+
+    --sk-surface: linear-gradient(#2a2e38, #252932);
+    --sk-surface-border: rgba(0, 0, 0, 0.55);
+    --sk-surface-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 24px -8px rgba(0, 0, 0, 0.6);
+    --sk-divider: rgba(255, 255, 255, 0.07);
+    --sk-header-bg: linear-gradient(#333845, #2a2e38);
+    --sk-header-text: #e6e8ee;
+    --sk-header-text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6);
+
+    --sk-control-bg: linear-gradient(#474d5a, #363b46);
+    --sk-control-border: #15181d;
+    --sk-control-text: #eef0f4;
+    --sk-control-text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6);
+    --sk-primary-bg: linear-gradient(#8a82d0, #5a50a6 55%, #4a418a);
+    --sk-primary-border: #14102b;
+    --sk-seg-active-bg: linear-gradient(#5a6070, #474d5a);
+    --sk-seg-active-text: #fff;
+
+    --sk-inset-bg: #1a1d24;
+    --sk-inset-border: #0e1014;
+    --sk-inset-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.05);
+    --sk-focus: rgba(138, 130, 208, 0.35);
+    --sk-check-on: #6a62b0;
+    --sk-stripe: rgba(255, 255, 255, 0.02);
+    --sk-display-text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6);
+
+    --mod: #8a82d0;
+
+    /* Blueprint sheet. */
+    --sk-sheet-bg: #1c3760;
+    --sk-sheet-grid:
+        linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 18px 18px,
+        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 18px 18px;
+    --sk-sheet-text: #e8f0ff;
+    --sk-sheet-ink: #a9c8ff;
+    --sk-sheet-rule: rgba(170, 200, 255, 0.2);
+    --sk-sheet-margin: rgba(255, 140, 140, 0.45);
+    --sk-sheet-hole: rgba(0, 0, 0, 0.4);
+    --sk-sheet-under-1: #183152;
+    --sk-sheet-under-2: #132844;
+    --sk-sheet-mark: rgba(120, 190, 255, 0.2);
+
+    --sk-note-bg: linear-gradient(#4d4426, #3e3720);
+    --sk-note-text: #f3e7b5;
+
+    --bs-primary: #6a62b0;
+    --bs-primary-rgb: 106, 98, 176;
+}
+
+/* 3. Bootstrap components =================================================== */
+
+[data-theme] {
+    --bs-body-font-family: var(--sk-font);
+    --bs-body-color: var(--sk-text);
+    --bs-secondary-color: var(--sk-muted);
+    --bs-border-color: var(--sk-divider);
+    --bs-border-radius: var(--sk-radius-sm);
+    --bs-border-radius-lg: var(--sk-radius);
+}
+
+body {
+    min-height: 100vh;
+    background: var(--sk-page-bg);
+    background-attachment: fixed;
+}
+
+h1, h2, h3, h4, .form-label, .card-header, .modal-title {
+    font-family: var(--sk-heading-font);
+    text-shadow: var(--sk-emboss);
+}
+
+.card,
+.sk-panel,
+.modal-content,
+.dropdown-menu {
+    background: var(--sk-surface);
+    border: 1px solid var(--sk-surface-border);
+    border-radius: var(--sk-radius);
+    box-shadow: var(--sk-surface-shadow);
+    backdrop-filter: var(--sk-surface-blur);
+    color: var(--sk-text);
+}
+
+.card { overflow: hidden; }
+
+.dropdown-menu {
+    --bs-dropdown-link-color: var(--sk-text);
+    --bs-dropdown-link-hover-bg: rgba(127, 127, 127, 0.12);
+    --bs-dropdown-link-active-bg: var(--sk-check-on);
+    border-radius: var(--sk-radius-sm);
+    box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.35);
+}
+
+.card-header,
+.card-footer,
+.modal-header,
+.modal-footer,
+.table thead th,
+.table .sk-group th {
+    background: var(--sk-header-bg);
+    color: var(--sk-header-text);
+    text-shadow: var(--sk-header-text-shadow);
+    border-color: var(--sk-surface-border);
+    box-shadow: inset 0 1px 0 var(--sk-highlight);
+}
+
+.card-header { font-weight: 600; }
+
+.list-group-item {
+    background: transparent;
+    color: var(--sk-text);
+    border-color: var(--sk-divider);
+}
+
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--sk-text);
+    --bs-table-striped-bg: var(--sk-stripe);
+    --bs-table-striped-color: var(--sk-text);
+    --bs-table-hover-bg: rgba(127, 127, 127, 0.08);
+    --bs-table-hover-color: var(--sk-text);
+    --bs-table-border-color: var(--sk-divider);
+    margin: 0;
+}
+
+.table thead th {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* Buttons: every variant only reassigns the four --sk-btn-* tokens. */
+.btn {
+    --sk-btn-bg: var(--sk-control-bg);
+    --sk-btn-border: var(--sk-control-border);
+    --sk-btn-text: var(--sk-control-text);
+    --sk-btn-text-shadow: var(--sk-control-text-shadow);
+    --bs-btn-bg: transparent;
+    --bs-btn-hover-bg: transparent;
+    --bs-btn-active-bg: transparent;
+    --bs-btn-disabled-bg: transparent;
+    --bs-btn-color: var(--sk-btn-text);
+    --bs-btn-hover-color: var(--sk-btn-text);
+    --bs-btn-active-color: var(--sk-btn-text);
+    --bs-btn-disabled-color: var(--sk-btn-text);
+    --bs-btn-border-color: var(--sk-btn-border);
+    --bs-btn-hover-border-color: var(--sk-btn-border);
+    --bs-btn-active-border-color: var(--sk-btn-border);
+    --bs-btn-disabled-border-color: var(--sk-btn-border);
+    --bs-btn-focus-box-shadow: 0 0 0 3px var(--sk-focus);
+    background-image: var(--sk-btn-bg);
+    text-shadow: var(--sk-btn-text-shadow);
+    box-shadow: inset 0 1px 0 var(--sk-highlight), 0 1px 1px var(--sk-drop);
+    font-weight: 600;
+}
+
+.btn-primary,
+.btn-success,
+.btn-danger {
+    --sk-btn-text: #fff;
+    --sk-btn-text-shadow: var(--sk-ink-shadow);
+}
+
+.btn-primary { --sk-btn-bg: var(--sk-primary-bg); --sk-btn-border: var(--sk-primary-border); }
+.btn-success { --sk-btn-bg: var(--sk-success-bg); --sk-btn-border: var(--sk-success-border); }
+.btn-danger { --sk-btn-bg: var(--sk-danger-bg); --sk-btn-border: var(--sk-danger-border); }
+.btn-outline-danger { --sk-btn-text: var(--bs-danger); }
+
+.sk-navbar .btn {
+    --sk-btn-bg: var(--sk-bar-btn-bg);
+    --sk-btn-border: var(--sk-bar-btn-border);
+    --sk-btn-text: var(--sk-bar-text);
+    --sk-btn-text-shadow: var(--sk-bar-text-shadow);
+}
+
+.btn:hover { filter: brightness(1.05); }
+
+.btn.btn:active,
+.btn-check:checked + .btn {
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+/* Segmented control = a btn-group of radio buttons. */
+.btn-check:checked + .btn {
+    background-image: var(--sk-seg-active-bg);
+    color: var(--sk-seg-active-text);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.form-control,
+.form-select {
+    background-color: var(--sk-inset-bg);
+    border-color: var(--sk-inset-border);
+    box-shadow: var(--sk-inset-shadow);
+    color: var(--sk-text);
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--sk-inset-bg);
+    border-color: var(--sk-check-on);
+    box-shadow: var(--sk-inset-shadow), 0 0 0 3px var(--sk-focus);
+    color: var(--sk-text);
+}
+
+.form-control::placeholder { color: var(--sk-muted); opacity: 0.8; }
+
+.form-check-input {
+    background-color: var(--sk-inset-bg);
+    border-color: var(--sk-inset-border);
+    box-shadow: var(--sk-inset-shadow);
+}
+
+.form-check-input:checked {
+    background-color: var(--sk-check-on);
+    border-color: var(--sk-check-on);
+}
+
+.input-group-text {
+    background: var(--sk-header-bg);
+    border-color: var(--sk-inset-border);
+    color: var(--sk-muted);
+}
+
+/* Switch: inset track, glossy knob in both states. */
+.form-switch .form-check-input,
+.form-switch .form-check-input:focus,
+.form-switch .form-check-input:checked {
+    --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3cdefs%3e%3clinearGradient id='g' x2='0' y2='1'%3e%3cstop offset='0' stop-color='%23fff'/%3e%3cstop offset='1' stop-color='%23d4d6da'/%3e%3c/linearGradient%3e%3c/defs%3e%3ccircle r='3.5' fill='url(%23g)' stroke='%23999' stroke-width='.25'/%3e%3c/svg%3e");
+    width: 2.6em;
+    height: 1.4em;
+    margin-top: 0;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.form-switch .form-check-input:checked {
+    background-color: var(--sk-switch-on);
+    border-color: var(--sk-switch-on);
+}
+
+.form-switch { display: flex; align-items: center; gap: 0.5rem; }
+.form-switch .form-check-label { padding-left: 0.25rem; }
+
+/* Glossy color chips: works over any Bootstrap text-bg-* / bg-* class. */
+.badge,
+.progress-bar {
+    background-image: var(--sk-gloss);
+    text-shadow: var(--sk-ink-shadow);
+}
+
+.badge { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 1px rgba(0, 0, 0, 0.2); }
+
+.alert {
+    background-image: linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0));
+    border-radius: var(--sk-radius-sm);
+    box-shadow: inset 0 1px 0 var(--sk-highlight), 0 1px 2px var(--sk-drop);
+}
+
+.pagination {
+    --bs-pagination-bg: transparent;
+    --bs-pagination-color: var(--sk-control-text);
+    --bs-pagination-border-color: var(--sk-control-border);
+    --bs-pagination-hover-bg: transparent;
+    --bs-pagination-hover-color: var(--sk-control-text);
+    --bs-pagination-active-bg: transparent;
+    --bs-pagination-active-color: var(--sk-seg-active-text);
+    --bs-pagination-active-border-color: var(--sk-control-border);
+    --bs-pagination-focus-box-shadow: 0 0 0 3px var(--sk-focus);
+    margin: 0;
+}
+
+.page-link {
+    background-image: var(--sk-control-bg);
+    box-shadow: inset 0 1px 0 var(--sk-highlight);
+    text-shadow: var(--sk-control-text-shadow);
+    font-weight: 600;
+}
+
+.page-item.active .page-link {
+    background-image: var(--sk-seg-active-bg);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.modal-content { overflow: hidden; }
+
+/* 4. App shell =============================================================== */
+
+/* Navbar: fixed, frosted; on mobile the right side folds into a panel. */
+.sk-navbar {
+    min-height: var(--sk-nav-h);
+    padding: 0.35rem 0.75rem;
+    background: var(--sk-bar-bg);
+    border-bottom: 1px solid var(--sk-bar-border);
+    box-shadow: inset 0 1px 0 var(--sk-bar-highlight), 0 1px 4px rgba(0, 0, 0, 0.12);
+    color: var(--sk-bar-text);
+    text-shadow: var(--sk-bar-text-shadow);
+    backdrop-filter: var(--sk-bar-blur);
+}
+
+.sk-navbar .nav-link,
+.sk-navbar .navbar-text { color: var(--sk-bar-text); }
+
+.sk-siglets {
+    display: flex;
+    gap: 0.4rem;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.sk-siglet {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.35rem 0.2rem 0.65rem;
+    border: 1px solid var(--sk-bar-btn-border);
+    border-radius: 50rem;
+    background: var(--sk-bar-btn-bg);
+    box-shadow: inset 0 1px 0 var(--sk-highlight);
+    color: var(--sk-bar-text);
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.sk-siglet .btn-close { width: 0.5em; height: 0.5em; opacity: 0.5; filter: var(--sk-bar-close-filter, none); }
+.sk-siglet-hint { font-size: 0.8rem; opacity: 0.6; white-space: nowrap; }
+
+@media (max-width: 991.98px) {
+    .sk-navbar .navbar-collapse {
+        flex: 0 0 calc(100% + 1.5rem);
+        max-width: none;
+        margin: 0.5rem -0.75rem -0.35rem;
+        padding: 0.5rem 0.75rem 0.75rem;
+        border-top: 1px solid var(--sk-bar-border);
+    }
+}
+
+/* Sidebar: fixed column on desktop, Bootstrap offcanvas drawer below lg. */
+.sk-sidebar {
+    --bs-offcanvas-width: min(285px, 85vw);
+    background: var(--sk-side-bg);
+    border-right: 1px solid var(--sk-side-border);
+    backdrop-filter: saturate(160%) blur(20px);
+    color: var(--sk-side-text);
+}
+
+@media (min-width: 992px) {
+    .sk-sidebar {
+        position: fixed;
+        top: var(--sk-nav-h);
+        bottom: 0;
+        left: 0;
+        z-index: 1020;
+        width: var(--sk-side-w);
+        transition: width 200ms ease;
+    }
+    .sk-content { margin-left: var(--sk-side-w); transition: margin 200ms ease; }
+}
+
+.sk-sidebar .offcanvas-body {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 0.75rem;
+    overflow-y: auto;
+}
+
+.sk-side-search { position: relative; margin-bottom: 0.5rem; }
+.sk-side-search i { position: absolute; top: 50%; left: 0.75rem; transform: translateY(-50%); color: var(--sk-muted); font-size: 0.8rem; }
+.sk-side-search .form-control { padding-left: 2rem; border-radius: 50rem; }
+
+.sk-side-group {
+    font-size: 0.92rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.45rem 0.6rem;
+    border: 0;
+    border-radius: var(--sk-radius-sm);
+    background: none;
+    color: var(--sk-side-text);
+    text-shadow: var(--sk-side-text-shadow);
+    font-weight: 600;
+    text-align: left;
+}
+
+.sk-side-group:hover { background: rgba(127, 127, 127, 0.1); }
+.sk-side-group .sk-chevron { margin-left: auto; font-size: 0.7rem; opacity: 0.6; transition: transform 200ms; }
+.sk-side-group.collapsed .sk-chevron { transform: rotate(-90deg); }
+
+.sk-side-group .sk-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Sub-items hang from a guide line centered under the group icon. */
+.sk-side-list {
+    list-style: none;
+    margin: 0.1rem 0 0.4rem calc(0.6rem + var(--sk-gicon) / 2);
+    padding: 0 0 0 0.5rem;
+    border-left: 1px solid var(--sk-side-border);
+}
+
+.sk-side-list .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.35rem 0.5rem;
+    border-radius: var(--sk-radius-sm);
+    color: var(--sk-side-text);
+    text-shadow: var(--sk-side-text-shadow);
+    font-size: 0.85rem;
+    line-height: 1.3;
+}
+
+.sk-side-list .nav-link span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.sk-side-list .nav-link i:first-child { width: 1rem; text-align: center; opacity: 0.8; }
+.sk-side-list .nav-link:hover { background: rgba(127, 127, 127, 0.1); color: var(--sk-side-active-text); }
+
+.sk-side-list .nav-link.active {
+    background: var(--sk-side-active-bg);
+    color: var(--sk-side-active-text);
+    box-shadow: var(--sk-side-active-shadow);
+    font-weight: 600;
+}
+
+.sk-side-list .nav-link.active i:first-child { color: var(--sk-side-active-icon); opacity: 1; }
+
+.sk-pin {
+    margin-left: auto;
+    padding: 0 0.2rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 0.75rem;
+    opacity: 0;
+}
+
+.nav-link:hover .sk-pin, .sk-pin.pinned { opacity: 0.7; }
+.sk-pin.pinned { color: var(--sk-side-active-icon); }
+@media (hover: none) { .sk-pin { opacity: 0.35; } }
+
+.sk-side-collapse { margin-top: auto; padding-top: 0.5rem; border-top: 1px solid var(--sk-side-border); }
+
+/* Collapsed rail (desktop only). */
+@media (min-width: 992px) {
+    .sk-rail .sk-sidebar { width: var(--sk-rail-w); }
+    .sk-rail .sk-content { margin-left: var(--sk-rail-w); }
+    .sk-rail .sk-label,
+    .sk-rail .sk-chevron,
+    .sk-rail .sk-side-search,
+    .sk-rail .sk-side-list { display: none !important; }
+    .sk-rail .sk-side-group { justify-content: center; }
+}
+
+.sk-content { padding-top: var(--sk-nav-h); padding-bottom: 5rem; }
+
+/* Variant picker (mockup only). */
+.sk-picker {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 1040;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.4rem 0.4rem 0.8rem;
+    border-radius: 50rem;
+}
+
+@media (max-width: 575.98px) { .sk-picker label { display: none; } .sk-picker { right: 0.5rem; bottom: 0.5rem; } }
+
+/* 5. Page components ========================================================= */
+
+/* Breadcrumb as a raised pill strip. */
+.sk-breadcrumb {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    max-width: 100%;
+    margin-bottom: 0.75rem;
+    padding: 0.3rem 0.85rem;
+    border: 1px solid var(--sk-control-border);
+    border-radius: 50rem;
+    background: var(--sk-control-bg);
+    box-shadow: inset 0 1px 0 var(--sk-highlight), 0 1px 1px var(--sk-drop);
+    font-size: 0.85rem;
+    text-shadow: var(--sk-control-text-shadow);
+}
+
+.sk-breadcrumb a { color: var(--sk-control-text); text-decoration: none; font-weight: 600; }
+.sk-breadcrumb .fa-chevron-right { font-size: 0.6rem; opacity: 0.45; }
+.sk-breadcrumb span:last-child { color: var(--sk-muted); }
+
+/* Toolbar above lists: title row, filters row, secondary row. */
+.sk-panel { padding: 0.75rem 1rem; }
+.sk-panel + .sk-panel, .sk-panel + .card { margin-top: 0.75rem; }
+
+.sk-toolbar-title { font-family: var(--sk-heading-font); font-size: 1.25rem; font-weight: 600; text-shadow: var(--sk-emboss); }
+
+.sk-toolbar-secondary {
+    margin: 0.75rem -1rem -0.75rem;
+    padding: 0.5rem 1rem;
+    border-top: 1px solid var(--sk-divider);
+    border-radius: 0 0 var(--sk-radius) var(--sk-radius);
+    background: var(--sk-header-bg);
+    font-size: 0.85rem;
+}
+
+/* Segmented tabs (form tabs, view toggles). Scrolls sideways on mobile. */
+.sk-segmented {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 2px;
+    padding: 3px;
+    overflow-x: auto;
+    border: 1px solid var(--sk-inset-border);
+    border-radius: var(--sk-radius-sm);
+    background: var(--sk-inset-bg);
+    box-shadow: var(--sk-inset-shadow);
+    scrollbar-width: none;
+}
+
+.sk-segmented .nav-link {
+    flex: 1 0 auto;
+    padding: 0.4rem 0.9rem;
+    border-radius: calc(var(--sk-radius-sm) - 3px);
+    color: var(--sk-muted);
+    font-weight: 600;
+    white-space: nowrap;
+    text-align: center;
+}
+
+.sk-segmented .nav-link.active {
+    background: var(--sk-seg-active-bg);
+    color: var(--sk-seg-active-text);
+    box-shadow: inset 0 1px 0 var(--sk-highlight), 0 1px 2px var(--sk-drop), 0 0 0 1px var(--sk-control-border);
+    text-shadow: var(--sk-control-text-shadow);
+}
+
+/* Profile / detail layout: anchor menu + stacked cards.
+   Desktop: sticky left column. Mobile: sticky horizontal strip. */
+.sk-sidenav-layout { display: grid; gap: 1rem; }
+
+.sk-sidenav {
+    position: sticky;
+    top: calc(var(--sk-nav-h) + 0.5rem);
+    z-index: 5;
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.35rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.sk-sidenav a {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.45rem 0.7rem;
+    border-radius: var(--sk-radius-sm);
+    color: var(--sk-text);
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.sk-sidenav a i { width: 1rem; text-align: center; color: var(--sk-muted); }
+.sk-sidenav a .badge { margin-left: auto; }
+.sk-sidenav a.active { background: var(--sk-side-active-bg); box-shadow: var(--sk-side-active-shadow); font-weight: 600; }
+.sk-sidenav a.active i { color: var(--sk-side-active-icon); }
+
+@media (min-width: 992px) {
+    .sk-sidenav-layout { grid-template-columns: 220px minmax(0, 1fr); align-items: start; }
+    .sk-sidenav { flex-direction: column; }
+}
+
+[data-section] { scroll-margin-top: calc(var(--sk-nav-h) + 4.5rem); }
+
+/* Settings rows: label left, switch right (iOS settings list). */
+.sk-setting { display: flex; align-items: center; gap: 1rem; }
+.sk-setting > :first-child { margin-right: auto; }
+
+.sk-switch-only { min-height: 0; margin: 0; padding: 0; }
+.sk-switch-only .form-check-input { float: none; margin: 0; }
+
+/* Clickable photo square on forms. */
+.sk-photo {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 120px;
+    height: 120px;
+    flex-shrink: 0;
+    border: 1px solid var(--sk-inset-border);
+    border-radius: var(--sk-radius);
+    background: var(--sk-control-bg);
+    box-shadow: inset 0 1px 0 var(--sk-highlight), 0 2px 6px var(--sk-drop);
+    color: var(--sk-control-text);
+    font-size: 2.4rem;
+    font-weight: 700;
+    text-shadow: var(--sk-control-text-shadow);
+}
+
+.sk-photo .btn {
+    position: absolute;
+    right: -0.5rem;
+    bottom: -0.5rem;
+    width: 2.2rem;
+    height: 2.2rem;
+    padding: 0;
+    border-radius: 50%;
+}
+
+/* Hierarchy chip: "Niv.1 PSC1 x". */
+.sk-chip {
+    display: inline-flex;
+    align-items: stretch;
+    overflow: hidden;
+    border: 1px solid var(--sk-control-border);
+    border-radius: 50rem;
+    background: var(--sk-control-bg);
+    box-shadow: inset 0 1px 0 var(--sk-highlight), 0 1px 1px var(--sk-drop);
+    color: var(--sk-control-text);
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+    text-shadow: var(--sk-control-text-shadow);
+}
+
+.sk-chip > * { display: flex; align-items: center; padding: 0.15rem 0.5rem; }
+.sk-chip b { background: var(--sk-primary-bg); color: #fff; text-shadow: var(--sk-ink-shadow); font-size: 0.7rem; }
+.sk-chip button { border: 0; background: none; color: inherit; opacity: 0.5; padding-left: 0; }
+
+/* App-icon tile: <span class="sk-icon text-bg-primary"><i class="fas …"></i></span>. */
+.sk-icon {
+    --sk-icon-size: 44px;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: var(--sk-icon-size);
+    height: var(--sk-icon-size);
+    border-radius: 23%;
+    background-image: var(--sk-icon-gloss);
+    font-size: calc(var(--sk-icon-size) * 0.45);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        inset 0 -2px 3px rgba(0, 0, 0, 0.2),
+        0 0 0 1px rgba(0, 0, 0, 0.18),
+        0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.sk-icon i {
+    background: linear-gradient(#fff 35%, #d9dde4);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.35)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3));
+}
+
+.sk-icon.text-bg-light i,
+.sk-icon.text-bg-warning i {
+    background-image: linear-gradient(#5a606c, #1f2430);
+    filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.8));
+}
+
+.sk-icon-xs { --sk-icon-size: 24px; border-radius: 28%; }
+.sk-icon-sm { --sk-icon-size: 32px; }
+.sk-icon-lg { --sk-icon-size: 64px; }
+
+/* Counter. */
+.sk-display {
+    display: inline-block;
+    color: var(--sk-display-text);
+    text-shadow: var(--sk-display-text-shadow);
+    font: 700 1.6rem/1 var(--sk-display-font);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Tear-off calendar chip. */
+.sk-date {
+    width: 2.8rem;
+    flex-shrink: 0;
+    overflow: hidden;
+    text-align: center;
+    border: 1px solid var(--sk-surface-border);
+    border-radius: var(--sk-radius-sm);
+    background: linear-gradient(#fff, #eceef1);
+    box-shadow: 0 1px 2px var(--sk-drop);
+    color: #1f2430;
+    text-shadow: none;
+}
+
+.sk-date small { display: block; padding: 1px 0; background: var(--sk-date-top); color: #fff; font-size: 0.6rem; font-weight: 700; text-transform: uppercase; }
+.sk-date strong { display: block; font-size: 1.15rem; line-height: 1.55; }
+
+/* Status light. */
+.sk-led {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85), transparent 45%), var(--led);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3), 0 0 5px var(--led);
+}
+
+.sk-led-on { --led: var(--bs-success); }
+.sk-led-busy { --led: var(--bs-warning); }
+.sk-led-off { --led: var(--bs-secondary); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3); }
+
+.sk-avatar {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--sk-control-border);
+    border-radius: 50%;
+    background: var(--sk-control-bg);
+    box-shadow: inset 0 1px 0 var(--sk-highlight), 0 1px 1px var(--sk-drop);
+    color: var(--sk-control-text);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-shadow: var(--sk-control-text-shadow);
+}
+
+.sk-avatar-sm { width: 1.6rem; height: 1.6rem; font-size: 0.6rem; }
+.sk-avatar-lg { width: 4.5rem; height: 4.5rem; font-size: 1.4rem; }
+
+/* Rank insignia stand-in (the app shows an image). */
+.sk-grade {
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.2rem;
+    padding: 0.1rem 0.3rem;
+    border: 1px solid #1a1533;
+    border-radius: 4px;
+    background: linear-gradient(#433a7a, #2b2350);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 1px rgba(0, 0, 0, 0.3);
+    color: #f2d27a;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* French license plate. */
+.sk-plate {
+    display: inline-flex;
+    align-items: stretch;
+    gap: 0.4rem;
+    padding-right: 0.4rem;
+    overflow: hidden;
+    border: 1px solid #333;
+    border-radius: 4px;
+    background: linear-gradient(#fff, #e6e6e6);
+    box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0, 0, 0, 0.35);
+    color: #111;
+    font: 700 0.8rem/1.6 "DejaVu Sans Mono", Consolas, monospace;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    text-shadow: none;
+}
+
+/* Neutral band with a ring emblem; data-band="…" prints a country code if needed. */
+.sk-plate::before {
+    content: attr(data-band);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    min-width: 0.8rem;
+    padding: 0 0.2rem;
+    background:
+        radial-gradient(circle at 50% 38%, transparent 0.12rem, rgba(255, 214, 64, 0.95) 0.13rem 0.18rem, transparent 0.19rem),
+        linear-gradient(#2a4fb5, #1b3a8f);
+    color: #fff;
+    font-size: 0.55rem;
+}
+
+/* Description list as label/value rows. */
+.sk-dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.4rem 1rem; margin: 0; }
+.sk-dl dt { color: var(--sk-muted); font-weight: 500; }
+.sk-dl dd { margin: 0; font-weight: 600; }
+.min-w-0 { min-width: 0; }
+
+/* 6. Navbar controls ========================================================= */
+
+/* Every control in the bar shares one height so the row lines up. */
+.sk-navbar { --sk-ctl-h: 36px; }
+
+.sk-navbar .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    height: var(--sk-ctl-h);
+    min-width: var(--sk-ctl-h);
+    padding: 0 0.6rem;
+    border-radius: var(--sk-radius-sm);
+}
+
+.sk-siglet { height: 30px; }
+
+.sk-navbar .btn.sk-round { border-radius: 50%; padding: 0; }
+
+.sk-navbar .sk-user { padding: 0 0.5rem 0 0.25rem; border-radius: 50rem; }
+
+/* Section + role: one compact pill, two halves. */
+.sk-ctx-btn {
+    display: flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 0.55rem 0 0;
+    border: 1px solid var(--sk-bar-btn-border);
+    border-radius: 50rem;
+    background: var(--sk-bar-btn-bg);
+    box-shadow: inset 0 1px 0 var(--sk-highlight), 0 1px 1px var(--sk-drop);
+    color: var(--sk-bar-text);
+    font-size: 0.8rem;
+    text-shadow: var(--sk-bar-text-shadow);
+    white-space: nowrap;
+}
+
+.sk-ctx-part { display: flex; align-items: center; gap: 0.4rem; max-width: 10rem; height: 100%; padding: 0 0.65rem; }
+.sk-ctx-part + .sk-ctx-part { border-left: 1px solid var(--sk-bar-btn-border); box-shadow: inset 1px 0 0 var(--sk-highlight); }
+.sk-ctx-part i { font-size: 0.75rem; opacity: 0.65; }
+.sk-ctx-part b { overflow: hidden; text-overflow: ellipsis; }
+.sk-ctx-part:first-child { border-radius: 50rem 0 0 50rem; }
+.sk-ctx-part:hover { background: rgba(127, 127, 127, 0.1); }
+.sk-ctx-btn[aria-expanded="true"] { box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.15); }
+
+.sk-ctx-menu { width: min(560px, 94vw); padding: 0.5rem; }
+.sk-ctx-menu.show { display: grid; grid-template-columns: 1.2fr 1fr; gap: 0.5rem; }
+.sk-ctx-col { min-width: 0; padding: 0.15rem; border-radius: 10px; transition: background-color 150ms; }
+.sk-ctx-col + .sk-ctx-col { padding-left: 0.6rem; border-left: 1px solid var(--sk-divider); }
+.sk-ctx-col.sk-focus { background: color-mix(in srgb, var(--sk-check-on) 6%, transparent); }
+.sk-ctx-col.sk-focus .sk-menu-head { color: var(--sk-check-on); }
+
+@media (max-width: 575.98px) {
+    .sk-ctx-menu.show { grid-template-columns: 1fr; }
+    .sk-ctx-col + .sk-ctx-col { padding-left: 0.15rem; border-left: 0; border-top: 1px solid var(--sk-divider); padding-top: 0.5rem; }
+}
+
+/* Folded navbar: the pill spans the panel, its halves and its menu are centered under it. */
+@media (max-width: 991.98px) {
+    .sk-ctx, .sk-ctx-btn { width: 100%; }
+    .sk-ctx-part { flex: 1; justify-content: center; max-width: none; }
+    .sk-ctx-menu.show { inset: calc(100% + 0.35rem) 0 auto 0 !important; width: 100%; max-width: 560px; margin: 0 auto !important; transform: none !important; }
+}
+
+.sk-context-menu { width: min(320px, 92vw); padding: 0.5rem; }
+.sk-menu-head { padding: 0.35rem 0.55rem; color: var(--sk-muted); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+
+.sk-pick {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.4rem 0.55rem 0.4rem calc(0.55rem + var(--lvl, 0) * 1.2rem);
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--sk-text);
+    font-size: 0.88rem;
+    text-align: left;
+}
+
+.sk-pick:hover { background: rgba(127, 127, 127, 0.1); }
+.sk-pick small { display: block; color: var(--sk-muted); font-size: 0.72rem; }
+.sk-pick .sk-check { margin-left: auto; color: var(--sk-switch-on); opacity: 0; transform: scale(0.4); transition: opacity 150ms, transform 250ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+.sk-pick.active { background: var(--sk-side-active-bg); box-shadow: var(--sk-side-active-shadow); font-weight: 600; }
+.sk-pick.active .sk-check { opacity: 1; transform: none; }
+
+.sk-user-head { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.75rem 0.75rem; border-bottom: 1px solid var(--sk-divider); margin-bottom: 0.35rem; }
+
+@media (max-width: 991.98px) {
+    .sk-context { width: 100%; }
+    .sk-context > .dropdown { flex: 1; }
+    .sk-context-btn { max-width: none; width: 100%; }
+}
+
+/* 7. Module icon slot ====================================================== */
+
+.sk-mod { display: inline-grid; place-items: center; flex-shrink: 0; width: var(--sk-gicon); height: var(--sk-gicon); }
+
+/* 8. Paper sheet: <div class="card sk-sheet"> around a table ================= */
+
+/* Ruled paper with a margin line and punched holes, two sheets stacked below. */
+.sk-sheet {
+    --sk-sheet-mx: 2.4rem;
+    padding-left: var(--sk-sheet-mx);
+    margin-bottom: 8px;
+    border-color: rgba(0, 0, 0, 0.12);
+    border-radius: 4px;
+    background:
+        radial-gradient(circle, var(--sk-sheet-hole) 0 0.3rem, transparent 0.34rem) left 0.6rem top 1.4rem / 0.8rem 5rem repeat-y,
+        linear-gradient(90deg, transparent calc(var(--sk-sheet-mx) - 2px), var(--sk-sheet-margin) calc(var(--sk-sheet-mx) - 2px) calc(var(--sk-sheet-mx) - 1px), transparent 0),
+        var(--sk-sheet-grid),
+        var(--sk-sheet-bg);
+    box-shadow:
+        0 1px 1px rgba(0, 0, 0, 0.15),
+        0 4px 0 -2px var(--sk-sheet-under-1), 0 4px 1px -1px rgba(0, 0, 0, 0.15),
+        0 8px 0 -4px var(--sk-sheet-under-2), 0 8px 1px -3px rgba(0, 0, 0, 0.12),
+        0 14px 20px -12px rgba(0, 0, 0, 0.35);
+    color: var(--sk-sheet-text);
+    backdrop-filter: none;
+}
+
+.sk-sheet .card-header,
+.sk-sheet .card-footer {
+    background: transparent;
+    box-shadow: none;
+    color: var(--sk-sheet-ink);
+    text-shadow: none;
+}
+
+.sk-sheet .card-header { border-bottom: 3px double var(--sk-sheet-rule); font-size: 1.05rem; }
+.sk-sheet .card-footer { border-top: 2px dashed var(--sk-sheet-rule); }
+.sk-sheet .text-muted { color: color-mix(in srgb, var(--sk-sheet-text) 60%, transparent) !important; }
+.sk-sheet .border-bottom { border-color: var(--sk-sheet-rule) !important; }
+
+.sk-sheet .table {
+    --bs-table-color: var(--sk-sheet-text);
+    --bs-table-striped-bg: transparent;
+    --bs-table-striped-color: var(--sk-sheet-text);
+    --bs-table-hover-bg: transparent;
+    --bs-table-hover-color: var(--sk-sheet-text);
+}
+
+.sk-sheet .table > :not(caption) > * > * { border-bottom: 1px solid var(--sk-sheet-rule); }
+
+.sk-sheet .table thead th {
+    background: transparent;
+    box-shadow: none;
+    border-bottom: 2px solid var(--sk-sheet-ink);
+    color: var(--sk-sheet-ink);
+    text-shadow: none;
+}
+
+/* Highlighter stroke on hover. */
+.sk-sheet .table > tbody > tr > * {
+    background-image: linear-gradient(transparent 18%, var(--sk-sheet-mark) 18% 82%, transparent 82%);
+    background-repeat: no-repeat;
+    background-size: 0 100%;
+    transition: background-size 350ms ease-out;
+}
+
+.sk-sheet .table-hover > tbody > tr:hover > * { background-color: color-mix(in srgb, var(--sk-sheet-rule) 35%, transparent); }
+.sk-sheet .table > tbody > tr.sk-selected > * { background-size: 100% 100%; }
+
+@media (max-width: 575.98px) {
+    .sk-sheet { --sk-sheet-mx: 1.5rem; }
+}
+
+/* 9. Sticky note for explanations: <div class="sk-note"> ===================== */
+
+.sk-note {
+    position: relative;
+    max-width: 44rem;
+    margin: 0;
+    padding: 1.1rem 1rem 0.85rem;
+    border-radius: 0;
+    background: linear-gradient(rgba(0, 0, 0, 0.05) 0 0.9rem, transparent 0.9rem), var(--sk-note-bg);
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.15), 0 10px 10px -8px rgba(0, 0, 0, 0.35);
+    color: var(--sk-note-text);
+    font-size: 0.92rem;
+    transform: rotate(-0.6deg);
+}
+.sk-note p:last-child { margin-bottom: 0; }
+.sk-note-title { margin-bottom: 0.25rem; font-weight: 700; }
+
+.sk-note-pin {
+    position: absolute;
+    top: -0.6rem;
+    left: 50%;
+    color: #d64545;
+    font-size: 1.1rem;
+    transform: rotate(25deg);
+    filter: drop-shadow(1px 2px 1px rgba(0, 0, 0, 0.35));
+}
+
+.sk-note-sm { font-size: 0.85rem; padding: 1rem 0.9rem 0.7rem; }
+
+/* 10. Motion ================================================================
+   Every animation answers "where did this come from / where did it go".
+   Nothing moves on its own. */
+
+html { scroll-behavior: smooth; }
+
+/* Menus grow out of the control that opened them. */
+@keyframes sk-grow { from { opacity: 0; scale: 0.92; } }
+.dropdown-menu.show { animation: sk-grow 160ms cubic-bezier(0.2, 0.9, 0.3, 1) both; transform-origin: top left; }
+.dropdown-menu-end.show { transform-origin: top right; }
+
+/* Modals: shell.js sets --sk-from-x/y to the trigger, so the dialog opens out of
+   the button that was clicked and shrinks back into it on close. */
+.modal.fade .modal-dialog {
+    opacity: 0;
+    transform: translate(var(--sk-from-x, 0), var(--sk-from-y, 40px)) scale(0.25);
+    transition: transform 320ms cubic-bezier(0.2, 0.9, 0.25, 1), opacity 200ms;
+}
+.modal.show .modal-dialog { opacity: 1; transform: none; }
+
+/* Sliding thumb under segmented tabs and the detail page anchor menu:
+   the indicator travels to what you picked, or to what you scrolled to. */
+.sk-segmented { position: relative; } /* .sk-sidenav is sticky, which already anchors the thumb. */
+.sk-segmented .nav-link, .sk-sidenav a { position: relative; z-index: 1; }
+.sk-segmented .nav-link.active, .sk-sidenav a.active { background: none; box-shadow: none; }
+
+.sk-thumb {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    border-radius: calc(var(--sk-radius-sm) - 3px);
+    background: var(--sk-seg-active-bg);
+    box-shadow: inset 0 1px 0 var(--sk-highlight), 0 1px 2px var(--sk-drop), 0 0 0 1px var(--sk-control-border);
+    transition: transform 300ms cubic-bezier(0.3, 1.2, 0.4, 1), width 300ms cubic-bezier(0.3, 1.2, 0.4, 1), height 300ms;
+    pointer-events: none;
+}
+
+.sk-sidenav .sk-thumb { background: var(--sk-side-active-bg); box-shadow: var(--sk-side-active-shadow); border-radius: var(--sk-radius-sm); }
+
+/* Tab panes slide in from the side of the tab you came from. */
+@keyframes sk-from-right { from { opacity: 0; translate: 28px 0; } }
+@keyframes sk-from-left { from { opacity: 0; translate: -28px 0; } }
+.tab-pane.sk-in-right { animation: sk-from-right 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.tab-pane.sk-in-left { animation: sk-from-left 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* The section you jumped to flashes its outline once on arrival. */
+@keyframes sk-arrive { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--mod) 55%, transparent), var(--sk-surface-shadow); } 100% { box-shadow: 0 0 0 14px transparent, var(--sk-surface-shadow); } }
+.sk-arrive { animation: sk-arrive 900ms ease-out; }
+
+/* Selected rows: the highlighter stroke is drawn left to right. */
+.sk-sheet .table > tbody > tr > * { transition: background-size 300ms ease-out, background-color 150ms; }
+
+/* Selection counter and bulk actions wake up when something is selected. */
+.sk-bulk .btn { transition: opacity 200ms, filter 150ms; }
+.sk-bulk.sk-idle .btn { opacity: 0.45; pointer-events: none; }
+
+/* Inline save confirmation next to a switch. */
+.sk-saved { display: inline-flex; align-items: center; gap: 0.25rem; margin-left: 0.4rem; color: var(--sk-switch-on); font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+.sk-switch-only { display: inline-flex; align-items: center; }
+
+/* Pressing a control pushes it in. */
+.btn { transition: filter 150ms, transform 80ms, box-shadow 120ms; }
+.btn.btn:active { transform: translateY(1px); }
+.form-switch .form-check-input { transition: background-position 220ms cubic-bezier(0.3, 1.3, 0.5, 1), background-color 200ms; }
+
+/* Clickable cards rise slightly to say "this opens". */
+a.card { transition: transform 200ms, box-shadow 200ms; }
+a.card:hover { transform: translateY(-2px); }
+
+/* A unit in intervention is the only light that breathes: it is live. */
+@keyframes sk-pulse { 50% { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3), 0 0 10px 2px var(--led); } }
+.sk-led-busy { animation: sk-pulse 2.4s ease-in-out infinite; }
+
+/* Toasts drop in under the navbar, where the state they confirm lives. */
+@keyframes sk-drop { from { opacity: 0; translate: 0 -12px; } }
+.toast { background: var(--sk-surface); border: 1px solid var(--sk-surface-border); border-radius: var(--sk-radius-sm); box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.35); color: var(--sk-text); }
+.toast.showing, .toast.show { animation: sk-drop 220ms ease-out both; }
+
+/* Pin flight ghost (shell.js). */
+.sk-ghost { position: fixed; z-index: 2000; margin: 0; pointer-events: none; }
+
+/* Mockup only: smooth color change when the variant switches. */
+.sk-theming, .sk-theming * { transition: background-color 300ms, color 300ms, border-color 300ms !important; }
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* 11. Desk objects ===========================================================
+   Generic components drawn as the real object they replace. Paper objects
+   reuse the --sk-sheet-* tokens, so Nuit turns them into blueprints. */
+
+:root {
+    --sk-ink: #2b3a67;
+    --sk-red-ink: #c8372d;
+    --sk-enamel: linear-gradient(112deg, transparent 30%, rgba(255, 255, 255, 0.85) 38%, transparent 46%), linear-gradient(#fdfdfd, #f1f3f5);
+    --sk-print: #8fa9d6;
+    --sk-print-ink: #1e3f7a;
+    --sk-marker: #1e3f7a;
+    --sk-cork:
+        radial-gradient(circle at 20% 30%, rgba(90, 50, 20, 0.35) 0 1px, transparent 1.5px) 0 0 / 7px 7px,
+        radial-gradient(circle at 70% 60%, rgba(255, 235, 200, 0.3) 0 1px, transparent 1.5px) 0 0 / 9px 9px,
+        radial-gradient(circle at 40% 80%, rgba(60, 30, 10, 0.25) 0 1.5px, transparent 2px) 0 0 / 13px 13px,
+        linear-gradient(#cf9f66, #b98850);
+    --sk-wood: linear-gradient(135deg, #9a6634, #6b421e 60%, #85552a);
+    --sk-manila: linear-gradient(#f3dfa8, #e8cf8a);
+    --sk-manila-edge: #c9a95c;
+    --sk-string: #c8372d;
+}
+
+[data-theme="nuit"] {
+    --sk-ink: #a9c8ff;
+    --sk-red-ink: #ff8f86;
+    --sk-enamel: linear-gradient(112deg, transparent 30%, rgba(255, 255, 255, 0.07) 38%, transparent 46%), linear-gradient(#202328, #16181c);
+    --sk-print: #4a5261;
+    --sk-print-ink: #c9d1de;
+    --sk-marker: #c9d1de;
+    --sk-cork:
+        radial-gradient(circle at 20% 30%, rgba(0, 0, 0, 0.35) 0 1px, transparent 1.5px) 0 0 / 7px 7px,
+        radial-gradient(circle at 70% 60%, rgba(255, 220, 170, 0.12) 0 1px, transparent 1.5px) 0 0 / 9px 9px,
+        linear-gradient(#6e5234, #5a4229);
+    --sk-wood: linear-gradient(135deg, #4a3018, #2f1d0d 60%, #3d2712);
+    --sk-manila: linear-gradient(#6d5f3d, #5c5033);
+    --sk-manila-edge: #463c25;
+    --sk-string: #ff7a6e;
+}
+
+/* Rubber stamp: <span class="sk-stamp">Clôturé</span>. */
+.sk-stamp {
+    display: inline-block;
+    padding: 0.15rem 0.55rem;
+    border: 3px double currentColor;
+    border-radius: 6px;
+    color: var(--sk-red-ink);
+    font: 800 0.75rem/1.2 var(--sk-font);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transform: rotate(-7deg);
+    opacity: 0.85;
+    mix-blend-mode: multiply;
+}
+
+[data-theme="nuit"] .sk-stamp { mix-blend-mode: normal; }
+.sk-stamp-ok { color: #23874a; }
+[data-theme="nuit"] .sk-stamp-ok { color: #6fd99a; }
+
+/* A stamp that appears because a state became true thumps down once. */
+@keyframes sk-thump { 0% { opacity: 0; scale: 1.8; } 70% { opacity: 0.9; scale: 0.95; } 100% { scale: 1; } }
+.sk-stamp.sk-thump { animation: sk-thump 380ms cubic-bezier(0.3, 1.2, 0.5, 1) both; }
+
+/* Washi tape label: <span class="sk-tape tape-garde">…</span>. */
+.sk-tape {
+    --tape: #f4b8b0;
+    display: block;
+    padding: 0.12rem 0.45rem;
+    overflow: hidden;
+    background: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.28) 0 4px, transparent 4px 8px), var(--tape);
+    clip-path: polygon(0 8%, 3% 0, 97% 4%, 100% 0, 99% 50%, 100% 100%, 96% 94%, 2% 100%, 0 92%, 1.5% 50%);
+    color: #2b2620;
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    opacity: 0.92;
+    cursor: pointer;
+    transition: opacity 150ms;
+}
+
+.sk-tape:nth-child(odd) { transform: rotate(-0.8deg); }
+.sk-tape:nth-child(even) { transform: rotate(0.6deg); }
+.sk-tape:hover { opacity: 1; }
+.tape-garde { --tape: #f4b8b0; }
+.tape-formation { --tape: #b9e2c3; }
+.tape-dps { --tape: #f6d98e; }
+.tape-manoeuvre { --tape: #b8d0f2; }
+
+/* Split-flap counter: <span class="sk-flap" data-value="1284"></span> (shell.js fills digits). */
+.sk-flap { display: inline-flex; gap: 3px; }
+
+.sk-flap > span {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 1.35em;
+    height: 1.8em;
+    border-radius: 4px;
+    background: linear-gradient(#3a3f48 0 49%, #1f2329 51% 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 3px rgba(0, 0, 0, 0.35);
+    color: #f4f1e8;
+    font: 700 1.25rem/1 "DejaVu Sans Mono", Consolas, monospace;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+.sk-flap > span::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0, 0, 0, 0.7); }
+.sk-flap > .sk-flap-gap { width: 0.2em; background: none; box-shadow: none; }
+.sk-flap > .sk-flap-gap::after { display: none; }
+
+@keyframes sk-flip { from { transform: perspective(200px) rotateX(-90deg); } }
+.sk-flap > span.sk-flipping { animation: sk-flip 260ms cubic-bezier(0.3, 1.3, 0.5, 1) both; transform-origin: 50% 50%; }
+
+/* Analog dial: shell.js draws ticks; --v (0-100) sets the needle. */
+.sk-gauge { position: relative; width: 100%; max-width: 220px; aspect-ratio: 2 / 1.25; margin: 0 auto; }
+.sk-gauge svg { width: 100%; height: 100%; overflow: visible; }
+.sk-gauge .sk-needle { transform-origin: 100px 100px; transform: rotate(calc(var(--v, 0) * 1.8deg - 90deg)); transition: transform 700ms cubic-bezier(0.3, 1.4, 0.5, 1); }
+.sk-gauge-value { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font: 700 1.1rem var(--sk-display-font); color: var(--sk-ink); }
+
+/* Graph paper for charts. */
+.sk-graph {
+    background:
+        linear-gradient(var(--sk-sheet-rule) 1px, transparent 1px) 0 0 / 30px 30px,
+        linear-gradient(90deg, var(--sk-sheet-rule) 1px, transparent 1px) 0 0 / 30px 30px,
+        linear-gradient(color-mix(in srgb, var(--sk-sheet-rule) 40%, transparent) 1px, transparent 1px) 0 0 / 6px 6px,
+        linear-gradient(90deg, color-mix(in srgb, var(--sk-sheet-rule) 40%, transparent) 1px, transparent 1px) 0 0 / 6px 6px,
+        var(--sk-sheet-bg);
+    color: var(--sk-sheet-text);
+}
+
+.sk-chart { width: 100%; height: auto; overflow: visible; color: var(--sk-ink); }
+.sk-chart text { fill: currentColor; font: 600 11px var(--sk-font); }
+.sk-chart .sk-axis { stroke: currentColor; stroke-width: 1.5; }
+.sk-chart .sk-bar { fill: url(#hatch); stroke: currentColor; stroke-width: 1.5; }
+.sk-chart .sk-hit { fill: transparent; cursor: default; }
+.sk-chart .sk-hit:hover + .sk-bar, .sk-chart .sk-bar:hover { fill: color-mix(in srgb, currentColor 30%, transparent); }
+
+.sk-tip {
+    position: fixed;
+    z-index: 2000;
+    padding: 0.3rem 0.55rem;
+    border: 1px solid var(--sk-surface-border);
+    border-radius: 6px;
+    background: var(--sk-surface);
+    box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.3);
+    color: var(--sk-text);
+    font-size: 0.8rem;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+/* Wall calendar: wire binding on top, ruled day cells, circled today. */
+.sk-wallcal {
+    position: relative;
+    margin-top: 14px;
+    padding: 1.6rem 1rem 1rem;
+    border-radius: 6px;
+    background: var(--sk-sheet-grid), var(--sk-sheet-bg);
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.15), 0 4px 0 -2px var(--sk-sheet-under-1), 0 4px 1px -1px rgba(0, 0, 0, 0.15), 0 14px 20px -12px rgba(0, 0, 0, 0.35);
+    color: var(--sk-sheet-text);
+}
+
+.sk-wallcal::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: 1.5rem;
+    right: 1.5rem;
+    height: 26px;
+    background: repeating-linear-gradient(90deg, transparent 0 9px, #8a8f98 9px 10px, #f4f5f7 10px 12px, #9da2aa 12px 14px, transparent 14px 24px);
+    filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.35));
+}
+
+.sk-wallcal::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 1.5rem;
+    right: 1.5rem;
+    height: 8px;
+    background: radial-gradient(circle, var(--sk-sheet-hole) 0 3px, transparent 3.5px) 6px 0 / 24px 8px repeat-x;
+}
+
+.sk-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 2px solid var(--sk-ink); border-left: 1px solid var(--sk-sheet-rule); }
+.sk-cal-grid > * { min-width: 0; border-right: 1px solid var(--sk-sheet-rule); border-bottom: 1px solid var(--sk-sheet-rule); }
+.sk-cal-head { padding: 0.35rem; color: var(--sk-ink); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-align: center; text-transform: uppercase; }
+.sk-cal-day { display: flex; flex-direction: column; gap: 3px; min-height: 6.5rem; padding: 0.3rem; }
+.sk-cal-day.sk-out { opacity: 0.35; }
+.sk-cal-day.sk-weekend { background: color-mix(in srgb, var(--sk-sheet-rule) 25%, transparent); }
+.sk-cal-num { align-self: flex-start; display: grid; place-items: center; width: 1.8rem; height: 1.8rem; color: var(--sk-ink); font-weight: 700; }
+
+/* Today: circled by hand in red marker. */
+.sk-cal-day.sk-today .sk-cal-num { border: 2px solid var(--sk-red-ink); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; transform: rotate(-8deg); }
+
+/* Magnetic planning board: printed grid on enamel, name strips, button magnets,
+   aluminium frame with a marker tray. Nuit: black glass board. */
+.sk-board {
+    position: relative;
+    padding: 0.9rem 1rem 0;
+    border: 9px solid transparent;
+    border-radius: 6px;
+    background: var(--sk-enamel) padding-box, linear-gradient(#f1f3f5, #a9afb7 45%, #d6d9de 55%, #9aa0a8) border-box;
+    box-shadow: 0 1px 0 #7d838b, 0 16px 26px -14px rgba(0, 0, 0, 0.5);
+    color: var(--sk-print-ink);
+}
+
+.sk-board-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1rem; margin-bottom: 0.6rem; }
+.sk-board-title { font-size: 0.95rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.sk-board-hint { font-size: 0.75rem; opacity: 0.75; }
+.sk-board-scroll { overflow-x: auto; }
+
+.sk-board-grid {
+    display: grid;
+    grid-template-columns: 7.5rem repeat(var(--cols), minmax(9.5rem, 1fr)) minmax(10.5rem, 1fr);
+    min-width: 46rem;
+    border-top: 2px solid var(--sk-print);
+    border-left: 2px solid var(--sk-print);
+}
+
+.sk-board-grid > * { min-width: 0; padding: 0.35rem 0.45rem; border-right: 1px solid var(--sk-print); border-bottom: 1px solid var(--sk-print); }
+.sk-bh { display: flex; align-items: center; gap: 0.45rem; border-bottom-width: 2px !important; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.sk-br { display: flex; align-items: center; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+.sk-na { background: repeating-linear-gradient(-45deg, transparent 0 6px, color-mix(in srgb, var(--sk-print) 35%, transparent) 6px 7px); }
+
+.sk-slot { display: flex; align-items: center; min-height: 2.6rem; transition: background-color 150ms; }
+.sk-slot.sk-drop-ok, .sk-pool.sk-drop-ok { background: color-mix(in srgb, var(--sk-switch-on) 14%, transparent); }
+
+/* "Disponibles" column spans every row. */
+.sk-pool { grid-column: -2; grid-row: 2 / span var(--rows); display: flex; flex-direction: column; gap: 0.35rem; align-content: flex-start; transition: background-color 150ms; }
+
+/* Button magnet showing crew status (color + text). */
+.sk-dot { display: inline-flex; align-items: center; gap: 0.35rem; margin-left: auto; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.04em; }
+.sk-dot::before {
+    content: "";
+    width: 0.95rem;
+    height: 0.95rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85), transparent 45%), var(--dot, #d64545);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35), 0 2px 3px rgba(0, 0, 0, 0.3);
+    transition: background-color 200ms, scale 250ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.sk-dot.sk-dot-ok { --dot: #2f9e55; }
+.sk-dot.sk-snap::before { scale: 1.35; }
+
+/* Magnetic name strip, written in marker. */
+.sk-magnet {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 1.95rem;
+    padding: 0 0.55rem 0 0.75rem;
+    border: 1px solid rgba(0, 0, 0, 0.18);
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--band, #3b6fd6) 0 5px, transparent 5px), linear-gradient(#ffffff, #eceef1);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2), 0 2px 3px rgba(0, 0, 0, 0.18);
+    color: #14306b;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: grab;
+    user-select: none;
+    touch-action: manipulation;
+    transition: box-shadow 150ms, rotate 150ms;
+}
+
+.sk-magnet-trainee { --band: #e0a526; }
+
+/* Held in the hand: lifted and slightly tilted. */
+.sk-magnet.sk-held { rotate: -2deg; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2), 0 12px 16px -4px rgba(0, 0, 0, 0.45); cursor: grabbing; }
+
+/* Aluminium ledge with marker pens and an eraser. */
+.sk-board-tray {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.6rem;
+    height: 1.4rem;
+    margin: 0.9rem -1rem 0;
+    padding: 0 1.5rem 0.25rem;
+    background: linear-gradient(#cfd3d8, #9aa0a8);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 3px 4px -1px rgba(0, 0, 0, 0.35);
+}
+.sk-pen { width: 3.6rem; height: 0.6rem; border-radius: 0.3rem 0.15rem 0.15rem 0.3rem; background: linear-gradient(90deg, var(--pen) 0 0.9rem, #f2f2f2 0.9rem); box-shadow: inset 0 -2px 2px rgba(0, 0, 0, 0.2), 0 1px 1px rgba(0, 0, 0, 0.3); }
+.sk-eraser { width: 3rem; height: 0.85rem; margin-left: auto; border-radius: 2px; background: linear-gradient(#3d4350 0 55%, #e8e2d4 55%); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.35); }
+
+/* Corkboard org chart with index cards and red string. */
+.sk-cork {
+    padding: 1.5rem 1rem 2rem;
+    overflow-x: auto;
+    border: 14px solid transparent;
+    border-radius: 8px;
+    background: var(--sk-cork) padding-box, var(--sk-wood) border-box;
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.35), 0 14px 24px -12px rgba(0, 0, 0, 0.5);
+}
+
+.sk-index {
+    position: relative;
+    display: inline-block;
+    width: 13.5rem;
+    padding: 0.6rem 0.75rem 0.5rem;
+    border-radius: 2px;
+    background: linear-gradient(transparent 2.1rem, var(--sk-sheet-margin) 2.1rem 2.2rem, transparent 2.2rem), repeating-linear-gradient(transparent 0 1.35rem, var(--sk-sheet-rule) 1.35rem calc(1.35rem + 1px)) 0 2.2rem / 100% calc(100% - 2.2rem) no-repeat, var(--sk-sheet-bg);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 12px -8px rgba(0, 0, 0, 0.5);
+    color: var(--sk-sheet-text);
+    font-size: 0.8rem;
+    line-height: 1.35rem;
+    text-align: left;
+    rotate: var(--tilt, 0deg);
+}
+
+.sk-index .sk-note-pin { left: calc(50% - 0.4rem); top: -0.7rem; }
+.sk-index-title { margin-bottom: 0.2rem; color: var(--sk-ink); font-weight: 800; line-height: 1.4rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.sk-org, .sk-org ul { display: flex; justify-content: center; margin: 0; padding: 0; }
+.sk-org ul { position: relative; padding-top: 26px; }
+.sk-org li { position: relative; padding: 26px 0.6rem 0; list-style: none; text-align: center; }
+.sk-org > li { padding-top: 0; }
+.sk-org li::before, .sk-org li::after { content: ""; position: absolute; top: 0; right: 50%; width: 50%; height: 26px; border-top: 2px solid var(--sk-string); }
+.sk-org li::after { right: auto; left: 50%; border-left: 2px solid var(--sk-string); }
+.sk-org li:only-child::before, .sk-org li:only-child::after, .sk-org > li::before, .sk-org > li::after { display: none; }
+.sk-org li:only-child { padding-top: 26px; }
+.sk-org li:only-child::after { display: block; left: 50%; width: 0; border-top: 0; }
+.sk-org li:first-child::before, .sk-org li:last-child::after { border: 0; }
+.sk-org li:last-child:not(:only-child)::before { border-right: 2px solid var(--sk-string); border-radius: 0 6px 0 0; }
+.sk-org li:first-child:not(:only-child)::after { border-radius: 6px 0 0 0; }
+.sk-org ul::before { content: ""; position: absolute; top: 0; left: 50%; height: 26px; border-left: 2px solid var(--sk-string); }
+.sk-org ul.sk-folded { display: none; }
+
+/* Children unfold out of their parent card. */
+@keyframes sk-unfold { from { opacity: 0; translate: 0 -16px; scale: 0.9; } }
+.sk-org ul.sk-unfolding { animation: sk-unfold 300ms cubic-bezier(0.2, 0.9, 0.3, 1) both; transform-origin: top center; }
+
+/* Logbook: stitched binding, time margin, text on the rules. */
+.sk-logbook {
+    --line: 2rem;
+    position: relative;
+    padding: 1rem 1rem 1rem 3.2rem;
+    border-radius: 4px 10px 10px 4px;
+    background:
+        linear-gradient(90deg, transparent 8.6rem, var(--sk-sheet-margin) 8.6rem calc(8.6rem + 1px), transparent 0),
+        repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), var(--sk-sheet-rule) calc(var(--line) - 1px) var(--line)) 0 1rem / 100% 100%,
+        var(--sk-sheet-grid),
+        var(--sk-sheet-bg);
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.15), 3px 4px 0 -1px var(--sk-sheet-under-1), 6px 8px 0 -2px var(--sk-sheet-under-2), 0 16px 24px -12px rgba(0, 0, 0, 0.4);
+    color: var(--sk-sheet-text);
+    line-height: var(--line);
+}
+
+.sk-logbook::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 2.2rem;
+    border-radius: 4px 0 0 4px;
+    background: linear-gradient(90deg, #2b2350, #3d3570 60%, #241d45);
+    box-shadow: inset -3px 0 4px rgba(0, 0, 0, 0.35);
+}
+
+.sk-logbook::after { content: ""; position: absolute; top: 0.6rem; bottom: 0.6rem; left: 1.05rem; border-left: 2px dashed rgba(255, 255, 255, 0.35); }
+
+.sk-log-row { display: grid; grid-template-columns: 5.4rem 1fr auto; gap: 0 0.75rem; align-items: start; }
+.sk-log-time { color: var(--sk-ink); font: 700 0.85rem/var(--line) "DejaVu Sans Mono", Consolas, monospace; }
+.sk-log-text { min-width: 0; }
+.sk-log-text b { color: var(--sk-ink); }
+
+/* A new entry is written in, left to right. */
+@keyframes sk-write { from { clip-path: inset(0 100% 0 0); } }
+.sk-log-row.sk-written { animation: sk-write 600ms steps(24) both; }
+
+.sk-log-input { width: 100%; padding: 0; border: 0; border-bottom: 1px dashed var(--sk-ink); background: transparent; color: var(--sk-sheet-text); line-height: calc(var(--line) - 1px); outline: 0; }
+
+@media (max-width: 575.98px) {
+    .sk-logbook { padding-left: 2.6rem; background-position: -3rem 0, 0 1rem, 0 0, 0 0; }
+    .sk-logbook::before { width: 1.6rem; }
+    .sk-logbook::after { left: 0.75rem; }
+    .sk-log-row { grid-template-columns: 1fr auto; }
+    .sk-log-time { grid-column: 1 / -1; line-height: 1.4rem; }
+}
+
+/* Filing drawer: hanging-folder tabs, the chosen folder comes forward. */
+.sk-folder-tabs { display: flex; gap: 0.3rem; padding: 0 0.75rem; overflow-x: auto; scrollbar-width: none; }
+
+.sk-folder-tab {
+    flex: 0 0 auto;
+    padding: 0.45rem 1.1rem 0.35rem;
+    border: 1px solid var(--sk-manila-edge);
+    border-bottom: 0;
+    border-radius: 10px 10px 0 0;
+    background: var(--sk-manila);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    color: #4a3d1c;
+    font-size: 0.82rem;
+    font-weight: 700;
+    transform: translateY(6px);
+    transition: transform 220ms cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+[data-theme="nuit"] .sk-folder-tab { color: #f1e6c4; }
+.sk-folder-tab:hover { transform: translateY(3px); }
+.sk-folder-tab.active { transform: none; }
+
+.sk-folder {
+    position: relative;
+    z-index: 1;
+    padding: 1.25rem;
+    border: 1px solid var(--sk-manila-edge);
+    border-radius: 4px 4px 10px 10px;
+    background: var(--sk-manila);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 14px 22px -12px rgba(0, 0, 0, 0.45);
+}
+
+@keyframes sk-pull { from { opacity: 0.2; translate: 0 22px; } }
+.sk-folder.sk-pulled { animation: sk-pull 320ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+
+.sk-doc {
+    position: relative;
+    display: block;
+    height: 100%;
+    padding: 1.4rem 0.9rem 0.8rem;
+    border-radius: 2px;
+    background: linear-gradient(225deg, transparent 14px, var(--sk-sheet-bg) 14px);
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25)) drop-shadow(0 6px 6px rgba(0, 0, 0, 0.12));
+    color: var(--sk-sheet-text);
+    text-decoration: none;
+    transition: translate 200ms;
+}
+
+/* Dog-ear on the top right corner. */
+.sk-doc::before { content: ""; position: absolute; top: 0; right: 0; width: 20px; height: 20px; background: linear-gradient(225deg, transparent 50%, var(--sk-sheet-under-2) 50%); border-bottom-left-radius: 3px; }
+.sk-doc:hover { translate: 0 -3px; }
+.sk-doc .fa-paperclip { position: absolute; top: -0.55rem; left: 1rem; color: #8d939b; font-size: 1.3rem; transform: rotate(-20deg); filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.3)); }
+.sk-doc-name { color: var(--sk-ink); font-weight: 700; word-break: break-word; }
+.sk-doc .sk-stamp { position: absolute; right: 0.6rem; bottom: 0.6rem; font-size: 0.6rem; }
+
+.sk-drawer-front {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    margin-top: -4px;
+    padding: 1rem;
+    border-radius: 0 0 10px 10px;
+    background: linear-gradient(#d4d8dd, #aeb3ba);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 10px 18px -10px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="nuit"] .sk-drawer-front { background: linear-gradient(#4b5058, #353940); }
+.sk-drawer-label { padding: 0.15rem 0.8rem; border: 2px solid #8d939b; border-radius: 3px; background: #fffef8; color: #2b2620; font-size: 0.78rem; font-weight: 700; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2); }
+.sk-drawer-handle { width: 7rem; height: 0.9rem; border-radius: 50rem; background: linear-gradient(#f4f5f7, #9da2aa); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.4), inset 0 1px 0 #fff; }
+.sk-cal-day.sk-out.sk-today { opacity: 0.85; }
+
+/* Navbar stays on one line on desktop; the shortcut strip scrolls and fades at its edge. */
+@media (min-width: 992px) { .sk-navbar > div { flex-wrap: nowrap !important; } }
+.sk-siglets { mask-image: linear-gradient(90deg, #000 calc(100% - 2rem), transparent); padding-right: 2rem; }
+.sk-gauge { aspect-ratio: 2 / 1.4; }
+.sk-gauge svg { height: auto; }
+.sk-navbar .btn, .sk-context-btn { white-space: nowrap; }
+
+/* 12. Page bar, fieldsets, boards ============================================ */
+
+/* Breadcrumb and page commands share one row: the breadcrumb names the page. */
+.sk-pagebar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.9rem; }
+.sk-pagebar .sk-breadcrumb { margin: 0 auto 0 0; }
+.sk-pagebar > .sk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+/* Printed-form group box: legend sits on the frame. */
+.sk-fieldset { min-width: 0; margin: 0 0 1rem; padding: 0.4rem 1rem 1rem; border: 1px solid var(--sk-inset-border); border-radius: var(--sk-radius-sm); background: color-mix(in srgb, var(--sk-inset-bg) 50%, transparent); }
+.sk-fieldset > legend { float: none; width: auto; margin: 0 0 0.2rem -0.35rem; padding: 0 0.35rem; color: var(--sk-muted); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.sk-fieldset-help { margin: -0.1rem 0 0.75rem; color: var(--sk-muted); font-size: 0.82rem; }
+
+/* Departure-board panel holding split-flap counters. */
+.sk-flapboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 0.75rem 1.5rem;
+    padding: 0.85rem 1.25rem;
+    border-radius: 8px;
+    background: linear-gradient(#2c3038, #1c1f24);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(0, 0, 0, 0.6), 0 10px 18px -10px rgba(0, 0, 0, 0.5);
+}
+.sk-flapboard > div { display: flex; align-items: center; gap: 0.85rem; }
+.sk-flapboard .sk-flap-label { color: #c9ced6; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em; line-height: 1.25; text-transform: uppercase; }
+
+/* Bulletin-board strip: cork band that notes are stuck on. */
+.sk-noticeboard { display: flex; gap: 1rem; padding: 1rem; overflow-x: auto; border: 8px solid transparent; border-radius: 6px; background: var(--sk-cork) padding-box, var(--sk-wood) border-box; box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.3), 0 10px 18px -10px rgba(0, 0, 0, 0.45); }
+.sk-noticeboard > * { flex: 0 0 auto; width: min(22rem, 80vw); }
+.sk-noticeboard .sk-note:nth-child(2) { transform: rotate(0.8deg); }
+.sk-noticeboard .sk-index { width: min(18rem, 80vw); }
+
+.sk-note:has(> .sk-note-pin) { background: var(--sk-note-bg); }
+[data-theme="nuit"] .sk-board { background: var(--sk-enamel) padding-box, linear-gradient(#5a6069, #33373d 45%, #474c54 55%, #2b2e33) border-box; box-shadow: 0 1px 0 #111, 0 16px 26px -14px rgba(0, 0, 0, 0.7); }
+[data-theme="nuit"] .sk-board-tray { background: linear-gradient(#4a4f57, #2e3136); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 4px -1px rgba(0, 0, 0, 0.5); }
+.sk-gauge { max-width: 170px; }
+
+/* 13. Activity dossier ======================================================== */
+
+/* Cover strip of the dossier: type tile, title, who runs it, progress stamps. */
+.sk-dossier-cover { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-bottom: 1rem; padding: 0.9rem 1.1rem; border: 1px solid var(--sk-manila-edge); border-radius: 8px; background: var(--sk-manila); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 8px 14px -10px rgba(0, 0, 0, 0.4); color: #3a2f12; }
+[data-theme="nuit"] .sk-dossier-cover { color: #f1e6c4; }
+.sk-dossier-cover .text-muted { color: inherit !important; opacity: 0.75; }
+.sk-dossier-cover h1 { text-shadow: none; }
+.sk-dossier-kicker { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.7; }
+
+/* Workflow as a row of stamps: done ones inked, the current one in red, future ones faint. */
+.sk-steps { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.sk-step { padding: 0.1rem 0.45rem; border: 2px solid currentColor; border-radius: 4px; color: color-mix(in srgb, currentColor 35%, transparent); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.sk-step.done { color: #23874a; }
+.sk-step.current { color: var(--sk-red-ink); transform: rotate(-4deg); }
+[data-theme="nuit"] .sk-step.done { color: #6fd99a; }
+
+/* Who keeps this part of the dossier. */
+.sk-owner { display: flex; align-items: center; gap: 0.4rem; margin: -0.35rem 0 0.75rem; color: #4a3d1c; font-size: 0.78rem; font-style: italic; }
+[data-theme="nuit"] .sk-owner { color: #e9dcb4; }
+
+/* Groups the active role does not own step back; they stay reachable. */
+.sk-navgroup { transition: opacity 200ms; }
+.sk-navgroup.sk-dim { opacity: 0.4; }
+.sk-navgroup.sk-dim:hover { opacity: 0.85; }
+
+/* Direct top-level link in the sidebar (no sub-list). */
+.sk-side-direct { text-decoration: none; }
+.sk-side-direct.active { background: var(--sk-side-active-bg); box-shadow: var(--sk-side-active-shadow); color: var(--sk-side-active-text); }
+.sk-side-direct.active .sk-mod { color: var(--sk-side-active-icon); }
+
+/* The activity dossier is a neutral grey pressboard folder, not manila. */
+.sk-dossier {
+    --sk-manila: linear-gradient(#f3f5f8, #e4e8ee);
+    --sk-manila-edge: #c3cad3;
+    --sk-folder-ink: #2b3445;
+}
+[data-theme="nuit"] .sk-dossier { --sk-manila: linear-gradient(#30353e, #282c34); --sk-manila-edge: #1a1d22; --sk-folder-ink: #dfe4ea; }
+.sk-dossier .sk-folder-tab, .sk-dossier .sk-dossier-cover { color: var(--sk-folder-ink); }
+
+/* 14. Tableau de garde: astreinte band, month roster ========================= */
+
+/* Astreinte (on duty from home): same board, a band with its own tint. */
+:root { --sk-board-cell: #f7f8fa; --sk-band: repeating-linear-gradient(-45deg, rgba(30, 63, 122, 0.05) 0 8px, transparent 8px 16px); }
+[data-theme="nuit"] { --sk-board-cell: #1d2025; --sk-band: repeating-linear-gradient(-45deg, rgba(201, 209, 222, 0.05) 0 8px, transparent 8px 16px); }
+.sk-board-grid > .sk-band, .sk-board-grid > .sk-band-label { border-top: 2px solid var(--sk-print); background: var(--sk-band); }
+.sk-band { flex-direction: column; align-items: stretch; gap: 0.2rem; }
+.sk-band-role { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.8; }
+.sk-band-label { flex-wrap: wrap; gap: 0.3rem; }
+.sk-band-label small { display: block; font-size: 0.62rem; font-weight: 600; text-transform: none; opacity: 0.75; }
+.sk-band-label .sk-dot { margin-left: 0; }
+
+.sk-roster .sk-dot { margin-left: 0.4rem; vertical-align: middle; }
+.sk-sheet .table > tbody > tr.sk-weekend-row > * { background-color: color-mix(in srgb, var(--sk-sheet-rule) 30%, transparent); }
+
+/* 15. Phone layouts =========================================================== */
+
+/* Board: the post column stays put while vehicle columns snap into view. */
+.sk-board-scroll { scroll-snap-type: x proximity; }
+.sk-board-grid > .sk-bh { scroll-snap-align: start; }
+.sk-board-grid > .sk-br, .sk-board-grid > .sk-bh:first-child { position: sticky; left: 0; z-index: 2; background-color: var(--sk-board-cell); }
+/* Phones: one vehicle at a time (picked above the board), posts it lacks are hidden,
+   astreinte band and available staff stacked underneath. */
+.sk-crew-pick { display: flex; gap: 0.35rem; margin-bottom: 0.6rem; overflow-x: auto; scrollbar-width: none; }
+.sk-crew-pick .btn { flex: 0 0 auto; }
+.sk-crew-pick .btn.active { --sk-btn-bg: var(--sk-primary-bg); --sk-btn-border: var(--sk-primary-border); --sk-btn-text: #fff; --sk-btn-text-shadow: var(--sk-ink-shadow); }
+
+@media (max-width: 767.98px) {
+    .sk-board { padding: 0.6rem 0.6rem 0; border-width: 7px; }
+    .sk-board-scroll { overflow: visible; }
+    .sk-board-grid { grid-template-columns: 6.5rem minmax(0, 1fr); min-width: 0; }
+    .sk-board-grid[data-show="0"] > [data-col]:not([data-col="0"]),
+    .sk-board-grid[data-show="1"] > [data-col]:not([data-col="1"]),
+    .sk-board-grid[data-show="2"] > [data-col]:not([data-col="2"]),
+    .sk-board-grid[data-show="3"] > [data-col]:not([data-col="3"]),
+    .sk-board-grid[data-show="4"] > [data-col]:not([data-col="4"]),
+    .sk-board-grid[data-show="5"] > [data-col]:not([data-col="5"]),
+    .sk-board-grid[data-show="0"] > .sk-br:not(.sk-band-label):not([data-cols~="0"]),
+    .sk-board-grid[data-show="1"] > .sk-br:not(.sk-band-label):not([data-cols~="1"]),
+    .sk-board-grid[data-show="2"] > .sk-br:not(.sk-band-label):not([data-cols~="2"]),
+    .sk-board-grid[data-show="3"] > .sk-br:not(.sk-band-label):not([data-cols~="3"]),
+    .sk-board-grid[data-show="4"] > .sk-br:not(.sk-band-label):not([data-cols~="4"]),
+    .sk-board-grid[data-show="5"] > .sk-br:not(.sk-band-label):not([data-cols~="5"]),
+    .sk-board-grid > .sk-na { display: none; }
+    .sk-board-grid > .sk-bh:first-child { position: static; }
+    .sk-board-grid > .sk-band-label, .sk-board-grid > .sk-band { grid-column: 1 / -1; }
+    .sk-board-grid > .sk-band-label { justify-content: space-between; }
+    .sk-board-grid > .sk-pool-head { grid-column: 1 / -1; grid-row: var(--pool-head-row); border-top: 2px solid var(--sk-print); }
+    .sk-board-grid > .sk-pool { grid-column: 1 / -1; grid-row: var(--pool-row); flex-direction: row; flex-wrap: wrap; }
+    .sk-pool .sk-magnet { width: auto; }
+    .sk-board-tray { margin: 0.6rem -0.6rem 0; }
+}
+
+/* Org chart: a vertical tree on phones, red string down the left. */
+@media (max-width: 767.98px) {
+    .sk-cork { padding: 1rem 0.75rem 1.25rem; overflow: visible; }
+    .sk-org, .sk-org ul { display: block; padding: 0; }
+    .sk-org ul { margin-left: 1rem; padding: 0.4rem 0 0 1rem; border-left: 2px solid var(--sk-string); }
+    .sk-org ul::before { display: none; }
+    .sk-org li, .sk-org li:only-child { padding: 0.6rem 0 0; text-align: left; }
+    .sk-org li::after { display: none !important; }
+    .sk-org ul > li::before { display: block !important; content: ""; position: absolute; top: 1.9rem; left: -1rem; right: auto; width: 1rem; height: 0; border: 0 !important; border-top: 2px solid var(--sk-string) !important; border-radius: 0 !important; }
+    .sk-index { width: 100%; rotate: 0deg; }
+}
+
+/* Wide tables in sheets: each row becomes a labelled card on phones. */
+@media (max-width: 767.98px) {
+    .sk-stack thead { display: none; }
+    .sk-stack, .sk-stack tbody, .sk-stack tr, .sk-stack td { display: block; width: 100%; }
+    .sk-stack tr { padding: 0.5rem 0; border-bottom: 2px solid var(--sk-sheet-rule); }
+    .sk-sheet .sk-stack > :not(caption) > * > * { border: 0; padding: 0.3rem 0.75rem; }
+    .sk-stack td[data-label] { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .sk-stack td[data-label]::before { content: attr(data-label); color: var(--sk-sheet-ink); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+    .sk-stack td[data-label="Compétences"] { display: block; min-width: 0 !important; }
+    .sk-stack td[data-label="Compétences"]::before { display: block; margin-bottom: 0.35rem; }
+    .sk-stack td:last-child { text-align: left !important; }
+}
+
+/* Charts keep a readable scale and scroll sideways on phones. */
+.sk-chart-wrap { overflow-x: auto; }
+@media (max-width: 575.98px) { .sk-chart-wrap .sk-chart { min-width: 560px; } }
+
+/* 12. Windows ================================================================
+   A page detached from the main area lies on a small clipboard over the desk.
+   Reduced windows wait as icons in the navbar dock, right of the pinned shortcuts. */
+
+/* A page shown inside a window carries no shell. */
+.sk-embed .sk-navbar, .sk-embed .sk-sidebar, .sk-embed .sk-picker { display: none !important; }
+.sk-embed .sk-content { margin: 0 !important; padding: 1.4rem 0 1rem; }
+.sk-embed main { margin-top: 0 !important; }
+.sk-embed .sk-detach { display: none !important; }
+
+.sk-clipboard {
+    --sk-metal-edge: #a3a9b2;
+    --sk-chrome: linear-gradient(#fbfbfc, #c3c8cf 55%, #a5abb4);
+    --sk-chrome-edge: #868c95;
+    --sk-chrome-text: #2b2f36;
+    --sk-chrome-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+    --sk-board: linear-gradient(160deg, #e3e6eb, #bcc2ca);
+}
+
+[data-theme="nuit"] .sk-clipboard {
+    --sk-metal-edge: #15181d;
+    --sk-chrome: linear-gradient(#6b717c, #4a4f59 55%, #3a3e47);
+    --sk-chrome-edge: #15181d;
+    --sk-chrome-text: #eef0f4;
+    --sk-chrome-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6);
+    --sk-board: linear-gradient(160deg, #3d424c, #2a2e36);
+}
+
+/* Ghost sheet that shows where a window went or came from. */
+.sk-morph { position: fixed; z-index: 2000; pointer-events: none; transform-origin: 0 0; border: 1px solid var(--sk-surface-border); border-radius: 4px; background: var(--sk-sheet-grid), var(--sk-sheet-bg); box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.4); }
+
+/* Clipboard: aluminium board, chrome clip holding the title and commands, the page as the sheet. */
+.sk-clipboard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 0 0.45rem 0.45rem;
+    border: 1px solid var(--sk-metal-edge);
+    border-radius: 12px;
+    background: var(--sk-board);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 18px 34px -14px rgba(0, 0, 0, 0.5);
+}
+
+.sk-clip {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    align-self: center;
+    gap: 0.3rem;
+    width: min(100%, 30rem);
+    margin: 0.35rem 0 -0.9rem;
+    padding: 0.25rem 0.3rem 0.25rem 0.75rem;
+    border: 1px solid var(--sk-chrome-edge);
+    border-radius: 8px 8px 16px 16px;
+    background: var(--sk-chrome);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 3px 4px rgba(0, 0, 0, 0.35);
+    color: var(--sk-chrome-text);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-shadow: var(--sk-chrome-shadow);
+}
+
+.sk-clip-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sk-clip .btn { --bs-btn-padding-y: 0.1rem; --bs-btn-padding-x: 0.45rem; --bs-btn-font-size: 0.75rem; }
+.sk-clipboard iframe { flex: 1; width: 100%; min-height: 0; border: 1px solid var(--sk-surface-border); border-radius: 3px; background: var(--sk-page-bg); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
+.sk-resizing { user-select: none; }
+.sk-resizing iframe { pointer-events: none; }
+
+/* Windows lie over the page, under the navbar, the sidebar and open menus. */
+.sk-winlayer { position: fixed; inset: var(--sk-nav-h) 0 0; z-index: 999; pointer-events: none; }
+.sk-win { position: absolute; pointer-events: auto; }
+.sk-win[hidden] { display: none; }
+.sk-win-bar { cursor: grab; touch-action: none; }
+.sk-resizing .sk-win-bar { cursor: grabbing; }
+.sk-win-size { position: absolute; right: 3px; bottom: 3px; width: 14px; height: 14px; cursor: nwse-resize; background: linear-gradient(135deg, transparent 45%, var(--sk-metal-edge) 45% 55%, transparent 55% 70%, var(--sk-metal-edge) 70% 80%, transparent 80%); }
+
+/* Windows, the detach button and the sidebar "open in a window" button are for wide screens. */
+.sk-detach { display: none; }
+.sk-side-open { display: none; margin-left: auto; padding: 0 0.2rem; border: 0; background: none; color: inherit; font-size: 0.72rem; opacity: 0; }
+.nav-link:hover .sk-side-open, .nav-link:focus-within .sk-side-open { opacity: 0.7; }
+.sk-side-open:hover, .sk-side-open:focus-visible { opacity: 1; }
+
+@media (min-width: 992px) {
+    .sk-detach { display: inline-flex; }
+    .sk-side-open { display: inline-block; }
+    .sk-side-open + .sk-pin { margin-left: 0.15rem; }
+}
+@media (max-width: 991.98px) { .sk-winlayer { display: none; } }
+
+/* Navbar dock: reduced windows as round icon buttons, set off from the shortcuts by a groove. */
+.sk-dock { flex: none; align-items: center; gap: 0.3rem; padding-left: 0.6rem; border-left: 1px solid var(--sk-bar-border); box-shadow: inset 1px 0 0 var(--sk-bar-highlight); }
+.sk-dock[hidden] { display: none !important; }
+.sk-dock-win {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--sk-bar-btn-border);
+    border-radius: 50%;
+    background: var(--sk-bar-btn-bg);
+    box-shadow: inset 0 1px 0 var(--sk-highlight), 0 1px 1px var(--sk-drop);
+    color: var(--sk-bar-text);
+    font-size: 0.8rem;
+}
+.sk-dock-win:hover { filter: brightness(1.04); }

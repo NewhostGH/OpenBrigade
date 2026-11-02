@@ -12,31 +12,31 @@
 :root {
     /* ── Brand (navbar + dropdowns) ──────────────────────────────────────── */
     --brand-bg: #2B2350;
-    --brand-bg-hover: rgba(209, 209, 240, 0.20);
-    --brand-bg-hover-strong: rgba(209, 209, 240, 0.28);
-    --brand-bg-active: rgba(209, 209, 240, 0.30);
-    --brand-text: rgb(188, 188, 207);
-    --brand-text-active: #ffffff;
-    --brand-text-muted: rgba(188, 188, 207, 0.50);
+    --brand-bg-hover: rgb(209 209 240 / 20%);
+    --brand-bg-hover-strong: rgb(209 209 240 / 28%);
+    --brand-bg-active: rgb(209 209 240 / 30%);
+    --brand-text: rgb(188 188 207);
+    --brand-text-active: #fff;
+    --brand-text-muted: rgb(188 188 207 / 50%);
     --brand-text-check: #86efac;
-    --brand-border: rgba(188, 188, 207, 0.20);
+    --brand-border: rgb(188 188 207 / 20%);
     --brand-separator: #6868b9;
 
     /* ── Accent (sidebar active bar, pin button) ──────────────────────────── */
     --accent: #FA7070;
 
     /* ── Siglets ─────────────────────────────────────────────────────────── */
-    --siglet-bg: rgba(209, 209, 240, 0.22);
-    --siglet-bg-hover: rgba(209, 209, 240, 0.38);
-    --siglet-border: rgba(209, 209, 240, 0.45);
-    --siglet-hint-color: rgba(188, 188, 207, 0.45);
+    --siglet-bg: rgb(209 209 240 / 22%);
+    --siglet-bg-hover: rgb(209 209 240 / 38%);
+    --siglet-border: rgb(209 209 240 / 45%);
+    --siglet-hint-color: rgb(188 188 207 / 45%);
 
     /* ── Sidebar ─────────────────────────────────────────────────────────── */
     --sidebar-bg: #fafafa;
     --sidebar-bg-hover: #f1f1f1;
     --sidebar-bg-active: #e6e6e6;
     --sidebar-border: #D8D8D8;
-    --sidebar-text: #666666;
+    --sidebar-text: #666;
     --sidebar-item-text: #808080;
     --sidebar-item-active: #303030;
     --sidebar-accent-bar: 4px solid var(--accent);
@@ -46,7 +46,7 @@
     --page-text: #1f2937;
 
     /* ── Components (tables, toolbars) ───────────────────────────────────── */
-    --component-bg: #ffffff;
+    --component-bg: #fff;
     --component-border: #d3dae3;
     --table-header-bg: #495565;
     --table-header-text: #f8fafc;
@@ -70,7 +70,7 @@
     --sidebar-collapse-btn-height: 40px;
 
     /* ── Typography ──────────────────────────────────────────────────────── */
-    --font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    --font-family: "Segoe UI", tahoma, geneva, verdana, sans-serif;
     --font-size-xs: 11px;
     --font-size-sm: 0.875rem;
     --font-size-base: 1rem;
@@ -85,6 +85,7 @@
     --radius-avatar-sm: 15px;
 
     /* ── Motion (ob-motion.css) ──────────────────────────────────────────── */
+
     /* Keep motion short and subtle; prefers-reduced-motion zeroes it out. */
     --motion-duration-fast: 150ms;     /* hover, focus, colour changes */
     --motion-duration-base: 200ms;     /* dropdowns, tabs, alerts, drawer */
@@ -99,8 +100,8 @@
     --transition-med: var(--motion-duration-base) var(--motion-ease-standard);
 
     /* ── Elevation ───────────────────────────────────────────────────────── */
-    --shadow-drawer: 4px 0 16px rgba(15, 23, 42, 0.18);
-    --backdrop-bg: rgba(15, 23, 42, 0.40);
+    --shadow-drawer: 4px 0 16px rgb(15 23 42 / 18%);
+    --backdrop-bg: rgb(15 23 42 / 40%);
 
     /* ── Breakpoints (reference only: custom properties cannot be used in
           @media). Same as Bootstrap 5, max-width queries use .98:
@@ -112,10 +113,10 @@
     --color-excel: #1d6f42;
     --color-whatsapp: #25d366;
     --color-whatsapp-dark: #1da851;
-    --color-whatsapp-bg: rgba(37, 211, 102, 0.12);
+    --color-whatsapp-bg: rgb(37 211 102 / 12%);
     --color-purple: #76448a;
     --color-purple-dark: #8950fc;
-    --color-purple-bg: rgba(142, 68, 173, 0.12);
+    --color-purple-bg: rgb(142 68 173 / 12%);
     --color-nav-add: #28A745;
 
     /* ── Danger card (delete zones, destructive actions) ─────────────────── */

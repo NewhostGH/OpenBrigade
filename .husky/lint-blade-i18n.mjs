@@ -35,8 +35,9 @@ const TARGET_ATTRS = [
     'aria-label',
 ];
 
+// Blade-bound attributes (`:title="…"`) hold PHP expressions, not text.
 const ATTR_RE = new RegExp(
-    `\\b(${TARGET_ATTRS.join('|')})\\s*=\\s*("([^"]*)"|'([^']*)')`,
+    `(?<![:\\w-])(${TARGET_ATTRS.join('|')})\\s*=\\s*("([^"]*)"|'([^']*)')`,
     'gi'
 );
 
