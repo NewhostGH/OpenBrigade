@@ -22,6 +22,9 @@ export const MIGRATED: [string, string, string][] = [
     ['personnel-skills', '/qualifications', personas.chefCentre],
     ['events-list', '/events', personas.chefCentre],
     ['event-show', '/events/960006', personas.chefCentre],
+    ...['inscrits', 'equipage', 'moyens', 'renforts', 'options', 'log'].map((tab): [string, string, string] =>
+        [`event-show-${tab}`, `/events/960006#${tab}`, personas.chefCentre]),
+    ['event-show-member', '/events/960006', personas.membre],
     ['event-create', '/events/create', personas.chefCentre],
     ['main-courante', '/main-courante', personas.chefCentre],
     ['duty-today', '/duty/today', personas.chefGarde],

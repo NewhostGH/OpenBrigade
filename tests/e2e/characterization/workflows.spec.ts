@@ -217,7 +217,7 @@ test('W14 vehicle: the inspection date is saved', async ({ browser }) => {
 test('W8 main courante: an entry is written on the day log activity', async ({ browser }) => {
     const { context, page } = await as(browser, personas.admin);
     // The menu link (/events?type=MC) lists no MC activity today (IA §7): open the demo one.
-    await page.goto('/events/960006'); // DemoScenarioSeeder: "Main courante : crue de la Drôme"
+    await page.goto('/events/960006#log'); // DemoScenarioSeeder: "Main courante : crue de la Drôme"
     await page.locator('[data-bs-target="#addLogModal"]').click();
     const modal = page.locator('#addLogModal');
     await expect(modal.locator('input[name="EL_TITLE"]')).toBeVisible();

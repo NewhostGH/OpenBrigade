@@ -32,22 +32,65 @@ function setFlap(el) {
 const flapObserver = new MutationObserver((records) => records.forEach((r) => setFlap(r.target)));
 document.querySelectorAll('[data-ob-flap]').forEach((el) => flapObserver.observe(el, { attributes: true, attributeFilter: ['data-value'] }));
 
-// Local drawer: tabs switch panes, the folder slides forward.
+// Local drawer: tabs switch panes, the folder slides forward. Each folder has
+// its own URL (#key); a hash naming an element inside a pane (#section-log,
+// as redirects use) opens that pane and scrolls to the element.
 document.querySelectorAll('[data-ob-drawer]').forEach((drawer) => {
     const folder = drawer.querySelector('.ob-folder');
-    drawer.addEventListener('click', (e) => {
-        const tab = e.target.closest('[data-folder]');
-        if (!tab) return;
+    const open = (key, animate) => {
+        const tab = drawer.querySelector(`[data-folder="${CSS.escape(key)}"]`);
+        if (!tab) return false;
         drawer.querySelectorAll('[data-folder]').forEach((t) => {
             t.classList.toggle('active', t === tab);
             t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
         });
-        drawer.querySelectorAll('[data-folder-pane]').forEach((p) => { p.hidden = p.dataset.folderPane !== tab.dataset.folder; });
-        if (reduced()) return;
+        drawer.querySelectorAll('[data-folder-pane]').forEach((p) => { p.hidden = p.dataset.folderPane !== key; });
+        // Maps and charts drawn while hidden measure again.
+        window.dispatchEvent(new Event('resize'));
+        if (!animate || reduced()) return true;
         folder.classList.remove('ob-pulled');
         void folder.offsetWidth;
         folder.classList.add('ob-pulled');
+        return true;
+    };
+    const fromHash = () => {
+        const id = decodeURIComponent(location.hash.slice(1));
+        if (!id || open(id, false)) return;
+        const target = document.getElementById(id);
+        const pane = target?.closest('[data-folder-pane]');
+        if (pane && drawer.contains(pane) && open(pane.dataset.folderPane, false)) target.scrollIntoView();
+    };
+    drawer.addEventListener('click', (e) => {
+        const tab = e.target.closest('[data-folder]');
+        if (!tab) return;
+        open(tab.dataset.folder, true);
+        if (drawer.hasAttribute('data-ob-drawer-hash')) history.replaceState(null, '', `#${tab.dataset.folder}`);
     });
+    drawer.querySelector('.ob-folder-tabs')?.addEventListener('keydown', (e) => {
+        const tabs = [...drawer.querySelectorAll('.ob-folder-tabs [data-folder]')];
+        const i = tabs.indexOf(document.activeElement);
+        const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (i < 0 || next === undefined) return;
+        e.preventDefault();
+        tabs[(next + tabs.length) % tabs.length].focus();
+        tabs[(next + tabs.length) % tabs.length].click();
+    });
+    if (drawer.hasAttribute('data-ob-drawer-hash')) {
+        // Controllers answer a form with back(), and the Referer carries no
+        // hash: on any submit (modals sit outside the drawer), remember the open
+        // pane so the reload reopens it.
+        const memo = `ob-drawer:${location.pathname}`;
+        document.addEventListener('submit', (e) => {
+            if (e.defaultPrevented) return; // handled in place (fetch), no reload
+            const pane = drawer.querySelector('[data-folder-pane]:not([hidden])');
+            if (pane) sessionStorage.setItem(memo, pane.dataset.folderPane);
+        });
+        const kept = sessionStorage.getItem(memo);
+        sessionStorage.removeItem(memo);
+        if (!location.hash && kept && open(kept, false)) history.replaceState(null, '', `#${kept}`);
+        fromHash();
+        window.addEventListener('hashchange', fromHash);
+    }
 });
 
 // Org chart: a card's children fold into it and unfold out of it.

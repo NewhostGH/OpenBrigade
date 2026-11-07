@@ -5,21 +5,23 @@
 
     Props
     ─────
-    tabs     array    [key => ['label' => …, 'url' => …?]]
+    tabs     array    [key => ['label' => …, 'url' => …?, 'count' => int?]]
     active   string   Key of the open folder.
     label    string   Text on the drawer label (front).
     local    bool     Tabs switch panes instead of loading a page.
     pressboard bool   Grey pressboard (activity dossier) instead of manila.
+    hash     bool     With `local`: each folder gets its URL (#key), and a hash
+                      naming an element inside a pane opens that pane.
     Slot              The open folder's content (or every pane, when local).
 --}}
-@props(['tabs' => [], 'active' => null, 'label' => null, 'local' => false, 'pressboard' => false])
+@props(['tabs' => [], 'active' => null, 'label' => null, 'local' => false, 'pressboard' => false, 'hash' => false])
 
-<div {{ $attributes->class(['ob-drawer', 'ob-dossier' => $pressboard]) }} @if ($local) data-ob-drawer @endif>
+<div {{ $attributes->class(['ob-drawer', 'ob-dossier' => $pressboard]) }} @if ($local) data-ob-drawer @if ($hash) data-ob-drawer-hash @endif @endif>
     <div class="ob-folder-tabs" role="{{ $local ? 'tablist' : 'navigation' }}">
         @foreach ($tabs as $key => $tab)
             @if ($local)
                 <button type="button" class="ob-folder-tab {{ $key === $active ? 'active' : '' }}" role="tab" data-folder="{{ $key }}"
-                        aria-selected="{{ $key === $active ? 'true' : 'false' }}">{{ $tab['label'] }}</button>
+                        aria-selected="{{ $key === $active ? 'true' : 'false' }}">{{ $tab['label'] }}@if (! empty($tab['count']))<span class="ob-folder-count">{{ $tab['count'] }}</span>@endif</button>
             @else
                 <a class="ob-folder-tab {{ $key === $active ? 'active' : '' }}" href="{{ $tab['url'] }}" @if ($key === $active) aria-current="page" @endif>{{ $tab['label'] }}</a>
             @endif

@@ -1,43 +1,6 @@
-@php
-    $stats ??= null;
-    $consumables ??= ['lines' => collect(), 'canManage' => false, 'choices' => ['stocks' => collect(), 'types' => collect()]];
-@endphp
-{{-- ── Section: Statistiques (#123) ─────────────────────────────────── --}}
-@if ($stats !== null)
-    <div id="section-statistiques" data-evt-section data-nav-icon="fas fa-chart-bar" data-nav-label="{{ __('event.section_stats') }}" class="ob-widget-card mb-3">
-        <div class="ob-widget-card-header">
-            <div class="ob-widget-card-title"><i class="fas fa-chart-bar"></i> {{ __('event.section_stats') }}</div>
-        </div>
-        <div class="ob-widget-card-body p-3">
-            @if ($stats['canEnter'])
-                <form method="POST" action="{{ route('event.statistics.save', $event->E_CODE) }}" class="row g-2 align-items-end">
-                    @csrf @method('PUT')
-                    <p class="text-muted mb-1" style="font-size:var(--font-size-xs);">{{ __('event.stats_help') }}</p>
-                    @foreach ($stats['fields'] as $f)
-                        <div class="col-6 col-md-3">
-                            <label class="form-label form-label-sm" for="stat{{ $f['num'] }}">{{ $f['label'] }}</label>
-                            <input type="number" min="0" max="32767" id="stat{{ $f['num'] }}" name="stats[{{ $f['num'] }}]" value="{{ $f['value'] }}" class="form-control form-control-sm">
-                        </div>
-                    @endforeach
-                    <div class="col-12 text-end">
-                        <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-save me-1"></i>{{ __('common.save') }}</button>
-                    </div>
-                </form>
-            @elseif (collect($stats['fields'])->whereNotNull('value')->isEmpty())
-                <p class="ob-widget-empty mb-0">{{ __('event.stats_none') }}</p>
-            @else
-                <ul class="list-unstyled mb-0" style="font-size:var(--font-size-sm);">
-                    @foreach ($stats['fields'] as $f)
-                        @if ($f['value'] !== null)<li><span class="ob-badge ob-badge-archive me-1">{{ $f['value'] }}</span>{{ $f['label'] }}</li>@endif
-                    @endforeach
-                </ul>
-            @endif
-        </div>
-    </div>
-@endif
-
+@php $consumables ??= ['lines' => collect(), 'canManage' => false, 'choices' => ['stocks' => collect(), 'types' => collect()]]; @endphp
 {{-- ── Section: Consommables (#123) ─────────────────────────────────── --}}
-<div id="section-consommables" data-evt-section data-nav-icon="fas fa-pills" data-nav-label="{{ __('event.section_consumables') }}" data-nav-badge="{{ count($consumables['lines']) ?: '' }}" class="ob-widget-card mb-3">
+<div id="section-consommables" class="ob-widget-card mb-3">
     <div class="ob-widget-card-header">
         <div class="ob-widget-card-title"><i class="fas fa-pills"></i> {{ __('event.section_consumables') }}
             @if (count($consumables['lines']) > 0)<span class="ob-badge ob-badge-archive ms-1">{{ count($consumables['lines']) }}</span>@endif
@@ -76,7 +39,7 @@
             <p class="ob-widget-empty p-3 mb-0">{{ __('event.consumables_empty') }}</p>
         @else
             <table class="table table-sm table-hover mb-0 align-middle" style="font-size:var(--font-size-sm);">
-                <thead style="background:var(--table-header-bg);color:var(--table-header-text)">
+                <thead style="background:var(--ob-header-solid);color:var(--ob-header-text)">
                     <tr>
                         <th>{{ __('event.consumable_col_type') }}</th>
                         <th>{{ __('event.consumable_col_stock') }}</th>

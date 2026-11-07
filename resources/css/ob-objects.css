@@ -698,6 +698,20 @@
         transform: none;
     }
 
+    .ob-folder-count {
+        margin-left: 0.4rem;
+        padding: 0 0.35rem;
+        border-radius: var(--ob-radius-pill);
+        background: color-mix(in srgb, currentcolor 14%, transparent);
+        font-size: 0.7rem;
+    }
+
+    @container main (width < 576px) {
+        .ob-folder {
+            padding: 0.75rem;
+        }
+    }
+
     .ob-folder {
         position: relative;
         z-index: 1;

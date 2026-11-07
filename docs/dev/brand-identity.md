@@ -95,7 +95,7 @@ Gallery of all of them: `/dev/gallery` (debug mode or super-admin).
 | Magnetic board | Duty planning, drag or tap-then-tap | `<x-ob-board>` + `.ob-magnet` |
 | Corkboard + index cards | Org charts | `<x-ob-cork>`, `<x-ob-index>`, `ul.ob-org` |
 | Logbook | Main courante, history | `<x-ob-logbook :entries>` |
-| Filing drawer / dossier | Documents, activity dossier | `<x-ob-drawer>` (`pressboard` for the dossier) |
+| Filing drawer / dossier | Documents, activity dossier | `<x-ob-drawer>` (`pressboard` for the dossier, `local hash` for in-page tabs with one URL each; a hash naming an element inside a pane opens it) |
 
 Motion explains a move and nothing else: a dialog opens out of its button, a tab pane enters from
 the side of the tab you left, a pin flies into the navbar, a window shrinks into the dock, a stamp

@@ -48,6 +48,11 @@ _Changes landing after 6.0.0 are listed here._
   the app now has a name for screen readers.
 - Every page of the menu passes an accessibility check (named fields and buttons, readable
   contrast in both looks) and fits a phone screen without sideways scrolling.
+- An activity opens as a dossier: its cover shows the type, section, place and how far it has
+  come (Planifiée, En cours, Terminée, Clôturée), and its content sits in folder tabs
+  (Programme, Inscrits, Équipage, Moyens, Bilan, Renforts, Options, Main courante, Documents),
+  only those the activity uses. Each tab has its own address; the page commands sit beside the
+  page path, the less frequent ones under « Plus ».
 - Windows (wide screens): open a page in a window from the side menu or its path bar, keep up to
   four open over the current page, reduce them to the navbar and bring them back (Alt+1…9).
 - Members register themselves to an activity ("Je m'inscris", choosing the shifts and accepting

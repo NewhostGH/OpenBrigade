@@ -4,164 +4,173 @@
 
 @section('content')
 
-<x-ob-breadcrumb :items="[
+@php
+    // Dossier tabs: one per capability the activity shows (UI migration plan §4).
+    $canManage = auth()->user()->hasPermission(15);
+    $showEquipage = $requiredPositions->isNotEmpty() || $canManage || ! empty($seatBoard);
+    $showBilan = ! empty($dps) || ($stats ?? null) !== null;
+    $showOptions = $eventOptions->isNotEmpty() || $canManage;
+    $showLog = $eventLog->isNotEmpty() || $canManage;
+    $dossierTabs = array_filter([
+        'programme' => ['label' => __('event.tab_programme')],
+        'inscrits' => ['label' => __('event.tab_inscrits'), 'count' => count($participants)],
+        'equipage' => $showEquipage ? ['label' => __('event.tab_equipage')] : null,
+        'moyens' => ['label' => __('event.tab_moyens'), 'count' => count($vehicules) + count($materiels)],
+        'bilan' => $showBilan ? ['label' => __('event.tab_bilan')] : null,
+        'renforts' => ['label' => __('event.tab_renforts'), 'count' => count($renforts)],
+        'options' => $showOptions ? ['label' => __('event.tab_options')] : null,
+        'log' => $showLog ? ['label' => __('event.tab_log'), 'count' => $eventLog->count()] : null,
+        'documents' => isset($attachments) ? ['label' => __('event.tab_documents'), 'count' => $attachments['files']->count()] : null,
+    ]);
+
+    // Progress stamps: planned, ongoing, over, closed.
+    $firstDay = $event->horaires->min('EH_DATE_DEBUT');
+    $lastDay = $event->horaires->map(fn ($h) => $h->EH_DATE_FIN ?? $h->EH_DATE_DEBUT)->max();
+    $today = now()->startOfDay();
+    $stage = match (true) {
+        (bool) $event->E_CLOSED => 3,
+        $lastDay !== null && \Carbon\Carbon::parse($lastDay)->lt($today) => 2,
+        $firstDay !== null && \Carbon\Carbon::parse($firstDay)->lte($today) => 1,
+        default => 0,
+    };
+@endphp
+
+<x-ob-pagebar :items="[
     ['label' => __('event.title'), 'url' => route('event.index')],
     ['label' => $event->E_LIBELLE ?? $event->E_CODE ?? ''],
-]"/>
+]">
+    @if ($canManage)
+        <a href="{{ route('event.edit', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary">
+            <i class="fas fa-edit me-1" aria-hidden="true"></i>{{ __('event.btn_edit') }}
+        </a>
+        @php
+            $notifyItems = [
+                'enroll' => ['icon' => 'bullhorn', 'flag' => $event->E_MAIL1,
+                    'enabled' => ! $event->E_CLOSED && ! $event->E_CANCELED, 'unavailable' => null],
+                'closed' => ['icon' => 'check-circle', 'flag' => $event->E_MAIL2,
+                    'enabled' => $event->E_CLOSED && ! $event->E_CANCELED, 'unavailable' => __('event.notify_closed_unavailable')],
+                'canceled' => ['icon' => 'ban', 'flag' => $event->E_MAIL3,
+                    'enabled' => (bool) $event->E_CANCELED, 'unavailable' => __('event.notify_canceled_unavailable')],
+            ];
+        @endphp
+        <div class="dropdown">
+            <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="fas fa-envelope me-1" aria-hidden="true"></i>{{ __('event.notify_btn') }}
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end" style="min-width:300px;">
+                @foreach ($notifyItems as $action => $item)
+                    <li>
+                        @if ($item['enabled'] && $action === 'canceled')
+                            <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#notifyCancelModal">
+                                @include('event._notify-item', ['action' => $action, 'item' => $item])
+                            </button>
+                        @elseif ($item['enabled'])
+                            <form method="POST" action="{{ route('event.notify', [$event->E_CODE, $action]) }}" data-confirm="{{ __('event.notify_confirm') }}">
+                                @csrf
+                                <button type="submit" class="dropdown-item">
+                                    @include('event._notify-item', ['action' => $action, 'item' => $item])
+                                </button>
+                            </form>
+                        @else
+                            <span class="dropdown-item disabled" aria-disabled="true">
+                                @include('event._notify-item', ['action' => $action, 'item' => $item])
+                            </span>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+    @if ($billingAllowed ?? false)
+        <a href="{{ route('event.billing', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('billing.title') }}">
+            <i class="fas fa-file-invoice-dollar me-1" aria-hidden="true"></i>{{ __('billing.button') }}
+            @if ($billingStage)
+                <span class="ob-badge {{ $billingStage === 'P' ? 'ob-badge-actif' : 'ob-badge-int' }} ms-1">{{ __('billing.stage.'.$billingStage) }}</span>
+            @endif
+        </a>
+    @endif
+    <div class="dropdown">
+        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fas fa-ellipsis-h me-1" aria-hidden="true"></i>{{ __('event.btn_more') }}
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="{{ route('event.trombinoscope', $event->E_CODE) }}"><i class="fas fa-id-badge fa-fw me-2" aria-hidden="true"></i>{{ __('event.btn_trombinoscope') }}</a></li>
+            @if ($canAskReplacement ?? false)
+                <li><a class="dropdown-item" href="{{ route('replacement.create', ['event' => $event->E_CODE]) }}"><i class="fas fa-exchange-alt fa-fw me-2" aria-hidden="true"></i>{{ __('replacement.button') }}</a></li>
+            @endif
+            @if ($victimsAllowed ?? false)
+                <li><a class="dropdown-item" href="{{ route('victim.index', $event->E_CODE) }}"><i class="fas fa-user-injured fa-fw me-2" aria-hidden="true"></i>{{ __('victim.open') }}</a></li>
+            @endif
+            @if ($sitacAllowed ?? false)
+                <li><a class="dropdown-item" href="{{ route('event.sitac', $event->E_CODE) }}"><i class="fas fa-map-marked-alt fa-fw me-2" aria-hidden="true"></i>{{ __('sitac.open') }}</a></li>
+            @endif
+            @if ($resultsAllowed ?? false)
+                <li><a class="dropdown-item" href="{{ route('event.results', $event->E_CODE) }}"><i class="fas fa-user-graduate fa-fw me-2" aria-hidden="true"></i>{{ __('training.button') }}</a></li>
+            @endif
+            @if ($conventionAllowed ?? false)
+                <li><a class="dropdown-item" href="{{ route('event.convention', $event->E_CODE) }}"><i class="fas fa-file-signature fa-fw me-2" aria-hidden="true"></i>{{ __('convention.button') }}
+                    @if ($event->E_DATE_ENVOI_CONVENTION)
+                        <i class="fas fa-paper-plane ms-1 text-success" title="{{ __('event.form_convention_sent') }} {{ \Carbon\Carbon::parse($event->E_DATE_ENVOI_CONVENTION)->format('d/m/Y') }}"></i>
+                    @endif
+                </a></li>
+            @endif
+            @if ($event->TE_CODE === 'FOR' && auth()->user()->hasPermissionInSection(15, (int) $event->S_ID))
+                <li><button type="button" class="dropdown-item" data-attestation-pdf="{{ route('attestation.event', $event->E_CODE) }}" data-error="{{ __('attestation.error') }}" title="{{ __('attestation.button_event_hint') }}"><i class="fas fa-file-pdf fa-fw me-2 text-danger" aria-hidden="true"></i>{{ __('attestation.button_event') }}</button></li>
+            @endif
+            @if (auth()->user()->hasPermission(43))
+                <li><a class="dropdown-item" href="{{ route('communication.compose', ['event' => $event->E_CODE]) }}"><i class="fas fa-paper-plane fa-fw me-2" aria-hidden="true"></i>{{ __('message.compose_write_participants') }}</a></li>
+            @endif
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{{ route('event.export.participants', $event->E_CODE) }}"><i class="fas fa-file-excel fa-fw me-2" aria-hidden="true"></i>{{ __('event.btn_export_xls_title') }}</a></li>
+            <li><a class="dropdown-item" href="{{ route('event.ical', $event->E_CODE) }}"><i class="fas fa-calendar-plus fa-fw me-2" aria-hidden="true"></i>{{ __('event.btn_ical_title') }}</a></li>
+            @if ($canManage)
+                <li><a class="dropdown-item" href="{{ route('event.report', $event->E_CODE) }}"><i class="fas fa-file-alt fa-fw me-2" aria-hidden="true"></i>{{ __('event.btn_report') }}</a></li>
+                <li><button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#duplicateModal"><i class="fas fa-copy fa-fw me-2" aria-hidden="true"></i>{{ __('event.btn_duplicate') }}</button></li>
+            @endif
+        </ul>
+    </div>
+</x-ob-pagebar>
 
-<div class="mx-3 mt-3">
+<div class="mx-2 mx-sm-3 mt-3 ob-dossier">
 
-    {{-- ── Header card ───────────────────────────────────────────────────────── --}}
-    <x-ob-card class="mb-3" icon="calendar-alt">
-        <x-slot:title>{{ $event->E_LIBELLE ?? $event->E_CODE }}
-                @if($event->E_CANCELED)
-                    <span class="ob-badge ob-badge-bloqued ms-2">{{ __('event.status_canceled') }}</span>
-                @elseif($event->E_CLOSED)
-                    <span class="ob-badge ob-badge-archive ms-2">{{ __('event.status_closed') }}</span>
-                @else
-                    <span class="ob-badge ob-badge-actif ms-2">{{ __('event.status_open') }}</span>
-                @endif
-
+    {{-- ── Cover ────────────────────────────────────────────────────────── --}}
+    <div class="ob-dossier-cover">
+        <div class="me-auto min-w-0">
+            <div class="ob-dossier-kicker">{{ $typeLabel ?? $event->TE_CODE ?? __('event.dossier_kicker') }}</div>
+            <h1 class="h4 m-0">{{ $event->E_LIBELLE ?? $event->E_CODE }}</h1>
+            <div class="small d-flex flex-wrap align-items-center gap-2 mt-1">
+                <span>{{ $event->section?->S_DESCRIPTION ?? __('common.empty_value') }}@if ($event->E_LIEU) · {{ $event->E_LIEU }}@endif</span>
                 {{-- Informational status flags (display-only; persisted on the event form) --}}
-                @if($event->E_OPEN_TO_EXT)
-                    <span class="ob-badge ob-badge-ext ms-2" title="{{ __('event.flag_open_to_ext_title') }}">
-                        <i class="fas fa-user-friends me-1"></i>{{ __('event.flag_open_to_ext') }}
-                    </span>
+                @if ($event->E_OPEN_TO_EXT)
+                    <span class="ob-badge ob-badge-ext" title="{{ __('event.flag_open_to_ext_title') }}"><i class="fas fa-user-friends me-1" aria-hidden="true"></i>{{ __('event.flag_open_to_ext') }}</span>
                 @endif
-                @if($event->E_VISIBLE_OUTSIDE)
-                    <span class="ob-badge ob-badge-int ms-2" title="{{ __('event.flag_visible_outside_title') }}">
-                        <i class="fas fa-eye me-1"></i>{{ __('event.flag_visible_outside') }}
-                    </span>
+                @if ($event->E_VISIBLE_OUTSIDE)
+                    <span class="ob-badge ob-badge-int" title="{{ __('event.flag_visible_outside_title') }}"><i class="fas fa-eye me-1" aria-hidden="true"></i>{{ __('event.flag_visible_outside') }}</span>
                 @endif
-                @if($event->E_EXTERIEUR)
-                    <span class="ob-badge ob-badge-archive ms-2" title="{{ __('event.flag_exterieur_title') }}">
-                        <i class="fas fa-map-marker-alt me-1"></i>{{ __('event.flag_exterieur') }}
-                    </span>
+                @if ($event->E_EXTERIEUR)
+                    <span class="ob-badge ob-badge-archive" title="{{ __('event.flag_exterieur_title') }}"><i class="fas fa-map-marker-alt me-1" aria-hidden="true"></i>{{ __('event.flag_exterieur') }}</span>
                 @endif
-                @if(!$event->E_VISIBLE_INSIDE)
-                    <span class="ob-badge ob-badge-bloqued ms-2" title="{{ __('event.flag_hidden_title') }}">
-                        <i class="fas fa-eye-slash me-1"></i>{{ __('event.flag_hidden') }}
-                    </span>
-                @endif</x-slot:title>
-        <x-slot:actions>
-            <div class="d-flex gap-2">
-                <a href="{{ route('event.trombinoscope', $event->E_CODE) }}"
-                   class="btn btn-sm btn-outline-secondary" title="{{ __('event.btn_trombinoscope_title') }}">
-                    <i class="fas fa-id-badge me-1"></i> {{ __('event.btn_trombinoscope') }}
-                </a>
-                @if($event->TE_CODE === 'FOR' && auth()->user()->hasPermissionInSection(15, (int) $event->S_ID))
-                    <button type="button" class="btn btn-sm btn-outline-secondary" data-attestation-pdf="{{ route('attestation.event', $event->E_CODE) }}"
-                            data-error="{{ __('attestation.error') }}" title="{{ __('attestation.button_event_hint') }}">
-                        <i class="fas fa-file-pdf me-1 text-danger"></i>{{ __('attestation.button_event') }}
-                    </button>
+                @if (! $event->E_VISIBLE_INSIDE)
+                    <span class="ob-badge ob-badge-bloqued" title="{{ __('event.flag_hidden_title') }}"><i class="fas fa-eye-slash me-1" aria-hidden="true"></i>{{ __('event.flag_hidden') }}</span>
                 @endif
-                @if(($canAskReplacement ?? false))
-                    <a href="{{ route('replacement.create', ['event' => $event->E_CODE]) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('replacement.new') }}">
-                        <i class="fas fa-exchange-alt me-1"></i> {{ __('replacement.button') }}
-                    </a>
-                @endif
-                @if($victimsAllowed ?? false)
-                    <a href="{{ route('victim.index', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('victim.title') }}">
-                        <i class="fas fa-user-injured me-1"></i> {{ __('victim.open') }}
-                    </a>
-                @endif
-                @if($sitacAllowed ?? false)
-                    <a href="{{ route('event.sitac', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('sitac.title') }}">
-                        <i class="fas fa-map-marked-alt me-1"></i> {{ __('sitac.open') }}
-                    </a>
-                @endif
-                @if($resultsAllowed ?? false)
-                    <a href="{{ route('event.results', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('training.title') }}">
-                        <i class="fas fa-user-graduate me-1"></i> {{ __('training.button') }}
-                    </a>
-                @endif
-                @if($conventionAllowed ?? false)
-                    <a href="{{ route('event.convention', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('convention.title') }}">
-                        <i class="fas fa-file-signature me-1"></i> {{ __('convention.button') }}
-                        @if($event->E_DATE_ENVOI_CONVENTION)
-                            <i class="fas fa-paper-plane ms-1 text-success" title="{{ __('event.form_convention_sent') }} {{ \Carbon\Carbon::parse($event->E_DATE_ENVOI_CONVENTION)->format('d/m/Y') }}"></i>
-                        @endif
-                    </a>
-                @endif
-                @if($billingAllowed ?? false)
-                    <a href="{{ route('event.billing', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('billing.title') }}">
-                        <i class="fas fa-file-invoice-dollar me-1"></i> {{ __('billing.button') }}
-                        @if($billingStage)
-                            <span class="ob-badge {{ $billingStage === 'P' ? 'ob-badge-actif' : 'ob-badge-int' }} ms-1">{{ __('billing.stage.'.$billingStage) }}</span>
-                        @endif
-                    </a>
-                @endif
-                @if(auth()->user()->hasPermission(43))
-                    <a href="{{ route('communication.compose', ['event' => $event->E_CODE]) }}"
-                       class="btn btn-sm btn-outline-secondary" title="{{ __('message.compose_write_participants') }}">
-                        <i class="fas fa-paper-plane"></i>
-                    </a>
-                @endif
-                <a href="{{ route('event.export.participants', $event->E_CODE) }}"
-                   class="btn btn-sm btn-outline-secondary" title="{{ __('event.btn_export_xls_title') }}">
-                    <i class="fas fa-file-excel me-1"></i> {{ __('event.btn_export_xls') }}
-                </a>
-                <a href="{{ route('event.ical', $event->E_CODE) }}"
-                   class="btn btn-sm btn-outline-secondary" title="{{ __('event.btn_ical_title') }}">
-                    <i class="fas fa-calendar-plus me-1"></i> iCal
-                </a>
-                @if(auth()->user()->hasPermission(15))
-                    <a href="{{ route('event.report', $event->E_CODE) }}"
-                       class="btn btn-sm btn-outline-secondary" title="{{ __('event.btn_report_title') }}">
-                        <i class="fas fa-file-alt me-1"></i> {{ __('event.btn_report') }}
-                    </a>
-                    <button type="button" class="btn btn-sm btn-outline-secondary"
-                            data-bs-toggle="modal" data-bs-target="#duplicateModal"
-                            title="{{ __('event.btn_duplicate_title') }}">
-                        <i class="fas fa-copy me-1"></i> {{ __('event.btn_duplicate') }}
-                    </button>
-                    <a href="{{ route('event.edit', $event->E_CODE) }}"
-                       class="btn btn-sm btn-outline-secondary">
-                        <i class="fas fa-edit me-1"></i> {{ __('event.btn_edit') }}
-                    </a>
-                    @php
-                        $notifyItems = [
-                            'enroll' => ['icon' => 'bullhorn', 'flag' => $event->E_MAIL1,
-                                'enabled' => ! $event->E_CLOSED && ! $event->E_CANCELED, 'unavailable' => null],
-                            'closed' => ['icon' => 'check-circle', 'flag' => $event->E_MAIL2,
-                                'enabled' => $event->E_CLOSED && ! $event->E_CANCELED, 'unavailable' => __('event.notify_closed_unavailable')],
-                            'canceled' => ['icon' => 'ban', 'flag' => $event->E_MAIL3,
-                                'enabled' => (bool) $event->E_CANCELED, 'unavailable' => __('event.notify_canceled_unavailable')],
-                        ];
-                    @endphp
-                    <div class="dropdown">
-                        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fas fa-envelope me-1"></i> {{ __('event.notify_btn') }}
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end" style="min-width:300px;">
-                            @foreach ($notifyItems as $action => $item)
-                                <li>
-                                    @if ($item['enabled'] && $action === 'canceled')
-                                        <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#notifyCancelModal">
-                                            @include('event._notify-item', ['action' => $action, 'item' => $item])
-                                        </button>
-                                    @elseif ($item['enabled'])
-                                        <form method="POST" action="{{ route('event.notify', [$event->E_CODE, $action]) }}" data-confirm="{{ __('event.notify_confirm') }}">
-                                            @csrf
-                                            <button type="submit" class="dropdown-item">
-                                                @include('event._notify-item', ['action' => $action, 'item' => $item])
-                                            </button>
-                                        </form>
-                                    @else
-                                        <span class="dropdown-item disabled" aria-disabled="true">
-                                            @include('event._notify-item', ['action' => $action, 'item' => $item])
-                                        </span>
-                                    @endif
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-                <a href="{{ route('event.index') }}" class="btn btn-sm btn-outline-secondary">
-                    <i class="fas fa-arrow-left me-1"></i> {{ __('event.btn_back') }}
-                </a>
             </div>
-        </x-slot:actions>
+        </div>
+        @if ($event->E_CANCELED)
+            <x-ob-stamp>{{ __('event.status_canceled') }}</x-ob-stamp>
+        @else
+            <div class="ob-steps" role="list" aria-label="{{ __('event.steps_label') }}">
+                @foreach (['planned', 'ongoing', 'over', 'closed'] as $i => $step)
+                    <span role="listitem" class="ob-step {{ $i < $stage ? 'done' : ($i === $stage ? 'current' : '') }}" @if ($i === $stage) aria-current="step" @endif>{{ __('event.step_'.$step) }}</span>
+                @endforeach
+            </div>
+        @endif
+    </div>
+
+    <x-ob-drawer :local="true" :hash="true" :pressboard="true" active="programme" :tabs="$dossierTabs">
+
+    {{-- ── Folder: Programme ────────────────────────────────────────────── --}}
+    <div data-folder-pane="programme">
+        @include('event._self-registration')
         <div class="row g-4">
 
             {{-- ── Identity ─────────────────────────────────────────────── --}}
@@ -292,29 +301,12 @@
             </div>
 
         </div>
-    </x-ob-card>
+    </div>
 
-    {{-- ── Content sections ───────────────────────────────────────────────── --}}
-    <div class="ob-sidenav-layout">
-
-        {{-- Left sidebar nav: links are generated by ob-event-show.js from the
-             [data-evt-section] blocks (their data-nav-* attributes), so the menu
-             always matches the sections actually rendered and their order. --}}
-        <div class="ob-pers-sidenav-wrap noprint">
-            <div class="ob-widget-card">
-                <div class="ob-widget-card-body p-0">
-                    <nav id="evtSideNav"></nav>
-                </div>
-            </div>
-        </div>
-
-        {{-- Sections column --}}
-        <div style="flex:1; min-width:0;">
-
+    <div data-folder-pane="inscrits" hidden>
     {{-- ── Section: Participants ───────────────────────────────────────────── --}}
-    @include('event._self-registration')
 
-    <div id="section-participants" data-evt-section data-nav-icon="fas fa-users" data-nav-label="Participants" data-nav-badge="{{ count($participants) ?: '' }}" class="ob-widget-card mb-3">
+    <div id="section-participants" class="ob-widget-card mb-3">
         <div class="ob-widget-card-header">
             <div class="ob-widget-card-title">
                 <i class="fas fa-users"></i> {{ __('event.section_participants') }}
@@ -469,7 +461,7 @@
     </div>
 
     {{-- ── Section: Équipes ───────────────────────────────────────────────── --}}
-    <div id="section-equipes" data-evt-section data-nav-icon="fas fa-layer-group" data-nav-label="Équipes" data-nav-badge="{{ count($equipes) ?: '' }}" class="ob-widget-card mb-3">
+    <div id="section-equipes" class="ob-widget-card mb-3">
         <div class="ob-widget-card-header">
             <div class="ob-widget-card-title">
                 <i class="fas fa-layer-group"></i> {{ __('event.section_equipes') }}
@@ -656,354 +648,12 @@
             @endif
         </div>
     </div>
-
-    {{-- ── Section: Véhicules ─────────────────────────────────────────────── --}}
-    <div id="section-vehicules" data-evt-section data-nav-icon="fas fa-truck" data-nav-label="Véhicules" data-nav-badge="{{ count($vehicules) ?: '' }}" class="ob-widget-card mb-3">
-        <div class="ob-widget-card-header">
-            <div class="ob-widget-card-title"><i class="fas fa-truck"></i> {{ __('event.section_vehicules') }}</div>
-            <div class="d-flex gap-2">
-                @if(count($vehicules) > 0)
-                    <a href="{{ route('event.export.vehicles', $event->E_CODE) }}"
-                       class="btn btn-sm btn-outline-secondary" title="{{ __('event.btn_export_vehicles_title') }}">
-                        <i class="fas fa-file-excel me-1"></i> {{ __('event.btn_export_xls') }}
-                    </a>
-                @endif
-                @if(auth()->user()->hasPermission(15) && !$event->E_CLOSED && !$event->E_CANCELED)
-                    <button type="button" class="btn btn-sm btn-success"
-                            data-bs-toggle="modal" data-bs-target="#assignVehiculeModal">
-                        <i class="fas fa-plus me-1"></i> {{ __('event.btn_assign_vehicle') }}
-                    </button>
-                @endif
-            </div>
-        </div>
-        <div class="ob-widget-card-body p-0">
-            @if(count($vehicules) === 0)
-                <p class="ob-widget-empty p-3">{{ __('event.vehicules_empty') }}</p>
-            @else
-                <table class="table table-sm table-hover mb-0 align-middle">
-                    <thead style="background:var(--ob-header-solid);color:var(--ob-header-text)">
-                        <tr>
-                            <th>{{ __('event.th_immat') }}</th>
-                            <th>{{ __('event.th_indicatif') }}</th>
-                            <th class="text-end">{{ __('event.th_km') }}</th>
-                            @if(auth()->user()->hasPermission(15))
-                                <th style="width:50px"></th>
-                            @endif
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($vehicules as $v)
-                            <tr>
-                                <td class="fw-semibold" style="font-size:var(--font-size-sm)">
-                                    <a href="{{ route('vehicle.show', $v->V_ID) }}" class="text-decoration-none">
-                                        {{ $v->V_IMMATRICULATION ?: __('common.empty_value') }}
-                                    </a>
-                                </td>
-                                <td style="font-size:var(--font-size-sm)">{{ $v->V_INDICATIF ?: __('common.empty_value') }}</td>
-                                <td class="text-end" style="font-size:var(--font-size-xs);color:var(--ob-muted)">
-                                    {{ $v->EV_KM ? number_format($v->EV_KM, 0, ',', "\u{202f}") . ' km' : __('common.empty_value') }}
-                                </td>
-                                @if(auth()->user()->hasPermission(15))
-                                    <td class="text-end pe-2">
-                                        <form method="POST"
-                                              action="{{ route('event.vehicle.detach', [$event->E_CODE, $v->V_ID]) }}"
-                                              class="d-inline"
-                                              data-confirm="{{ __('event.confirm_remove_vehicle') }}">
-                                            @csrf @method('DELETE')
-                                            <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger" title="{{ __('common.unlink') }}" aria-label="{{ __('common.unlink') }}">
-                                                <i class="fas fa-unlink"></i>
-                                            </button>
-                                        </form>
-                                    </td>
-                                @endif
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            @endif
-        </div>
     </div>
-
-    {{-- ── Section: Équipages (vehicle seats per shift) ─────────────────────── --}}
-    @if(! empty($seatBoard))
-    <div id="section-equipages" data-evt-section data-nav-icon="fas fa-user-astronaut" data-nav-label="{{ __('event.section_seats') }}" class="ob-widget-card mb-3">
-        <div class="ob-widget-card-header">
-            <div class="ob-widget-card-title"><i class="fas fa-user-astronaut"></i> {{ __('event.section_seats') }}</div>
-            @if($canSeat && !$event->E_CANCELED)
-                <form method="POST" action="{{ route('event.seat.auto', $event->E_CODE) }}">
-                    @csrf
-                    <button type="submit" class="btn btn-sm btn-outline-primary" title="{{ __('event.seats_auto_hint') }}">
-                        <i class="fas fa-magic me-1"></i>{{ __('event.seats_auto') }}
-                    </button>
-                </form>
-            @endif
-        </div>
-        <div class="ob-widget-card-body">
-            @foreach($seatBoard as $shift)
-                <div class="fw-semibold mb-2 {{ $loop->first ? '' : 'mt-3' }}" style="font-size:var(--font-size-sm);">
-                    <i class="fas fa-clock me-1 text-muted"></i>{{ $shift['label'] }}
-                </div>
-                <div class="row g-2">
-                    @foreach($shift['vehicles'] as $vehicle)
-                        <div class="col-md-6 col-xl-4">
-                            <div class="border rounded p-2 h-100">
-                                <div class="fw-semibold mb-1" style="font-size:var(--font-size-sm);"><i class="fas fa-truck me-1 text-muted"></i>{{ $vehicle['name'] }}</div>
-                                @foreach($vehicle['roles'] as $role)
-                                    <div class="d-flex align-items-center gap-2 mb-1" style="font-size:var(--font-size-sm);">
-                                        <span class="text-nowrap" style="min-width:7rem;">
-                                            {{ ucfirst($role['name']) }}
-                                            @if($role['competence'] !== '')
-                                                <span class="ob-badge ob-badge-int ms-1" title="{{ __('event.seats_required_competence') }}">{{ $role['competence'] }}</span>
-                                            @endif
-                                        </span>
-                                        @if($canSeat && !$event->E_CANCELED)
-                                            <form method="POST" action="{{ route('event.seat.assign', $event->E_CODE) }}" class="flex-grow-1">
-                                                @csrf
-                                                <input type="hidden" name="EH_ID" value="{{ $shift['shift'] }}">
-                                                <input type="hidden" name="V_ID" value="{{ $vehicle['id'] }}">
-                                                <input type="hidden" name="ROLE_ID" value="{{ $role['id'] }}">
-                                                <select name="P_ID" class="form-select form-select-sm" onchange="this.form.submit()"
-                                                        aria-label="{{ $vehicle['name'] }} · {{ $role['name'] }}">
-                                                    <option value="">{{ __('event.seats_empty') }}</option>
-                                                    @foreach($role['candidates'] as $c)
-                                                        <option value="{{ $c['id'] }}" @selected($role['holder'] === $c['id'])>{{ $c['name'] }}</option>
-                                                    @endforeach
-                                                </select>
-                                            </form>
-                                        @else
-                                            @php $holder = collect($role['candidates'])->firstWhere('id', $role['holder']); @endphp
-                                            <span class="{{ $holder ? '' : 'text-muted' }}">{{ $holder['name'] ?? __('event.seats_empty') }}</span>
-                                        @endif
-                                    </div>
-                                @endforeach
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            @endforeach
-        </div>
-    </div>
-    @endif
-
-    {{-- ── Section: Matériel ─────────────────────────────────────────────── --}}
-    <div id="section-materiels" data-evt-section data-nav-icon="fas fa-box" data-nav-label="Matériel" data-nav-badge="{{ count($materiels) ?: '' }}" class="ob-widget-card mb-3">
-        <div class="ob-widget-card-header">
-            <div class="ob-widget-card-title">
-                <i class="fas fa-box"></i> {{ __('event.section_materiels') }}
-                @if(count($materiels) > 0)
-                    <span class="ob-badge ob-badge-archive ms-1">{{ count($materiels) }}</span>
-                @endif
-            </div>
-            @if(auth()->user()->hasPermission(15) && !$event->E_CLOSED && !$event->E_CANCELED)
-                <button type="button" class="btn btn-sm btn-success"
-                        data-bs-toggle="modal" data-bs-target="#assignMaterielModal">
-                    <i class="fas fa-plus me-1"></i> {{ __('event.btn_assign_materiel') }}
-                </button>
-            @endif
-        </div>
-        <div class="ob-widget-card-body p-0">
-            @if(count($materiels) === 0)
-                <p class="ob-widget-empty p-3">{{ __('event.materiels_empty') }}</p>
-            @else
-                <table class="table table-sm table-hover mb-0 align-middle">
-                    <thead style="background:var(--ob-header-solid);color:var(--ob-header-text)">
-                        <tr>
-                            <th>{{ __('event.th_designation') }}</th>
-                            <th>{{ __('event.th_reference') }}</th>
-                            <th class="text-center" style="width:80px">{{ __('event.th_qty') }}</th>
-                            @if(auth()->user()->hasPermission(15))
-                                <th style="width:50px"></th>
-                            @endif
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($materiels as $m)
-                            <tr>
-                                <td class="fw-semibold" style="font-size:var(--font-size-sm)">
-                                    {{ $m->MA_MODELE }}
-                                </td>
-                                <td style="font-size:var(--font-size-xs);color:var(--ob-muted)">
-                                    {{ $m->MA_NUMERO_SERIE ?: __('common.empty_value') }}
-                                </td>
-                                <td class="text-center" style="font-size:var(--font-size-sm)">
-                                    @if(auth()->user()->hasPermission(15) && !$event->E_CLOSED && !$event->E_CANCELED)
-                                        <form method="POST"
-                                              action="{{ route('event.equipment.qty', [$event->E_CODE, $m->MA_ID]) }}"
-                                              class="d-inline">
-                                            @csrf @method('PATCH')
-                                            <input type="number" name="EM_NB" value="{{ $m->EM_NB }}"
-                                                   min="1" max="9999"
-                                                   class="form-control form-control-sm text-center d-inline-block"
-                                                   style="width:60px;font-size:var(--font-size-xs);"
-                                                   onchange="this.form.submit()">
-                                        </form>
-                                    @else
-                                        {{ $m->EM_NB }}
-                                    @endif
-                                </td>
-                                @if(auth()->user()->hasPermission(15))
-                                    <td class="text-end pe-2">
-                                        <form method="POST"
-                                              action="{{ route('event.equipment.detach', [$event->E_CODE, $m->MA_ID]) }}"
-                                              class="d-inline"
-                                              data-confirm="{{ __('event.confirm_remove_materiel', ['name' => $m->MA_MODELE]) }}">
-                                            @csrf @method('DELETE')
-                                            <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger" title="{{ __('common.unlink') }}" aria-label="{{ __('common.unlink') }}">
-                                                <i class="fas fa-unlink"></i>
-                                            </button>
-                                        </form>
-                                    </td>
-                                @endif
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            @endif
-        </div>
-    </div>
-
-    @if (! empty($dps))
-        @include('event._dps')
-    @endif
-    @include('event._statistics-consumables')
-
-    @isset($attachments)
-        <div id="section-documents" data-evt-section data-nav-icon="fas fa-paperclip" data-nav-label="{{ __('attachments.title') }}" data-nav-badge="{{ $attachments['files']->count() ?: '' }}">
-            @include('attachments._panel', ['attachments' => $attachments])
-        </div>
-    @endisset
-
-    {{-- ── Section: Renforts ──────────────────────────────────────────────── --}}
-    <div id="section-renforts" data-evt-section data-nav-icon="fas fa-plus-circle" data-nav-label="Renforts" data-nav-badge="{{ count($renforts) ?: '' }}" class="ob-widget-card mb-3">
-        <div class="ob-widget-card-header">
-            <div class="ob-widget-card-title">
-                <i class="fas fa-plus-circle"></i> {{ __('event.section_renforts') }}
-                @if(count($renforts) > 0)
-                    <span class="ob-badge ob-badge-archive ms-1">{{ count($renforts) }}</span>
-                @endif
-            </div>
-            @if(auth()->user()->hasPermission(15))
-                <button type="button" class="btn btn-sm btn-success"
-                        data-bs-toggle="modal" data-bs-target="#addRenfortModal">
-                    <i class="fas fa-link me-1"></i> {{ __('event.btn_attach') }}
-                </button>
-            @endif
-        </div>
-        <div class="ob-widget-card-body p-0">
-            @if(count($renforts) === 0)
-                <p class="ob-widget-empty p-3">{{ __('event.renforts_empty') }}</p>
-            @else
-                <table class="table table-sm table-hover mb-0 align-middle">
-                    <thead style="background:var(--ob-header-solid);color:var(--ob-header-text)">
-                        <tr>
-                            <th style="width:60px">{{ __('event.th_numero') }}</th>
-                            <th>{{ __('event.th_activite') }}</th>
-                            <th>{{ __('event.field_lieu') }}</th>
-                            <th class="text-center" style="width:80px">{{ __('event.th_inscrits') }}</th>
-                            @if(auth()->user()->hasPermission(15))
-                                <th style="width:50px"></th>
-                            @endif
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($renforts as $r)
-                            <tr>
-                                <td style="font-size:var(--font-size-xs);color:var(--ob-muted)">
-                                    {{ $r->E_CODE }}
-                                </td>
-                                <td style="font-size:var(--font-size-sm)">
-                                    <a href="{{ route('event.show', $r->E_CODE) }}"
-                                       class="text-decoration-none fw-semibold">
-                                        {{ $r->E_LIBELLE ?? $r->E_CODE }}
-                                    </a>
-                                    @if($r->E_CANCELED)
-                                        <span class="ob-badge ob-badge-bloqued ms-1">{{ __('event.renfort_canceled') }}</span>
-                                    @endif
-                                </td>
-                                <td style="font-size:var(--font-size-xs);color:var(--ob-muted)">
-                                    {{ $r->E_LIEU ?: __('common.empty_value') }}
-                                </td>
-                                <td class="text-center" style="font-size:var(--font-size-sm)">
-                                    {{ $r->participant_count ?? 0 }}
-                                </td>
-                                @if(auth()->user()->hasPermission(15))
-                                    <td class="text-end pe-2">
-                                        <form method="POST"
-                                              action="{{ route('event.reinforcement.detach', [$event->E_CODE, $r->E_CODE]) }}"
-                                              class="d-inline"
-                                              data-confirm="{{ __('event.confirm_detach_renfort') }}">
-                                            @csrf @method('DELETE')
-                                            <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger"
-                                                    title="{{ __('event.btn_detach_title') }}">
-                                                <i class="fas fa-unlink"></i>
-                                            </button>
-                                        </form>
-                                    </td>
-                                @endif
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            @endif
-        </div>
-    </div>
-
-    {{-- ── Section: Demande de renfort ──────────────────────────────────── --}}
-    @php
-        $hasRenfort = ($renfortRequest && ($renfortRequest->NB_VEHICULES > 0 || $renfortRequest->POINT_REGROUPEMENT || $renfortRequest->DEMANDE_SPECIFIQUE))
-                      || $renfortVehicleTypes->isNotEmpty()
-                      || $renfortMaterials->isNotEmpty();
-    @endphp
-    @if($hasRenfort || auth()->user()->hasPermission(15))
-    <div id="section-renfort-request" data-evt-section data-nav-icon="fas fa-ambulance" data-nav-label="Demande de renfort" class="ob-widget-card mb-3">
-        <div class="ob-widget-card-header">
-            <div class="ob-widget-card-title">
-                <i class="fas fa-ambulance"></i> {{ __('event.section_renfort_request') }}
-            </div>
-            @if(auth()->user()->hasPermission(15) && !$event->E_CLOSED && !$event->E_CANCELED)
-                <a href="{{ route('event.renfort-request', $event->E_CODE) }}" class="btn btn-sm btn-outline-primary noprint">
-                    <i class="fas fa-edit me-1"></i> {{ __('event.btn_manage_renfort') }}
-                </a>
-            @endif
-        </div>
-        <div class="ob-widget-card-body">
-            @if(!$hasRenfort)
-                <p class="ob-widget-empty mb-0">{{ __('event.renfort_request_empty') }}</p>
-            @else
-                @if($renfortRequest && $renfortRequest->NB_VEHICULES > 0)
-                    <div class="mb-1" style="font-size:var(--font-size-sm)">
-                        <strong>{{ __('event.renfort_vehicles_label') }}</strong> {{ $renfortRequest->NB_VEHICULES }} {{ __('event.renfort_vehicles_total') }}
-                        @foreach($renfortVehicleTypes as $vt)
-                            · {{ $vt->TV_CODE }} ({{ $vt->NB_VEHICULES }})
-                        @endforeach
-                    </div>
-                @endif
-                @if($renfortMaterials->isNotEmpty())
-                    <div class="mb-1" style="font-size:var(--font-size-sm)">
-                        <strong>{{ __('event.renfort_material_label') }}</strong>
-                        @foreach($renfortMaterials as $m)
-                            <span class="ob-badge me-1">{{ $m->TM_CODE ?? $m->CAT_DESCRIPTION ?? $m->TYPE_MATERIEL }}</span>
-                        @endforeach
-                    </div>
-                @endif
-                @if($renfortRequest && $renfortRequest->POINT_REGROUPEMENT)
-                    <div class="mb-1" style="font-size:var(--font-size-sm)">
-                        <strong>{{ __('event.renfort_point_label') }}</strong> {{ $renfortRequest->POINT_REGROUPEMENT }}
-                    </div>
-                @endif
-                @if($renfortRequest && $renfortRequest->DEMANDE_SPECIFIQUE)
-                    <div style="font-size:var(--font-size-sm)">
-                        <strong>{{ __('event.renfort_specific_label') }}</strong> {{ $renfortRequest->DEMANDE_SPECIFIQUE }}
-                    </div>
-                @endif
-            @endif
-        </div>
-    </div>
-    @endif
-
+    @if ($showEquipage)
+    <div data-folder-pane="equipage" hidden>
     {{-- ── Section: Postes requis ────────────────────────────────────────── --}}
     @if($requiredPositions->isNotEmpty() || auth()->user()->hasPermission(15))
-    <div id="section-postes" data-evt-section data-nav-icon="fas fa-tasks" data-nav-label="Postes requis" data-nav-badge="{{ $requiredPositions->count() ?: '' }}" class="ob-widget-card mb-3">
+    <div id="section-postes" class="ob-widget-card mb-3">
         <div class="ob-widget-card-header">
             <div class="ob-widget-card-title">
                 <i class="fas fa-tasks"></i> {{ __('event.section_postes') }}
@@ -1088,9 +738,357 @@
     </div>
     @endif
 
+    {{-- ── Section: Équipages (vehicle seats per shift) ─────────────────────── --}}
+    @if(! empty($seatBoard))
+    <div id="section-equipages" class="ob-widget-card mb-3">
+        <div class="ob-widget-card-header">
+            <div class="ob-widget-card-title"><i class="fas fa-user-astronaut"></i> {{ __('event.section_seats') }}</div>
+            @if($canSeat && !$event->E_CANCELED)
+                <form method="POST" action="{{ route('event.seat.auto', $event->E_CODE) }}">
+                    @csrf
+                    <button type="submit" class="btn btn-sm btn-outline-primary" title="{{ __('event.seats_auto_hint') }}">
+                        <i class="fas fa-magic me-1"></i>{{ __('event.seats_auto') }}
+                    </button>
+                </form>
+            @endif
+        </div>
+        <div class="ob-widget-card-body">
+            @foreach($seatBoard as $shift)
+                <div class="fw-semibold mb-2 {{ $loop->first ? '' : 'mt-3' }}" style="font-size:var(--font-size-sm);">
+                    <i class="fas fa-clock me-1 text-muted"></i>{{ $shift['label'] }}
+                </div>
+                <div class="row g-2">
+                    @foreach($shift['vehicles'] as $vehicle)
+                        <div class="col-md-6 col-xl-4">
+                            <div class="border rounded p-2 h-100">
+                                <div class="fw-semibold mb-1" style="font-size:var(--font-size-sm);"><i class="fas fa-truck me-1 text-muted"></i>{{ $vehicle['name'] }}</div>
+                                @foreach($vehicle['roles'] as $role)
+                                    <div class="d-flex align-items-center gap-2 mb-1" style="font-size:var(--font-size-sm);">
+                                        <span class="text-nowrap" style="min-width:7rem;">
+                                            {{ ucfirst($role['name']) }}
+                                            @if($role['competence'] !== '')
+                                                <span class="ob-badge ob-badge-int ms-1" title="{{ __('event.seats_required_competence') }}">{{ $role['competence'] }}</span>
+                                            @endif
+                                        </span>
+                                        @if($canSeat && !$event->E_CANCELED)
+                                            <form method="POST" action="{{ route('event.seat.assign', $event->E_CODE) }}" class="flex-grow-1">
+                                                @csrf
+                                                <input type="hidden" name="EH_ID" value="{{ $shift['shift'] }}">
+                                                <input type="hidden" name="V_ID" value="{{ $vehicle['id'] }}">
+                                                <input type="hidden" name="ROLE_ID" value="{{ $role['id'] }}">
+                                                <select name="P_ID" class="form-select form-select-sm" onchange="this.form.submit()"
+                                                        aria-label="{{ $vehicle['name'] }} · {{ $role['name'] }}">
+                                                    <option value="">{{ __('event.seats_empty') }}</option>
+                                                    @foreach($role['candidates'] as $c)
+                                                        <option value="{{ $c['id'] }}" @selected($role['holder'] === $c['id'])>{{ $c['name'] }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </form>
+                                        @else
+                                            @php $holder = collect($role['candidates'])->firstWhere('id', $role['holder']); @endphp
+                                            <span class="{{ $holder ? '' : 'text-muted' }}">{{ $holder['name'] ?? __('event.seats_empty') }}</span>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @endforeach
+        </div>
+    </div>
+    @endif
+    </div>
+    @endif
+    <div data-folder-pane="moyens" hidden>
+    {{-- ── Section: Véhicules ─────────────────────────────────────────────── --}}
+    <div id="section-vehicules" class="ob-widget-card mb-3">
+        <div class="ob-widget-card-header">
+            <div class="ob-widget-card-title"><i class="fas fa-truck"></i> {{ __('event.section_vehicules') }}</div>
+            <div class="d-flex gap-2">
+                @if(count($vehicules) > 0)
+                    <a href="{{ route('event.export.vehicles', $event->E_CODE) }}"
+                       class="btn btn-sm btn-outline-secondary" title="{{ __('event.btn_export_vehicles_title') }}">
+                        <i class="fas fa-file-excel me-1"></i> {{ __('event.btn_export_xls') }}
+                    </a>
+                @endif
+                @if(auth()->user()->hasPermission(15) && !$event->E_CLOSED && !$event->E_CANCELED)
+                    <button type="button" class="btn btn-sm btn-success"
+                            data-bs-toggle="modal" data-bs-target="#assignVehiculeModal">
+                        <i class="fas fa-plus me-1"></i> {{ __('event.btn_assign_vehicle') }}
+                    </button>
+                @endif
+            </div>
+        </div>
+        <div class="ob-widget-card-body p-0">
+            @if(count($vehicules) === 0)
+                <p class="ob-widget-empty p-3">{{ __('event.vehicules_empty') }}</p>
+            @else
+                <table class="table table-sm table-hover mb-0 align-middle">
+                    <thead style="background:var(--ob-header-solid);color:var(--ob-header-text)">
+                        <tr>
+                            <th>{{ __('event.th_immat') }}</th>
+                            <th>{{ __('event.th_indicatif') }}</th>
+                            <th class="text-end">{{ __('event.th_km') }}</th>
+                            @if(auth()->user()->hasPermission(15))
+                                <th style="width:50px"></th>
+                            @endif
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($vehicules as $v)
+                            <tr>
+                                <td class="fw-semibold" style="font-size:var(--font-size-sm)">
+                                    <a href="{{ route('vehicle.show', $v->V_ID) }}" class="text-decoration-none">
+                                        {{ $v->V_IMMATRICULATION ?: __('common.empty_value') }}
+                                    </a>
+                                </td>
+                                <td style="font-size:var(--font-size-sm)">{{ $v->V_INDICATIF ?: __('common.empty_value') }}</td>
+                                <td class="text-end" style="font-size:var(--font-size-xs);color:var(--ob-muted)">
+                                    {{ $v->EV_KM ? number_format($v->EV_KM, 0, ',', "\u{202f}") . ' km' : __('common.empty_value') }}
+                                </td>
+                                @if(auth()->user()->hasPermission(15))
+                                    <td class="text-end pe-2">
+                                        <form method="POST"
+                                              action="{{ route('event.vehicle.detach', [$event->E_CODE, $v->V_ID]) }}"
+                                              class="d-inline"
+                                              data-confirm="{{ __('event.confirm_remove_vehicle') }}">
+                                            @csrf @method('DELETE')
+                                            <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger" title="{{ __('common.unlink') }}" aria-label="{{ __('common.unlink') }}">
+                                                <i class="fas fa-unlink"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                @endif
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            @endif
+        </div>
+    </div>
+
+    {{-- ── Section: Matériel ─────────────────────────────────────────────── --}}
+    <div id="section-materiels" class="ob-widget-card mb-3">
+        <div class="ob-widget-card-header">
+            <div class="ob-widget-card-title">
+                <i class="fas fa-box"></i> {{ __('event.section_materiels') }}
+                @if(count($materiels) > 0)
+                    <span class="ob-badge ob-badge-archive ms-1">{{ count($materiels) }}</span>
+                @endif
+            </div>
+            @if(auth()->user()->hasPermission(15) && !$event->E_CLOSED && !$event->E_CANCELED)
+                <button type="button" class="btn btn-sm btn-success"
+                        data-bs-toggle="modal" data-bs-target="#assignMaterielModal">
+                    <i class="fas fa-plus me-1"></i> {{ __('event.btn_assign_materiel') }}
+                </button>
+            @endif
+        </div>
+        <div class="ob-widget-card-body p-0">
+            @if(count($materiels) === 0)
+                <p class="ob-widget-empty p-3">{{ __('event.materiels_empty') }}</p>
+            @else
+                <table class="table table-sm table-hover mb-0 align-middle">
+                    <thead style="background:var(--ob-header-solid);color:var(--ob-header-text)">
+                        <tr>
+                            <th>{{ __('event.th_designation') }}</th>
+                            <th>{{ __('event.th_reference') }}</th>
+                            <th class="text-center" style="width:80px">{{ __('event.th_qty') }}</th>
+                            @if(auth()->user()->hasPermission(15))
+                                <th style="width:50px"></th>
+                            @endif
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($materiels as $m)
+                            <tr>
+                                <td class="fw-semibold" style="font-size:var(--font-size-sm)">
+                                    {{ $m->MA_MODELE }}
+                                </td>
+                                <td style="font-size:var(--font-size-xs);color:var(--ob-muted)">
+                                    {{ $m->MA_NUMERO_SERIE ?: __('common.empty_value') }}
+                                </td>
+                                <td class="text-center" style="font-size:var(--font-size-sm)">
+                                    @if(auth()->user()->hasPermission(15) && !$event->E_CLOSED && !$event->E_CANCELED)
+                                        <form method="POST"
+                                              action="{{ route('event.equipment.qty', [$event->E_CODE, $m->MA_ID]) }}"
+                                              class="d-inline">
+                                            @csrf @method('PATCH')
+                                            <input type="number" name="EM_NB" value="{{ $m->EM_NB }}"
+                                                   min="1" max="9999"
+                                                   class="form-control form-control-sm text-center d-inline-block"
+                                                   style="width:60px;font-size:var(--font-size-xs);"
+                                                   onchange="this.form.submit()">
+                                        </form>
+                                    @else
+                                        {{ $m->EM_NB }}
+                                    @endif
+                                </td>
+                                @if(auth()->user()->hasPermission(15))
+                                    <td class="text-end pe-2">
+                                        <form method="POST"
+                                              action="{{ route('event.equipment.detach', [$event->E_CODE, $m->MA_ID]) }}"
+                                              class="d-inline"
+                                              data-confirm="{{ __('event.confirm_remove_materiel', ['name' => $m->MA_MODELE]) }}">
+                                            @csrf @method('DELETE')
+                                            <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger" title="{{ __('common.unlink') }}" aria-label="{{ __('common.unlink') }}">
+                                                <i class="fas fa-unlink"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                @endif
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            @endif
+        </div>
+    </div>
+
+    @include('event._consumables')
+    </div>
+    @if ($showBilan)
+    <div data-folder-pane="bilan" hidden>
+    @if (! empty($dps))
+        @include('event._dps')
+    @endif
+    @include('event._statistics')
+    </div>
+    @endif
+    <div data-folder-pane="renforts" hidden>
+    {{-- ── Section: Renforts ──────────────────────────────────────────────── --}}
+    <div id="section-renforts" class="ob-widget-card mb-3">
+        <div class="ob-widget-card-header">
+            <div class="ob-widget-card-title">
+                <i class="fas fa-plus-circle"></i> {{ __('event.section_renforts') }}
+                @if(count($renforts) > 0)
+                    <span class="ob-badge ob-badge-archive ms-1">{{ count($renforts) }}</span>
+                @endif
+            </div>
+            @if(auth()->user()->hasPermission(15))
+                <button type="button" class="btn btn-sm btn-success"
+                        data-bs-toggle="modal" data-bs-target="#addRenfortModal">
+                    <i class="fas fa-link me-1"></i> {{ __('event.btn_attach') }}
+                </button>
+            @endif
+        </div>
+        <div class="ob-widget-card-body p-0">
+            @if(count($renforts) === 0)
+                <p class="ob-widget-empty p-3">{{ __('event.renforts_empty') }}</p>
+            @else
+                <table class="table table-sm table-hover mb-0 align-middle">
+                    <thead style="background:var(--ob-header-solid);color:var(--ob-header-text)">
+                        <tr>
+                            <th style="width:60px">{{ __('event.th_numero') }}</th>
+                            <th>{{ __('event.th_activite') }}</th>
+                            <th>{{ __('event.field_lieu') }}</th>
+                            <th class="text-center" style="width:80px">{{ __('event.th_inscrits') }}</th>
+                            @if(auth()->user()->hasPermission(15))
+                                <th style="width:50px"></th>
+                            @endif
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($renforts as $r)
+                            <tr>
+                                <td style="font-size:var(--font-size-xs);color:var(--ob-muted)">
+                                    {{ $r->E_CODE }}
+                                </td>
+                                <td style="font-size:var(--font-size-sm)">
+                                    <a href="{{ route('event.show', $r->E_CODE) }}"
+                                       class="text-decoration-none fw-semibold">
+                                        {{ $r->E_LIBELLE ?? $r->E_CODE }}
+                                    </a>
+                                    @if($r->E_CANCELED)
+                                        <span class="ob-badge ob-badge-bloqued ms-1">{{ __('event.renfort_canceled') }}</span>
+                                    @endif
+                                </td>
+                                <td style="font-size:var(--font-size-xs);color:var(--ob-muted)">
+                                    {{ $r->E_LIEU ?: __('common.empty_value') }}
+                                </td>
+                                <td class="text-center" style="font-size:var(--font-size-sm)">
+                                    {{ $r->participant_count ?? 0 }}
+                                </td>
+                                @if(auth()->user()->hasPermission(15))
+                                    <td class="text-end pe-2">
+                                        <form method="POST"
+                                              action="{{ route('event.reinforcement.detach', [$event->E_CODE, $r->E_CODE]) }}"
+                                              class="d-inline"
+                                              data-confirm="{{ __('event.confirm_detach_renfort') }}">
+                                            @csrf @method('DELETE')
+                                            <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger"
+                                                    title="{{ __('event.btn_detach_title') }}">
+                                                <i class="fas fa-unlink"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                @endif
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            @endif
+        </div>
+    </div>
+
+    {{-- ── Section: Demande de renfort ──────────────────────────────────── --}}
+    @php
+        $hasRenfort = ($renfortRequest && ($renfortRequest->NB_VEHICULES > 0 || $renfortRequest->POINT_REGROUPEMENT || $renfortRequest->DEMANDE_SPECIFIQUE))
+                      || $renfortVehicleTypes->isNotEmpty()
+                      || $renfortMaterials->isNotEmpty();
+    @endphp
+    @if($hasRenfort || auth()->user()->hasPermission(15))
+    <div id="section-renfort-request" class="ob-widget-card mb-3">
+        <div class="ob-widget-card-header">
+            <div class="ob-widget-card-title">
+                <i class="fas fa-ambulance"></i> {{ __('event.section_renfort_request') }}
+            </div>
+            @if(auth()->user()->hasPermission(15) && !$event->E_CLOSED && !$event->E_CANCELED)
+                <a href="{{ route('event.renfort-request', $event->E_CODE) }}" class="btn btn-sm btn-outline-primary noprint">
+                    <i class="fas fa-edit me-1"></i> {{ __('event.btn_manage_renfort') }}
+                </a>
+            @endif
+        </div>
+        <div class="ob-widget-card-body">
+            @if(!$hasRenfort)
+                <p class="ob-widget-empty mb-0">{{ __('event.renfort_request_empty') }}</p>
+            @else
+                @if($renfortRequest && $renfortRequest->NB_VEHICULES > 0)
+                    <div class="mb-1" style="font-size:var(--font-size-sm)">
+                        <strong>{{ __('event.renfort_vehicles_label') }}</strong> {{ $renfortRequest->NB_VEHICULES }} {{ __('event.renfort_vehicles_total') }}
+                        @foreach($renfortVehicleTypes as $vt)
+                            · {{ $vt->TV_CODE }} ({{ $vt->NB_VEHICULES }})
+                        @endforeach
+                    </div>
+                @endif
+                @if($renfortMaterials->isNotEmpty())
+                    <div class="mb-1" style="font-size:var(--font-size-sm)">
+                        <strong>{{ __('event.renfort_material_label') }}</strong>
+                        @foreach($renfortMaterials as $m)
+                            <span class="ob-badge me-1">{{ $m->TM_CODE ?? $m->CAT_DESCRIPTION ?? $m->TYPE_MATERIEL }}</span>
+                        @endforeach
+                    </div>
+                @endif
+                @if($renfortRequest && $renfortRequest->POINT_REGROUPEMENT)
+                    <div class="mb-1" style="font-size:var(--font-size-sm)">
+                        <strong>{{ __('event.renfort_point_label') }}</strong> {{ $renfortRequest->POINT_REGROUPEMENT }}
+                    </div>
+                @endif
+                @if($renfortRequest && $renfortRequest->DEMANDE_SPECIFIQUE)
+                    <div style="font-size:var(--font-size-sm)">
+                        <strong>{{ __('event.renfort_specific_label') }}</strong> {{ $renfortRequest->DEMANDE_SPECIFIQUE }}
+                    </div>
+                @endif
+            @endif
+        </div>
+    </div>
+    @endif
+    </div>
+    @if ($showOptions)
+    <div data-folder-pane="options" hidden>
     {{-- ── Section: Options d'inscription ──────────────────────────────── --}}
     @if($eventOptions->isNotEmpty() || auth()->user()->hasPermission(15))
-    <div id="section-options" data-evt-section data-nav-icon="fas fa-sliders-h" data-nav-label="Options" class="ob-widget-card mb-3">
+    <div id="section-options" class="ob-widget-card mb-3">
         <div class="ob-widget-card-header">
             <div class="ob-widget-card-title">
                 <i class="fas fa-sliders-h"></i> {{ __('event.section_options') }}
@@ -1181,7 +1179,7 @@
 
     {{-- ── Section: Groupes d'options ─────────────────────────────────── --}}
     @if($optionGroups->isNotEmpty() && auth()->user()->hasPermission(15))
-    <div id="section-option-groups" data-evt-section data-nav-icon="fas fa-layer-group" data-nav-label="Groupes d'options" class="ob-widget-card mb-3">
+    <div id="section-option-groups" class="ob-widget-card mb-3">
         <div class="ob-widget-card-header">
             <div class="ob-widget-card-title">
                 <i class="fas fa-layer-group"></i> {{ __('event.section_option_groups') }}
@@ -1229,10 +1227,13 @@
         </div>
     </div>
     @endif
-
+    </div>
+    @endif
+    @if ($showLog)
+    <div data-folder-pane="log" hidden>
     {{-- ── Section: Main courante ──────────────────────────────────────────── --}}
     @if($eventLog->isNotEmpty() || auth()->user()->hasPermission(15))
-    <div id="section-log" data-evt-section data-nav-icon="fas fa-clipboard-list" data-nav-label="Main courante" class="ob-widget-card mb-3">
+    <div id="section-log" class="ob-widget-card mb-3">
         <div class="ob-widget-card-header">
             <div class="ob-widget-card-title">
                 <i class="fas fa-clipboard-list"></i> {{ __('event.section_log') }}
@@ -1313,11 +1314,19 @@
         </div>
     </div>
     @endif
+    </div>
+    @endif
+    @isset($attachments)
+    <div data-folder-pane="documents" hidden>
+        <div id="section-documents">
+            @include('attachments._panel', ['attachments' => $attachments])
+        </div>
+    </div>
+    @endisset
 
-        </div>  {{-- close sections column --}}
-    </div>  {{-- close content sections (flex) --}}
+    </x-ob-drawer>
 
-</div>  {{-- close mx-3 mt-3 --}}
+</div>  {{-- close dossier --}}
 
 {{-- ══════════════════════════════════════════════════════════════════════════
      MODALS
