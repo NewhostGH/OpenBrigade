@@ -14,7 +14,7 @@
     </div>
 
     {{-- Category tabs --}}
-    <div class="d-flex gap-2 mt-2">
+    <div class="d-flex flex-wrap gap-2 mt-2">
         <a href="{{ route('message.index', ['category' => 'consigne']) }}"
            class="btn btn-sm {{ $category === 'consigne' ? 'btn-primary' : 'btn-outline-secondary' }}">
             <i class="fas fa-clipboard-list me-1"></i> {{ __('message.tab_consigne') }}
@@ -53,7 +53,7 @@
                         {{ $msg->M_OBJET ?: __('message.no_subject') }}
                         @if(! $msg->current)<span class="ob-badge ob-badge-archive ms-1">{{ __('message.board_expired') }}</span>@endif
                     </div>
-                    <div class="d-flex align-items-center gap-2" style="font-size:var(--font-size-xs);color:var(--text-muted-soft)">
+                    <div class="d-flex align-items-center gap-2" style="font-size:var(--font-size-xs);color:var(--ob-muted)">
                         <span>
                             {{ $msg->author ?? __('common.empty_value') }}
                             @if($msg->S_CODE) · {{ $msg->S_CODE }} @endif

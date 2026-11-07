@@ -30,7 +30,10 @@ _Changes landing after 6.0.0 are listed here._
 - A page opened by its address now asks for the same right as its menu entry.
 - New navbar and side menu: pinned shortcuts fly into the bar, one pill for the active section
   and role, a menu search, and a side menu that folds to icons. Your choices of look (Jour,
-  Nuit or like the device) and of a folded menu are kept on your account.
+  Nuit or like the device) and of a folded menu are kept on your account. In the folded menu,
+  pointing at a group shows its entries beside it. The pill reads « Toutes » / « Tous » when no
+  section or role is chosen. The member search box of the top bar is gone: search from the
+  Personnel list.
 - Personnel ▸ Trombinoscope: the members as photos, with the list's search and sections.
 - Lists sit on paper sheets, page paths are a pill strip with the page commands beside them, tabs
   are segmented, and dialogs open out of the button you pressed. In a narrow page each row of a
@@ -43,6 +46,8 @@ _Changes landing after 6.0.0 are listed here._
   every control has a name for screen readers, and status pills stay readable at night.
 - Activities, duty and main courante pages checked in the new look; every icon-only button in
   the app now has a name for screen readers.
+- Every page of the menu passes an accessibility check (named fields and buttons, readable
+  contrast in both looks) and fits a phone screen without sideways scrolling.
 - Windows (wide screens): open a page in a window from the side menu or its path bar, keep up to
   four open over the current page, reduce them to the navbar and bring them back (Alt+1…9).
 - Members register themselves to an activity ("Je m'inscris", choosing the shifts and accepting
@@ -81,8 +86,7 @@ _Changes landing after 6.0.0 are listed here._
 - Activity consumables: a Consommables section on the activity page takes items from a stock
   (or records a type alone), adjusts the stock when the quantity changes and puts it back when a
   line is removed. Reporting gains a "Consommables utilisés" subject.
-- Quick member search in the top bar (name, first name or code), and a native "À propos" page
-  (version, licence, credits, links to the documentation and issues).
+- A native "À propos" page (version, licence, credits, links to the documentation and issues).
 - Qualifications ▸ Saisie par compétence: grant, change or remove one competence for many
   members at once.
 - Composer la garde: on a duty activity, a grid of the members with their availability and

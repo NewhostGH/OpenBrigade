@@ -18,7 +18,7 @@
         </div>
         <a href="{{ route('replacement.index') }}"
            style="text-decoration:none">
-            <span class="ob-dash-alert-badge" style="color:var(--color-purple-dark)">{{ $replacementRequests['count'] }}</span>
+            <span class="ob-dash-alert-badge" style="color:var(--ob-purple-dark)">{{ $replacementRequests['count'] }}</span>
         </a>
     </div>
 </x-ob-card>

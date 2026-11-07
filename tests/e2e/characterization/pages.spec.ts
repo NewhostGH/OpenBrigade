@@ -29,6 +29,45 @@ export const MIGRATED: [string, string, string][] = [
     ['duty-month', '/duty/monthly', personas.chefCentre],
     ['duty-calendar', '/duty/calendar', personas.chefGarde],
     ['duty-roster', '/duty/roster', personas.chefGarde],
+    // batch 3: every other menu page
+    ['planning-calendar', '/calendar', personas.chefCentre],
+    ['availability', '/availability', personas.chefCentre],
+    ['absences', '/unavailability', personas.salarie],
+    ['rest', '/rest', personas.chefCentre],
+    ['timesheet', '/timesheet', personas.salarie],
+    ['replacements', '/replacements', personas.chefCentre],
+    ['expenses', '/expenses', personas.superadmin],
+    ['vehicles', '/vehicles', personas.logisticien],
+    ['equipment', '/equipment', personas.logisticien],
+    ['consumables', '/consumables', personas.logisticien],
+    ['compose', '/communication/compose', personas.superadmin],
+    ['alert', '/communication/alert', personas.superadmin],
+    ['chat', '/chat', personas.superadmin],
+    ['news', '/news', personas.superadmin],
+    ['sms-history', '/communication/sms-history', personas.superadmin],
+    ['documents', '/documents', personas.superadmin],
+    ['photos', '/photos', personas.superadmin],
+    ['companies', '/companies', personas.superadmin],
+    ['billable', '/billable-elements', personas.superadmin],
+    ['sections', '/organization/sections', personas.superadmin],
+    ['org-chart', '/organization/org-chart', personas.superadmin],
+    ['stats-dashboard', '/statistics/dashboard', personas.superadmin],
+    ['annual-report', '/statistics/annual-report/overview', personas.superadmin],
+    ['financial-report', '/statistics/financial-report', personas.superadmin],
+    ['reports', '/statistics/reports', personas.superadmin],
+    ['admin-settings', '/admin/settings', personas.superadmin],
+    ['admin-features', '/admin/features', personas.superadmin],
+    ['admin-references', '/admin/references', personas.superadmin],
+    ['duty-types', '/garde/types', personas.superadmin],
+    ['admin-templates', '/admin/document-templates', personas.superadmin],
+    ['admin-notifications', '/admin/notifications', personas.superadmin],
+    ['admin-security', '/admin/security', personas.superadmin],
+    ['admin-permissions', '/admin/permissions', personas.superadmin],
+    ['admin-monitoring', '/admin/monitoring', personas.superadmin],
+    ['connected-users', '/admin/connected-users', personas.superadmin],
+    ['admin-backup', '/admin/backup', personas.superadmin],
+    ['admin-maintenance', '/admin/maintenance', personas.superadmin],
+    ['admin-plugins', '/admin/plugins', personas.superadmin],
 ];
 
 for (const [slug, url, login] of MIGRATED) {
@@ -39,8 +78,23 @@ for (const [slug, url, login] of MIGRATED) {
         const response = await page.goto(url);
         expect(response?.status(), `${url} status`).toBeLessThan(400);
         await page.waitForLoadState('networkidle');
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-        expect(overflow, `${url} sideways overflow`).toBeLessThanOrEqual(1);
+        const overflow = await page.evaluate(() => {
+            const width = document.documentElement.clientWidth;
+            const over = document.documentElement.scrollWidth - width;
+            if (over <= 1) return [];
+            // Name the outermost elements that stick out, to fix them.
+            const clipped = (el) => {
+                for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+                    if (['auto', 'scroll', 'hidden', 'clip'].includes(getComputedStyle(p).overflowX)) return true;
+                }
+                return false;
+            };
+            return [...document.querySelectorAll('body *')].filter((el) => {
+                const r = el.getBoundingClientRect();
+                return r.right > width + 1 && r.width > 0 && getComputedStyle(el).position !== 'fixed' && !clipped(el);
+            }).slice(0, 5).map((el) => `${el.tagName.toLowerCase()}.${[...el.classList].join('.')} (${Math.round(el.getBoundingClientRect().right)}px)`);
+        });
+        expect(overflow, `${url} sideways overflow`).toEqual([]);
         const axe = await new AxeBuilder({ page }).analyze();
         const serious = axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
             .map((v) => `${v.id} (${v.nodes.length}): ${v.nodes.slice(0, 2).map((n) => `${n.target.join(' ')} ${(n.failureSummary ?? '').split('\n').slice(1, 2).join('')}`).join(' | ')}`);

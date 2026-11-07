@@ -10,6 +10,7 @@ import './ob-embed.js';
 import './ob-windows.js';
 import './ob-motion.js';
 import './ob-objects.js';
+import './ob-a11y.js';
 
 /* ── OB UI components ─────────────────────────────────────────────── */
 import './ob-toolbar.js';
@@ -17,4 +18,3 @@ import './ob-table.js';
 import './ob-lightbox.js';
 import './ob-confirm.js';
 import './ob-form-busy.js';
-import './ob-quick-search.js';

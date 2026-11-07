@@ -14,7 +14,7 @@
                     @endif
                 </div>
                 <span class="ob-dash-alert-badge ob-dash-badge-{{ $item['level'] }}">{{ $item['count'] }}</span>
-                <i class="fas fa-chevron-right" style="font-size:10px;color:var(--text-muted-soft)"></i>
+                <i class="fas fa-chevron-right" style="font-size:10px;color:var(--ob-muted)"></i>
             </a>
         @endforeach
     </x-ob-card>

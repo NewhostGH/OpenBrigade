@@ -11,7 +11,7 @@
 
 <div class="mx-3 mt-3">
 
-    <ul class="nav nav-tabs mb-0" role="tablist">
+    <ul class="nav nav-tabs mb-0">
         <li class="nav-item">
             <a class="nav-link {{ $tab === 'password' ? 'active' : '' }}"
                href="{{ route('account.auth', ['tab' => 'password']) }}">
@@ -31,7 +31,7 @@
         </li>
     </ul>
 
-    <div class="border border-top-0 rounded-bottom bg-white p-4">
+    <div class="ob-tab-panel p-4">
 
         {{-- ── Mot de passe ──────────────────────────────────────────────────── --}}
         @if ($tab === 'password')
@@ -142,7 +142,7 @@
                         </p>
                         @if (! empty($recoveryCodes))
                         <div class="p-3 rounded mb-3"
-                             style="background:var(--bg-subtle,#f8f9fa);font-family:monospace;font-size:var(--font-size-sm);">
+                             style="background:var(--ob-header-solid);font-family:monospace;font-size:var(--font-size-sm);">
                             @foreach ($recoveryCodes as $rc)
                             <div>{{ $rc }}</div>
                             @endforeach

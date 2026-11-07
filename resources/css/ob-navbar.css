@@ -113,36 +113,6 @@
         gap: 0.5rem;
     }
 
-    /* Member search */
-    .ob-bar-search {
-        width: 12rem;
-    }
-
-    .ob-bar-search > i {
-        position: absolute;
-        top: 50%;
-        left: 0.7rem;
-        color: var(--ob-muted);
-        font-size: var(--font-size-xs);
-        transform: translateY(-50%);
-    }
-
-    .ob-bar-search .form-control {
-        height: 32px;
-        padding-left: 1.9rem;
-        border-radius: 50rem;
-    }
-
-    .ob-bar-search-results {
-        top: calc(100% + 0.25rem);
-        left: 0;
-        z-index: 1060;
-        min-width: 16rem;
-        max-height: 20rem;
-        overflow: auto;
-        box-shadow: var(--ob-surface-shadow);
-    }
-
     /* Unread counter on a round button */
     .ob-bar-count {
         position: absolute;
@@ -390,7 +360,6 @@
             overflow-y: auto;
         }
 
-        .ob-bar-search,
         .ob-ctx,
         .ob-ctx-btn {
             width: 100%;

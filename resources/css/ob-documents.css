@@ -1,3 +1,4 @@
+@layer pages {
 /* ==========================================================================
    ob-documents.css: document library (folder tree + listing)
    ========================================================================== */
@@ -8,7 +9,7 @@
     gap: .25rem;
     padding: .4rem .75rem;
     font-size: var(--font-size-sm);
-    border-bottom: 1px solid var(--component-border, #eee);
+    border-bottom: 1px solid var(--ob-surface-border);
 }
 
 .ob-doc-folder:last-child {
@@ -16,18 +17,18 @@
 }
 
 .ob-doc-folder:hover {
-    background: var(--hover-bg, #f5f3fa);
+    background: var(--ob-hover);
 }
 
 .ob-doc-folder.active {
     font-weight: 600;
-    background: var(--hover-bg, #f0ecfa);
+    background: var(--ob-hover);
 }
 
 .ob-doc-folder-link {
     flex: 1 1 auto;
     text-decoration: none;
-    color: var(--text-body, #333);
+    color: var(--ob-text);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -58,7 +59,7 @@
     padding: 0;
     width: 1rem;
     flex: 0 0 1rem;
-    color: var(--text-muted-soft, #888);
+    color: var(--ob-muted);
     cursor: pointer;
 }
 
@@ -75,4 +76,5 @@
     display: inline-block;
     width: 1rem;
     flex: 0 0 1rem;
+}
 }

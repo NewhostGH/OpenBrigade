@@ -1,3 +1,4 @@
+@layer pages {
 /* =============================================================================
    ob-statistics.css: Statistics KPI dashboard & bilan annuel
    ============================================================================= */
@@ -12,9 +13,9 @@
 }
 
 .ob-kpi-card {
-    background: var(--component-bg);
-    border: 1px solid var(--component-border);
-    border-radius: var(--radius-md);
+    background: var(--ob-surface-solid);
+    border: 1px solid var(--ob-surface-border);
+    border-radius: var(--ob-radius);
     padding: 16px 20px;
     display: flex;
     flex-direction: column;
@@ -23,7 +24,7 @@
 
 .ob-kpi-card__label {
     font-size: var(--font-size-xs);
-    color: var(--text-muted-soft);
+    color: var(--ob-muted);
     text-transform: uppercase;
     letter-spacing: 0.05em;
 }
@@ -31,29 +32,29 @@
 .ob-kpi-card__value {
     font-size: 1.75rem;
     font-weight: 700;
-    color: var(--page-text);
+    color: var(--ob-text);
     line-height: 1.1;
 }
 
 .ob-kpi-card__sub {
     font-size: var(--font-size-xs);
-    color: var(--text-muted-soft);
+    color: var(--ob-muted);
 }
 
 .ob-kpi-card--primary {
-    border-top: 3px solid var(--brand-bg);
+    border-top: 3px solid var(--ob-primary-bg);
 }
 
 .ob-kpi-card--success {
-    border-top: 3px solid var(--color-success-icon);
+    border-top: 3px solid var(--ob-ok-ink);
 }
 
 .ob-kpi-card--accent {
-    border-top: 3px solid var(--accent);
+    border-top: 3px solid var(--ob-accent);
 }
 
 .ob-kpi-card--info {
-    border-top: 3px solid #0369a1;
+    border-top: 3px solid var(--ob-ink);
 }
 
 /* ── Stats year switcher ─────────────────────────────────────────────────── */
@@ -71,20 +72,8 @@
     align-items: center;
     justify-content: space-between;
     padding: 20px 0 16px;
-    border-bottom: 2px solid var(--brand-bg);
+    border-bottom: 2px solid var(--ob-primary-bg);
     margin-bottom: 24px;
-}
-
-.ob-bilan-header__title {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--brand-bg);
-}
-
-.ob-bilan-header__meta {
-    font-size: var(--font-size-sm);
-    color: var(--text-muted-soft);
-    text-align: right;
 }
 
 .ob-bilan-header-title {
@@ -92,24 +81,10 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--text-muted-soft);
-    border-bottom: 1px solid var(--component-border);
+    color: var(--ob-muted);
+    border-bottom: 1px solid var(--ob-surface-border);
     padding-bottom: 6px;
     margin: 24px 0 12px;
-}
-
-.ob-bilan-card {
-    background: var(--component-bg);
-    border: 1px solid var(--component-border);
-    border-radius: var(--radius-md);
-    padding: 16px;
-}
-
-.ob-bilan-card__title {
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    color: var(--page-text);
-    margin-bottom: 12px;
 }
 
 /* ── Bilan tab navigation ────────────────────────────────────────────────── */
@@ -117,14 +92,13 @@
 .ob-bilan-tabs {
     display: flex;
     gap: 4px;
-    border-bottom: 2px solid var(--component-border);
+    border-bottom: 2px solid var(--ob-surface-border);
     padding-bottom: 0;
 }
 
-@media (max-width: 767.98px) {
+@media (width <= 767.98px) {
     .ob-bilan-tabs {
-        overflow-x:      auto;
-        overflow-y:      hidden;
+        overflow:      auto hidden;
         scrollbar-width: thin;
     }
 
@@ -140,9 +114,9 @@
     padding: 8px 16px;
     font-size: var(--font-size-sm);
     font-weight: 500;
-    color: var(--text-muted-soft);
+    color: var(--ob-muted);
     text-decoration: none;
-    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    border-radius: var(--ob-radius-sm) var(--ob-radius-sm) 0 0;
     border: 1px solid transparent;
     border-bottom: none;
     transition: color 0.15s, background 0.15s;
@@ -151,15 +125,15 @@
 }
 
 .ob-bilan-tab:hover {
-    color: var(--brand-bg);
-    background: var(--component-bg);
-    border-color: var(--component-border);
+    color: var(--ob-primary-bg);
+    background: var(--ob-surface-solid);
+    border-color: var(--ob-surface-border);
 }
 
 .ob-bilan-tab--active {
-    color: var(--brand-bg);
-    background: var(--component-bg);
-    border-color: var(--component-border);
+    color: var(--ob-primary-bg);
+    background: var(--ob-surface-solid);
+    border-color: var(--ob-surface-border);
     font-weight: 600;
 }
 
@@ -169,31 +143,27 @@
 
 @media print {
     .ob-space-left {
-        margin-left: 0 !important;
+        margin-left: 0;
     }
 
     nav,
     .ob-sidebar,
     .ob-navbar,
-    #ob-sidebar,
+    :where(#ob-sidebar),
     .ob-commandbar {
-        display: none !important;
+        display: none;
     }
 
     .btn-print-hide {
-        display: none !important;
+        display: none;
     }
 
     .ob-bilan-header {
         border-bottom-width: 3px;
     }
 
-    .ob-bilan-card {
-        break-inside: avoid;
-    }
-
     body {
-        background: white !important;
+        background: var(--ob-on-color);
     }
 
     .ob-kpi-card {
@@ -204,6 +174,7 @@
         break-inside: avoid;
     }
 }
+
 /* ── Financial report: "Cotisations par section" ─────────────────────────── */
 .ob-finrep-field {
     display: flex;
@@ -213,7 +184,7 @@
 
 .ob-finrep-field label {
     font-size: var(--font-size-xs);
-    color: var(--text-muted-soft);
+    color: var(--ob-muted);
     margin: 0;
 }
 
@@ -228,17 +199,18 @@
 }
 
 .ob-finrep-rejets {
-    color: var(--color-danger);
+    color: var(--ob-red-ink);
 }
 
 .ob-finrep-subtotal {
-    background: color-mix(in srgb, var(--brand-bg) 8%, #fff);
+    background: color-mix(in srgb, var(--ob-primary-bg) 8%, var(--ob-surface-solid));
     font-weight: 500;
 }
 
 .ob-finrep-total td {
-    background: var(--component-bg);
-    border-top: 2px solid var(--component-border);
+    background: var(--ob-surface-solid);
+    border-top: 2px solid var(--ob-surface-border);
     font-weight: 700;
     padding: 12px 16px;
+}
 }

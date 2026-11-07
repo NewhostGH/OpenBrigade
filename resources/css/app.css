@@ -1,11 +1,9 @@
 /* Cascade order of the Transition design (UI migration plan §3): layers decide,
-   not specificity. Files move into their layer as they migrate; unlayered CSS
-   (the old look) still wins over every layer until phase 6 removes it. */
+   not specificity. Every file declares its layer; Font Awesome stays unlayered. */
 @layer tokens, bootstrap, base, components, objects, pages, motion;
 
 @import 'bootstrap/dist/css/bootstrap.min.css' layer(bootstrap);
 @import '@fortawesome/fontawesome-free/css/all.min.css';
-
 @import './variables.css';
 @import './ob-bootstrap.css';
 @import './base.css';
@@ -26,7 +24,6 @@
 @import './ob-badge.css';
 @import './ob-avatar.css';
 @import './ob-toggle.css';
-
 @import './ob-dashboard.css';
 @import './ob-login.css';
 @import './ob-errors.css';

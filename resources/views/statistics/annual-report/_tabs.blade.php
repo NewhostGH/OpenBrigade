@@ -7,7 +7,7 @@ Required variables: $year, $years, $activeTab ('generalites' | 'activites' | 'fo
         <h1>{{ __('statistics.annual_report_title') }} {{ $year }}</h1>
         <form method="GET" action="{{ url()->current() }}" class="ob-stats-year-form">
             <label class="text-muted" style="font-size:var(--font-size-sm)">{{ __('statistics.year_label') }}</label>
-            <select name="year" class="form-select form-select-sm" style="width:auto" onchange="this.form.submit()">
+            <select name="year" aria-label="{{ __('common.year') }}" class="form-select form-select-sm" style="width:auto" onchange="this.form.submit()">
                 @foreach($years as $y)
                     <option value="{{ $y }}" @selected($y === $year)>{{ $y }}</option>
                 @endforeach

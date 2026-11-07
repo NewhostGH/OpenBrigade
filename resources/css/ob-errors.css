@@ -1,3 +1,4 @@
+@layer pages {
 /*
 |--------------------------------------------------------------------------
 | Error / status pages (404, 403, 401, 419, 429, 500, 503) + no-JS notice
@@ -13,9 +14,9 @@
 .ob-error-page {
     margin: 0;
     min-height: 100vh;
-    font-family: var(--font-family);
-    color: var(--page-text);
-    background: var(--page-bg);
+    font-family: var(--ob-font);
+    color: var(--ob-text);
+    background: var(--ob-page-solid);
 }
 
 /* Centres the card: full-viewport when standalone, within the content
@@ -27,15 +28,16 @@
     justify-content: center;
     padding: 1.5rem;
 }
+
 .ob-space-left .ob-error-wrap {
-    min-height: calc(100vh - var(--navbar-height) - 2rem);
+    min-height: calc(100vh - var(--ob-nav-h) - 2rem);
 }
 
 .ob-error-card {
-    background: var(--component-bg);
-    border: 1px solid var(--component-border);
+    background: var(--ob-surface-solid);
+    border: 1px solid var(--ob-surface-border);
     border-radius: 10px;
-    box-shadow: 0 10px 30px rgba(43, 35, 80, 0.10);
+    box-shadow: 0 10px 30px rgb(43 35 80 / 10%);
     max-width: 480px;
     width: 100%;
     overflow: hidden;
@@ -43,10 +45,11 @@
 
 /* ── Connection diagram (client → réseau → serveur) ──────────────────── */
 .ob-error-diagram {
-    background: var(--brand-bg);
+    background: var(--ob-primary-bg);
     padding: 1.75rem 1.5rem 1.25rem;
     text-align: center;
 }
+
 .ob-error-diagram-svg {
     width: 320px;
     max-width: 100%;
@@ -56,15 +59,18 @@
 /* Node glyphs inherit colour from their group state. */
 .ob-glyph {
     fill: none;
-    stroke: currentColor;
+    stroke: currentcolor;
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
     vector-effect: non-scaling-stroke;
 }
-.ob-node.is-ok   { color: rgba(255, 255, 255, 0.55); }
-.ob-node.is-fail { color: var(--accent); }
-.ob-node.is-fail { animation: ob-error-pulse 1.6s ease-in-out infinite; }
+.ob-node.is-ok   { color: var(--ob-highlight); }
+
+.ob-node.is-fail {
+    color: var(--ob-accent);
+    animation: ob-error-pulse 1.6s ease-in-out infinite;
+}
 
 @keyframes ob-error-pulse {
     0%, 100% { opacity: 1; }
@@ -73,21 +79,23 @@
 
 /* Connectors. */
 .ob-conn {
-    stroke: rgba(255, 255, 255, 0.45);
+    stroke: var(--ob-highlight);
     stroke-width: 2;
     stroke-linecap: round;
 }
+
 .ob-conn.is-fail {
-    stroke: var(--accent);
+    stroke: var(--ob-accent);
     stroke-dasharray: 5 4;
 }
 
 /* Status badges. */
-.ob-badge.is-ok   circle { fill: var(--color-success-icon); }
-.ob-badge.is-fail circle { fill: var(--accent); }
+.ob-badge.is-ok   circle { fill: var(--ob-ok-ink); }
+.ob-badge.is-fail circle { fill: var(--ob-accent); }
+
 .ob-badge-mark {
     fill: none;
-    stroke: #fff;
+    stroke: var(--ob-on-color);
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -95,13 +103,14 @@
 
 /* Node labels. */
 .ob-node-label {
-    fill: rgba(255, 255, 255, 0.65);
-    font-family: var(--font-family);
+    fill: var(--ob-highlight);
+    font-family: var(--ob-font);
     font-size: 11px;
     text-anchor: middle;
 }
+
 .ob-node-label.is-fail {
-    fill: #fff;
+    fill: var(--ob-on-color);
     font-weight: 600;
 }
 
@@ -110,7 +119,7 @@
     font-weight: 700;
     line-height: 1;
     letter-spacing: -1px;
-    color: var(--brand-bg);
+    color: var(--ob-primary-bg);
 }
 
 .ob-error-body {
@@ -125,7 +134,7 @@
 }
 
 .ob-error-message {
-    color: var(--text-muted-soft);
+    color: var(--ob-muted);
     font-size: 0.95rem;
     line-height: 1.5;
     margin: 0 0 1.5rem;
@@ -147,33 +156,42 @@
     border: 1px solid transparent;
     cursor: pointer;
     text-decoration: none;
-    transition: background var(--transition-fast), color var(--transition-fast);
+    transition: background var(--motion-duration-fast), color var(--motion-duration-fast);
 }
 
-.ob-error-btn-primary { background: var(--brand-bg); color: #fff; }
-.ob-error-btn-primary:hover { background: #1f1a3c; color: #fff; }
+.ob-error-btn-primary {
+    background: var(--ob-primary-bg);
+    color: var(--ob-on-color);
+
+}
+
+.ob-error-btn-primary:hover {
+    background: var(--ob-primary-bg);
+    color: var(--ob-on-color);
+}
 
 .ob-error-btn-secondary {
-    background: #fff;
-    color: var(--page-text);
-    border-color: var(--component-border);
+    background: var(--ob-surface-solid);
+    color: var(--ob-text);
+    border-color: var(--ob-surface-border);
 }
-.ob-error-btn-secondary:hover { background: #f3f4f6; }
+.ob-error-btn-secondary:hover { background: var(--ob-inset-bg); }
 
 .ob-error-foot {
-    border-top: 1px solid var(--component-border);
+    border-top: 1px solid var(--ob-surface-border);
     padding: 0.85rem 1.5rem;
     text-align: center;
-    color: var(--text-muted-soft);
+    color: var(--ob-muted);
     font-size: 0.75rem;
 }
 
 /* ── No-JS notice (replaces legacy noscript.php) ─────────────────────── */
 .ob-noscript {
-    background: var(--card-danger-bg);
-    border-bottom: 1px solid var(--card-danger-border);
-    color: var(--card-danger-title);
+    background: var(--ob-danger-soft-bg);
+    border-bottom: 1px solid var(--ob-danger-soft-border);
+    color: var(--ob-danger-soft-text);
     padding: 0.75rem 1rem;
     text-align: center;
     font-size: 0.9rem;
+}
 }

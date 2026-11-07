@@ -70,12 +70,12 @@
         @if ($filterAction)
         <form id="{{ $filterId }}" method="GET" action="{{ $filterAction }}"
               class="ob-toolbar-filters"
-              @if ($filterCols) style="grid-template-columns: {{ $filterCols }}" @endif>
+              @if ($filterCols) style="--filter-cols: {{ $filterCols }}" @endif>
             {{ $filters }}
         </form>
         @else
         <div class="ob-toolbar-filters"
-             @if ($filterCols) style="grid-template-columns: {{ $filterCols }}" @endif>
+             @if ($filterCols) style="--filter-cols: {{ $filterCols }}" @endif>
             {{ $filters }}
         </div>
         @endif
@@ -151,7 +151,7 @@
                href="{{ $exportXlsUrl }}"
                class="btn btn-sm btn-light"
                title="{{ __('components.export_xls_title') }}">
-                <i class="far fa-file-excel" style="color:var(--color-excel);"></i>
+                <i class="far fa-file-excel" style="color:var(--ob-excel);"></i>
             </a>
             @endif
 
@@ -163,7 +163,7 @@
                href="{{ $exportCsvUrl }}"
                class="btn btn-sm btn-light"
                title="{{ __('components.export_csv_title') }}">
-                <i class="fas fa-file-csv" style="color:var(--text-muted-soft);"></i>
+                <i class="fas fa-file-csv" style="color:var(--ob-muted);"></i>
             </a>
             @endif
 

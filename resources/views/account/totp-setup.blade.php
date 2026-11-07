@@ -39,7 +39,7 @@
 
             @if (! empty($recoveryCodes))
             <div class="p-3 rounded mb-3"
-                 style="background:var(--bg-subtle,#f8f9fa);font-family:monospace;font-size:var(--font-size-sm);">
+                 style="background:var(--ob-header-solid);font-family:monospace;font-size:var(--font-size-sm);">
                 @foreach ($recoveryCodes as $rc)
                 <div>{{ $rc }}</div>
                 @endforeach

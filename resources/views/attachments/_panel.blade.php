@@ -23,7 +23,7 @@
         <p class="ob-widget-empty p-3 mb-0">{{ __('attachments.empty') }}</p>
     @else
         <table class="table table-sm table-hover mb-0 align-middle" style="font-size:var(--font-size-sm);">
-            <thead style="background:var(--table-header-bg);color:var(--table-header-text)">
+            <thead style="background:var(--ob-header-solid);color:var(--ob-header-text)">
                 <tr>
                     <th>{{ __('attachments.col_name') }}</th>
                     <th>{{ __('attachments.security') }}</th>
@@ -49,7 +49,7 @@
                                 <i class="fas fa-{{ (int) $f->F_ID > 0 ? 'lock' : 'lock-open' }} me-1 text-muted"></i>{{ ucfirst((string) $f->DS_LIBELLE) }}
                             @endif
                         </td>
-                        <td style="font-size:var(--font-size-xs);color:var(--text-muted-soft)">
+                        <td style="font-size:var(--font-size-xs);color:var(--ob-muted)">
                             {{ $f->D_CREATED_DATE ? \Carbon\Carbon::parse($f->D_CREATED_DATE)->format('d/m/Y') : '' }}
                             @if ($f->P_NOM) · {{ $f->P_PRENOM }} {{ strtoupper($f->P_NOM) }} @endif
                         </td>

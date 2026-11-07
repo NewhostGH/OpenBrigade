@@ -35,7 +35,7 @@
                 </a>
             </div>
         </x-slot:actions>
-        <div class="d-flex gap-4" style="font-size:var(--font-size-sm); color:var(--text-muted);">
+        <div class="d-flex gap-4" style="font-size:var(--font-size-sm); color:var(--ob-muted);">
             <span><i class="fas fa-users me-1"></i>{{ trans_choice('organization.member_count', $memberCount, ['count' => $memberCount]) }}</span>
             @if ($section->parent)
                 <span><i class="fas fa-sitemap me-1"></i>{{ $section->parent->S_CODE }}</span>
@@ -229,10 +229,10 @@
                     @foreach ($roles as $role)
                         @php $members = $holders->get($role->id, collect()); @endphp
                         <div class="col-md-4 col-sm-6">
-                            <div style="border:1px solid var(--component-border); border-radius:var(--radius-md); overflow:hidden; height:100%;">
-                                <div class="d-flex align-items-center" style="background:var(--bg-subtle); padding:8px 12px;
+                            <div style="border:1px solid var(--ob-surface-border); border-radius:var(--ob-radius-sm); overflow:hidden; height:100%;">
+                                <div class="d-flex align-items-center" style="background:var(--ob-header-solid); padding:8px 12px;
                                             font-size:var(--font-size-sm); font-weight:600;
-                                            border-bottom:1px solid var(--component-border);">
+                                            border-bottom:1px solid var(--ob-surface-border);">
                                     <span class="flex-grow-1">
                                         <i class="fas fa-shield-alt me-1 text-muted"></i>{{ $role->name }}
                                         <span class="ob-badge ob-badge-int ms-1">{{ $members->count() }}</span>
@@ -351,7 +351,7 @@
                         <label class="form-label form-label-sm">{{ __('organization.label_pdf_model') }}</label>
                         <input type="file" name="S_PDF_PAGE" accept=".pdf" class="form-control form-control-sm">
                         @if ($section->S_PDF_PAGE)
-                            <div class="mt-1 d-flex align-items-center gap-2" style="font-size:var(--font-size-xs); color:var(--text-muted);">
+                            <div class="mt-1 d-flex align-items-center gap-2" style="font-size:var(--font-size-xs); color:var(--ob-muted);">
                                 <span><i class="fas fa-file-pdf text-danger me-1"></i>{{ $section->S_PDF_PAGE }}</span>
                                 <button type="submit" form="letterhead-reset-form"
                                         class="btn btn-sm btn-outline-secondary py-0"
@@ -360,7 +360,7 @@
                                 </button>
                             </div>
                         @else
-                            <div class="mt-1" style="font-size:var(--font-size-xs); color:var(--text-muted);">
+                            <div class="mt-1" style="font-size:var(--font-size-xs); color:var(--ob-muted);">
                                 {{ __('organization.label_default_model') }}
                             </div>
                         @endif
@@ -399,7 +399,7 @@
                         <label class="form-label form-label-sm">{{ __('organization.label_badge_bg') }}</label>
                         <input type="file" name="S_PDF_BADGE" accept="image/*" class="form-control form-control-sm">
                         @if ($section->S_PDF_BADGE)
-                            <div class="mt-1 d-flex align-items-center gap-2" style="font-size:var(--font-size-xs); color:var(--text-muted);">
+                            <div class="mt-1 d-flex align-items-center gap-2" style="font-size:var(--font-size-xs); color:var(--ob-muted);">
                                 <span><i class="fas fa-image me-1"></i>{{ $section->S_PDF_BADGE }}</span>
                                 <button type="submit" form="badge-reset-form"
                                         class="btn btn-sm btn-outline-secondary py-0"
@@ -408,7 +408,7 @@
                                 </button>
                             </div>
                         @else
-                            <div class="mt-1" style="font-size:var(--font-size-xs); color:var(--text-muted);">
+                            <div class="mt-1" style="font-size:var(--font-size-xs); color:var(--ob-muted);">
                                 {{ __('organization.label_no_badge_bg') }}
                             </div>
                         @endif
@@ -463,7 +463,7 @@
                     <div class="col-md-4">
                         <label class="form-label form-label-sm">{{ __('organization.label_scanned_sig') }}</label>
                         @if ($section->S_IMAGE_SIGNATURE)
-                            <div class="mb-1" style="font-size:var(--font-size-xs); color:var(--text-muted);">
+                            <div class="mb-1" style="font-size:var(--font-size-xs); color:var(--ob-muted);">
                                 <i class="fas fa-image me-1"></i>{{ $section->S_IMAGE_SIGNATURE }}
                             </div>
                         @endif
@@ -651,7 +651,7 @@
             {{-- Legacy RIB fields --}}
             <x-ob-card class="mb-3" :title="__('organization.card_rib')" icon="hashtag">
                 <x-slot:actions>
-                    <div class="ob-widget-card-actions" style="font-size:var(--font-size-xs);color:var(--text-muted-soft);">
+                    <div class="ob-widget-card-actions" style="font-size:var(--font-size-xs);color:var(--ob-muted);">
                         {{ __('organization.rib_used_for') }}
                     </div>
                 </x-slot:actions>

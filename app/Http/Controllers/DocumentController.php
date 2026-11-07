@@ -281,7 +281,7 @@ class DocumentController extends Controller
             ['key' => 'icon', 'label' => '', 'type' => 'html', 'alwaysVisible' => true, 'mobile' => true,
                 'cardShow' => true, 'thWidth' => '34px', 'exportable' => false,
                 'value' => fn ($d) => $isFolder($d)
-                    ? '<i class="fas fa-folder" style="color:var(--color-folder)"></i>'
+                    ? '<i class="fas fa-folder" style="color:var(--ob-folder)"></i>'
                     : '<i class="fas '.$this->documents->fileIcon($d->D_NAME).'"></i>'],
             ['key' => 'name', 'label' => 'Nom', 'type' => 'html', 'alwaysVisible' => true, 'mobile' => true, 'cardShow' => true,
                 'value' => fn ($d) => $isFolder($d)

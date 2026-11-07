@@ -269,8 +269,9 @@ test('W16 documents: a file uploaded to the library is listed', async ({ browser
 
 test('W11 member: the secretariat edits a member and the change shows on the profile', async ({ browser }) => {
     const { context, page } = await as(browser, personas.secretariat);
-    const found = await (await page.request.get('/quick-search?q=Girard')).json() as { name: string; url: string }[];
-    const profile = found.find((p) => p.name.startsWith('GIRARD Thomas'))?.url ?? '';
+    await page.goto('/personnel?q=Girard');
+    const row = page.locator('table tbody tr[data-href]', { hasText: /Girard/i }).filter({ hasText: 'Thomas' }).first();
+    const profile = new URL((await row.getAttribute('data-href')) ?? '', page.url()).href;
     expect(profile).toMatch(/\/personnel\/\d+$/);
     await page.goto(profile.replace(/\/?$/, '/edit'));
     // The field sits in another tab of the edit form.

@@ -54,10 +54,10 @@ mail layout footer.
   defaults to `auto`, which follows the device (`public/js/ob-theme.js`). A variant only
   overrides `--ob-*` tokens; components never test `[data-theme]`.
 - `--ob-*` tokens come from the frozen mockup (`tests/e2e/reference/mockups/skeuo.css`, `--sk-*`
-  there). The older token names at the end of `variables.css` are aliases removed in phase 6.
+  there).
 - Bootstrap classes carry meaning: `primary` main action (one per view), `secondary` neutral,
   `success` done/valid, `danger` destructive/error, `warning` attention, `info` neutral info.
-- Brand: navy (`--bs-primary`, `--ob-mod`, `--brand-bg`) for brand surfaces, coral `--accent` for active states only (never
+- Brand: navy (`--bs-primary`, `--ob-mod`, `--ob-primary-bg`) for brand surfaces, coral `--ob-accent` for active states only (never
   text on white, never danger).
 - Color never carries meaning alone; text meets WCAG AA contrast.
 

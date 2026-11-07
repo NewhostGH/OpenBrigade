@@ -16,7 +16,7 @@
     <div class="ob-widget-card p-4 mb-3">
         <div class="d-flex align-items-center gap-3 mb-3">
             <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                 style="width:44px;height:44px;background:var(--sidebar-bg);color:var(--sidebar-text);">
+                 style="width:44px;height:44px;background:var(--ob-surface-solid);color:var(--ob-muted);">
                 <i class="fas fa-sitemap"></i>
             </div>
             <div>

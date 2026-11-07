@@ -33,7 +33,7 @@
     @endforeach
 
     {{-- ── Tabs: catalogue / dépôts ───────────────────────────────────────── --}}
-    <ul class="nav nav-tabs mb-3" role="tablist">
+    <ul class="nav nav-tabs mb-3">
         <li class="nav-item">
             <a class="nav-link {{ $tab === 'catalog' ? 'active' : '' }}"
                href="{{ route('admin.plugins') }}">
@@ -61,7 +61,7 @@
 
         @if ($plugins->total() === 0 && $q === '' && $category === '')
             <div class="text-center p-5">
-                <i class="fas fa-puzzle-piece mb-3" style="font-size:3rem;color:var(--text-muted-soft);"></i>
+                <i class="fas fa-puzzle-piece mb-3" style="font-size:3rem;color:var(--ob-muted);"></i>
                 <p class="text-muted mx-auto" style="max-width:520px;font-size:var(--font-size-sm);">
                     {{ __('admin.plugins.empty_catalog') }}
                 </p>
@@ -72,7 +72,7 @@
                     @if ($category !== '')
                         <input type="hidden" name="category" value="{{ $category }}">
                     @endif
-                    <i class="fas fa-magnifying-glass position-absolute" style="left:10px;top:9px;color:var(--text-muted-soft);font-size:var(--font-size-xs);"></i>
+                    <i class="fas fa-magnifying-glass position-absolute" style="left:10px;top:9px;color:var(--ob-muted);font-size:var(--font-size-xs);"></i>
                     <input type="search" name="q" value="{{ $q }}" class="form-control form-control-sm ps-4" style="min-width:240px;"
                            placeholder="{{ __('admin.plugins.search_ph') }}">
                 </form>
@@ -221,7 +221,7 @@
                                             <div class="d-flex gap-2 mb-3 pb-1" style="overflow-x:auto;">
                                                 @foreach ($plugin['screenshots'] as $shot)
                                                     <a href="{{ $shot }}" target="_blank" rel="noopener" class="flex-shrink-0">
-                                                        <img src="{{ $shot }}" alt="" style="height:180px;border-radius:6px;border:1px solid var(--component-border);">
+                                                        <img src="{{ $shot }}" alt="" style="height:180px;border-radius:6px;border:1px solid var(--ob-surface-border);">
                                                     </a>
                                                 @endforeach
                                             </div>

@@ -2,7 +2,7 @@
 <x-ob-card :title="__('dashboard.birthdays.title')" icon="birthday-cake">
     {{-- Anniversaires --}}
     @if ($hasBirthdays)
-        <p style="font-size:var(--font-size-xs);font-weight:600;color:var(--text-muted-soft);margin-bottom:6px;">
+        <p style="font-size:var(--font-size-xs);font-weight:600;color:var(--ob-muted);margin-bottom:6px;">
             <i class="fas fa-birthday-cake me-1"></i> {{ __('dashboard.birthdays.section_title') }}
         </p>
         @foreach ($birthdays['days'] as $day)
@@ -25,12 +25,12 @@
 
     {{-- WhatsApp groups --}}
     @if (!empty($sectionLinks['links']))
-        <p style="font-size:var(--font-size-xs);font-weight:600;color:var(--text-muted-soft);margin:12px 0 6px;">
-            <i class="fab fa-whatsapp me-1" style="color:var(--color-whatsapp);"></i> {{ __('dashboard.birthdays.whatsapp_title') }}
+        <p style="font-size:var(--font-size-xs);font-weight:600;color:var(--ob-muted);margin:12px 0 6px;">
+            <i class="fab fa-whatsapp me-1" style="color:var(--ob-whatsapp);"></i> {{ __('dashboard.birthdays.whatsapp_title') }}
         </p>
         @foreach ($sectionLinks['links'] as $link)
             <div class="ob-dash-about-row" style="padding:5px 0;">
-                <div class="ob-dash-about-icon" style="background:var(--color-whatsapp-bg);color:var(--color-whatsapp-dark);">
+                <div class="ob-dash-about-icon" style="background:var(--ob-whatsapp-bg);color:var(--ob-whatsapp-dark);">
                     <i class="fab fa-whatsapp"></i>
                 </div>
                 <span class="ob-dash-about-text">{{ $link['label'] }}</span>

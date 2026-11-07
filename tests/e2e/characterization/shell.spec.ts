@@ -26,7 +26,9 @@ async function openUserMenu(page: import('@playwright/test').Page) {
         await more.click();
         await expect(page.locator('#navbarMain')).toHaveClass(/show/);
     }
-    await page.locator('.ob-user').click();
+    // Open it only when closed: a click on an open menu would fold it.
+    const user = page.locator('.ob-user');
+    if ((await user.getAttribute('aria-expanded')) !== 'true') await user.click();
 }
 
 test('S1 theme: the choice is applied at once and kept after reload', async ({ browser }) => {
@@ -49,7 +51,7 @@ test('S1 theme: the choice is applied at once and kept after reload', async ({ b
     await context.close();
 });
 
-test('S2 rail: the menu folds to icons and stays folded (desktop)', async ({ browser }, info) => {
+test('S2 rail: the menu folds to icons, groups fly out on hover, it stays folded (desktop)', async ({ browser }, info) => {
     test.skip(!info.project.name.endsWith('desktop'), 'the rail is a desktop state');
     const { context, page } = await as(browser, personas.membre);
     await page.goto('/dashboard');
@@ -60,6 +62,26 @@ test('S2 rail: the menu folds to icons and stays folded (desktop)', async ({ bro
     expect((await page.locator('#obSidebar').boundingBox())?.width ?? 999).toBeLessThan(100);
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-rail', '1');
+    // Hovering a group icon flies its items out beside the rail, level with the icon.
+    const group = page.locator('#obSidebar .ob-navgroup[data-group]').first();
+    await group.locator('.ob-side-group').hover();
+    const fly = group.locator(':scope > .collapse');
+    await expect(fly).toBeVisible();
+    await expect(fly.locator('.ob-side-flyhead')).toBeVisible();
+    const [rail, out] = [await page.locator('#obSidebar').boundingBox(), await fly.boundingBox()];
+    expect(out!.x).toBeGreaterThanOrEqual(rail!.x + rail!.width - 2);
+    // The pointer crosses the menu's padding to reach an entry: the panel stays open.
+    const from = (await group.locator('.ob-side-group').boundingBox())!;
+    const entry = fly.locator('a.nav-link').first();
+    const to = (await entry.boundingBox())!;
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.move(to.x + 20, to.y + to.height / 2, { steps: 12 });
+    await expect(fly).toBeVisible();
+    const href = await entry.getAttribute('href');
+    await entry.click();
+    await page.waitForURL(href!);
+    await page.mouse.move(rail!.x + rail!.width + 600, 600);
+    await expect(fly).toBeHidden();
     await set();
     await expect(page.locator('html')).toHaveAttribute('data-rail', '0');
     await context.close();

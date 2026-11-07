@@ -52,7 +52,7 @@
                     </button>
                 </div>
             </div>
-            <div class="mt-2" style="font-size:var(--font-size-xs);color:var(--text-muted);">
+            <div class="mt-2" style="font-size:var(--font-size-xs);color:var(--ob-muted);">
                 {!! __('admin.references.consumable_category.icon_hint') !!}
             </div>
         </form>

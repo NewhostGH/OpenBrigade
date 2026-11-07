@@ -100,7 +100,7 @@
                 </div>
             </div>
 
-            <hr style="border-color:var(--border-color);">
+            <hr style="border-color:var(--ob-divider);">
 
             <div class="mb-2">
                 <label class="form-label fw-semibold" style="font-size:var(--font-size-sm);">{{ __('admin.ldap.auth_method') }}</label>
@@ -134,7 +134,7 @@
                 </div>
             </div>
 
-            <hr style="border-color:var(--border-color);">
+            <hr style="border-color:var(--ob-divider);">
 
             <div class="row g-2 mb-3">
                 <div class="col-auto">
@@ -180,7 +180,7 @@
             @if ($domain->attributeMaps->isNotEmpty())
             <table class="table table-sm mb-3" style="font-size:var(--font-size-xs);">
                 <thead>
-                    <tr style="text-transform:uppercase;color:var(--text-muted);">
+                    <tr style="text-transform:uppercase;color:var(--ob-muted);">
                         <th>{{ __('admin.ldap.attr_ldap') }}</th>
                         <th>{{ __('admin.ldap.attr_local') }}</th>
                         <th class="text-center">{{ __('admin.ldap.col_overwrite') }}</th>
@@ -307,7 +307,7 @@
             @if ($domain->ouRules->isNotEmpty())
             <table class="table table-sm mb-3" style="font-size:var(--font-size-xs);">
                 <thead>
-                    <tr style="text-transform:uppercase;color:var(--text-muted);">
+                    <tr style="text-transform:uppercase;color:var(--ob-muted);">
                         <th>{{ __('admin.ldap.col_ou_dn') }}</th>
                         <th>{{ __('admin.ldap.col_filter') }}</th>
                         <th>{{ __('admin.ldap.col_action') }}</th>

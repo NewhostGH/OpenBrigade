@@ -40,6 +40,22 @@ function initRail() {
             if (root.dataset.rail === '1' && window.matchMedia('(min-width: 992px)').matches) set(false);
         });
     });
+    // Rail flyout (CSS shows it on hover/focus): line it up with the group's icon,
+    // kept inside the sidebar's height.
+    const sidebar = document.getElementById('obSidebar');
+    const place = (e) => {
+        if (root.dataset.rail !== '1') return;
+        const group = e.target.closest?.('.ob-navgroup');
+        const fly = group?.querySelector(':scope > .collapse');
+        if (!fly) return;
+        const box = sidebar.getBoundingClientRect();
+        const top = group.getBoundingClientRect().top - box.top;
+        group.style.setProperty('--fly-top', '0px');
+        const max = Math.max(0, box.height - fly.offsetHeight - 8);
+        group.style.setProperty('--fly-top', `${Math.min(top, max)}px`);
+    };
+    sidebar?.addEventListener('mouseover', place);
+    sidebar?.addEventListener('focusin', place);
     render();
 }
 

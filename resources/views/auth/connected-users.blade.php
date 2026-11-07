@@ -72,7 +72,7 @@
                                     @endphp
                                     <tr>
                                         <td class="align-middle text-center">
-                                            <a href="{{ route('personnel.show', $row->P_ID) }}">
+                                            <a href="{{ route('personnel.show', $row->P_ID) }}" tabindex="-1" aria-hidden="true">
                                                 @if ($row->P_PHOTO)
                                                     <img src="{{ route('personnel.photo', $row->P_ID) }}" class="rounded"
                                                         style="height:34px; width:34px; object-fit:cover;" alt="">

@@ -32,7 +32,7 @@
                placeholder="{{ __('consumable.search_placeholder') }}"
                data-ob-search="filterForm">
         @feature('multi_site')
-        <select name="section" class="form-select form-select-sm">
+        <select name="section" aria-label="{{ __('components.section_label') }}" class="form-select form-select-sm">
             <option value="" @selected($filtSect === null)>{{ __('consumable.all_sections') }}</option>
             @foreach($sections as $s)
                 <option value="{{ $s->S_ID }}" @selected($filtSect === $s->S_ID)>

@@ -47,6 +47,9 @@ function mount(el) {
     }
 
     const calendar = new Calendar(el, {
+        dayCellDidMount(info) {
+            info.el.removeAttribute('aria-labelledby');
+        },
         plugins: [dayGridPlugin, listPlugin, interactionPlugin],
         locale: frLocale,
         initialView: 'dayGridMonth',
@@ -86,6 +89,9 @@ function mount(el) {
     });
 
     calendar.render();
+    const hideIcons = () => el.querySelectorAll('.fc-icon:not([aria-hidden])').forEach((i) => i.setAttribute('aria-hidden', 'true'));
+    hideIcons();
+    new MutationObserver(hideIcons).observe(el, { childList: true, subtree: true });
     syncPrintLink();
 
     filterRoot.addEventListener('change', (e) => {

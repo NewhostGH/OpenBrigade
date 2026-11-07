@@ -128,7 +128,7 @@ module names only; `images/` mapped at folder granularity.
 | `listemails.php`               | `PersonnelController.php` (emails.txt bulk export)                                                   |
 | `search_personnel.php`         | `PersonnelController.php` (`index` filters)                                                          |
 | `search_personnel_result.php`  | `PersonnelController.php`                                                                            |
-| `livesearch.php`               | `QuickSearchController` + `resources/js/ob-quick-search.js` (navbar search) |
+| `livesearch.php`               | Personnel list search (`/personnel?q=`) |
 | `user_info.php`                | **WIP**                                                                                              |
 | `specific_info.php`            | `LoginBannerController` + `LoginBannerService` (Sécurité ▸ Bandeau de connexion, `/account/notice`); bridge redirects |
 | `custom_field*` tables (no legacy screen) | `CustomFieldController.php` (Admin > Paramétrage) + `CustomFieldService.php`; values on the profile (`updateCustomFields`) and as personnel list/export columns. `custom_field.CF_ENTITY` (native column) names the object type; new types are added in `CustomFieldService::ENTITIES` |

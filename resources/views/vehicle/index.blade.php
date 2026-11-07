@@ -23,7 +23,7 @@
             <input type="hidden" name="order" value="{{ request('order') }}">
             <input type="text" name="q" value="{{ $search }}" class="form-control form-control-sm"
                 placeholder="{{ __('vehicle.search_placeholder') }}" data-ob-search="filterForm">
-            <select name="status" class="form-select form-select-sm">
+            <select name="status" aria-label="{{ __('common.status') }}" class="form-select form-select-sm">
                 <option value="all" @selected($status === 'all')>{{ __('vehicle.status_all') }}</option>
                 <option value="op" @selected($status === 'op')>{{ __('vehicle.status_op') }}</option>
                 <option value="nop" @selected($status === 'nop')>{{ __('vehicle.status_nop') }}</option>

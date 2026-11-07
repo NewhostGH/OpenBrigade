@@ -22,12 +22,12 @@
         <a class="btn btn-sm btn-light"
            href="{{ route('statistics.financial-report.export.xls', request()->query()) }}"
            title="{{ __('components.export_xls_title') }}">
-            <i class="far fa-file-excel" style="color:var(--color-excel);"></i>
+            <i class="far fa-file-excel" style="color:var(--ob-excel);"></i>
         </a>
         <a class="btn btn-sm btn-light"
            href="{{ route('statistics.financial-report.export.csv', request()->query()) }}"
            title="{{ __('components.export_csv_title') }}">
-            <i class="fas fa-file-csv" style="color:var(--text-muted-soft);"></i>
+            <i class="fas fa-file-csv" style="color:var(--ob-muted);"></i>
         </a>
 
         <x-slot:filters>

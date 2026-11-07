@@ -35,7 +35,7 @@
     {{-- Page header --}}
     <x-ob-card class="mb-3" :title="__('my_permissions.header_title')" icon="id-card" body-class="p-3">
         <x-slot:actions>
-            <div class="ob-widget-card-actions" style="font-size:var(--font-size-xs);color:var(--text-muted-soft);">
+            <div class="ob-widget-card-actions" style="font-size:var(--font-size-xs);color:var(--ob-muted);">
                 {{ __('my_permissions.header_subtitle') }}
             </div>
         </x-slot:actions>
@@ -78,11 +78,11 @@
 
     <x-ob-card :title="__('my_permissions.effective_title')" icon="list-check" body-class="p-3">
         <x-slot:actions>
-            <div class="ob-widget-card-actions" style="font-size:var(--font-size-xs);color:var(--text-muted-soft);">
+            <div class="ob-widget-card-actions" style="font-size:var(--font-size-xs);color:var(--ob-muted);">
                 <i class="fas fa-check text-success"></i> {{ __('my_permissions.legend_granted') }} &nbsp;
                 <i class="fas fa-minus text-muted"></i> {{ __('my_permissions.legend_not_granted') }} &nbsp;
                 <i class="fas fa-lock text-muted"></i> {{ __('my_permissions.legend_capped') }} &nbsp;
-                <i class="fas fa-user-check" style="color:var(--color-primary);"></i> {{ __('my_permissions.legend_user_allow') }} &nbsp;
+                <i class="fas fa-user-check" style="color:var(--ob-primary-bg);"></i> {{ __('my_permissions.legend_user_allow') }} &nbsp;
                 <i class="fas fa-user-times text-danger"></i> {{ __('my_permissions.legend_user_deny') }}
             </div>
         </x-slot:actions>
@@ -132,7 +132,7 @@
                                     @elseif ($hasUserDeny)
                                         <i class="fas fa-user-times text-danger" title="{{ __('my_permissions.icon_user_deny') }}"></i>
                                     @elseif ($hasUserAllow)
-                                        <i class="fas fa-user-check" style="color:var(--color-primary);" title="{{ __('my_permissions.icon_user_allow') }}"></i>
+                                        <i class="fas fa-user-check" style="color:var(--ob-primary-bg);" title="{{ __('my_permissions.icon_user_allow') }}"></i>
                                     @elseif ($granted)
                                         <i class="fas fa-check text-success"></i>
                                     @else
@@ -140,11 +140,11 @@
                                     @endif
                                 </td>
                                 <td class="ob-hab-feat-cell"
-                                    style="position:static;min-width:0;font-size:11px;color:var(--text-muted-soft);">
+                                    style="position:static;min-width:0;font-size:11px;color:var(--ob-muted);">
                                     @if ($hasUserDeny)
-                                        <span style="color:var(--color-danger);font-style:italic;">{{ __('my_permissions.origin_user_deny') }}</span>
+                                        <span style="color:var(--ob-red-ink);font-style:italic;">{{ __('my_permissions.origin_user_deny') }}</span>
                                     @elseif ($hasUserAllow)
-                                        <span style="color:var(--color-primary);font-style:italic;">{{ __('my_permissions.origin_user_allow') }}</span>{{ !empty($sources) ? ' · ' . implode(' · ', $sources) : '' }}
+                                        <span style="color:var(--ob-primary-bg);font-style:italic;">{{ __('my_permissions.origin_user_allow') }}</span>{{ !empty($sources) ? ' · ' . implode(' · ', $sources) : '' }}
                                     @else
                                         {{ $granted ? implode(' · ', $sources) : __('common.empty_value') }}
                                     @endif

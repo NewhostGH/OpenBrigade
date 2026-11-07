@@ -14,7 +14,7 @@
             <h1>{{ __('statistics.title') }} {{ $year }}</h1>
             <form method="GET" action="{{ route('statistics.dashboard') }}" class="ob-stats-year-form">
                 <label class="text-muted" style="font-size:var(--font-size-sm)">{{ __('statistics.year_label') }}</label>
-                <select name="year" class="form-select form-select-sm" style="width:auto" onchange="this.form.submit()">
+                <select name="year" aria-label="{{ __('common.year') }}" class="form-select form-select-sm" style="width:auto" onchange="this.form.submit()">
                     @foreach($years as $y)
                         <option value="{{ $y }}" @selected($y === $year)>{{ $y }}</option>
                     @endforeach
@@ -114,10 +114,10 @@
                                         <td>
                                             <div class="d-flex align-items-center gap-2">
                                                 <div
-                                                    style="background:var(--brand-bg);opacity:0.6;height:8px;border-radius:2px;width:{{ min($p->nb_events * 8, 160) }}px">
+                                                    style="background:var(--ob-primary-bg);opacity:0.6;height:8px;border-radius:2px;width:{{ min($p->nb_events * 8, 160) }}px">
                                                 </div>
                                                 <span
-                                                    style="font-size:var(--font-size-xs);color:var(--text-muted-soft)">{{ $p->nb_events }}</span>
+                                                    style="font-size:var(--font-size-xs);color:var(--ob-muted)">{{ $p->nb_events }}</span>
                                             </div>
                                         </td>
                                     </tr>

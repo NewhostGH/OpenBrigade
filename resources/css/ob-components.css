@@ -1,3 +1,4 @@
+@layer components {
 /*
  * ob-components.css: Miscellaneous page-level UI components.
  *
@@ -14,7 +15,7 @@
 .ob-nav {
     background: linear-gradient(180deg, var(--ob-nav-bg-from) 0%, var(--ob-nav-bg-to) 100%);
     border-bottom: 1px solid var(--ob-nav-border);
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+    box-shadow: 0 1px 0 var(--ob-highlight) inset;
 }
 
 .ob-nav .navbar-brand,
@@ -25,44 +26,8 @@
 }
 
 .ob-nav .nav-link.active {
-    background: rgba(255, 255, 255, 0.12);
-    border-radius: var(--radius-sm);
-}
-
-/* ── Profile header (show / detail pages) ───────────────────────────────── */
-
-.ob-profile-header {
-    display: flex;
-    gap: 20px;
-    align-items: flex-start;
-    flex-wrap: wrap;
-    margin-bottom: 20px;
-}
-
-.ob-profile-photo {
-    width: 96px;
-    height: 96px;
-    border-radius: var(--radius-md);
-    object-fit: cover;
-    border: 2px solid var(--component-border);
-    flex-shrink: 0;
-}
-
-.ob-profile-meta {
-    flex: 1;
-    min-width: 0;
-}
-
-.ob-profile-name {
-    font-size: 1.25rem;
-    font-weight: 700;
-    margin: 0 0 2px;
-}
-
-.ob-profile-sub {
-    color: var(--text-muted-soft);
-    font-size: var(--font-size-sm);
-    margin: 0 0 8px;
+    background: var(--ob-highlight);
+    border-radius: var(--ob-radius-sm);
 }
 
 /* ── ob-info-grid (definition list in profile pages) ───────────────────── */
@@ -78,34 +43,18 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: .04em;
-    color: var(--text-muted-soft);
+    color: var(--ob-muted);
     margin-bottom: 1px;
 }
 
 .ob-info-item dd {
     font-size: var(--font-size-sm);
     margin: 0;
-    word-break: break-word;
-}
-
-/* ── ob-section-title (within profile/detail cards) ────────────────────── */
-
-.ob-section-title {
-    font-size: var(--font-size-sm);
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .05em;
-    color: var(--accent);
-    border-bottom: 1px solid var(--component-border);
-    padding-bottom: 4px;
-    margin: 20px 0 12px;
-}
-
-.ob-section-title:first-child {
-    margin-top: 0;
+    overflow-wrap: anywhere;
 }
 
 /* ── ob-form-label (muted section divider inside edit/form cards) ─────────── */
+
 /* Intentionally gray (text-muted-soft), unlike ob-section-title (accent blue).
    Use this for grouping fields within a form; ob-section-title for read-only
    profile/detail sections. */
@@ -113,10 +62,10 @@
 .ob-form-label {
     font-size: var(--font-size-xs);
     font-weight: 700;
-    color: var(--text-muted-soft);
+    color: var(--ob-muted);
     text-transform: uppercase;
     letter-spacing: .06em;
-    border-bottom: 1px solid var(--component-border);
+    border-bottom: 1px solid var(--ob-surface-border);
     padding-bottom: 5px;
     margin: 20px 0 12px;
 }
@@ -132,8 +81,8 @@
     align-items: center;
     gap: 8px;
     padding: 6px 12px;
-    border-bottom: 1px solid var(--component-border);
-    background: var(--component-bg);
+    border-bottom: 1px solid var(--ob-surface-border);
+    background: var(--ob-surface-solid);
     flex-wrap: wrap;
 }
 
@@ -147,7 +96,7 @@
 
 .ob-geo-stat {
     font-size: var(--font-size-xs, 0.75rem);
-    color: var(--text-muted-soft);
+    color: var(--ob-muted);
     margin-left: auto;
 }
 
@@ -177,7 +126,7 @@
 
 .ob-geo-popup small {
     display: block;
-    color: #666;
+    color: var(--ob-muted);
 }
 
 .ob-geo-popup a {
@@ -189,6 +138,7 @@
 .ob-geo-popup .clearfix {
     clear: both;
 }
+
 /* ── Form validation summary (<x-ob-form-errors>) ──────────────────────── */
 
 .ob-form-errors {
@@ -208,6 +158,7 @@
 
 /* Pressed or selected dropdown items: grey, not Bootstrap's primary blue. */
 .dropdown-menu {
-    --bs-dropdown-link-active-bg:    var(--sidebar-bg-active);
-    --bs-dropdown-link-active-color: var(--sidebar-item-active);
+    --bs-dropdown-link-active-bg:    var(--ob-side-active-bg);
+    --bs-dropdown-link-active-color: var(--ob-side-active-text);
+}
 }

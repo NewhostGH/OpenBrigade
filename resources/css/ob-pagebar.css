@@ -75,6 +75,7 @@
         padding: 3px;
         overflow-x: auto;
         border: 1px solid var(--ob-inset-border);
+        max-width: 100%;
         border-radius: var(--ob-radius-sm);
         background: var(--ob-inset-bg);
         box-shadow: var(--ob-inset-shadow);

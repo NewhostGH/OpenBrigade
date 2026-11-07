@@ -261,7 +261,7 @@
             {{-- ── Créneaux ─────────────────────────────────────────────── --}}
             <div class="col-md-7">
                 <div style="font-size:var(--font-size-xs); font-weight:600;
-                            color:var(--text-muted-soft); text-transform:uppercase;
+                            color:var(--ob-muted); text-transform:uppercase;
                             letter-spacing:.04em; margin-bottom:6px;">
                     {{ __('event.creneaux_heading') }}
                 </div>
@@ -341,7 +341,7 @@
                 <p class="ob-widget-empty p-3">{{ __('event.participants_empty') }}</p>
             @else
                 <table class="table table-sm table-hover mb-0 align-middle">
-                    <thead style="background:var(--table-header-bg);color:var(--table-header-text)">
+                    <thead style="background:var(--ob-header-solid);color:var(--ob-header-text)">
                         <tr>
                             <th style="width:36px"></th>
                             <th>{{ __('event.th_name') }}</th>
@@ -385,11 +385,11 @@
                                     <x-ob-competence-tags :items="$competences[$p->P_ID] ?? []" />
                                 </td>
                                 @feature('grades')
-                                <td style="font-size:var(--font-size-xs);color:var(--text-muted-soft)">
+                                <td style="font-size:var(--font-size-xs);color:var(--ob-muted)">
                                     {{ $p->P_GRADE ?? __('common.empty_value') }}
                                 </td>
                                 @endfeature
-                                <td style="font-size:var(--font-size-xs);color:var(--text-muted-soft)">
+                                <td style="font-size:var(--font-size-xs);color:var(--ob-muted)">
                                     {{ $p->TP_LIBELLE ?? __('common.empty_value') }}
                                 </td>
                                 @if(auth()->user()->hasPermission(10) && $equipes->count() > 0 && !$event->E_CLOSED && !$event->E_CANCELED)
@@ -412,7 +412,7 @@
                                         </form>
                                     </td>
                                 @else
-                                    <td style="font-size:var(--font-size-xs);color:var(--text-muted-soft)">
+                                    <td style="font-size:var(--font-size-xs);color:var(--ob-muted)">
                                         {{ $p->EE_NAME ?? __('common.empty_value') }}
                                     </td>
                                 @endif
@@ -501,10 +501,10 @@
                         $teamMembers   = $participantsByTeam->get($eq->EE_ID, collect());
                         $teamMateriels = $materielsByTeam->get($eq->EE_ID, collect());
                     @endphp
-                    <div style="min-width:220px; flex:1; background:var(--sidebar-bg); border-radius:var(--radius-md);">
+                    <div style="min-width:220px; flex:1; background:var(--ob-surface-solid); border-radius:var(--ob-radius-sm);">
                         {{-- Team header --}}
                         <div class="d-flex align-items-center gap-2 px-2 py-1"
-                             style="background:var(--card-subheader-bg); border-bottom:1px solid var(--card-subheader-border); border-radius:var(--radius-md) var(--radius-md) 0 0;">
+                             style="background:var(--ob-header-solid); border-bottom:1px solid var(--ob-divider); border-radius:var(--ob-radius-sm) var(--ob-radius-sm) 0 0;">
                             <span class="fw-semibold" style="font-size:var(--font-size-sm); flex:1;">
                                 {{ $eq->EE_NAME }}
                                 @if($eq->EE_ID_RADIO)
@@ -537,14 +537,14 @@
                             @endif
                         </div>
                         @if($eq->EE_DESCRIPTION)
-                            <div class="px-2 pt-1" style="font-size:var(--font-size-xs);color:var(--text-muted-soft);">
+                            <div class="px-2 pt-1" style="font-size:var(--font-size-xs);color:var(--ob-muted);">
                                 {{ $eq->EE_DESCRIPTION }}
                             </div>
                         @endif
 
                         {{-- Personnel --}}
                         <div class="px-2 pt-2 pb-1">
-                            <div class="mb-1" style="font-size:var(--font-size-xs);font-weight:600;color:var(--text-muted-soft);text-transform:uppercase;letter-spacing:.04em;">
+                            <div class="mb-1" style="font-size:var(--font-size-xs);font-weight:600;color:var(--ob-muted);text-transform:uppercase;letter-spacing:.04em;">
                                 <i class="fas fa-users me-1"></i>{{ __('event.team_personnel_label') }} ({{ $teamMembers->count() }})
                             </div>
                             @foreach($teamMembers as $tm)
@@ -598,7 +598,7 @@
 
                         {{-- Matériel --}}
                         <div class="px-2 pt-1 pb-2">
-                            <div class="mb-1" style="font-size:var(--font-size-xs);font-weight:600;color:var(--text-muted-soft);text-transform:uppercase;letter-spacing:.04em;">
+                            <div class="mb-1" style="font-size:var(--font-size-xs);font-weight:600;color:var(--ob-muted);text-transform:uppercase;letter-spacing:.04em;">
                                 <i class="fas fa-box me-1"></i>{{ __('event.team_materiel_label') }} ({{ $teamMateriels->count() }})
                             </div>
                             @foreach($teamMateriels as $tm)
@@ -648,7 +648,7 @@
                 </div>
                 @if($unassignedP->count() > 0)
                     <div class="px-3 pb-3">
-                        <span style="font-size:var(--font-size-xs);color:var(--text-muted-soft);font-style:italic;">
+                        <span style="font-size:var(--font-size-xs);color:var(--ob-muted);font-style:italic;">
                             {{ __('event.unassigned_count', ['count' => $unassignedP->count()]) }}
                         </span>
                     </div>
@@ -681,7 +681,7 @@
                 <p class="ob-widget-empty p-3">{{ __('event.vehicules_empty') }}</p>
             @else
                 <table class="table table-sm table-hover mb-0 align-middle">
-                    <thead style="background:var(--table-header-bg);color:var(--table-header-text)">
+                    <thead style="background:var(--ob-header-solid);color:var(--ob-header-text)">
                         <tr>
                             <th>{{ __('event.th_immat') }}</th>
                             <th>{{ __('event.th_indicatif') }}</th>
@@ -700,7 +700,7 @@
                                     </a>
                                 </td>
                                 <td style="font-size:var(--font-size-sm)">{{ $v->V_INDICATIF ?: __('common.empty_value') }}</td>
-                                <td class="text-end" style="font-size:var(--font-size-xs);color:var(--text-muted-soft)">
+                                <td class="text-end" style="font-size:var(--font-size-xs);color:var(--ob-muted)">
                                     {{ $v->EV_KM ? number_format($v->EV_KM, 0, ',', "\u{202f}") . ' km' : __('common.empty_value') }}
                                 </td>
                                 @if(auth()->user()->hasPermission(15))
@@ -806,7 +806,7 @@
                 <p class="ob-widget-empty p-3">{{ __('event.materiels_empty') }}</p>
             @else
                 <table class="table table-sm table-hover mb-0 align-middle">
-                    <thead style="background:var(--table-header-bg);color:var(--table-header-text)">
+                    <thead style="background:var(--ob-header-solid);color:var(--ob-header-text)">
                         <tr>
                             <th>{{ __('event.th_designation') }}</th>
                             <th>{{ __('event.th_reference') }}</th>
@@ -822,7 +822,7 @@
                                 <td class="fw-semibold" style="font-size:var(--font-size-sm)">
                                     {{ $m->MA_MODELE }}
                                 </td>
-                                <td style="font-size:var(--font-size-xs);color:var(--text-muted-soft)">
+                                <td style="font-size:var(--font-size-xs);color:var(--ob-muted)">
                                     {{ $m->MA_NUMERO_SERIE ?: __('common.empty_value') }}
                                 </td>
                                 <td class="text-center" style="font-size:var(--font-size-sm)">
@@ -894,7 +894,7 @@
                 <p class="ob-widget-empty p-3">{{ __('event.renforts_empty') }}</p>
             @else
                 <table class="table table-sm table-hover mb-0 align-middle">
-                    <thead style="background:var(--table-header-bg);color:var(--table-header-text)">
+                    <thead style="background:var(--ob-header-solid);color:var(--ob-header-text)">
                         <tr>
                             <th style="width:60px">{{ __('event.th_numero') }}</th>
                             <th>{{ __('event.th_activite') }}</th>
@@ -908,7 +908,7 @@
                     <tbody>
                         @foreach($renforts as $r)
                             <tr>
-                                <td style="font-size:var(--font-size-xs);color:var(--text-muted-soft)">
+                                <td style="font-size:var(--font-size-xs);color:var(--ob-muted)">
                                     {{ $r->E_CODE }}
                                 </td>
                                 <td style="font-size:var(--font-size-sm)">
@@ -920,7 +920,7 @@
                                         <span class="ob-badge ob-badge-bloqued ms-1">{{ __('event.renfort_canceled') }}</span>
                                     @endif
                                 </td>
-                                <td style="font-size:var(--font-size-xs);color:var(--text-muted-soft)">
+                                <td style="font-size:var(--font-size-xs);color:var(--ob-muted)">
                                     {{ $r->E_LIEU ?: __('common.empty_value') }}
                                 </td>
                                 <td class="text-center" style="font-size:var(--font-size-sm)">
@@ -982,7 +982,7 @@
                     <div class="mb-1" style="font-size:var(--font-size-sm)">
                         <strong>{{ __('event.renfort_material_label') }}</strong>
                         @foreach($renfortMaterials as $m)
-                            <span class="badge bg-light text-dark border me-1">{{ $m->TM_CODE ?? $m->CAT_DESCRIPTION ?? $m->TYPE_MATERIEL }}</span>
+                            <span class="ob-badge me-1">{{ $m->TM_CODE ?? $m->CAT_DESCRIPTION ?? $m->TYPE_MATERIEL }}</span>
                         @endforeach
                     </div>
                 @endif
@@ -1023,7 +1023,7 @@
                 <p class="ob-widget-empty p-3">{{ __('event.postes_empty') }}</p>
             @else
                 <table class="table table-sm table-hover mb-0 align-middle">
-                    <thead style="background:var(--table-header-bg);color:var(--table-header-text)">
+                    <thead style="background:var(--ob-header-solid);color:var(--ob-header-text)">
                         <tr>
                             <th>{{ __('event.th_poste') }}</th>
                             <th class="text-center" style="width:80px">{{ __('event.th_inscrits_short') }}</th>
@@ -1116,7 +1116,7 @@
                 <p class="ob-widget-empty p-3">{{ __('event.options_empty') }}</p>
             @else
                 <table class="table table-sm table-hover mb-0 align-middle">
-                    <thead style="background:var(--table-header-bg);color:var(--table-header-text)">
+                    <thead style="background:var(--ob-header-solid);color:var(--ob-header-text)">
                         <tr>
                             <th>{{ __('event.th_nom') }}</th>
                             <th>{{ __('event.th_groupe') }}</th>
@@ -1190,7 +1190,7 @@
         </div>
         <div class="ob-widget-card-body p-0">
             <table class="table table-sm table-hover mb-0 align-middle">
-                <thead style="background:var(--table-header-bg);color:var(--table-header-text)">
+                <thead style="background:var(--ob-header-solid);color:var(--ob-header-text)">
                     <tr>
                         <th>{{ __('event.th_group_name') }}</th>
                         <th class="text-center" style="width:70px">{{ __('event.th_order') }}</th>

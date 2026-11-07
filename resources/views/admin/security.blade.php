@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 <div class="mx-3 mt-3">
 
-    <ul class="nav nav-tabs" role="tablist">
+    <ul class="nav nav-tabs">
         <li class="nav-item">
             <a class="nav-link {{ $tab === 'passwords' ? 'active' : '' }}"
                href="{{ route('admin.security', ['tab' => 'passwords']) }}">
@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', function () {
         </li>
     </ul>
 
-    <div class="border border-top-0 rounded-bottom bg-white">
+    <div class="ob-tab-panel">
 
         {{-- ── Mot de passe ──────────────────────────────────────────────────── --}}
         @if ($tab === 'passwords')
@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', function () {
         @else
         <table class="table table-sm table-hover mb-0">
             <thead>
-                <tr style="font-size:var(--font-size-xs);text-transform:uppercase;color:var(--text-muted);">
+                <tr style="font-size:var(--font-size-xs);text-transform:uppercase;color:var(--ob-muted);">
                     <th class="ps-3">{{ __('admin.policy.col_name') }}</th>
                     <th>{{ __('admin.policy.col_min_length') }}</th>
                     <th>{{ __('admin.policy.col_complexity') }}</th>
@@ -444,7 +444,7 @@ document.addEventListener('DOMContentLoaded', function () {
             @else
             <table class="table table-sm table-hover mb-3">
                 <thead>
-                    <tr style="font-size:var(--font-size-xs);text-transform:uppercase;color:var(--text-muted);">
+                    <tr style="font-size:var(--font-size-xs);text-transform:uppercase;color:var(--ob-muted);">
                         <th class="ps-2">{{ __('admin.security.col_name') }}</th>
                         <th>{{ __('admin.security.col_host') }}</th>
                         <th>{{ __('admin.security.col_method') }}</th>
@@ -503,7 +503,7 @@ document.addEventListener('DOMContentLoaded', function () {
             @endif
 
             {{-- SSO placeholder --}}
-            <div class="p-3 rounded" style="border:1px dashed var(--border-color);opacity:.6;">
+            <div class="p-3 rounded" style="border:1px dashed var(--ob-divider);opacity:.6;">
                 <div class="fw-semibold mb-1" style="font-size:var(--font-size-sm);">
                     <i class="fas fa-sign-in-alt me-1"></i> {{ __('admin.security.sso_title') }}
                     <span class="ms-1 ob-badge ob-badge-ext" style="font-size:10px;">{{ __('admin.not_implemented') }}</span>
@@ -611,7 +611,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             <table class="table table-sm table-hover mb-0">
                 <thead>
-                    <tr style="font-size:var(--font-size-xs);text-transform:uppercase;color:var(--text-muted);">
+                    <tr style="font-size:var(--font-size-xs);text-transform:uppercase;color:var(--ob-muted);">
                         <th class="ps-2">{{ __('admin.security.col_service') }}</th>
                         <th>{{ __('admin.security.col_dest') }}</th>
                         <th>{{ __('admin.security.col_condition') }}</th>

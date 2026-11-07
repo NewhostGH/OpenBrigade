@@ -1,13 +1,14 @@
+@layer pages {
 /* ── Photo album module ──────────────────────────────────────────────────── */
 
 /* Album index: card grid */
 .ob-photo-album-card {
     transition: box-shadow 0.15s ease, transform 0.15s ease;
-    border: 1px solid var(--bs-border-color);
+    border: 1px solid var(--ob-divider);
 }
 
 .ob-photo-album-card:hover {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12) !important;
+    box-shadow: 0 4px 12px var(--ob-drop);
     transform: translateY(-2px);
 }
 
@@ -36,19 +37,19 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--bs-tertiary-bg);
+    background: var(--ob-inset-bg);
 }
 
 /* Card title: plain link, NOT stretched-link (stretched-link breaks footer buttons) */
 .ob-photo-album-name {
     font-size: var(--font-size-sm);
-    color: var(--bs-body-color);
+    color: var(--ob-text);
     display: block;
     font-weight: 600;
 }
 
 .ob-photo-album-name:hover {
-    color: var(--bs-primary);
+    color: var(--ob-primary-bg);
     text-decoration: underline;
 }
 
@@ -81,18 +82,18 @@
     aspect-ratio: 1;
     overflow: hidden;
     border-radius: var(--bs-border-radius);
-    background: var(--bs-tertiary-bg);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    background: var(--ob-inset-bg);
+    box-shadow: 0 1px 3px var(--ob-drop);
     transition: box-shadow 0.15s ease;
 }
 
 .ob-photo-item:hover {
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 3px 10px var(--ob-drop);
 }
 
 /* Cover photo gets a gold outline */
 .ob-photo-item--cover {
-    outline: 2.5px solid var(--bs-warning);
+    outline: 2.5px solid var(--ob-note-text);
     outline-offset: -2px;
 }
 
@@ -126,8 +127,8 @@
     padding: 0.35rem 0.5rem 0.3rem;
     font-size: 11px;
     line-height: 1.3;
-    color: #fff;
-    background: linear-gradient(transparent, rgba(0, 0, 0, 0.6));
+    color: var(--ob-on-color);
+    background: linear-gradient(transparent, var(--ob-drop));
     pointer-events: none;
     white-space: nowrap;
     overflow: hidden;
@@ -171,11 +172,11 @@
     position: absolute;
     bottom: 5px;
     left: 5px;
-    color: var(--bs-warning);
+    color: var(--ob-note-text);
     font-size: 11px;
     line-height: 1;
     pointer-events: none;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    text-shadow: 0 1px 2px var(--ob-drop);
     z-index: 2;
 }
 
@@ -189,18 +190,18 @@
 /* ── Upload drop zone ────────────────────────────────────────────────────── */
 
 .ob-drop-zone {
-    border: 2px dashed var(--bs-border-color);
+    border: 2px dashed var(--ob-divider);
     border-radius: var(--bs-border-radius-lg);
     padding: 2rem 1.5rem;
     text-align: center;
-    color: var(--bs-secondary-color);
+    color: var(--ob-muted);
     transition: border-color 0.15s ease, background 0.15s ease;
     cursor: pointer;
 }
 
 .ob-drop-zone--over {
-    border-color: var(--bs-primary);
-    background: color-mix(in srgb, var(--bs-primary) 5%, transparent);
+    border-color: var(--ob-primary-bg);
+    background: color-mix(in srgb, var(--ob-primary-bg) 5%, transparent);
 }
 
 /* Upload file preview strip */
@@ -223,12 +224,12 @@
     height: 60px;
     object-fit: cover;
     border-radius: var(--bs-border-radius-sm);
-    border: 1px solid var(--bs-border-color);
+    border: 1px solid var(--ob-divider);
 }
 
 .ob-upload-thumb span {
     font-size: 10px;
-    color: var(--bs-secondary-color);
+    color: var(--ob-muted);
     text-align: center;
     line-height: 1.2;
     word-break: break-all;
@@ -246,22 +247,22 @@
 
 .ob-doc-item {
     position: relative;
-    border: 2px solid var(--bs-border-color);
+    border: 2px solid var(--ob-divider);
     border-radius: var(--bs-border-radius);
     overflow: hidden;
     cursor: pointer;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    background: var(--bs-tertiary-bg);
+    background: var(--ob-inset-bg);
 }
 
 .ob-doc-item:hover {
-    border-color: var(--bs-primary);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border-color: var(--ob-primary-bg);
+    box-shadow: 0 2px 8px var(--ob-drop);
 }
 
 .ob-doc-item--selected {
-    border-color: var(--bs-primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--bs-primary) 20%, transparent);
+    border-color: var(--ob-primary-bg);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ob-primary-bg) 20%, transparent);
 }
 
 .ob-doc-thumb {
@@ -287,7 +288,7 @@
 .ob-doc-name {
     font-size: 10px;
     font-weight: 600;
-    color: var(--bs-body-color);
+    color: var(--ob-text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -296,7 +297,7 @@
 
 .ob-doc-folder {
     font-size: 9px;
-    color: var(--bs-secondary-color);
+    color: var(--ob-muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -310,13 +311,13 @@
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background: var(--bs-primary);
-    color: #fff;
+    background: var(--ob-primary-bg);
+    color: var(--ob-on-color);
     display: none;
     align-items: center;
     justify-content: center;
     font-size: 10px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 1px 4px var(--ob-drop);
 }
 
 .ob-doc-item--selected .ob-doc-check {
@@ -346,7 +347,7 @@ html.ob-lb-open {
 .ob-lb-backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.92);
+    background: var(--ob-drop);
     cursor: pointer;
 }
 
@@ -374,7 +375,7 @@ html.ob-lb-open {
     object-fit: contain;
     display: block;
     border-radius: 4px;
-    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 8px 40px var(--ob-drop);
     user-select: none;
     transition: opacity 0.15s ease;
 }
@@ -393,7 +394,7 @@ html.ob-lb-open {
     align-items: center;
     width: 100%;
     padding: 0.5rem 0 0;
-    color: rgba(255, 255, 255, 0.8);
+    color: var(--ob-highlight);
     font-size: var(--font-size-sm);
     gap: 1rem;
     min-height: 28px;
@@ -419,8 +420,8 @@ html.ob-lb-open {
 .ob-lb-next {
     position: fixed;
     z-index: 2;
-    background: rgba(0, 0, 0, 0.45);
-    color: #fff;
+    background: var(--ob-drop);
+    color: var(--ob-on-color);
     border: none;
     border-radius: 50%;
     width: 46px;
@@ -437,7 +438,7 @@ html.ob-lb-open {
 .ob-lb-close:hover,
 .ob-lb-prev:hover,
 .ob-lb-next:hover {
-    background: rgba(0, 0, 0, 0.75);
+    background: var(--ob-drop);
 }
 
 .ob-lb-close {
@@ -476,8 +477,8 @@ html.ob-lb-open {
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    border: 2px solid #fff;
-    background: rgba(0, 0, 0, 0.35);
+    border: 2px solid var(--ob-surface-border);
+    background: var(--ob-drop);
     color: transparent;
     align-items: center;
     justify-content: center;
@@ -500,13 +501,13 @@ html.ob-lb-open {
 }
 
 .ob-photo-grid--select .ob-photo-item .ob-photo-actions {
-    display: none !important;
+    display: none;
 }
 
 .ob-photo-item--selected .ob-photo-select-check {
-    background: var(--color-primary, #5a4fcf) !important;
-    border-color: var(--color-primary, #5a4fcf) !important;
-    color: #fff !important;
+    background: var(--ob-primary-bg);
+    border-color: var(--ob-primary-bg);
+    color: var(--ob-on-color);
 }
 
 .ob-photo-item--selected .ob-photo-thumb {
@@ -523,10 +524,10 @@ html.ob-lb-open {
     align-items: center;
     gap: 1rem;
     padding: 0.6rem 1.25rem;
-    background: var(--bs-body-bg, #fff);
-    border: 1px solid var(--bs-border-color, #dee2e6);
+    background: var(--bs-body-bg, var(--ob-surface-solid));
+    border: 1px solid var(--ob-divider);
     border-radius: 2rem;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 4px 20px var(--ob-drop);
     z-index: 1050;
     min-width: 320px;
     white-space: nowrap;
@@ -535,7 +536,7 @@ html.ob-lb-open {
 .ob-bulk-count {
     font-size: var(--font-size-sm, 0.875rem);
     font-weight: 600;
-    color: var(--bs-body-color);
+    color: var(--ob-text);
 }
 
 /* ── Drag-and-drop reorder ──────────────────────────────────────────────── */
@@ -553,6 +554,7 @@ html.ob-lb-open {
 }
 
 .ob-photo-dragover {
-    outline: 2.5px dashed var(--color-primary, #5a4fcf);
+    outline: 2.5px dashed var(--ob-primary-bg);
     outline-offset: -2px;
+}
 }

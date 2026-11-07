@@ -37,7 +37,7 @@
             <a href="{{ route($s['route']) }}" class="text-decoration-none">
                 <div class="ob-widget-card p-3 h-100 d-flex align-items-center gap-3" style="transition:box-shadow .15s;cursor:pointer;">
                     <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                         style="width:44px;height:44px;background:var(--sidebar-bg);color:var(--sidebar-text);">
+                         style="width:44px;height:44px;background:var(--ob-surface-solid);color:var(--ob-muted);">
                         <i class="fas fa-{{ $s['icon'] }}"></i>
                     </div>
                     <div>

@@ -824,7 +824,7 @@ class AdminController extends Controller
                         return __('common.empty_value');
                     }
 
-                    return '<details><summary style="cursor:pointer;"><i class="fas fa-code"></i></summary>'.$parts.'</details>';
+                    return '<details><summary style="cursor:pointer;"><i class="fas fa-code" aria-hidden="true"></i><span class="visually-hidden">'.e(__('admin.monitoring_details')).'</span></summary>'.$parts.'</details>';
                 }],
         ];
     }

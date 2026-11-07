@@ -72,7 +72,7 @@
                 <div class="col-xl col-lg-4 col-md-6 col-12">
                     <div class="ob-widget-card {{ $day['isToday'] ? 'border-primary' : '' }}">
                         <div class="ob-widget-card-header"
-                             style="{{ $day['isToday'] ? 'background:color-mix(in srgb, var(--brand-bg) 8%, #fff)' : '' }}">
+                             style="{{ $day['isToday'] ? 'background:color-mix(in srgb, var(--ob-primary-bg) 8%, #fff)' : '' }}">
                             <div class="ob-widget-card-title">
                                 {{ $day['label'] }}
                             </div>

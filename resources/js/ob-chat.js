@@ -17,7 +17,7 @@ if (root) {
         row.dataset.id = m.id;
         const bubble = document.createElement('div');
         bubble.className = 'px-2 py-1 rounded';
-        bubble.style.background = m.mine ? 'var(--badge-info-bg)' : 'var(--card-subheader-bg)';
+        bubble.style.background = m.mine ? 'var(--ob-info-soft-bg)' : 'var(--ob-header-solid)';
         bubble.style.maxWidth = '80%';
         const head = document.createElement('div');
         head.style.fontSize = 'var(--font-size-xs)';

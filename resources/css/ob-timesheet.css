@@ -1,3 +1,4 @@
+@layer pages {
 /* ── Horaires de travail (weekly timesheet) ───────────────────────────────── */
 
 .ob-ts-wrap {
@@ -12,15 +13,16 @@
 
 .ob-ts-table th,
 .ob-ts-table td {
-    border: 1px solid var(--brand-border, #e3e6ea);
+    border: 1px solid var(--ob-divider);
     text-align: center;
     padding: 4px 6px;
     vertical-align: middle;
+    white-space: nowrap;
 }
 
 .ob-ts-table thead th {
-    background: var(--table-header-bg, #495565);
-    color: var(--table-header-text, #fff);
+    background: var(--ob-header-bg);
+    color: var(--ob-header-text);
     font-weight: 600;
     line-height: 1.15;
 }
@@ -32,17 +34,17 @@
 }
 
 .ob-ts-day {
-    text-align: left !important;
+    text-align: left;
     white-space: nowrap;
     font-weight: 600;
 }
 
 .ob-ts-weekend {
-    background: color-mix(in srgb, var(--sidebar-bg, #fafafa) 60%, transparent);
+    background: color-mix(in srgb, var(--ob-surface-solid) 60%, transparent);
 }
 
 .ob-ts-today {
-    background: color-mix(in srgb, var(--brand-bg, #2B2350) 9%, transparent);
+    background: color-mix(in srgb, var(--ob-primary-bg) 9%, transparent);
 }
 
 .ob-ts-input {
@@ -59,10 +61,6 @@ input.ob-ts-input[type='time'] {
     text-align: left;
 }
 
-.ob-ts-table td,
-.ob-ts-table th {
-    white-space: nowrap;
-}
 
 .ob-ts-comment {
     width: 100%;
@@ -106,34 +104,34 @@ input.ob-ts-input[type='time'] {
     width: 18px;
     height: 18px;
     border-radius: 3px;
-    border: 1px solid var(--brand-border, #cbd5e1);
+    border: 1px solid var(--ob-divider);
     font-size: 0.68rem;
     font-weight: 700;
-    color: var(--text-muted-soft, #94a3b8);
+    color: var(--ob-muted);
     background: transparent;
 }
 
 .ob-repos-toggle input:checked + span,
 .ob-repos-badge {
-    background: #d97706;
-    border-color: #d97706;
-    color: #fff;
+    background: var(--ob-note-text);
+    border-color: var(--ob-note-text);
+    color: var(--ob-on-color);
 }
 
 .ob-repos-toggle--night input:checked + span,
 .ob-repos-badge--night {
-    background: #4f46e5;
-    border-color: #4f46e5;
-    color: #fff;
+    background: var(--ob-ink);
+    border-color: var(--ob-ink);
+    color: var(--ob-on-color);
 }
 
 .ob-repos-toggle.is-suggested span {
-    outline: 2px dotted var(--bs-info, #0dcaf0);
+    outline: 2px dotted var(--bs-info, var(--ob-info-soft-text));
     outline-offset: 1px;
 }
 
 .ob-ts-absence {
-    color: var(--bs-danger, #dc3545);
+    color: var(--ob-danger-bg);
     font-size: var(--font-size-xs, 0.75rem);
     font-weight: 600;
 }
@@ -161,31 +159,31 @@ input.ob-ts-input[type='time'] {
 }
 
 .ob-ts-badge--open {
-    background: color-mix(in srgb, #2563eb 15%, transparent);
-    color: #1d4ed8;
+    background: color-mix(in srgb, var(--ob-ink) 15%, transparent);
+    color: var(--ob-ink);
 }
 
 .ob-ts-badge--pending {
-    background: color-mix(in srgb, #d97706 18%, transparent);
-    color: #b45309;
+    background: color-mix(in srgb, var(--ob-note-text) 18%, transparent);
+    color: var(--ob-note-text);
 }
 
 .ob-ts-badge--validated {
-    background: color-mix(in srgb, #16a34a 18%, transparent);
-    color: #15803d;
+    background: color-mix(in srgb, var(--ob-success-bg) 18%, transparent);
+    color: var(--ob-ok-ink);
 }
 
 .ob-ts-badge--rejected {
-    background: color-mix(in srgb, #dc2626 15%, transparent);
-    color: #b91c1c;
+    background: color-mix(in srgb, var(--ob-danger-bg) 15%, transparent);
+    color: var(--ob-red-ink);
 }
 
 @media print {
     .ob-ts-input,
     .ob-ts-comment {
-        border: none !important;
-        background: transparent !important;
-        -webkit-appearance: none;
+        border: none;
+        background: transparent;
         appearance: none;
     }
+}
 }

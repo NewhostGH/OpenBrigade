@@ -1,31 +1,8 @@
 // CSS lint (UI migration plan §3). Rules apply to the Transition design files.
-// Files still in the old look are listed in LEGACY and leave the list as their
-// page migrates; the list is empty at the end of phase 6.
-const LEGACY = [
-        'resources/css/app.css',
-        'resources/css/base.css',
-        'resources/css/ob-availability.css',
-        'resources/css/ob-avatar.css',
-        'resources/css/ob-billable.css',
-        'resources/css/ob-calendar.css',
-        'resources/css/ob-components.css',
-        'resources/css/ob-documents.css',
-        'resources/css/ob-errors.css',
-        'resources/css/ob-login.css',
-        'resources/css/ob-organization.css',
-        'resources/css/ob-permissions.css',
-        'resources/css/ob-photos.css',
-        'resources/css/ob-planning.css',
-        'resources/css/ob-plugins.css',
-        'resources/css/ob-section-planning.css',
-        'resources/css/ob-statistics.css',
-        'resources/css/ob-timesheet.css',
-        'resources/css/ob-toggle.css',
-];
+// Every file is linted: the old look is gone (UI migration plan phase 6).
 
 export default {
     extends: ['stylelint-config-standard'],
-    ignoreFiles: LEGACY,
     rules: {
         // Colours only as tokens: hex values live in variables.css.
         'color-no-hex': true,

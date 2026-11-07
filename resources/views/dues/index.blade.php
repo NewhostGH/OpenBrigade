@@ -34,7 +34,7 @@
     <a class="btn btn-sm btn-light"
        href="{{ route('dues.export', request()->query()) }}"
        title="{{ __('dues.export_excel') }}">
-        <i class="far fa-file-excel" style="color:var(--color-excel);"></i>
+        <i class="far fa-file-excel" style="color:var(--ob-excel);"></i>
     </a>
     <a class="btn btn-sm btn-light"
        href="{{ route('dues.sepa', request()->only(['year', 'periode', 'section', 'subsections'])) }}"
@@ -123,8 +123,8 @@
         </div>
 
         @if ($items->count() > 0)
-            <span style="color:var(--component-border)">|</span>
-            <span style="font-size:var(--font-size-xs);color:var(--text-muted-soft);">
+            <span style="color:var(--ob-surface-border)">|</span>
+            <span style="font-size:var(--font-size-xs);color:var(--ob-muted);">
                 <span class="badge bg-success">{{ $paidCount }} payé(s)</span>
                 <span class="badge bg-secondary ms-1">{{ $unpaidCount }} en attente</span>
                 @if ($totalPaid > 0)

@@ -87,4 +87,26 @@
     .ob-widget-card-actions .d-flex {
         flex-wrap: wrap;
     }
+
+    /* Panel under a tab strip, and an inset cell (sub-rows of a table). */
+    .ob-tab-panel {
+        margin-top: 0.4rem;
+        border: 1px solid var(--ob-surface-border);
+        border-radius: var(--ob-radius);
+        background: var(--ob-surface);
+        box-shadow: var(--ob-surface-shadow);
+    }
+
+    .ob-inset {
+        background: var(--ob-inset-bg);
+    }
+
+    /* Narrow page: a bare table in a panel scrolls sideways instead of widening the page. */
+    @container main (width < 768px) {
+        :where(.card, .card-body, .ob-widget-card, .ob-widget-card-body, .ob-tab-panel) > .table {
+            display: block;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+    }
 }

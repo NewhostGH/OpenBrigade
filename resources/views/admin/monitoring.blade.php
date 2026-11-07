@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', function () {
 ]"/>
 
 <div class="mx-3 mt-3">
-    <ul class="nav nav-tabs" role="tablist">
+    <ul class="nav nav-tabs">
         <li class="nav-item">
             <a class="nav-link {{ $tab === 'logs' ? 'active' : '' }}"
                href="{{ route('admin.monitoring', ['tab' => 'logs']) }}">
@@ -59,13 +59,13 @@ document.addEventListener('DOMContentLoaded', function () {
                    class="form-control form-control-sm"
                    placeholder="{{ __('common.search_placeholder') }}"
                    data-ob-search="filterForm">
-            <select name="channel" class="form-select form-select-sm">
+            <select name="channel" aria-label="{{ __('admin.monitoring_channel') }}" class="form-select form-select-sm">
                 <option value="ALL" @selected($channel === 'ALL')>{{ __('admin.monitoring.all_channels') }}</option>
                 @foreach($channels as $ch)
                     <option value="{{ $ch }}" @selected($channel === $ch)>{{ $ch }}</option>
                 @endforeach
             </select>
-            <select name="level" class="form-select form-select-sm">
+            <select name="level" aria-label="{{ __('admin.monitoring_level') }}" class="form-select form-select-sm">
                 <option value="ALL" @selected($level === 'ALL')>{{ __('admin.monitoring.all_levels') }}</option>
                 @foreach($levels as $lvl)
                     <option value="{{ $lvl }}" @selected($level === $lvl)>{{ ucfirst($lvl) }}</option>

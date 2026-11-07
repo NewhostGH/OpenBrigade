@@ -15,6 +15,7 @@ return [
     'breadcrumb_nav_label' => 'Fil d\'Ariane',
     'breadcrumb_home_title' => 'Tableau de bord',
     'section_label' => 'Section',
+    'editor_label' => 'Texte du message',
     'select_row' => 'Sélectionner la ligne',
     'fold_children' => 'Replier ou déplier les sous-éléments',
 

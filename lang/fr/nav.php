@@ -34,12 +34,12 @@ return [
     'act_as' => 'Agir en tant que',
     'all_my_roles_sub' => 'Droits cumulés',
     'active_section' => 'Section active',
-    'all_my_sections' => 'Toutes mes sections',
+    'all_my_sections' => 'Toutes',
     'no_section_assigned' => 'Aucune section affectée',
     'section_badge_org' => 'organisation',
     'section_badge_site' => 'site',
     'active_role' => 'Rôle actif',
-    'all_my_roles' => 'Tous mes rôles',
+    'all_my_roles' => 'Tous',
     'role_inherited' => 'hérité',
     'quick_add' => 'Ajout rapide',
     'add_personnel' => 'Personnel',
@@ -72,7 +72,6 @@ return [
     // Repli par défaut des libellés de contexte
     'section_fallback' => 'Section',
     'role_fallback' => 'Rôle',
-    'quick_search' => 'Rechercher un membre…',
 
     // Menu (config/navigation.php); the words that depend on the organisation come from vocab().
     'groups' => [

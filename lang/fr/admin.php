@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'monitoring_details' => 'Détails techniques',
+    'monitoring_channel' => 'Journal',
+    'monitoring_level' => 'Niveau',
 
     /*
     |--------------------------------------------------------------------------

@@ -196,9 +196,9 @@
     </div>
 
     {{-- Restore warning --}}
-    <div class="ob-widget-card" style="border-color:var(--card-danger-border) !important;">
-        <div class="ob-widget-card-header" style="background:var(--card-danger-bg);">
-            <div class="ob-widget-card-title" style="color:var(--card-danger-title);">
+    <div class="ob-widget-card" style="border-color:var(--ob-danger-soft-border) !important;">
+        <div class="ob-widget-card-header" style="background:var(--ob-danger-soft-bg);">
+            <div class="ob-widget-card-title" style="color:var(--ob-danger-soft-text);">
                 <i class="fas fa-exclamation-triangle me-2"></i>{{ __('admin.backup.restore_warning_title') }}
             </div>
         </div>

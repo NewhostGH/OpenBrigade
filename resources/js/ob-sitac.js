@@ -37,11 +37,11 @@ if (root) {
     const icon = (html, cls = '') => L.divIcon({ className: 'ob-sitac-icon ' + cls, html, iconSize: null });
     const label = (text, color) => {
         const span = document.createElement('span');
-        span.style.cssText = `background:var(--component-bg);border:2px solid ${color};border-radius:var(--radius-sm);padding:1px 4px;font-size:var(--font-size-xs);white-space:nowrap;`;
+        span.style.cssText = `background:var(--ob-surface-solid);border:2px solid ${color};border-radius:var(--ob-radius-sm);padding:1px 4px;font-size:var(--font-size-xs);white-space:nowrap;`;
         span.textContent = text;
         return span.outerHTML;
     };
-    const dot = (color) => `<span style="display:block;width:12px;height:12px;border-radius:50%;background:${color};border:2px solid var(--component-bg)"></span>`;
+    const dot = (color) => `<span style="display:block;width:12px;height:12px;border-radius:50%;background:${color};border:2px solid var(--ob-surface-solid)"></span>`;
 
     const draggable = (marker, type, id, after) => {
         if (!edit) return marker;

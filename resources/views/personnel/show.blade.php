@@ -89,8 +89,8 @@
             <div class="col-auto" style="flex:0 0 auto;">
                 <img src="{{ $personnel->getAvatarUrl() }}"
                      alt="{{ __('personnel.photo_alt', ['name' => $personnel->P_NOM]) }}"
-                     style="width:96px; height:96px; object-fit:cover; border-radius:var(--radius-md);
-                            border:2px solid var(--component-border);">
+                     style="width:96px; height:96px; object-fit:cover; border-radius:var(--ob-radius-sm);
+                            border:2px solid var(--ob-surface-border);">
             </div>
 
             {{-- ── Identity dl ─────────────────────────────────────── --}}
@@ -337,7 +337,7 @@
                     @endif
                     @if ($personnel->qualifications->isNotEmpty())
                         <table class="table table-sm table-hover align-middle mb-0" style="font-size:var(--font-size-sm);">
-                            <thead style="background:var(--table-header-bg);color:var(--table-header-text);">
+                            <thead style="background:var(--ob-header-solid);color:var(--ob-header-text);">
                                 <tr>
                                     <th class="ps-3">{{ __('personnel.col_competence') }}</th>
                                     <th>{{ __('personnel.col_valeur') }}</th>
@@ -433,7 +433,7 @@
                     </x-slot:actions>
                     @if($formations->isNotEmpty())
                         <table class="table table-sm table-hover align-middle mb-0" style="font-size:var(--font-size-sm);">
-                            <thead style="background:var(--table-header-bg);color:var(--table-header-text);">
+                            <thead style="background:var(--ob-header-solid);color:var(--ob-header-text);">
                                 <tr>
                                     <th class="ps-3">{{ __('personnel.col_date') }}</th>
                                     <th>{{ __('personnel.col_competence') }}</th>
@@ -537,7 +537,7 @@
                     </x-slot:actions>
                     @if ($cotisations->isNotEmpty())
                         <table class="table table-sm table-hover align-middle mb-0" style="font-size:var(--font-size-sm);">
-                            <thead style="background:var(--table-header-bg);color:var(--table-header-text);">
+                            <thead style="background:var(--ob-header-solid);color:var(--ob-header-text);">
                                 <tr>
                                     <th class="ps-3">{{ __('personnel.col_annee') }}</th>
                                     <th>{{ __('personnel.col_periode') }}</th>
@@ -593,7 +593,7 @@
                             <tfoot>
                                 <tr class="fw-bold">
                                     <td colspan="3" class="text-end ps-3"
-                                        style="font-size:var(--font-size-xs);color:var(--text-muted-soft);">{{ __('personnel.total_net') }}</td>
+                                        style="font-size:var(--font-size-xs);color:var(--ob-muted);">{{ __('personnel.total_net') }}</td>
                                     <td class="text-end {{ $personnel->cotis_net < 0 ? 'text-danger' : '' }}">
                                         {{ \App\Support\Money::format($personnel->cotis_net) }}
                                     </td>
@@ -679,7 +679,7 @@
                     </x-slot:actions>
                     @if ($participation->isNotEmpty())
                         <table class="table table-sm table-hover align-middle mb-0" style="font-size:var(--font-size-sm);">
-                            <thead style="background:var(--table-header-bg);color:var(--table-header-text);">
+                            <thead style="background:var(--ob-header-solid);color:var(--ob-header-text);">
                                 <tr>
                                     <th class="ps-3">{{ __('personnel.col_activite') }}</th>
                                     <th>{{ __('personnel.col_date') }}</th>
@@ -708,13 +708,13 @@
                                                 {{ $ep->E_LIBELLE ?: $ep->E_CODE }}
                                             </a>
                                         </td>
-                                        <td style="color:var(--text-muted-soft)">
+                                        <td style="color:var(--ob-muted)">
                                             {{ $ep->E_DATE_DEBUT ? \Carbon\Carbon::parse($ep->E_DATE_DEBUT)->format('d/m/Y') : __('common.empty_value') }}
                                         </td>
-                                        <td class="text-end" style="color:var(--text-muted-soft)">
+                                        <td class="text-end" style="color:var(--ob-muted)">
                                             {{ $ep->EP_DUREE ? number_format((float) $ep->EP_DUREE, 1) . ' h' : __('common.empty_value') }}
                                         </td>
-                                        <td class="text-end" style="color:var(--text-muted-soft)">
+                                        <td class="text-end" style="color:var(--ob-muted)">
                                             {{ $ep->EP_KM ? $ep->EP_KM . ' km' : __('common.empty_value') }}
                                         </td>
                                         <td><span class="ob-badge {{ $presClass }}">{{ $presLbl }}</span></td>

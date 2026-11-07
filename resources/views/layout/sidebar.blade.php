@@ -47,6 +47,8 @@
                             <i class="fas fa-chevron-down ob-side-chevron" aria-hidden="true"></i>
                         </button>
                         <div class="collapse {{ $group['active'] ? 'show' : '' }}" id="menu-{{ $group['code'] }}">
+                            {{-- Rail: the list flies out beside the icon on hover, under its group name. --}}
+                            <div class="ob-side-flyhead" aria-hidden="true">{{ $group['label'] }}</div>
                             <ul class="ob-side-list">
                                 @foreach ($group['items'] as $item)
                                     <li class="ob-side-item">

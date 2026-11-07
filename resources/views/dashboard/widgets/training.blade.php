@@ -13,7 +13,7 @@
         </a>
     </x-slot:actions>
     @if ($hasTrainee)
-        <p style="font-size:var(--font-size-xs);color:var(--text-muted-soft);margin-bottom:4px;">
+        <p style="font-size:var(--font-size-xs);color:var(--ob-muted);margin-bottom:4px;">
             {{ __('dashboard.training.trainee_since', ['year' => $training['year']]) }}
         </p>
         @php $totalMins = 0; @endphp
@@ -33,7 +33,7 @@
     @endif
 
     @if ($hasTrainer)
-        <p style="font-size:var(--font-size-xs);color:var(--text-muted-soft);margin:10px 0 4px;">
+        <p style="font-size:var(--font-size-xs);color:var(--ob-muted);margin:10px 0 4px;">
             {{ __('dashboard.training.trainer_since', ['year' => $training['year']]) }}
         </p>
         @php $totalMins = 0; @endphp

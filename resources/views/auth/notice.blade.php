@@ -40,7 +40,7 @@
         @endif
     </x-ob-card>
 
-    <div class="text-center mt-3" style="font-size:var(--font-size-xs); color:var(--text-muted-soft);">
+    <div class="text-center mt-3" style="font-size:var(--font-size-xs); color:var(--ob-muted);">
         {{ config('app.name') }}
     </div>
 

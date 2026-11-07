@@ -203,7 +203,7 @@ bottom of `app.css`.
 | File                                                                                           | What goes there                                                        |
 | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `app.css`                                                                                      | Import hub only                                                        |
-| `variables.css`                                                                                | Design tokens (`--sidebar-*`, `--font-size-*`, `--motion-*`, colors)  |
+| `variables.css`                                                                                | Design tokens (`--ob-*`, `--font-size-*`, `--motion-*`)  |
 | `base.css`                                                                                     | `body`, resets, global utilities                                       |
 | `ob-motion.css`                                                                                | Motion system: Bootstrap timings, enter animations, reduced motion    |
 | `ob-card.css`                                                                                  | `<x-ob-card>` / `ob-widget-card`                                       |
@@ -277,8 +277,8 @@ npm run lint-i18n           # hardcoded French text in Blade views (pre-commit h
 npm run lint-css            # Stylelint: tokens only, specificity <= 0,3,0, no !important (pre-commit hook, CI)
 ```
 
-`stylelint.config.mjs` lists the files still in the old look in `LEGACY`; a file leaves the
-list when its page moves to the Transition design.
+Every CSS file declares its cascade layer; colors are `--ob-*` tokens only (hex values live in
+`variables.css`).
 
 ### Browser tests
 

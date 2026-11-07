@@ -25,7 +25,7 @@
             all-label="{{ __('communication.sms_all_sections') }}" />
         @endfeature
 
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
             <label for="sms-from" class="form-label form-label-sm mb-0">{{ __('communication.sms_from') }}</label>
             <input type="date" id="sms-from" name="from" value="{{ $from }}"
                    class="form-control form-control-sm">

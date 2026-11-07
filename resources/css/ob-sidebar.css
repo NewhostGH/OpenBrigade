@@ -13,6 +13,10 @@
         backdrop-filter: saturate(160%) blur(20px);
     }
 
+    .ob-side-flyhead {
+        display: none;
+    }
+
     .ob-sidebar .offcanvas-body {
         display: flex;
         flex-direction: column;
@@ -220,12 +224,6 @@
         font-size: var(--font-size-sm);
     }
 
-    .ob-side-match {
-        padding: 0;
-        background: var(--ob-note-bg);
-        color: inherit;
-    }
-
     .ob-side-collapse {
         margin-top: auto;
         padding-top: 0.5rem;
@@ -270,8 +268,12 @@
             margin-left: var(--ob-rail-w);
         }
 
+        /* Font Awesome is unlayered: its display wins, so hide the icon through its variable. */
+        [data-rail="1"] .ob-sidebar .ob-side-chevron {
+            --fa-display: none;
+        }
+
         [data-rail="1"] .ob-sidebar .ob-side-label,
-        [data-rail="1"] .ob-sidebar .ob-side-chevron,
         [data-rail="1"] .ob-sidebar .ob-side-search,
         [data-rail="1"] .ob-sidebar .collapse {
             display: none;
@@ -280,6 +282,53 @@
         [data-rail="1"] .ob-side-group,
         [data-rail="1"] .ob-side-brand {
             justify-content: center;
+        }
+
+        /* Rail flyout: hovering (or tabbing into) a group shows its items beside
+           the rail. Fixed to the sidebar box (its backdrop-filter makes it the
+           containing block), so the scrolling menu does not clip it; ob-sidebar.js
+           sets --fly-top. Same specificity as the rule hiding .collapse, so it
+           comes after it. */
+        [data-rail="1"] .ob-navgroup:where(:hover, :focus-within) > .collapse {
+            position: fixed;
+            top: var(--fly-top, 0);
+            left: 100%;
+            z-index: 1;
+            display: block;
+            width: 16rem;
+            padding: 0.5rem;
+            border: 1px solid var(--ob-side-border);
+            border-radius: 0 var(--ob-radius) var(--ob-radius) 0;
+            background: var(--ob-surface);
+            box-shadow: var(--ob-shadow-drawer);
+        }
+
+        /* Invisible bridge over the menu's padding: the pointer stays on the
+           group on its way to the panel. */
+        :where([data-rail="1"]) .ob-navgroup > .collapse::before {
+            position: absolute;
+            top: 0;
+            right: 100%;
+            bottom: 0;
+            width: 1.5rem;
+            content: "";
+        }
+
+        /* In the panel the list needs no indent nor guide line. */
+        [data-rail="1"] .ob-sidebar .ob-side-list {
+            margin: 0;
+            padding: 0;
+            border-left: 0;
+        }
+
+        [data-rail="1"] .ob-sidebar .ob-side-flyhead {
+            display: block;
+            padding: 0.25rem 0.5rem 0.4rem;
+            font-size: var(--font-size-xs);
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            opacity: 0.7;
         }
     }
 }

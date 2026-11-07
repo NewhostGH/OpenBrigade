@@ -60,9 +60,9 @@
                         @if($tabId === 4)
                             {{-- Organisation-type management + "configured elsewhere" guide --}}
                             <div class="ob-widget-card mb-3 p-3 d-flex flex-wrap align-items-center gap-3"
-                                 style="background:var(--surface-2, transparent);">
+                                 style="background:var(--ob-inset-bg);">
                                 <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                                     style="width:44px;height:44px;background:var(--sidebar-bg);color:var(--sidebar-text);">
+                                     style="width:44px;height:44px;background:var(--ob-surface-solid);color:var(--ob-muted);">
                                     <i class="fas fa-sitemap"></i>
                                 </div>
                                 <div class="flex-grow-1">
@@ -103,7 +103,7 @@
                                                       style="font-size:10px;" title="{{ $ann['note'] }}">
                                                     {{ $ann['type'] === 'obsolete' ? __('admin.obsolete') : __('admin.not_implemented') }}
                                                 </span>
-                                                <div style="font-size:var(--font-size-xs);color:var(--text-muted-soft);margin-top:2px;">
+                                                <div style="font-size:var(--font-size-xs);color:var(--ob-muted);margin-top:2px;">
                                                     <i class="fas fa-info-circle me-1"></i>{{ $ann['note'] }}
                                                 </div>
                                             @elseif($row->DESCRIPTION)
@@ -124,7 +124,7 @@
                                                 <div class="d-flex align-items-center gap-3 flex-wrap">
                                                     @if($imgUrl)
                                                         <img src="{{ $imgUrl }}" alt="{{ $label }}"
-                                                             style="max-height:48px;max-width:120px;object-fit:contain;border:1px solid var(--border-color);border-radius:var(--radius-sm);padding:2px;">
+                                                             style="max-height:48px;max-width:120px;object-fit:contain;border:1px solid var(--ob-divider);border-radius:var(--ob-radius-sm);padding:2px;">
                                                         <form method="POST" action="{{ route('admin.settings.delete-file', $row->ID) }}">
                                                             @csrf @method('DELETE')
                                                             <input type="hidden" name="_tab" value="{{ $tabId }}">

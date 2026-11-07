@@ -132,7 +132,7 @@
                 <p class="ob-widget-empty p-3">{{ __('event.vehicules_empty') }}</p>
             @else
                 <table class="table table-sm mb-0">
-                    <thead style="background:var(--table-header-bg);color:var(--table-header-text)">
+                    <thead style="background:var(--ob-header-solid);color:var(--ob-header-text)">
                         <tr>
                             <th>{{ __('event.th_indicatif') }}</th>
                             <th>{{ __('event.th_immat') }}</th>
@@ -167,7 +167,7 @@
                 <p class="ob-widget-empty p-3">{{ __('event.materiels_empty') }}</p>
             @else
                 <table class="table table-sm mb-0">
-                    <thead style="background:var(--table-header-bg);color:var(--table-header-text)">
+                    <thead style="background:var(--ob-header-solid);color:var(--ob-header-text)">
                         <tr>
                             <th>{{ __('event.th_designation') }}</th>
                             <th>{{ __('event.th_reference') }}</th>
@@ -201,7 +201,7 @@
                 <p class="ob-widget-empty p-3">{{ __('event.report_log_empty') }}</p>
             @else
                 <table class="table table-sm mb-0">
-                    <thead style="background:var(--table-header-bg);color:var(--table-header-text)">
+                    <thead style="background:var(--ob-header-solid);color:var(--ob-header-text)">
                         <tr>
                             <th style="width:150px">{{ __('event.report_log_date') }}</th>
                             <th>{{ __('event.report_log_title') }}</th>

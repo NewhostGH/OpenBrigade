@@ -30,7 +30,7 @@
                class="form-control form-control-sm"
                placeholder="{{ __('company.search_placeholder') }}"
                data-ob-search="filterForm">
-        <select name="type" class="form-select form-select-sm" onchange="this.form.submit()">
+        <select name="type" aria-label="{{ __('common.type') }}" class="form-select form-select-sm" onchange="this.form.submit()">
             <option value="ALL" @selected($type === 'ALL')>{{ __('company.all_types') }}</option>
             @foreach($types as $t)
                 <option value="{{ $t->TC_CODE }}" @selected($type === $t->TC_CODE)>

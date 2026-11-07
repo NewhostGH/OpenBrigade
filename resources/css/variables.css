@@ -101,6 +101,7 @@
         --ob-stripe: rgb(43 35 80 / 2.5%);
         --ob-hover: rgb(127 127 127 / 8%);
         --ob-on-color: #fff; /* text on primary, success and danger buttons */
+        --ob-on-ink: #fff; /* text on --ob-ink, --ob-mod and --ob-pink fills (dark in Nuit) */
 
         /* ── Display type, dates, module colour ───────────────────────────── */
         --ob-display-font: var(--ob-font);
@@ -181,6 +182,8 @@
         --ob-drawer-label-text: #2b2620;
         --ob-handle: linear-gradient(#f4f5f7, #9da2aa);
         --ob-clip-metal: #8d939b;
+        --ob-pink: #be185d;
+        --ob-pink-soft: #fce7f3;
 
         /* ── Status colours (badges, danger zones, semantic icons) ────────── */
         --ob-danger-soft-bg: #fff1f2;
@@ -273,6 +276,7 @@
         --ob-hover: rgb(255 255 255 / 5%);
         --ob-display-text-shadow: 0 -1px 0 rgb(0 0 0 / 60%);
         --ob-mod: #8a82d0;
+        --ob-on-ink: #12151b;
 
         /* Blueprint sheet. */
         --ob-sheet-bg: #1c3760;
@@ -321,6 +325,8 @@
         --ob-pressboard-edge: #1a1d22;
         --ob-pressboard-ink: #dfe4ea;
         --ob-drawer-front: linear-gradient(#4b5058, #353940);
+        --ob-pink: #f9a8d4;
+        --ob-pink-soft: #4a1d33;
 
         --ob-danger-soft-bg: #3a1d20;
         --ob-danger-soft-border: #7d2b2b;
@@ -332,89 +338,19 @@
         --bs-primary-rgb: 106, 98, 176;
     }
 
-    /*
-    | Older token names, kept while pages migrate (removed in phase 6).
-    | Content tokens follow the variant; shell tokens (brand bar, sidebar,
-    | in-page nav) keep the old look until the shell is rebuilt (phase 2).
-    */
+    /* Variant-independent colors: brand accent, third-party brands, shapes. */
     :root {
-        /* Brand bar (old navbar and dropdowns). */
-        --brand-bg: #2b2350;
-        --brand-bg-hover: rgb(209 209 240 / 20%);
-        --brand-bg-hover-strong: rgb(209 209 240 / 28%);
-        --brand-bg-active: rgb(209 209 240 / 30%);
-        --brand-text: rgb(188 188 207);
-        --brand-text-active: #fff;
-        --brand-text-muted: rgb(188 188 207 / 50%);
-        --brand-text-check: #86efac;
-        --brand-border: rgb(188 188 207 / 20%);
-        --brand-separator: #6868b9;
-        --brand: var(--brand-bg);
-        --accent: #fa7070;
-        --siglet-bg: rgb(209 209 240 / 22%);
-        --siglet-bg-hover: rgb(209 209 240 / 38%);
-        --siglet-border: rgb(209 209 240 / 45%);
-        --siglet-hint-color: rgb(188 188 207 / 45%);
-
-        /* Old sidebar. */
-        --sidebar-bg: #fafafa;
-        --sidebar-bg-hover: #f1f1f1;
-        --sidebar-bg-active: #e6e6e6;
-        --sidebar-border: #d8d8d8;
-        --sidebar-text: #666;
-        --sidebar-item-text: #808080;
-        --sidebar-item-active: #303030;
-        --sidebar-accent-bar: 4px solid var(--accent);
-        --ob-nav-bg-from: #3a4354;
-        --ob-nav-bg-to: #2f3746;
-        --ob-nav-border: #202736;
-        --ob-nav-text: #f4f6f8;
-        --navbar-height: var(--ob-nav-h);
-        --sidebar-width: var(--ob-side-w);
-        --sidebar-collapsed-width: var(--ob-rail-w);
-        --sidebar-collapse-btn-height: 40px;
-
-        /* Content: follow the variant. */
-        --page-bg: var(--ob-page-solid);
-        --page-text: var(--ob-text);
-        --component-bg: var(--ob-surface-solid);
-        --component-border: var(--ob-surface-border);
-        --table-header-bg: var(--ob-header-solid);
-        --table-header-text: var(--ob-header-text);
-        --card-subheader-bg: var(--ob-header-solid);
-        --card-subheader-border: var(--ob-divider);
-        --table-odd-row: var(--ob-stripe);
-        --text-muted-soft: var(--ob-muted);
-        --text-muted: var(--ob-muted);
-        --border-color: var(--ob-divider);
-        --bg-subtle: var(--ob-header-solid);
-        --color-primary: var(--bs-primary);
-        --avatar-bg: var(--ob-header-solid);
-        --avatar-border: var(--ob-control-border);
-        --font-family: var(--ob-font);
-        --radius-sm: 4px;
-        --radius-md: 6px;
-        --radius-pill: 14px;
-        --radius-avatar: 10px;
-        --radius-avatar-sm: 15px;
-        --shadow-drawer: 4px 0 16px rgb(15 23 42 / 18%);
-        --backdrop-bg: rgb(15 23 42 / 40%);
-
-        /* Semantic colours. */
-        --color-success-icon: #16a34a;
-        --color-folder: #e67e22;
-        --color-excel: #1d6f42;
-        --color-whatsapp: #25d366;
-        --color-whatsapp-dark: #1da851;
-        --color-whatsapp-bg: rgb(37 211 102 / 12%);
-        --color-purple: #76448a;
-        --color-purple-dark: #8950fc;
-        --color-purple-bg: rgb(142 68 173 / 12%);
-        --color-nav-add: #28a745;
-        --card-danger-border: var(--ob-danger-soft-border);
-        --card-danger-bg: var(--ob-danger-soft-bg);
-        --card-danger-title: var(--ob-danger-soft-text);
-        --badge-info-bg: var(--ob-info-soft-bg);
-        --badge-info-color: var(--ob-info-soft-text);
+        --ob-accent: #fa7070;
+        --ob-excel: #1d6f42;
+        --ob-whatsapp: #25d366;
+        --ob-whatsapp-dark: #1da851;
+        --ob-whatsapp-bg: rgb(37 211 102 / 12%);
+        --ob-purple: #76448a;
+        --ob-purple-dark: #8950fc;
+        --ob-purple-bg: rgb(142 68 173 / 12%);
+        --ob-folder: #e67e22;
+        --ob-radius-pill: 50rem;
+        --ob-shadow-drawer: 4px 0 16px rgb(15 23 42 / 18%);
+        --ob-backdrop: rgb(15 23 42 / 40%);
     }
 }

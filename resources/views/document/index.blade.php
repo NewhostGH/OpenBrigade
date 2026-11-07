@@ -46,7 +46,7 @@
     <x-slot:filters>
         <input type="hidden" name="folder" value="{{ $folderId }}">
         <x-ob-section-select name="section" :selected="$sectionId" auto-submit/>
-        <select name="type" class="form-select form-select-sm" onchange="this.form.submit()">
+        <select name="type" aria-label="{{ __('common.type') }}" class="form-select form-select-sm" onchange="this.form.submit()">
             <option value="ALL" @selected($typeCode === 'ALL')>{{ __('document.filter_all_types') }}</option>
             @foreach ($types as $t)
                 <option value="{{ $t->TD_CODE }}" @selected($typeCode === $t->TD_CODE)>{{ $t->TD_LIBELLE }}</option>

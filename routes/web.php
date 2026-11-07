@@ -61,7 +61,6 @@ use App\Http\Controllers\PlanningController;
 use App\Http\Controllers\PluginController;
 use App\Http\Controllers\PostalCodeController;
 use App\Http\Controllers\QualificationBulkController;
-use App\Http\Controllers\QuickSearchController;
 use App\Http\Controllers\ReferenceController;
 use App\Http\Controllers\ReplacementController;
 use App\Http\Controllers\ReportController;
@@ -827,7 +826,6 @@ Route::middleware('auth')->group(function () {
     Route::delete('/billable-elements/{billableElement}', [BillableElementController::class, 'destroy'])->name('billable-element.destroy')->middleware(['permission:29', 'feature:client']);
     Route::get('/legacy', fn () => redirect()->route('dashboard'))->name('dashboard.legacy');
     Route::view('/about', 'about.index')->name('about');
-    Route::get('/quick-search', QuickSearchController::class)->name('quick-search')->middleware(['permission:40', 'throttle:120,1']);
     Route::post('/shortcuts/toggle', [ShortcutController::class, 'toggle'])->name('shortcuts.toggle');
     Route::get('/dev/gallery', [GalleryController::class, 'index'])->name('dev.gallery')->middleware('permission:0');
     Route::post('/preferences/ui', [UiPreferenceController::class, 'update'])->name('preferences.ui')->middleware(['permission:0', 'throttle:60,1']);

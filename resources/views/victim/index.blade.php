@@ -54,7 +54,7 @@
                 $sort = fn (string $key, string $label) => '<a href="' . e(request()->fullUrlWithQuery(['order' => $key])) . '" class="text-reset">' . e($label) . '</a>';
             @endphp
             <table class="table table-sm table-hover align-middle mb-0" style="font-size:var(--font-size-sm);">
-                <thead style="background:var(--table-header-bg);color:var(--table-header-text)">
+                <thead style="background:var(--ob-header-solid);color:var(--ob-header-text)">
                     <tr>
                         <th>{!! $sort('VI_NUMEROTATION', __('victim.col_number')) !!}</th>
                         <th>{!! $sort('place', __('victim.col_place')) !!}</th>

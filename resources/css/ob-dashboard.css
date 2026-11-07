@@ -147,7 +147,6 @@
     .ob-dash-event-row,
     .ob-dash-alert-item-row,
     .ob-duty-row,
-    .ob-dash-info-row,
     .ob-dash-birthday-row,
     .ob-dash-training-row,
     .ob-dash-about-row,
@@ -165,7 +164,6 @@
     .ob-dash-event-row:last-child,
     .ob-dash-alert-item-row:last-child,
     .ob-duty-row:last-child,
-    .ob-dash-info-row:last-child,
     .ob-dash-birthday-row:last-child,
     .ob-dash-training-row:last-child,
     .ob-dash-about-row:last-child,
@@ -179,14 +177,9 @@
         background: var(--ob-hover);
     }
 
-    .ob-dash-info-row {
-        align-items: flex-start;
-    }
-
     .ob-dash-event-info,
     .ob-dash-alert-item-info,
     .ob-duty-info,
-    .ob-dash-info-content,
     .ob-dash-about-text {
         flex: 1;
         min-width: 0;
@@ -221,7 +214,6 @@
     .ob-dash-alert-item-sub,
     .ob-duty-role,
     .ob-duty-phone,
-    .ob-dash-info-date,
     .ob-dash-training-hours,
     .ob-dash-welcome-meta,
     .ob-dash-welcome-date,
@@ -231,14 +223,8 @@
         font-size: var(--font-size-xs);
     }
 
-    .ob-dash-info-date {
-        flex: none;
-        width: 4.5rem;
-    }
-
     .ob-dash-alert-item-label,
     .ob-duty-name,
-    .ob-dash-info-title,
     .ob-dash-birthday-name,
     .ob-dash-training-code {
         font-weight: 600;
@@ -295,11 +281,6 @@
     .ob-dash-day-label-orange {
         background: var(--ob-note-bg);
         color: var(--ob-note-text);
-    }
-
-    .ob-dash-day-label-violet {
-        background: var(--ob-seg-active-bg);
-        color: var(--ob-mod);
     }
 
     /* ── Welcome widget ───────────────────────────────────────────────── */

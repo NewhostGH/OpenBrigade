@@ -63,16 +63,6 @@
         </button>
 
         <div class="collapse navbar-collapse ob-navbar-panel" id="navbarMain">
-            {{-- Quick member search (#126, legacy livesearch.php) --}}
-            @if ($user->hasPermission(40))
-                <div class="ob-bar-search position-relative" data-quick-search data-url="{{ route('quick-search') }}">
-                    <i class="fas fa-search" aria-hidden="true"></i>
-                    <input type="search" class="form-control form-control-sm" autocomplete="off"
-                           placeholder="{{ __('nav.quick_search') }}" aria-label="{{ __('nav.quick_search') }}">
-                    <div class="list-group position-absolute ob-bar-search-results" hidden></div>
-                </div>
-            @endif
-
             {{-- Section + role: one pill, one panel with two columns --}}
             <div class="dropdown ob-ctx">
                 <button class="ob-ctx-btn" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside"

@@ -9,9 +9,9 @@
     height  int     Minimum height in px (default 260).
 --}}
 
-@props(['name', 'value' => '', 'height' => 260])
+@props(['name', 'value' => '', 'height' => 260, 'label' => null])
 
-<div class="ob-mail-editor border rounded" data-ob-editor>
+<div class="ob-mail-editor border rounded" data-ob-editor data-label="{{ $label ?? __('components.editor_label') }}">
     <div class="ob-mail-editor-toolbar d-flex flex-wrap gap-1 p-1 border-bottom" role="toolbar">
         @foreach ([
             ['bold', 'bold'], ['italic', 'italic'], ['underline', 'underline'], ['strike', 'strikethrough'], '|',

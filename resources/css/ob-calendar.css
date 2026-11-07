@@ -1,3 +1,4 @@
+@layer pages {
 /* ── Universal calendar (FullCalendar) ─────────────────────────────────────
    Maps FullCalendar's own CSS custom properties onto the OpenBrigade design
    tokens so the calendar reads as part of the app. FullCalendar ships its
@@ -7,19 +8,22 @@
    scoped to the personal planning. */
 
 :is([data-ob-calendar], [data-ob-section-planning]) {
-    --fc-border-color: var(--brand-border, #e3e6ea);
+    --fc-border-color: var(--ob-divider);
     --fc-neutral-bg-color: var(--ob-inset-bg);
     --fc-page-bg-color: transparent;
-    --fc-today-bg-color: color-mix(in srgb, var(--brand-bg, #2B2350) 6%, transparent);
-    --fc-highlight-color: color-mix(in srgb, var(--brand-bg, #2B2350) 10%, transparent);
+    --fc-today-bg-color: color-mix(in srgb, var(--ob-primary-bg) 6%, transparent);
+    --fc-highlight-color: color-mix(in srgb, var(--ob-primary-bg) 10%, transparent);
 
-    --fc-button-bg-color: var(--brand-bg, #2B2350);
-    --fc-button-border-color: var(--brand-bg, #2B2350);
-    --fc-button-hover-bg-color: var(--brand-bg-hover-strong, #3a3168);
-    --fc-button-hover-border-color: var(--brand-bg-hover-strong, #3a3168);
-    --fc-button-active-bg-color: var(--brand-separator, #6868b9);
-    --fc-button-active-border-color: var(--brand-separator, #6868b9);
-    --fc-button-text-color: #ffffff;
+    --fc-button-bg-color: var(--ob-primary-bg);
+    --fc-button-border-color: var(--ob-primary-bg);
+    --fc-button-hover-bg-color: var(--ob-primary-border);
+    --fc-button-hover-border-color: var(--ob-primary-border);
+    --fc-button-active-bg-color: var(--ob-mod);
+    --fc-button-active-border-color: var(--ob-mod);
+    --fc-button-text-color: var(--ob-on-color);
+    --fc-event-bg-color: var(--ob-primary-bg);
+    --fc-event-border-color: var(--ob-primary-border);
+    --fc-event-text-color: var(--ob-on-color);
 
     font-size: var(--font-size-sm, 0.875rem);
 }
@@ -33,7 +37,13 @@
 :is([data-ob-calendar], [data-ob-section-planning]) .fc .fc-button {
     padding: 0.2rem 0.55rem;
     font-size: var(--font-size-sm, 0.875rem);
-    border-radius: var(--radius-md, 6px);
+    border-radius: var(--ob-radius);
+}
+
+/* The active view button sits on --ob-mod (light in Nuit). FullCalendar's rules are
+   unlayered, so retarget its variable on the button rather than its colour. */
+:is([data-ob-calendar], [data-ob-section-planning]) .fc-button-active {
+    --fc-button-text-color: var(--ob-on-ink);
 }
 
 /* Day numbers are anchors: strip the global link styling (blue + underline) */
@@ -42,33 +52,37 @@
 }
 
 :is([data-ob-calendar], [data-ob-section-planning]) .fc-daygrid-day-number {
-    color: var(--text-body, #212529);
+    color: var(--ob-text);
 }
 
 /* Coloured header row (day-of-week names), matching the app's table headers */
 :is([data-ob-calendar], [data-ob-section-planning]) .fc .fc-col-header-cell {
-    background: var(--table-header-bg, #495565);
+    background: var(--ob-header-bg);
 }
 
 :is([data-ob-calendar], [data-ob-section-planning]) .fc .fc-col-header-cell-cushion {
-    color: var(--table-header-text, #ffffff);
+    color: var(--ob-header-text);
     font-weight: 600;
     padding: 6px 4px;
     text-decoration: none;
 }
 
 /* Alternating week-row shading; keep the "today" highlight on top */
-:is([data-ob-calendar], [data-ob-section-planning]) .fc-daygrid-body tr:nth-child(even) .fc-daygrid-day {
-    background: color-mix(in srgb, var(--sidebar-bg, #fafafa) 55%, transparent);
+:where([data-ob-calendar], [data-ob-section-planning]) :where(.fc-daygrid-body tr:nth-child(even)) .fc-daygrid-day {
+    background: color-mix(in srgb, var(--ob-surface-solid) 55%, transparent);
 }
 
 :is([data-ob-calendar], [data-ob-section-planning]) .fc .fc-day-today {
-    background: var(--fc-today-bg-color) !important;
+    background: var(--fc-today-bg-color);
 }
 
-/* Wash out past days (cell + their events) */
+/* Past days: shaded paper, text kept readable (axe color-contrast). */
 :is([data-ob-calendar], [data-ob-section-planning]) .fc-day-past .fc-daygrid-day-frame {
-    opacity: 0.5;
+    background: color-mix(in srgb, var(--ob-inset-bg) 70%, transparent);
+}
+
+:is([data-ob-calendar], [data-ob-section-planning]) .fc-day-past .fc-daygrid-day-number {
+    color: var(--ob-muted);
 }
 
 /* Circle around today's date number */
@@ -81,36 +95,37 @@
     margin: 2px;
     padding: 0 0.2em;
     border-radius: 999px;
-    background: var(--brand-bg, #2B2350);
-    color: #ffffff;
+    background: var(--ob-primary-bg);
+    color: var(--ob-on-color);
     font-weight: 600;
 }
 
 /* ── Personal planning event colours ────────────────────────────────────────
    Activities blue, accepted absences pink, pending absences light-pink stripes.
-   Set via classNames from the events feed; !important beats FullCalendar's own
+   Set via classNames from the events feed; beats FullCalendar's own
    per-event background rules. (Section planning colours per person instead.) */
 [data-ob-calendar] .fc-ev-activity {
-    background: #2563eb !important;
-    border-color: #1d4ed8 !important;
-    color: #ffffff !important;
+    background: var(--ob-ink);
+    border-color: var(--ob-ink);
+    color: var(--ob-on-ink);
 }
 
 [data-ob-calendar] .fc-ev-activity.fc-ev-closed {
-    background: #94a3b8 !important;
-    border-color: #64748b !important;
+    background: var(--ob-inset-bg);
+    border-color: var(--ob-muted);
+    color: var(--ob-text);
 }
 
 [data-ob-calendar] .fc-ev-abs-ok {
-    background: #ec4899 !important;
-    border-color: #db2777 !important;
-    color: #ffffff !important;
+    background: var(--ob-pink);
+    border-color: var(--ob-pink);
+    color: var(--ob-on-ink);
 }
 
 [data-ob-calendar] .fc-ev-abs-pending {
-    background: repeating-linear-gradient(45deg, #fce7f3, #fce7f3 6px, #f9a8d4 6px, #f9a8d4 12px) !important;
-    border-color: #f472b6 !important;
-    color: #9d174d !important;
+    background: repeating-linear-gradient(45deg, var(--ob-pink-soft), var(--ob-pink-soft) 6px, var(--ob-pink-soft) 6px, var(--ob-pink-soft) 12px);
+    border-color: var(--ob-pink);
+    color: var(--ob-pink);
 }
 
 /* Legend block under the calendar */
@@ -131,16 +146,16 @@
 }
 
 .ob-cal-legend-dot--activity {
-    background: #2563eb;
+    background: var(--ob-ink);
 }
 
 .ob-cal-legend-dot--abs-ok {
-    background: #ec4899;
+    background: var(--ob-pink);
 }
 
 .ob-cal-legend-dot--abs-pending {
-    background: repeating-linear-gradient(45deg, #fce7f3, #fce7f3 4px, #f9a8d4 4px, #f9a8d4 8px);
-    border: 1px solid #f472b6;
+    background: repeating-linear-gradient(45deg, var(--ob-pink-soft), var(--ob-pink-soft) 4px, var(--ob-pink-soft) 4px, var(--ob-pink-soft) 8px);
+    border: 1px solid var(--ob-pink);
 }
 
 /* List view day headers: readable in both variants (axe color-contrast). */
@@ -148,6 +163,13 @@
     background: var(--ob-inset-bg);
 }
 
-:is([data-ob-calendar], [data-ob-section-planning]) .fc .fc-list-day-cushion a {
+:where([data-ob-calendar], [data-ob-section-planning]) .fc .fc-list-day-cushion a {
     color: var(--ob-text);
+}
+
+/* Past events stay readable (FullCalendar fades them to illegible). */
+:is([data-ob-calendar], [data-ob-section-planning]) .fc .fc-event-past {
+    opacity: 1;
+    filter: saturate(0.6);
+}
 }

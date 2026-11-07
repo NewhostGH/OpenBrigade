@@ -358,7 +358,7 @@
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <legend class="float-none w-auto mb-0 px-1"
                                         style="font-size:var(--font-size-xs); font-weight:600;
-                                               color:var(--text-muted-soft); text-transform:uppercase; letter-spacing:.04em;">
+                                               color:var(--ob-muted); text-transform:uppercase; letter-spacing:.04em;">
                                     {{ __('event.form_partie_label') }} <span class="ob-partie-num">{{ $i + 1 }}</span>
                                 </legend>
                                 @if($i > 0)
@@ -457,7 +457,7 @@
                                        value="{{ $val('E_AUTOCLOSE_BEFORE') }}" min="0" max="999">
                             </div>
                             <div class="col-auto">
-                                <span style="font-size:var(--font-size-sm);color:var(--text-muted-soft)">{{ __('event.form_autoclose_unit') }}</span>
+                                <span style="font-size:var(--font-size-sm);color:var(--ob-muted)">{{ __('event.form_autoclose_unit') }}</span>
                             </div>
                         </div>
                     </div>

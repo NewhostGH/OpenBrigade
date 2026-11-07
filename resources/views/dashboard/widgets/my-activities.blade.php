@@ -13,11 +13,11 @@
         <div class="ob-dash-event-row">
             <div class="ob-dash-event-status">
                 @if (!empty($e->EP_ASTREINTE))
-                    <i class="fas fa-star ob-dash-event-open" title="{{ __('dashboard.my_activities.astreinte_title') }}" style="color:var(--accent)"></i>
+                    <i class="fas fa-star ob-dash-event-open" title="{{ __('dashboard.my_activities.astreinte_title') }}" style="color:var(--ob-accent)"></i>
                 @elseif ($e->E_CLOSED)
                     <i class="fas fa-lock ob-dash-event-closed" title="{{ __('dashboard.my_activities.closed_title') }}"></i>
                 @else
-                    <i class="fas fa-check-circle" style="color:var(--color-success-icon)" title="{{ __('dashboard.my_activities.registered_title') }}"></i>
+                    <i class="fas fa-check-circle" style="color:var(--ob-ok-ink)" title="{{ __('dashboard.my_activities.registered_title') }}"></i>
                 @endif
             </div>
             <div class="ob-dash-event-info">

@@ -95,7 +95,7 @@ service method called from both paths.
   | Login page           | `ob-login-*`  | `ob-login-card`     |
   | Personnel module     | `ob-pers-*`   | `ob-pers-sidenav`   |
 
-- CSS **design tokens** (`--sidebar-*`, `--siglet-*`, `--font-size-*`) are not classes:
+- CSS **design tokens** (`--ob-*`, `--font-size-*`, `--motion-*`) are not classes:
   do not rename or prefix them.
 - One CSS file and one JS file per module under `resources/css/` and `resources/js/`.
 
@@ -106,13 +106,14 @@ decides, not specificity:
 
 | Layer | Holds |
 | ----- | ----- |
-| `tokens` | `variables.css`: Transition and Nuit tokens, old aliases |
+| `tokens` | `variables.css`: Transition and Nuit tokens, variant-independent brand colors |
 | `bootstrap` | Bootstrap itself (`@import … layer(bootstrap)`) |
 | `base` | `ob-bootstrap.css`: Bootstrap markup in the Transition look |
-| `components`, `objects`, `pages`, `motion` | Migrated component, desk-object, page and motion files |
+| `components`, `objects`, `pages`, `motion` | Component, desk-object, page and motion files |
 
-Old-look files stay unlayered, so they still win until their page migrates and they leave the
-`LEGACY` list of `stylelint.config.mjs`.
+Every file declares its layer (Font Awesome is the only unlayered CSS). An `!important` inside a
+layer beats every normal declaration and loses to Bootstrap's own `!important` utilities, so
+prefer the layer order; only the reduced-motion block uses it.
 
 ### Migrating a module's CSS to the prefix
 
@@ -227,6 +228,13 @@ Pages lay out by their own width, not the screen's: `main` is a size container (
 components switch with `@container main (width < …)` at Bootstrap's widths and work the same on a
 phone and in a 560 px window. Bulk selection shows from 768 px of page width; narrower pages use
 row actions.
+
+Accessibility (axe clean, checked by `tests/e2e/characterization/pages.spec.ts`): every field has
+a `<label for>` or `aria-label`, icon-only buttons have `title` and `aria-label` (same text,
+from `lang/fr`), tab strips that load pages are plain `.nav` (no `role="tablist"`). As a safety net
+`resources/js/ob-a11y.js` names unnamed controls in table rows after their row and column and
+makes scrolling tables focusable; new code does not rely on it. `<x-ob-toolbar filter-cols>` sets
+`--filter-cols`, so the filter grid can still fold to one column on a narrow page.
 
 The bulk form of `<x-ob-commandbar>` is an empty `<form id="{tableId}_form">` placed before the
 table: row checkboxes and footer buttons join it with `form="{tableId}_form"`, so forms inside
