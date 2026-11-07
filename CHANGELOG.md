@@ -60,6 +60,10 @@ _Changes landing after 6.0.0 are listed here._
   cannot take step back while the name is held. Each move is saved at once; if someone changed
   the board meanwhile, you get a message and the board shows the current state. A vehicle
   turns « Armé » once every seat is taken.
+- Mon planning ▸ Calendrier hangs as a wall calendar (spiral-bound sheet, today circled in red,
+  activities as tape). Managers switch between « Moi » (their own time, the default) and « Mon
+  équipe » on Calendrier, Disponibilités, Repos and Horaires; the choice is kept while you
+  browse.
 - Opérations ▸ Main courante is the log of the day of your section: pick the day, write
   interventions and messages on the next line of the logbook (time, title, details, the activity
   concerned, important), see the day's counts and activities, close or reopen the day, print it.

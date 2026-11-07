@@ -17,7 +17,9 @@
 
 <x-ob-breadcrumb :items="[
     ['label' => __('availability.breadcrumb')],
-]"/>
+]">
+    @if ($canSeeOthers)<x-ob-team-switch :team="$team" />@endif
+</x-ob-breadcrumb>
 
 <div class="ob-toolbar mx-3 mt-3">
     <div class="ob-toolbar-title">
@@ -40,7 +42,7 @@
                class="btn btn-sm btn-outline-primary">{{ __('availability.this_week') }}</a>
         @endif
 
-        @if($canSeeOthers)
+        @if($team)
             @feature('multi_site')
                 <form method="GET" action="{{ route('availability.index') }}" class="ms-auto">
                     <input type="hidden" name="week" value="{{ $week }}">

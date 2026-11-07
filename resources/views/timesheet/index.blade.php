@@ -6,7 +6,9 @@
 
 <x-ob-breadcrumb :items="[
     ['label' => __('timesheet.breadcrumb')],
-]"/>
+]">
+    @if ($canSeeOthers && $hasOwn)<x-ob-team-switch :team="$team" />@endif
+</x-ob-breadcrumb>
 
 <div class="ob-toolbar mx-3 mt-3">
     <div class="ob-toolbar-title">

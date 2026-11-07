@@ -34,8 +34,10 @@ export const MIGRATED: [string, string, string][] = [
     ['duty-day', '/duty/day', personas.chefGarde],
     ['duty-roster', '/duty/roster', personas.chefGarde],
     // batch 3: every other menu page
-    ['planning-calendar', '/calendar', personas.chefCentre],
-    ['availability', '/availability', personas.chefCentre],
+    ['planning-calendar', '/calendar?vue=moi', personas.chefCentre],
+    ['planning-calendar-team', '/calendar?vue=equipe', personas.chefCentre],
+    ['availability', '/availability?vue=moi', personas.chefCentre],
+    ['availability-team', '/availability?vue=equipe', personas.chefCentre],
     ['absences', '/unavailability', personas.salarie],
     ['rest', '/rest', personas.chefCentre],
     ['timesheet', '/timesheet', personas.salarie],

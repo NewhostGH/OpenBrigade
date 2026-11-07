@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\GeneralSettingService;
 use App\Services\SectionScopeService;
 use App\Services\WorkAvailabilityService;
+use App\Support\TeamView;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -51,7 +52,9 @@ class AvailabilityController extends Controller
         $first = now()->startOfWeek(Carbon::MONDAY)->addWeeks($week);
         $end = $first->copy()->endOfWeek(Carbon::SUNDAY);
 
-        $personnel = $this->visiblePersonnel($request)->values();
+        $canSee = (bool) auth()->user()->hasPermission(56);
+        $team = TeamView::team($request, $canSee);
+        $personnel = ($team ? $this->visiblePersonnel($request) : TeamView::self($request))->values();
         $pids = $personnel->pluck('P_ID')->map(fn ($id) => (int) $id)->all();
 
         // Availability periods per 24h honour the `dispo_periodes` setting (1-4).
@@ -112,7 +115,8 @@ class AvailabilityController extends Controller
             'week' => $week,
             'prevWeek' => $week - 1,
             'nextWeek' => $week + 1,
-            'canSeeOthers' => (bool) auth()->user()->hasPermission(56),
+            'canSeeOthers' => $canSee,
+            'team' => $team,
             'sectionId' => $this->scope->sectionFilter($request),
         ];
     }

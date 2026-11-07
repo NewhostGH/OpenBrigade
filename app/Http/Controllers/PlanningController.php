@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
+use App\Support\TeamView;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -32,7 +33,9 @@ class PlanningController extends Controller
      */
     public function index(Request $request): View
     {
-        $personnel = $this->visiblePersonnel($request)->values();
+        $canSee = (bool) auth()->user()->hasPermission(56);
+        $team = TeamView::team($request, $canSee);
+        $personnel = ($team ? $this->visiblePersonnel($request) : TeamView::self($request))->values();
         $personnel->each(function ($p, $i): void {
             $p->color = self::PALETTE[$i % count(self::PALETTE)];
         });
@@ -40,7 +43,8 @@ class PlanningController extends Controller
         return view('planning.index', [
             'personnel' => $personnel,
             'sectionId' => $this->scope->sectionFilter($request),
-            'canSeeOthers' => (bool) auth()->user()->hasPermission(56),
+            'canSeeOthers' => $canSee,
+            'team' => $team,
         ]);
     }
 

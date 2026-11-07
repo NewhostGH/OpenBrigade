@@ -35,4 +35,8 @@ return [
     'export_xls_title' => 'Exporter Excel (.xlsx) - colonnes visibles',
     'export_csv_title' => 'Exporter CSV - colonnes visibles',
 
+    // « Moi / Mon équipe » switch (Mon planning)
+    'team_switch_label' => 'Afficher',
+    'team_switch_me' => 'Moi',
+    'team_switch_team' => 'Mon équipe',
 ];

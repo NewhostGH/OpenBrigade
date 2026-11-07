@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\SectionScopeService;
 use App\Services\WorkAvailabilityService;
+use App\Support\TeamView;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -64,7 +65,12 @@ class TimesheetController extends Controller
         $monday = now()->startOfWeek(Carbon::MONDAY)->addWeeks($week);
         $sunday = $monday->copy()->endOfWeek(Carbon::SUNDAY);
 
-        $personnel = $this->visibleSalaried($request)->values();
+        $canSee = (bool) auth()->user()->hasPermission(13);
+        $all = $this->visibleSalaried($request)->values();
+        // A manager without a timesheet of their own sees the team at once.
+        $mine = $all->where('P_ID', (int) $request->user()->P_ID)->values();
+        $team = $canSee && ($mine->isEmpty() || TeamView::team($request, true));
+        $personnel = $team ? $all : $mine;
         $person = $this->pickPerson($request, $personnel);
         $personId = $person ? (int) $person->P_ID : 0;
 
@@ -130,7 +136,9 @@ class TimesheetController extends Controller
             'editable' => $this->isEditable($status, $isSelf, $canManage),
             'canSubmit' => $isSelf && in_array($status, [self::STATUS_OPEN, self::STATUS_REJECTED], true),
             'canDecide' => $canManage && ! $isSelf && $status === self::STATUS_PENDING,
-            'canSeeOthers' => (bool) auth()->user()->hasPermission(13),
+            'canSeeOthers' => $canSee,
+            'team' => $team,
+            'hasOwn' => $mine->isNotEmpty(),
             'sectionId' => $this->scope->sectionFilter($request),
         ];
     }
