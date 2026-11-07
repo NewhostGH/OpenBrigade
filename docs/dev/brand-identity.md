@@ -89,12 +89,12 @@ Gallery of all of them: `/dev/gallery` (debug mode or super-admin).
 | Sticky note | Explanations, never errors | `<x-ob-note>` |
 | Rubber stamp | A state reached (Clôturé, Validé) | `<x-ob-stamp tone="red\|ok\|ink">` |
 | Washi tape | Events on a calendar | `.ob-tape .ob-tape-{garde,formation,dps,manoeuvre}` |
-| Split-flap counter | Key totals | `<x-ob-flap :value>` in `.ob-flapboard` |
+| Split-flap counter | Key totals | `<x-ob-flap :value :label>` in `.ob-flapboard` (`.ob-flapboard-compact`: side by side, label under) |
 | Dial | A rate (0-100) | `<x-ob-gauge :value text label>` |
 | Wall calendar | Month views | `.ob-wallcal` + `.ob-cal-grid` |
 | Magnetic board | Duty planning, drag or tap-then-tap | `<x-ob-board>` (`eraser`, `actions` slot) + `.ob-magnet`; duty grids `ob-board.css`, moves `ob-board.js` → `POST /duty/board/move` (one move saved at once, 409 when the board changed) |
 | Corkboard + index cards | Org charts | `<x-ob-cork>`, `<x-ob-index>`, `ul.ob-org` |
-| Logbook | Main courante, history | `<x-ob-logbook :entries>` |
+| Logbook | Main courante, history | `<x-ob-logbook :entries>` (entry: time, title, text, link, stamp, author, important; `head` slot for the first line, default slot for the entry form) |
 | Filing drawer / dossier | Documents, activity dossier | `<x-ob-drawer>` (`pressboard` for the dossier, `local hash` for in-page tabs with one URL each; a hash naming an element inside a pane opens it) |
 
 Motion explains a move and nothing else: a dialog opens out of its button, a tab pane enters from

@@ -160,6 +160,17 @@
         gap: 0.85rem;
     }
 
+    /* Compact board: the counters side by side, label under the digits. */
+    .ob-flapboard-compact {
+        grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+    }
+
+    .ob-flapboard-compact > div {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.35rem;
+    }
+
     .ob-flap-label {
         color: var(--ob-flapboard-label);
         font-size: 0.7rem;
@@ -617,6 +628,27 @@
 
     .ob-log-text b {
         color: var(--ob-ink);
+    }
+
+    .ob-log-head {
+        align-items: center;
+        font-weight: 700;
+    }
+
+    .ob-log-time.ob-log-important {
+        color: var(--ob-red-ink);
+    }
+
+    .ob-log-side {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .ob-log-form {
+        grid-template-columns: 5.4rem minmax(0, 1fr);
+        padding-block: 0.25rem;
+        line-height: normal;
     }
 
     .ob-log-row.ob-written {

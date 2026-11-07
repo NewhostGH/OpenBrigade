@@ -60,6 +60,12 @@ _Changes landing after 6.0.0 are listed here._
   cannot take step back while the name is held. Each move is saved at once; if someone changed
   the board meanwhile, you get a message and the board shows the current state. A vehicle
   turns « Armé » once every seat is taken.
+- Opérations ▸ Main courante is the log of the day of your section: pick the day, write
+  interventions and messages on the next line of the logbook (time, title, details, the activity
+  concerned, important), see the day's counts and activities, close or reopen the day, print it.
+  The first entry opens the day; deleting its last entry removes it. « Toutes les journées »
+  lists the days that hold entries. Older main courantes are regrouped one per section and day
+  by `ob:main-courante:group` (reversible).
 - Tableau de garde ▸ Semaine is a whiteboard of the seven days: put members on a shift from the
   list beside it, move them to another shift, take them back off, and place astreintes. ▸ Mois
   is a whiteboard on a calendar grid: the staffing of each shift, and astreintes you move from

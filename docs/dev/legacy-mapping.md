@@ -80,7 +80,7 @@ module names only; `images/` mapped at folder granularity.
 | `evenement_diplome.php`            | `TrainingResultController` + `TrainingResultService` (Activité ▸ Résultats, `/events/{code}/results`; with `evenement_display.php` tab 5) |
 | `evenement_options.php`            | `EventController.php` (`optionGroupStore/Update/Destroy`, `optionStore/Update/Destroy`, `dropdownChoiceStore/Destroy`) + `event/show.blade.php` (Options d'inscription card + modals) |
 | `evenement_option_choix.php`       | `EventController.php` (`participantChoicesSave`) + `event/show.blade.php` (`#choicesModal-{P_ID}` per participant)                                                                    |
-| `evenement_log` (inline in `evenement_display.php`) | `EventController.php` (`logStore/Update/Destroy`) + `event/show.blade.php` (Main courante card + add/edit modals) |
+| `evenement_log` (inline in `evenement_display.php`) | `EventController.php` (`logStore/Update/Destroy`) + `event/show.blade.php` (Main courante tab); day log of a section: `MainCouranteController` + `MainCouranteService` + `main-courante/index.blade.php` |
 | `evenement_notify.php`             | `EventNotificationService` + `EventController::notify` ("Notifier" menu); automatic mails on create / add / remove / absent |
 | `evenement_rapport.php`            | **WIP**                                                                                      |
 | `evenement_trombinoscope.php`      | `EventController.php` (`trombinoscope`) + `event/trombinoscope.blade.php`, competences via `x-ob-competence-tags` |

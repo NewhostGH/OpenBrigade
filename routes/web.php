@@ -181,6 +181,9 @@ Route::middleware('auth')->group(function () {
     Route::delete('/events/{code}/consumables/{line}', [EventStatisticsController::class, 'removeConsumable'])->whereNumber(['code', 'line'])->name('event.consumable.destroy')->middleware('permission:0');
     // Opérations ▸ Main courante: the day logs (MC activities); rebuilt as one log per section and day in phase 5.
     Route::get('/main-courante', [MainCouranteController::class, 'index'])->name('main-courante.index')->middleware(['permission:52', 'feature:main_courante']);
+    Route::get('/main-courante/history', [MainCouranteController::class, 'history'])->name('main-courante.history')->middleware(['permission:52', 'feature:main_courante']);
+    Route::post('/main-courante/entries', [MainCouranteController::class, 'store'])->name('main-courante.store')->middleware(['permission:52', 'feature:main_courante']);
+    Route::post('/main-courante/close', [MainCouranteController::class, 'close'])->name('main-courante.close')->middleware(['permission:52', 'feature:main_courante']);
     // Self-registration (permission 39 "S'inscrire"; rules in SelfRegistrationService).
     Route::post('/events/{code}/registration', [SelfRegistrationController::class, 'store'])->whereNumber('code')->name('event.registration.store')->middleware('permission:39');
     Route::delete('/events/{code}/registration', [SelfRegistrationController::class, 'destroy'])->whereNumber('code')->name('event.registration.destroy')->middleware('permission:0');

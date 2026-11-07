@@ -27,6 +27,7 @@ export const MIGRATED: [string, string, string][] = [
     ['event-show-member', '/events/960006', personas.membre],
     ['event-create', '/events/create', personas.chefCentre],
     ['main-courante', '/main-courante', personas.chefCentre],
+    ['main-courante-history', '/main-courante/history', personas.chefCentre],
     ['duty-today', '/duty/today', personas.chefGarde],
     ['duty-week', '/duty', personas.chefGarde],
     ['duty-month', '/duty/monthly', personas.chefCentre],

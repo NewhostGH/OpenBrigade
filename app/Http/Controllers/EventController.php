@@ -18,6 +18,7 @@ use App\Services\FeatureService;
 use App\Services\GeneralSettingService;
 use App\Services\GeocodingService;
 use App\Services\ICalExportService;
+use App\Services\MainCouranteService;
 use App\Services\ReinforcementTransmissionService;
 use App\Services\SectionScopeService;
 use App\Services\SelfRegistrationService;
@@ -2144,6 +2145,12 @@ class EventController extends Controller
     {
         $event = Event::findOrFail($code);
         DB::table('evenement_log')->where('EL_ID', $logId)->where('E_CODE', $event->E_CODE)->delete();
+        DB::table('ob_log_link')->where('log_id', $logId)->delete();
+        // An emptied day log of the main courante goes too: back to the day page.
+        $day = substr((string) DB::table('evenement_horaire')->where('E_CODE', $event->E_CODE)->value('EH_DATE_DEBUT'), 0, 10);
+        if (app(MainCouranteService::class)->dropIfEmpty((int) $event->E_CODE)) {
+            return redirect()->route('main-courante.index', ['date' => $day])->with('success', __('main_courante.entry_deleted'));
+        }
 
         return back()->with('success', 'Entrée supprimée.');
     }

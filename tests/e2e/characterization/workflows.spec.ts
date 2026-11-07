@@ -269,18 +269,29 @@ test('W14 vehicle: the inspection date is saved', async ({ browser }) => {
     await context.close();
 });
 
-test('W8 main courante: an entry is written on the day log activity', async ({ browser }) => {
+test('W8 main courante: the first entry of the day opens the day log; it is written in the logbook', async ({ browser }) => {
     const { context, page } = await as(browser, personas.admin);
-    // The menu link (/events?type=MC) lists no MC activity today (IA §7): open the demo one.
-    await page.goto('/events/960006#log'); // DemoScenarioSeeder: "Main courante : crue de la Drôme"
-    await page.locator('[data-bs-target="#addLogModal"]').click();
-    const modal = page.locator('#addLogModal');
-    await expect(modal.locator('input[name="EL_TITLE"]')).toBeVisible();
-    await modal.locator('select[name="TEL_CODE"]').selectOption('M');
-    await modal.locator('input[name="EL_DEBUT"]').fill(`${day(0)}T10:30`);
-    await modal.locator('input[name="EL_TITLE"]').fill('e2e-main-courante');
-    await Promise.all([page.waitForResponse((r) => r.url().includes('/log') && r.request().method() === 'POST'), modal.locator('button[type="submit"]').click()]);
-    await expect(page.getByText('e2e-main-courante').first()).toBeVisible();
+    const title = `e2e-mc-${Date.now() % 100000}`;
+    await page.goto('/main-courante');
+    const opened = !(await page.locator('.ob-pagebar a[href*="/report"]').count()); // no print link: the day is not open yet
+    const form = page.locator('form[action$="/main-courante/entries"]');
+    await form.locator('select[name="TEL_CODE"]').selectOption('M');
+    await form.locator('input[name="EL_TITLE"]').fill(title);
+    await Promise.all([page.waitForURL(/\/main-courante\?/), form.locator('button[type="submit"]').click()]);
+    await expect(page.locator('.ob-logbook').getByText(title)).toBeVisible();
+
+    // Clean up only what this test made: the entry, through the day log's dossier.
+    const code = ((await page.locator('.ob-pagebar a[href*="/report"]').getAttribute('href')) ?? '').match(/events\/(\d+)\/report/)?.[1];
+    expect(code).toBeTruthy();
+    await page.goto(`/events/${code}#log`);
+    const action = await page.locator(`#section-log tr:has-text("${title}") form[action*="/log/"]`).first().getAttribute('action');
+    const remove = (url: string) => page.evaluate(async (u) => {
+        const body = new URLSearchParams({ _method: 'DELETE', _token: document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '' });
+        return (await fetch(u, { method: 'POST', body })).status;
+    }, url);
+    expect(await remove(action ?? '')).toBeLessThan(400);
+    // A day log this run opened goes away with its last entry.
+    if (opened) expect((await page.goto(`/events/${code}`))?.status()).toBe(404);
     await context.close();
 });
 

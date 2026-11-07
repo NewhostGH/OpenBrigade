@@ -70,6 +70,7 @@ app/
   | `NotificationEngine`     | HTML notifications (`raise(event, NotificationContext)`): targets, templates with `##tags##`, layout, `ob_mail_queue` + `SendQueuedMail` job |
   | `DutyRosterService`       | Duty roster (tableau de garde): monthly GAR activities per duty type, shifts, required competences, rotation, publish/hide/delete |
   | `DutyBoardService`        | Magnetic duty boards: day crew board (seats, people present, astreinte band), week whiteboard (days × shifts), month whiteboard (calendar grid); moves in `DutyBoardController` |
+  | `MainCouranteService`     | Main courante as the log of the day: one MC activity per section and day, opened by its first entry, dropped with its last; entries linked to an activity (`ob_log_link`); `ob:main-courante:group` regroups older entries (reversible) |
   | `DutyAutoFillService`     | "Remplir" a duty roster: competence slots, availability per half-day, legacy select_pid scoring |
   | `ActivityStatisticsService` | Activity statistics: fields per activity type (`type_bilan`, numbered, last one deletable), values per main activity (`bilan_evenement`), rights (15, chief, AH participants) |
   | `EventConsumableService`  | Consumables used on an activity (`evenement_consommable`): from a stock (decrement, capped, returned on removal) or by type alone, reinforcement lines included |
