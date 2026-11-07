@@ -282,12 +282,12 @@ module names only; `images/` mapped at folder granularity.
 
 | Legacy file                | New implementation                                                                                       |
 | -------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `astreintes.php`           | `app/Http/Controllers/DutyController.php` (`astreintes`) + `resources/views/duty/astreintes.blade.php`   |
+| `astreintes.php`           | `DutyController::onCall` (Tableau de garde ▸ Mois whiteboard + list) + `duty/on-call.blade.php`           |
 | `astreinte_edit.php`       | `OnCallController` + `OnCallService` (`/duty/monthly/create`, `/duty/monthly/{id}/edit`; role = OpenBrigade section role, eBrigade groups still shown) |
 | `astreinte_save.php`       | `OnCallService::save` / `delete` (permission 26 in the section); bridge redirects |
 | `astreintes_updates.php`   | `DutyController.php`                                                                                     |
-| `feuille_garde.php`        | `DutyController.php` (`index`) + `duty/index.blade.php`                                                  |
-| `save_garde.php`           | `DutyController.php`                                                                                     |
+| `feuille_garde.php`        | `DutyController.php` (`index`, week whiteboard) + `duty/index.blade.php`; Garde du jour / Journée: `today` / `day` + `duty/day.blade.php`; moves: `DutyBoardController` |
+| `save_garde.php`           | `DutyBoardController::move` (one magnet: seat, shift, astreinte)                                         |
 | `tableau_garde.php`        | `DutyRosterController::index` + `DutyRosterService::grid`; bridge redirect |
 | `tableau_garde_create.php` | `DutyRosterController::store` + `DutyRosterService::create` (rotation: `sectionOnDuty`) |
 | `tableau_garde_status.php` | `DutyRosterController` (`publish`, `hide`, `destroy`); publish mail: `garde.tableau_publie` |

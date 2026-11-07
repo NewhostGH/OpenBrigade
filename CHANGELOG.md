@@ -26,7 +26,7 @@ _Changes landing after 6.0.0 are listed here._
   (Main courante, Actualités, Carte des activités and Géolocalisation des membres are now
   separate), only one entry is highlighted at a time, and words follow the organisation type
   (Membres, Effectifs, Agents…). When you act as one role, the groups it does not use fade.
-- The duty pages (Semaine, Mois, Calendrier, Tableau du mois) share tabs.
+- The Tableau de garde pages (Journée, Semaine, Mois, Tableau du mois) share tabs.
 - A page opened by its address now asks for the same right as its menu entry.
 - New navbar and side menu: pinned shortcuts fly into the bar, one pill for the active section
   and role, a menu search, and a side menu that folds to icons. Your choices of look (Jour,
@@ -52,7 +52,18 @@ _Changes landing after 6.0.0 are listed here._
   come (Planifiée, En cours, Terminée, Clôturée), and its content sits in folder tabs
   (Programme, Inscrits, Équipage, Moyens, Bilan, Renforts, Options, Main courante, Documents),
   only those the activity uses. Each tab has its own address; the page commands sit beside the
-  page path, the less frequent ones under « Plus ».
+  page path, the less frequent ones under « Plus ». After you save a form in a tab, the dossier
+  opens on that tab again.
+- Garde du jour and Tableau de garde ▸ Journée are a magnetic board: one column per vehicle, one
+  row per post, the people present without a seat, and an astreinte band. Drag a name onto a
+  seat, or tap it and then tap the seat (« Poser ici » with the keyboard). Seats the person
+  cannot take step back while the name is held. Each move is saved at once; if someone changed
+  the board meanwhile, you get a message and the board shows the current state. A vehicle
+  turns « Armé » once every seat is taken.
+- Tableau de garde ▸ Semaine is a whiteboard of the seven days: put members on a shift from the
+  list beside it, move them to another shift, take them back off, and place astreintes. ▸ Mois
+  is a whiteboard on a calendar grid: the staffing of each shift, and astreintes you move from
+  day to day or wipe off with the eraser. The Calendrier tab is gone.
 - Windows (wide screens): open a page in a window from the side menu or its path bar, keep up to
   four open over the current page, reduce them to the navbar and bring them back (Alt+1…9).
 - Members register themselves to an activity ("Je m'inscris", choosing the shifts and accepting

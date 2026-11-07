@@ -1,0 +1,421 @@
+/*
+ * Duty boards (UI migration plan §5, item 2): the crew board of a garde shift
+ * (vehicle columns, posts, people present, astreinte band) and the week and
+ * month whiteboards. The enamel board, magnets and dots are in ob-objects.css;
+ * behavior in resources/js/ob-board.js. Narrow pages show one vehicle at a time.
+ */
+@layer objects {
+    .ob-board-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin-left: auto;
+    }
+
+    .ob-board-count {
+        font-size: 0.8rem;
+        font-weight: 800;
+    }
+
+    .ob-board-absent {
+        font-size: var(--font-size-sm);
+    }
+
+    /* Magnets are buttons when they can move. */
+    button.ob-magnet {
+        font-family: inherit;
+        text-align: left;
+    }
+
+    .ob-magnet:focus-visible {
+        outline: 2px solid var(--ob-print-ink);
+        outline-offset: 2px;
+    }
+
+    .ob-magnet-fixed {
+        cursor: default;
+    }
+
+    .ob-magnet:has(.ob-magnet-role) {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        height: auto;
+        min-height: 1.95rem;
+        padding-block: 0.15rem;
+    }
+
+    .ob-magnet-role {
+        font-size: 0.58rem;
+        font-weight: 700;
+        opacity: 0.75;
+    }
+
+    .ob-magnet-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* ── Crew board grid ──────────────────────────────────────────────── */
+    .ob-board-grid {
+        display: grid;
+        grid-template-columns: 7.5rem repeat(var(--cols), minmax(9.5rem, 1fr)) minmax(10.5rem, 1fr);
+        min-width: 46rem;
+        border-top: 2px solid var(--ob-print);
+        border-left: 2px solid var(--ob-print);
+    }
+
+    .ob-board-grid > *,
+    .ob-wb-grid > *,
+    .ob-wb-month > * {
+        min-width: 0;
+        padding: 0.35rem 0.45rem;
+        border-right: 1px solid var(--ob-print);
+        border-bottom: 1px solid var(--ob-print);
+    }
+
+    .ob-bh {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .ob-board-grid > .ob-bh,
+    .ob-wb-grid > .ob-bh,
+    .ob-wb-month > .ob-bh {
+        border-bottom-width: 2px;
+    }
+
+    .ob-br {
+        display: flex;
+        align-items: center;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+    }
+
+    .ob-br a,
+    .ob-wb-daynum,
+    .ob-wb-chip {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .ob-na {
+        background: repeating-linear-gradient(-45deg, transparent 0 6px, color-mix(in srgb, var(--ob-print) 35%, transparent) 6px 7px);
+    }
+
+    .ob-slot {
+        display: flex;
+        align-items: center;
+        min-height: 2.6rem;
+        transition: background-color var(--motion-duration-fast);
+    }
+
+    .ob-slot:focus-visible,
+    .ob-eraser:focus-visible {
+        outline: 2px solid var(--ob-print-ink);
+        outline-offset: -2px;
+    }
+
+    .ob-drop-ok {
+        background: color-mix(in srgb, var(--ob-switch-on) 14%, transparent);
+    }
+
+    .ob-eraser[data-drop] {
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+    }
+
+    /* Keyboard way onto a place, only while a magnet is held. */
+    .ob-drop-here {
+        display: none;
+        align-self: flex-start;
+        padding: 0 0.4rem;
+        border: 1px dashed var(--ob-print-ink);
+        border-radius: 3px;
+        background: transparent;
+        color: var(--ob-print-ink);
+        font-size: 0.65rem;
+        font-weight: 700;
+    }
+
+    .ob-holding .ob-drop-here {
+        display: inline-flex;
+    }
+
+    /* While a magnet is held, the seats it cannot take step back. */
+    .ob-board-grid > .ob-slot.ob-no {
+        opacity: 0.4;
+    }
+
+    .ob-holding .ob-no .ob-drop-here {
+        display: none;
+    }
+
+    .ob-eraser.ob-drop-ok {
+        outline: 2px solid var(--ob-red-ink);
+    }
+
+    /* "Disponibles": the last column, down every post row. */
+    .ob-pool {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        grid-row: 2 / span var(--rows);
+        grid-column: -2;
+        transition: background-color var(--motion-duration-fast);
+    }
+
+    .ob-board-note {
+        grid-column: 1 / -2;
+        text-transform: none;
+        font-weight: 600;
+    }
+
+    .ob-band-label,
+    .ob-band {
+        border-top: 2px solid var(--ob-print);
+        background: var(--ob-band);
+    }
+
+    .ob-band {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        grid-column: 2 / -1;
+    }
+
+    .ob-band-slot {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.2rem;
+        width: 11rem;
+        padding: 0.25rem;
+        border: 1px dashed var(--ob-print);
+        border-radius: 3px;
+    }
+
+    .ob-band-role {
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        opacity: 0.8;
+    }
+
+    /* The post column stays put while vehicle columns scroll. */
+    .ob-board-grid > .ob-br,
+    .ob-board-grid > .ob-bh:first-child,
+    .ob-wb-grid > .ob-br {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        background-color: var(--ob-board-cell);
+    }
+
+    .ob-board-grid > .ob-band-label {
+        background: var(--ob-band), var(--ob-board-cell);
+    }
+
+    .ob-crew-pick {
+        display: none;
+        gap: 0.35rem;
+        margin-bottom: 0.6rem;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .ob-crew-pick .btn {
+        flex: 0 0 auto;
+    }
+
+    .ob-crew-pick .btn.active {
+        background: var(--ob-primary-bg);
+        border-color: var(--ob-primary-bg);
+        color: var(--ob-on-ink);
+    }
+
+    /* ── Week and month whiteboards ───────────────────────────────────── */
+    .ob-wb-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 13rem;
+        gap: 0.75rem;
+        align-items: start;
+    }
+
+    .ob-wb-layout > :first-child {
+        overflow-x: auto;
+    }
+
+    .ob-wb-grid {
+        display: grid;
+        grid-template-columns: 5.5rem repeat(var(--cols), minmax(11rem, 1fr));
+        border-top: 2px solid var(--ob-print);
+        border-left: 2px solid var(--ob-print);
+    }
+
+    .ob-wb-grid > .ob-wb-cell {
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+    }
+
+    .ob-wb-shift,
+    .ob-wb-oncall {
+        flex: 1;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.25rem;
+        min-height: 3rem;
+        padding: 0.35rem 0.45rem;
+    }
+
+    .ob-wb-shift + .ob-wb-shift {
+        border-top: 1px dashed var(--ob-print);
+    }
+
+    .ob-wb-shift-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.35rem;
+        font-size: 0.65rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .ob-wb-grid > .ob-today,
+    .ob-wb-month > .ob-today {
+        background-color: color-mix(in srgb, var(--ob-print) 22%, var(--ob-board-cell));
+    }
+
+    .ob-wb-tray {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        border: 2px solid var(--ob-print);
+        padding: 0 0.45rem 0.45rem;
+        transition: background-color var(--motion-duration-fast);
+    }
+
+    .ob-wb-tray > .ob-bh {
+        margin: 0 -0.45rem;
+        padding: 0.35rem 0.45rem;
+        border-bottom: 1px solid var(--ob-print);
+    }
+
+    .ob-wb-tray-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        max-height: 30rem;
+        overflow-y: auto;
+    }
+
+    .ob-wb-tray-list > .ob-magnet,
+    .ob-wb-shift > .ob-magnet,
+    .ob-pool > .ob-magnet {
+        flex: none;
+    }
+
+    .ob-wb-month {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(7.5rem, 1fr));
+        min-width: 52.5rem;
+        border-top: 2px solid var(--ob-print);
+        border-left: 2px solid var(--ob-print);
+    }
+
+    .ob-wb-day {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.2rem;
+        min-height: 6.5rem;
+    }
+
+    .ob-wb-day.ob-outside {
+        opacity: 0.45;
+    }
+
+    .ob-wb-daynum {
+        align-self: flex-start;
+        font-weight: 800;
+    }
+
+    .ob-wb-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        color: var(--ob-ok-ink);
+        font-size: 0.7rem;
+        font-weight: 700;
+    }
+
+    .ob-wb-chip.ob-short {
+        color: var(--ob-red-ink);
+    }
+
+    /* ── Narrow pages: one vehicle at a time, lists underneath ───────── */
+    @container main (width < 768px) {
+        .ob-crew-pick {
+            display: flex;
+        }
+
+        .ob-board-grid {
+            grid-template-columns: 6.5rem minmax(0, 1fr);
+            min-width: 0;
+        }
+
+        .ob-board-grid > .ob-off,
+        .ob-board-grid > .ob-na {
+            display: none;
+        }
+
+        .ob-board-grid > .ob-bh:first-child {
+            position: static;
+        }
+
+        .ob-board-grid > .ob-band,
+        .ob-board-grid > .ob-band-label,
+        .ob-board-grid > .ob-board-note,
+        .ob-board-grid > .ob-pool-head,
+        .ob-board-grid > .ob-pool {
+            grid-row: auto;
+            grid-column: 1 / -1;
+        }
+
+        .ob-board-grid > .ob-pool-head,
+        .ob-board-grid > .ob-pool {
+            order: 1;
+        }
+
+        .ob-board-grid > .ob-pool {
+            flex-flow: row wrap;
+        }
+
+        .ob-pool .ob-magnet,
+        .ob-band-slot {
+            width: auto;
+        }
+
+        .ob-wb-layout {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .ob-wb-tray-list {
+            flex-flow: row wrap;
+            max-height: 12rem;
+        }
+
+        .ob-wb-tray-list .ob-magnet {
+            width: auto;
+        }
+    }
+}

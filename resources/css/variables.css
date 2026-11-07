@@ -157,6 +157,8 @@
         --ob-tray: linear-gradient(#cfd3d8, #9aa0a8);
         --ob-print: #8fa9d6;
         --ob-print-ink: #1e3f7a;
+        --ob-board-cell: #f7f8fa;
+        --ob-band: repeating-linear-gradient(-45deg, rgb(30 63 122 / 5%) 0 8px, transparent 8px 16px);
         --ob-magnet-bg: linear-gradient(#fff, #eceef1);
         --ob-magnet-text: #14306b;
         --ob-magnet-band: #3b6fd6;
@@ -312,6 +314,8 @@
         --ob-tray: linear-gradient(#4a4f57, #2e3136);
         --ob-print: #4a5261;
         --ob-print-ink: #c9d1de;
+        --ob-board-cell: #1d2025;
+        --ob-band: repeating-linear-gradient(-45deg, rgb(201 209 222 / 5%) 0 8px, transparent 8px 16px);
         --ob-cork:
             radial-gradient(circle at 20% 30%, rgb(0 0 0 / 35%) 0 1px, transparent 1.5px) 0 0 / 7px 7px,
             radial-gradient(circle at 70% 60%, rgb(255 220 170 / 12%) 0 1px, transparent 1.5px) 0 0 / 9px 9px,

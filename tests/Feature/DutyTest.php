@@ -3,7 +3,9 @@
 use App\Http\Controllers\DutyController;
 use App\Models\User;
 use App\Services\NavigationService;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Support\Facades\Route;
 use Mockery\MockInterface;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -47,17 +49,17 @@ function gardeFakeUser(array $attrs = []): User
 function gardeStubIndex(User $user): void
 {
     $now = now();
-    app()->bind(DutyController::class, function () use ($now) {
+    app()->bind(DutyController::class, function () {
         $ctrl = Mockery::mock(DutyController::class)->makePartial();
         $ctrl->shouldReceive('index')->andReturn(
             view('duty.index', [
-                'days' => [],
-                'monday' => $now->copy()->startOfWeek(),
-                'sunday' => $now->copy()->endOfWeek(),
-                'prevWeek' => -1,
-                'nextWeek' => 1,
+                'monday' => CarbonImmutable::now()->startOfWeek(),
                 'weekOffset' => 0,
-                'roles' => [],
+                'board' => ['days' => [], 'columns' => []],
+                'tray' => collect(),
+                'roles' => collect(),
+                'onCallSection' => 1,
+                'canOnCall' => false,
             ])
         );
 
@@ -121,7 +123,7 @@ test('garde index passes all required view variables', function () {
     gardeStubIndex($user);
 
     $this->actingAs($user)->get('/duty/weekly')
-        ->assertViewHasAll(['days', 'monday', 'sunday', 'prevWeek', 'nextWeek', 'weekOffset', 'roles']);
+        ->assertViewHasAll(['monday', 'weekOffset', 'board', 'tray', 'roles', 'onCallSection', 'canOnCall']);
 });
 
 test('garde index passes week=0 by default', function () {
@@ -134,27 +136,28 @@ test('garde index passes week=0 by default', function () {
 
 // ── Garde du jour (today's guard) ────────────────────────────────────────────
 
-/** Bind DutyController so today() renders the real view DB-free. */
+/** Bind DutyController so today() renders the real board view DB-free. */
 function gardeStubToday(): void
 {
-    $now = now();
-    app()->bind(DutyController::class, function () use ($now) {
+    app()->bind(DutyController::class, function () {
         $ctrl = Mockery::mock(DutyController::class)->makePartial();
-        $slot = (object) [
-            'AS_ID' => 1,
-            'AS_DEBUT' => $now->copy()->startOfDay()->setTime(8, 0)->toDateTimeString(),
-            'AS_FIN' => $now->copy()->startOfDay()->setTime(20, 0)->toDateTimeString(),
-            'P_ID' => 5, 'P_NOM' => 'Durand', 'P_PRENOM' => 'Paul',
-            'P_PHONE' => '0600000000', 'GP_DESCRIPTION' => 'Chef de garde',
+        $start = CarbonImmutable::today()->setTime(8, 0);
+        $board = [
+            'code' => 11, 'shift' => 1, 'night' => false, 'type' => 'Garde VSAV', 'start' => $start, 'end' => $start->addHours(12),
+            'published' => true, 'section' => 1, 'filled' => 2, 'required' => 3,
+            'vehicles' => [['id' => 3, 'name' => 'VSAV 1', 'armed' => false]],
+            'rows' => [
+                ['label' => "Chef d'agrès", 'seats' => [['role' => 1, 'accepts' => [5, 6], 'holder' => ['id' => 5, 'name' => 'DURAND Paul']]]],
+                ['label' => 'Équipier', 'seats' => [['role' => 2, 'accepts' => [6], 'holder' => null]]],
+            ],
+            'pool' => [['id' => 6, 'name' => 'MARTIN Léa', 'phone' => '']],
+            'onCall' => [['id' => 9, 'role' => 'Chef de colonne', 'section' => 1, 'start' => $start, 'end' => $start->addDay(), 'person' => ['id' => 7, 'name' => 'PETIT Jean']]],
+            'canSeat' => true, 'canOnCall' => true,
         ];
-        $slots = collect([$slot]);
-        $ctrl->shouldReceive('today')->andReturn(
-            view('duty.today', [
-                'slots' => $slots,
-                'byRole' => $slots->groupBy('GP_DESCRIPTION'),
-                'day' => $now->copy()->startOfDay(),
-            ])
-        );
+        $ctrl->shouldReceive('today')->andReturn(view('duty.day', [
+            'date' => CarbonImmutable::today(), 'today' => true, 'boards' => [$board], 'open' => 0,
+            'roles' => collect([4 => 'Officier']), 'absent' => [['id' => 8, 'name' => 'LEROY Marc', 'reason' => 'Congé']],
+        ]));
 
         return $ctrl;
     });
@@ -173,22 +176,24 @@ test('authenticated users can view the garde du jour', function () {
 
     $this->actingAs(gardeFakeUser())->get('/duty/today')
         ->assertStatus(200)
-        ->assertViewIs('duty.today')
-        ->assertSee(__('duty.today_heading'))
-        ->assertSee('Paul DURAND')
-        ->assertSee('Chef de garde');
+        ->assertViewIs('duty.day')
+        ->assertSee('VSAV 1')
+        ->assertSee('P. DURAND')
+        ->assertSee('L. MARTIN')
+        ->assertSee('Chef de colonne')
+        ->assertSee(__('duty.board_incomplete'))
+        ->assertSee('LEROY Marc')
+        ->assertSee('data-drop', false);
 });
 
-// ── Garde calendar (#20) ─────────────────────────────────────────────────────
+// ── Tableau de garde tabs ────────────────────────────────────────────────────
 
-test('the garde calendar routes are registered', function () {
-    expect(route('duty.calendar'))->toContain('/duty/calendar');
-    expect(route('duty.calendar.events'))->toContain('/duty/calendar/events');
-});
-
-test('unauthenticated users are redirected from the garde calendar to login', function () {
-    $this->get('/duty/calendar')->assertRedirect('/login');
-    $this->get('/duty/calendar/events')->assertRedirect('/login');
+test('the Journée tab and the board move endpoint are registered; the calendar is gone', function () {
+    expect(route('duty.day'))->toContain('/duty/day')
+        ->and(route('duty.board.move'))->toContain('/duty/board/move')
+        ->and(Route::has('duty.calendar'))->toBeFalse();
+    $this->get('/duty/day')->assertRedirect('/login');
+    $this->post('/duty/board/move')->assertRedirect('/login');
 });
 
 test('the on-call print route is registered (the monthly view links to it)', function () {

@@ -184,6 +184,61 @@ test('W6 month roster: created hidden, filled, published', async ({ browser }) =
     await context.close();
 });
 
+test('W5 garde board: a member put on today\'s shift from the week tray is seated on the day board, tap then tap', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.chefGarde);
+    const move = (body: object) => page.evaluate(async (b) => {
+        const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
+        return (await fetch('/duty/board/move', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': token }, body: JSON.stringify(b) })).status;
+    }, body);
+    const moved = () => page.waitForResponse((r) => r.url().endsWith('/duty/board/move') && r.request().method() === 'POST');
+
+    await page.goto('/duty/day');
+    const pane = page.locator('.tab-pane.active');
+    const shift = JSON.parse((await pane.locator('.ob-pool').getAttribute('data-drop')) ?? '{}') as { code: number; shift: number };
+    expect(shift.code).toBeGreaterThan(0);
+
+    // Week whiteboard: tap a member of the tray who is not on the shift yet, then the shift.
+    await page.goto('/duty/weekly');
+    const cell = page.locator(`.ob-wb-shift[data-drop*='"code":${shift.code},"shift":${shift.shift}}']`);
+    const present = await cell.locator('.ob-magnet').evaluateAll((ms) => ms.map((m) => (m as HTMLElement).dataset.person));
+    const pick = page.locator('.ob-wb-tray .ob-magnet').filter({ hasNot: page.locator('[hidden]') });
+    let person = '';
+    for (const m of await pick.all()) {
+        const id = (await m.getAttribute('data-person')) ?? '';
+        if (!present.includes(id)) { person = id; await m.click(); break; }
+    }
+    expect(person).not.toBe('');
+    const [added] = await Promise.all([moved(), cell.click({ position: { x: 4, y: 4 } })]);
+    expect(added.status()).toBe(200);
+    await expect(cell.locator(`.ob-magnet[data-person="${person}"]`)).toHaveCount(1);
+
+    // Day board: the new member waits among the people present.
+    await page.goto('/duty/day');
+    await expect(pane.locator(`.ob-pool .ob-magnet[data-person="${person}"]`)).toBeVisible();
+
+    // Tap someone present, then a seat they can take (holding dims the others).
+    let seated = '';
+    let place: object = {};
+    for (const m of await pane.locator('.ob-pool .ob-magnet').all()) {
+        await m.click();
+        const seat = pane.locator(`.ob-slot:visible[data-drop*='"kind":"seat"']:not(.ob-no):not(:has(.ob-magnet))`).first();
+        if (!(await seat.count())) { await m.click(); continue; }
+        seated = (await m.getAttribute('data-person')) ?? '';
+        place = JSON.parse((await seat.getAttribute('data-drop')) ?? '{}');
+        const [res] = await Promise.all([moved(), seat.click({ position: { x: 4, y: 4 } })]);
+        expect(res.status()).toBe(200);
+        break;
+    }
+    expect(seated).not.toBe('');
+    await page.reload();
+    await expect(pane.locator(`.ob-slot[data-drop='${JSON.stringify(place)}'] .ob-magnet[data-person="${seated}"]`)).toHaveCount(1);
+
+    // Clean up only what this test made: the seat, then the member added to the shift.
+    expect(await move({ person: Number(seated), expect: Number(seated), from: place, to: { ...shift, kind: 'pool' } })).toBe(200);
+    expect(await move({ person: Number(person), from: { ...shift, kind: 'shift' }, to: { kind: 'tray' } })).toBe(200);
+    await context.close();
+});
+
 test('W20 module off: the menu entry disappears and the route refuses, then back on', async ({ browser }) => {
     const { context, page } = await as(browser, personas.superadmin);
     const toggle = () => page.locator('tr:visible', { hasText: 'Horaires de travail' }).locator('input.ob-feature-toggle');

@@ -116,6 +116,33 @@ class DutyStaffingService
         return $rows;
     }
 
+    /** Whether $pid is registered on shift $shift of activity $code. */
+    public function isOn(int $code, int $shift, int $pid): bool
+    {
+        return DB::table('evenement_participation')->where(['E_CODE' => $code, 'EH_ID' => $shift, 'P_ID' => $pid])->exists();
+    }
+
+    /**
+     * Put $pid on the shifts $on and take them off the shifts $off (with their
+     * vehicle seat) in one save: one magnet moved on the duty whiteboard. A
+     * move between two shifts of the same activity is not a leave + join.
+     *
+     * @param  list<int>  $on
+     * @param  list<int>  $off
+     * @return array{added: int, removed: int}
+     */
+    public function place(stdClass $event, int $pid, array $on, array $off, User $by): array
+    {
+        $code = (int) $event->E_CODE;
+        $held = DB::table('evenement_participation')->where(['E_CODE' => $code, 'P_ID' => $pid])->pluck('EH_ID')->map(fn ($v) => (int) $v)->all();
+        $wanted = array_values(array_unique(array_diff([...$held, ...$on], $off)));
+        if ($off !== []) {
+            DB::table('evenement_piquets_feu')->where(['E_CODE' => $code, 'P_ID' => $pid])->whereIn('EH_ID', $off)->delete();
+        }
+
+        return $this->save($event, [$pid => $wanted], [$pid], $this->shifts($code), $by);
+    }
+
     /**
      * Register and unregister the listed members so they hold exactly the
      * checked shifts. Members not in $selection are left alone.

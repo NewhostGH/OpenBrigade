@@ -22,6 +22,7 @@ use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\DocumentTemplateController;
 use App\Http\Controllers\DocumentTypeController;
 use App\Http\Controllers\DuesController;
+use App\Http\Controllers\DutyBoardController;
 use App\Http\Controllers\DutyController;
 use App\Http\Controllers\DutyRosterController;
 use App\Http\Controllers\DutyStaffingController;
@@ -251,13 +252,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/events/{code}/log', [EventController::class, 'logStore'])->name('event.log.store')->middleware('permission:15');
     Route::patch('/events/{code}/log/{logId}', [EventController::class, 'logUpdate'])->name('event.log.update')->middleware('permission:15');
     Route::delete('/events/{code}/log/{logId}', [EventController::class, 'logDestroy'])->name('event.log.destroy')->middleware('permission:15');
-    // Guard views: day / week / month, all reading the same astreinte data.
+    // Guard views: Garde du jour, then the Tableau de garde tabs Journée / Semaine / Mois / Tableau du mois.
     // Route names stay stable; /duty redirects to the weekly (main) view.
     Route::redirect('/duty', '/duty/weekly');
     Route::get('/duty/today', [DutyController::class, 'today'])->name('duty.today')->middleware('permission:61');
     Route::get('/duty/weekly', [DutyController::class, 'index'])->name('duty.index')->middleware('permission:61');
-    Route::get('/duty/calendar', [DutyController::class, 'calendar'])->name('duty.calendar')->middleware('permission:61');
-    Route::get('/duty/calendar/events', [DutyController::class, 'calendarEvents'])->name('duty.calendar.events')->middleware('permission:61');
+    Route::get('/duty/day', [DutyController::class, 'day'])->name('duty.day')->middleware('permission:61');
+    // Magnetic boards: one magnet moved, saved at once (rights checked per place)
+    Route::post('/duty/board/move', [DutyBoardController::class, 'move'])->name('duty.board.move')->middleware('permission:61');
     Route::get('/duty/monthly/create', [OnCallController::class, 'create'])->name('duty.on-call.create')->middleware('permission:26');
     Route::post('/duty/monthly', [OnCallController::class, 'store'])->name('duty.on-call.store')->middleware('permission:26');
     Route::get('/duty/monthly/{id}/edit', [OnCallController::class, 'edit'])->whereNumber('id')->name('duty.on-call.edit')->middleware('permission:26');
