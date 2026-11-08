@@ -112,7 +112,7 @@ When a policy has `blocklist_check = true`, `PasswordPolicyService` rejects:
 When a policy has `require_2fa = true`:
 
 - On successful password login, if the user has **not enrolled TOTP**, they are
-  logged in and immediately redirected to `/account/2fa` with a warning.
+  logged in and immediately redirected to Mes préférences ▸ Sécurité ▸ Double authentification with a warning.
 - Once enrolled, subsequent logins require the TOTP code before completing.
 
 See [totp.md](totp.md) for the full TOTP flow.

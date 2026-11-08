@@ -32,6 +32,7 @@ use App\Rules\Iban;
 use App\Rules\Phone;
 use App\Services\AttachmentService;
 use App\Services\AttestationService;
+use App\Services\Auth\SecurityTabService;
 use App\Services\CompetenceHierarchyService;
 use App\Services\CustomFieldService;
 use App\Services\DiplomaService;
@@ -2190,7 +2191,17 @@ class PersonnelController extends Controller
 
     // ── User preferences (legacy personnel_preferences.php) ──────────────────
 
-    private const PREFERENCE_TABS = ['general', 'notifications'];
+    /** Mes préférences tabs (UI plan D1.3); « general » is the old name of « appearance ». */
+    private const PREFERENCE_TABS = ['appearance', 'notifications', 'security'];
+
+    private function preferenceTab(mixed $tab, Personnel $personnel): string
+    {
+        $tab = $tab === 'general' ? 'appearance' : $tab;
+        $tab = in_array($tab, self::PREFERENCE_TABS, true) ? $tab : 'appearance';
+
+        // Password and 2FA belong to the signed-in member only.
+        return $tab === 'security' && auth()->id() !== $personnel->P_ID ? 'appearance' : $tab;
+    }
 
     public function preferences(
         Request $request,
@@ -2198,10 +2209,12 @@ class PersonnelController extends Controller
         PreferenceService $prefs,
         NotificationSubscriptionService $subscriptions,
         SectionScopeService $scope,
+        SecurityTabService $security,
     ): View {
         $this->authorizePreferences($personnel);
 
-        $tab = in_array($request->query('tab'), self::PREFERENCE_TABS, true) ? $request->query('tab') : 'general';
+        $tab = $this->preferenceTab($request->query('tab'), $personnel);
+        $isSelf = auth()->id() === $personnel->P_ID;
         $pid = (int) $personnel->P_ID;
         $values = $prefs->all($pid);
         $favorite = $prefs->favoriteSection($pid);
@@ -2215,10 +2228,11 @@ class PersonnelController extends Controller
         $notificationTypes = $tab === 'notifications' && $member !== null
             ? $subscriptions->typesFor($member, $viewer)
             : [];
+        $securityData = $tab === 'security' ? $security->data($viewer, $request->query('part'), $request->boolean('expired')) : [];
 
-        return view('personnel.preferences', compact(
-            'personnel', 'tab', 'values', 'favorite', 'favoriteOptions', 'timezone', 'notificationTypes',
-        ));
+        return view('personnel.preferences', array_merge($securityData, compact(
+            'personnel', 'tab', 'isSelf', 'values', 'favorite', 'favoriteOptions', 'timezone', 'notificationTypes',
+        )));
     }
 
     public function preferencesUpdate(
@@ -2230,9 +2244,10 @@ class PersonnelController extends Controller
     ): RedirectResponse {
         $this->authorizePreferences($personnel);
         $pid = (int) $personnel->P_ID;
-        $tab = in_array($request->input('tab'), self::PREFERENCE_TABS, true) ? $request->input('tab') : 'general';
+        $tab = $this->preferenceTab($request->input('tab'), $personnel);
+        abort_if($tab === 'security', 404);
 
-        if ($tab === 'general') {
+        if ($tab === 'appearance') {
             $allowed = array_column($this->favoriteSectionOptions($personnel, $scope), 'id');
             $validated = $request->validate([
                 'section_order' => ['required', Rule::in(PreferenceService::SECTION_ORDERS)],

@@ -113,7 +113,7 @@ module names only; `images/` mapped at folder granularity.
 | `personnel_maitre.php`         | `animaux` plugin (official registry): handler/animal management                                    |
 | `personnel_tenues.php`         | `PersonnelController.php` (`tenues`) + `personnel/tenues.blade.php`                                  |
 | `save_personnel_tenues.php`    | `PersonnelController.php` (`tenues` save)                                                            |
-| `personnel_preferences.php`    | `PersonnelController.php` (`preferences`, tabs Général / Notifications; dashboard prefs in Personnaliser) + `PreferenceService`, `NotificationSubscriptionService`; bridge redirects. Retired: PP 1 big tooltips, PP 2 language, PP 10-14 navbar buttons (pinned shortcuts replace them) |
+| `personnel_preferences.php`    | `PersonnelController.php` (`preferences`, tabs Apparence / Notifications / Sécurité (own account: password, 2FA); dashboard prefs in Personnaliser) + `PreferenceService`, `NotificationSubscriptionService`; bridge redirects. Retired: PP 1 big tooltips, PP 2 language, PP 10-14 navbar buttons (pinned shortcuts replace them) |
 | `save_preferences.php`         | `PersonnelController.php` (`preferencesUpdate`); bridge redirects                                   |
 | `personnel_formation.php`      | `PersonnelController.php` (`storeTraining`/`updateTraining`/`destroyTraining`) + `personnel/show.blade.php` (Formations card + modals) |
 | `save_personnel_formation.php` | `PersonnelController.php` (`storeTraining`/`updateTraining`)                                                                           |
@@ -164,7 +164,7 @@ module names only; `images/` mapped at folder granularity.
 | `section_stop.php`         | **WIP**                                                                                            |
 | `radier_section.php`       | Redirect → `organization.sections` |
 | `rebuild_section_flat.php` | Retired, redirects to the dashboard |
-| `choice_section_order.php` | Mes préférences ▸ Général (`PreferenceService::SECTION_ORDER`); bridge redirect                    |
+| `choice_section_order.php` | Mes préférences ▸ Apparence (`PreferenceService::SECTION_ORDER`); bridge redirect                    |
 | `equipe.php`               | `ReferenceController.php` (`team*`) + `admin/references/team.blade.php`                            |
 | `ins_groupe.php`           | `ReferenceController.php`                                                                          |
 | `del_groupe.php`           | `ReferenceController.php`                                                                          |

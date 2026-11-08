@@ -34,6 +34,10 @@ function initRail() {
         savePreference(toggle.dataset.url, { rail });
     };
     toggle.addEventListener('click', () => set(root.dataset.rail !== '1'));
+    // Mes préférences ▸ Apparence switch: same state, applied and saved at once.
+    const railSwitch = document.querySelector('[data-rail-switch]');
+    railSwitch?.addEventListener('change', () => set(railSwitch.checked));
+    toggle.addEventListener('click', () => { if (railSwitch) railSwitch.checked = root.dataset.rail === '1'; });
     // In the rail, opening a group or the search unfolds the menu first.
     document.querySelectorAll('#obSidebar [data-bs-toggle="collapse"], #sidebarSearch').forEach((el) => {
         el.addEventListener('click', () => {

@@ -28,7 +28,7 @@
                 {{ __('dashboard.index.password_expiry_soon') }} <strong>{{ __('dashboard.index.password_days', ['count' => $passwordExpiry['days']]) }}</strong>
                 {{ __('dashboard.index.password_on', ['date' => $passwordExpiry['expiry']]) }}
             @endif
-            <a href="{{ route('account.auth', ['tab' => 'password']) }}" class="ms-2">{{ __('dashboard.index.password_change_now') }}</a>
+            <a href="{{ route('personnel.preferences', [auth()->id(), 'tab' => 'security']) }}" class="ms-2">{{ __('dashboard.index.password_change_now') }}</a>
         </div>
     @endif
 

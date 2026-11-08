@@ -38,6 +38,9 @@ _Changes landing after 6.0.0 are listed here._
   device). On a phone, the account menu opens in full inside the top panel, without scrolling.
 - The account menu is shorter: Mon profil, Mes droits, Mes préférences, Ma section and
   Déconnexion, with the look slider at the bottom. Your name and role no longer repeat there.
+- Mes préférences has three tabs: Apparence (look slider and folded side menu, both applied at
+  once; section choices), Notifications and Sécurité (password and double authentification,
+  which used to be the separate Authentification page; its old address opens this tab).
 - Personnel ▸ Trombinoscope: the members as photos, with the list's search and sections.
 - Lists sit on paper sheets, page paths are a pill strip with the page commands beside them, tabs
   are segmented, and dialogs open out of the button you pressed. In a narrow page each row of a

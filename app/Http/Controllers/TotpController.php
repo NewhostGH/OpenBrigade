@@ -17,7 +17,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Laravel\Fortify\Actions\DisableTwoFactorAuthentication;
-use Laravel\Fortify\Actions\EnableTwoFactorAuthentication;
 use Laravel\Fortify\Actions\GenerateNewRecoveryCodes;
 use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
 
@@ -100,27 +99,6 @@ class TotpController extends Controller
     }
 
     // ── Self-service setup / management ───────────────────────────────────────
-
-    /** Show the TOTP setup page with QR code (requires auth). */
-    public function showSetup(Request $request): View
-    {
-        /** @var User $user */
-        $user = $request->user();
-
-        // Provision a secret if the user doesn't have one yet.
-        if (empty($user->two_factor_secret)) {
-            app(EnableTwoFactorAuthentication::class)($user);
-            $user->refresh();
-        }
-
-        $qrSvg = $user->twoFactorQrCodeSvg();
-        $secret = decrypt($user->two_factor_secret);
-        $recoveryCodes = $user->two_factor_confirmed_at
-            ? json_decode(decrypt($user->two_factor_recovery_codes ?? '[]'), true)
-            : [];
-
-        return view('account.totp-setup', compact('qrSvg', 'secret', 'recoveryCodes', 'user'));
-    }
 
     /** Confirm the TOTP setup by verifying a code from the authenticator app. */
     public function confirmSetup(Request $request): RedirectResponse

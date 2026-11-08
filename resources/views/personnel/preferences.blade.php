@@ -12,17 +12,21 @@
 
 <div class="mx-3 mt-3">
 
+    {{-- One URL per tab (UI plan D1.3); Sécurité only on one's own preferences. --}}
     <ul class="nav nav-tabs mb-3">
-        @foreach (['general' => 'sliders-h', 'notifications' => 'bell'] as $key => $icon)
+        @foreach (array_filter(['appearance' => 'palette', 'notifications' => 'bell', 'security' => $isSelf ? 'shield-alt' : null]) as $key => $icon)
             <li class="nav-item">
-                <a class="nav-link {{ $tab === $key ? 'active' : '' }}"
+                <a class="nav-link {{ $tab === $key ? 'active' : '' }}" @if ($tab === $key) aria-current="page" @endif
                    href="{{ route('personnel.preferences', [$personnel, 'tab' => $key]) }}">
-                    <i class="fas fa-{{ $icon }} me-1"></i> {{ __('personnel.prefs_tab_'.$key) }}
+                    <i class="fas fa-{{ $icon }} me-1" aria-hidden="true"></i>{{ __('personnel.prefs_tab_'.$key) }}
                 </a>
             </li>
         @endforeach
     </ul>
 
+    @if ($tab === 'security')
+        @include('account._security')
+    @else
     <form method="POST" action="{{ route('personnel.preferences.update', $personnel) }}">
         @csrf @method('PATCH')
         <input type="hidden" name="tab" value="{{ $tab }}">
@@ -39,7 +43,20 @@
 
             <x-ob-form-errors />
 
-            @if ($tab === 'general')
+            @if ($tab === 'appearance')
+                @if ($isSelf)
+                <div class="mb-3">
+                    <span class="form-label d-block">{{ __('personnel.prefs_theme') }}</span>
+                    <x-ob-theme-slider class="ob-prefs-theme" />
+                    <div class="form-text">{{ __('personnel.prefs_theme_hint') }}</div>
+                </div>
+
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" role="switch" id="prefRail" data-rail-switch @checked($values[\App\Services\PreferenceService::SIDEBAR_RAIL] === '1')>
+                    <label class="form-check-label" for="prefRail">{{ __('personnel.prefs_rail') }}</label>
+                </div>
+                @endif
+
                 @feature('multi_site')
                 <div class="mb-3">
                     <label class="form-label" for="favoriteSection">{{ __('personnel.prefs_favorite_section') }}</label>
@@ -102,6 +119,7 @@
             </div>
         </x-ob-card>
     </form>
+    @endif
 </div>
 
 @endsection

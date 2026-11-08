@@ -77,6 +77,26 @@ test('S1c account menu: links only, no name block, the theme slider at the botto
     await context.close();
 });
 
+test('S1d Mes préférences: one URL per tab, the old address opens Sécurité', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.membre);
+    await page.goto('/account/authentification');
+    await expect(page).toHaveURL(/\/preferences\?tab=security/);
+    await expect(page.locator('.nav-tabs').first().locator('.nav-link.active')).toContainText('Sécurité');
+    await page.locator('.nav-tabs').first().locator('.nav-link', { hasText: 'Apparence' }).click();
+    await expect(page).toHaveURL(/tab=appearance/);
+    await expect(page.locator('main .ob-theme-slider')).toHaveCount(1);
+    // The folded-menu switch applies at once and is saved; put it back after.
+    const rail = page.locator('[data-rail-switch]');
+    const before = await rail.isChecked();
+    await Promise.all([page.waitForResponse((r) => r.url().includes('/preferences/ui')), rail.click()]);
+    await expect(page.locator('html')).toHaveAttribute('data-rail', before ? '0' : '1');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-rail', before ? '0' : '1');
+    await Promise.all([page.waitForResponse((r) => r.url().includes('/preferences/ui')), page.locator('[data-rail-switch]').click()]);
+    await expect(page.locator('html')).toHaveAttribute('data-rail', before ? '1' : '0');
+    await context.close();
+});
+
 test('S2 rail: the menu folds to icons, groups fly out on hover, it stays folded (desktop)', async ({ browser }, info) => {
     test.skip(!info.project.name.endsWith('desktop'), 'the rail is a desktop state');
     const { context, page } = await as(browser, personas.membre);

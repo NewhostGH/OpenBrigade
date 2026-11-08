@@ -1,26 +1,14 @@
-@extends('layout.app')
-
-@section('title', __('account.title_auth') . ' | ' . config('app.name'))
-
-@section('content')
-
-<x-ob-breadcrumb :items="[
-    ['label' => __('account.breadcrumb_account')],
-    ['label' => __('account.breadcrumb_auth')],
-]"/>
-
-<div class="mx-3 mt-3">
-
+{{-- Mes préférences ▸ Sécurité (UI plan D1.3): password and 2FA parts. Data: App\Services\Auth\SecurityTabService. --}}
     <ul class="nav nav-tabs mb-0">
         <li class="nav-item">
-            <a class="nav-link {{ $tab === 'password' ? 'active' : '' }}"
-               href="{{ route('account.auth', ['tab' => 'password']) }}">
+            <a class="nav-link {{ $part === 'password' ? 'active' : '' }}"
+               href="{{ route('personnel.preferences', [$user->P_ID, 'tab' => 'security']) }}">
                 <i class="fas fa-key me-1"></i> {{ __('account.tab_password') }}
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link {{ $tab === '2fa' ? 'active' : '' }}"
-               href="{{ route('account.auth', ['tab' => '2fa']) }}">
+            <a class="nav-link {{ $part === '2fa' ? 'active' : '' }}"
+               href="{{ route('personnel.preferences', [$user->P_ID, 'tab' => 'security', 'part' => '2fa']) }}">
                 <i class="fas fa-mobile-alt me-1"></i> {{ __('account.tab_2fa') }}
                 @if ($user->hasEnabledTwoFactorAuthentication())
                     <span class="badge bg-success ms-1" style="font-size:.65em;">{{ __('account.badge_active') }}</span>
@@ -34,7 +22,7 @@
     <div class="ob-tab-panel p-4">
 
         {{-- ── Mot de passe ──────────────────────────────────────────────────── --}}
-        @if ($tab === 'password')
+        @if ($part === 'password')
 
             @if ($isExpired)
                 @if (! $isFirstLogin)
@@ -104,7 +92,7 @@
                             <i class="fas fa-save me-1"></i> {{ __('common.save') }}
                         </button>
                         @if (! $isExpired)
-                            <a href="{{ route('personnel.show', auth()->user()->P_ID) }}"
+                            <a href="{{ route('personnel.show', $user->P_ID) }}"
                                class="btn btn-outline-secondary ms-2">
                                 {{ __('common.cancel') }}
                             </a>
@@ -273,10 +261,8 @@
 
     </div>
 
-</div>
-
 @push('scripts')
-@if ($tab === 'password')
+@if ($part === 'password')
 @php
 $policyJs = [
     'minLength'        => (int) $policy['min_length'],
@@ -399,4 +385,3 @@ $policyJs = [
 @endif
 @endpush
 
-@endsection

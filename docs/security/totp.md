@@ -8,14 +8,14 @@ their identity with a 6-digit code on each login.
 
 ## User flow
 
-- **Enrollment**: **Mon compte → Double authentification** (`/account/2fa`) →
+- **Enrollment**: **Mes préférences ▸ Sécurité ▸ Double authentification** (`/personnel/{id}/preferences?tab=security&part=2fa`; `/account/2fa` and `/account/authentification` redirect there) →
   scan the QR code with any TOTP app (Google Authenticator, Aegis, Authy,
   Bitwarden, 1Password, etc.) → enter the 6-digit code to confirm → save the
   displayed **recovery codes** offline.
 - **Login**: after password, if 2FA is enrolled and confirmed you're
   redirected to `/totp/challenge`; enter the 6-digit code, or expand "Use a
   recovery code" to paste one.
-- **Disable**: from `/account/2fa`, click **Désactiver**, enter the current
+- **Disable**: from that tab, click **Désactiver**, enter the current
   TOTP code.
 - **Regenerate recovery codes**: same page, **Régénérer les codes** (old
   codes invalidated immediately).
@@ -27,7 +27,7 @@ their identity with a 6-digit code on each login.
 When a habilitation group's password policy has **`require_2fa = true`**:
 
 - Users who have not enrolled are logged in normally after a correct password,
-  then immediately redirected to `/account/2fa` with a warning.
+  then immediately redirected to that tab with a warning (the setup gate lets only it, the logout and the charter through).
 - TOTP becomes mandatory on the **next** login once enrolled.
 
 This lets you require 2FA for administrators without blocking all users.
@@ -76,7 +76,7 @@ registers the `auth` limiter, is guaranteed to boot.
 
 Eight 10-character codes are generated at enrollment. Each is single-use: it
 is removed from the encrypted JSON list after first use. Once all codes are
-consumed, the user must regenerate them from `/account/2fa`.
+consumed, the user must regenerate them from Mes préférences ▸ Sécurité ▸ Double authentification.
 
 ---
 
