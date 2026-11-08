@@ -287,6 +287,8 @@ host) or `npx playwright test` against a disposable stack: the workflows write d
 
 - Personas: `DemoScenarioSeeder` plus `PersonaSeeder` (chef.garde, salarie.valence, auditeur),
   password `Brigade-Test-2026!`; map in `tests/e2e/support/personas.ts`.
+- Watch live: `.remote/e2e-ui.sh` serves Playwright UI mode on the LAN
+  (`http://192.168.100.184:9400`, port `E2E_UI_PORT`, never reseeds); `.remote/e2e-ui.sh stop`.
 - Each persona logs in once (`storage/e2e/auth`); when the login rate limit (Sécurité ▸
   Renforcement) is hit, the setup waits a minute.
 - `tests/e2e/characterization/crawl.spec.ts` visits every menu page per persona and viewport:
