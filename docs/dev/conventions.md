@@ -139,6 +139,19 @@ module to catch it; fix by reverting just the variable name.
   by `TableExportService`. Define columns once and reuse them for both the list view
   and the export (rule 1).
 
+### List search (D2, being rolled out)
+
+`App\Services\ListSearch`: one `ListDefinition` per list (key, `ListField`s, default columns).
+
+| Piece | Role |
+|---|---|
+| `ListField` | key, SQL column (code only), label key, type `text`/`number`/`date`/`enum`/`bool` → allowed operators |
+| `ListSearchService::apply()` | `c[i][f\|o\|v\|l]` rows + `sort`/`dir` → clauses; AND binds tighter than OR; invalid rows dropped |
+| `ListPreferenceService` | `ob_list_columns` (member, else admin default `P_ID` null, else list default) and `ob_saved_search` (share `none`/`section`/`all`, one default per member and list) |
+
+Call `apply()` inside the list's `buildFilteredQuery()`, so pagination, sort and exports follow the search.
+Operator labels: `lang/fr/list_search.php`.
+
 ## 7. Legacy references must be flagged
 
 Any link, asset path, or redirect pointing at the legacy bridge
