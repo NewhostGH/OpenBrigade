@@ -68,18 +68,20 @@ class ListPreferenceService
 
     /**
      * Saved searches a member can use on a list: own, shared with everyone,
-     * or shared with one of $sectionIds. Own default first, then by name.
+     * or shared with one of $sectionIds (null = any section, super-admin).
+     * Own default first, then by name.
      *
-     * @param  list<int>  $sectionIds
+     * @param  list<int>|null  $sectionIds
      * @return list<\stdClass>
      */
-    public function savedSearches(ListDefinition $list, int $pid, array $sectionIds): array
+    public function savedSearches(ListDefinition $list, int $pid, ?array $sectionIds): array
     {
         $rows = DB::table('ob_saved_search')->where('list_key', $list->key())
             ->where(function ($q) use ($pid, $sectionIds): void {
                 $q->where('P_ID', $pid)
                     ->orWhere('share', self::SHARE_ALL)
-                    ->orWhere(fn ($s) => $s->where('share', self::SHARE_SECTION)->whereIn('S_ID', $sectionIds ?: [0]));
+                    ->orWhere(fn ($s) => $s->where('share', self::SHARE_SECTION)
+                        ->when($sectionIds !== null, fn ($w) => $w->whereIn('S_ID', $sectionIds ?: [0])));
             })
             ->orderBy('name')->get()->all();
 
@@ -145,6 +147,39 @@ class ListPreferenceService
                 'list_key' => $list->key(), 'P_ID' => $pid, 'created_at' => now(),
             ]);
         });
+    }
+
+    /**
+     * One saved search the member may use, or null.
+     *
+     * @param  list<int>|null  $sectionIds
+     */
+    public function find(ListDefinition $list, int $pid, ?array $sectionIds, int $id): ?\stdClass
+    {
+        foreach ($this->savedSearches($list, $pid, $sectionIds) as $row) {
+            if ((int) $row->id === $id) {
+                return $row;
+            }
+        }
+
+        return null;
+    }
+
+    /** Star / unstar one of the member's own searches as the list's default. */
+    public function toggleDefault(ListDefinition $list, int $pid, int $id): bool
+    {
+        if (! $this->owned($list, $pid, $id)) {
+            return false;
+        }
+        DB::transaction(function () use ($list, $pid, $id): void {
+            $was = (bool) DB::table('ob_saved_search')->where('id', $id)->value('is_default');
+            DB::table('ob_saved_search')->where('list_key', $list->key())->where('P_ID', $pid)->update(['is_default' => false]);
+            if (! $was) {
+                DB::table('ob_saved_search')->where('id', $id)->update(['is_default' => true]);
+            }
+        });
+
+        return true;
     }
 
     /** Delete one of the member's own saved searches. */

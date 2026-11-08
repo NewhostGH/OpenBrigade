@@ -44,6 +44,7 @@ use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\GeolocationController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Legacy\LegacyBridgeController;
+use App\Http\Controllers\ListSearchController;
 use App\Http\Controllers\LoginBannerController;
 use App\Http\Controllers\MainCouranteController;
 use App\Http\Controllers\MaintenanceController;
@@ -832,6 +833,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/legacy', fn () => redirect()->route('dashboard'))->name('dashboard.legacy');
     Route::view('/about', 'about.index')->name('about');
     Route::post('/shortcuts/toggle', [ShortcutController::class, 'toggle'])->name('shortcuts.toggle');
+    // List search choices (UI plan D2): columns and saved searches, any member, own data only.
+    Route::middleware(['permission:0', 'throttle:60,1'])->prefix('/lists/{list}')->name('list-search.')->group(function (): void {
+        Route::post('/columns', [ListSearchController::class, 'columns'])->name('columns');
+        Route::post('/searches', [ListSearchController::class, 'store'])->name('store');
+        Route::get('/searches/{id}', [ListSearchController::class, 'apply'])->whereNumber('id')->name('apply');
+        Route::post('/searches/{id}/default', [ListSearchController::class, 'star'])->whereNumber('id')->name('star');
+        Route::delete('/searches/{id}', [ListSearchController::class, 'destroy'])->whereNumber('id')->name('destroy');
+    });
     Route::get('/dev/gallery', [GalleryController::class, 'index'])->name('dev.gallery')->middleware('permission:0');
     Route::post('/preferences/ui', [UiPreferenceController::class, 'update'])->name('preferences.ui')->middleware(['permission:0', 'throttle:60,1']);
 

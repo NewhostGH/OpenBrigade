@@ -15,6 +15,7 @@ const as = async (browser: Browser, login: string) => {
 export const MIGRATED: [string, string, string][] = [
     ['dashboard', '/dashboard', personas.chefCentre],
     ['dashboard-member', '/dashboard', personas.membre],
+    ['gallery', '/dev/gallery', personas.superadmin],
     ['personnel-list', '/personnel', personas.chefCentre],
     ['personnel-photos', '/personnel/photos', personas.chefCentre],
     ['personnel-show', '/personnel/9005', personas.chefCentre],

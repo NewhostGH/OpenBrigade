@@ -149,7 +149,9 @@ module to catch it; fix by reverting just the variable name.
 | `ListSearchService::apply()` | `c[i][f\|o\|v\|l]` rows + `sort`/`dir` → clauses; AND binds tighter than OR; invalid rows dropped |
 | `ListPreferenceService` | `ob_list_columns` (member, else admin default `P_ID` null, else list default) and `ob_saved_search` (share `none`/`section`/`all`, one default per member and list) |
 
-Call `apply()` inside the list's `buildFilteredQuery()`, so pagination, sort and exports follow the search.
+Register the list in `config/list_search.php` (key → class). Routes `list-search.columns|store|apply|star|destroy`
+under `/lists/{list}/…` (any member, own data; `back` = local path only). Saved-search panel pin: `localStorage`
+`ob-ls-pin:{key}`. Call `apply()` inside the list's `buildFilteredQuery()`, so pagination, sort and exports follow the search.
 Operator labels: `lang/fr/list_search.php`.
 
 ## 7. Legacy references must be flagged
@@ -201,6 +203,7 @@ patterns rather than hand-rolling markup.
 | Segmented tabs | `.nav-tabs`, `.ob-segmented`, `.ob-subnav` (same look) | `resources/css/ob-pagebar.css`                       |
 | « Moi / Mon équipe » | `<x-ob-team-switch :team>` on Mon planning pages; controllers use `App\Support\TeamView::team($request, $canSee)` for what is displayed only | `components/ob-team-switch.blade.php`, `app/Support/TeamView.php` |
 | Theme slider   | `<x-ob-theme-slider>` (Jour · Système · Nuit; saves pref 17 via `POST /preferences/ui`, applied at once) | `components/ob-theme-slider.blade.php`, `ob-toggle.css`, `js/ob-sidebar.js` |
+| List search    | `<x-ob-list-search :list :action>` (criteria cards, column tabs, saved-search markers panel; see §6 List search) | `app/View/Components/ObListSearch.php`, `components/ob-list-search.blade.php` + `partials/ob-list-search-*`, `ob-list-search.css`, `js/ob-list-search.js` |
 | Fieldset       | `<x-ob-fieldset legend=… help=…>`    | `components/ob-fieldset.blade.php`, `ob-forms.css`                 |
 | Sticky note    | `<x-ob-note title=…>`                | `components/ob-note.blade.php`, `ob-forms.css`                     |
 | Desk objects   | stamp, flap, gauge, board, cork, index, logbook, drawer | `components/ob-*.blade.php`, `ob-objects.css`, `js/ob-objects.js` ([brand-identity.md §7b](brand-identity.md)) |

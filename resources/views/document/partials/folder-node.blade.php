@@ -17,7 +17,7 @@
         @endif
 
         <a href="{{ route('document.index', ['folder' => $f->DF_ID, 'section' => $sectionId]) }}" class="ob-doc-folder-link">
-            <i class="fas fa-folder fa-fw me-1" style="color:var(--ob-folder)"></i>{{ $f->DF_NAME }}
+            <i class="fas fa-folder fa-fw me-1" style="color:var(--ob-folder-icon)"></i>{{ $f->DF_NAME }}
         </a>
 
         @if ($canManage)

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ListSearch\Lists\GalleryList;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -16,6 +17,6 @@ class GalleryController extends Controller
     {
         abort_unless(config('app.debug') || (bool) ($request->user()->P_SUPERADMIN ?? false), 404);
 
-        return view('dev.gallery');
+        return view('dev.gallery', ['searchList' => app(GalleryList::class)]);
     }
 }

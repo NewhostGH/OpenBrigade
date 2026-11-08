@@ -249,3 +249,49 @@ test('S8 gallery: every component and object renders without errors or overflow'
     expect(errors).toEqual([]);
     await context.close();
 });
+
+test('S9 list search: criteria cards, saved search marker, delete', async ({ browser }, info) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('/dev/gallery');
+    const ls = page.locator('[data-ob-ls="gallery"]');
+    await ls.getByRole('button', { name: 'Critère', exact: true }).click();
+    await ls.getByRole('button', { name: 'Critère', exact: true }).click();
+    await ls.locator('[data-ob-ls-card]').nth(1).getByLabel('Champ').selectOption('state');
+    await ls.screenshot({ path: `storage/e2e/list-search-${info.project.name}.png` });
+    await ls.locator('[data-ob-ls-card]').nth(1).getByRole('button', { name: 'Retirer ce critère' }).click();
+    const card = ls.locator('[data-ob-ls-card]').first();
+    await card.getByLabel('Champ').selectOption('since');
+    await expect(card.locator('input[type="date"]')).toBeVisible();
+    await card.getByLabel('Condition').selectOption('after');
+    await card.getByLabel('Valeur').fill('2026-01-01');
+    await ls.getByRole('button', { name: 'Rechercher' }).click();
+    await expect(page).toHaveURL(/c%5B0%5D%5Bf%5D=since/);
+    await expect(ls.locator('[data-ob-ls-card]')).toHaveCount(1);
+
+    const name = `e2e-S9-${Date.now()}`;
+    await ls.getByRole('button', { name: /Recherches enregistrées/ }).click();
+    const panel = ls.getByRole('complementary', { name: 'Recherches enregistrées' });
+    await expect(panel).toBeVisible();
+    await panel.getByRole('button', { name: 'Enregistrer la recherche actuelle' }).click();
+    await panel.getByLabel('Nom').fill(name);
+    await panel.getByRole('button', { name: 'Enregistrer', exact: true }).click();
+
+    await page.goto('/dev/gallery');
+    await ls.getByRole('button', { name: /Recherches enregistrées/ }).click();
+    await panel.getByRole('button', { name: `Ouvrir la liste avec « ${name} »` }).click();
+    await ls.getByRole('button', { name: /Recherches enregistrées/ }).click();
+    await expect(panel.getByRole('button', { name: `Ouvrir la liste avec « ${name} »` })).toHaveAttribute('aria-pressed', 'true');
+    await ls.screenshot({ path: `storage/e2e/list-search-panel-${info.project.name}.png` });
+    await panel.getByRole('link', { name }).click();
+    await expect(page).toHaveURL(/c%5B0%5D%5Bo%5D=after/);
+    await expect(panel).toBeHidden();
+
+    await ls.getByRole('button', { name: /Recherches enregistrées/ }).click();
+    await panel.getByRole('button', { name: `Supprimer « ${name} »` }).click();
+    await ls.getByRole('button', { name: /Recherches enregistrées/ }).click();
+    await expect(panel.getByRole('link', { name })).toHaveCount(0);
+    expect(errors).toEqual([]);
+    await context.close();
+});

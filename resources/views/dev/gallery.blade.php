@@ -11,16 +11,18 @@
     <x-ob-note :title="__('gallery.note_title')"><p>{{ __('gallery.intro') }}</p></x-ob-note>
 
     <section>
-        <h2 class="h6">{{ __('gallery.sheet') }}</h2>
-        <x-ob-commandbar table-id="galleryTable" :total="3">
-            <x-ob-table table-id="galleryTable" :show-select="true" select-id-field="id"
-                :columns="[
-                    ['key' => 'name', 'label' => __('gallery.field_name'), 'value' => fn ($r) => $r->name],
-                    ['key' => 'city', 'label' => __('gallery.field_city'), 'value' => fn ($r) => $r->city],
-                    ['key' => 'state', 'label' => __('gallery.stamps'), 'type' => 'html', 'value' => fn ($r) => e($r->state)],
-                ]"
-                :items="collect(__('gallery.table_rows'))->map(fn ($r, $i) => (object) ['id' => $i, 'name' => $r[0], 'city' => $r[1], 'state' => $r[2]])"/>
-        </x-ob-commandbar>
+        <h2 class="h6">{{ __('gallery.sheet') }} · {{ __('gallery.list_search') }}</h2>
+        <x-ob-list-search :list="$searchList" :action="route('dev.gallery')">
+            <x-ob-commandbar table-id="galleryTable" :total="3">
+                <x-ob-table table-id="galleryTable" :show-select="true" select-id-field="id"
+                    :columns="[
+                        ['key' => 'name', 'label' => __('gallery.field_name'), 'value' => fn ($r) => $r->name],
+                        ['key' => 'city', 'label' => __('gallery.field_city'), 'value' => fn ($r) => $r->city],
+                        ['key' => 'state', 'label' => __('gallery.stamps'), 'type' => 'html', 'value' => fn ($r) => e($r->state)],
+                    ]"
+                    :items="collect(__('gallery.table_rows'))->map(fn ($r, $i) => (object) ['id' => $i, 'name' => $r[0], 'city' => $r[1], 'state' => $r[2]])"/>
+            </x-ob-commandbar>
+        </x-ob-list-search>
     </section>
 
     <section>

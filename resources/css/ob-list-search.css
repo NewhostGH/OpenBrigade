@@ -1,0 +1,459 @@
+/*
+ * List search (x-ob-list-search, UI plan D2.2): criteria rows are index
+ * cards clipped above the list sheet, columns a strip of paper tabs, saved
+ * searches book markers on a sheet in a side panel.
+ */
+@layer components {
+    /* The saved-search panel opens beside the list and takes its room. */
+    .ob-ls {
+        display: flex;
+        align-items: flex-start;
+    }
+
+    .ob-ls-main {
+        flex: 1;
+        min-width: 0;
+    }
+
+    /* ── Criteria: a printed search slip, as wide as the sheet below and
+       clipped to it. Pre-printed column heads and rules, one criterion per
+       line, filled in on dotted lines. ───────────────────────────────── */
+    .ob-ls-card {
+        --ob-ls-cols: 4.5rem minmax(7rem, 11rem) minmax(7rem, 10rem) minmax(6rem, 1fr) 2rem;
+        --ob-ls-rule: color-mix(in srgb, var(--ob-ink) 45%, transparent);
+        --ob-ls-line: 2.2rem; /* every line of the slip sits on a rule */
+        --ob-ls-top: 0.4rem;
+
+        position: relative;
+        z-index: 1;
+        margin: 0.4rem 0.75rem 0;
+        padding: var(--ob-ls-top) 0.75rem var(--ob-ls-line) calc(2.4rem + 0.9rem);
+        border: 1px solid var(--ob-surface-border);
+        border-radius: 2px;
+        background:
+            linear-gradient(90deg, transparent calc(2.4rem - 2px), var(--ob-sheet-margin) calc(2.4rem - 2px) calc(2.4rem - 1px), transparent 0),
+            repeating-linear-gradient(transparent 0 calc(var(--ob-ls-line) - 1px), var(--ob-sheet-rule) calc(var(--ob-ls-line) - 1px) var(--ob-ls-line)) 0 var(--ob-ls-top) / 100% 100% no-repeat,
+            var(--ob-sheet-bg);
+        box-shadow: 0 1px 1px var(--ob-drop), 0 3px 0 -1px var(--ob-sheet-under-1), 0 3px 1px 0 var(--ob-drop);
+        color: var(--ob-sheet-text);
+    }
+
+    /* Head lines: buttons fit one ruled line each when they wrap. */
+    .ob-ls-card-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.4rem;
+        min-height: var(--ob-ls-line);
+        padding: 0.2rem 0 0.3rem;
+        border-bottom: 2px solid var(--ob-ink);
+    }
+
+    .ob-ls-card-head .btn {
+        height: calc(var(--ob-ls-line) - 0.7rem);
+        padding-block: 0;
+    }
+
+    .ob-ls-card-title {
+        margin-right: auto;
+        color: var(--ob-ink);
+        font-size: var(--font-size-sm);
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .ob-ls-clip {
+        position: absolute;
+        top: -0.85rem;
+        left: 1.25rem;
+        color: var(--ob-muted);
+        font-size: 1.4rem;
+    }
+
+    /* Pre-printed heads, shown once there is a line to fill in. */
+    .ob-ls-form-head,
+    .ob-ls-row {
+        display: grid;
+        grid-template-columns: var(--ob-ls-cols);
+        grid-auto-rows: var(--ob-ls-line);
+    }
+
+    .ob-ls-form-head {
+        color: var(--ob-muted);
+        font-size: 0.68rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+    }
+
+    .ob-ls-card:not(:has([data-ob-ls-card])) .ob-ls-form-head {
+        display: none;
+    }
+
+    .ob-ls-form-head > span {
+        align-self: stretch;
+        padding: 0 0.4rem 0.2rem;
+        border-left: 1px solid var(--ob-ls-rule);
+        line-height: calc(var(--ob-ls-line) - 0.2rem);
+    }
+
+    .ob-ls-form-head > span:first-child {
+        border-left: 0;
+    }
+
+    .ob-ls-rows {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .ob-ls-row {
+        align-items: stretch;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+
+    .ob-ls-controls {
+        display: contents;
+    }
+
+    /* Each box is a cell of the slip: a rule on its left, a dotted line to write on. */
+    .ob-ls-row .form-select,
+    .ob-ls-row .form-control {
+        width: auto;
+        min-width: 0;
+        min-height: 0;
+        height: var(--ob-ls-line);
+        margin: 0;
+        padding: 0.3rem 1.3rem 0.2rem 0.4rem;
+        border: 0;
+        border-bottom: 1px dotted var(--ob-ink);
+        border-radius: 0;
+        background-color: transparent;
+        box-shadow: none;
+        color: var(--ob-sheet-text);
+    }
+
+    .ob-ls-row .form-select {
+        background-position: right 0.15rem center;
+    }
+
+    .ob-ls-row :is(.form-select, .form-control):not(.ob-ls-link) {
+        margin-left: 0;
+        border-left: 1px solid var(--ob-ls-rule);
+    }
+
+    .ob-ls-row .form-select:focus,
+    .ob-ls-row .form-control:focus {
+        border-bottom-style: solid;
+        box-shadow: 0 2px 0 -1px var(--ob-ink);
+    }
+
+    .ob-ls-link {
+        color: var(--ob-ink);
+        font-weight: 700;
+    }
+
+    .ob-ls-row:first-child .ob-ls-link {
+        visibility: hidden;
+    }
+
+    .ob-ls-row [data-ob-ls-value][hidden] {
+        display: block;
+        visibility: hidden;
+    }
+
+    .ob-ls-remove {
+        grid-column: 5;
+        border-bottom: 1px dotted var(--ob-ink);
+        border-left: 1px solid var(--ob-ls-rule);
+        border-radius: 0;
+        color: var(--ob-muted);
+    }
+
+    /* Narrow page: the value goes on its own line under field + condition. */
+    @container (width < 576px) {
+        .ob-ls-card {
+            --ob-ls-cols: 3.5rem 1fr 1fr 2rem;
+        }
+
+        .ob-ls-form-head > span:last-child {
+            display: none;
+        }
+
+        .ob-ls-row [data-ob-ls-value] {
+            grid-column: 2 / 4;
+            grid-row: 2;
+        }
+
+        .ob-ls-remove {
+            grid-column: 4;
+            grid-row: 1;
+        }
+    }
+
+    /* ── Columns: divider tabs on the sheet's top edge. A shown column's tab
+       is part of the sheet; a hidden one sits behind it, recessed. ──────── */
+    .ob-ls-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 2px;
+        margin: 0 0.75rem -1px;
+        padding: 1rem 0.5rem 0 2.4rem;
+    }
+
+    .ob-ls-tabs + * {
+        margin-top: 0;
+    }
+
+    .ob-ls-tab-strip {
+        display: contents;
+        list-style: none;
+    }
+
+    .ob-ls-tab {
+        position: relative;
+        padding: 0.25rem 0.7rem 0.3rem;
+        border: 1px solid var(--ob-surface-border);
+        border-bottom: 0;
+        border-radius: 7px 7px 0 0;
+        background: var(--ob-sheet-under-1);
+        color: var(--ob-muted);
+        font-size: var(--font-size-sm);
+        cursor: grab;
+    }
+
+    .ob-ls-tab:has(.ob-ls-tick:checked) {
+        z-index: 1;
+        padding-bottom: 0.45rem;
+        background: var(--ob-sheet-bg);
+        color: var(--ob-sheet-text);
+        font-weight: 600;
+    }
+
+    .ob-ls-tab:focus-within {
+        outline: 2px solid var(--ob-focus);
+        outline-offset: 1px;
+    }
+
+    .ob-ls-tab.is-dragging {
+        opacity: 0.5;
+    }
+
+    .ob-ls-tab label {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        cursor: inherit;
+    }
+
+    /* The box is the tab itself; a pencil tick marks a shown column. */
+    .ob-ls-tick {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .ob-ls-eye-on,
+    .ob-ls-eye-off {
+        width: 1rem;
+        font-size: 0.75rem;
+    }
+
+    /* Font Awesome is unlayered and sets display: swap with position instead. */
+    .ob-ls-eye-on {
+        position: absolute;
+        color: var(--ob-ink);
+        visibility: hidden;
+    }
+
+    .ob-ls-tick:checked ~ .ob-ls-eye-on {
+        position: static;
+        visibility: visible;
+    }
+
+    .ob-ls-tick:checked ~ .ob-ls-eye-off {
+        position: absolute;
+        visibility: hidden;
+    }
+
+    .ob-ls-tab-reset {
+        color: var(--ob-muted);
+        cursor: pointer;
+    }
+
+    /* ── Saved searches: a sheet beside the list (the list narrows), with
+       plastic page flags stuck on it; their tips stick out past its edge. ─ */
+    .ob-ls-panel {
+        position: sticky;
+        top: calc(var(--ob-nav-h) + 0.5rem);
+        flex: none;
+        width: 18rem;
+        max-height: calc(100vh - var(--ob-nav-h) - 1rem);
+        margin: 0.4rem 0.75rem 1rem 0;
+        padding-left: 1.4rem;
+        overflow-y: auto;
+    }
+
+    .ob-ls-paper {
+        min-height: 100%;
+        padding: 0.6rem 0.75rem 1rem 1rem;
+        border: 1px solid var(--ob-surface-border);
+        border-radius: 2px;
+        background:
+            radial-gradient(circle, var(--ob-sheet-hole) 0 0.25rem, transparent 0.28rem) right 0.35rem top 1.2rem / 0.6rem 4rem repeat-y,
+            var(--ob-sheet-bg);
+        box-shadow: 0 1px 1px var(--ob-drop), 0 10px 18px -10px var(--ob-drop);
+        color: var(--ob-sheet-text);
+    }
+
+    .ob-ls-panel-head {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        margin-bottom: 0.6rem;
+        padding-bottom: 0.3rem;
+        border-bottom: 2px solid var(--ob-ink);
+    }
+
+    .ob-ls-panel-head h2 {
+        flex: 1;
+        color: var(--ob-ink);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .ob-ls-panel [data-ob-ls-pin][aria-pressed="true"] {
+        color: var(--ob-ink);
+        rotate: -30deg;
+    }
+
+    .ob-ls-markers {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+        margin: 0 0 1rem -2.4rem;
+        padding: 0;
+        list-style: none;
+    }
+
+    /* A flag: solid tip off the paper, translucent body over it, a gloss on
+       top. Shape, length and tilt vary along the list, as when stuck by hand. */
+    .ob-ls-marker {
+        --flag: var(--ob-tape-manoeuvre);
+        --tip: 2rem;
+
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        width: var(--len, 100%);
+        padding: 0.3rem 0.6rem 0.3rem calc(var(--tip) - 0.6rem);
+        color: var(--ob-tape-text);
+        filter: drop-shadow(0 1px 1px var(--ob-drop));
+        rotate: var(--tilt, 0deg);
+    }
+
+    .ob-ls-marker::before {
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        border-radius: var(--round, 0);
+        background:
+            linear-gradient(rgb(255 255 255 / 45%), rgb(255 255 255 / 0%) 45%, rgb(0 0 0 / 6%)),
+            linear-gradient(90deg, var(--flag) var(--tip), color-mix(in srgb, var(--flag) 55%, transparent) var(--tip));
+        content: "";
+        clip-path: var(--shape, none);
+    }
+
+    .ob-ls-marker:nth-child(5n + 1) {
+        --tilt: -1deg;
+        --shape: polygon(0.7rem 0, 100% 0, 100% 100%, 0.7rem 100%, 0 50%);
+    }
+
+    .ob-ls-marker:nth-child(5n + 2) {
+        --flag: var(--ob-tape-formation);
+        --tilt: 1.4deg;
+        --len: 93%;
+    }
+
+    .ob-ls-marker:nth-child(5n + 3) {
+        --flag: var(--ob-tape-dps);
+        --tilt: -0.4deg;
+        --len: 97%;
+        --round: 0.8rem 2px 2px 0.8rem;
+    }
+
+    .ob-ls-marker:nth-child(5n + 4) {
+        --flag: var(--ob-tape-garde);
+        --tilt: 0.9deg;
+        --len: 89%;
+        --shape: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0.6rem 50%);
+    }
+
+    .ob-ls-marker:nth-child(5n + 5) {
+        --flag: var(--ob-pink-soft);
+        --tilt: -1.6deg;
+        --len: 95%;
+        --shape: polygon(0.7rem 0, 100% 0, 100% 100%, 0.7rem 100%, 0 50%);
+    }
+
+    .ob-ls-marker a {
+        flex: 1;
+        overflow: hidden;
+        color: inherit;
+        font-weight: 600;
+        text-decoration: none;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .ob-ls-marker a:hover,
+    .ob-ls-marker a:focus-visible {
+        text-decoration: underline;
+    }
+
+    .ob-ls-marker .btn-link {
+        color: inherit;
+    }
+
+    .ob-ls-marker .ob-ls-star {
+        opacity: 0.3;
+    }
+
+    .ob-ls-marker .ob-ls-star[aria-pressed="true"] {
+        opacity: 1;
+    }
+
+    @container (width < 576px) {
+        .ob-ls {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+        .ob-ls-panel {
+            position: static;
+            width: auto;
+            max-height: none;
+            margin: 0.4rem 0.75rem 0;
+        }
+    }
+
+    .ob-ls-tag {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+    }
+
+    .ob-ls-empty {
+        color: var(--ob-muted);
+        font-size: var(--font-size-sm);
+    }
+
+    .ob-ls-save {
+        padding-top: 0.75rem;
+        border-top: 1px dashed var(--ob-sheet-rule);
+    }
+
+}
