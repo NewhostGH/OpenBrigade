@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Vehicle;
 use App\Services\AttachmentService;
 use App\Services\FeatureService;
+use App\Services\ListSearch\ListPreferenceService;
+use App\Services\ListSearch\Lists\VehicleList;
+use App\Services\ListSearch\ListSearchService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
 use Carbon\Carbon;
@@ -16,31 +19,31 @@ use Illuminate\View\View;
 
 class VehicleController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, ListSearchService $search, VehicleList $list): View
     {
-        $search = trim((string) $request->string('q'));
-        $filtSect = app(SectionScopeService::class)->sectionFilter($request);
-        $status = (string) $request->string('status', 'all');
+        // ob-table sort headers send ?order=<key>; the list search reads ?sort=.
+        if ($request->filled('order') && ! $request->filled('sort')) {
+            $request->merge(['sort' => $request->input('order')]);
+        }
+        $query = $this->buildFilteredQuery($request, $search, $list);
+        if (! ($search->fieldMap($list)[(string) $request->input('sort')] ?? null)) {
+            $query->orderBy('vehicule.V_INDICATIF');
+        }
+        $items = $query->paginate(30)->withQueryString();
 
-        $items = $this->buildFilteredQuery($request)
-            ->orderBy('vehicule.V_INDICATIF')
-            ->paginate(30)
-            ->withQueryString();
-
-        return view('vehicle.index', compact('items', 'search', 'filtSect', 'status')
-            + ['columns' => $this->vehicleColumns()]);
+        return view('vehicle.index', [
+            'items' => $items,
+            'searchList' => $list,
+            'columns' => $this->shownColumns($list),
+        ]);
     }
 
     /**
-     * Build the section-scoped, filtered vehicle query shared by the list and
-     * the exports. Ordering and pagination are applied by the caller.
+     * Build the section-scoped vehicle query shared by the list and the
+     * exports, with the list search criteria and sort (D2.4a).
      */
-    private function buildFilteredQuery(Request $request): Builder
+    private function buildFilteredQuery(Request $request, ListSearchService $search, VehicleList $list): Builder
     {
-        $search = trim((string) $request->string('q'));
-        $filtSect = app(SectionScopeService::class)->sectionFilter($request);
-        $status = (string) $request->string('status', 'all');
-
         $query = Vehicle::query()
             ->with(['section'])
             ->leftJoin('vehicule_position as vp', 'vp.VP_ID', '=', 'vehicule.VP_ID')
@@ -56,55 +59,48 @@ class VehicleController extends Controller
                 'tv.TV_LIBELLE'
             );
 
-        // Section isolation + optional explicit filter (single subtree).
-        app(SectionScopeService::class)->apply($query, 'vehicule.S_ID', $filtSect, subsections: false);
-
-        // Operational status filter
-        if ($status === 'op') {
-            $query->where('vp.VP_OPERATIONNEL', 2); // operational
-        } elseif ($status === 'nop') {
-            $query->where('vp.VP_OPERATIONNEL', '<', 2);
-        }
-
-        if ($search !== '') {
-            $query->where(function ($q) use ($search): void {
-                $q->where('vehicule.V_IMMATRICULATION', 'like', "%{$search}%")
-                    ->orWhere('vehicule.V_INDICATIF', 'like', "%{$search}%")
-                    ->orWhere('vehicule.V_MODELE', 'like', "%{$search}%");
-            });
-        }
+        app(SectionScopeService::class)->apply($query, 'vehicule.S_ID', null, subsections: false);
+        $search->apply($query, $list, $request);
 
         return $query;
     }
 
-    /**
-     * Stream the filtered vehicle list as an XLSX download. Honours the active
-     * section / status / search filters and the ?cols= visible-column selection.
-     */
-    public function exportXls(Request $request)
+    /** The table columns the member chose, in their order. */
+    private function shownColumns(VehicleList $list): array
     {
-        return $this->export($request, 'xlsx');
+        $byKey = collect($this->vehicleColumns())->keyBy('key');
+
+        return collect(app(ListPreferenceService::class)->columns($list, auth()->id() !== null ? (int) auth()->user()->P_ID : null))
+            ->filter(fn ($k) => $byKey->has($k))
+            ->map(fn ($k) => ['default' => true, 'alwaysVisible' => true] + $byKey[$k])
+            ->values()->all();
     }
 
-    /**
-     * Stream the filtered vehicle list as a CSV download.
-     */
-    public function exportCsv(Request $request)
+    /** Stream the searched vehicle list (shown columns) as an XLSX download. */
+    public function exportXls(Request $request, ListSearchService $search, VehicleList $list)
     {
-        return $this->export($request, 'csv');
+        return $this->export($request, $search, $list, 'xlsx');
     }
 
-    private function export(Request $request, string $format)
+    /** Stream the searched vehicle list as a CSV download. */
+    public function exportCsv(Request $request, ListSearchService $search, VehicleList $list)
+    {
+        return $this->export($request, $search, $list, 'csv');
+    }
+
+    private function export(Request $request, ListSearchService $search, VehicleList $list, string $format)
     {
         $service = new TableExportService;
-        // The 'indicatif' / 'immat' columns are alwaysVisible, so resolveColumns
-        // skips them: prepend them explicitly to keep the export self-describing.
-        $columns = $service->resolveColumns($this->vehicleColumns(), $request, [
-            ['Indicatif',       fn ($v) => $v->V_INDICATIF ?? ''],
-            ['Immatriculation', fn ($v) => $v->V_IMMATRICULATION ?? ''],
-        ]);
+        $columns = $service->resolveColumns(
+            array_map(fn ($c) => ['alwaysVisible' => false] + $c, $this->shownColumns($list)),
+            new Request,
+        );
 
-        $items = $this->buildFilteredQuery($request)->orderBy('vehicule.V_INDICATIF')->get();
+        $query = $this->buildFilteredQuery($request, $search, $list);
+        if (! ($search->fieldMap($list)[(string) $request->input('sort')] ?? null)) {
+            $query->orderBy('vehicule.V_INDICATIF');
+        }
+        $items = $query->get();
         $filename = 'Vehicules_'.date('Ymd');
 
         return $format === 'csv'
@@ -115,12 +111,12 @@ class VehicleController extends Controller
     private function vehicleColumns(): array
     {
         $warn = fn (?string $date) => $date && Carbon::parse($date)->lte(now()->addDays(30))
-            ? '<i class="fas fa-exclamation-triangle text-warning me-1" title="Expire bientôt"></i>'
+            ? '<i class="fas fa-exclamation-triangle text-warning me-1" title="'.e(__('vehicle.expires_soon')).'"></i>'
             : '';
 
         return [
             [
-                'key' => 'type', 'label' => 'Type', 'type' => 'html',
+                'key' => 'type', 'label' => __('vehicle.col_type'), 'sortField' => 'type', 'type' => 'html',
                 'value' => fn ($v) => $v->TV_CODE
                     ? '<i class="'.self::tvIcon($v->TV_CODE).' fa-lg" title="'.e($v->TV_LIBELLE ?? $v->TV_CODE).'"></i>'
                     : __('common.empty_value'),
@@ -128,47 +124,49 @@ class VehicleController extends Controller
                 'mobile' => false, 'default' => true,
             ],
             [
-                'key' => 'indicatif', 'label' => 'Indicatif', 'type' => 'text',
+                'key' => 'indicatif', 'label' => __('vehicle.col_indicatif'), 'type' => 'text',
                 'value' => fn ($v) => $v->V_INDICATIF ?? __('common.empty_value'),
-                'alwaysVisible' => true, 'sortField' => 'V_INDICATIF', 'mobile' => true,
+                'alwaysVisible' => true, 'sortField' => 'indicatif', 'mobile' => true,
             ],
             [
-                'key' => 'immat', 'label' => 'Immatriculation', 'type' => 'text',
+                'key' => 'immat', 'label' => __('vehicle.col_immat'), 'type' => 'text',
                 'value' => fn ($v) => $v->V_IMMATRICULATION ?? __('common.empty_value'),
-                'alwaysVisible' => true, 'sortField' => 'V_IMMATRICULATION', 'mobile' => true,
+                'alwaysVisible' => true, 'sortField' => 'immat', 'mobile' => true,
             ],
             // Only meaningful with several sites.
             ...(app(FeatureService::class)->isEnabled('multi_site') ? [[
-                'key' => 'section', 'label' => 'Section', 'type' => 'text',
+                'key' => 'section', 'label' => __('vehicle.col_section'), 'sortField' => 'section', 'type' => 'text',
                 'value' => fn ($v) => $v->section->S_CODE ?? __('common.empty_value'),
                 'mobile' => false, 'default' => true,
             ]] : []),
             [
-                'key' => 'modele', 'label' => 'Modèle', 'type' => 'text',
+                'key' => 'modele', 'label' => __('vehicle.col_modele'), 'sortField' => 'modele', 'type' => 'text',
                 'value' => fn ($v) => $v->V_MODELE ?? __('common.empty_value'),
                 'mobile' => false, 'default' => true,
             ],
             [
-                'key' => 'annee', 'label' => 'Année', 'type' => 'text',
+                'key' => 'annee', 'label' => __('vehicle.col_annee'), 'sortField' => 'annee', 'type' => 'text',
                 'value' => fn ($v) => $v->V_ANNEE ?? __('common.empty_value'),
                 'mobile' => false, 'default' => false,
             ],
             [
-                'key' => 'statut', 'label' => 'Statut', 'type' => 'badge',
+                'key' => 'statut', 'label' => __('vehicle.col_statut'), 'sortField' => 'statut', 'type' => 'badge',
                 'value' => fn ($v) => (int) ($v->VP_OPERATIONNEL ?? -999) >= 3 ? '3'
                     : ((int) ($v->VP_OPERATIONNEL ?? -999) >= 1 ? '1' : '0'),
                 'badgeMap' => [
-                    '3' => ['Opérationnel', 'ob-badge-actif'],
-                    '1' => ['Limité',       'ob-badge-ben'],
-                    '0' => ['Unavailabilitynible', 'ob-badge-bloqued'],
+                    '3' => [__('vehicle.status_operational'), 'ob-badge-actif'],
+                    '1' => [__('vehicle.status_limited'), 'ob-badge-ben'],
+                    '0' => [__('vehicle.status_unavailable'), 'ob-badge-bloqued'],
                 ],
                 'mobile' => true, 'default' => true,
-                'exportValue' => fn ($v) => match ((int) ($v->VP_OPERATIONNEL ?? 0)) {
-                    2 => 'Opérationnel', 1 => 'Limité', default => 'Unavailabilitynible'
+                'exportValue' => fn ($v) => match (true) {
+                    (int) ($v->VP_OPERATIONNEL ?? -999) >= 3 => __('vehicle.status_operational'),
+                    (int) ($v->VP_OPERATIONNEL ?? -999) >= 1 => __('vehicle.status_limited'),
+                    default => __('vehicle.status_unavailable'),
                 },
             ],
             [
-                'key' => 'assurance', 'label' => 'Assurance', 'type' => 'html',
+                'key' => 'assurance', 'label' => __('vehicle.col_assurance'), 'sortField' => 'assurance', 'type' => 'html',
                 'value' => fn ($v) => $v->V_ASS_DATE
                     ? $warn($v->V_ASS_DATE).e(Carbon::parse($v->V_ASS_DATE)->format('d/m/Y'))
                     : __('common.empty_value'),
@@ -176,7 +174,7 @@ class VehicleController extends Controller
                 'exportValue' => fn ($v) => $v->V_ASS_DATE ? Carbon::parse($v->V_ASS_DATE)->format('d/m/Y') : '',
             ],
             [
-                'key' => 'ct', 'label' => 'Contrôle technique', 'type' => 'html',
+                'key' => 'ct', 'label' => __('vehicle.col_ct'), 'sortField' => 'ct', 'type' => 'html',
                 'value' => fn ($v) => $v->V_CT_DATE
                     ? $warn($v->V_CT_DATE).e(Carbon::parse($v->V_CT_DATE)->format('d/m/Y'))
                     : __('common.empty_value'),
@@ -184,7 +182,7 @@ class VehicleController extends Controller
                 'exportValue' => fn ($v) => $v->V_CT_DATE ? Carbon::parse($v->V_CT_DATE)->format('d/m/Y') : '',
             ],
             [
-                'key' => 'revision', 'label' => 'Révision', 'type' => 'html',
+                'key' => 'revision', 'label' => __('vehicle.col_revision'), 'sortField' => 'revision', 'type' => 'html',
                 'value' => fn ($v) => $v->V_REV_DATE
                     ? $warn($v->V_REV_DATE).e(Carbon::parse($v->V_REV_DATE)->format('d/m/Y'))
                     : __('common.empty_value'),
@@ -192,7 +190,7 @@ class VehicleController extends Controller
                 'exportValue' => fn ($v) => $v->V_REV_DATE ? Carbon::parse($v->V_REV_DATE)->format('d/m/Y') : '',
             ],
             [
-                'key' => 'titre', 'label' => "Titre d'accès", 'type' => 'html',
+                'key' => 'titre', 'label' => __('vehicle.col_titre'), 'sortField' => 'titre', 'type' => 'html',
                 'value' => fn ($v) => $v->V_TITRE_DATE
                     ? $warn($v->V_TITRE_DATE).e(Carbon::parse($v->V_TITRE_DATE)->format('d/m/Y'))
                     : __('common.empty_value'),
@@ -200,36 +198,36 @@ class VehicleController extends Controller
                 'exportValue' => fn ($v) => $v->V_TITRE_DATE ? Carbon::parse($v->V_TITRE_DATE)->format('d/m/Y') : '',
             ],
             [
-                'key' => 'neige', 'label' => 'Neige', 'type' => 'html',
+                'key' => 'neige', 'label' => __('vehicle.col_neige'), 'sortField' => 'neige', 'type' => 'html',
                 'value' => fn ($v) => $v->V_FLAG1
-                    ? '<i class="fas fa-snowflake text-info" title="Équipement neige"></i>'
+                    ? '<i class="fas fa-snowflake text-info" title="'.e(__('vehicle.flag_snow')).'"></i>'
                     : __('common.empty_value'),
                 'mobile' => false, 'default' => false,
-                'exportValue' => fn ($v) => $v->V_FLAG1 ? 'Oui' : '',
+                'exportValue' => fn ($v) => $v->V_FLAG1 ? __('list_search.yes') : '',
             ],
             [
-                'key' => 'clim', 'label' => 'Clim', 'type' => 'html',
+                'key' => 'clim', 'label' => __('vehicle.col_clim'), 'sortField' => 'clim', 'type' => 'html',
                 'value' => fn ($v) => $v->V_FLAG2
-                    ? '<i class="fas fa-wind text-primary" title="Climatisation"></i>'
+                    ? '<i class="fas fa-wind text-primary" title="'.e(__('vehicle.flag_ac')).'"></i>'
                     : __('common.empty_value'),
                 'mobile' => false, 'default' => false,
-                'exportValue' => fn ($v) => $v->V_FLAG2 ? 'Oui' : '',
+                'exportValue' => fn ($v) => $v->V_FLAG2 ? __('list_search.yes') : '',
             ],
             [
-                'key' => 'pa', 'label' => 'PA', 'type' => 'html',
+                'key' => 'pa', 'label' => __('vehicle.col_pa'), 'sortField' => 'pa', 'type' => 'html',
                 'value' => fn ($v) => $v->V_FLAG3
-                    ? '<i class="fas fa-bullhorn text-warning" title="Public Address"></i>'
+                    ? '<i class="fas fa-bullhorn text-warning" title="'.e(__('vehicle.flag_pa')).'"></i>'
                     : __('common.empty_value'),
                 'mobile' => false, 'default' => false,
-                'exportValue' => fn ($v) => $v->V_FLAG3 ? 'Oui' : '',
+                'exportValue' => fn ($v) => $v->V_FLAG3 ? __('list_search.yes') : '',
             ],
             [
-                'key' => 'att', 'label' => 'Att.', 'type' => 'html',
+                'key' => 'att', 'label' => __('vehicle.col_att'), 'sortField' => 'att', 'type' => 'html',
                 'value' => fn ($v) => $v->V_FLAG4
-                    ? '<i class="fas fa-link text-secondary" title="Attelage"></i>'
+                    ? '<i class="fas fa-link text-secondary" title="'.e(__('vehicle.flag_hitch')).'"></i>'
                     : __('common.empty_value'),
                 'mobile' => false, 'default' => false,
-                'exportValue' => fn ($v) => $v->V_FLAG4 ? 'Oui' : '',
+                'exportValue' => fn ($v) => $v->V_FLAG4 ? __('list_search.yes') : '',
             ],
         ];
     }

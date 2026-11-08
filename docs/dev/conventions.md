@@ -158,10 +158,16 @@ Placing the rest of a list page (replaces `x-ob-toolbar`, rolled out per list in
 | Item | Place |
 |---|---|
 | Title, « Ajouter » / page buttons | `x-ob-pagebar` (title + commands slot) |
-| Filters, columns | `x-ob-list-search` slip and column tabs |
+| Filters, columns | `x-ob-list-search` slip and « Colonnes » dropdown |
 | Exports | `x-ob-list-search` props `export-xls-url`, `export-csv-url`, `export-pdf-url`: « out tray » tabs; the links carry `c`, `sort`, `dir` |
 | Count, per page, toggles, bulk actions | `x-ob-commandbar` footer |
 | Card / table switch | none (rows turn into cards on narrow pages) |
+
+Wiring a list (first: `VehicleList` / `VehicleController`): field keys = `x-ob-table` column keys
+and `sortField`s; pass only the shown columns (`ListPreferenceService::columns()`, in order,
+`alwaysVisible`) so the old localStorage toggle never hides one; map the header's `?order=` to
+`sort`; exports reuse the same query and shown columns.
+
 Operator labels: `lang/fr/list_search.php`.
 
 ## 7. Legacy references must be flagged
@@ -213,7 +219,7 @@ patterns rather than hand-rolling markup.
 | Segmented tabs | `.nav-tabs`, `.ob-segmented`, `.ob-subnav` (same look) | `resources/css/ob-pagebar.css`                       |
 | « Moi / Mon équipe » | `<x-ob-team-switch :team>` on Mon planning pages; controllers use `App\Support\TeamView::team($request, $canSee)` for what is displayed only | `components/ob-team-switch.blade.php`, `app/Support/TeamView.php` |
 | Theme slider   | `<x-ob-theme-slider>` (Jour · Système · Nuit; saves pref 17 via `POST /preferences/ui`, applied at once) | `components/ob-theme-slider.blade.php`, `ob-toggle.css`, `js/ob-sidebar.js` |
-| List search    | `<x-ob-list-search :list :action>` (criteria cards, column tabs, saved-search markers panel; see §6 List search) | `app/View/Components/ObListSearch.php`, `components/ob-list-search.blade.php` + `partials/ob-list-search-*`, `ob-list-search.css`, `js/ob-list-search.js` |
+| List search    | `<x-ob-list-search :list :action>` (criteria cards, « Colonnes » dropdown of draggable divider tabs applied on close, saved-search markers panel; see §6 List search) | `app/View/Components/ObListSearch.php`, `components/ob-list-search.blade.php` + `partials/ob-list-search-*`, `ob-list-search.css`, `js/ob-list-search.js` |
 | Fieldset       | `<x-ob-fieldset legend=… help=…>`    | `components/ob-fieldset.blade.php`, `ob-forms.css`                 |
 | Sticky note    | `<x-ob-note title=…>`                | `components/ob-note.blade.php`, `ob-forms.css`                     |
 | Desk objects   | stamp, flap, gauge, board, cork, index, logbook, drawer | `components/ob-*.blade.php`, `ob-objects.css`, `js/ob-objects.js` ([brand-identity.md §7b](brand-identity.md)) |

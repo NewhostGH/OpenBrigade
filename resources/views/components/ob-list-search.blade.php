@@ -56,23 +56,36 @@
     <form method="POST" action="{{ route('list-search.columns', $key) }}" class="ob-ls-tabs" data-ob-ls-columns>
         @csrf
         <input type="hidden" name="back" value="{{ $back }}">
-        <span class="visually-hidden" id="ob-ls-cols-{{ $key }}">{{ __('list_search.columns') }}. {{ __('list_search.columns_hint') }}</span>
-        <ul class="ob-ls-tab-strip" aria-labelledby="ob-ls-cols-{{ $key }}">
-            @foreach ($columns as $col)
-                <li class="ob-ls-tab" draggable="true" data-key="{{ $col['key'] }}">
-                    <input type="hidden" name="order[]" value="{{ $col['key'] }}">
-                    <label>
-                        <input type="checkbox" class="ob-ls-tick" name="show[]" value="{{ $col['key'] }}" @checked($col['shown'])
-                            aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight"><i class="fas fa-eye ob-ls-eye-on" aria-hidden="true"></i><i class="fas fa-eye-slash ob-ls-eye-off" aria-hidden="true"></i>
-                        {{ $col['label'] }}
-                    </label>
-                </li>
-            @endforeach
-        </ul>
-        <button type="submit" class="visually-hidden-focusable btn btn-sm btn-primary" data-ob-ls-apply>{{ __('list_search.columns_save') }}</button>
-        <button type="submit" name="reset" value="1" class="ob-ls-tab ob-ls-tab-reset" title="{{ __('list_search.columns_reset') }}" aria-label="{{ __('list_search.columns_reset') }}">
-            <i class="fas fa-rotate-left" aria-hidden="true"></i>
-        </button>
+        @php $shownCount = count(array_filter($columns, fn ($c) => $c['shown'])); @endphp
+        <div class="ob-ls-cols" data-ob-ls-cols>
+            <button type="button" class="ob-ls-tab ob-ls-cols-btn" data-ob-ls-cols-toggle
+                aria-expanded="false" aria-controls="ob-ls-cols-panel-{{ $key }}">
+                <i class="fas fa-table-columns" aria-hidden="true"></i>
+                {{ __('list_search.columns_button') }}
+                <span class="ob-ls-cols-count">{{ __('list_search.columns_count', ['shown' => $shownCount, 'total' => count($columns)]) }}</span>
+            </button>
+            <button type="submit" name="reset" value="1" class="ob-ls-tab ob-ls-cols-reset"
+                title="{{ __('list_search.columns_reset') }}" aria-label="{{ __('list_search.columns_reset') }}">
+                <i class="fas fa-rotate-left" aria-hidden="true"></i>
+            </button>
+            {{-- Name tags, one per column: a coloured band = shown, grey = hidden. --}}
+            <div class="ob-ls-cols-panel" id="ob-ls-cols-panel-{{ $key }}" hidden>
+                <span class="visually-hidden" id="ob-ls-cols-{{ $key }}">{{ __('list_search.columns') }}</span>
+                <ul class="ob-ls-col-list" aria-labelledby="ob-ls-cols-{{ $key }}">
+                    @foreach ($columns as $col)
+                        <li class="ob-ls-col" draggable="true" data-key="{{ $col['key'] }}">
+                            <input type="hidden" name="order[]" value="{{ $col['key'] }}">
+                            <span class="ob-ls-grip" aria-hidden="true"><i class="fas fa-grip-horizontal"></i></span>
+                            <label>
+                                <input type="checkbox" class="ob-ls-tick" name="show[]" value="{{ $col['key'] }}" @checked($col['shown'])
+                                    aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight"><i class="fas fa-eye ob-ls-eye-on" aria-hidden="true"></i><i class="fas fa-eye-slash ob-ls-eye-off" aria-hidden="true"></i>
+                                <span class="ob-ls-col-name">{{ $col['label'] }}</span>
+                            </label>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </div>
         @if ($exports !== [])
             {{-- Out tray: exports of what the sheet shows (search, sort, columns). --}}
             <span class="ob-ls-out" role="group" aria-label="{{ __('list_search.export') }}">

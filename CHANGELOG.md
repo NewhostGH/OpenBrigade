@@ -19,6 +19,8 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- Véhicules: the list now has the new search (criteria cards, a « Colonnes » menu to show and order columns, saved searches);
+  Excel and CSV exports follow the search, the sort and the shown columns.
 - New look, first step: buttons, fields, cards, tables and menus take the "Transition" design,
   and a dark variant (Nuit) follows the device's dark mode.
 - New menu: Tableau de bord, Mon planning, Opérations, Personnel, Logistique, Communication,

@@ -1,12 +1,9 @@
 <?php
 
-use App\Http\Controllers\VehicleController;
 use App\Http\Middleware\RequireFeature;
 use App\Models\User;
 use App\Services\NavigationService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
 use Mockery\MockInterface;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -37,31 +34,6 @@ function vehiculeFakeUser(): User
     $user->shouldReceive('hasPermission')->andReturn(true);
 
     return $user;
-}
-
-/**
- * Bind VehicleController so index() returns the real view rendered with stub
- * data, keeping the assertion at the HTTP/view level without touching the DB.
- */
-function vehiculeStubIndex(): void
-{
-    app()->bind(VehicleController::class, function () {
-        $ctrl = Mockery::mock(VehicleController::class)->makePartial();
-        $page = new LengthAwarePaginator([], 0, 30);
-        $page->setPath('/vehicles');
-        $ctrl->shouldReceive('index')->andReturn(
-            view('vehicle.index', [
-                'items' => $page,
-                'columns' => [],
-                'search' => '',
-                'filtSect' => 0,
-                'status' => 'all',
-                'sections' => Collection::make([]),
-            ])
-        );
-
-        return $ctrl;
-    });
 }
 
 beforeEach(function () {
@@ -105,14 +77,4 @@ test('legacy upd_vehicule.php without params redirects to vehicle.index', functi
         ->assertRedirect(route('vehicle.index'));
 });
 
-// ── Vehicle index (stubbed controller) ──────────────────────────────────────
-
-test('authenticated users can access the vehicle list', function () {
-    vehiculeStubIndex();
-    $this->actingAs(vehiculeFakeUser())->get('/vehicles')->assertStatus(200);
-});
-
-test('vehicle list renders the vehicle.index view', function () {
-    vehiculeStubIndex();
-    $this->actingAs(vehiculeFakeUser())->get('/vehicles')->assertViewIs('vehicle.index');
-});
+// Vehicle index: see VehicleListSearchTest.

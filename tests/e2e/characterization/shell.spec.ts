@@ -297,3 +297,27 @@ test('S9 list search: criteria cards, saved search marker, delete', async ({ bro
     expect(errors).toEqual([]);
     await context.close();
 });
+
+test('S9b Véhicules on the list search: a criterion narrows the list, exports follow it', async ({ browser }, info) => {
+    const { context, page } = await as(browser, personas.logisticien);
+    await page.goto('/vehicles');
+    const ls = page.locator('[data-ob-ls="vehicle"]');
+    const colBtn = ls.getByRole('button', { name: /^Colonnes \d/ });
+    await colBtn.click();
+    await expect(colBtn).toHaveAttribute('aria-expanded', 'true');
+    await expect(ls.locator('.ob-ls-cols-panel')).toBeVisible();
+    await page.screenshot({ path: `storage/e2e/list-search-columns-${info.project.name}.png` });
+    await page.keyboard.press('Escape');
+    await expect(ls.locator('.ob-ls-cols-panel')).toBeHidden();
+    await ls.getByRole('button', { name: 'Critère', exact: true }).click();
+    const card = ls.locator('[data-ob-ls-card]').first();
+    await card.getByLabel('Champ').selectOption('indicatif');
+    await card.getByLabel('Condition').selectOption('contains');
+    await card.getByLabel('Valeur').fill('zz-aucun-vehicule');
+    await ls.getByRole('button', { name: 'Rechercher' }).click();
+    await expect(page).toHaveURL(/c%5B0%5D%5Bf%5D=indicatif/);
+    await expect(page.locator('#vehiculeTable tbody a[href*="/vehicles/"]')).toHaveCount(0);
+    await expect(ls.getByRole('group', { name: 'Exporter' }).getByRole('link', { name: 'Exporter en CSV' }))
+        .toHaveAttribute('href', /vehicles\/export\/csv\?c%5B0%5D/);
+    await context.close();
+});

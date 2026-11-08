@@ -193,9 +193,10 @@
         }
     }
 
-    /* ── Columns: divider tabs on the sheet's top edge. A shown column's tab
-       is part of the sheet; a hidden one sits behind it, recessed. ──────── */
+    /* ── Tab strip on the sheet's top edge: « Colonnes » split tab, export
+       tabs. The columns panel hangs from it, as wide as the sheet. ─────── */
     .ob-ls-tabs {
+        position: relative;
         display: flex;
         flex-wrap: wrap;
         align-items: flex-end;
@@ -208,11 +209,6 @@
         margin-top: 0;
     }
 
-    .ob-ls-tab-strip {
-        display: contents;
-        list-style: none;
-    }
-
     .ob-ls-tab {
         position: relative;
         padding: 0.25rem 0.7rem 0.3rem;
@@ -222,34 +218,150 @@
         background: var(--ob-sheet-under-1);
         color: var(--ob-muted);
         font-size: var(--font-size-sm);
-        cursor: grab;
     }
 
-    .ob-ls-tab:has(.ob-ls-tick:checked) {
-        z-index: 1;
-        padding-bottom: 0.45rem;
+    /* « Colonnes »: one divider tab on the sheet edge opening a folder of
+       column tabs. */
+    .ob-ls-cols {
+        display: flex;
+        gap: 0;
+    }
+
+    /* Split tab: « Colonnes n/m » | reset. */
+    .ob-ls-cols-reset {
+        margin-left: -1px;
+        border-left-style: dashed;
+        border-radius: 0 7px 0 0;
+        color: var(--ob-muted);
+        cursor: pointer;
+    }
+
+    .ob-ls-cols-reset:hover,
+    .ob-ls-cols-reset:focus-visible {
         background: var(--ob-sheet-bg);
+        color: var(--ob-ink);
+    }
+
+    .ob-ls-cols-btn {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
         color: var(--ob-sheet-text);
         font-weight: 600;
+        border-radius: 7px 0 0;
+        cursor: pointer;
     }
 
-    .ob-ls-tab:focus-within {
+    .ob-ls-cols-btn[aria-expanded="true"] {
+        z-index: 21;
+        padding-bottom: 0.45rem;
+        background: var(--ob-sheet-bg);
+    }
+
+    .ob-ls-cols-btn:focus-visible {
         outline: 2px solid var(--ob-focus);
         outline-offset: 1px;
     }
 
-    .ob-ls-tab.is-dragging {
-        opacity: 0.5;
+    .ob-ls-cols-count {
+        color: var(--ob-muted);
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
     }
 
-    .ob-ls-tab label {
+    .ob-ls-cols-panel {
+        position: absolute;
+        z-index: 20;
+        top: calc(100% - 1px);
+        right: 0;
+        left: 0;
+        padding: 0.6rem;
+        border: 1px solid var(--ob-surface-border);
+        border-radius: 0 4px 4px;
+        background: var(--ob-sheet-bg);
+        box-shadow: 0 1px 1px var(--ob-drop), 0 12px 20px -12px var(--ob-drop);
+        color: var(--ob-sheet-text);
+    }
+
+    .ob-ls-col-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        max-height: min(60vh, 22rem);
+        margin: 0;
+        padding: 0.15rem;
+        overflow-y: auto;
+        list-style: none;
+    }
+
+    /* A column = an office name tag: white card, printed colour band on top,
+       name written below. Shown = red band, crisp; hidden = grey band, faded. */
+    .ob-ls-col {
+        --band: var(--ob-muted);
+
+        display: flex;
+        flex-direction: column;
+        min-width: 6.5rem;
+        max-width: 11rem;
+        overflow: hidden;
+        border: 1px solid var(--ob-surface-border);
+        border-radius: 5px;
+        background: var(--ob-sheet-under-1);
+        color: var(--ob-muted);
+        font-size: var(--font-size-sm);
+        opacity: 0.75;
+        cursor: grab;
+        transition: opacity 0.15s ease, translate 0.15s ease;
+    }
+
+    .ob-ls-col:has(.ob-ls-tick:checked) {
+        --band: var(--ob-accent);
+
+        background: var(--ob-sheet-bg);
+        box-shadow: 0 1px 1px var(--ob-drop), 0 3px 5px -3px var(--ob-drop);
+        color: var(--ob-sheet-text);
+        font-weight: 600;
+        opacity: 1;
+        translate: 0 -1px;
+    }
+
+    .ob-ls-col:focus-within {
+        outline: 2px solid var(--ob-focus);
+        outline-offset: 1px;
+    }
+
+    .ob-ls-col.is-dragging {
+        opacity: 0.5;
+        cursor: grabbing;
+    }
+
+    /* The band doubles as the drag grip. */
+    .ob-ls-grip {
+        display: flex;
+        justify-content: center;
+        padding: 0.05rem 0 0.1rem;
+        background: var(--band);
+        color: var(--ob-on-color);
+        font-size: 0.65rem;
+        touch-action: none;
+    }
+
+    .ob-ls-col label {
         display: flex;
         align-items: center;
-        gap: 0.3rem;
-        cursor: inherit;
+        gap: 0.35rem;
+        min-height: 2.1rem;
+        padding: 0.2rem 0.55rem;
+        cursor: pointer;
     }
 
-    /* The box is the tab itself; a pencil tick marks a shown column. */
+    .ob-ls-col-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* The box is the tab itself; an eye marks a shown column. */
     .ob-ls-tick {
         position: absolute;
         opacity: 0;
@@ -279,6 +391,12 @@
         visibility: hidden;
     }
 
+    @media (prefers-reduced-motion: reduce) {
+        .ob-ls-col {
+            transition: none;
+        }
+    }
+
     /* Out tray: export tabs at the far end of the strip. */
     .ob-ls-out {
         display: flex;
@@ -300,11 +418,6 @@
     .ob-ls-out-tab:focus-visible {
         background: var(--ob-sheet-bg);
         color: var(--ob-ink);
-    }
-
-    .ob-ls-tab-reset {
-        color: var(--ob-muted);
-        cursor: pointer;
     }
 
     /* ── Saved searches: a sheet beside the list (the list narrows), with
@@ -362,8 +475,9 @@
         list-style: none;
     }
 
-    /* A flag: solid tip off the paper, translucent body over it, a gloss on
-       top. Shape, length and tilt vary along the list, as when stuck by hand. */
+    /* A flag: one translucent plastic tone (no two-tone tip: its hard edge read
+       as a shadow), a gloss on top. Shape, length and tilt vary along the list,
+       as when stuck by hand. */
     .ob-ls-marker {
         --flag: var(--ob-tape-manoeuvre);
         --tip: 2rem;
@@ -375,7 +489,6 @@
         width: var(--len, 100%);
         padding: 0.3rem 0.6rem 0.3rem calc(var(--tip) - 0.6rem);
         color: var(--ob-tape-text);
-        filter: drop-shadow(0 1px 1px var(--ob-drop));
         rotate: var(--tilt, 0deg);
     }
 
@@ -386,7 +499,7 @@
         border-radius: var(--round, 0);
         background:
             linear-gradient(rgb(255 255 255 / 45%), rgb(255 255 255 / 0%) 45%, rgb(0 0 0 / 6%)),
-            linear-gradient(90deg, var(--flag) var(--tip), color-mix(in srgb, var(--flag) 55%, transparent) var(--tip));
+            color-mix(in srgb, var(--flag) 80%, transparent);
         content: "";
         clip-path: var(--shape, none);
     }
@@ -478,5 +591,4 @@
         padding-top: 0.75rem;
         border-top: 1px dashed var(--ob-sheet-rule);
     }
-
 }
