@@ -3,6 +3,7 @@
 use App\Http\Controllers\UiPreferenceController;
 use App\Http\Middleware\ApplyFavoriteSection;
 use App\Models\User;
+use App\Services\ContextStore;
 use App\Services\FeatureService;
 use App\Services\NotificationSubscriptionService;
 use App\Services\PermissionResolver;
@@ -100,19 +101,19 @@ test('the favorite section is selected once per session when allowed', function 
     DB::table('pompier')->where('P_ID', 7)->update(['P_FAVORITE_SECTION' => 12]);
     $scope = Mockery::mock(SectionScopeService::class);
     $scope->shouldReceive('canChoose')->with(12)->andReturn(true);
-    $middleware = new ApplyFavoriteSection(new PreferenceService, $scope);
+    $middleware = new ApplyFavoriteSection(new PreferenceService, $scope, new ContextStore);
 
     $request = Request::create('/dashboard');
     $request->setLaravelSession($session = app('session.store'));
     $request->setUserResolver(fn () => prefsUser());
 
     $middleware->handle($request, fn () => response('ok'));
-    expect($session->get('hab.section'))->toBe(12);
+    expect((new ContextStore)->get(ContextStore::SECTION))->toBe(12);
 
     // The member switches back to all sections: not overridden again.
-    $session->forget('hab.section');
+    (new ContextStore)->forget(ContextStore::SECTION);
     $middleware->handle($request, fn () => response('ok'));
-    expect($session->has('hab.section'))->toBeFalse();
+    expect((new ContextStore)->has(ContextStore::SECTION))->toBeFalse();
 });
 
 test('a favorite the member can no longer choose is ignored', function () {
@@ -124,8 +125,8 @@ test('a favorite the member can no longer choose is ignored', function () {
     $request->setLaravelSession($session = app('session.store'));
     $request->setUserResolver(fn () => prefsUser());
 
-    (new ApplyFavoriteSection(new PreferenceService, $scope))->handle($request, fn () => response('ok'));
-    expect($session->has('hab.section'))->toBeFalse();
+    (new ApplyFavoriteSection(new PreferenceService, $scope, new ContextStore))->handle($request, fn () => response('ok'));
+    expect((new ContextStore)->has(ContextStore::SECTION))->toBeFalse();
 });
 
 test('notification types list the notification family and validation rights', function () {

@@ -363,7 +363,7 @@ Permissions are resolved through one path only: `App\Services\PermissionResolver
 reached via the model helper:
 
 ```php
-auth()->user()->hasPermission($fid);                  // active section (session ‹hab.section›, default home)
+auth()->user()->hasPermission($fid);                  // active section (ContextStore, default home)
 auth()->user()->hasPermissionInSection($fid, $sId);   // explicit section, ignores active-role filter
 Gate::allows('feature', $fid);                          // same, through the Gate
 ->middleware('permission:'.$fid)                         // RequirePermission middleware, same path

@@ -163,21 +163,19 @@ class PermissionResolver
         }
 
         if ($multiSite) {
-            $s = session('hab.section');
-            if ($s !== null && $s !== '') {
-                return (int) $s;
+            $s = app(ContextStore::class)->get(ContextStore::SECTION);
+            if ($s !== null) {
+                return $s;
             }
         }
 
         return $user->P_SECTION !== null ? (int) $user->P_SECTION : null;
     }
 
-    /** Active single-role filter from session, or null for "all roles". */
+    /** Active single-role filter ({@see ContextStore}), or null for "all roles". */
     public function activeRoleId(User $user): ?int
     {
-        $r = session('hab.role');
-
-        return ($r !== null && $r !== '') ? (int) $r : null;
+        return app(ContextStore::class)->get(ContextStore::ROLE);
     }
 
     /**
@@ -194,9 +192,7 @@ class PermissionResolver
         } catch (\Throwable) {
         }
 
-        $s = session('hab.section');
-
-        return ($s !== null && $s !== '') ? (int) $s : null;
+        return app(ContextStore::class)->get(ContextStore::SECTION);
     }
 
     /**
