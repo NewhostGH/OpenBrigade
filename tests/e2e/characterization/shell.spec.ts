@@ -64,6 +64,19 @@ test('S1b phone: the open account menu grows the panel, Déconnexion is on scree
     await context.close();
 });
 
+test('S1c account menu: links only, no name block, the theme slider at the bottom', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.membre);
+    await page.goto('/dashboard');
+    await openUserMenu(page);
+    const menu = page.locator('.ob-user-menu');
+    await expect(menu.locator('.ob-user-head')).toHaveCount(0);
+    await expect(menu.locator('a[href*="/account/authentification"]')).toHaveCount(0);
+    await expect(menu.getByRole('link', { name: 'Mon profil' })).toBeVisible();
+    await expect(menu.getByRole('link', { name: 'Mes préférences' })).toBeVisible();
+    await expect(menu.locator('> li').last().locator('.ob-theme-slider')).toHaveCount(1);
+    await context.close();
+});
+
 test('S2 rail: the menu folds to icons, groups fly out on hover, it stays folded (desktop)', async ({ browser }, info) => {
     test.skip(!info.project.name.endsWith('desktop'), 'the rail is a desktop state');
     const { context, page } = await as(browser, personas.membre);

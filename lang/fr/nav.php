@@ -51,9 +51,9 @@ return [
 
     // Menu utilisateur
     'my_account' => 'Mon compte',
-    'my_profile' => 'Ma fiche',
+    'my_profile' => 'Mon profil',
     'my_rights' => 'Mes droits',
-    'authentication' => 'Authentification',
+    'my_section' => 'Ma section',
     'my_preferences' => 'Mes préférences',
     'logout' => 'Déconnexion',
     'windows_dock' => 'Fenêtres réduites',

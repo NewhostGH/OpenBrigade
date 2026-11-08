@@ -163,25 +163,19 @@
                         <i class="fas fa-chevron-down ob-chev" aria-hidden="true"></i>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end ob-user-menu">
-                        <li class="ob-user-head">
-                            <span class="ob-user-initials ob-user-initials-lg" aria-hidden="true">{{ $initials }}</span>
-                            <div>
-                                <div class="fw-bold">{{ $user->P_PRENOM }} {{ mb_strtoupper((string) $user->P_NOM) }}</div>
-                                <div class="small text-muted">{{ $activeRoleLabel }}</div>
-                            </div>
-                        </li>
                         <li><a class="dropdown-item" href="{{ route('personnel.show', $user->P_ID) }}"><i class="fas fa-user fa-fw me-1" aria-hidden="true"></i> {{ __('nav.my_profile') }}</a></li>
                         <li><a class="dropdown-item" href="{{ route('my-permissions') }}"><i class="fas fa-id-card fa-fw me-1" aria-hidden="true"></i> {{ __('nav.my_rights') }}</a></li>
-                        <li><a class="dropdown-item" href="{{ route('account.auth') }}"><i class="fas fa-shield-alt fa-fw me-1" aria-hidden="true"></i> {{ __('nav.authentication') }}</a></li>
                         <li><a class="dropdown-item" href="{{ route('personnel.preferences', $user->P_ID) }}"><i class="fas fa-sliders-h fa-fw me-1" aria-hidden="true"></i> {{ __('nav.my_preferences') }}</a></li>
-                        @includeWhen(View::exists('layout._theme-picker'), 'layout._theme-picker')
-                        <li><hr class="dropdown-divider"></li>
+                        @if ($user->P_SECTION && $user->hasPermission(52))
+                            <li><a class="dropdown-item" href="{{ route('organization.sections.show', $user->P_SECTION) }}"><i class="fas fa-sitemap fa-fw me-1" aria-hidden="true"></i> {{ __('nav.my_section') }}</a></li>
+                        @endif
                         <li>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
                                 <button type="submit" class="dropdown-item text-danger"><i class="fas fa-power-off fa-fw me-1" aria-hidden="true"></i> {{ __('nav.logout') }}</button>
                             </form>
                         </li>
+                        @includeWhen(View::exists('layout._theme-picker'), 'layout._theme-picker')
                     </ul>
                 </div>
             </div>
