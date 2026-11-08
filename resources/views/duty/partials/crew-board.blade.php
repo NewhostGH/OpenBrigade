@@ -31,7 +31,7 @@
             </div>
         @endforeach
         <div class="ob-bh ob-pool-head">{{ __('duty.board_pool') }}</div>
-        <div class="ob-pool" @if ($b['canSeat']) data-drop="{{ json_encode($pool) }}" @endif aria-label="{{ __('duty.board_pool') }}">
+        <div class="ob-pool" role="group" @if ($b['canSeat']) data-drop="{{ json_encode($pool) }}" @endif aria-label="{{ __('duty.board_pool') }}">
             @if ($b['canSeat'])@include('duty.partials.drop-here', ['label' => __('duty.board_pool')])@endif
             @foreach ($b['pool'] as $p)
                 @include('duty.partials.magnet', ['person' => $p, 'from' => $pool, 'can' => $b['canSeat']])
