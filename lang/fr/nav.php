@@ -64,10 +64,6 @@ return [
     'window_close' => 'Fermer',
     'window_detach' => 'Ouvrir cette page en fenêtre',
     'window_open' => 'Ouvrir en fenêtre',
-    'theme' => 'Apparence',
-    'theme_auto' => 'Appareil',
-    'theme_transition' => 'Jour',
-    'theme_nuit' => 'Nuit',
 
     // Repli par défaut des libellés de contexte
     'section_fallback' => 'Section',

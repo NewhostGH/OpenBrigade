@@ -48,6 +48,7 @@ return [
     'step_open' => 'Inscriptions',
     'step_done' => 'Bilan',
     'graph' => 'Papier millimétré',
+    'theme_slider' => 'Curseur d\'apparence',
     'org' => ['SDIS', 'Valence', 'Romans'],
     'weekdays' => ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'],
     'table_rows' => [['Martin', 'Valence', 'Actif'], ['Durand', 'Romans', 'Actif'], ['Petit', 'Crest', 'Ancien']],

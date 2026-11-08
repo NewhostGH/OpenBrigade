@@ -152,5 +152,10 @@
         <h2 class="h6">{{ __('gallery.graph') }}</h2>
         <div class="ob-graph p-3" style="height: 8rem"></div>
     </section>
+
+    <section style="max-width: 20rem">
+        <h2 class="h6">{{ __('gallery.theme_slider') }}</h2>
+        <x-ob-theme-slider />
+    </section>
 </div>
 @endsection

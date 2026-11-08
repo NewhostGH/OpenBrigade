@@ -187,6 +187,7 @@ patterns rather than hand-rolling markup.
 | Page bar       | `<x-ob-pagebar :items>` + commands slot (`<x-ob-breadcrumb>` is the old name) | `components/ob-pagebar.blade.php`, `ob-pagebar.css`   |
 | Segmented tabs | `.nav-tabs`, `.ob-segmented`, `.ob-subnav` (same look) | `resources/css/ob-pagebar.css`                       |
 | « Moi / Mon équipe » | `<x-ob-team-switch :team>` on Mon planning pages; controllers use `App\Support\TeamView::team($request, $canSee)` for what is displayed only | `components/ob-team-switch.blade.php`, `app/Support/TeamView.php` |
+| Theme slider   | `<x-ob-theme-slider>` (Jour · Système · Nuit; saves pref 17 via `POST /preferences/ui`, applied at once) | `components/ob-theme-slider.blade.php`, `ob-toggle.css`, `js/ob-sidebar.js` |
 | Fieldset       | `<x-ob-fieldset legend=… help=…>`    | `components/ob-fieldset.blade.php`, `ob-forms.css`                 |
 | Sticky note    | `<x-ob-note title=…>`                | `components/ob-note.blade.php`, `ob-forms.css`                     |
 | Desk objects   | stamp, flap, gauge, board, cork, index, logbook, drawer | `components/ob-*.blade.php`, `ob-objects.css`, `js/ob-objects.js` ([brand-identity.md §7b](brand-identity.md)) |

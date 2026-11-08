@@ -70,3 +70,80 @@
     outline-offset: 2px;
 }
 }
+
+@layer components {
+/* =============================================================================
+   ob-theme-slider: 3-position physical slider (Jour · Système · Nuit), D1.1.
+   A recessed track with a raised knob over the checked stop. Native radios.
+   ============================================================================= */
+
+.ob-theme-slider {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.ob-theme-slider-track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--ob-surface-border);
+    box-shadow: inset 0 1px 3px var(--ob-drop);
+}
+
+.ob-theme-slider-stop {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin: 0;
+    padding: 4px 8px;
+    font-size: var(--font-size-sm);
+    color: var(--ob-muted);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color var(--transition-fast);
+}
+
+.ob-theme-slider-stop input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+:where(.ob-theme-slider-stop):has(input:checked) {
+    color: var(--ob-text);
+}
+
+:where(.ob-theme-slider-stop):has(input:focus-visible) {
+    outline: 2px solid var(--ob-accent);
+    outline-offset: 1px;
+    border-radius: 999px;
+}
+
+/* Knob: a third of the track, moved to the checked stop. */
+.ob-theme-slider-knob {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc((100% - 6px) / 3);
+    border-radius: 999px;
+    background: var(--ob-surface-solid);
+    box-shadow: var(--ob-surface-shadow);
+    transition: transform var(--transition-med);
+}
+
+:where(.ob-theme-slider-track:has(.ob-theme-slider-stop:nth-child(2) input:checked)) .ob-theme-slider-knob {
+    transform: translateX(100%);
+}
+
+:where(.ob-theme-slider-track:has(.ob-theme-slider-stop:nth-child(3) input:checked)) .ob-theme-slider-knob {
+    transform: translateX(200%);
+}
+}

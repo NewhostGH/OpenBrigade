@@ -34,6 +34,8 @@ _Changes landing after 6.0.0 are listed here._
   pointing at a group shows its entries beside it. The pill reads « Toutes » / « Tous » when no
   section or role is chosen. The member search box of the top bar is gone: search from the
   Personnel list.
+- The look is chosen with a three-position slider, Jour · Système · Nuit (Système follows the
+  device). On a phone, the account menu opens in full inside the top panel, without scrolling.
 - Personnel ▸ Trombinoscope: the members as photos, with the list's search and sections.
 - Lists sit on paper sheets, page paths are a pill strip with the page commands beside them, tabs
   are segmented, and dialogs open out of the button you pressed. In a narrow page each row of a

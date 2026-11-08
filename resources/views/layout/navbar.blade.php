@@ -138,7 +138,7 @@
 
                 @if ($quickAdd !== [])
                     <div class="dropdown">
-                        <button class="btn btn-primary ob-round" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                        <button class="btn btn-primary ob-round" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"
                                 title="{{ __('nav.quick_add') }}" aria-label="{{ __('nav.quick_add') }}">
                             <i class="fas fa-plus" aria-hidden="true"></i>
                         </button>
@@ -156,7 +156,7 @@
                 </a>
 
                 <div class="dropdown ms-auto ms-lg-0">
-                    <button class="btn ob-bar-btn ob-user" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="{{ __('nav.my_account') }}">
+                    <button class="btn ob-bar-btn ob-user" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" title="{{ __('nav.my_account') }}">
                         <img src="{{ $user->getAvatarUrl() }}" class="ob-user-avatar" alt="" onerror="this.hidden = true; this.nextElementSibling.hidden = false">
                         <span class="ob-user-avatar ob-user-initials" aria-hidden="true" hidden>{{ $initials }}</span>
                         <span class="d-none d-xl-inline">{{ $user->P_PRENOM }} {{ mb_strtoupper((string) $user->P_NOM) }}</span>

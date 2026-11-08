@@ -376,8 +376,26 @@
             max-width: 560px;
         }
 
-        .ob-navbar-actions .dropdown-menu {
-            position: absolute;
+        /* An open menu takes its own line in the panel, so the panel grows
+           instead of clipping it behind a scroll. */
+        .ob-navbar-actions {
+            flex-wrap: wrap;
+        }
+
+        .ob-navbar-actions > .dropdown {
+            display: contents;
+        }
+
+        .ob-navbar-actions .ob-user {
+            margin-left: auto;
+        }
+
+        .ob-navbar-actions .dropdown-menu.show {
+            position: static;
+            flex: 0 0 100%;
+            order: 1;
+            max-width: none;
+            margin: 0;
         }
     }
 

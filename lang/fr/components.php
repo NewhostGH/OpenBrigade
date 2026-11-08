@@ -19,6 +19,12 @@ return [
     'select_row' => 'Sélectionner la ligne',
     'fold_children' => 'Replier ou déplier les sous-éléments',
 
+    // ob-theme-slider
+    'theme_slider_label' => 'Apparence',
+    'theme_slider_transition' => 'Jour',
+    'theme_slider_auto' => 'Système',
+    'theme_slider_nuit' => 'Nuit',
+
     // ob-commandbar
     'selected_count' => 'sélectionné(s)',
 

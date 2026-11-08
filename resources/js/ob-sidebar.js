@@ -1,5 +1,5 @@
 // Shell behaviors (UI migration plan §2/§4): sidebar rail, menu search,
-// section + role pill, theme picker. Markup: layout/sidebar and layout/navbar.
+// section + role pill, theme slider. Markup: layout/sidebar and layout/navbar.
 
 const root = document.documentElement;
 const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';
@@ -114,25 +114,22 @@ function initContext() {
     });
 }
 
-// ── Theme picker (user menu) ────────────────────────────────────────────────
-function initThemePicker() {
-    const picker = document.querySelector('.ob-theme-picker');
-    if (!picker) return;
-    picker.addEventListener('click', (e) => {
-        const choice = e.target.closest('[data-theme-choice]');
-        if (!choice) return;
-        const theme = choice.dataset.themeChoice;
-        picker.querySelectorAll('[data-theme-choice]').forEach((b) => {
-            b.classList.toggle('active', b === choice);
-            b.setAttribute('aria-pressed', b === choice ? 'true' : 'false');
+// ── Theme slider (x-ob-theme-slider, user menu and Mes préférences) ───────────
+function initThemeSliders() {
+    document.querySelectorAll('.ob-theme-slider').forEach((slider) => {
+        slider.addEventListener('change', (e) => {
+            const theme = e.target.value;
+            if (!theme) return;
+            // Keep every slider on the page in step.
+            document.querySelectorAll(`.ob-theme-slider input[value="${theme}"]`).forEach((i) => { i.checked = true; });
+            root.dataset.themePref = theme;
+            window.obApplyTheme?.();
+            savePreference(slider.dataset.url, { theme });
         });
-        root.dataset.themePref = theme;
-        window.obApplyTheme?.();
-        savePreference(picker.dataset.url, { theme });
     });
 }
 
 initRail();
 initMenuSearch();
 initContext();
-initThemePicker();
+initThemeSliders();

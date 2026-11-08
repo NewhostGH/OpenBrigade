@@ -51,6 +51,19 @@ test('S1 theme: the choice is applied at once and kept after reload', async ({ b
     await context.close();
 });
 
+test('S1b phone: the open account menu grows the panel, Déconnexion is on screen without scrolling', async ({ browser }, info) => {
+    test.skip(!info.project.name.endsWith('phone'), 'the folded panel is a phone and tablet state');
+    const { context, page } = await as(browser, personas.membre);
+    await page.goto('/dashboard');
+    await openUserMenu(page);
+    const logout = page.locator('.ob-user-menu button[type="submit"]');
+    await expect(logout).toBeInViewport();
+    const panel = page.locator('#navbarMain');
+    expect(await panel.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: info.outputPath('account-menu.png') });
+    await context.close();
+});
+
 test('S2 rail: the menu folds to icons, groups fly out on hover, it stays folded (desktop)', async ({ browser }, info) => {
     test.skip(!info.project.name.endsWith('desktop'), 'the rail is a desktop state');
     const { context, page } = await as(browser, personas.membre);
