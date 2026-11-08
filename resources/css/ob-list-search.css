@@ -279,6 +279,29 @@
         visibility: hidden;
     }
 
+    /* Out tray: export tabs at the far end of the strip. */
+    .ob-ls-out {
+        display: flex;
+        gap: 2px;
+        margin-left: auto;
+    }
+
+    .ob-ls-out-tab {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        color: var(--ob-sheet-text);
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .ob-ls-out-tab:hover,
+    .ob-ls-out-tab:focus-visible {
+        background: var(--ob-sheet-bg);
+        color: var(--ob-ink);
+    }
+
     .ob-ls-tab-reset {
         color: var(--ob-muted);
         cursor: pointer;

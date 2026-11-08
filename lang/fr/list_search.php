@@ -50,4 +50,8 @@ return [
     'flash_saved' => 'Recherche « :name » enregistrée.',
     'flash_deleted' => 'Recherche supprimée.',
     'flash_columns' => 'Colonnes enregistrées.',
+    'export' => 'Exporter',
+    'export_xls' => 'Exporter en XLS (Excel)',
+    'export_csv' => 'Exporter en CSV',
+    'export_pdf' => 'Exporter en PDF',
 ];

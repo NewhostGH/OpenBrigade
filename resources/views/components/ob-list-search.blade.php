@@ -73,6 +73,18 @@
         <button type="submit" name="reset" value="1" class="ob-ls-tab ob-ls-tab-reset" title="{{ __('list_search.columns_reset') }}" aria-label="{{ __('list_search.columns_reset') }}">
             <i class="fas fa-rotate-left" aria-hidden="true"></i>
         </button>
+        @if ($exports !== [])
+            {{-- Out tray: exports of what the sheet shows (search, sort, columns). --}}
+            <span class="ob-ls-out" role="group" aria-label="{{ __('list_search.export') }}">
+                @foreach ($exports as $export)
+                    <a class="ob-ls-tab ob-ls-out-tab" href="{{ $export['url'] }}"
+                        title="{{ __('list_search.export_'.$export['format']) }}" aria-label="{{ __('list_search.export_'.$export['format']) }}">
+                        <i class="fas {{ $export['icon'] }}" aria-hidden="true"></i>
+                        <span aria-hidden="true">{{ strtoupper($export['format']) }}</span>
+                    </a>
+                @endforeach
+            </span>
+        @endif
     </form>
     {{ $slot }}
 </div>

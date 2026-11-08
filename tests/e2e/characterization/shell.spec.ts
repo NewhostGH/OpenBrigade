@@ -269,6 +269,8 @@ test('S9 list search: criteria cards, saved search marker, delete', async ({ bro
     await ls.getByRole('button', { name: 'Rechercher' }).click();
     await expect(page).toHaveURL(/c%5B0%5D%5Bf%5D=since/);
     await expect(ls.locator('[data-ob-ls-card]')).toHaveCount(1);
+    await expect(ls.getByRole('group', { name: 'Exporter' }).getByRole('link', { name: 'Exporter en XLS (Excel)' }))
+        .toHaveAttribute('href', /export=xls&c%5B0%5D.*%5Bf%5D=since/);
 
     const name = `e2e-S9-${Date.now()}`;
     await ls.getByRole('button', { name: /Recherches enregistrées/ }).click();

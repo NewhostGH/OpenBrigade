@@ -152,6 +152,16 @@ module to catch it; fix by reverting just the variable name.
 Register the list in `config/list_search.php` (key → class). Routes `list-search.columns|store|apply|star|destroy`
 under `/lists/{list}/…` (any member, own data; `back` = local path only). Saved-search panel pin: `localStorage`
 `ob-ls-pin:{key}`. Call `apply()` inside the list's `buildFilteredQuery()`, so pagination, sort and exports follow the search.
+
+Placing the rest of a list page (replaces `x-ob-toolbar`, rolled out per list in D2.4):
+
+| Item | Place |
+|---|---|
+| Title, « Ajouter » / page buttons | `x-ob-pagebar` (title + commands slot) |
+| Filters, columns | `x-ob-list-search` slip and column tabs |
+| Exports | `x-ob-list-search` props `export-xls-url`, `export-csv-url`, `export-pdf-url`: « out tray » tabs; the links carry `c`, `sort`, `dir` |
+| Count, per page, toggles, bulk actions | `x-ob-commandbar` footer |
+| Card / table switch | none (rows turn into cards on narrow pages) |
 Operator labels: `lang/fr/list_search.php`.
 
 ## 7. Legacy references must be flagged

@@ -56,6 +56,19 @@ test('the component renders criteria cards, column tabs and markers', function (
         ->and(substr_count($html, 'name="show[]" value="since" checked'))->toBe(0);
 });
 
+test('export tabs carry the current search and sort', function () {
+    $this->actingAs(lsUser());
+    request()->merge(['c' => [['f' => 'city', 'o' => 'contains', 'v' => 'Val']], 'sort' => 'name']);
+
+    $html = Blade::render('<x-ob-list-search :list="$l" action="/x" export-xls-url="/x/export/xls" export-csv-url="/x/export/csv?y=1" />', ['l' => new GalleryList]);
+
+    $q = e(http_build_query(['c' => [['f' => 'city', 'o' => 'contains', 'v' => 'Val']], 'sort' => 'name']));
+    expect($html)->toContain('href="/x/export/xls?'.$q.'"')
+        ->toContain('href="/x/export/csv?y=1&amp;'.$q.'"')
+        ->toContain('Exporter en CSV')
+        ->and(str_contains($html, 'fa-file-pdf'))->toBeFalse();
+});
+
 test('columns are saved in order, then reset', function () {
     $this->actingAs(lsUser())
         ->post(route('list-search.columns', 'gallery'), ['order' => ['count', 'name', 'city'], 'show' => ['name', 'count'], 'back' => '/dev/gallery'])

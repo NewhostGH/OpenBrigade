@@ -12,7 +12,8 @@
 
     <section>
         <h2 class="h6">{{ __('gallery.sheet') }} · {{ __('gallery.list_search') }}</h2>
-        <x-ob-list-search :list="$searchList" :action="route('dev.gallery')">
+        <x-ob-list-search :list="$searchList" :action="route('dev.gallery')"
+            :export-xls-url="route('dev.gallery', ['export' => 'xls'])" :export-csv-url="route('dev.gallery', ['export' => 'csv'])">
             <x-ob-commandbar table-id="galleryTable" :total="3">
                 <x-ob-table table-id="galleryTable" :show-select="true" select-id-field="id"
                     :columns="[
