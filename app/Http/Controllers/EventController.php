@@ -595,7 +595,7 @@ class EventController extends Controller
         app(GeocodingService::class)->queue('E', (int) $code);
 
         return redirect()->route('event.show', $code)
-            ->with('success', 'Activité créée avec succès.');
+            ->with('success', __('event.flash_created'));
     }
 
     // ── Edit / Update ─────────────────────────────────────────────────────────
@@ -693,7 +693,7 @@ class EventController extends Controller
         app(GeocodingService::class)->queue('E', (int) $code);
 
         return redirect()->route('event.show', $code)
-            ->with('success', 'Activité mise à jour.');
+            ->with('success', __('event.flash_updated'));
     }
 
     // ── Delete ────────────────────────────────────────────────────────────────
@@ -705,7 +705,7 @@ class EventController extends Controller
         app(EventDeletionService::class)->delete((int) $event->E_CODE);
 
         return redirect()->route('event.index')
-            ->with('success', 'Activité supprimée.');
+            ->with('success', __('event.flash_deleted'));
     }
 
     // ── Participant management ────────────────────────────────────────────────
@@ -730,7 +730,7 @@ class EventController extends Controller
 
         if ($already) {
             return redirect()->route('event.show', [$code, 'tab' => 'personnel'])
-                ->with('error', 'Ce membre est déjà inscrit sur ce créneau.');
+                ->with('error', __('event.flash_already_registered'));
         }
 
         // Photo obligatoire (setting 68): a member without a profile photo
@@ -763,7 +763,7 @@ class EventController extends Controller
         app(EventNotificationService::class)->added((int) $code, (int) $validated['P_ID'], $request->user());
 
         return redirect()->route('event.show', [$code, 'tab' => 'personnel'])
-            ->with('success', 'Participant ajouté.');
+            ->with('success', __('event.flash_participant_added'));
     }
 
     /** The member's own registration block. @return array<string, mixed>|null */
@@ -871,7 +871,7 @@ class EventController extends Controller
         }
 
         return redirect()->route('event.show', [$code, 'tab' => 'personnel'])
-            ->with('success', 'Participation mise à jour.');
+            ->with('success', __('event.flash_participation_updated'));
     }
 
     /** type_paiement id of a cheque: the cheque number is only kept for it. */
@@ -901,7 +901,7 @@ class EventController extends Controller
         }
 
         return redirect()->route('event.show', [$code, 'tab' => 'personnel'])
-            ->with('success', 'Participant retiré.');
+            ->with('success', __('event.flash_participant_removed'));
     }
 
     /**
@@ -959,7 +959,7 @@ class EventController extends Controller
         ]);
 
         return redirect()->route('event.show', [$code, 'tab' => 'equipes'])
-            ->with('success', 'Équipe créée.');
+            ->with('success', __('event.flash_team_created'));
     }
 
     public function teamUpdate(Request $request, string $code, int $ee): RedirectResponse
@@ -984,7 +984,7 @@ class EventController extends Controller
             ]);
 
         return redirect()->route('event.show', [$code, 'tab' => 'equipes'])
-            ->with('success', 'Équipe mise à jour.');
+            ->with('success', __('event.flash_team_updated'));
     }
 
     public function teamDestroy(string $code, int $ee): RedirectResponse
@@ -1003,7 +1003,7 @@ class EventController extends Controller
         });
 
         return redirect()->route('event.show', [$code, 'tab' => 'equipes'])
-            ->with('success', 'Équipe supprimée.');
+            ->with('success', __('event.flash_team_deleted'));
     }
 
     // ── Renforts (reinforcement sub-events) ──────────────────────────────────
@@ -1020,17 +1020,17 @@ class EventController extends Controller
 
         if ($renfort->E_PARENT) {
             return redirect()->route('event.show', [$code, 'tab' => 'renforts'])
-                ->with('error', 'Cet événement est déjà rattaché à un autre événement principal.');
+                ->with('error', __('event.flash_renfort_already_linked'));
         }
         if ($renfort->E_CANCELED) {
             return redirect()->route('event.show', [$code, 'tab' => 'renforts'])
-                ->with('error', 'Cet événement est annulé et ne peut pas être rattaché.');
+                ->with('error', __('event.flash_renfort_cancelled'));
         }
 
         $renfort->update(['E_PARENT' => $event->E_CODE]);
 
         return redirect()->route('event.show', [$code, 'tab' => 'renforts'])
-            ->with('success', 'Renfort rattaché.');
+            ->with('success', __('event.flash_renfort_linked'));
     }
 
     public function reinforcementDetach(string $code, string $renfort): RedirectResponse
@@ -1042,7 +1042,7 @@ class EventController extends Controller
             ->update(['E_PARENT' => null]);
 
         return redirect()->route('event.show', [$code, 'tab' => 'renforts'])
-            ->with('success', 'Renfort détaché.');
+            ->with('success', __('event.flash_renfort_unlinked'));
     }
 
     // ── Vehicle assignment ─────────────────────────────────────────────────────
@@ -1058,13 +1058,13 @@ class EventController extends Controller
         $already = $event->vehicules()->where('vehicule.V_ID', $validated['V_ID'])->exists();
         if ($already) {
             return redirect()->route('event.show', $code)
-                ->with('error', 'Ce véhicule est déjà assigné à cette activité.');
+                ->with('error', __('event.flash_vehicle_already_assigned'));
         }
 
         $event->vehicules()->attach($validated['V_ID']);
 
         return redirect()->route('event.show', $code)
-            ->with('success', 'Véhicule assigné.');
+            ->with('success', __('event.flash_vehicle_assigned'));
     }
 
     public function vehicleDetach(string $code, int $vehicule): RedirectResponse
@@ -1073,7 +1073,7 @@ class EventController extends Controller
         $event->vehicules()->detach($vehicule);
 
         return redirect()->route('event.show', $code)
-            ->with('success', 'Véhicule désassigné.');
+            ->with('success', __('event.flash_vehicle_unassigned'));
     }
 
     // ── Form lookups ─────────────────────────────────────────────────────────
@@ -1241,7 +1241,7 @@ class EventController extends Controller
             ->where('P_ID', $validated['P_ID'])
             ->update(['EE_ID' => $ee]);
 
-        return back()->with('success', 'Participant ajouté à l\'équipe.');
+        return back()->with('success', __('event.flash_team_member_added'));
     }
 
     public function teamAddEquipment(Request $request, string $code, int $ee): RedirectResponse
@@ -1272,7 +1272,7 @@ class EventController extends Controller
             ]);
         }
 
-        return back()->with('success', 'Matériel ajouté à l\'équipe.');
+        return back()->with('success', __('event.flash_team_material_added'));
     }
 
     // ── Participant team quick-assign ────────────────────────────────────────
@@ -1288,7 +1288,7 @@ class EventController extends Controller
             ->where('P_ID', $pid)
             ->update(['EE_ID' => $validated['EE_ID'] ?: null]);
 
-        return back()->with('success', 'Équipe mise à jour.');
+        return back()->with('success', __('event.flash_team_updated'));
     }
 
     // ── Matériel assignment ───────────────────────────────────────────────────
@@ -1309,7 +1309,7 @@ class EventController extends Controller
             ->exists();
 
         if ($already) {
-            return back()->with('error', 'Ce matériel est déjà assigné à cette activité.');
+            return back()->with('error', __('event.flash_material_already_assigned'));
         }
 
         DB::table('evenement_materiel')->insert([
@@ -1319,7 +1319,7 @@ class EventController extends Controller
             'EE_ID' => $validated['EE_ID'] ?: null,
         ]);
 
-        return back()->with('success', 'Matériel assigné.');
+        return back()->with('success', __('event.flash_material_assigned'));
     }
 
     public function equipmentUpdateQty(Request $request, string $code, int $ma): RedirectResponse
@@ -1333,7 +1333,7 @@ class EventController extends Controller
             ->where('MA_ID', $ma)
             ->update(['EM_NB' => $validated['EM_NB']]);
 
-        return back()->with('success', 'Quantité mise à jour.');
+        return back()->with('success', __('event.flash_quantity_updated'));
     }
 
     public function equipmentDetach(string $code, int $ma): RedirectResponse
@@ -1345,7 +1345,7 @@ class EventController extends Controller
             ->where('MA_ID', $ma)
             ->delete();
 
-        return back()->with('success', 'Matériel retiré.');
+        return back()->with('success', __('event.flash_material_removed'));
     }
 
     // ── Exports ───────────────────────────────────────────────────────────────
@@ -1557,7 +1557,7 @@ class EventController extends Controller
         });
 
         return redirect()->route('event.show', $newCode)
-            ->with('success', 'Activité dupliquée avec succès.');
+            ->with('success', __('event.flash_duplicated'));
     }
 
     // ── Shared validation ────────────────────────────────────────────────────
@@ -1723,7 +1723,7 @@ class EventController extends Controller
             }
         });
 
-        return redirect()->route('event.show', $code)->with('success', 'Demande de renfort enregistrée.');
+        return redirect()->route('event.show', $code)->with('success', __('event.flash_renfort_request_saved'));
     }
 
     /**
@@ -1832,7 +1832,7 @@ class EventController extends Controller
             ['NB']
         );
 
-        return back()->with('success', 'Poste requis ajouté.');
+        return back()->with('success', __('event.flash_required_post_added'));
     }
 
     /** Update the required count for a position. */
@@ -1853,7 +1853,7 @@ class EventController extends Controller
                 ->update(['NB' => $nb]);
         }
 
-        return back()->with('success', 'Poste requis mis à jour.');
+        return back()->with('success', __('event.flash_required_post_updated'));
     }
 
     /** Remove a required position from an event. */
@@ -1866,7 +1866,7 @@ class EventController extends Controller
             ->where('E_CODE', $event->E_CODE)->where('EH_ID', 1)->where('PS_ID', $psId)
             ->delete();
 
-        return back()->with('success', 'Poste requis supprimé.');
+        return back()->with('success', __('event.flash_required_post_deleted'));
     }
 
     // ── Event options (groupes + options + dropdown choices) ─────────────────
@@ -1886,7 +1886,7 @@ class EventController extends Controller
             'EOG_ORDER' => $data['EOG_ORDER'] ?? 1,
         ]);
 
-        return back()->with('success', 'Groupe d\'options ajouté.');
+        return back()->with('success', __('event.flash_option_group_added'));
     }
 
     public function optionGroupUpdate(Request $request, string $code, int $groupId): RedirectResponse
@@ -1905,7 +1905,7 @@ class EventController extends Controller
                 'EOG_ORDER' => $data['EOG_ORDER'] ?? 1,
             ]);
 
-        return back()->with('success', 'Groupe mis à jour.');
+        return back()->with('success', __('event.flash_option_group_updated'));
     }
 
     public function optionGroupDestroy(string $code, int $groupId): RedirectResponse
@@ -1922,7 +1922,7 @@ class EventController extends Controller
             ->where('EOG_ID', $groupId)->where('E_CODE', $event->E_CODE)
             ->delete();
 
-        return back()->with('success', 'Groupe supprimé.');
+        return back()->with('success', __('event.flash_option_group_deleted'));
     }
 
     public function optionStore(Request $request, string $code): RedirectResponse
@@ -1953,7 +1953,7 @@ class EventController extends Controller
             ]);
         }
 
-        return back()->with('success', 'Option ajoutée.');
+        return back()->with('success', __('event.flash_option_added'));
     }
 
     public function optionUpdate(Request $request, string $code, int $optionId): RedirectResponse
@@ -1978,7 +1978,7 @@ class EventController extends Controller
                 'EOG_ID' => $data['EOG_ID'] ?: null,
             ]);
 
-        return back()->with('success', 'Option mise à jour.');
+        return back()->with('success', __('event.flash_option_updated'));
     }
 
     public function optionDestroy(string $code, int $optionId): RedirectResponse
@@ -1994,7 +1994,7 @@ class EventController extends Controller
             ->where('EO_ID', $optionId)->where('E_CODE', $event->E_CODE)
             ->delete();
 
-        return back()->with('success', 'Option supprimée.');
+        return back()->with('success', __('event.flash_option_deleted'));
     }
 
     public function dropdownChoiceStore(Request $request, string $code, int $optionId): RedirectResponse
@@ -2016,7 +2016,7 @@ class EventController extends Controller
             'EOD_ORDER' => $data['EOD_ORDER'] ?? 1,
         ]);
 
-        return back()->with('success', 'Choix ajouté.');
+        return back()->with('success', __('event.flash_choice_added'));
     }
 
     public function dropdownChoiceDestroy(string $code, int $optionId, int $choiceId): RedirectResponse
@@ -2029,7 +2029,7 @@ class EventController extends Controller
         DB::table('evenement_option_dropdown')
             ->where('EOD_ID', $choiceId)->where('EO_ID', $optionId)->delete();
 
-        return back()->with('success', 'Choix supprimé.');
+        return back()->with('success', __('event.flash_choice_deleted'));
     }
 
     public function participantChoicesSave(Request $request, string $code, int $pid): RedirectResponse
@@ -2075,7 +2075,7 @@ class EventController extends Controller
             ]);
         }
 
-        return back()->with('success', 'Choix enregistrés.');
+        return back()->with('success', __('event.flash_choices_saved'));
     }
 
     // ── Main courante ─────────────────────────────────────────────────────────
@@ -2107,7 +2107,7 @@ class EventController extends Controller
             'EL_DATE_ADD' => now(),
         ]);
 
-        return back()->with('success', 'Entrée de main courante ajoutée.');
+        return back()->with('success', __('event.flash_log_entry_added'));
     }
 
     public function logUpdate(Request $request, string $code, int $logId): RedirectResponse
@@ -2138,7 +2138,7 @@ class EventController extends Controller
             'EL_UPDATED_BY' => auth()->id(),
         ]);
 
-        return back()->with('success', 'Entrée modifiée.');
+        return back()->with('success', __('event.flash_log_entry_updated'));
     }
 
     public function logDestroy(string $code, int $logId): RedirectResponse
@@ -2152,6 +2152,6 @@ class EventController extends Controller
             return redirect()->route('main-courante.index', ['date' => $day])->with('success', __('main_courante.entry_deleted'));
         }
 
-        return back()->with('success', 'Entrée supprimée.');
+        return back()->with('success', __('event.flash_log_entry_deleted'));
     }
 }
