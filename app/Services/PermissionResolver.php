@@ -234,25 +234,42 @@ class PermissionResolver
         return (bool) ($user->P_SUPERADMIN ?? false);
     }
 
-    /** Active super-admin accounts (excludes blocked and former members). */
+    /**
+     * Super-admin accounts that can still log in: not blocked, not a former
+     * member, no end date, not locked out by the password policy.
+     */
     public function superAdminCount(): int
     {
-        return (int) DB::table('pompier')
+        return count($this->usableSuperAdminIds());
+    }
+
+    /** True when $personId is the only super-admin that can still log in. */
+    public function isLastSuperAdmin(int $personId): bool
+    {
+        $ids = $this->usableSuperAdminIds();
+
+        return $ids === [$personId];
+    }
+
+    /** @return int[] */
+    protected function usableSuperAdminIds(): array
+    {
+        $policy = app(PasswordPolicyService::class);
+
+        return User::query()
             ->where('P_SUPERADMIN', 1)
             ->where('GP_ID', '!=', -1)
             ->where('P_OLD_MEMBER', 0)
-            ->count();
-    }
+            ->whereNull('P_FIN')
+            ->get()
+            ->filter(function (User $user) use ($policy): bool {
+                $max = $policy->policyForUser($user)['max_attempts'];
 
-    /** True when $personId is the only remaining active super-admin. */
-    public function isLastSuperAdmin(int $personId): bool
-    {
-        $isSuper = DB::table('pompier')
-            ->where('P_ID', $personId)
-            ->where('P_SUPERADMIN', 1)
-            ->exists();
-
-        return $isSuper && $this->superAdminCount() <= 1;
+                return $max <= 0 || (int) ($user->P_PASSWORD_FAILURE ?? 0) < $max;
+            })
+            ->map(fn (User $user): int => (int) $user->P_ID)
+            ->values()
+            ->all();
     }
 
     /** @return int[] group ids from ob_personnel_group (excludes the blocked sentinel -1) */

@@ -383,6 +383,9 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Security
 
+- The last super-administrator who can still log in can no longer be removed, given an end
+  date or merged away: a locked-out or blocked super-admin account no longer counts as a spare.
+
 - A member's competences can only be added, changed or removed with the competence's own
   permission in the member's section (or by the member when the competence allows it).
 

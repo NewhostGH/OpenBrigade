@@ -406,8 +406,9 @@ Base habilitation data is owned natively (not back-filled from legacy). SSOT:
 - **Super-admin is the account flag `pompier.P_SUPERADMIN`**, not a group.
   Short-circuits `PermissionResolver::allows()` to ALLOW everything (after
   `isBlocked`), **uncappable** by any section ceiling. At least one always
-  exists; controllers refuse to clear/delete the **last** one
-  (`PermissionResolver::isLastSuperAdmin`). Gate with `isSuperAdmin()`; never
+  exists; controllers refuse to clear, end-date, merge away or delete the **last**
+  one that can log in (`PermissionResolver::isLastSuperAdmin`: blocked, former,
+  end-dated and locked-out accounts do not count). Gate with `isSuperAdmin()`; never
   read `P_SUPERADMIN` directly (use `hasPermission()`).
 - **Four base groups**: Admin, Auditor, User, Guest (reserved ids in
   `config('habilitations.base_groups')`), `is_system`/`isProtected()` so the

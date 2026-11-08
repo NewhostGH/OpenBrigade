@@ -1004,7 +1004,7 @@ class PersonnelController extends Controller
         }
 
         if (! $desired && $this->resolver->isLastSuperAdmin((int) $personnel->P_ID)) {
-            return 'Impossible de retirer le dernier super-administrateur.';
+            return __('personnel.last_superadmin');
         }
 
         $personnel->forceFill(['P_SUPERADMIN' => $desired])->save();
@@ -1933,6 +1933,13 @@ class PersonnelController extends Controller
 
         $validated = $this->coerceLegacyNotNullColumns($validated);
 
+        // The last super-admin who can log in keeps the account open.
+        $lastSuperAdminKept = false;
+        if (! empty($validated['P_FIN']) && $this->resolver->isLastSuperAdmin((int) $personnel->P_ID)) {
+            $validated['P_FIN'] = null;
+            $lastSuperAdminKept = true;
+        }
+
         // Enforce section isolation on edit: an out-of-scope target section
         // is rejected and the member keeps their current one.
         if (! $this->sectionScope->allows((int) $validated['P_SECTION'])) {
@@ -1978,7 +1985,8 @@ class PersonnelController extends Controller
         $this->syncSections($request, $personnel);
         $this->syncRoles($request, $personnel);
         $this->syncGroups($request, $personnel);
-        $warning = $this->syncSuperAdmin($request, $personnel);
+        $warning = $this->syncSuperAdmin($request, $personnel)
+            ?? ($lastSuperAdminKept ? __('personnel.last_superadmin') : null);
         app(GeocodingService::class)->queue('P', (int) $personnel->P_ID);
 
         $redirect = redirect()
@@ -2020,6 +2028,11 @@ class PersonnelController extends Controller
     {
         abort_unless(auth()->user()->hasPermission(2), 403);
         abort_if($personnel->P_ID === $doublon->P_ID, 422, 'Impossible de fusionner une fiche avec elle-même.');
+
+        if (($request->boolean('radier') || $request->boolean('supprimer'))
+            && $this->resolver->isLastSuperAdmin((int) $doublon->P_ID)) {
+            return back()->with('error', __('personnel.last_superadmin'));
+        }
 
         if ($request->boolean('competences')) {
             DB::table('qualification')->where('P_ID', $doublon->P_ID)->update(['P_ID' => $personnel->P_ID]);

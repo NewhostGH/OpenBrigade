@@ -466,4 +466,5 @@ return [
     'qualification_updated' => 'Compétence mise à jour.',
     'qualification_lower_prolonged' => '{1} :count compétence inférieure de la hiérarchie a été prolongée.|[2,*] :count compétences inférieures de la hiérarchie ont été prolongées.',
 
+    'last_superadmin' => 'Impossible : ce compte est le dernier super-administrateur pouvant se connecter.',
 ];
