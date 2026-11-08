@@ -1,0 +1,116 @@
+<?php
+
+use App\Http\Middleware\RequireFeature;
+use App\Models\User;
+use App\Services\FeatureService;
+use App\Services\NavigationService;
+use App\Services\SectionScopeService;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Mockery\MockInterface;
+
+/*
+ * D2.4l: the Cotisations sheet runs on the list search; a save keeps the search.
+ */
+
+beforeEach(function () {
+    (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+    Schema::create('pompier', function ($t): void {
+        $t->integer('P_ID')->primary();
+        foreach (['P_NOM', 'P_PRENOM', 'P_STATUT'] as $c) {
+            $t->string($c)->nullable();
+        }
+        foreach (['P_SECTION', 'TP_ID', 'P_OLD_MEMBER', 'SUSPENDU'] as $c) {
+            $t->integer($c)->default(0);
+        }
+        $t->date('P_DATE_ENGAGEMENT')->nullable();
+        $t->date('P_FIN')->nullable();
+    });
+    Schema::create('personnel_cotisation', function ($t): void {
+        $t->increments('PC_ID');
+        $t->integer('P_ID');
+        $t->integer('ANNEE');
+        $t->string('PERIODE_CODE');
+        $t->date('PC_DATE')->nullable();
+        $t->decimal('MONTANT')->nullable();
+        $t->integer('TP_ID')->default(0);
+        $t->string('COMMENTAIRE')->nullable();
+        $t->integer('REMBOURSEMENT')->default(0);
+    });
+    Schema::create('section', function ($t): void {
+        $t->integer('S_ID');
+        $t->string('S_CODE');
+    });
+    Schema::create('type_paiement', function ($t): void {
+        $t->integer('TP_ID');
+        $t->string('TP_DESCRIPTION');
+    });
+    Schema::create('periode', function ($t): void {
+        $t->string('P_CODE');
+        $t->string('P_DESCRIPTION');
+        $t->integer('P_ORDER')->default(0);
+        $t->string('P_DATE')->nullable();
+    });
+    DB::table('section')->insert(['S_ID' => 1, 'S_CODE' => 'UL']);
+    DB::table('type_paiement')->insert(['TP_ID' => 1, 'TP_DESCRIPTION' => 'Chèque']);
+    DB::table('periode')->insert(['P_CODE' => 'A', 'P_DESCRIPTION' => 'année']);
+    foreach ([
+        ['P_ID' => 1, 'P_NOM' => 'ALBERT', 'P_PRENOM' => 'anne', 'P_STATUT' => 'BEN', 'P_SECTION' => 1, 'TP_ID' => 1],
+        ['P_ID' => 2, 'P_NOM' => 'BERNARD', 'P_PRENOM' => 'bruno', 'P_STATUT' => 'SAL', 'P_SECTION' => 1, 'TP_ID' => 1],
+    ] as $row) {
+        DB::table('pompier')->insert($row);
+    }
+
+    $nav = Mockery::mock(NavigationService::class);
+    $nav->shouldReceive('getNavGroups')->andReturn([]);
+    $nav->shouldReceive('getPinnedShortcuts')->andReturn([]);
+    app()->instance(NavigationService::class, $nav);
+
+    $features = Mockery::mock(FeatureService::class)->makePartial();
+    $features->shouldReceive('isEnabled')->andReturn(false);
+    app()->instance(FeatureService::class, $features);
+
+    $scope = Mockery::mock(SectionScopeService::class)->makePartial();
+    $scope->shouldReceive('apply')->andReturnUsing(fn ($q) => $q);
+    $scope->shouldReceive('baseVisibleSectionIds')->andReturn([1]);
+    $scope->shouldReceive('options')->andReturn([]);
+    $scope->shouldReceive('sectionFilter')->andReturn(null);
+    app()->instance(SectionScopeService::class, $scope);
+
+    /** @var User&MockInterface $user */
+    $user = Mockery::mock(User::class)->makePartial();
+    $user->forceFill(['P_ID' => 7, 'P_NOM' => 'Test', 'P_PRENOM' => 'User', 'P_SECTION' => 1, 'P_ACTIF' => 1]);
+    $user->shouldReceive('hasPermission')->andReturn(true);
+    $user->shouldReceive('hasPermissionInSection')->andReturn(true);
+    $this->actingAs($user);
+    $this->withoutMiddleware([ValidateCsrfToken::class, RequireFeature::class]);
+});
+
+afterEach(function () {
+    foreach (['ob_list_columns', 'ob_saved_search', 'pompier', 'personnel_cotisation', 'section', 'type_paiement', 'periode'] as $t) {
+        Schema::dropIfExists($t);
+    }
+});
+
+test('the sheet shows the list search and every member', function () {
+    $this->get('/dues')->assertOk()->assertViewIs('dues.index')
+        ->assertSee('data-ob-ls="dues"', false)
+        ->assertSee('ALBERT')->assertSee('BERNARD');
+});
+
+test('criteria narrow the sheet and hidden member columns drop out, payment inputs stay', function () {
+    $this->post(route('list-search.columns', 'dues'), ['order' => ['name'], 'show' => ['name'], 'back' => '/dues']);
+
+    $this->get('/dues?'.http_build_query(['c' => [['f' => 'statut', 'o' => 'is', 'v' => 'SAL']]]))
+        ->assertOk()->assertSee('BERNARD')->assertDontSee('ALBERT')
+        ->assertSee('name="montant[2]"', false)
+        ->assertSee('<input type="hidden" name="c[0][f]" value="statut">', false);
+});
+
+test('a save comes back to the same search', function () {
+    $this->post('/dues', ['year' => 2026, 'periode' => 'A', 'people' => [2], 'payments' => [2 => 1], 'montant' => [2 => 30],
+        'c' => [['f' => 'statut', 'o' => 'is', 'v' => 'SAL']]])
+        ->assertRedirect()->assertRedirectContains('c%5B0%5D%5Bf%5D=statut');
+    expect(DB::table('personnel_cotisation')->where('P_ID', 2)->value('MONTANT'))->toEqual(30);
+});

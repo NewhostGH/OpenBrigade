@@ -13,47 +13,21 @@
     }
 @endphp
 
-<x-ob-breadcrumb :items="$crumbs"/>
-
-{{-- ── Page toolbar (full width: title, actions, filters) ──────────────────── --}}
-@php
-    $exportParams = array_filter([
-        'folder' => $folderId ?: null,
-        'section' => $sectionId,
-        'type' => $typeCode === 'ALL' ? null : $typeCode,
-    ], fn ($v) => $v !== null);
-@endphp
-<x-ob-toolbar title="{{ __('document.title') }}" :total="$documents->total()"
-    filter-action="{{ route('document.index') }}" filter-id="docFilter"
-    :columns="$columns" table-id="docTable" :show-card-toggle="true"
-    :export-xls-url="route('document.export', ['format' => 'xlsx'] + $exportParams)"
-    :export-csv-url="route('document.export', ['format' => 'csv'] + $exportParams)">
-
+<x-ob-breadcrumb :items="$crumbs">
     @if ($canManage)
         <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#folderCreateModal">
-            <i class="fas fa-folder-plus me-1"></i> {{ __('document.new_folder') }}
+            <i class="fas fa-folder-plus me-1" aria-hidden="true"></i> {{ __('document.new_folder') }}
         </button>
         <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#docUploadModal">
-            <i class="fas fa-upload me-1"></i> {{ __('document.add_doc') }}
+            <i class="fas fa-upload me-1" aria-hidden="true"></i> {{ __('document.add_doc') }}
         </button>
     @endif
     @if ($canConfig)
-        <a href="{{ route('document.types') }}" class="btn btn-sm btn-outline-secondary" title="{{ __('document.doc_types_title') }}">
-            <i class="fas fa-tags"></i>
+        <a href="{{ route('document.types') }}" class="btn btn-sm btn-outline-secondary" title="{{ __('document.doc_types_title') }}" aria-label="{{ __('document.doc_types_title') }}">
+            <i class="fas fa-tags" aria-hidden="true"></i>
         </a>
     @endif
-
-    <x-slot:filters>
-        <input type="hidden" name="folder" value="{{ $folderId }}">
-        <x-ob-section-select name="section" :selected="$sectionId" auto-submit/>
-        <select name="type" aria-label="{{ __('common.type') }}" class="form-select form-select-sm" onchange="this.form.submit()">
-            <option value="ALL" @selected($typeCode === 'ALL')>{{ __('document.filter_all_types') }}</option>
-            @foreach ($types as $t)
-                <option value="{{ $t->TD_CODE }}" @selected($typeCode === $t->TD_CODE)>{{ $t->TD_LIBELLE }}</option>
-            @endforeach
-        </select>
-    </x-slot:filters>
-</x-ob-toolbar>
+</x-ob-breadcrumb>
 
 <div class="row g-3 mx-1">
 
@@ -74,12 +48,14 @@
     {{-- ── Documents ───────────────────────────────────────────────────────── --}}
     <div class="col-lg-9">
 
-        <x-ob-commandbar table-id="docTable" :total="$documents->total()" total-label="document">
-            <x-ob-table :columns="$columns" :items="$rows" table-id="docTable"
-                empty-text="{{ __('document.empty_folder') }}"/>
-        </x-ob-commandbar>
-
-        <div class="mt-2">{{ $documents->links() }}</div>
+        <x-ob-list-search :list="$searchList" :action="route('document.index')" :keep="['folder', 'section']"
+            :export-xls-url="route('document.export', ['format' => 'xlsx'])" :export-csv-url="route('document.export', ['format' => 'csv'])">
+            <x-ob-commandbar table-id="docTable" :total="$documents->total()" :total-label="__('document.item_label')" :show-sel-count="false">
+                <x-ob-table :columns="$columns" :items="$rows" table-id="docTable" storage-key="docColsV3" :current-order="request('sort')"
+                    empty-text="{{ __('document.empty_folder') }}"/>
+                <x-slot:pagination>{{ $documents->links() }}</x-slot:pagination>
+            </x-ob-commandbar>
+        </x-ob-list-search>
     </div>
 
 </div>

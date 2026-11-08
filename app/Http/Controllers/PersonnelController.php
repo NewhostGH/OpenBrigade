@@ -17,6 +17,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Models\Dues;
 use App\Models\ObGroup;
 use App\Models\ObPersonnelGroup;
@@ -38,6 +39,8 @@ use App\Services\CustomFieldService;
 use App\Services\DiplomaService;
 use App\Services\FeatureService;
 use App\Services\GeocodingService;
+use App\Services\ListSearch\Lists\PersonnelList;
+use App\Services\ListSearch\Lists\QualificationList;
 use App\Services\NotificationSubscriptionService;
 use App\Services\PermissionResolver;
 use App\Services\PersonnelExportService;
@@ -49,6 +52,7 @@ use App\Services\TableExportService;
 use App\Services\UploadSecurityService;
 use App\Support\Audit;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -65,55 +69,52 @@ use Symfony\Component\HttpFoundation\Response;
 
 class PersonnelController extends Controller
 {
+    use UsesListSearch;
+
     public function __construct(
         private readonly FeatureService $features,
         private readonly SectionScopeService $sectionScope,
         private readonly PermissionResolver $resolver,
     ) {}
 
-    public function index(Request $request): View
+    public function index(Request $request, PersonnelList $list): View
     {
-        $position = (string) $request->string('position', 'actif');
-        $search = trim((string) $request->string('q'));
-        $category = (string) $request->string('category', 'INT');
-        $sectionId = $this->sectionScope->sectionFilter($request);
-        $order = (string) $request->string('order', 'P_NOM');
-        $subsections = (bool) $request->integer('subsections', 1);
         $perPage = (int) $request->integer('perPage', 100);
         if (! in_array($perPage, [12, 24, 48, 100, 500], true)) {
             $perPage = 100;
         }
 
-        $items = $this->buildFilteredQuery($request)
+        $items = $this->listSearch($this->buildFilteredQuery($request), $list, $request, fn ($q) => $q->orderBy('pompier.P_NOM'))
             ->with(['section'])
-            ->select([
-                'P_ID', 'P_PHOTO', 'P_CODE', 'P_PRENOM', 'P_NOM', 'P_STATUT', 'P_GRADE',
-                'P_SECTION', 'P_EMAIL', 'P_PHONE', 'P_PHONE2', 'P_CIVILITE',
-                'P_BIRTHDATE', 'P_DATE_ENGAGEMENT', 'P_OLD_MEMBER', 'GP_ID', 'P_FIN',
-                'P_CITY', 'P_ADDRESS', 'P_ZIP_CODE', 'P_PROFESSION', 'P_SEXE',
-                'P_LICENCE', 'P_LICENCE_EXPIRY',
-            ])
+            ->select(self::LIST_SELECT)
             ->paginate($perPage)
             ->withQueryString();
 
         return view('personnel.index', [
             'items' => $items,
-            'columns' => $this->personnelColumns(),
-            'position' => $position,
-            'search' => $search,
-            'category' => $category,
-            'sectionId' => $sectionId,
-            'order' => $order,
-            'subsections' => $subsections,
+            'searchList' => $list,
+            'columns' => $this->shownColumns($list, $this->personnelColumns()),
+            'position' => (string) $request->string('position', 'actif'),
+            'category' => (string) $request->string('category', 'INT'),
             'perPage' => $perPage,
         ]);
     }
+
+    /** Columns read by the list and its exports. */
+    private const LIST_SELECT = [
+        'P_ID', 'P_PHOTO', 'P_CODE', 'P_PRENOM', 'P_NOM', 'P_STATUT', 'P_GRADE',
+        'P_SECTION', 'P_EMAIL', 'P_PHONE', 'P_PHONE2', 'P_CIVILITE',
+        'P_BIRTHDATE', 'P_DATE_ENGAGEMENT', 'P_OLD_MEMBER', 'GP_ID', 'P_FIN',
+        'P_CITY', 'P_ADDRESS', 'P_ZIP_CODE', 'P_PROFESSION', 'P_SEXE',
+        'P_LICENCE', 'P_LICENCE_EXPIRY',
+    ];
 
     /** Personnel ▸ Trombinoscope: the member list as photos (same filters and scope). */
     public function trombinoscope(Request $request): View
     {
         $search = trim((string) $request->string('q'));
-        $items = $this->buildFilteredQuery($request)
+        $items = $this->searchByText($this->buildFilteredQuery($request), $search)
+            ->orderBy('P_NOM')
             ->with(['section'])
             ->select(['P_ID', 'P_PHOTO', 'P_PRENOM', 'P_NOM', 'P_GRADE', 'P_SECTION', 'P_CIVILITE', 'P_SEXE'])
             ->paginate(48)
@@ -134,7 +135,7 @@ class PersonnelController extends Controller
             // ── Always-on columns ──────────────────────────────────────────
             [
                 'key' => 'photo',
-                'label' => 'Photo',
+                'label' => __('personnel.col_photo'),
                 'type' => 'avatar',
                 'value' => fn ($p) => $p->getAvatarUrl(),
                 'imageClass' => 'ob-avatar-sm',
@@ -145,7 +146,8 @@ class PersonnelController extends Controller
             ],
             ...($this->features->isEnabled('grades') ? [[
                 'key' => 'grade',
-                'label' => 'Grade',
+                'sortField' => 'grade',
+                'label' => __('personnel.col_grade'),
                 'type' => 'image',
                 'value' => fn ($p) => route('personnel.grade-image', ['grade' => $p->P_GRADE ?: 'NR']),
                 'imageAlt' => fn ($p) => $p->P_GRADE ?: '',
@@ -159,32 +161,44 @@ class PersonnelController extends Controller
             ]] : []),
             [
                 'key' => 'name',
-                'label' => 'Nom Prénom',
+                'sortField' => 'name',
+                'label' => __('personnel.col_name'),
                 'type' => 'html',
-                'value' => fn ($p) => '<strong style="font-size:var(--font-size-sm);">'
+                'value' => fn ($p) => '<strong>'
                                           .e(strtoupper($p->P_NOM)).' '
                                           .e(ucfirst(mb_strtolower($p->P_PRENOM)))
                                           .'</strong>',
                 'cardShow' => true,
                 'mobile' => true,
                 'alwaysVisible' => true,
-                'exportable' => false, // nom + prénom are always exported separately as two columns
-                'sortField' => 'P_NOM',
+                'exportable' => true,
+                'exportValue' => fn ($p) => strtoupper($p->P_NOM).' '.ucfirst(mb_strtolower($p->P_PRENOM)),
+            ],
+            [
+                'key' => 'prenom',
+                'sortField' => 'prenom',
+                'label' => __('personnel.col_first_name'),
+                'type' => 'text',
+                'value' => fn ($p) => ucfirst(mb_strtolower($p->P_PRENOM)),
+                'mobile' => false,
+                'default' => false,
+                'exportable' => true,
             ],
             // ── Default-visible optional columns ──────────────────────────
             [
                 'key' => 'birthdate',
-                'label' => 'Date naissance',
+                'sortField' => 'birthdate',
+                'label' => __('personnel.col_birthdate'),
                 'type' => 'date',
                 'value' => fn ($p) => $p->P_BIRTHDATE,
                 'mobile' => false,
                 'default' => true,
                 'exportable' => true,
-                'sortField' => 'P_BIRTHDATE',
             ],
             [
                 'key' => 'phone',
-                'label' => 'Téléphone',
+                'sortField' => 'phone',
+                'label' => __('personnel.col_phone'),
                 'type' => 'html',
                 'value' => fn ($p) => implode('<br>', array_filter([$p->P_PHONE, $p->P_PHONE2])) ?: __('common.empty_value'),
                 'mobile' => false,
@@ -194,18 +208,19 @@ class PersonnelController extends Controller
             ],
             [
                 'key' => 'code',
-                'label' => 'Matricule',
+                'sortField' => 'code',
+                'label' => __('personnel.col_code'),
                 'type' => 'text',
                 'value' => fn ($p) => $p->P_CODE,
                 'mobile' => false,
                 'default' => true,
                 'exportable' => true,
-                'sortField' => 'P_CODE',
             ],
             // The home/principal section only means something with several sites.
             ...($this->features->isEnabled('multi_site') ? [[
                 'key' => 'section',
-                'label' => 'Section principale',
+                'sortField' => 'section',
+                'label' => __('personnel.col_section'),
                 'type' => 'text',
                 'value' => fn ($p) => $p->section?->S_CODE ?: __('common.empty_value'),
                 'mobile' => false,
@@ -215,17 +230,18 @@ class PersonnelController extends Controller
             ]] : []),
             [
                 'key' => 'entree',
-                'label' => "Date d'entrée",
+                'sortField' => 'entree',
+                'label' => __('personnel.col_entry'),
                 'type' => 'date',
                 'value' => fn ($p) => $p->P_DATE_ENGAGEMENT,
                 'mobile' => false,
                 'default' => true,
                 'exportable' => true,
-                'sortField' => 'P_DATE_ENGAGEMENT',
             ],
             [
                 'key' => 'statut',
-                'label' => 'Statut',
+                'sortField' => 'statut',
+                'label' => __('personnel.col_status'),
                 'type' => 'badge',
                 'value' => fn ($p) => $p->P_STATUT,
                 'badgeMap' => $statutMap,
@@ -237,7 +253,7 @@ class PersonnelController extends Controller
             ],
             [
                 'key' => 'etat',
-                'label' => 'Position',
+                'label' => __('personnel.col_position'),
                 'type' => 'badge',
                 'value' => fn ($p) => $p->etat,
                 'badgeMap' => config('personnel.etat_badges'),
@@ -248,7 +264,8 @@ class PersonnelController extends Controller
             // ── Hidden-by-default optional columns ────────────────────────
             [
                 'key' => 'email',
-                'label' => 'Email',
+                'sortField' => 'email',
+                'label' => __('personnel.col_email'),
                 'type' => 'text',
                 'value' => fn ($p) => $p->P_EMAIL ?? '',
                 'mobile' => false,
@@ -257,7 +274,8 @@ class PersonnelController extends Controller
             ],
             [
                 'key' => 'phone2',
-                'label' => 'Tél. 2',
+                'sortField' => 'phone2',
+                'label' => __('personnel.col_phone2'),
                 'type' => 'text',
                 'value' => fn ($p) => $p->P_PHONE2 ?? '',
                 'mobile' => false,
@@ -266,7 +284,8 @@ class PersonnelController extends Controller
             ],
             [
                 'key' => 'city',
-                'label' => 'Ville',
+                'sortField' => 'city',
+                'label' => __('personnel.col_city'),
                 'type' => 'text',
                 'value' => fn ($p) => $p->P_CITY ?? '',
                 'mobile' => false,
@@ -278,8 +297,19 @@ class PersonnelController extends Controller
                 ]))),
             ],
             [
+                'key' => 'zip',
+                'sortField' => 'zip',
+                'label' => __('personnel.col_zip'),
+                'type' => 'text',
+                'value' => fn ($p) => $p->P_ZIP_CODE ?? '',
+                'mobile' => false,
+                'default' => false,
+                'exportable' => true,
+            ],
+            [
                 'key' => 'profession',
-                'label' => 'Profession',
+                'sortField' => 'profession',
+                'label' => __('personnel.col_profession'),
                 'type' => 'text',
                 'value' => fn ($p) => $p->P_PROFESSION ?? '',
                 'mobile' => false,
@@ -288,7 +318,8 @@ class PersonnelController extends Controller
             ],
             [
                 'key' => 'sexe',
-                'label' => 'Sexe',
+                'sortField' => 'sexe',
+                'label' => __('personnel.col_sex'),
                 'type' => 'text',
                 'value' => fn ($p) => $p->P_SEXE ?? '',
                 'mobile' => false,
@@ -298,17 +329,18 @@ class PersonnelController extends Controller
             ],
             [
                 'key' => 'fin',
-                'label' => 'Date de fin',
+                'sortField' => 'fin',
+                'label' => __('personnel.col_end'),
                 'type' => 'date',
                 'value' => fn ($p) => $p->P_FIN,
                 'mobile' => false,
                 'default' => false,
                 'exportable' => true,
-                'sortField' => 'P_FIN',
             ],
             [
                 'key' => 'licence',
-                'label' => 'Permis',
+                'sortField' => 'licence',
+                'label' => __('personnel.col_licence'),
                 'type' => 'text',
                 'value' => fn ($p) => $p->P_LICENCE ?? '',
                 'mobile' => false,
@@ -317,7 +349,8 @@ class PersonnelController extends Controller
             ],
             [
                 'key' => 'licenceExpiry',
-                'label' => 'Exp. permis',
+                'sortField' => 'licenceExpiry',
+                'label' => __('personnel.col_licence_expiry'),
                 'type' => 'date',
                 'value' => fn ($p) => $p->P_LICENCE_EXPIRY,
                 'mobile' => false,
@@ -426,21 +459,26 @@ class PersonnelController extends Controller
     /**
      * Qualifications list for the section (expiry tracking).
      */
-    public function qualifications(Request $request): View
+    public function qualifications(Request $request, QualificationList $list): View
     {
         $filter = (string) $request->string('filter', 'all'); // all|expiring|expired
 
-        $items = $this->buildQualificationsQuery($request)->paginate(50)->withQueryString();
+        $items = $this->buildQualificationsQuery($request, $list)->paginate(50)->withQueryString();
 
-        return view('personnel.qualifications', compact('items', 'filter')
-            + ['columns' => $this->qualificationsColumns(), 'canBulk' => app(QualificationService::class)->editablePostes($request->user())->isNotEmpty()]);
+        return view('personnel.qualifications', [
+            'items' => $items,
+            'filter' => $filter,
+            'searchList' => $list,
+            'columns' => $this->shownColumns($list, $this->qualificationsColumns()),
+            'canBulk' => app(QualificationService::class)->editablePostes($request->user())->isNotEmpty(),
+        ]);
     }
 
     /**
-     * Section-scoped qualifications query (with status + filter) shared by the
-     * list and the exports.
+     * Section-scoped qualifications query (status, « Expirant bientôt » /
+     * « Expirées » tabs, list search D2.4e) shared by the list and the exports.
      */
-    private function buildQualificationsQuery(Request $request): Builder
+    private function buildQualificationsQuery(Request $request, QualificationList $list): Builder
     {
         $sectionId = (int) auth()->user()->P_SECTION;
         $filter = (string) $request->string('filter', 'all'); // all|expiring|expired
@@ -453,56 +491,40 @@ class PersonnelController extends Controller
             ->join('poste as ps', 'q.PS_ID', '=', 'ps.PS_ID')
             ->where('p.P_SECTION', $sectionId)
             ->where('p.P_OLD_MEMBER', 0)
-            ->select(
-                'p.P_ID', 'p.P_NOM', 'p.P_PRENOM',
-                'ps.PS_ID', 'ps.TYPE as PS_TYPE',
-                'q.Q_VAL', 'q.Q_EXPIRATION',
-                DB::raw("CASE
-                    WHEN q.Q_EXPIRATION IS NOT NULL AND q.Q_EXPIRATION < '{$today}' THEN 'expired'
-                    WHEN q.Q_EXPIRATION IS NOT NULL AND q.Q_EXPIRATION <= '{$warn30}' THEN 'expiring'
+            ->select('p.P_ID', 'p.P_NOM', 'p.P_PRENOM', 'ps.PS_ID', 'ps.TYPE as PS_TYPE', 'q.Q_VAL', 'q.Q_EXPIRATION')
+            ->selectRaw("CASE
+                    WHEN q.Q_EXPIRATION IS NOT NULL AND q.Q_EXPIRATION < ? THEN 'expired'
+                    WHEN q.Q_EXPIRATION IS NOT NULL AND q.Q_EXPIRATION <= ? THEN 'expiring'
                     ELSE 'ok'
-                END as status")
-            )
-            ->orderBy('p.P_NOM')
-            ->orderBy('p.P_PRENOM')
-            ->orderBy('ps.TYPE');
+                END as status", [$today, $warn30]);
 
         if ($filter === 'expiring') {
-            $query->whereRaw("q.Q_EXPIRATION IS NOT NULL AND q.Q_EXPIRATION > '{$today}' AND q.Q_EXPIRATION <= '{$warn30}'");
+            $query->whereNotNull('q.Q_EXPIRATION')->where('q.Q_EXPIRATION', '>', $today)->where('q.Q_EXPIRATION', '<=', $warn30);
         } elseif ($filter === 'expired') {
-            $query->whereRaw("q.Q_EXPIRATION IS NOT NULL AND q.Q_EXPIRATION < '{$today}'");
+            $query->whereNotNull('q.Q_EXPIRATION')->where('q.Q_EXPIRATION', '<', $today);
         }
 
-        return $query;
+        return $this->listSearch($query, $list, $request,
+            fn ($q) => $q->orderBy('p.P_NOM')->orderBy('p.P_PRENOM')->orderBy('ps.TYPE'));
     }
 
-    /**
-     * Stream the qualifications list as an XLSX download (qualifications_xls.php
-     * parity). Honours the active filter and the ?cols= selection.
-     */
-    public function exportQualificationsXls(Request $request)
+    /** Stream the searched qualifications list (shown columns) as an XLSX download. */
+    public function exportQualificationsXls(Request $request, QualificationList $list)
     {
-        return $this->exportQualifications($request, 'xlsx');
+        return $this->exportQualifications($request, $list, 'xlsx');
     }
 
-    /**
-     * Stream the qualifications list as a CSV download.
-     */
-    public function exportQualificationsCsv(Request $request)
+    /** Stream the searched qualifications list as a CSV download. */
+    public function exportQualificationsCsv(Request $request, QualificationList $list)
     {
-        return $this->exportQualifications($request, 'csv');
+        return $this->exportQualifications($request, $list, 'csv');
     }
 
-    private function exportQualifications(Request $request, string $format)
+    private function exportQualifications(Request $request, QualificationList $list, string $format)
     {
         $service = new TableExportService;
-        // 'personnel' / 'type' are alwaysVisible, so resolveColumns skips them.
-        $columns = $service->resolveColumns($this->qualificationsColumns(), $request, [
-            ['Personnel', fn ($q) => $q->P_PRENOM.' '.strtoupper((string) $q->P_NOM)],
-            ['Type',      fn ($q) => $q->PS_TYPE ?? ''],
-        ]);
-
-        $items = $this->buildQualificationsQuery($request)->get();
+        $columns = $this->exportColumns($list, $this->qualificationsColumns());
+        $items = $this->buildQualificationsQuery($request, $list)->get();
         $filename = 'Qualifications_'.date('Ymd');
 
         return $format === 'csv'
@@ -512,12 +534,24 @@ class PersonnelController extends Controller
 
     private function qualificationsColumns(): array
     {
+        $status = [
+            'expired' => [__('personnel.qual_status_expired'), 'ob-badge-bloqued'],
+            'expiring' => [__('personnel.qual_status_expiring'), 'ob-badge-ben'],
+            'ok' => [__('personnel.qual_status_ok'), 'ob-badge-actif'],
+        ];
+
         return [
-            ['key' => 'personnel', 'label' => 'Personnel', 'type' => 'html', 'value' => fn ($q) => '<a href="'.route('personnel.show', $q->P_ID).'" class="text-decoration-none">'.e($q->P_PRENOM.' '.strtoupper($q->P_NOM)).'</a>', 'alwaysVisible' => true, 'mobile' => true, 'exportable' => true, 'exportValue' => fn ($q) => $q->P_PRENOM.' '.$q->P_NOM],
-            ['key' => 'type', 'label' => 'Type', 'type' => 'text', 'value' => fn ($q) => $q->PS_TYPE ?? __('common.empty_value'), 'alwaysVisible' => true, 'mobile' => true, 'exportable' => true, 'exportValue' => fn ($q) => $q->PS_TYPE ?? ''],
-            ['key' => 'valeur', 'label' => 'Valeur', 'type' => 'text', 'value' => fn ($q) => $q->Q_VAL ?? __('common.empty_value'), 'mobile' => false, 'exportable' => true, 'exportValue' => fn ($q) => $q->Q_VAL ?? ''],
-            ['key' => 'expiration', 'label' => 'Expiration', 'type' => 'date', 'value' => fn ($q) => $q->Q_EXPIRATION, 'mobile' => false, 'exportable' => true, 'exportValue' => fn ($q) => $q->Q_EXPIRATION ? Carbon::parse($q->Q_EXPIRATION)->format('d/m/Y') : ''],
-            ['key' => 'statut', 'label' => 'Statut', 'type' => 'badge', 'value' => fn ($q) => $q->status ?? 'ok', 'badgeMap' => ['expired' => ['Expirée', 'ob-badge-bloqued'], 'expiring' => ['Expire bientôt', 'ob-badge-ben'], 'ok' => ['Valide', 'ob-badge-actif']], 'exportable' => true, 'exportValue' => fn ($q) => $q->status === 'expired' ? 'Expirée' : ($q->status === 'expiring' ? 'Expire bientôt' : 'Valide'), 'mobile' => true],
+            ['key' => 'personnel', 'sortField' => 'personnel', 'label' => __('personnel.qual_col_member'), 'type' => 'html', 'mobile' => true,
+                'value' => fn ($q) => '<a href="'.route('personnel.show', $q->P_ID).'" class="text-decoration-none">'.e($q->P_PRENOM.' '.strtoupper($q->P_NOM)).'</a>',
+                'exportValue' => fn ($q) => $q->P_PRENOM.' '.$q->P_NOM],
+            ['key' => 'type', 'sortField' => 'type', 'label' => __('personnel.qual_col_type'), 'type' => 'text', 'mobile' => true,
+                'value' => fn ($q) => $q->PS_TYPE ?? __('common.empty_value'), 'exportValue' => fn ($q) => $q->PS_TYPE ?? ''],
+            ['key' => 'valeur', 'sortField' => 'valeur', 'label' => __('personnel.qual_col_value'), 'type' => 'text', 'mobile' => false,
+                'value' => fn ($q) => $q->Q_VAL ?? __('common.empty_value'), 'exportValue' => fn ($q) => $q->Q_VAL ?? ''],
+            ['key' => 'expiration', 'sortField' => 'expiration', 'label' => __('personnel.qual_col_expiry'), 'type' => 'date', 'mobile' => false,
+                'value' => fn ($q) => $q->Q_EXPIRATION, 'exportValue' => fn ($q) => $q->Q_EXPIRATION ? Carbon::parse($q->Q_EXPIRATION)->format('d/m/Y') : ''],
+            ['key' => 'statut', 'sortField' => 'statut', 'label' => __('personnel.qual_col_status'), 'type' => 'badge', 'mobile' => true,
+                'value' => fn ($q) => $q->status ?? 'ok', 'badgeMap' => $status, 'exportValue' => fn ($q) => $status[$q->status ?? 'ok'][0]],
         ];
     }
 
@@ -1272,39 +1306,24 @@ class PersonnelController extends Controller
 
     // ── Exports ─────────────────────────────────────────────────────────────────
 
-    public function exportXls(Request $request)
+    public function exportXls(Request $request, PersonnelList $list)
     {
         $service = new TableExportService;
-        $columns = $service->resolveColumns($this->personnelColumns(), $request, [
-            ['Nom',    fn ($p) => strtoupper($p->P_NOM)],
-            ['Prénom', fn ($p) => ucfirst(mb_strtolower($p->P_PRENOM))],
-        ]);
-        $items = $this->buildFilteredQuery($request)->with(['section'])->get($this->exportSelectFields());
+        $columns = $this->exportColumns($list, $this->personnelColumns());
+        $items = $this->listSearch($this->buildFilteredQuery($request), $list, $request, fn ($q) => $q->orderBy('pompier.P_NOM'))
+            ->with(['section'])->get(self::LIST_SELECT);
 
         return $service->toXlsx($columns, $items, 'Personnel_'.date('Ymd'), ['sheetTitle' => 'Personnel']);
     }
 
-    public function exportCsv(Request $request)
+    public function exportCsv(Request $request, PersonnelList $list)
     {
         $service = new TableExportService;
-        $columns = $service->resolveColumns($this->personnelColumns(), $request, [
-            ['Nom',    fn ($p) => strtoupper($p->P_NOM)],
-            ['Prénom', fn ($p) => ucfirst(mb_strtolower($p->P_PRENOM))],
-        ]);
-        $items = $this->buildFilteredQuery($request)->with(['section'])->get($this->exportSelectFields());
+        $columns = $this->exportColumns($list, $this->personnelColumns());
+        $items = $this->listSearch($this->buildFilteredQuery($request), $list, $request, fn ($q) => $q->orderBy('pompier.P_NOM'))
+            ->with(['section'])->get(self::LIST_SELECT);
 
         return $service->toCsv($columns, $items, 'Personnel_'.date('Ymd'));
-    }
-
-    private function exportSelectFields(): array
-    {
-        return [
-            'P_ID', 'P_CODE', 'P_NOM', 'P_PRENOM', 'P_STATUT', 'P_GRADE',
-            'P_SECTION', 'P_EMAIL', 'P_PHONE', 'P_PHONE2',
-            'P_BIRTHDATE', 'P_DATE_ENGAGEMENT', 'P_OLD_MEMBER', 'GP_ID', 'P_FIN',
-            'P_CITY', 'P_ADDRESS', 'P_ZIP_CODE', 'P_PROFESSION', 'P_SEXE',
-            'P_LICENCE', 'P_LICENCE_EXPIRY',
-        ];
     }
 
     public function exportEmailList(Request $request): Response
@@ -1599,22 +1618,15 @@ class PersonnelController extends Controller
 
     // ── Shared query builder (used by index() and the XLS/CSV exports) ─────────
 
-    private function buildFilteredQuery(Request $request)
+    /**
+     * Section-scoped members, narrowed by the « Position » and « Catégorie »
+     * page toggles. The list adds the list search (D2.4d), the photo
+     * directory its name search.
+     */
+    private function buildFilteredQuery(Request $request): EloquentBuilder
     {
         $position = (string) $request->string('position', 'actif');
-        $search = trim((string) $request->string('q'));
         $category = (string) $request->string('category', 'INT');
-        $sectionId = $this->sectionScope->sectionFilter($request);
-        $order = (string) $request->string('order', 'P_NOM');
-        $subsections = (bool) $request->integer('subsections', 1);
-
-        $allowedOrder = [
-            'P_NOM', 'P_PRENOM', 'P_CODE', 'P_STATUT', 'P_GRADE',
-            'P_DATE_ENGAGEMENT', 'P_FIN', 'P_BIRTHDATE',
-        ];
-        if (! in_array($order, $allowedOrder, true)) {
-            $order = 'P_NOM';
-        }
 
         $query = Personnel::query();
 
@@ -1634,27 +1646,19 @@ class PersonnelController extends Controller
             }
         }
 
-        $this->sectionScope->apply($query, 'P_SECTION', $sectionId, $subsections);
+        $this->sectionScope->apply($query, 'P_SECTION', $this->sectionScope->sectionFilter($request), (bool) $request->integer('subsections', 1));
 
+        return $query;
+    }
+
+    private function searchByText(EloquentBuilder $query, string $search): EloquentBuilder
+    {
         if ($search !== '') {
             $query->where(function ($inner) use ($search): void {
-                $inner->where('P_NOM', 'like', "%{$search}%")
-                    ->orWhere('P_PRENOM', 'like', "%{$search}%")
-                    ->orWhere('P_CODE', 'like', "%{$search}%")
-                    ->orWhere('P_EMAIL', 'like', "%{$search}%")
-                    ->orWhere('P_PHONE', 'like', "%{$search}%")
-                    ->orWhere('P_PHONE2', 'like', "%{$search}%")
-                    ->orWhere('P_GRADE', 'like', "%{$search}%")
-                    ->orWhere('P_ADDRESS', 'like', "%{$search}%")
-                    ->orWhere('P_ZIP_CODE', 'like', "%{$search}%")
-                    ->orWhere('P_CITY', 'like', "%{$search}%");
+                foreach (['P_NOM', 'P_PRENOM', 'P_CODE', 'P_EMAIL', 'P_PHONE', 'P_PHONE2', 'P_GRADE', 'P_ADDRESS', 'P_ZIP_CODE', 'P_CITY'] as $col) {
+                    $inner->orWhere($col, 'like', "%{$search}%");
+                }
             });
-        }
-
-        if (in_array($order, ['P_FIN', 'P_DATE_ENGAGEMENT'], true)) {
-            $query->orderByDesc($order);
-        } else {
-            $query->orderBy($order);
         }
 
         return $query;

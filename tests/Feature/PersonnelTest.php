@@ -2,9 +2,11 @@
 
 use App\Http\Controllers\PersonnelController;
 use App\Models\User;
+use App\Services\ListSearch\Lists\GalleryList;
 use App\Services\NavigationService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -47,6 +49,9 @@ function personnelFakeUser(array $attrs = []): User
  */
 function personnelStubIndex(): void
 {
+    if (! Schema::hasTable('ob_list_columns')) {
+        (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+    }
     app()->bind(PersonnelController::class, function () {
         $ctrl = Mockery::mock(PersonnelController::class)->makePartial();
         $page = new LengthAwarePaginator([], 0, 100);
@@ -55,14 +60,10 @@ function personnelStubIndex(): void
             view('personnel.index', [
                 'items' => $page,
                 'columns' => [],
+                'searchList' => new GalleryList,
                 'position' => 'actif',
-                'search' => '',
                 'category' => 'INT',
-                'sectionId' => 0,
-                'order' => 'P_NOM',
-                'subsections' => true,
                 'perPage' => 100,
-                'sectionOptions' => [],
             ])
         );
 
@@ -135,4 +136,9 @@ test('authenticated users can access the personnel list', function () {
 test('personnel index renders the personnel.index view', function () {
     personnelStubIndex();
     $this->actingAs(personnelFakeUser())->get('/personnel')->assertViewIs('personnel.index');
+});
+
+afterEach(function () {
+    Schema::dropIfExists('ob_list_columns');
+    Schema::dropIfExists('ob_saved_search');
 });

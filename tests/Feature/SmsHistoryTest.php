@@ -6,6 +6,8 @@ use App\Services\SectionScopeService;
 use App\Services\SmsHistoryService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -49,8 +51,12 @@ function smsFixtureRow(): object
 
 function smsStubServices(): void
 {
+    if (! Schema::hasTable('ob_list_columns')) {
+        (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+    }
     $scope = Mockery::mock(SectionScopeService::class);
     $scope->shouldReceive('sectionFilter')->andReturn(null);
+    $scope->shouldReceive('baseVisibleSectionIds')->andReturn([1]);
     app()->instance(SectionScopeService::class, $scope);
 
     $page = new LengthAwarePaginator([smsFixtureRow()], 1, 50, 1, ['path' => '/communication/sms-history']);
@@ -63,6 +69,11 @@ function smsStubServices(): void
 beforeEach(function () {
     smsStubNav();
     $this->withoutMiddleware(ValidateCsrfToken::class);
+});
+
+afterEach(function () {
+    Schema::dropIfExists('ob_list_columns');
+    Schema::dropIfExists('ob_saved_search');
 });
 
 // ── Access control ───────────────────────────────────────────────────────────
@@ -104,5 +115,43 @@ test('the SMS history page passes the expected view data', function () {
 
     $this->actingAs(smsFakeUser())
         ->get('/communication/sms-history')
-        ->assertViewHasAll(['items', 'columns', 'from', 'to', 'sectionId']);
+        ->assertViewHasAll(['items', 'columns', 'searchList'])
+        ->assertSee('data-ob-ls="sms_history"', false);
+});
+
+test('the history service applies the list search refinement and the optional range', function () {
+    Schema::create('smslog', function ($t): void {
+        $t->integer('P_ID');
+        $t->integer('S_ID')->default(1);
+        $t->dateTime('S_DATE');
+        $t->integer('S_NB')->default(1);
+        $t->string('S_TEXTE');
+        $t->string('S_PROVIDER')->nullable();
+    });
+    Schema::create('pompier', function ($t): void {
+        $t->integer('P_ID');
+        $t->string('P_NOM');
+        $t->string('P_PRENOM');
+        $t->integer('P_SECTION')->default(1);
+    });
+    Schema::create('section', function ($t): void {
+        $t->integer('S_ID');
+        $t->string('S_CODE');
+    });
+    DB::table('pompier')->insert([['P_ID' => 1, 'P_NOM' => 'A', 'P_PRENOM' => 'a'], ['P_ID' => 2, 'P_NOM' => 'B', 'P_PRENOM' => 'b']]);
+    DB::table('smslog')->insert([
+        ['P_ID' => 1, 'S_DATE' => '2025-06-01 10:00:00', 'S_TEXTE' => 'old'],
+        ['P_ID' => 2, 'S_DATE' => '2026-06-01 10:00:00', 'S_TEXTE' => 'garde ce soir'],
+    ]);
+    $scope = Mockery::mock(SectionScopeService::class);
+    $scope->shouldReceive('apply')->andReturnUsing(fn ($q) => $q);
+    $service = new SmsHistoryService($scope);
+
+    expect($service->history(null, null, null)->total())->toBe(2)
+        ->and($service->history(null, '2026-01-01', null)->total())->toBe(1)
+        ->and($service->history(null, null, null, 50, fn ($q) => $q->where('s.S_TEXTE', 'like', '%garde%'))->items()[0]->P_NOM)->toBe('B');
+
+    foreach (['smslog', 'pompier', 'section'] as $t) {
+        Schema::dropIfExists($t);
+    }
 });

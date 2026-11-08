@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\UsesListSearch;
+use App\Services\ListSearch\Lists\SmsHistoryList;
 use App\Services\SectionScopeService;
 use App\Services\SmsHistoryService;
 use Carbon\Carbon;
@@ -15,25 +17,27 @@ use Illuminate\View\View;
  */
 class SmsHistoryController extends Controller
 {
+    use UsesListSearch;
+
     public function __construct(
         private readonly SmsHistoryService $service,
         private readonly SectionScopeService $scope,
     ) {}
 
-    public function index(Request $request): View
+    public function index(Request $request, SmsHistoryList $list): View
     {
         $sectionId = $this->scope->sectionFilter($request);
-        [$from, $to] = $this->parseRange($request);
+        // Old links may still carry ?from= / ?to=; the list search « Date » replaces them.
+        [$from, $to] = $request->hasAny(['from', 'to']) ? $this->parseRange($request) : [null, null];
         $perPage = min(max($request->integer('perPage', 50), 10), 200);
 
-        $items = $this->service->history($sectionId, $from, $to, $perPage);
+        $items = $this->service->history($sectionId, $from, $to, $perPage,
+            fn ($q) => $this->listSearch($q, $list, $request, fn ($q) => $q->orderByDesc('s.S_DATE')));
 
         return view('communication.sms-history', [
             'items' => $items,
-            'columns' => $this->columns(),
-            'from' => $from,
-            'to' => $to,
-            'sectionId' => $sectionId,
+            'searchList' => $list,
+            'columns' => $this->shownColumns($list, $this->columns()),
         ]);
     }
 
@@ -45,18 +49,18 @@ class SmsHistoryController extends Controller
     private function columns(): array
     {
         return [
-            ['key' => 'name', 'label' => __('communication.sms_col_name'), 'type' => 'html', 'alwaysVisible' => true, 'mobile' => true,
+            ['key' => 'name', 'sortField' => 'name', 'label' => __('communication.sms_col_name'), 'type' => 'html', 'alwaysVisible' => true, 'mobile' => true,
                 'value' => fn ($r) => '<a href="'.route('personnel.show', $r->P_ID).'" class="text-decoration-none fw-semibold">'
                     .e(strtoupper($r->P_NOM ?? '').' '.ucfirst(mb_strtolower($r->P_PRENOM ?? ''))).'</a>'],
-            ['key' => 'section', 'label' => __('communication.sms_col_section'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'section', 'sortField' => 'section', 'label' => __('communication.sms_col_section'), 'type' => 'text', 'mobile' => false,
                 'value' => fn ($r) => $r->recipient_section ?: __('common.empty_value')],
-            ['key' => 'date', 'label' => __('communication.sms_col_date'), 'type' => 'text', 'mobile' => true,
+            ['key' => 'date', 'sortField' => 'date', 'label' => __('communication.sms_col_date'), 'type' => 'text', 'mobile' => true,
                 'value' => fn ($r) => $r->S_DATE ? Carbon::parse($r->S_DATE)->format('d/m/Y H:i') : __('common.empty_value')],
-            ['key' => 'nb', 'label' => __('communication.sms_col_nb'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'nb', 'sortField' => 'nb', 'label' => __('communication.sms_col_nb'), 'type' => 'text', 'mobile' => false,
                 'value' => fn ($r) => (int) $r->S_NB],
-            ['key' => 'account', 'label' => __('communication.sms_col_account'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'account', 'sortField' => 'account', 'label' => __('communication.sms_col_account'), 'type' => 'text', 'mobile' => false,
                 'value' => fn ($r) => trim(($r->account_code ?? '').' - '.($r->S_PROVIDER ?? ''), ' -') ?: __('common.empty_value')],
-            ['key' => 'text', 'label' => __('communication.sms_col_text'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'text', 'sortField' => 'text', 'label' => __('communication.sms_col_text'), 'type' => 'text', 'mobile' => false,
                 'value' => fn ($r) => $r->S_TEXTE ?? ''],
         ];
     }

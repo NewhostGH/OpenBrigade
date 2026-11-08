@@ -13,6 +13,15 @@ return [
     'breadcrumb' => 'Absences / Indisponibilités',
     'col_person' => 'Personnel',
     'col_start' => 'Début',
+    'col_type' => 'Type',
+    'col_end' => 'Fin',
+    'col_status' => 'Statut',
+    'col_comment' => 'Commentaire',
+    'item_label' => 'indisponibilité',
+    'state_pending' => 'En attente',
+    'state_accepted' => 'Acceptée',
+    'state_rejected' => 'Refusée',
+    'state_cancelled' => 'Annulée',
 
     // Onglets de vue
     'tab_section' => 'Ma section',

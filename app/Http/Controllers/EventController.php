@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Models\Event;
 use App\Models\Personnel;
 use App\Models\Section;
@@ -18,6 +19,7 @@ use App\Services\FeatureService;
 use App\Services\GeneralSettingService;
 use App\Services\GeocodingService;
 use App\Services\ICalExportService;
+use App\Services\ListSearch\Lists\EventList;
 use App\Services\MainCouranteService;
 use App\Services\ReinforcementTransmissionService;
 use App\Services\SectionScopeService;
@@ -39,6 +41,8 @@ use Illuminate\View\View;
 
 class EventController extends Controller
 {
+    use UsesListSearch;
+
     /** Activity type of a reinforcement sent to another section's event. */
     public const RENFORT_TYPE = 'REN';
 
@@ -48,37 +52,30 @@ class EventController extends Controller
 
     // ── Event list ────────────────────────────────────────────────────────────
 
-    public function index(Request $request): View
+    public function index(Request $request, EventList $list): View
     {
-        $period = (string) $request->string('period', 'upcoming');
-        $search = trim((string) $request->string('q'));
-        $type = (string) $request->string('type', 'ALL');
-        $filtSect = $this->sectionScope->sectionFilter($request);
+        $perPage = (int) $request->integer('perPage', 50);
+        if (! in_array($perPage, [25, 50, 100, 200], true)) {
+            $perPage = 50;
+        }
+        $items = $this->buildFilteredQuery($request, $list)->paginate($perPage)->withQueryString();
 
-        $items = $this->buildFilteredQuery($request)->paginate(50)->withQueryString();
-
-        // Event types for the filter dropdown
-        $types = DB::table('type_evenement')
-            ->where('TE_CODE', '<>', 'MC')
-            ->orderBy('TE_LIBELLE')
-            ->get(['TE_CODE', 'TE_LIBELLE']);
-
-        $sections = Section::query()->orderBy('S_CODE')->get(['S_ID', 'S_CODE', 'S_DESCRIPTION']);
-
-        return view('event.index', compact(
-            'items', 'period', 'search', 'type', 'filtSect', 'types', 'sections'
-        ) + ['columns' => $this->evenementColumns()]);
+        return view('event.index', [
+            'items' => $items,
+            'searchList' => $list,
+            'period' => (string) $request->string('period', 'upcoming'),
+            'perPage' => $perPage,
+            'columns' => $this->shownColumns($list, $this->evenementColumns()),
+        ]);
     }
 
     /**
-     * Build the section-scoped, period/type/search-filtered event query shared
-     * by the list and the exports. Pagination is applied by the caller.
+     * Section-scoped event query shared by the list and the exports: the
+     * « Période » toggle, then the list search criteria and sort (D2.4f).
      */
-    private function buildFilteredQuery(Request $request): Builder
+    private function buildFilteredQuery(Request $request, EventList $list): Builder
     {
         $period = (string) $request->string('period', 'upcoming');
-        $search = trim((string) $request->string('q'));
-        $type = (string) $request->string('type', 'ALL');
         $filtSect = $this->sectionScope->sectionFilter($request);
 
         $query = Event::query()
@@ -115,10 +112,6 @@ class EventController extends Controller
             default => null, // 'all'
         };
 
-        if ($type !== '' && $type !== 'ALL') {
-            $query->where('evenement.TE_CODE', $type);
-        }
-
         $scope = $this->sectionScope->resolveScope($filtSect);
         if ($scope !== null && $filtSect === null) {
             // As in eBrigade, a member also sees the activities of the sections above
@@ -130,51 +123,27 @@ class EventController extends Controller
             $this->sectionScope->apply($query, 'evenement.S_ID', $filtSect);
         }
 
-        if ($search !== '') {
-            $query->where(function ($q) use ($search): void {
-                $q->where('evenement.E_LIBELLE', 'like', "%{$search}%")
-                    ->orWhere('evenement.E_LIEU', 'like', "%{$search}%")
-                    ->orWhere('evenement.E_CODE', 'like', "%{$search}%");
-            });
-        }
-
-        if ($period === 'past') {
-            $query->orderByDesc('first_date');
-        } else {
-            $query->orderBy('first_date');
-        }
-
-        return $query;
+        return $this->listSearch($query, $list, $request,
+            fn ($q) => $period === 'past' ? $q->orderByDesc('first_date') : $q->orderBy('first_date'));
     }
 
-    /**
-     * Stream the filtered event list as an XLSX download. Honours the active
-     * period / type / section / search filters and the ?cols= selection.
-     */
-    public function exportListXls(Request $request)
+    /** Stream the searched event list (shown columns) as an XLSX download. */
+    public function exportListXls(Request $request, EventList $list)
     {
-        return $this->exportList($request, 'xlsx');
+        return $this->exportList($request, $list, 'xlsx');
     }
 
-    /**
-     * Stream the filtered event list as a CSV download.
-     */
-    public function exportListCsv(Request $request)
+    /** Stream the searched event list as a CSV download. */
+    public function exportListCsv(Request $request, EventList $list)
     {
-        return $this->exportList($request, 'csv');
+        return $this->exportList($request, $list, 'csv');
     }
 
-    private function exportList(Request $request, string $format)
+    private function exportList(Request $request, EventList $list, string $format)
     {
         $service = new TableExportService;
-        // 'activite' is alwaysVisible and 'icon' is non-exportable, so prepend
-        // the activity label/type explicitly to keep the sheet self-describing.
-        $columns = $service->resolveColumns($this->evenementColumns(), $request, [
-            ['Type',     fn ($e) => $e->TE_LIBELLE ?? ''],
-            ['Activité', fn ($e) => $e->E_LIBELLE ?? $e->E_CODE],
-        ]);
-
-        $items = $this->buildFilteredQuery($request)->get();
+        $columns = $this->exportColumns($list, $this->evenementColumns());
+        $items = $this->buildFilteredQuery($request, $list)->get();
         $filename = 'Evenements_'.date('Ymd');
 
         return $format === 'csv'
@@ -212,12 +181,31 @@ class EventController extends Controller
 
     private function evenementColumns(): array
     {
+        $empty = __('common.empty_value');
+        $status = [
+            'CLOSE' => [__('event.status_closed'), 'ob-badge-archive'],
+            'OPEN' => [__('event.status_open'), 'ob-badge-actif'],
+        ];
+
         return [
-            ['key' => 'icon', 'label' => '', 'type' => 'html', 'value' => fn ($e) => '<i class="fas fa-'.self::typeIcon($e->TE_CODE ?? '').'" style="color:var(--ob-muted)" title="'.e($e->TE_LIBELLE ?? '').'"></i>', 'alwaysVisible' => true, 'exportable' => false, 'mobile' => true],
-            ['key' => 'activite', 'label' => 'Activité', 'type' => 'html', 'value' => fn ($e) => '<a href="'.route('event.show', $e->E_CODE).'" class="text-decoration-none fw-semibold">'.e($e->E_LIBELLE ?? $e->E_CODE).'</a>', 'alwaysVisible' => true, 'exportable' => true, 'exportValue' => fn ($e) => $e->E_LIBELLE ?? $e->E_CODE, 'sortField' => 'E_INTITULE', 'mobile' => true],
-            ['key' => 'lieu', 'label' => 'Lieu', 'type' => 'text', 'value' => fn ($e) => $e->E_LIEU ?? __('common.empty_value'), 'mobile' => false, 'exportable' => true, 'exportValue' => fn ($e) => $e->E_LIEU ?? ''],
-            ['key' => 'date', 'label' => 'Date', 'type' => 'html', 'value' => fn ($e) => $e->first_date ? Carbon::parse($e->first_date)->locale('fr')->isoFormat('ddd D MMM YYYY').($e->first_time ? ' <span class="text-muted">'.substr($e->first_time, 0, 5).'</span>' : '') : __('common.empty_value'), 'mobile' => false, 'exportable' => true, 'exportValue' => fn ($e) => $e->first_date ? Carbon::parse($e->first_date)->format('d/m/Y') : ''],
-            ['key' => 'statut', 'label' => 'Statut', 'type' => 'badge', 'value' => fn ($e) => $e->E_CANCELED ? 'ANNULEE' : ($e->E_CLOSED ? 'CLOSE' : 'OPEN'), 'badgeMap' => ['ANNULEE' => ['Annulée', 'ob-badge-bloqued'], 'CLOSE' => ['Clôturée', 'ob-badge-archive'], 'OPEN' => ['Ouverte', 'ob-badge-actif']], 'exportable' => true, 'exportValue' => fn ($e) => $e->E_CANCELED ? 'Annulée' : ($e->E_CLOSED ? 'Clôturée' : 'Ouverte'), 'mobile' => false],
+            ['key' => 'icon', 'label' => '', 'type' => 'html', 'exportable' => false, 'mobile' => true,
+                'value' => fn ($e) => '<i class="fas fa-'.self::typeIcon($e->TE_CODE ?? '').'" style="color:var(--ob-muted)" title="'.e($e->TE_LIBELLE ?? '').'"></i>'],
+            ['key' => 'activite', 'sortField' => 'activite', 'label' => __('event.col_activity'), 'type' => 'html', 'mobile' => true,
+                'value' => fn ($e) => '<a href="'.route('event.show', $e->E_CODE).'" class="text-decoration-none fw-semibold">'.e($e->E_LIBELLE ?? $e->E_CODE).'</a>',
+                'exportValue' => fn ($e) => $e->E_LIBELLE ?? $e->E_CODE],
+            ['key' => 'type', 'sortField' => 'type', 'label' => __('event.col_type'), 'type' => 'text', 'mobile' => false,
+                'value' => fn ($e) => $e->TE_LIBELLE ?? $empty, 'exportValue' => fn ($e) => $e->TE_LIBELLE ?? ''],
+            ['key' => 'lieu', 'sortField' => 'lieu', 'label' => __('event.col_place'), 'type' => 'text', 'mobile' => false,
+                'value' => fn ($e) => $e->E_LIEU ?? $empty, 'exportValue' => fn ($e) => $e->E_LIEU ?? ''],
+            ['key' => 'date', 'sortField' => 'date', 'label' => __('event.col_date'), 'type' => 'html', 'mobile' => false,
+                'value' => fn ($e) => $e->first_date ? e(Carbon::parse($e->first_date)->locale('fr')->isoFormat('ddd D MMM YYYY')).($e->first_time ? ' <span class="text-muted">'.e(substr($e->first_time, 0, 5)).'</span>' : '') : $empty,
+                'exportValue' => fn ($e) => $e->first_date ? Carbon::parse($e->first_date)->format('d/m/Y') : ''],
+            ['key' => 'section', 'sortField' => 'section', 'label' => __('event.col_section'), 'type' => 'text', 'mobile' => false,
+                'value' => fn ($e) => $e->section->S_CODE ?? $empty, 'exportValue' => fn ($e) => $e->section->S_CODE ?? ''],
+            ['key' => 'statut', 'sortField' => 'statut', 'label' => __('event.col_status'), 'type' => 'badge', 'mobile' => false, 'badgeMap' => $status,
+                'value' => fn ($e) => $e->E_CLOSED ? 'CLOSE' : 'OPEN', 'exportValue' => fn ($e) => $status[$e->E_CLOSED ? 'CLOSE' : 'OPEN'][0]],
+            ['key' => 'code', 'sortField' => 'code', 'label' => __('event.col_code'), 'type' => 'text', 'mobile' => false,
+                'value' => fn ($e) => $e->E_CODE, 'exportValue' => fn ($e) => $e->E_CODE],
         ];
     }
 

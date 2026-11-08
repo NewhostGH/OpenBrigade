@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Http\Requests\StoreDocumentRequest;
 use App\Models\Document;
 use App\Models\DocumentFolder;
 use App\Models\ObDocumentAcl;
 use App\Services\DocumentService;
+use App\Services\ListSearch\Lists\DocumentList;
+use App\Services\ListSearch\ListSearchService;
 use App\Services\PhotoService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
@@ -23,12 +26,14 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  */
 class DocumentController extends Controller
 {
+    use UsesListSearch;
+
     public function __construct(
         private readonly DocumentService $documents,
         private readonly SectionScopeService $sectionScope,
     ) {}
 
-    public function index(Request $request): View
+    public function index(Request $request, DocumentList $list, ListSearchService $search): View
     {
         $user = $request->user();
         $sectionId = $this->resolveSectionId($request);
@@ -36,12 +41,12 @@ class DocumentController extends Controller
         $typeCode = $request->string('type', 'ALL')->toString() ?: 'ALL';
 
         $folders = $this->documents->folders($sectionId);
-        $documents = $this->documents->documents($user, $sectionId, $folderId, $typeCode);
+        $documents = $this->documents->documents($user, $sectionId, $folderId, $typeCode, $this->refine($request, $list));
 
         // Explorer listing: the current folder's sub-folders first (only on the
-        // first page), then the paginated documents: folders and files together.
+        // first page, and not while searching), then the paginated documents.
         $rows = collect();
-        if ($documents->currentPage() === 1) {
+        if ($documents->currentPage() === 1 && $search->criteria($list, $request) === []) {
             $rows = $this->documents->subFolders($folders, $folderId)->map(function ($f) use ($user, $sectionId) {
                 $fid = (int) $f->DF_ID;
 
@@ -72,7 +77,8 @@ class DocumentController extends Controller
             'typeCode' => $typeCode,
             'types' => $this->documents->types(),
             'sectionId' => $sectionId,
-            'columns' => $this->columns($sectionId),
+            'searchList' => $list,
+            'columns' => $this->listColumns($list, $sectionId),
             'canManage' => $canManage,
             'canConfig' => $canConfig,
             'canEditAny' => $canManage || $rows->contains(fn ($r) => (bool) ($r->can_write ?? false)),
@@ -130,7 +136,7 @@ class DocumentController extends Controller
     }
 
     /** Export the current folder's documents as XLSX or CSV (visible columns). */
-    public function export(Request $request, string $format)
+    public function export(Request $request, string $format, DocumentList $list)
     {
         abort_unless(in_array($format, ['xlsx', 'csv'], true), 404);
 
@@ -138,12 +144,11 @@ class DocumentController extends Controller
         $folderId = (int) $request->integer('folder', 0);
         $typeCode = $request->string('type', 'ALL')->toString() ?: 'ALL';
 
-        $rows = $this->documents->documentsForExport($sectionId, $folderId, $typeCode);
+        $rows = $this->documents->documentsForExport($sectionId, $folderId, $typeCode,
+            $this->refine($request, $list, fn ($q) => $q->orderBy('d.D_NAME')));
 
         $service = new TableExportService;
-        $columns = $service->resolveColumns($this->columns($sectionId), $request, [
-            ['Nom', fn ($d) => $d->D_NAME],
-        ]);
+        $columns = $this->exportColumns($list, $this->columns($sectionId));
         $filename = 'Documents_'.date('Ymd');
 
         return $format === 'csv'
@@ -268,6 +273,21 @@ class DocumentController extends Controller
             && (int) $document->EL_ID === 0;
     }
 
+    /** List search criteria and sort for the listing query (D2.4j). */
+    private function refine(Request $request, DocumentList $list, ?callable $fallback = null): callable
+    {
+        return fn ($q) => $this->listSearch($q, $list, $request, $fallback ?? fn ($q) => $q->orderByDesc('d.D_CREATED_DATE'));
+    }
+
+    /** The shown columns between the always-on icon and actions. */
+    private function listColumns(DocumentList $list, int $sectionId): array
+    {
+        $all = $this->columns($sectionId);
+        $pinned = fn (string $key) => array_values(array_filter($all, fn ($c) => $c['key'] === $key));
+
+        return [...$pinned('icon'), ...$this->shownColumns($list, $all), ...$pinned('actions')];
+    }
+
     /**
      * Column definitions for the explorer table: rows are sub-folders
      * (is_folder = true) and documents together. Reused by the export.
@@ -283,20 +303,20 @@ class DocumentController extends Controller
                 'value' => fn ($d) => $isFolder($d)
                     ? '<i class="fas fa-folder" style="color:var(--ob-folder)"></i>'
                     : '<i class="fas '.$this->documents->fileIcon($d->D_NAME).'"></i>'],
-            ['key' => 'name', 'label' => 'Nom', 'type' => 'html', 'alwaysVisible' => true, 'mobile' => true, 'cardShow' => true,
+            ['key' => 'name', 'sortField' => 'name', 'label' => __('document.col_name'), 'type' => 'html', 'alwaysVisible' => true, 'mobile' => true, 'cardShow' => true,
                 'value' => fn ($d) => $isFolder($d)
                     ? '<a href="'.e($folderUrl($d)).'" class="fw-semibold text-decoration-none">'.e($d->D_NAME).'</a>'
                     : ($d->can_view
                         ? '<a href="'.e(route('document.download', $d->D_ID)).'" class="text-decoration-none">'.e($d->D_NAME).'</a>'
                         : e($d->D_NAME)),
                 'exportable' => true, 'exportValue' => fn ($d) => $d->D_NAME],
-            ['key' => 'type', 'label' => 'Type', 'type' => 'text', 'mobile' => false,
-                'value' => fn ($d) => $isFolder($d) ? 'Dossier' : ($d->TD_LIBELLE ?? $d->TD_CODE ?? __('common.empty_value')),
-                'exportable' => true, 'exportValue' => fn ($d) => $isFolder($d) ? 'Dossier' : ($d->TD_LIBELLE ?? '')],
-            ['key' => 'created_by', 'label' => 'Ajouté par', 'type' => 'text', 'mobile' => false,
+            ['key' => 'type', 'sortField' => 'type', 'label' => __('document.col_type'), 'type' => 'text', 'mobile' => false,
+                'value' => fn ($d) => $isFolder($d) ? __('document.col_folder') : ($d->TD_LIBELLE ?? $d->TD_CODE ?? __('common.empty_value')),
+                'exportable' => true, 'exportValue' => fn ($d) => $isFolder($d) ? __('document.col_folder') : ($d->TD_LIBELLE ?? '')],
+            ['key' => 'created_by', 'sortField' => 'created_by', 'label' => __('document.col_added_by'), 'type' => 'text', 'mobile' => false,
                 'value' => fn ($d) => $isFolder($d) ? __('common.empty_value') : ($d->created_by_name ?: __('common.empty_value')),
                 'exportable' => true, 'exportValue' => fn ($d) => $isFolder($d) ? '' : ($d->created_by_name ?? '')],
-            ['key' => 'date', 'label' => 'Date', 'type' => 'date', 'mobile' => true,
+            ['key' => 'date', 'sortField' => 'date', 'label' => __('document.col_date'), 'type' => 'date', 'mobile' => true,
                 'value' => fn ($d) => $isFolder($d) ? null : $d->D_CREATED_DATE,
                 'exportable' => true, 'exportValue' => fn ($d) => (! $isFolder($d) && $d->D_CREATED_DATE) ? Carbon::parse($d->D_CREATED_DATE)->format('d/m/Y') : ''],
             ['key' => 'actions', 'label' => '', 'type' => 'html', 'alwaysVisible' => true, 'exportable' => false,

@@ -1,0 +1,113 @@
+<?php
+
+use App\Http\Middleware\RequireFeature;
+use App\Models\User;
+use App\Services\FeatureService;
+use App\Services\NavigationService;
+use App\Services\SectionScopeService;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Mockery\MockInterface;
+
+/*
+ * D2.4g: the Remplacements list runs on the list search; the list and its
+ * exports follow the same criteria, sort and shown columns.
+ */
+
+beforeEach(function () {
+    (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+    Schema::create('remplacement', function ($t): void {
+        $t->integer('R_ID')->primary();
+        foreach (['E_CODE', 'EH_ID', 'REPLACED', 'SUBSTITUTE', 'ACCEPTED', 'APPROVED', 'REJECTED'] as $c) {
+            $t->integer($c)->default(0);
+        }
+        $t->dateTime('REQUEST_DATE')->nullable();
+    });
+    Schema::create('pompier', function ($t): void {
+        $t->integer('P_ID')->primary();
+        $t->string('P_NOM');
+        $t->string('P_PRENOM');
+        $t->integer('P_SECTION')->default(1);
+    });
+    Schema::create('evenement', function ($t): void {
+        $t->integer('E_CODE')->primary();
+        $t->string('E_LIBELLE');
+    });
+    Schema::create('evenement_horaire', function ($t): void {
+        $t->integer('E_CODE');
+        $t->integer('EH_ID');
+        $t->date('EH_DATE_DEBUT');
+    });
+    foreach ([
+        ['P_ID' => 7, 'P_NOM' => 'MOI', 'P_PRENOM' => 'Test'],
+        ['P_ID' => 8, 'P_NOM' => 'DURAND', 'P_PRENOM' => 'Paul'],
+        ['P_ID' => 9, 'P_NOM' => 'MARTIN', 'P_PRENOM' => 'Lise'],
+    ] as $row) {
+        DB::table('pompier')->insert($row);
+    }
+    DB::table('evenement')->insert([['E_CODE' => 1, 'E_LIBELLE' => 'Garde du lundi'], ['E_CODE' => 2, 'E_LIBELLE' => 'Garde du mardi']]);
+    foreach ([
+        ['E_CODE' => 1, 'EH_ID' => 1, 'EH_DATE_DEBUT' => '2026-12-01'],
+        ['E_CODE' => 2, 'EH_ID' => 1, 'EH_DATE_DEBUT' => '2026-12-02'],
+    ] as $row) {
+        DB::table('evenement_horaire')->insert($row);
+    }
+    foreach ([
+        ['R_ID' => 1, 'E_CODE' => 1, 'EH_ID' => 0, 'REPLACED' => 7, 'SUBSTITUTE' => 8, 'APPROVED' => 1, 'REQUEST_DATE' => '2026-11-01 10:00:00'],
+        ['R_ID' => 2, 'E_CODE' => 2, 'EH_ID' => 1, 'REPLACED' => 9, 'SUBSTITUTE' => 7, 'REQUEST_DATE' => '2026-11-02 10:00:00'],
+    ] as $row) {
+        DB::table('remplacement')->insert($row);
+    }
+
+    $nav = Mockery::mock(NavigationService::class);
+    $nav->shouldReceive('getNavGroups')->andReturn([]);
+    $nav->shouldReceive('getPinnedShortcuts')->andReturn([]);
+    app()->instance(NavigationService::class, $nav);
+
+    $features = Mockery::mock(FeatureService::class)->makePartial();
+    $features->shouldReceive('isEnabled')->andReturn(false);
+    app()->instance(FeatureService::class, $features);
+
+    $scope = Mockery::mock(SectionScopeService::class)->makePartial();
+    $scope->shouldReceive('apply')->andReturnUsing(fn ($q) => $q);
+    $scope->shouldReceive('baseVisibleSectionIds')->andReturn([1]);
+    $scope->shouldReceive('options')->andReturn([]);
+    app()->instance(SectionScopeService::class, $scope);
+
+    /** @var User&MockInterface $user */
+    $user = Mockery::mock(User::class)->makePartial();
+    $user->forceFill(['P_ID' => 7, 'P_NOM' => 'Test', 'P_PRENOM' => 'User', 'P_SECTION' => 1, 'P_ACTIF' => 1]);
+    $user->shouldReceive('hasPermission')->andReturn(true);
+    $user->shouldReceive('hasPermissionInSection')->andReturn(true);
+    $this->actingAs($user);
+    $this->withoutMiddleware([ValidateCsrfToken::class, RequireFeature::class]);
+});
+
+afterEach(function () {
+    foreach (['ob_list_columns', 'ob_saved_search', 'remplacement', 'pompier', 'evenement', 'evenement_horaire'] as $t) {
+        Schema::dropIfExists($t);
+    }
+});
+
+test('the list shows the list search and my replacements', function () {
+    $this->get('/replacements')->assertOk()->assertViewIs('replacement.index')
+        ->assertSee('data-ob-ls="replacement"', false)
+        ->assertSee('Garde du lundi')->assertSee('Garde du mardi')
+        ->assertSee('Paul DURAND')->assertSee(__('replacement.status_approved'));
+});
+
+test('criteria narrow the list and the tab survives a search', function () {
+    $this->get('/replacements?'.http_build_query(['tab' => 'section', 'c' => [['f' => 'remplace', 'o' => 'is', 'v' => 'MARTIN']]]))
+        ->assertOk()->assertSee('Garde du mardi')->assertDontSee('Garde du lundi')
+        ->assertSee('<input type="hidden" name="tab" value="section">', false);
+});
+
+test('the CSV export follows the sort and the shown columns', function () {
+    $this->post(route('list-search.columns', 'replacement'), ['order' => ['activite', 'remplacant'], 'show' => ['activite', 'remplacant'], 'back' => '/replacements']);
+
+    $csv = $this->get('/replacements/export/csv?sort=date&dir=asc')->assertOk()->streamedContent();
+
+    expect(strpos($csv, 'lundi'))->toBeLessThan(strpos($csv, 'mardi'));
+    expect($csv)->toContain('Paul DURAND')->and(str_contains($csv, 'Statut'))->toBeFalse();
+});

@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Services\DutyBoardService;
+use App\Services\ListSearch\Lists\OnCallList;
 use App\Services\OnCallService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
@@ -16,6 +18,8 @@ use Illuminate\View\View;
 
 class DutyController extends Controller
 {
+    use UsesListSearch;
+
     public function __construct(
         private readonly SectionScopeService $sectionScope,
         private readonly DutyBoardService $boards,
@@ -130,11 +134,12 @@ class DutyController extends Controller
     /**
      * Astreintes management list: admin view for managing on-call slots.
      */
-    public function onCall(Request $request): View
+    public function onCall(Request $request, OnCallList $list): View
     {
         [$month, $year, $first] = $this->onCallPeriod($request);
 
-        $slots = $this->buildOnCallQuery($request)->paginate(50)->withQueryString();
+        $slots = $this->listSearch($this->buildOnCallQuery($request), $list, $request, fn ($q) => $q->orderBy('a.AS_DEBUT'))
+            ->paginate(50)->withQueryString();
 
         $prevMonth = $month === 1 ? 12 : $month - 1;
         $prevYear = $month === 1 ? $year - 1 : $year;
@@ -146,7 +151,7 @@ class DutyController extends Controller
         return view('duty.on-call', compact(
             'slots', 'month', 'year', 'first', 'board',
             'prevMonth', 'prevYear', 'nextMonth', 'nextYear'
-        ) + ['columns' => $this->onCallColumns()] + $this->trayData($request));
+        ) + ['columns' => $this->shownColumns($list, $this->onCallColumns()), 'searchList' => $list] + $this->trayData($request));
     }
 
     /**
@@ -158,7 +163,7 @@ class DutyController extends Controller
     {
         [$month, $year, $first] = $this->onCallPeriod($request);
 
-        $slots = $this->buildOnCallQuery($request)->get();
+        $slots = $this->buildOnCallQuery($request)->orderBy('a.AS_DEBUT')->get();
 
         return view('duty.on-call-print', compact('slots', 'month', 'year', 'first'));
     }
@@ -204,7 +209,6 @@ class DutyController extends Controller
         $this->sectionScope->apply($query, 'a.S_ID', $filtSect);
 
         return $query->whereBetween('a.AS_DEBUT', [$first->toDateTimeString(), $last->toDateTimeString()])
-            ->orderBy('a.AS_DEBUT')
             ->select(
                 'a.AS_ID', 'a.AS_DEBUT', 'a.AS_FIN',
                 'p.P_ID', 'p.P_NOM', 'p.P_PRENOM',
@@ -215,31 +219,26 @@ class DutyController extends Controller
     /**
      * Stream the month's on-call roster as an XLSX download (guard export).
      */
-    public function exportOnCallXls(Request $request)
+    public function exportOnCallXls(Request $request, OnCallList $list)
     {
-        return $this->exportOnCall($request, 'xlsx');
+        return $this->exportOnCall($request, $list, 'xlsx');
     }
 
     /**
      * Stream the month's on-call roster as a CSV download.
      */
-    public function exportOnCallCsv(Request $request)
+    public function exportOnCallCsv(Request $request, OnCallList $list)
     {
-        return $this->exportOnCall($request, 'csv');
+        return $this->exportOnCall($request, $list, 'csv');
     }
 
-    private function exportOnCall(Request $request, string $format)
+    private function exportOnCall(Request $request, OnCallList $list, string $format)
     {
         [$month, $year] = $this->onCallPeriod($request);
 
         $service = new TableExportService;
-        // 'debut' / 'personnel' are alwaysVisible, so resolveColumns skips them.
-        $columns = $service->resolveColumns($this->onCallColumns(), $request, [
-            ['Début',     fn ($s) => Carbon::parse($s->AS_DEBUT)->format('d/m/Y H:i')],
-            ['Personnel', fn ($s) => $s->P_PRENOM.' '.strtoupper((string) $s->P_NOM)],
-        ]);
-
-        $items = $this->buildOnCallQuery($request)->get();
+        $columns = $this->exportColumns($list, $this->onCallColumns());
+        $items = $this->listSearch($this->buildOnCallQuery($request), $list, $request, fn ($q) => $q->orderBy('a.AS_DEBUT'))->get();
         $filename = 'Astreintes_'.sprintf('%04d-%02d', $year, $month);
 
         return $format === 'csv'
@@ -249,11 +248,19 @@ class DutyController extends Controller
 
     private function onCallColumns(): array
     {
+        $name = fn ($s) => $s->P_PRENOM.' '.strtoupper((string) $s->P_NOM);
+
         return [
-            ['key' => 'debut', 'label' => 'Début', 'type' => 'html', 'value' => fn ($s) => Carbon::parse($s->AS_DEBUT)->locale('fr')->isoFormat('ddd D MMM, HH:mm'), 'alwaysVisible' => true, 'mobile' => true],
-            ['key' => 'fin', 'label' => 'Fin', 'type' => 'text', 'value' => fn ($s) => Carbon::parse($s->AS_FIN)->locale('fr')->isoFormat('ddd D MMM, HH:mm'), 'mobile' => false, 'exportable' => true, 'exportValue' => fn ($s) => Carbon::parse($s->AS_FIN)->format('d/m/Y H:i')],
-            ['key' => 'personnel', 'label' => 'Personnel', 'type' => 'text', 'value' => fn ($s) => $s->P_PRENOM.' '.strtoupper($s->P_NOM), 'alwaysVisible' => true, 'mobile' => true],
-            ['key' => 'role', 'label' => 'Rôle', 'type' => 'text', 'value' => fn ($s) => $s->GP_DESCRIPTION ?? __('common.empty_value'), 'mobile' => false, 'exportable' => true, 'exportValue' => fn ($s) => $s->GP_DESCRIPTION ?? ''],
+            ['key' => 'debut', 'sortField' => 'debut', 'label' => __('duty.on_call_col_start'), 'type' => 'text', 'mobile' => true,
+                'value' => fn ($s) => Carbon::parse($s->AS_DEBUT)->locale('fr')->isoFormat('ddd D MMM, HH:mm'),
+                'exportValue' => fn ($s) => Carbon::parse($s->AS_DEBUT)->format('d/m/Y H:i')],
+            ['key' => 'fin', 'sortField' => 'fin', 'label' => __('duty.on_call_col_end'), 'type' => 'text', 'mobile' => false,
+                'value' => fn ($s) => Carbon::parse($s->AS_FIN)->locale('fr')->isoFormat('ddd D MMM, HH:mm'),
+                'exportValue' => fn ($s) => Carbon::parse($s->AS_FIN)->format('d/m/Y H:i')],
+            ['key' => 'personnel', 'sortField' => 'personnel', 'label' => __('duty.on_call_col_member'), 'type' => 'text', 'mobile' => true,
+                'value' => $name, 'exportValue' => $name],
+            ['key' => 'role', 'sortField' => 'role', 'label' => __('duty.on_call_col_role'), 'type' => 'text', 'mobile' => false,
+                'value' => fn ($s) => $s->GP_DESCRIPTION ?? __('common.empty_value'), 'exportValue' => fn ($s) => $s->GP_DESCRIPTION ?? ''],
         ];
     }
 }

@@ -1,0 +1,85 @@
+<?php
+
+use App\Http\Middleware\RequireFeature;
+use App\Models\User;
+use App\Services\FeatureService;
+use App\Services\NavigationService;
+use App\Services\SectionScopeService;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Mockery\MockInterface;
+
+/*
+ * D2.4k: the Types de documents list runs on the list search.
+ */
+
+beforeEach(function () {
+    (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+    Schema::create('type_document', function ($t): void {
+        $t->string('TD_CODE');
+        $t->string('TD_LIBELLE');
+        $t->integer('TD_SECURITY')->default(0);
+        $t->integer('TD_SYNDICATE')->default(0);
+    });
+    Schema::create('fonctionnalite', function ($t): void {
+        $t->integer('F_ID');
+        $t->string('F_LIBELLE');
+    });
+    DB::table('fonctionnalite')->insert([['F_ID' => 2, 'F_LIBELLE' => 'Gestion du personnel']]);
+    foreach ([
+        ['TD_CODE' => 'PV', 'TD_LIBELLE' => 'Procès-verbal', 'TD_SECURITY' => 2, 'TD_SYNDICATE' => 0],
+        ['TD_CODE' => 'NOTE', 'TD_LIBELLE' => 'Note de service', 'TD_SECURITY' => 0, 'TD_SYNDICATE' => 1],
+    ] as $row) {
+        DB::table('type_document')->insert($row);
+    }
+
+    $nav = Mockery::mock(NavigationService::class);
+    $nav->shouldReceive('getNavGroups')->andReturn([]);
+    $nav->shouldReceive('getPinnedShortcuts')->andReturn([]);
+    app()->instance(NavigationService::class, $nav);
+
+    $features = Mockery::mock(FeatureService::class)->makePartial();
+    $features->shouldReceive('isEnabled')->andReturn(false);
+    app()->instance(FeatureService::class, $features);
+
+    $scope = Mockery::mock(SectionScopeService::class)->makePartial();
+    $scope->shouldReceive('apply')->andReturnUsing(fn ($q) => $q);
+    $scope->shouldReceive('baseVisibleSectionIds')->andReturn([1]);
+    $scope->shouldReceive('options')->andReturn([]);
+    app()->instance(SectionScopeService::class, $scope);
+
+    /** @var User&MockInterface $user */
+    $user = Mockery::mock(User::class)->makePartial();
+    $user->forceFill(['P_ID' => 7, 'P_NOM' => 'Test', 'P_PRENOM' => 'User', 'P_SECTION' => 1, 'P_ACTIF' => 1]);
+    $user->shouldReceive('hasPermission')->andReturn(true);
+    $user->shouldReceive('hasPermissionInSection')->andReturn(true);
+    $this->actingAs($user);
+    $this->withoutMiddleware([ValidateCsrfToken::class, RequireFeature::class]);
+});
+
+afterEach(function () {
+    foreach (['ob_list_columns', 'ob_saved_search', 'type_document', 'fonctionnalite'] as $t) {
+        Schema::dropIfExists($t);
+    }
+});
+
+test('the list shows the list search and every type', function () {
+    $this->get('/documents/types')->assertOk()->assertViewIs('document.types')
+        ->assertSee('data-ob-ls="document_type"', false)
+        ->assertSee('Procès-verbal')->assertSee('Note de service')->assertSee('Gestion du personnel');
+});
+
+test('criteria and sort apply', function () {
+    $this->get('/documents/types?'.http_build_query(['c' => [['f' => 'syndicate', 'o' => 'is', 'v' => '1']]]))
+        ->assertOk()->assertSee('Note de service')->assertDontSee('Procès-verbal');
+    $html = $this->get('/documents/types?sort=code&dir=desc')->assertOk()->getContent();
+    expect(strpos($html, 'Procès-verbal'))->toBeLessThan(strpos($html, 'Note de service'));
+});
+
+test('an option label naming a lang file stays plain text', function () {
+    // « auth » names lang/fr/auth.php: __() returns an array (the monitoring « auth » canal).
+    DB::table('fonctionnalite')->insert(['F_ID' => 3, 'F_LIBELLE' => 'auth']);
+
+    $this->get('/documents/types')->assertOk()->assertSee('>auth</option>', false);
+});

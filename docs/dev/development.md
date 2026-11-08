@@ -291,6 +291,12 @@ host) or `npx playwright test` against a disposable stack: the workflows write d
   `.remote/e2e.sh` runs headed there with one worker (`E2E_LIVE=0` to skip), viewed at
   `http://192.168.100.184:6080/vnc.html`. `.remote/e2e-ui.sh` serves Playwright UI mode
   (`:9400`) for runs you start yourself. Both take `stop`.
+- Login rate limit: the runner clears the `auth` limiter counter of the Playwright host
+  (`E2E_RUNNER_IP`, default the Docker host) before each run, since every project replays the
+  login test.
+- Cancel: `.remote/e2e-cancel.sh` stops the running suite (the `openbrigade_e2e_run` container,
+  or the test in the live screen). A new `.remote/e2e.sh` run also stops a leftover one first:
+  one run at a time, they share `storage/e2e/results`.
 - Each persona logs in once (`storage/e2e/auth`); later runs reuse a saved session that still
   opens the dashboard. When the login rate limit (Sécurité ▸ Renforcement) is hit, the setup
   waits for `Retry-After`.

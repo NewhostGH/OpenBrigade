@@ -8,6 +8,9 @@
          one criterion per dotted line below. ───────────────────────────── --}}
     <form method="GET" action="{{ $action }}" class="ob-ls-card" role="search" aria-label="{{ __('list_search.criteria') }}">
         <i class="fas fa-paperclip ob-ls-clip" aria-hidden="true"></i>
+        @foreach ($kept as $name => $value)
+            <input type="hidden" name="{{ $name }}" value="{{ $value }}">
+        @endforeach
         @if ($sort)
             <input type="hidden" name="sort" value="{{ $sort }}">
             <input type="hidden" name="dir" value="{{ $dir }}">

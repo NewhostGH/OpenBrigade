@@ -321,3 +321,57 @@ test('S9b Véhicules on the list search: a criterion narrows the list, exports f
         .toHaveAttribute('href', /vehicles\/export\/csv\?c%5B0%5D/);
     await context.close();
 });
+
+// D2.4: every list on the list search shows its slip and « Colonnes » panel;
+// a criterion keeps the page toggles (period, tab…) in the URL.
+const searchLists: [string, string, string, string?][] = [
+    ['/equipment', 'equipment', personas.logisticien],
+    ['/consumables?alert=1', 'consumable', personas.logisticien, 'alert=1'],
+    ['/personnel?position=all', 'personnel', personas.chefCentre, 'position=all'],
+    ['/qualifications?filter=expired', 'qualification', personas.chefCentre, 'filter=expired'],
+    ['/events?period=all', 'event', personas.chefCentre, 'period=all'],
+    ['/replacements?tab=section', 'replacement', personas.chefCentre, 'tab=section'],
+    ['/unavailability?status=all', 'unavailability', personas.salarie, 'status=all'],
+    ['/companies', 'company', personas.superadmin],
+    ['/documents', 'document', personas.superadmin],
+    ['/documents/types', 'document_type', personas.superadmin],
+    ['/dues?paid=0', 'dues', personas.superadmin, 'paid=0'],
+    ['/duty/monthly', 'on_call', personas.chefCentre],
+    ['/communication/sms-history', 'sms_history', personas.superadmin],
+    ['/admin/monitoring', 'monitoring_log', personas.superadmin],
+];
+
+test('S9c the lists on the list search: slip, columns panel, toggles kept by a search', async ({ browser }) => {
+    for (const [url, key, login, kept] of searchLists) {
+        const { context, page } = await as(browser, login);
+        const errors: string[] = [];
+        page.on('pageerror', (e) => errors.push(`${url}: ${e.message}`));
+        await page.goto(url);
+        const ls = page.locator(`[data-ob-ls="${key}"]`);
+        await expect(ls, url).toBeVisible();
+        const colBtn = ls.getByRole('button', { name: /^Colonnes \d/ });
+        await colBtn.click();
+        await expect(ls.locator('.ob-ls-cols-panel'), url).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(ls.locator('.ob-ls-cols-panel'), url).toBeHidden();
+        await ls.getByRole('button', { name: 'Critère', exact: true }).click();
+        const card = ls.locator('[data-ob-ls-card]').first();
+        const field = card.getByLabel('Champ');
+        await field.selectOption({ index: 0 });
+        await card.getByLabel('Condition').selectOption({ index: 0 });
+        const value = card.getByLabel('Valeur');
+        if (await value.evaluate((el) => el.tagName === 'SELECT')) {
+            await value.selectOption({ index: 0 });
+        } else {
+            const type = await value.getAttribute('type');
+            await value.fill(type === 'date' ? '2026-01-01' : type === 'number' ? '1' : 'zz');
+        }
+        await ls.getByRole('button', { name: 'Rechercher' }).click();
+        await expect(page, url).toHaveURL(/c%5B0%5D%5Bf%5D=/);
+        if (kept) {
+            await expect(page, url).toHaveURL(new RegExp(kept));
+        }
+        await context.close();
+        expect(errors).toEqual([]);
+    }
+});

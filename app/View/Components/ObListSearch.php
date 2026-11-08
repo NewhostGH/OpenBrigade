@@ -17,7 +17,8 @@ use Illuminate\View\View;
  * book markers in a side panel.
  *
  *   <x-ob-list-search :list="$searchList" :action="route('vehicle.index')"
- *       :export-xls-url="route('vehicle.export.xls')" :export-csv-url="…" :export-pdf-url="…">
+ *       :export-xls-url="route('vehicle.export.xls')" :export-csv-url="…" :export-pdf-url="…"
+ *       :keep="['alert']">
  *       <x-ob-commandbar …>…</x-ob-commandbar>
  *   </x-ob-list-search>
  *
@@ -51,6 +52,9 @@ class ObListSearch extends Component
     /** Current path + query, where saving and picking come back to. */
     public string $back;
 
+    /** @var array<string, string> page params carried by the form and the exports */
+    public array $kept = [];
+
     public function __construct(
         Request $request,
         ListSearchService $search,
@@ -61,9 +65,17 @@ class ObListSearch extends Component
         ?string $exportXlsUrl = null,
         ?string $exportCsvUrl = null,
         ?string $exportPdfUrl = null,
+        array $keep = [],
     ) {
+        // Page params outside the search (a toggle, a period…) survive a search.
+        foreach ($keep as $name) {
+            $value = $request->input($name);
+            if (is_scalar($value) && (string) $value !== '') {
+                $this->kept[$name] = (string) $value;
+            }
+        }
         // Exports follow the current search and sort (the list applies them).
-        $keep = array_filter([
+        $keep = $this->kept + array_filter([
             'c' => $request->input('c'),
             'sort' => $request->input('sort'),
             'dir' => $request->input('dir'),
@@ -88,12 +100,12 @@ class ObListSearch extends Component
             }
             $this->fields[] = [
                 'key' => $field->key,
-                'label' => __($field->label),
+                'label' => self::label($field->label),
                 'type' => $field->type,
                 'ops' => collect($field->operators())->mapWithKeys(fn ($op) => [$op => __("list_search.op_{$op}")])->all(),
                 'options' => $field->type === ListField::BOOL
                     ? ['1' => __('list_search.yes'), '0' => __('list_search.no')]
-                    : collect($field->options)->map(fn ($label) => __($label))->all(),
+                    : collect($field->options)->map(fn ($label) => self::label((string) $label))->all(),
             ];
         }
 
@@ -102,11 +114,11 @@ class ObListSearch extends Component
         $shown = $prefs->columns($list, $pid);
         $all = $search->fieldMap($list);
         foreach ($shown as $k) {
-            $this->columns[] = ['key' => $k, 'label' => __($all[$k]->label), 'shown' => true];
+            $this->columns[] = ['key' => $k, 'label' => self::label($all[$k]->label), 'shown' => true];
         }
         foreach ($all as $k => $field) {
             if (! in_array($k, $shown, true)) {
-                $this->columns[] = ['key' => $k, 'label' => __($field->label), 'shown' => false];
+                $this->columns[] = ['key' => $k, 'label' => self::label($field->label), 'shown' => false];
             }
         }
 
@@ -114,6 +126,18 @@ class ObListSearch extends Component
         $this->sort = is_string($request->input('sort')) ? $request->input('sort') : null;
         $this->dir = $request->input('dir') === 'desc' ? 'desc' : ($this->sort ? 'asc' : null);
         $this->back = '/'.ltrim($request->path(), '/').($request->getQueryString() ? '?'.$request->getQueryString() : '');
+    }
+
+    /**
+     * A label is a translation key or plain text (a DB value such as a type name
+     * or a log level): plain text that happens to name a lang file (« error »)
+     * would come back as an array.
+     */
+    private static function label(string $label): string
+    {
+        $text = __($label);
+
+        return is_string($text) ? $text : $label;
     }
 
     public function render(): View

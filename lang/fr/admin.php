@@ -283,6 +283,7 @@ return [
         'col_context' => 'Contexte',
         'col_route' => 'Route',
         'empty_logs' => 'Aucune entrée de journal.',
+        'item_label' => 'entrée',
         'empty_perf' => 'Aucune requête lente enregistrée.',
 
         // Santé & performance

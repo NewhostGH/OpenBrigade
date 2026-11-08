@@ -17,8 +17,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Models\PaymentType;
-use App\Services\FeatureService;
+use App\Services\ListSearch\ListPreferenceService;
+use App\Services\ListSearch\Lists\DuesList;
 use App\Services\SectionScopeService;
 use App\Services\SepaExportService;
 use App\Services\TableExportService;
@@ -34,6 +36,8 @@ use Illuminate\View\View;
 
 class DuesController extends Controller
 {
+    use UsesListSearch;
+
     private const ALLOWED_ORDERS = [
         'P_NOM', 'P_STATUT', 'P_SECTION', 'TP_DESCRIPTION',
         'PC_DATE', 'PC_ID', 'P_DATE_ENGAGEMENT', 'P_FIN',
@@ -41,7 +45,7 @@ class DuesController extends Controller
 
     private const DESC_ORDERS = ['P_DATE_ENGAGEMENT', 'P_FIN', 'PC_DATE', 'PC_ID'];
 
-    public function index(Request $request)
+    public function index(Request $request, DuesList $list, ListPreferenceService $prefs)
     {
         [$year, $periodeCode, $sectionId, $subsections, $tpId, $paid, $includeOld, $order]
             = $this->parseFilters($request);
@@ -50,7 +54,10 @@ class DuesController extends Controller
         $typesPaiement = PaymentType::orderBy('TP_DESCRIPTION')->get(['TP_ID', 'TP_DESCRIPTION']);
         $periode = $periodes->firstWhere('P_CODE', $periodeCode);
 
-        $items = $this->buildQuery($year, $periodeCode, $periode, $sectionId, $subsections, $tpId, $paid, $includeOld, $order)->get();
+        $items = $this->listSearch(
+            $this->buildQuery($year, $periodeCode, $periode, $sectionId, $subsections, $tpId, $paid, $includeOld),
+            $list, $request, fn ($q) => $this->applyOrder($q, $order),
+        )->get();
 
         return view('dues.index', [
             'items' => $items,
@@ -65,6 +72,8 @@ class DuesController extends Controller
             'order' => $order,
             'periodes' => $periodes,
             'typesPaiement' => $typesPaiement,
+            'searchList' => $list,
+            'shown' => $prefs->columns($list, (int) $request->user()->P_ID),
         ]);
     }
 
@@ -127,13 +136,13 @@ class DuesController extends Controller
             }
         }
 
-        $filters = $request->only(['year', 'periode', 'section', 'subsections', 'type_paiement', 'paid', 'include_old']);
+        $filters = $request->only(['year', 'periode', 'section', 'subsections', 'type_paiement', 'paid', 'include_old', 'c', 'sort', 'dir']);
 
         return redirect()->route('dues.index', $filters)
             ->with('success', "Cotisations enregistrées pour {$num} personne(s). Total : ".Money::format($total));
     }
 
-    public function export(Request $request)
+    public function export(Request $request, DuesList $list)
     {
         [$year, $periodeCode, $sectionId, $subsections, $tpId, $paid, $includeOld, $order]
             = $this->parseFilters($request);
@@ -141,20 +150,26 @@ class DuesController extends Controller
         $periodes = DB::table('periode')->orderBy('P_ORDER')->get();
         $periode = $periodes->firstWhere('P_CODE', $periodeCode);
 
-        $rows = $this->buildQuery($year, $periodeCode, $periode, $sectionId, $subsections, $tpId, $paid, $includeOld, $order)->get();
+        $rows = $this->listSearch(
+            $this->buildQuery($year, $periodeCode, $periode, $sectionId, $subsections, $tpId, $paid, $includeOld),
+            $list, $request, fn ($q) => $this->applyOrder($q, $order),
+        )->get();
 
+        // The member columns the user shows, in order, then the payment columns.
+        $member = [
+            'name' => [__('dues.col_name'), fn ($r) => strtoupper($r->P_NOM).' '.ucfirst(strtolower($r->P_PRENOM))],
+            'statut' => [__('dues.col_status'), fn ($r) => $r->P_STATUT],
+            'section' => [__('dues.col_section'), fn ($r) => $r->S_CODE],
+            'entree' => [__('dues.col_entry'), fn ($r) => $r->P_DATE_ENGAGEMENT ? Carbon::parse($r->P_DATE_ENGAGEMENT)->format('d/m/Y') : ''],
+            'fin' => [__('dues.col_exit'), fn ($r) => $r->P_FIN ? Carbon::parse($r->P_FIN)->format('d/m/Y') : ''],
+        ];
+        $shown = array_filter(app(ListPreferenceService::class)->columns($list, (int) $request->user()->P_ID), fn ($k) => isset($member[$k]));
         $columns = [
-            ['Nom Prénom',  fn ($r) => strtoupper($r->P_NOM).' '.ucfirst(strtolower($r->P_PRENOM))],
-            ['Statut',      fn ($r) => $r->P_STATUT],
-            // Only meaningful with several sites.
-            ...(app(FeatureService::class)->isEnabled('multi_site')
-                ? [['Section', fn ($r) => $r->S_CODE]] : []),
-            ['Entrée',      fn ($r) => $r->P_DATE_ENGAGEMENT ? Carbon::parse($r->P_DATE_ENGAGEMENT)->format('d/m/Y') : ''],
-            ['Sortie',      fn ($r) => $r->P_FIN ? Carbon::parse($r->P_FIN)->format('d/m/Y') : ''],
-            ['Payé',        fn ($r) => $r->PC_DATE ? 'Oui' : 'Non'],
-            ['Montant',     fn ($r) => $r->MONTANT ?? ''],
-            ['Date payé',   fn ($r) => $r->PC_DATE ? Carbon::parse($r->PC_DATE)->format('d/m/Y') : ''],
-            ['Commentaire', fn ($r) => $r->COMMENTAIRE ?? ''],
+            ...array_map(fn ($k) => $member[$k], array_values($shown)),
+            [__('dues.col_paid'), fn ($r) => $r->PC_DATE ? __('list_search.yes') : __('list_search.no')],
+            [__('dues.col_amount'), fn ($r) => $r->MONTANT ?? ''],
+            [__('dues.col_date_paid'), fn ($r) => $r->PC_DATE ? Carbon::parse($r->PC_DATE)->format('d/m/Y') : ''],
+            [__('dues.col_comment'), fn ($r) => $r->COMMENTAIRE ?? ''],
         ];
 
         return (new TableExportService)->toXlsx(
@@ -272,8 +287,8 @@ class DuesController extends Controller
     private function buildQuery(
         int $year, string $periodeCode, ?object $periode,
         ?int $sectionId, bool $subsections, mixed $tpId,
-        string $paid, bool $includeOld, string $order
-    ) {
+        string $paid, bool $includeOld,
+    ): Builder {
         $query = DB::table('pompier as p')
             ->leftJoin('personnel_cotisation as pc', function ($join) use ($year, $periodeCode) {
                 $join->on('pc.P_ID', '=', 'p.P_ID')
@@ -313,6 +328,12 @@ class DuesController extends Controller
             $query->where('p.P_OLD_MEMBER', 0)->where('p.SUSPENDU', 0);
         }
 
+        return $query;
+    }
+
+    /** Legacy ?order= sort (payment columns), used when no list search sort is asked. */
+    private function applyOrder(Builder $query, string $order): Builder
+    {
         $tableMap = [
             'TP_DESCRIPTION' => 'tp',
             'PC_DATE' => 'pc',
@@ -326,13 +347,10 @@ class DuesController extends Controller
         $alias = $tableMap[$order] ?? 'p';
 
         if (in_array($order, self::DESC_ORDERS, true)) {
-            $query->orderByDesc("{$alias}.{$order}");
-        } else {
-            $orderCol = $order === 'P_SECTION' ? 's.S_CODE' : "{$alias}.{$order}";
-            $query->orderBy($orderCol);
+            return $query->orderByDesc("{$alias}.{$order}");
         }
 
-        return $query;
+        return $query->orderBy($order === 'P_SECTION' ? 's.S_CODE' : "{$alias}.{$order}");
     }
 
     private function applyPeriodFilter($query, object $periode, int $year): void

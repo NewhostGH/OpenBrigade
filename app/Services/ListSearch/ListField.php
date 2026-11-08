@@ -8,6 +8,8 @@ namespace App\Services\ListSearch;
  * `column` is the qualified SQL column the criteria and sort act on (code only,
  * never user input: it goes into raw `like` clauses); `label`
  * is a translation key. Enum fields carry their options as value => label key.
+ * `sortColumn` sorts on another column or alias than the one searched (e.g.
+ * an aggregate such as `first_date` on a grouped list).
  */
 final class ListField
 {
@@ -41,6 +43,7 @@ final class ListField
         public readonly array $options = [],
         public readonly bool $sortable = true,
         public readonly bool $searchable = true,
+        public readonly ?string $sortColumn = null,
     ) {}
 
     /** @return list<string> */

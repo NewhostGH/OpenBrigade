@@ -21,6 +21,11 @@ return [
     'paid_recorded' => 'Paiement enregistré',
     'all_sections' => 'Toutes sections',
     'filter' => 'Filtrer',
+    'period_label' => 'Période',
+    'year_label' => 'Année',
+    'mode_label' => 'Mode de paiement',
+    'active_only' => 'Membres actifs',
+    'with_archived' => 'Avec les archivés',
 
     // Toggles
     'archived' => 'Archivés',

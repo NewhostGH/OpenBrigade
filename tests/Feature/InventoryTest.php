@@ -4,10 +4,11 @@ use App\Http\Controllers\ConsumableController;
 use App\Http\Controllers\EquipmentController;
 use App\Http\Middleware\RequireFeature;
 use App\Models\User;
+use App\Services\ListSearch\Lists\GalleryList;
 use App\Services\NavigationService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -46,6 +47,9 @@ function inventaireFakeUser(): User
  */
 function materielStubIndex(): void
 {
+    if (! Schema::hasTable('ob_list_columns')) {
+        (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+    }
     app()->bind(EquipmentController::class, function () {
         $ctrl = Mockery::mock(EquipmentController::class)->makePartial();
         $page = new LengthAwarePaginator([], 0, 50);
@@ -54,9 +58,7 @@ function materielStubIndex(): void
             view('equipment.index', [
                 'items' => $page,
                 'columns' => [],
-                'search' => '',
-                'filtSect' => 0,
-                'sections' => Collection::make([]),
+                'searchList' => new GalleryList,
             ])
         );
 
@@ -70,6 +72,9 @@ function materielStubIndex(): void
  */
 function consommableStubIndex(): void
 {
+    if (! Schema::hasTable('ob_list_columns')) {
+        (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+    }
     app()->bind(ConsumableController::class, function () {
         $ctrl = Mockery::mock(ConsumableController::class)->makePartial();
         $page = new LengthAwarePaginator([], 0, 50);
@@ -78,10 +83,8 @@ function consommableStubIndex(): void
             view('consumable.index', [
                 'items' => $page,
                 'columns' => [],
-                'search' => '',
-                'filtSect' => 0,
+                'searchList' => new GalleryList,
                 'alert' => false,
-                'sections' => Collection::make([]),
             ])
         );
 
@@ -136,4 +139,9 @@ test('authenticated users can access the consommable list', function () {
 test('consommable list renders the consumable.index view', function () {
     consommableStubIndex();
     $this->actingAs(inventaireFakeUser())->get('/consumables')->assertViewIs('consumable.index');
+});
+
+afterEach(function () {
+    Schema::dropIfExists('ob_list_columns');
+    Schema::dropIfExists('ob_saved_search');
 });

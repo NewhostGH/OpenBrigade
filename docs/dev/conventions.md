@@ -160,13 +160,14 @@ Placing the rest of a list page (replaces `x-ob-toolbar`, rolled out per list in
 | Title, « Ajouter » / page buttons | `x-ob-pagebar` (title + commands slot) |
 | Filters, columns | `x-ob-list-search` slip and « Colonnes » dropdown |
 | Exports | `x-ob-list-search` props `export-xls-url`, `export-csv-url`, `export-pdf-url`: « out tray » tabs; the links carry `c`, `sort`, `dir` |
-| Count, per page, toggles, bulk actions | `x-ob-commandbar` footer |
+| Count, per page, toggles, bulk actions | `x-ob-commandbar` footer; a toggle's query param goes in `x-ob-list-search :keep="['param']"` so a search and the exports keep it |
 | Card / table switch | none (rows turn into cards on narrow pages) |
 
-Wiring a list (first: `VehicleList` / `VehicleController`): field keys = `x-ob-table` column keys
-and `sortField`s; pass only the shown columns (`ListPreferenceService::columns()`, in order,
-`alwaysVisible`) so the old localStorage toggle never hides one; map the header's `?order=` to
-`sort`; exports reuse the same query and shown columns.
+Wiring a list: a `ListDefinition` in `app/Services/ListSearch/Lists` (field keys = `x-ob-table`
+column keys and `sortField`s; columns not searchable get `searchable: false`), registered in
+`config/list_search.php`; the controller uses `Concerns\UsesListSearch`: `listSearch()` (criteria,
+sort, `?order=` → `sort`, fallback order), `shownColumns()` (the member's columns, in order,
+always visible) and `exportColumns()` (exports reuse the same query and shown columns).
 
 Operator labels: `lang/fr/list_search.php`.
 

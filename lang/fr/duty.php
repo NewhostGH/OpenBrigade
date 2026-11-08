@@ -210,4 +210,11 @@ return [
     'on_call_role_required' => 'Le type d\'astreinte doit être renseigné.',
     'on_call_person_required' => 'La personne d\'astreinte doit être renseignée.',
     'on_call_end_after' => 'La fin doit être après le début.',
+
+    // Astreintes list (D2.4m)
+    'on_call_item_label' => 'astreinte',
+    'on_call_col_start' => 'Début',
+    'on_call_col_end' => 'Fin',
+    'on_call_col_member' => 'Personnel',
+    'on_call_col_role' => 'Rôle',
 ];

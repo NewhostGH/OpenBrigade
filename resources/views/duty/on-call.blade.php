@@ -14,14 +14,7 @@
     @if (auth()->user()->hasPermission(26))
         <a href="{{ route('duty.on-call.create') }}" class="btn btn-sm btn-primary"><i class="fas fa-plus me-1" aria-hidden="true"></i>{{ __('duty.new_on_call') }}</a>
     @endif
-    <div class="dropdown">
-        <button class="btn btn-sm btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-file-export me-1" aria-hidden="true"></i>{{ __('common.export') }}</button>
-        <ul class="dropdown-menu dropdown-menu-end">
-            <li><a class="dropdown-item" target="_blank" href="{{ route('duty.on-call.print', ['month' => $month, 'year' => $year] + request()->only('section')) }}"><i class="fas fa-file-pdf fa-fw me-1" aria-hidden="true"></i>{{ __('duty.export_pdf_title') }}</a></li>
-            <li><a class="dropdown-item" href="{{ route('duty.on-call.export.xls', ['month' => $month, 'year' => $year]) }}"><i class="fas fa-file-excel fa-fw me-1" aria-hidden="true"></i>{{ __('duty.export_xls_title') }}</a></li>
-            <li><a class="dropdown-item" href="{{ route('duty.on-call.export.csv', ['month' => $month, 'year' => $year]) }}"><i class="fas fa-file-csv fa-fw me-1" aria-hidden="true"></i>{{ __('duty.export_csv_title') }}</a></li>
-        </ul>
-    </div>
+    <a class="btn btn-sm btn-light" target="_blank" href="{{ route('duty.on-call.print', ['month' => $month, 'year' => $year] + request()->only('section')) }}"><i class="fas fa-file-pdf me-1" aria-hidden="true"></i>{{ __('duty.export_pdf_title') }}</a>
 </x-ob-pagebar>
 
 @include('duty._tabs')
@@ -69,11 +62,14 @@
 </x-ob-board>
 
 <div class="mt-3">
-<x-ob-commandbar table-id="astreintesTable" :total="$slots->total()" total-label="astreinte">
+<x-ob-list-search :list="$searchList" :action="route('duty.on-call')" :keep="['month', 'year', 'section']"
+    :export-xls-url="route('duty.on-call.export.xls')" :export-csv-url="route('duty.on-call.export.csv')">
+<x-ob-commandbar table-id="astreintesTable" :total="$slots->total()" :total-label="__('duty.on_call_item_label')" :show-sel-count="false">
     <x-ob-table
         :columns="$columns"
         :items="$slots"
-        storage-key="astreintesColsV2"
+        storage-key="astreintesColsV3"
+        :current-order="request('sort')"
         :row-actions="[
             ['url' => '/duty/monthly/{AS_ID}/edit', 'icon' => 'fas fa-edit', 'title' => __('duty.on_call_edit')],
         ]"
@@ -82,6 +78,7 @@
     />
     <x-slot:pagination>{{ $slots->links() }}</x-slot:pagination>
 </x-ob-commandbar>
+</x-ob-list-search>
 </div>
 </div>
 @vite('resources/js/ob-board.js')

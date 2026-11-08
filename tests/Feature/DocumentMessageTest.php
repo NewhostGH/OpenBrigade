@@ -4,10 +4,12 @@ use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\MessageController;
 use App\Models\User;
 use App\Services\FeatureService;
+use App\Services\ListSearch\Lists\GalleryList;
 use App\Services\NavigationService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -52,6 +54,9 @@ function docMsgFakeUser(bool $can = true): User
  */
 function docStubIndex(): void
 {
+    if (! Schema::hasTable('ob_list_columns')) {
+        (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+    }
     app()->bind(DocumentController::class, function () {
         $ctrl = Mockery::mock(DocumentController::class)->makePartial();
         $page = new LengthAwarePaginator([], 0, 30);
@@ -69,6 +74,7 @@ function docStubIndex(): void
                 'types' => Collection::make([]),
                 'sectionId' => 1,
                 'columns' => [],
+                'searchList' => new GalleryList,
                 'canManage' => false,
                 'canConfig' => false,
                 'canEditAny' => false,
@@ -133,7 +139,7 @@ test('document library renders the document.index view', function () {
 test('document library passes all required view variables', function () {
     docStubIndex();
     $this->actingAs(docMsgFakeUser())->get('/documents')
-        ->assertViewHasAll(['folders', 'tree', 'openFolders', 'rows', 'breadcrumb', 'documents', 'folderId', 'typeCode', 'types', 'sectionId', 'columns', 'canManage', 'canConfig', 'canEditAny']);
+        ->assertViewHasAll(['folders', 'tree', 'openFolders', 'rows', 'breadcrumb', 'documents', 'folderId', 'typeCode', 'types', 'sectionId', 'columns', 'searchList', 'canManage', 'canConfig', 'canEditAny']);
 });
 
 // ── Document folders (permission gating) ──────────────────────────────────────
@@ -207,4 +213,9 @@ test('authenticated users can access the message board', function () {
 test('message board renders the message.index view', function () {
     msgStubIndex();
     $this->actingAs(docMsgFakeUser())->get('/messages')->assertViewIs('message.index');
+});
+
+afterEach(function () {
+    Schema::dropIfExists('ob_list_columns');
+    Schema::dropIfExists('ob_saved_search');
 });

@@ -111,7 +111,7 @@ class ListSearchService
     {
         $field = $this->fieldMap($list)[is_string($sort) ? $sort : ''] ?? null;
         if ($field !== null && $field->sortable) {
-            $query->orderBy($field->column, $dir === 'desc' ? 'desc' : 'asc');
+            $query->orderBy($field->sortColumn ?? $field->column, $dir === 'desc' ? 'desc' : 'asc');
         }
 
         return $query;

@@ -72,7 +72,8 @@ test('W12 personnel list: search narrows the list, XLS and CSV export download',
     const rows = page.locator('table tbody tr:visible');
     const before = await rows.count();
     expect(before).toBeGreaterThan(1);
-    await page.goto('/personnel?q=Girard');
+    // D2.4d: the list search (criteria rows) replaced the ?q= box.
+    await page.goto('/personnel?c[0][f]=name&c[0][o]=contains&c[0][v]=Girard');
     await expect(page.locator('table tbody tr', { hasText: 'Girard' }).first()).toBeVisible();
     expect(await rows.count()).toBeLessThan(before);
     for (const format of ['xls', 'csv']) {
@@ -335,7 +336,8 @@ test('W16 documents: a file uploaded to the library is listed', async ({ browser
 
 test('W11 member: the secretariat edits a member and the change shows on the profile', async ({ browser }) => {
     const { context, page } = await as(browser, personas.secretariat);
-    await page.goto('/personnel?q=Girard');
+    // D2.4d: the list search (criteria rows) replaced the ?q= box.
+    await page.goto('/personnel?c[0][f]=name&c[0][o]=contains&c[0][v]=Girard');
     const row = page.locator('table tbody tr[data-href]', { hasText: /Girard/i }).filter({ hasText: 'Thomas' }).first();
     const profile = new URL((await row.getAttribute('data-href')) ?? '', page.url()).href;
     expect(profile).toMatch(/\/personnel\/\d+$/);

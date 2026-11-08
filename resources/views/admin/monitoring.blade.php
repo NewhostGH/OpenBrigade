@@ -45,46 +45,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
 {{-- ── Journaux (ob_log_entry): unified structured log + activity ─────── --}}
 @if ($tab === 'logs')
-    <x-ob-toolbar
-        title="{{ __('admin.monitoring.tab_logs') }}"
-        :total="$items->total()"
-        filter-action="{{ route('admin.monitoring') }}"
-        filter-id="filterForm"
-        filter-cols="2fr 1fr 1fr"
-        :columns="$columns"
-        table-id="logsTable">
-        <x-slot:filters>
-            <input type="hidden" name="tab" value="logs">
-            <input type="text" name="q" value="{{ $search }}"
-                   class="form-control form-control-sm"
-                   placeholder="{{ __('common.search_placeholder') }}"
-                   data-ob-search="filterForm">
-            <select name="channel" aria-label="{{ __('admin.monitoring_channel') }}" class="form-select form-select-sm">
-                <option value="ALL" @selected($channel === 'ALL')>{{ __('admin.monitoring.all_channels') }}</option>
-                @foreach($channels as $ch)
-                    <option value="{{ $ch }}" @selected($channel === $ch)>{{ $ch }}</option>
-                @endforeach
-            </select>
-            <select name="level" aria-label="{{ __('admin.monitoring_level') }}" class="form-select form-select-sm">
-                <option value="ALL" @selected($level === 'ALL')>{{ __('admin.monitoring.all_levels') }}</option>
-                @foreach($levels as $lvl)
-                    <option value="{{ $lvl }}" @selected($level === $lvl)>{{ ucfirst($lvl) }}</option>
-                @endforeach
-            </select>
-        </x-slot:filters>
-    </x-ob-toolbar>
-
-    <x-ob-commandbar table-id="logsTable" :total="$items->total()" total-label="entrée">
+    <x-ob-list-search :list="$searchList" :action="route('admin.monitoring')" :keep="['tab']">
+    <x-ob-commandbar table-id="logsTable" :total="$items->total()" :total-label="__('admin.monitoring.item_label')" :show-sel-count="false">
         <x-ob-table
             :columns="$columns"
             :items="$items"
-            storage-key="obLogColsV1"
+            storage-key="obLogColsV3"
+            :current-order="request('sort')"
             :show-select="false"
             empty-text="{{ __('admin.monitoring.empty_logs') }}"
             table-id="logsTable"
         />
         <x-slot:pagination>{{ $items->links() }}</x-slot:pagination>
     </x-ob-commandbar>
+    </x-ob-list-search>
 @endif
 
 {{-- ── Santé & performance ────────────────────────────────────────────── --}}

@@ -2,12 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Models\Vehicle;
 use App\Services\AttachmentService;
 use App\Services\FeatureService;
-use App\Services\ListSearch\ListPreferenceService;
 use App\Services\ListSearch\Lists\VehicleList;
-use App\Services\ListSearch\ListSearchService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
 use Carbon\Carbon;
@@ -19,30 +18,24 @@ use Illuminate\View\View;
 
 class VehicleController extends Controller
 {
-    public function index(Request $request, ListSearchService $search, VehicleList $list): View
+    use UsesListSearch;
+
+    public function index(Request $request, VehicleList $list): View
     {
-        // ob-table sort headers send ?order=<key>; the list search reads ?sort=.
-        if ($request->filled('order') && ! $request->filled('sort')) {
-            $request->merge(['sort' => $request->input('order')]);
-        }
-        $query = $this->buildFilteredQuery($request, $search, $list);
-        if (! ($search->fieldMap($list)[(string) $request->input('sort')] ?? null)) {
-            $query->orderBy('vehicule.V_INDICATIF');
-        }
-        $items = $query->paginate(30)->withQueryString();
+        $items = $this->buildFilteredQuery($request, $list)->paginate(30)->withQueryString();
 
         return view('vehicle.index', [
             'items' => $items,
             'searchList' => $list,
-            'columns' => $this->shownColumns($list),
+            'columns' => $this->shownColumns($list, $this->vehicleColumns()),
         ]);
     }
 
     /**
-     * Build the section-scoped vehicle query shared by the list and the
-     * exports, with the list search criteria and sort (D2.4a).
+     * Section-scoped vehicle query shared by the list and the exports, with
+     * the list search criteria and sort (D2.4a).
      */
-    private function buildFilteredQuery(Request $request, ListSearchService $search, VehicleList $list): Builder
+    private function buildFilteredQuery(Request $request, VehicleList $list): Builder
     {
         $query = Vehicle::query()
             ->with(['section'])
@@ -60,47 +53,27 @@ class VehicleController extends Controller
             );
 
         app(SectionScopeService::class)->apply($query, 'vehicule.S_ID', null, subsections: false);
-        $search->apply($query, $list, $request);
 
-        return $query;
-    }
-
-    /** The table columns the member chose, in their order. */
-    private function shownColumns(VehicleList $list): array
-    {
-        $byKey = collect($this->vehicleColumns())->keyBy('key');
-
-        return collect(app(ListPreferenceService::class)->columns($list, auth()->id() !== null ? (int) auth()->user()->P_ID : null))
-            ->filter(fn ($k) => $byKey->has($k))
-            ->map(fn ($k) => ['default' => true, 'alwaysVisible' => true] + $byKey[$k])
-            ->values()->all();
+        return $this->listSearch($query, $list, $request, fn ($q) => $q->orderBy('vehicule.V_INDICATIF'));
     }
 
     /** Stream the searched vehicle list (shown columns) as an XLSX download. */
-    public function exportXls(Request $request, ListSearchService $search, VehicleList $list)
+    public function exportXls(Request $request, VehicleList $list)
     {
-        return $this->export($request, $search, $list, 'xlsx');
+        return $this->export($request, $list, 'xlsx');
     }
 
     /** Stream the searched vehicle list as a CSV download. */
-    public function exportCsv(Request $request, ListSearchService $search, VehicleList $list)
+    public function exportCsv(Request $request, VehicleList $list)
     {
-        return $this->export($request, $search, $list, 'csv');
+        return $this->export($request, $list, 'csv');
     }
 
-    private function export(Request $request, ListSearchService $search, VehicleList $list, string $format)
+    private function export(Request $request, VehicleList $list, string $format)
     {
         $service = new TableExportService;
-        $columns = $service->resolveColumns(
-            array_map(fn ($c) => ['alwaysVisible' => false] + $c, $this->shownColumns($list)),
-            new Request,
-        );
-
-        $query = $this->buildFilteredQuery($request, $search, $list);
-        if (! ($search->fieldMap($list)[(string) $request->input('sort')] ?? null)) {
-            $query->orderBy('vehicule.V_INDICATIF');
-        }
-        $items = $query->get();
+        $columns = $this->exportColumns($list, $this->vehicleColumns());
+        $items = $this->buildFilteredQuery($request, $list)->get();
         $filename = 'Vehicules_'.date('Ymd');
 
         return $format === 'csv'

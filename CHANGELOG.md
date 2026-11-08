@@ -21,6 +21,11 @@ _Changes landing after 6.0.0 are listed here._
 
 - Véhicules: the list now has the new search (criteria cards, a « Colonnes » menu to show and order columns, saved searches);
   Excel and CSV exports follow the search, the sort and the shown columns.
+- The same search now runs on Matériels, Consommables, Personnel, Compétences, Activités, Remplacements,
+  Absences, Clients, Bibliothèque, Types de documents, Cotisations, Astreintes, Historique SMS and
+  Monitoring ▸ Journaux. Page switches (period, tab, « Alertes seulement », position…) stay put during
+  a search; on Personnel, Activités and Cotisations they moved to the bottom bar of the list.
+  The old quick search box and filter dropdowns are gone; the section filter is now a criterion.
 - New look, first step: buttons, fields, cards, tables and menus take the "Transition" design,
   and a dark variant (Nuit) follows the device's dark mode.
 - New menu: Tableau de bord, Mon planning, Opérations, Personnel, Logistique, Communication,

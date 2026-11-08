@@ -56,6 +56,8 @@ export const MIGRATED: [string, string, string][] = [
     ['news', '/news', personas.superadmin],
     ['sms-history', '/communication/sms-history', personas.superadmin],
     ['documents', '/documents', personas.superadmin],
+    ['document-types', '/documents/types', personas.superadmin],
+    ['dues', '/dues', personas.superadmin],
     ['photos', '/photos', personas.superadmin],
     ['companies', '/companies', personas.superadmin],
     ['billable', '/billable-elements', personas.superadmin],

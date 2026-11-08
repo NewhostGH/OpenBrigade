@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Models\DocumentType;
 use App\Services\DocumentService;
+use App\Services\ListSearch\Lists\DocumentTypeList;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -16,17 +18,22 @@ use Illuminate\View\View;
  */
 class DocumentTypeController extends Controller
 {
+    use UsesListSearch;
+
     public function __construct(private readonly DocumentService $documents) {}
 
-    public function index(): View
+    public function index(Request $request, DocumentTypeList $list): View
     {
         $features = $this->documents->features();
-        $featureLabels = $features->pluck('F_LIBELLE', 'F_ID')->all();
+        $all = $this->columns($features->pluck('F_LIBELLE', 'F_ID')->all());
 
         return view('document.types', [
-            'types' => $this->documents->manageableTypes(),
+            'types' => $this->documents->manageableTypes(
+                fn ($q) => $this->listSearch($q, $list, $request, fn ($q) => $q->orderBy('TD_LIBELLE'))),
             'features' => $features,
-            'columns' => $this->columns($featureLabels),
+            'searchList' => $list,
+            // The row actions are not a list field: always last.
+            'columns' => [...$this->shownColumns($list, $all), ...array_filter($all, fn ($c) => $c['key'] === 'actions')],
         ]);
     }
 
@@ -84,15 +91,15 @@ class DocumentTypeController extends Controller
     private function columns(array $featureLabels): array
     {
         return [
-            ['key' => 'code', 'label' => 'Code', 'type' => 'text', 'alwaysVisible' => true,
+            ['key' => 'code', 'sortField' => 'code', 'label' => __('document.types_col_code'), 'type' => 'text',
                 'value' => fn ($t) => $t->TD_CODE],
-            ['key' => 'libelle', 'label' => 'Libellé', 'type' => 'text', 'alwaysVisible' => true,
+            ['key' => 'libelle', 'sortField' => 'libelle', 'label' => __('document.types_col_label'), 'type' => 'text',
                 'value' => fn ($t) => $t->TD_LIBELLE],
-            ['key' => 'security', 'label' => 'Visible si', 'type' => 'text',
-                'value' => fn ($t) => (int) $t->TD_SECURITY === 0 ? 'Public' : ($featureLabels[(int) $t->TD_SECURITY] ?? 'F_ID '.$t->TD_SECURITY)],
-            ['key' => 'syndicate', 'label' => 'Syndicat', 'type' => 'badge',
+            ['key' => 'security', 'sortField' => 'security', 'label' => __('document.types_col_security'), 'type' => 'text',
+                'value' => fn ($t) => (int) $t->TD_SECURITY === 0 ? __('document.type_security_public') : ($featureLabels[(int) $t->TD_SECURITY] ?? 'F_ID '.$t->TD_SECURITY)],
+            ['key' => 'syndicate', 'sortField' => 'syndicate', 'label' => __('document.types_col_syndicate'), 'type' => 'badge',
                 'value' => fn ($t) => (int) $t->TD_SYNDICATE === 1 ? 'oui' : 'non',
-                'badgeMap' => ['oui' => ['Oui', 'ob-badge-pres'], 'non' => ['Non', 'ob-badge-archive']]],
+                'badgeMap' => ['oui' => [__('list_search.yes'), 'ob-badge-pres'], 'non' => [__('list_search.no'), 'ob-badge-archive']]],
             ['key' => 'actions', 'label' => '', 'type' => 'html', 'alwaysVisible' => true,
                 'value' => fn ($t) => '<button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1" title="Modifier"'
                     .' data-type-edit data-code="'.e($t->TD_CODE).'" data-libelle="'.e($t->TD_LIBELLE).'"'

@@ -1,0 +1,89 @@
+<?php
+
+use App\Http\Middleware\RequireFeature;
+use App\Models\User;
+use App\Services\FeatureService;
+use App\Services\NavigationService;
+use App\Services\SectionScopeService;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Mockery\MockInterface;
+
+/*
+ * D2.4i: the Clients list runs on the list search; the list and its
+ * exports follow the same criteria, sort and shown columns.
+ */
+
+beforeEach(function () {
+    (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+    Schema::create('company', function ($t): void {
+        $t->integer('C_ID')->primary();
+        foreach (['C_NAME', 'C_EMAIL', 'C_PHONE', 'C_CONTACT_NAME', 'C_CITY', 'C_ZIP_CODE', 'TC_CODE'] as $c) {
+            $t->string($c)->nullable();
+        }
+        $t->integer('S_ID')->default(1);
+    });
+    Schema::create('type_company', function ($t): void {
+        $t->string('TC_CODE');
+        $t->string('TC_LIBELLE');
+    });
+    DB::table('type_company')->insert([['TC_CODE' => 'MAI', 'TC_LIBELLE' => 'Mairie'], ['TC_CODE' => 'ASS', 'TC_LIBELLE' => 'Association']]);
+    foreach ([
+        ['C_ID' => 1, 'C_NAME' => 'Mairie de Lyon', 'TC_CODE' => 'MAI', 'C_CITY' => 'Lyon', 'C_CONTACT_NAME' => 'M. Durand'],
+        ['C_ID' => 2, 'C_NAME' => 'Club de foot', 'TC_CODE' => 'ASS', 'C_CITY' => 'Bron', 'C_CONTACT_NAME' => 'Mme Petit'],
+        ['C_ID' => 3, 'C_NAME' => 'Autre section', 'TC_CODE' => 'ASS', 'C_CITY' => 'Paris', 'S_ID' => 2],
+    ] as $row) {
+        DB::table('company')->insert($row);
+    }
+
+    $nav = Mockery::mock(NavigationService::class);
+    $nav->shouldReceive('getNavGroups')->andReturn([]);
+    $nav->shouldReceive('getPinnedShortcuts')->andReturn([]);
+    app()->instance(NavigationService::class, $nav);
+
+    $features = Mockery::mock(FeatureService::class)->makePartial();
+    $features->shouldReceive('isEnabled')->andReturn(false);
+    app()->instance(FeatureService::class, $features);
+
+    $scope = Mockery::mock(SectionScopeService::class)->makePartial();
+    $scope->shouldReceive('apply')->andReturnUsing(fn ($q) => $q);
+    $scope->shouldReceive('baseVisibleSectionIds')->andReturn([1]);
+    $scope->shouldReceive('options')->andReturn([]);
+    app()->instance(SectionScopeService::class, $scope);
+
+    /** @var User&MockInterface $user */
+    $user = Mockery::mock(User::class)->makePartial();
+    $user->forceFill(['P_ID' => 7, 'P_NOM' => 'Test', 'P_PRENOM' => 'User', 'P_SECTION' => 1, 'P_ACTIF' => 1]);
+    $user->shouldReceive('hasPermission')->andReturn(true);
+    $user->shouldReceive('hasPermissionInSection')->andReturn(true);
+    $this->actingAs($user);
+    $this->withoutMiddleware([ValidateCsrfToken::class, RequireFeature::class]);
+});
+
+afterEach(function () {
+    foreach (['ob_list_columns', 'ob_saved_search', 'company', 'type_company'] as $t) {
+        Schema::dropIfExists($t);
+    }
+});
+
+test('the list shows the list search and the section clients', function () {
+    $this->get('/companies')->assertOk()->assertViewIs('company.index')
+        ->assertSee('data-ob-ls="company"', false)
+        ->assertSee('Mairie de Lyon')->assertSee('Club de foot')->assertDontSee('Autre section');
+});
+
+test('criteria narrow the list', function () {
+    $this->get('/companies?'.http_build_query(['c' => [['f' => 'type', 'o' => 'is', 'v' => 'ASS']]]))
+        ->assertOk()->assertSee('Club de foot')->assertDontSee('Mairie de Lyon');
+});
+
+test('the CSV export follows the search and the shown columns', function () {
+    $this->post(route('list-search.columns', 'company'), ['order' => ['nom', 'contact'], 'show' => ['nom', 'contact'], 'back' => '/companies']);
+
+    $csv = $this->get('/companies/export/csv?'.http_build_query(['c' => [['f' => 'contact', 'o' => 'contains', 'v' => 'durand']]]))
+        ->assertOk()->streamedContent();
+
+    expect($csv)->toContain('Mairie de Lyon')->toContain('M. Durand');
+    expect(str_contains($csv, 'Club'))->toBeFalse()->and(str_contains($csv, 'Ville'))->toBeFalse();
+});
