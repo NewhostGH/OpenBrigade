@@ -7,30 +7,25 @@
     <x-ob-breadcrumb :items="[
         ['label' => __('statistics.title'), 'url' => route('statistics.dashboard')],
         ['label' => __('statistics.financial_breadcrumb')],
-    ]" />
+    ]">
 
-    <x-ob-toolbar
-        title="{{ __('statistics.financial_title') }}"
-        :total="count($sections)"
-        total-label="section"
-        filter-action="{{ route('statistics.financial-report') }}"
-        filter-cols="minmax(0,1.5fr) 1fr 1fr auto">
-
-        <button type="button" class="btn btn-sm btn-light" onclick="window.print()" title="{{ __('common.print') }}">
-            <i class="fas fa-print"></i>
+        <button type="button" class="btn btn-sm btn-light" onclick="window.print()" title="{{ __('common.print') }}" aria-label="{{ __('common.print') }}">
+            <i class="fas fa-print" aria-hidden="true"></i>
         </button>
         <a class="btn btn-sm btn-light"
            href="{{ route('statistics.financial-report.export.xls', request()->query()) }}"
-           title="{{ __('components.export_xls_title') }}">
+           title="{{ __('components.export_xls_title') }}" aria-label="{{ __('components.export_xls_title') }}">
             <i class="far fa-file-excel" style="color:var(--ob-excel);"></i>
         </a>
         <a class="btn btn-sm btn-light"
            href="{{ route('statistics.financial-report.export.csv', request()->query()) }}"
-           title="{{ __('components.export_csv_title') }}">
+           title="{{ __('components.export_csv_title') }}" aria-label="{{ __('components.export_csv_title') }}">
             <i class="fas fa-file-csv" style="color:var(--ob-muted);"></i>
         </a>
+    </x-ob-breadcrumb>
 
-        <x-slot:filters>
+    {{-- Report parameters (not a list filter): section and period of the report. --}}
+    <form method="GET" action="{{ route('statistics.financial-report') }}" class="ob-finrep-params mx-3 mt-2 d-flex flex-wrap gap-2 align-items-end">
             @feature('multi_site')
             <div class="ob-finrep-field">
                 <label for="finrep-section">{{ __('statistics.financial_col_section') }}</label>
@@ -53,11 +48,10 @@
 
             <div class="d-flex align-items-end">
                 <button type="submit" class="btn btn-sm btn-primary">
-                    <i class="fas fa-filter me-1"></i>{{ __('statistics.financial_show') }}
+                    <i class="fas fa-filter me-1" aria-hidden="true"></i>{{ __('statistics.financial_show') }}
                 </button>
             </div>
-        </x-slot:filters>
-    </x-ob-toolbar>
+    </form>
 
     <div class="mx-3 mt-3">
         @if (empty($sections))

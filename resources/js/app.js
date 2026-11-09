@@ -13,7 +13,6 @@ import './ob-objects.js';
 import './ob-a11y.js';
 
 /* ── OB UI components ─────────────────────────────────────────────── */
-import './ob-toolbar.js';
 import './ob-table.js';
 import './ob-list-search.js';
 import './ob-lightbox.js';

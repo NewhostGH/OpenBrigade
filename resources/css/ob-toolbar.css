@@ -54,50 +54,6 @@
         gap: 0.4rem;
     }
 
-    .ob-toolbar-filters {
-        display: grid;
-        grid-template-columns: var(--filter-cols, repeat(auto-fit, minmax(min(140px, 100%), 1fr)));
-        gap: 0.5rem;
-    }
-
-    .ob-toolbar-secondary {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.5rem;
-        margin: 0.75rem -1rem -0.75rem;
-        padding: 0.5rem 1rem;
-        border-top: 1px solid var(--ob-divider);
-        border-radius: 0 0 var(--ob-radius) var(--ob-radius);
-        background: var(--ob-header-bg);
-        font-size: var(--font-size-sm);
-    }
-
-    .ob-toolbar-table-controls {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.4rem;
-        margin-left: auto;
-    }
-
-    /* The filter grid set by a page (--filter-cols) gives way when narrow. */
-    @container main (width < 992px) {
-        .ob-toolbar-filters[style] {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-    }
-
-    @container main (width < 576px) {
-        .ob-toolbar-filters[style] {
-            grid-template-columns: minmax(0, 1fr);
-        }
-
-        .ob-toolbar-table-controls {
-            margin-left: 0;
-        }
-    }
-
     @media print {
         .ob-toolbar {
             margin: 0 0 0.5rem;

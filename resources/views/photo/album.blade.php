@@ -7,36 +7,34 @@
 <x-ob-breadcrumb :items="[
     ['label' => __('photo.breadcrumb_albums'), 'url' => route('photo.index')],
     ['label' => $album->name],
-]"/>
-
-<x-ob-toolbar :title="$album->name" :total="count($photos)" total-label="{{ __('photo.total_label_photo') }}">
+]">
 
     <a href="{{ route('photo.index') }}" class="btn btn-sm btn-outline-secondary">
-        <i class="fas fa-arrow-left me-1"></i> {{ __('photo.btn_back_albums') }}
+        <i class="fas fa-arrow-left me-1" aria-hidden="true"></i> {{ __('photo.btn_back_albums') }}
     </a>
 
     @if (!$photos->isEmpty())
         <a href="{{ route('photo.album.download', $album) }}" class="btn btn-sm btn-outline-secondary">
-            <i class="fas fa-file-zipper me-1"></i> {{ __('photo.btn_download_album') }}
+            <i class="fas fa-file-zipper me-1" aria-hidden="true"></i> {{ __('photo.btn_download_album') }}
         </a>
     @endif
 
     @if ($canManage)
         @if (!$photos->isEmpty())
             <button type="button" class="btn btn-sm btn-outline-secondary" id="selectModeToggle">
-                <i class="fas fa-check-square me-1"></i> {{ __('photo.btn_select') }}
+                <i class="fas fa-check-square me-1" aria-hidden="true"></i> {{ __('photo.btn_select') }}
             </button>
         @endif
         <button type="button" class="btn btn-sm btn-primary"
                 data-bs-toggle="modal" data-bs-target="#photoAddModal">
-            <i class="fas fa-plus me-1"></i> {{ __('photo.btn_add_photos') }}
+            <i class="fas fa-plus me-1" aria-hidden="true"></i> {{ __('photo.btn_add_photos') }}
         </button>
         <button type="button" class="btn btn-sm btn-outline-secondary"
                 data-bs-toggle="modal" data-bs-target="#albumEditModal">
-            <i class="fas fa-pen me-1"></i> {{ __('photo.btn_edit_album') }}
+            <i class="fas fa-pen me-1" aria-hidden="true"></i> {{ __('photo.btn_edit_album') }}
         </button>
     @endif
-</x-ob-toolbar>
+</x-ob-breadcrumb>
 
 @if ($album->description)
     <p class="mx-3 text-muted mb-3" style="font-size:var(--font-size-sm);">{{ $album->description }}</p>

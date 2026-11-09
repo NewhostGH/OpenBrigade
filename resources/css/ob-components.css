@@ -3,7 +3,7 @@
  * ob-components.css: Miscellaneous page-level UI components.
  *
  * The following have been extracted into their own files (ob-*.css):
- *   ob-toolbar  →  ob-toolbar.css
+ *   ob-toolbar  →  ob-toolbar.css (plain page title bar; list filters live in x-ob-list-search)
  *   ob-table    →  ob-table.css
  *   ob-badge    →  ob-badge.css
  *   ob-avatar   →  ob-avatar.css

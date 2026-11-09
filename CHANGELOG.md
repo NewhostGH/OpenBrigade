@@ -358,6 +358,8 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Fixed
 
+- « Nouveau … » buttons at the top of the lists showed dark text on purple: their text is white again.
+
 - The member card showed the age with decimals ("50.09 ans").
 
 - Buttons inside list rows (accept or refuse an absence, delete, etc.) did nothing: the list's

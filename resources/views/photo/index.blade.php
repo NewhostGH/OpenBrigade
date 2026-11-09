@@ -4,28 +4,27 @@
 
 @section('content')
 
-<x-ob-breadcrumb :items="[['label' => __('photo.breadcrumb_albums')]]"/>
+<x-ob-breadcrumb :items="[['label' => __('photo.breadcrumb_albums')]]">
+    @feature('multi_site')
+    <form method="GET" action="{{ route('photo.index') }}" class="d-inline-flex">
+        <x-ob-section-select name="section" :selected="$sectionId" auto-submit/>
+    </form>
+    @endfeature
 
-<x-ob-toolbar title="{{ __('photo.title_albums') }}" :total="count($albums)" total-label="{{ __('photo.total_label_album') }}"
-    filter-action="{{ route('photo.index') }}" filter-id="photoFilter">
 
     @if ($canManage)
         <button type="button" class="btn btn-sm btn-primary"
                 data-bs-toggle="modal" data-bs-target="#albumCreateModal">
-            <i class="fas fa-plus me-1"></i> {{ __('photo.btn_new_album') }}
+            <i class="fas fa-plus me-1" aria-hidden="true"></i> {{ __('photo.btn_new_album') }}
         </button>
         @if ($imageFolders->isNotEmpty())
             <button type="button" class="btn btn-sm btn-outline-primary"
                     data-bs-toggle="modal" data-bs-target="#autoAlbumModal">
-                <i class="fas fa-magic me-1"></i> {{ __('photo.btn_auto_albums') }}
+                <i class="fas fa-magic me-1" aria-hidden="true"></i> {{ __('photo.btn_auto_albums') }}
             </button>
         @endif
     @endif
-
-    <x-slot:filters>
-        <x-ob-section-select name="section" :selected="$sectionId" auto-submit/>
-    </x-slot:filters>
-</x-ob-toolbar>
+</x-ob-breadcrumb>
 
 @if ($albums->isEmpty())
     <div class="mx-3 mt-4 text-muted text-center py-5">

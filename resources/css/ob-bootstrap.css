@@ -306,12 +306,14 @@
         --bs-nav-tabs-link-active-border-color: var(--ob-divider) var(--ob-divider) var(--ob-surface-solid);
     }
 
-    /* Links in ink: Bootstrap's blue is too light on paper (axe color-contrast). */
-    a {
+    /* Links in ink: Bootstrap's blue is too light on paper (axe color-contrast).
+       Not on link-buttons: this layer comes after Bootstrap's, so it would beat
+       .btn's own text colour (dark text on « Nouveau … » primary buttons). */
+    a:not(.btn) {
         color: var(--ob-ink);
     }
 
-    a:hover {
+    a:not(.btn):hover {
         color: var(--ob-text);
     }
 }
