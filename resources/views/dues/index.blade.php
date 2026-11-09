@@ -59,6 +59,20 @@
         <button type="button" class="btn btn-sm btn-success mt-2" data-dues-pay-selected>
             <i class="fas fa-check me-1" aria-hidden="true"></i>{{ __('dues.mark_paid') }}
         </button>
+        {{-- Direct debits: one payment per debit member without one, on the debit day (#127). --}}
+        <details class="ob-bulk-edit ob-bulk mt-2">
+            <summary class="btn btn-sm btn-light"><i class="fas fa-university me-1" aria-hidden="true"></i>{{ __('dues.debit_record') }}</summary>
+            <form method="POST" action="{{ route('dues.debits') }}">
+                @csrf
+                <input type="hidden" name="year" value="{{ $year }}">
+                <input type="hidden" name="periode" value="{{ $periodeCode }}">
+                <input type="hidden" name="section" value="{{ $sectionId }}">
+                <input type="hidden" name="subsections" value="{{ $subsections ? 1 : 0 }}">
+                <label class="form-label small mb-0 mt-2" for="debit-date">{{ __('dues.debit_date') }}</label>
+                <input type="date" id="debit-date" name="date" value="{{ now()->toDateString() }}" class="form-control form-control-sm">
+                <button type="submit" class="btn btn-sm btn-primary mt-2">{{ __('dues.debit_save') }}</button>
+            </form>
+        </details>
     </x-slot:actions>
 
     @if ($items->isEmpty())

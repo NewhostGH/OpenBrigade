@@ -246,8 +246,8 @@ module names only; `images/` mapped at folder granularity.
 | `cotisations_xls.php`         | `DuesController.php` (`export`)                                                                 |
 | `cotisations_extract.php`     | `DuesController.php` (`sepa` / `sepaDownload`): SEPA pain.008 instead of CFONB; bridge redirects to `dues.sepa` |
 | `report_cotisations.php`      | Redirect → `statistics.financial-report` |
-| `prelevements.php`            | Redirect → `dues.index` (direct debits: #127) |
-| `save_prelevements.php`       | Redirect → `dues.index` (direct debits: #127) |
+| `prelevements.php`            | `DuesController::recordDebits` (`dues.debits`, form with the mass actions of `dues/index.blade.php`) + `DirectDebitService`; bridge redirects to `dues.index` |
+| `save_prelevements.php`       | `DirectDebitService::record` (payment per debit member, regularisation settled) |
 | `config_prelevements.php`     | SEPA settings (`configuration` 151-154, Admin ▸ Paramètres ▸ Organisation) + `SepaExportService` |
 | `virements.php`               | `dues/sepa.blade.php` (refunds by transfer card); bridge redirects to `dues.index`             |
 | `virements_extract.php`       | `DuesController.php` (`sepaDownload`, pain.001); bridge redirects to `dues.sepa`               |

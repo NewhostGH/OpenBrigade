@@ -50,6 +50,13 @@ return [
 
     // Footer actions
     'mark_paid' => 'Marquer comme payé',
+    'debit_record' => 'Enregistrer les prélèvements',
+    'debit_save' => 'Enregistrer',
+    'debit_date' => 'Date du prélèvement',
+    'debit_none' => 'Aucune cotisation par prélèvement à enregistrer sur cette période.',
+    'debit_done' => '{1} 1 prélèvement enregistré (:total, dont :regul de régularisation).|[2,*] :count prélèvements enregistrés (:total, dont :regul de régularisation).',
+    'debit_comment' => ':months mois :amount €',
+    'debit_comment_regul' => ' et régularisation de :amount €',
     'saving' => 'Enregistrement…',
     'saved' => 'Enregistré',
     'save_failed' => 'Échec de l’enregistrement',

@@ -537,6 +537,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('feature:cotisations')->group(function () {
         Route::get('/dues', [DuesController::class, 'index'])->name('dues.index')->middleware('permission:53');
         Route::post('/dues/rows', [DuesController::class, 'saveRows'])->name('dues.rows')->middleware('permission:53');
+        Route::post('/dues/debits', [DuesController::class, 'recordDebits'])->name('dues.debits')->middleware('permission:53');
         Route::get('/dues/export', [DuesController::class, 'export'])->name('dues.export')->middleware('permission:53');
         Route::get('/dues/export/csv', [DuesController::class, 'exportCsv'])->name('dues.export.csv')->middleware('permission:53');
         Route::get('/dues/export/pdf', [DuesController::class, 'exportPdf'])->name('dues.export.pdf')->middleware('permission:53');

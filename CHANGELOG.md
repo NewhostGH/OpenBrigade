@@ -17,6 +17,10 @@ to cut a release.
 
 _Changes landing after 6.0.0 are listed here._
 
+### Added
+
+- Cotisations ▸ « Enregistrer les prélèvements »: one payment by direct debit for every active member paying by debit who has not paid the period, at the section tariff share (own section, else the parent's) plus any pending regularisation, on the chosen debit day (#127).
+
 ### Changed
 
 - Cotisations saves as you type (no save button, one request per burst of changes, a mark on each row), the payment method is chosen in the table, and the sheet has the per-page choice, pagination, and CSV and PDF next to XLS. « Tout cocher » is replaced by the mass action « Marquer comme payé » on the ticked members.

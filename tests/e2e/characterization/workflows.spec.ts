@@ -572,5 +572,12 @@ test('W22 dues: a change is saved live (no save button), the payment method is c
     await expect(page.locator(`#row-${pid} .ob-dues-state.is-saved`)).toBeVisible();
     await page.reload();
     await expect(page.locator(`#row-${pid} .paid-check`)).not.toBeChecked();
+
+    // Direct debits (#127): the batch form sits with the mass actions (not submitted: demo data stays).
+    await page.getByRole('button', { name: /Actions/ }).click();
+    await expect(page.locator('form[action$="/dues/debits"] input[name="date"]')).toBeHidden();
+    await page.locator('summary', { hasText: 'Enregistrer les prélèvements' }).click();
+    await expect(page.locator('form[action$="/dues/debits"] input[name="date"]')).toBeVisible();
+    await expect(page.locator('form[action$="/dues/debits"]').getByRole('button', { name: 'Enregistrer', exact: true })).toBeVisible();
     await context.close();
 });

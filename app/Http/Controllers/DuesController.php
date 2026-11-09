@@ -19,12 +19,14 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Models\PaymentType;
+use App\Services\DirectDebitService;
 use App\Services\ListSearch\ListPreferenceService;
 use App\Services\ListSearch\Lists\DuesList;
 use App\Services\SectionScopeService;
 use App\Services\SepaExportService;
 use App\Services\TableExportService;
 use App\Support\Audit;
+use App\Support\Money;
 use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
@@ -140,6 +142,25 @@ class DuesController extends Controller
         }
 
         return response()->json(['saved' => $saved]);
+    }
+
+    /** Records the pending direct-debit dues of the searched period (#127). */
+    public function recordDebits(Request $request, DirectDebitService $debits): RedirectResponse
+    {
+        [$year, $periodeCode, $sectionId, $subsections] = $this->parseFilters($request);
+        $date = Carbon::parse($request->date('date') ?? now())->toDateString();
+        $periode = DB::table('periode')->where('P_CODE', $periodeCode)->first();
+
+        $pending = $debits->pending($this->buildQuery($year, $periodeCode, $periode, $sectionId, $subsections), $periodeCode);
+        $back = redirect()->route('dues.index', $request->only(['year', 'periode', 'section', 'subsections']));
+        if ($pending === []) {
+            return $back->with('error', __('dues.debit_none'));
+        }
+        $done = $debits->record($pending, $year, $periodeCode, $date);
+
+        return $back->with('success', __('dues.debit_done', [
+            'count' => $done['count'], 'total' => Money::format($done['total']), 'regul' => Money::format($done['regul']),
+        ]));
     }
 
     public function export(Request $request, DuesList $list, string $format = 'xlsx')
