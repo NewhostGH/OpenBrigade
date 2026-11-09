@@ -368,25 +368,25 @@ class DocumentController extends Controller
         $folderUrl = fn ($d) => route('document.index', ['folder' => $d->DF_ID, 'section' => $sectionId]);
 
         return [
-            ['key' => 'icon', 'label' => '', 'type' => 'html', 'alwaysVisible' => true, 'mobile' => true,
+            ['key' => 'icon', 'label' => '', 'type' => 'html', 'alwaysVisible' => true,
                 'cardShow' => true, 'thWidth' => '34px', 'exportable' => false,
                 'value' => fn ($d) => $isFolder($d)
                     ? '<i class="fas fa-folder" style="color:var(--ob-folder)"></i>'
                     : '<i class="fas '.$this->documents->fileIcon($d->D_NAME).'"></i>'],
-            ['key' => 'name', 'sortField' => 'name', 'label' => __('document.col_name'), 'type' => 'html', 'alwaysVisible' => true, 'mobile' => true, 'cardShow' => true,
+            ['key' => 'name', 'sortField' => 'name', 'label' => __('document.col_name'), 'type' => 'html', 'alwaysVisible' => true, 'cardShow' => true,
                 'value' => fn ($d) => $isFolder($d)
                     ? '<a href="'.e($folderUrl($d)).'" class="fw-semibold text-decoration-none">'.e($d->D_NAME).'</a>'
                     : ($d->can_view
                         ? '<a href="'.e(route('document.download', $d->D_ID)).'" class="text-decoration-none">'.e($d->D_NAME).'</a>'
                         : e($d->D_NAME)),
                 'exportable' => true, 'exportValue' => fn ($d) => $d->D_NAME],
-            ['key' => 'type', 'sortField' => 'type', 'label' => __('document.col_type'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'type', 'sortField' => 'type', 'label' => __('document.col_type'), 'type' => 'text',
                 'value' => fn ($d) => $isFolder($d) ? __('document.col_folder') : ($d->TD_LIBELLE ?? $d->TD_CODE ?? __('common.empty_value')),
                 'exportable' => true, 'exportValue' => fn ($d) => $isFolder($d) ? __('document.col_folder') : ($d->TD_LIBELLE ?? '')],
-            ['key' => 'created_by', 'sortField' => 'created_by', 'label' => __('document.col_added_by'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'created_by', 'sortField' => 'created_by', 'label' => __('document.col_added_by'), 'type' => 'text',
                 'value' => fn ($d) => $isFolder($d) ? __('common.empty_value') : ($d->created_by_name ?: __('common.empty_value')),
                 'exportable' => true, 'exportValue' => fn ($d) => $isFolder($d) ? '' : ($d->created_by_name ?? '')],
-            ['key' => 'date', 'sortField' => 'date', 'label' => __('document.col_date'), 'type' => 'date', 'mobile' => true,
+            ['key' => 'date', 'sortField' => 'date', 'label' => __('document.col_date'), 'type' => 'date',
                 'value' => fn ($d) => $isFolder($d) ? null : $d->D_CREATED_DATE,
                 'exportable' => true, 'exportValue' => fn ($d) => (! $isFolder($d) && $d->D_CREATED_DATE) ? Carbon::parse($d->D_CREATED_DATE)->format('d/m/Y') : ''],
             ['key' => 'actions', 'label' => '', 'type' => 'html', 'alwaysVisible' => true, 'exportable' => false,

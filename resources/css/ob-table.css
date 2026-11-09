@@ -1,7 +1,8 @@
 /*
  * Table on a sheet (x-ob-table): ink header with a double rule, ruled rows, a
- * highlighter stroke on hover and selection. In a narrow page (phone or
- * window) each row becomes a card of label/value lines (data-label on cells).
+ * highlighter stroke on hover and selection. In a narrow page (phone, tablet or
+ * window) each row becomes a block of label / value lines, one per column
+ * (data-label on cells); no column is hidden by screen size.
  */
 @layer components {
     .ob-table {
@@ -125,42 +126,88 @@
         text-align: center;
     }
 
-    /* Narrow page: rows become cards, cells label/value lines. */
-    @container main (width < 576px) {
-        .ob-table:not(.cards) thead {
+    /*
+     * Narrow page (phone, tablet, window): a row becomes a block of label / value lines, one
+     * per column, flowing in as many columns as fit. Every column of the table is there:
+     * nothing is hidden by screen size. Tables opt in with .ob-table-stack (x-ob-table always;
+     * hand-written sheet tables of five columns or more, see ob-table.js).
+     */
+    @container main (width < 992px) {
+        .ob-table-stack:not(.cards) thead {
             display: none;
         }
 
-        .ob-table:not(.cards) tbody tr {
-            display: block;
-            padding: 0.4rem 0;
+        .ob-table-stack:not(.cards) tbody tr {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+            gap: 0 1.5rem;
+            padding: 0.45rem 0.75rem;
             border-bottom: 1px solid var(--ob-sheet-rule);
         }
 
-        .ob-table:not(.cards) tbody td {
+        .ob-table-stack:not(.cards) tbody td {
             display: flex;
             gap: 0.75rem;
+            align-items: baseline;
             justify-content: space-between;
-            padding: 0.2rem 0.75rem;
+            min-width: 0;
+            padding: 0.2rem 0;
             border: 0;
+            overflow-wrap: anywhere;
             text-align: right;
         }
 
-        :where(.ob-table:not(.cards)) td[data-label]::before {
-            content: attr(data-label);
+        :where(.ob-table-stack:not(.cards)) td[data-label]::before {
+            flex: none;
+            max-width: 45%;
             color: var(--ob-muted);
+            content: attr(data-label);
             font-size: var(--font-size-xs);
             font-weight: 600;
             text-align: left;
         }
 
-        .ob-table:not(.cards) .ob-select-col,
-        .ob-table:not(.cards) .col-hidden {
+        :where(.ob-table-stack:not(.cards)) td[data-label=""]::before {
+            content: none;
+        }
+
+        /* Row commands and the empty-state line take the whole width. */
+        :where(.ob-table-stack:not(.cards)) .ob-row-actions,
+        :where(.ob-table-stack:not(.cards)) td[colspan] {
+            grid-column: 1 / -1;
+            justify-content: flex-end;
+        }
+
+        :where(.ob-table-stack:not(.cards)) td[colspan] {
+            justify-content: center;
+        }
+
+        .ob-table-stack:not(.cards) .col-hidden {
             display: none;
         }
 
-        .ob-table:not(.cards) .ob-row-actions {
-            justify-content: flex-end;
+        /* The tick box stands in the margin of its row. */
+        :where(.ob-table-stack:not(.cards) tbody tr:has(> .ob-select-col)) {
+            padding-left: 2.4rem;
+        }
+
+        .ob-table-stack tbody .ob-select-col {
+            position: absolute;
+            top: 0.5rem;
+            left: 0.75rem;
+            padding: 0;
+        }
+    }
+
+    /* Below 768 px there is no bulk selection (row actions instead). */
+    @container main (width < 768px) {
+        :where(.ob-table-stack:not(.cards) tbody tr:has(> .ob-select-col)) {
+            padding-left: 0.75rem;
+        }
+
+        .ob-table-stack:not(.cards) .ob-select-col {
+            display: none;
         }
     }
 

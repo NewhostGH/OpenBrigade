@@ -14,11 +14,11 @@
     $lsSortIcon = fn(string $key) => '<i class="fas fa-sort' . (request('sort') === $key ? (request('dir') === 'desc' ? '-down' : '-up') . ' active' : '') . ' sort-icon ms-1" aria-hidden="true"></i>';
     $memberCols = [
         'name' => ['label' => __('dues.col_name'), 'class' => ''],
-        'statut' => ['label' => __('dues.col_status'), 'class' => 'd-none d-md-table-cell'],
-        'section' => ['label' => __('dues.col_section'), 'class' => 'd-none d-lg-table-cell'],
-        'entree' => ['label' => __('dues.col_entry'), 'class' => 'd-none d-lg-table-cell'],
-        'fin' => ['label' => __('dues.col_exit'), 'class' => 'd-none d-lg-table-cell'],
-        'mode' => ['label' => __('dues.mode_label'), 'class' => 'd-none d-lg-table-cell'],
+        'statut' => ['label' => __('dues.col_status'), 'class' => ''],
+        'section' => ['label' => __('dues.col_section'), 'class' => ''],
+        'entree' => ['label' => __('dues.col_entry'), 'class' => ''],
+        'fin' => ['label' => __('dues.col_exit'), 'class' => ''],
+        'mode' => ['label' => __('dues.mode_label'), 'class' => ''],
     ];
     $shownCols = array_values(array_filter($shown, fn ($k) => isset($memberCols[$k])));
     $toggleKeep = ['year', 'periode'];
@@ -102,7 +102,7 @@
                             {{ __('dues.col_date_paid') }} {!! $sortIcon('PC_DATE') !!}
                         </a>
                     </th>
-                    <th class="d-none d-xl-table-cell">{{ __('dues.col_comment') }}</th>
+                    <th>{{ __('dues.col_comment') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -125,22 +125,22 @@
                                     </td>
                                     @break
                                 @case('statut')
-                                    <td class="d-none d-md-table-cell">
+                                    <td>
                                         <span class="ob-badge @if($row->P_STATUT === 'BEN') ob-badge-ben @elseif($row->P_STATUT === 'PRES') ob-badge-pres @elseif($row->P_STATUT === 'EXT') ob-badge-ext @else ob-badge-int @endif">
                                             {{ $row->P_STATUT }}
                                         </span>
                                     </td>
                                     @break
                                 @case('section')
-                                    <td class="d-none d-lg-table-cell" style="font-size:var(--font-size-xs);">{{ $row->S_CODE }}</td>
+                                    <td style="font-size:var(--font-size-xs);">{{ $row->S_CODE }}</td>
                                     @break
                                 @case('entree')
-                                    <td class="d-none d-lg-table-cell" style="font-size:var(--font-size-xs);white-space:nowrap;">
+                                    <td style="font-size:var(--font-size-xs);white-space:nowrap;">
                                         {{ $row->P_DATE_ENGAGEMENT ? \Carbon\Carbon::parse($row->P_DATE_ENGAGEMENT)->format('d/m/Y') : __('common.empty_value') }}
                                     </td>
                                     @break
                                 @case('mode')
-                                    <td class="d-none d-lg-table-cell" onclick="event.stopPropagation()">
+                                    <td onclick="event.stopPropagation()">
                                         <select class="form-select form-select-sm" style="min-width:9rem;font-size:var(--font-size-xs);"
                                                 id="mode-{{ $row->P_ID }}" data-dues-mode aria-label="{{ __('dues.mode_label') }}">
                                             @foreach ($typesPaiement as $tp)
@@ -150,7 +150,7 @@
                                     </td>
                                     @break
                                 @case('fin')
-                                    <td class="d-none d-lg-table-cell" style="font-size:var(--font-size-xs);white-space:nowrap;">
+                                    <td style="font-size:var(--font-size-xs);white-space:nowrap;">
                                         {{ $row->P_FIN ? \Carbon\Carbon::parse($row->P_FIN)->format('d/m/Y') : __('common.empty_value') }}
                                     </td>
                                     @break
@@ -197,7 +197,7 @@
                         </td>
 
                         {{-- Comment --}}
-                        <td class="d-none d-xl-table-cell" onclick="event.stopPropagation()">
+                        <td onclick="event.stopPropagation()">
                             <input type="text" maxlength="100"
                                    class="form-control form-control-sm"
                                    name="commentaire[{{ $row->P_ID }}]" id="comment-{{ $row->P_ID }}"

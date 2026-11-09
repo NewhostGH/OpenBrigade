@@ -297,19 +297,19 @@ class UnavailabilityController extends Controller
         ];
 
         return [
-            ['key' => 'personnel', 'sortField' => 'personnel', 'label' => __('unavailability.col_person'), 'type' => 'text', 'mobile' => true,
+            ['key' => 'personnel', 'sortField' => 'personnel', 'label' => __('unavailability.col_person'), 'type' => 'text',
                 'value' => fn ($i) => $name($i) ?: $empty, 'exportValue' => $name],
-            ['key' => 'type', 'sortField' => 'type', 'label' => __('unavailability.col_type'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'type', 'sortField' => 'type', 'label' => __('unavailability.col_type'), 'type' => 'text',
                 'value' => fn ($i) => $i->TI_LIBELLE ?? $empty, 'exportValue' => fn ($i) => $i->TI_LIBELLE ?? ''],
-            ['key' => 'debut', 'sortField' => 'debut', 'label' => __('unavailability.col_start'), 'type' => 'date', 'mobile' => true,
+            ['key' => 'debut', 'sortField' => 'debut', 'label' => __('unavailability.col_start'), 'type' => 'date',
                 'value' => fn ($i) => $i->I_DEBUT, 'exportValue' => fn ($i) => $i->I_DEBUT ? Carbon::parse($i->I_DEBUT)->format('d/m/Y') : ''],
-            ['key' => 'fin', 'sortField' => 'fin', 'label' => __('unavailability.col_end'), 'type' => 'date', 'mobile' => false,
+            ['key' => 'fin', 'sortField' => 'fin', 'label' => __('unavailability.col_end'), 'type' => 'date',
                 'value' => fn ($i) => $i->I_FIN, 'exportValue' => fn ($i) => $i->I_FIN ? Carbon::parse($i->I_FIN)->format('d/m/Y') : ''],
-            ['key' => 'statut', 'sortField' => 'statut', 'label' => __('unavailability.col_status'), 'type' => 'badge', 'mobile' => true,
+            ['key' => 'statut', 'sortField' => 'statut', 'label' => __('unavailability.col_status'), 'type' => 'badge',
                 'value' => $state, 'badgeMap' => $badges, 'exportValue' => fn ($i) => $badges[$state($i)][0]],
-            ['key' => 'commentaire', 'sortField' => 'commentaire', 'label' => __('unavailability.col_comment'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'commentaire', 'sortField' => 'commentaire', 'label' => __('unavailability.col_comment'), 'type' => 'text',
                 'value' => fn ($i) => $i->I_COMMENT ?: '', 'exportValue' => fn ($i) => $i->I_COMMENT ?? ''],
-            ['key' => 'actions', 'label' => '', 'type' => 'html', 'exportable' => false, 'alwaysVisible' => true, 'mobile' => true, 'value' => fn ($i) => view('unavailability._actions', [
+            ['key' => 'actions', 'label' => '', 'type' => 'html', 'exportable' => false, 'alwaysVisible' => true, 'value' => fn ($i) => view('unavailability._actions', [
                 'i' => $i,
                 'canManage' => $canManage,
                 'isSelf' => (int) $i->P_ID === $selfId,

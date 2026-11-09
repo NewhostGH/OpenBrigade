@@ -135,7 +135,7 @@ class PersonnelController extends Controller
                 'value' => fn ($p) => $p->getAvatarUrl(),
                 'imageClass' => 'ob-avatar-sm',
                 'cardShow' => true,
-                'mobile' => true,
+
                 'default' => true,
                 'exportable' => false,
             ],
@@ -149,7 +149,7 @@ class PersonnelController extends Controller
                 'imageClass' => 'ob-grade-img',
                 'imageError' => "this.outerHTML='<small class=\"text-muted\">' + this.alt + '</small>'",
                 'imageLazy' => false,
-                'mobile' => true,
+
                 'default' => true,
                 'exportable' => true,
                 'exportValue' => fn ($p) => $p->P_GRADE ?? '',
@@ -164,7 +164,7 @@ class PersonnelController extends Controller
                                           .e(ucfirst(mb_strtolower($p->P_PRENOM)))
                                           .'</strong>',
                 'cardShow' => true,
-                'mobile' => true,
+
                 'alwaysVisible' => true,
                 'exportable' => true,
                 'exportValue' => fn ($p) => strtoupper($p->P_NOM).' '.ucfirst(mb_strtolower($p->P_PRENOM)),
@@ -175,7 +175,7 @@ class PersonnelController extends Controller
                 'label' => __('personnel.col_first_name'),
                 'type' => 'text',
                 'value' => fn ($p) => ucfirst(mb_strtolower($p->P_PRENOM)),
-                'mobile' => false,
+
                 'default' => false,
                 'exportable' => true,
             ],
@@ -186,7 +186,7 @@ class PersonnelController extends Controller
                 'label' => __('personnel.col_birthdate'),
                 'type' => 'date',
                 'value' => fn ($p) => $p->P_BIRTHDATE,
-                'mobile' => false,
+
                 'default' => true,
                 'exportable' => true,
             ],
@@ -196,7 +196,7 @@ class PersonnelController extends Controller
                 'label' => __('personnel.col_phone'),
                 'type' => 'html',
                 'value' => fn ($p) => implode('<br>', array_filter([$p->P_PHONE, $p->P_PHONE2])) ?: __('common.empty_value'),
-                'mobile' => false,
+
                 'default' => true,
                 'exportable' => true,
                 'exportValue' => fn ($p) => $p->P_PHONE ?? '',
@@ -207,7 +207,7 @@ class PersonnelController extends Controller
                 'label' => __('personnel.col_code'),
                 'type' => 'text',
                 'value' => fn ($p) => $p->P_CODE,
-                'mobile' => false,
+
                 'default' => true,
                 'exportable' => true,
             ],
@@ -218,7 +218,7 @@ class PersonnelController extends Controller
                 'label' => __('personnel.col_section'),
                 'type' => 'text',
                 'value' => fn ($p) => $p->section?->S_CODE ?: __('common.empty_value'),
-                'mobile' => false,
+
                 'default' => true,
                 'exportable' => true,
                 'exportValue' => fn ($p) => $p->section->S_CODE ?? '',
@@ -229,7 +229,7 @@ class PersonnelController extends Controller
                 'label' => __('personnel.col_entry'),
                 'type' => 'date',
                 'value' => fn ($p) => $p->P_DATE_ENGAGEMENT,
-                'mobile' => false,
+
                 'default' => true,
                 'exportable' => true,
             ],
@@ -241,7 +241,7 @@ class PersonnelController extends Controller
                 'value' => fn ($p) => $p->P_STATUT,
                 'badgeMap' => $statutMap,
                 'cardShow' => true,
-                'mobile' => false,
+
                 'default' => true,
                 'exportable' => true,
                 'exportValue' => fn ($p) => $statutMap[$p->P_STATUT][0] ?? $p->P_STATUT,
@@ -252,7 +252,7 @@ class PersonnelController extends Controller
                 'type' => 'badge',
                 'value' => fn ($p) => $p->etat,
                 'badgeMap' => config('personnel.etat_badges'),
-                'mobile' => false,
+
                 'default' => true,
                 'exportable' => true,
             ],
@@ -263,7 +263,7 @@ class PersonnelController extends Controller
                 'label' => __('personnel.col_email'),
                 'type' => 'text',
                 'value' => fn ($p) => $p->P_EMAIL ?? '',
-                'mobile' => false,
+
                 'default' => false,
                 'exportable' => true,
             ],
@@ -273,7 +273,7 @@ class PersonnelController extends Controller
                 'label' => __('personnel.col_phone2'),
                 'type' => 'text',
                 'value' => fn ($p) => $p->P_PHONE2 ?? '',
-                'mobile' => false,
+
                 'default' => false,
                 'exportable' => true,
             ],
@@ -283,7 +283,7 @@ class PersonnelController extends Controller
                 'label' => __('personnel.col_city'),
                 'type' => 'text',
                 'value' => fn ($p) => $p->P_CITY ?? '',
-                'mobile' => false,
+
                 'default' => false,
                 'exportable' => true,
                 'exportValue' => fn ($p) => trim(implode(' ', array_filter([
@@ -297,7 +297,7 @@ class PersonnelController extends Controller
                 'label' => __('personnel.col_zip'),
                 'type' => 'text',
                 'value' => fn ($p) => $p->P_ZIP_CODE ?? '',
-                'mobile' => false,
+
                 'default' => false,
                 'exportable' => true,
             ],
@@ -307,7 +307,7 @@ class PersonnelController extends Controller
                 'label' => __('personnel.col_profession'),
                 'type' => 'text',
                 'value' => fn ($p) => $p->P_PROFESSION ?? '',
-                'mobile' => false,
+
                 'default' => false,
                 'exportable' => true,
             ],
@@ -317,7 +317,7 @@ class PersonnelController extends Controller
                 'label' => __('personnel.col_sex'),
                 'type' => 'text',
                 'value' => fn ($p) => $p->P_SEXE ?? '',
-                'mobile' => false,
+
                 'default' => false,
                 'exportable' => true,
                 'thWidth' => '50px',
@@ -328,7 +328,7 @@ class PersonnelController extends Controller
                 'label' => __('personnel.col_end'),
                 'type' => 'date',
                 'value' => fn ($p) => $p->P_FIN,
-                'mobile' => false,
+
                 'default' => false,
                 'exportable' => true,
             ],
@@ -338,7 +338,7 @@ class PersonnelController extends Controller
                 'label' => __('personnel.col_licence'),
                 'type' => 'text',
                 'value' => fn ($p) => $p->P_LICENCE ?? '',
-                'mobile' => false,
+
                 'default' => false,
                 'exportable' => true,
             ],
@@ -348,7 +348,7 @@ class PersonnelController extends Controller
                 'label' => __('personnel.col_licence_expiry'),
                 'type' => 'date',
                 'value' => fn ($p) => $p->P_LICENCE_EXPIRY,
-                'mobile' => false,
+
                 'default' => false,
                 'exportable' => true,
             ],
@@ -385,7 +385,7 @@ class PersonnelController extends Controller
                 'label' => $f->CF_TITLE,
                 'type' => 'text',
                 'value' => fn ($p) => $valueOf($p, $cfId, $checkbox),
-                'mobile' => false,
+
                 'default' => false,
                 'exportable' => true,
             ];
@@ -537,16 +537,16 @@ class PersonnelController extends Controller
         ];
 
         return [
-            ['key' => 'personnel', 'sortField' => 'personnel', 'label' => __('personnel.qual_col_member'), 'type' => 'html', 'mobile' => true,
+            ['key' => 'personnel', 'sortField' => 'personnel', 'label' => __('personnel.qual_col_member'), 'type' => 'html',
                 'value' => fn ($q) => '<a href="'.route('personnel.show', $q->P_ID).'" class="text-decoration-none">'.e($q->P_PRENOM.' '.strtoupper($q->P_NOM)).'</a>',
                 'exportValue' => fn ($q) => $q->P_PRENOM.' '.$q->P_NOM],
-            ['key' => 'type', 'sortField' => 'type', 'label' => __('personnel.qual_col_type'), 'type' => 'text', 'mobile' => true,
+            ['key' => 'type', 'sortField' => 'type', 'label' => __('personnel.qual_col_type'), 'type' => 'text',
                 'value' => fn ($q) => $q->PS_TYPE ?? __('common.empty_value'), 'exportValue' => fn ($q) => $q->PS_TYPE ?? ''],
-            ['key' => 'valeur', 'sortField' => 'valeur', 'label' => __('personnel.qual_col_value'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'valeur', 'sortField' => 'valeur', 'label' => __('personnel.qual_col_value'), 'type' => 'text',
                 'value' => fn ($q) => $q->Q_VAL ?? __('common.empty_value'), 'exportValue' => fn ($q) => $q->Q_VAL ?? ''],
-            ['key' => 'expiration', 'sortField' => 'expiration', 'label' => __('personnel.qual_col_expiry'), 'type' => 'date', 'mobile' => false,
+            ['key' => 'expiration', 'sortField' => 'expiration', 'label' => __('personnel.qual_col_expiry'), 'type' => 'date',
                 'value' => fn ($q) => $q->Q_EXPIRATION, 'exportValue' => fn ($q) => $q->Q_EXPIRATION ? Carbon::parse($q->Q_EXPIRATION)->format('d/m/Y') : ''],
-            ['key' => 'statut', 'label' => __('personnel.qual_col_status'), 'type' => 'badge', 'mobile' => true,
+            ['key' => 'statut', 'label' => __('personnel.qual_col_status'), 'type' => 'badge',
                 'value' => fn ($q) => $q->status ?? 'ok', 'badgeMap' => $status, 'exportValue' => fn ($q) => $status[$q->status ?? 'ok'][0]],
         ];
     }

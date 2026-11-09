@@ -259,15 +259,15 @@ class DutyController extends Controller
         $name = fn ($s) => $s->P_PRENOM.' '.strtoupper((string) $s->P_NOM);
 
         return [
-            ['key' => 'debut', 'sortField' => 'debut', 'label' => __('duty.on_call_col_start'), 'type' => 'text', 'mobile' => true,
+            ['key' => 'debut', 'sortField' => 'debut', 'label' => __('duty.on_call_col_start'), 'type' => 'text',
                 'value' => fn ($s) => Carbon::parse($s->AS_DEBUT)->locale('fr')->isoFormat('ddd D MMM, HH:mm'),
                 'exportValue' => fn ($s) => Carbon::parse($s->AS_DEBUT)->format('d/m/Y H:i')],
-            ['key' => 'fin', 'sortField' => 'fin', 'label' => __('duty.on_call_col_end'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'fin', 'sortField' => 'fin', 'label' => __('duty.on_call_col_end'), 'type' => 'text',
                 'value' => fn ($s) => Carbon::parse($s->AS_FIN)->locale('fr')->isoFormat('ddd D MMM, HH:mm'),
                 'exportValue' => fn ($s) => Carbon::parse($s->AS_FIN)->format('d/m/Y H:i')],
-            ['key' => 'personnel', 'sortField' => 'personnel', 'label' => __('duty.on_call_col_member'), 'type' => 'text', 'mobile' => true,
+            ['key' => 'personnel', 'sortField' => 'personnel', 'label' => __('duty.on_call_col_member'), 'type' => 'text',
                 'value' => $name, 'exportValue' => $name],
-            ['key' => 'role', 'sortField' => 'role', 'label' => __('duty.on_call_col_role'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'role', 'sortField' => 'role', 'label' => __('duty.on_call_col_role'), 'type' => 'text',
                 'value' => fn ($s) => $s->GP_DESCRIPTION ?? __('common.empty_value'), 'exportValue' => fn ($s) => $s->GP_DESCRIPTION ?? ''],
         ];
     }

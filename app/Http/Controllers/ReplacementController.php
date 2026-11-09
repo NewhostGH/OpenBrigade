@@ -201,19 +201,19 @@ class ReplacementController extends Controller
         $state = fn ($r) => $r->APPROVED ? 'APPROVED' : ($r->REJECTED ? 'REJECTED' : ($r->ACCEPTED ? 'ACCEPTED' : 'PENDING'));
 
         return [
-            ['key' => 'activite', 'sortField' => 'activite', 'label' => __('replacement.col_activity'), 'type' => 'html', 'mobile' => true,
+            ['key' => 'activite', 'sortField' => 'activite', 'label' => __('replacement.col_activity'), 'type' => 'html',
                 'value' => fn ($r) => '<a href="'.route('event.show', $r->E_CODE).'" class="text-decoration-none">'.e($r->E_LIBELLE ?? $r->E_CODE).'</a>',
                 'exportValue' => fn ($r) => $r->E_LIBELLE ?? $r->E_CODE],
-            ['key' => 'date', 'sortField' => 'date', 'label' => __('replacement.col_date'), 'type' => 'html', 'mobile' => false,
+            ['key' => 'date', 'sortField' => 'date', 'label' => __('replacement.col_date'), 'type' => 'html',
                 'value' => fn ($r) => $r->EH_DATE_DEBUT ? e(Carbon::parse($r->EH_DATE_DEBUT)->locale('fr')->isoFormat('ddd D MMM YYYY')) : $empty,
                 'exportValue' => fn ($r) => $r->EH_DATE_DEBUT ? Carbon::parse($r->EH_DATE_DEBUT)->format('d/m/Y') : ''],
-            ['key' => 'remplace', 'sortField' => 'remplace', 'label' => __('replacement.col_replaced'), 'type' => 'text', 'mobile' => true,
+            ['key' => 'remplace', 'sortField' => 'remplace', 'label' => __('replacement.col_replaced'), 'type' => 'text',
                 'value' => fn ($r) => $name($r->replaced_first, $r->replaced_last), 'exportValue' => fn ($r) => $name($r->replaced_first, $r->replaced_last)],
-            ['key' => 'remplacant', 'sortField' => 'remplacant', 'label' => __('replacement.col_substitute'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'remplacant', 'sortField' => 'remplacant', 'label' => __('replacement.col_substitute'), 'type' => 'text',
                 'value' => fn ($r) => $name($r->substitute_first, $r->substitute_last), 'exportValue' => fn ($r) => $name($r->substitute_first, $r->substitute_last)],
-            ['key' => 'demande', 'sortField' => 'demande', 'label' => __('replacement.col_requested'), 'type' => 'date', 'mobile' => false,
+            ['key' => 'demande', 'sortField' => 'demande', 'label' => __('replacement.col_requested'), 'type' => 'date',
                 'value' => fn ($r) => $r->REQUEST_DATE, 'exportValue' => fn ($r) => $r->REQUEST_DATE ? Carbon::parse($r->REQUEST_DATE)->format('d/m/Y') : ''],
-            ['key' => 'statut', 'label' => __('replacement.col_status'), 'type' => 'badge', 'mobile' => true, 'badgeMap' => $status,
+            ['key' => 'statut', 'label' => __('replacement.col_status'), 'type' => 'badge', 'badgeMap' => $status,
                 'value' => $state, 'exportValue' => fn ($r) => $status[$state($r)][0]],
         ];
     }

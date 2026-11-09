@@ -103,33 +103,33 @@ class VehicleController extends Controller
                     ? '<i class="'.self::tvIcon($v->TV_CODE).' fa-lg" title="'.e($v->TV_LIBELLE ?? $v->TV_CODE).'"></i>'
                     : __('common.empty_value'),
                 'exportValue' => fn ($v) => $v->TV_LIBELLE ?? $v->TV_CODE ?? '',
-                'mobile' => false, 'default' => true,
+                'default' => true,
             ],
             [
                 'key' => 'indicatif', 'label' => __('vehicle.col_indicatif'), 'type' => 'text',
                 'value' => fn ($v) => $v->V_INDICATIF ?? __('common.empty_value'),
-                'alwaysVisible' => true, 'sortField' => 'indicatif', 'mobile' => true,
+                'alwaysVisible' => true, 'sortField' => 'indicatif',
             ],
             [
                 'key' => 'immat', 'label' => __('vehicle.col_immat'), 'type' => 'text',
                 'value' => fn ($v) => $v->V_IMMATRICULATION ?? __('common.empty_value'),
-                'alwaysVisible' => true, 'sortField' => 'immat', 'mobile' => true,
+                'alwaysVisible' => true, 'sortField' => 'immat',
             ],
             // Only meaningful with several sites.
             ...(app(FeatureService::class)->isEnabled('multi_site') ? [[
                 'key' => 'section', 'label' => __('vehicle.col_section'), 'sortField' => 'section', 'type' => 'text',
                 'value' => fn ($v) => $v->section->S_CODE ?? __('common.empty_value'),
-                'mobile' => false, 'default' => true,
+                'default' => true,
             ]] : []),
             [
                 'key' => 'modele', 'label' => __('vehicle.col_modele'), 'sortField' => 'modele', 'type' => 'text',
                 'value' => fn ($v) => $v->V_MODELE ?? __('common.empty_value'),
-                'mobile' => false, 'default' => true,
+                'default' => true,
             ],
             [
                 'key' => 'annee', 'label' => __('vehicle.col_annee'), 'sortField' => 'annee', 'type' => 'text',
                 'value' => fn ($v) => $v->V_ANNEE ?? __('common.empty_value'),
-                'mobile' => false, 'default' => false,
+                'default' => false,
             ],
             [
                 'key' => 'statut', 'label' => __('vehicle.col_statut'), 'sortField' => 'statut', 'type' => 'badge',
@@ -140,7 +140,7 @@ class VehicleController extends Controller
                     '1' => [__('vehicle.status_limited'), 'ob-badge-ben'],
                     '0' => [__('vehicle.status_unavailable'), 'ob-badge-bloqued'],
                 ],
-                'mobile' => true, 'default' => true,
+                'default' => true,
                 'exportValue' => fn ($v) => match (true) {
                     (int) ($v->VP_OPERATIONNEL ?? -999) >= 3 => __('vehicle.status_operational'),
                     (int) ($v->VP_OPERATIONNEL ?? -999) >= 1 => __('vehicle.status_limited'),
@@ -152,7 +152,7 @@ class VehicleController extends Controller
                 'value' => fn ($v) => $v->V_ASS_DATE
                     ? $warn($v->V_ASS_DATE).e(Carbon::parse($v->V_ASS_DATE)->format('d/m/Y'))
                     : __('common.empty_value'),
-                'mobile' => false, 'default' => true,
+                'default' => true,
                 'exportValue' => fn ($v) => $v->V_ASS_DATE ? Carbon::parse($v->V_ASS_DATE)->format('d/m/Y') : '',
             ],
             [
@@ -160,7 +160,7 @@ class VehicleController extends Controller
                 'value' => fn ($v) => $v->V_CT_DATE
                     ? $warn($v->V_CT_DATE).e(Carbon::parse($v->V_CT_DATE)->format('d/m/Y'))
                     : __('common.empty_value'),
-                'mobile' => false, 'default' => true,
+                'default' => true,
                 'exportValue' => fn ($v) => $v->V_CT_DATE ? Carbon::parse($v->V_CT_DATE)->format('d/m/Y') : '',
             ],
             [
@@ -168,7 +168,7 @@ class VehicleController extends Controller
                 'value' => fn ($v) => $v->V_REV_DATE
                     ? $warn($v->V_REV_DATE).e(Carbon::parse($v->V_REV_DATE)->format('d/m/Y'))
                     : __('common.empty_value'),
-                'mobile' => false, 'default' => false,
+                'default' => false,
                 'exportValue' => fn ($v) => $v->V_REV_DATE ? Carbon::parse($v->V_REV_DATE)->format('d/m/Y') : '',
             ],
             [
@@ -176,7 +176,7 @@ class VehicleController extends Controller
                 'value' => fn ($v) => $v->V_TITRE_DATE
                     ? $warn($v->V_TITRE_DATE).e(Carbon::parse($v->V_TITRE_DATE)->format('d/m/Y'))
                     : __('common.empty_value'),
-                'mobile' => false, 'default' => false,
+                'default' => false,
                 'exportValue' => fn ($v) => $v->V_TITRE_DATE ? Carbon::parse($v->V_TITRE_DATE)->format('d/m/Y') : '',
             ],
             [
@@ -184,7 +184,7 @@ class VehicleController extends Controller
                 'value' => fn ($v) => $v->V_FLAG1
                     ? '<i class="fas fa-snowflake text-info" title="'.e(__('vehicle.flag_snow')).'"></i>'
                     : __('common.empty_value'),
-                'mobile' => false, 'default' => false,
+                'default' => false,
                 'exportValue' => fn ($v) => $v->V_FLAG1 ? __('list_search.yes') : '',
             ],
             [
@@ -192,7 +192,7 @@ class VehicleController extends Controller
                 'value' => fn ($v) => $v->V_FLAG2
                     ? '<i class="fas fa-wind text-primary" title="'.e(__('vehicle.flag_ac')).'"></i>'
                     : __('common.empty_value'),
-                'mobile' => false, 'default' => false,
+                'default' => false,
                 'exportValue' => fn ($v) => $v->V_FLAG2 ? __('list_search.yes') : '',
             ],
             [
@@ -200,7 +200,7 @@ class VehicleController extends Controller
                 'value' => fn ($v) => $v->V_FLAG3
                     ? '<i class="fas fa-bullhorn text-warning" title="'.e(__('vehicle.flag_pa')).'"></i>'
                     : __('common.empty_value'),
-                'mobile' => false, 'default' => false,
+                'default' => false,
                 'exportValue' => fn ($v) => $v->V_FLAG3 ? __('list_search.yes') : '',
             ],
             [
@@ -208,7 +208,7 @@ class VehicleController extends Controller
                 'value' => fn ($v) => $v->V_FLAG4
                     ? '<i class="fas fa-link text-secondary" title="'.e(__('vehicle.flag_hitch')).'"></i>'
                     : __('common.empty_value'),
-                'mobile' => false, 'default' => false,
+                'default' => false,
                 'exportValue' => fn ($v) => $v->V_FLAG4 ? __('list_search.yes') : '',
             ],
         ];
