@@ -110,7 +110,7 @@
         --ob-date-top: linear-gradient(#ef6b62, #c0392b);
         --ob-mod: #2b2350;
         --ob-gicon: 1.2rem;
-        --ob-font-hand: "Segoe Script", "Bradley Hand", "Lucida Handwriting", "Comic Sans MS", cursive;
+        --ob-font-hand: "Caveat Variable", "Segoe Script", "Bradley Hand", "Lucida Handwriting", "Comic Sans MS", cursive;
 
         /* ── Paper sheet behind tables ────────────────────────────────────── */
         --ob-sheet-bg: #fffefa;

@@ -49,6 +49,15 @@ function statStubDashboard(): void
                 'totalParticipants' => 0,
                 'totalHours' => 0,
                 'newMembersThisYear' => 0,
+                'health' => [
+                    'members' => 0, 'participation' => 0, 'fillRate' => null, 'avgSeniority' => null,
+                    'ages' => [], 'weekdays' => array_fill(0, 7, 0), 'cancelled' => 0,
+                    'skills' => ['valid' => 0, 'soon' => 0, 'expired' => 0],
+                    'vehicles' => ['ready' => 0, 'limited' => 0, 'down' => 0, 'due' => 0],
+                    'stock' => ['low' => 0, 'expiring' => 0], 'duesPaid' => null,
+                    'pending' => ['absences' => 0, 'expenses' => 0, 'replacements' => 0],
+                    'facts' => ['doyen' => null, 'birthdays' => 0],
+                ],
             ])
         );
 
@@ -106,6 +115,6 @@ test('dashboard passes all required view variables', function () {
             'year', 'years', 'eventsData', 'participantData',
             'newMembersByYear', 'topParticipants',
             'eventsByType', 'totalEvents', 'totalParticipants', 'totalHours',
-            'totalMembers', 'newMembersThisYear',
+            'totalMembers', 'newMembersThisYear', 'health',
         ]);
 });

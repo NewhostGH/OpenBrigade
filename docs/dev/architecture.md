@@ -106,6 +106,7 @@ app/
   | `NotificationSubscriptionService`| Member opt-outs per notification type (`notification_block`): senders call `wants(P_ID, F_ID)` before mailing                      |
   | `SectionRoleService`     | Section responsables: holders of organigramme roles (`ob_user_assignment`) per section, candidates, assign/revoke                           |
   | `PreferenceService`      | Member preferences (`personnel_preferences`, `P_FAVORITE_SECTION`): section order, dashboard (set from Personnaliser), favorite section, theme (17) and sidebar rail (18) saved by `UiPreferenceController` (`POST /preferences/ui`) |
+  | `StatisticsHealthService` | Dashboard napkin indicators of a section (team, participation, fill rate, skills, fleet, stock, dues, what waits for a decision) |
   | `PdfService`             | Server PDF engine (tc-lib-pdf): HTML or ruled table → PDF bytes, download response; `TableExportService::toPdf()` for lists |
   | `TableExportService`     | Universal XLSX / CSV / PDF export                                                                                                                |
   | `ICalExportService`      | iCal export                                                                                                                                |

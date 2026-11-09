@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Section;
 use App\Services\PersonnelExportService;
+use App\Services\StatisticsHealthService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -379,6 +380,7 @@ class StatisticsController extends Controller
             'totalParticipants' => array_sum($participantData),
             'totalHours' => (int) collect($participationByMonth)->sum('hours'),
             'newMembersThisYear' => (int) ($newMembersByYear[$year] ?? 0),
+            'health' => app(StatisticsHealthService::class)->forSection($sectionId, $year),
         ];
     }
 }

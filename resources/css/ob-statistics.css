@@ -37,29 +37,28 @@
 }
 
 /* ── Napkin (Tableau de bord): rough estimates scribbled on one sheet, no panels.
-   ob-sketch.js draws the frames, circles, underlines, tally marks and charts. ── */
+   ob-sketch.js draws the circles, underlines, tally marks and charts. Everything on it is in
+   the handwriting font; the folds are soft shadows, not lines. ── */
+.ob-napkin,
+.ob-napkin * {
+    font-family: var(--ob-font-hand);
+}
+
 .ob-napkin {
     --ob-pen: var(--ob-ink);
 
     position: relative;
-    max-width: 78rem;
-    margin: 1rem auto 2rem;
+    margin: 1rem 0.75rem 2rem;
     padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 2rem;
     background:
         radial-gradient(circle at 50% 50%, var(--ob-sheet-rule) 0 1px, transparent 1.5px) 0 0 / 14px 14px,
-        linear-gradient(90deg, transparent calc(50% - 1px), var(--ob-sheet-rule) 50%, transparent calc(50% + 1px)),
-        linear-gradient(transparent calc(50% - 1px), var(--ob-sheet-rule) 50%, transparent calc(50% + 1px)),
+        linear-gradient(90deg, transparent 40%, rgb(0 0 0 / 5%) 49%, rgb(255 255 255 / 35%) 51%, transparent 60%),
+        linear-gradient(transparent 40%, rgb(0 0 0 / 5%) 49%, rgb(255 255 255 / 35%) 51%, transparent 60%),
         var(--ob-sheet-bg);
     box-shadow: 0 1px 2px var(--ob-drop), 0 14px 26px -14px var(--ob-drop);
     color: var(--ob-pen);
-    font-family: var(--ob-font-hand);
+    font-size: 1.3rem;
     overflow: clip;
-}
-
-@media (width >= 1200px) {
-    .ob-napkin {
-        transform: rotate(-0.25deg);
-    }
 }
 
 .ob-napkin-head {
@@ -69,18 +68,26 @@
     gap: 0.5rem 1.5rem;
 }
 
-.ob-napkin h1 {
+.ob-napkin h1,
+.ob-napkin h2 {
     margin: 0;
-    font-family: inherit;
-    font-size: clamp(1.6rem, 4vw, 2.3rem);
     font-weight: 700;
+}
+
+.ob-napkin h1 {
+    font-size: clamp(2.2rem, 5vw, 3rem);
+}
+
+.ob-napkin-h {
+    margin-top: 2rem;
+    font-size: 1.9rem;
 }
 
 .ob-napkin-year {
     display: inline-flex;
     align-items: baseline;
     gap: 0.4rem;
-    font-size: 1.1rem;
+    font-size: 1.4rem;
 }
 
 .ob-napkin-year select {
@@ -89,23 +96,15 @@
     border-bottom: 2px dashed var(--ob-pen);
     background: transparent;
     color: inherit;
-    font: inherit;
+    font-size: inherit;
     font-weight: 700;
-}
-
-.ob-napkin-link {
-    margin-left: auto;
-    color: var(--ob-pen);
-    font-size: 1.05rem;
-    text-decoration: underline wavy;
-    text-underline-offset: 4px;
 }
 
 .ob-napkin-kpis {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.5rem 2.5rem;
-    margin: 1.5rem 0 0.5rem;
+    gap: 1.2rem 2.2rem;
+    margin: 1.2rem 0 0.5rem;
     padding: 0;
     list-style: none;
 }
@@ -116,19 +115,28 @@
     flex-direction: column;
     align-items: center;
     min-width: 9rem;
-    padding: 0.9rem 1.4rem;
+    padding: 0.4rem 0.6rem;
     text-align: center;
 }
 
 .ob-napkin-num {
-    font-size: 2.4rem;
+    position: relative;
+    margin-bottom: 0.3rem;
+    padding: 0.7rem 1.5rem;
+    font-size: 3rem;
     font-weight: 700;
-    line-height: 1.1;
+    line-height: 1;
+}
+
+.ob-napkin-kpis--small .ob-napkin-num {
+    font-size: 2.3rem;
 }
 
 .ob-napkin-kpi small {
+    max-width: 11rem;
     color: var(--ob-muted);
-    font-size: 0.95rem;
+    font-size: 1.1rem;
+    line-height: 1.1;
 }
 
 .ob-napkin-grid {
@@ -138,47 +146,46 @@
     margin-top: 1.5rem;
 }
 
+.ob-napkin-wide {
+    grid-column: 1 / -1;
+}
+
 .ob-napkin-fig {
     position: relative;
     margin: 0;
-    padding: 1rem 1.2rem 0.8rem;
+    padding: 0.6rem 0.4rem;
 }
 
 .ob-napkin-fig figcaption {
-    margin-bottom: 0.4rem;
-    font-size: 1.15rem;
+    margin-bottom: 0.5rem;
+    font-size: 1.6rem;
     font-weight: 700;
 }
 
 .ob-napkin-note {
     color: var(--ob-muted);
-    font-style: italic;
 }
 
-.ob-napkin-top {
+.ob-napkin-list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-    gap: 0.25rem 2rem;
+    gap: 0.5rem;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.ob-napkin-top li {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    font-size: 1.05rem;
+.ob-napkin-list--facts li::before {
+    content: "~ ";
+    color: var(--ob-red-ink);
 }
 
-.ob-napkin-top a {
-    color: var(--ob-pen);
-    text-decoration: none;
-}
-
-.ob-napkin-top a:hover,
-.ob-napkin-top a:focus-visible {
-    text-decoration: underline wavy;
+.ob-napkin-count {
+    position: relative;
+    display: inline-block;
+    min-width: 2.4rem;
+    padding: 0.1rem 0.5rem;
+    font-weight: 700;
+    text-align: center;
 }
 
 /* Rough strokes drawn behind / around an element by ob-sketch.js. */
@@ -193,7 +200,8 @@
 }
 
 .ob-napkin-fig > :not(.ob-scribble),
-.ob-napkin-kpi > :not(.ob-scribble) {
+.ob-napkin-count > :not(.ob-scribble),
+.ob-napkin-num > :not(.ob-scribble) {
     position: relative;
     z-index: 1;
 }

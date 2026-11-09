@@ -6,6 +6,11 @@ import rough from 'roughjs';
 const NS = 'http://www.w3.org/2000/svg';
 
 /** Rounded written value: exact up to 20, then « ~35 », « ~120 », « ~1 200 ». */
+/** Rounded percentage: « ~70 % » (nearest 5). */
+export function approxPercent(n) {
+    return '~' + Math.round(Number(n) / 5) * 5 + ' %';
+}
+
 export function approx(n) {
     const v = Math.round(Number(n) || 0);
     if (v <= 20) return String(v);
@@ -56,13 +61,14 @@ function mark(parent, node, title) {
 }
 
 /** Bars: labels[], values[], ink colour. Hachured rectangles on a pencilled baseline. */
-export function bars(host, labels, values, color, { height = 230, unit = '' } = {}) {
+export function bars(host, labels, values, color, { height = 230, unit = '', rotate = false } = {}) {
+    if (rotate) height += 46;
     const width = Math.max(host.clientWidth || 480, 260);
     const label = labels.map((l, i) => `${l} : ${values[i]}${unit}`).join(', ');
     const el = svg(host, width, height, label);
     const rc = rough.svg(el);
     const top = 26;
-    const base = height - 28;
+    const base = height - (rotate ? 74 : 28);
     const max = Math.max(1, ...values);
     const slot = (width - 16) / labels.length;
     const bw = Math.min(34, slot * 0.62);
@@ -77,9 +83,10 @@ export function bars(host, labels, values, color, { height = 230, unit = '' } = 
                 fill: color, fillStyle: 'hachure', fillWeight: 1.6, hachureGap: 5, hachureAngle: -41 + (i % 3) * 4,
                 stroke: color, strokeWidth: 1.6, roughness: 1.4, seed: 11 + i,
             }), `${l} : ${values[i]}${unit}`);
-            text(el, approx(values[i]), x + bw / 2, base - h - 7, { size: 16, color, cls: 'ob-sketch-marker' });
+            text(el, approx(values[i]), x + bw / 2, base - h - 7, { size: 21, color, cls: 'ob-sketch-marker' });
         }
-        text(el, l, x + bw / 2, height - 8, { size: 12, color: token('--ob-muted', '#5b6575') });
+        const name = text(el, l, x + bw / 2, base + (rotate ? 16 : 20), { size: 17, color: token('--ob-muted', '#5b6575'), anchor: rotate ? 'end' : 'middle' });
+        if (rotate) name.setAttribute('transform', `rotate(-38 ${x + bw / 2} ${base + 16})`);
     });
 }
 
@@ -111,14 +118,14 @@ export function ring(host, data, colors, { height = 220 } = {}) {
     });
     // Hole: a paper-coloured scribble so it reads as a ring.
     el.appendChild(rc.circle(cx, cy, r * 0.9, { fill: token('--ob-sheet-bg', '#fffefa'), fillStyle: 'solid', stroke: token('--ob-sheet-bg', '#fffefa'), roughness: 1.2, seed: 5 }));
-    text(el, approx(total), cx, cy + 7, { size: 22, color: token('--ob-ink'), cls: 'ob-sketch-marker' });
+    text(el, approx(total), cx, cy + 8, { size: 30, color: token('--ob-ink'), cls: 'ob-sketch-marker' });
 
     const kx = wide ? size + 24 : 12;
     let ky = wide ? 22 : size + 24;
     const rows = Math.min(names.length, wide ? Math.floor((height - 10) / 24) : names.length);
     for (let i = 0; i < rows; i++) {
         el.appendChild(rc.rectangle(kx, ky - 11, 14, 12, { fill: colors[i % colors.length], fillStyle: 'hachure', stroke: colors[i % colors.length], roughness: 1.2, seed: 50 + i }));
-        text(el, `${names[i]}  ${approx(values[i])}`, kx + 22, ky, { anchor: 'start', size: 14, color: token('--ob-sheet-text', '#1f2430') });
+        text(el, `${names[i]}  ${approx(values[i])}`, kx + 22, ky, { anchor: 'start', size: 19, color: token('--ob-sheet-text', '#1f2430') });
         ky += 24;
     }
 }
@@ -185,27 +192,4 @@ export function scribbles(root = document) {
         el.appendChild(rough.svg(el).line(0, 4, w, 4, { stroke: token('--ob-red-ink'), strokeWidth: 2.2, roughness: 2.4, bowing: 3, seed: 9 }));
         cap.after(el);
     });
-}
-
-/** Tally marks for `n` (gates of five); above 15 it writes the rounded number instead. */
-export function tally(host, n, color) {
-    host.replaceChildren();
-    if (n > 15) {
-        host.textContent = approx(n);
-        return;
-    }
-    const gates = Math.ceil(n / 5);
-    const w = gates * 36 + 6;
-    const el = svg(host, w, 30, String(n));
-    el.setAttribute('width', w);
-    el.setAttribute('height', 30);
-    const rc = rough.svg(el);
-    for (let g = 0; g < gates; g++) {
-        const count = Math.min(5, n - g * 5);
-        const x0 = g * 36 + 4;
-        for (let i = 0; i < Math.min(4, count); i++) {
-            el.appendChild(rc.line(x0 + i * 6, 3, x0 + i * 6 + 1, 27, { stroke: color, strokeWidth: 1.8, roughness: 1.6, seed: g * 7 + i }));
-        }
-        if (count === 5) el.appendChild(rc.line(x0 - 3, 22, x0 + 26, 7, { stroke: color, strokeWidth: 1.8, roughness: 1.6, seed: g + 40 }));
-    }
 }
