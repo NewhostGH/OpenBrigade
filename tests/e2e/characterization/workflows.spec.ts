@@ -581,3 +581,25 @@ test('W22 dues: a change is saved live (no save button), the payment method is c
     await expect(page.locator('form[action$="/dues/debits"]').getByRole('button', { name: 'Enregistrer', exact: true })).toBeVisible();
     await context.close();
 });
+
+test('W22b dues documents: the membership receipt and a dues invoice are drawn from the profile (#127)', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    await page.goto('/dues');
+    const pid = ((await page.locator('tr[id^="row-"]').first().getAttribute('id')) ?? '').replace('row-', '');
+    expect(pid).toMatch(/^\d+$/);
+    await page.goto(`/personnel/${pid}#section-cotisations`);
+
+    const receipt = page.locator('[data-attestation-pdf$="/attestations/membership"]');
+    await expect(receipt).toHaveCount(1);
+    // The button may sit in a folded profile section: click it in the page.
+    const [download] = await Promise.all([page.waitForEvent('download'), receipt.evaluate((b) => (b as HTMLButtonElement).click())]);
+    expect(download.suggestedFilename()).toBe(`recu-adhesion-${pid}.pdf`);
+
+    const invoice = page.locator('[data-attestation-pdf$="/invoice"]').first();
+    if (await invoice.count()) {
+        const data = await (await page.request.get((await invoice.getAttribute('data-attestation-pdf')) ?? '')).json();
+        expect(data.pages[0].title).toBe('FACTURE DE COTISATION');
+        expect(data.pages[0].lines).toHaveLength(1);
+    }
+    await context.close();
+});

@@ -68,6 +68,8 @@ beforeEach(function () {
         $t->string('P_CITY')->nullable();
         $t->integer('P_SECTION');
         $t->integer('P_OLD_MEMBER')->default(0);
+        $t->date('P_DATE_ENGAGEMENT')->nullable();
+        $t->date('P_FIN')->nullable();
     });
     Schema::create('personnel_formation', function ($t): void {
         $t->increments('PF_ID');
@@ -81,10 +83,24 @@ beforeEach(function () {
         $t->integer('E_CODE')->nullable();
     });
     Schema::create('personnel_cotisation', function ($t): void {
+        $t->increments('PC_ID');
         $t->integer('P_ID');
         $t->integer('ANNEE');
         $t->float('MONTANT');
         $t->integer('REMBOURSEMENT')->default(0);
+        $t->string('PERIODE_CODE')->nullable();
+        $t->date('PC_DATE')->nullable();
+        $t->integer('TP_ID')->nullable();
+        $t->string('NUM_CHEQUE')->nullable();
+        $t->string('COMMENTAIRE')->nullable();
+    });
+    Schema::create('periode', function ($t): void {
+        $t->string('P_CODE')->primary();
+        $t->string('P_DESCRIPTION');
+    });
+    Schema::create('type_paiement', function ($t): void {
+        $t->integer('TP_ID')->primary();
+        $t->string('TP_DESCRIPTION');
     });
     Schema::create('rejet', function ($t): void {
         $t->integer('P_ID');
@@ -145,7 +161,7 @@ beforeEach(function () {
 
 afterEach(function () {
     foreach (['evenement', 'evenement_horaire', 'evenement_participation', 'type_participation', 'type_formation', 'type_civilite', 'poste',
-        'pompier', 'personnel_formation', 'personnel_cotisation', 'rejet', 'section', 'ob_user_assignment', 'ob_group'] as $table) {
+        'pompier', 'personnel_formation', 'personnel_cotisation', 'periode', 'type_paiement', 'rejet', 'section', 'ob_user_assignment', 'ob_group'] as $table) {
         Schema::dropIfExists($table);
     }
 });
@@ -209,4 +225,65 @@ test('the fiscal attestation is the member\'s own unless permission 59, and bloc
     expect($call(1, [])->getStatusCode())->toBe(409) // own, but blocked by the rejection
         ->and($call(1, [159])->getStatusCode())->toBe(200);
     expect(fn () => $call(2, []))->toThrow(HttpException::class);
+});
+
+test('the membership receipt tells since when, or from and to for a former member', function () {
+    $service = app(AttestationService::class);
+    DB::table('pompier')->where('P_ID', 2)->update(['P_DATE_ENGAGEMENT' => '2020-03-01', 'P_ADDRESS' => '3 rue Haute', 'P_ZIP_CODE' => '26000', 'P_CITY' => 'Valence']);
+
+    $data = $service->membership(2);
+    expect($data['pages'][0]['title'])->toBe('REÇU D\'ADHÉSION')
+        ->and($data['pages'][0]['person'])->toBe('GIRARD Thomas')
+        ->and($data['pages'][0]['personDetail'])->toBe('3 rue Haute 26000 Valence')
+        ->and($data['pages'][0]['paragraphs'])->toBe(['est membre de notre association depuis le 01/03/2020.'])
+        ->and($data['pages'][0]['intro'])->toContain('Sophie LAMBERT, Chef de section')
+        ->and($data['filename'])->toBe('recu-adhesion-2.pdf');
+
+    DB::table('pompier')->where('P_ID', 2)->update(['P_OLD_MEMBER' => 1, 'P_FIN' => '2025-12-31']);
+    expect($service->membership(2)['pages'][0]['paragraphs'])->toBe(['a été membre de notre association du 01/03/2020 au 31/12/2025.'])
+        ->and($service->membership(3)['pages'][0]['paragraphs'])->toBe(['est membre de notre association.'])
+        ->and($service->membership(99)['pages'])->toBe([]);
+});
+
+test('the dues invoice shows the payment as a line, its amount in words and how it was paid', function () {
+    DB::table('periode')->insert(['P_CODE' => 'A', 'P_DESCRIPTION' => 'Annuelle']);
+    DB::table('type_paiement')->insert(['TP_ID' => 2, 'TP_DESCRIPTION' => 'Chèque']);
+    $id = DB::table('personnel_cotisation')->insertGetId(['P_ID' => 1, 'ANNEE' => 2026, 'MONTANT' => 60.5, 'PERIODE_CODE' => 'A', 'PC_DATE' => '2026-02-03', 'TP_ID' => 2, 'NUM_CHEQUE' => '0042', 'COMMENTAIRE' => 'Réglé en réunion']);
+    $refund = DB::table('personnel_cotisation')->insertGetId(['P_ID' => 1, 'ANNEE' => 2026, 'MONTANT' => 10, 'REMBOURSEMENT' => 1]);
+    $service = app(AttestationService::class);
+
+    $page = $service->duesInvoice(1, $id)['pages'][0];
+    expect($page['title'])->toBe('FACTURE DE COTISATION')
+        ->and($page['intro'])->toBe('Antenne de Valence, facture de cotisation établie pour :')
+        ->and($page['lines'])->toBe([['Cotisation Annuelle 2026', '60,50 €']])
+        ->and($page['paragraphs'][1])->toBe('Mode de paiement : Chèque 0042 le 03/02/2026.')
+        ->and($page['paragraphs'][2])->toBe('Réglé en réunion')
+        ->and($page['reference'])->toBe('Facture de cotisation 2026 / '.$id);
+    if (class_exists(NumberFormatter::class)) {
+        expect($page['paragraphs'][0])->toBe('Arrêtée à la somme de soixante euros et cinquante centimes.');
+    }
+
+    expect($service->duesInvoice(1, $refund)['pages'])->toBe([]) // a refund is not invoiced
+        ->and($service->duesInvoice(2, $id)['pages'])->toBe([]); // someone else's payment
+});
+
+test('receipt and invoice are the member\'s own unless permission 59', function () {
+    $id = DB::table('personnel_cotisation')->insertGetId(['P_ID' => 1, 'ANNEE' => 2026, 'MONTANT' => 60]);
+    $as = function (int $viewer, array $perms) {
+        /** @var User&MockInterface $user */
+        $user = Mockery::mock(User::class)->makePartial();
+        $user->forceFill(['P_ID' => $viewer]);
+        $user->shouldReceive('hasPermissionInSection')->andReturnUsing(fn (int $fid) => in_array($fid, $perms, true));
+        $request = Request::create('/personnel/1/attestations/membership');
+        $request->setUserResolver(fn () => $user);
+
+        return $request;
+    };
+    $controller = app(AttestationController::class);
+
+    expect($controller->membership($as(1, []), 1)->getStatusCode())->toBe(200)
+        ->and($controller->duesInvoice($as(2, [59]), 1, $id)->getData(true)['pages'])->toHaveCount(1);
+    expect(fn () => $controller->membership($as(2, []), 1))->toThrow(HttpException::class)
+        ->and(fn () => $controller->duesInvoice($as(2, []), 1, $id))->toThrow(HttpException::class)
+        ->and(fn () => $controller->duesInvoice($as(1, []), 1, 9999))->toThrow(HttpException::class);
 });

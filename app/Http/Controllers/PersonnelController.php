@@ -730,6 +730,7 @@ class PersonnelController extends Controller
             'canAttest' => $this->mayAttest($personnel),
             'duplicatas' => $this->duplicataEvents($personnel, $formations),
             'fiscalYear' => $this->fiscalYear($personnel),
+            'duesDocuments' => (int) auth()->user()->P_ID === (int) $personnel->P_ID || auth()->user()->hasPermissionInSection(59, (int) $personnel->P_SECTION),
             'formationTypes' => $formationTypes,
         ]);
     }

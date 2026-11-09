@@ -453,7 +453,7 @@ module names only; `images/` mapped at folder granularity.
 | `pdf_carte_adherent.php`           | `PersonnelController.php` (`cardData`, own card or visible sections) + `PersonnelExportService.php`: client-side pdf-lib (`resources/js/ob-pdf-personnel.js`)  |
 | `pdf_courrier_nouvel_adherent.php` | **WIP**                                                                                                                            |
 | `pdf_diplome.php`                  | `DiplomaController::print` / `duplicata` + `DiplomaService::printData` + `ob-pdf-diploma.js` (modes 1-4 → numbered, preprinted, full, preview) |
-| `pdf_document.php`                 | Partly: expense note → `ExpenseNoteController::pdf` + `ExpenseNoteService::pdfData` + `ob-pdf-expense.js`; conventions (modes 6, 26) → `EventConventionController` + `ConventionService` + `ob-pdf-convention.js`; other documents **WIP** |
+| `pdf_document.php`                 | Partly: expense note → `ExpenseNoteController::pdf` + `ExpenseNoteService::pdfData` + `ob-pdf-expense.js`; conventions (modes 6, 26) → `EventConventionController` + `ConventionService` + `ob-pdf-convention.js`; membership receipt (19) and dues invoice (20) → `AttestationController::membership` / `duesInvoice` + `AttestationService` (profile ▸ Cotisations); other documents **WIP** |
 | `pdf_livret.php`                   | `PersonnelController.php` (`livretData`) + `PersonnelExportService.php`: client-side pdf-lib (`resources/js/ob-pdf-personnel.js`) |
 | `export_badges.php`                | Not ported: Protection Civile specific files for an external badge printer (hardcoded "Protection Civile de …" names, ADPC addresses). Badges print natively (`pdf.php` row); member data via the personnel XLS export |
 

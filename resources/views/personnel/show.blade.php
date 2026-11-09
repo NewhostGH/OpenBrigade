@@ -529,6 +529,13 @@
                                 <i class="fas fa-file-pdf me-1 text-danger"></i>{{ __('attestation.button_fiscal', ['year' => $fiscalYear]) }}
                             </button>
                         @endif
+                        @if($duesDocuments ?? false)
+                            <button type="button" class="btn btn-sm btn-outline-secondary noprint me-1"
+                                    data-attestation-pdf="{{ route('attestation.membership', $personnel->P_ID) }}" data-error="{{ __('attestation.error') }}"
+                                    title="{{ __('attestation.button_membership_hint') }}">
+                                <i class="fas fa-file-pdf me-1 text-danger" aria-hidden="true"></i>{{ __('attestation.button_membership') }}
+                            </button>
+                        @endif
                         <button type="button" class="btn btn-sm btn-success noprint"
                                 data-bs-toggle="modal" data-bs-target="#cotisModal"
                                 onclick="openCotisModal(null)">
@@ -545,7 +552,7 @@
                                     <th class="text-end">{{ __('personnel.col_montant') }}</th>
                                     <th>{{ __('personnel.col_mode') }}</th>
                                     <th>{{ __('personnel.col_commentaire') }}</th>
-                                    <th class="noprint" style="width:80px;"></th>
+                                    <th class="noprint" style="width:110px;"></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -563,6 +570,13 @@
                                         <td>{{ $cotis->typePaiement?->TP_DESCRIPTION ?? __('common.empty_value') }}</td>
                                         <td class="text-muted">{{ $cotis->COMMENTAIRE ?: '' }}</td>
                                         <td class="text-end pe-3 noprint">
+                                            @if(($duesDocuments ?? false) && ! $cotis->REMBOURSEMENT)
+                                                <button type="button" class="btn btn-xs btn-light py-0 px-1 me-1"
+                                                        data-attestation-pdf="{{ route('attestation.dues-invoice', [$personnel->P_ID, $cotis->PC_ID]) }}" data-error="{{ __('attestation.error') }}"
+                                                        title="{{ __('attestation.button_invoice') }}" aria-label="{{ __('attestation.button_invoice') }}">
+                                                    <i class="fas fa-file-pdf text-danger" aria-hidden="true"></i>
+                                                </button>
+                                            @endif
                                             <button type="button" class="btn btn-xs btn-light py-0 px-1 me-1"
                                                     data-bs-toggle="modal" data-bs-target="#cotisModal"
                                                     onclick="openCotisModal({

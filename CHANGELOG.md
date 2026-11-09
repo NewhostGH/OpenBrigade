@@ -19,6 +19,7 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- Fiche personnel ▸ Cotisations: « Reçu d'adhésion » and, on each payment, « Facture de cotisation » as PDF on the section letterhead, for the member or with permission 59 (#127).
 - Cotisations ▸ « Enregistrer les prélèvements »: one payment by direct debit for every active member paying by debit who has not paid the period, at the section tariff share (own section, else the parent's) plus any pending regularisation, on the chosen debit day (#127).
 
 ### Changed

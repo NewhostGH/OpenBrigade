@@ -23,11 +23,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Attestations (legacy pdf_attestation_formation.php and
- * pdf_attestation_fiscale.php) as page descriptions rendered in the browser
+ * Attestations (legacy pdf_attestation_formation.php,
+ * pdf_attestation_fiscale.php, pdf_document.php modes 19 and 20: membership
+ * receipt and dues invoice) as page descriptions rendered in the browser
  * (resources/js/ob-pdf-attestation.js) on the section letterhead.
  *
  * A page: title, optional subtitle, paragraphs, the person's name in bold,
+ * optional lines (label, amount) ruled like an invoice,
  * "Fait à … le …", the signatory (name, title, signature image) and a
  * reference line.
  */
@@ -167,8 +169,7 @@ class AttestationService
     /** @return array<string, mixed> */
     public function fiscal(int $personId, int $year): array
     {
-        $p = DB::table('pompier as p')->leftJoin('type_civilite as tc', 'tc.TC_ID', '=', 'p.P_CIVILITE')
-            ->where('p.P_ID', $personId)->first(['p.*', 'tc.TC_LIBELLE']);
+        $p = $this->member($personId);
         $amount = $this->duesPaid($personId, $year);
         if ($p === null || $amount === null) {
             return $this->document(null, []);
@@ -181,8 +182,8 @@ class AttestationService
             'title' => __('attestation.title_fiscal'),
             'subtitle' => __('attestation.fiscal_subtitle', ['year' => $year]),
             'intro' => __('attestation.fiscal_intro', ['organisation' => $organisation]),
-            'person' => trim(($p->TC_LIBELLE ?? '').' '.mb_strtoupper((string) $p->P_NOM).' '.$p->P_PRENOM),
-            'personDetail' => trim(implode(' ', array_filter([$p->P_ADDRESS, $p->P_ZIP_CODE, $p->P_CITY]))),
+            'person' => $this->fullName($p),
+            'personDetail' => $this->address($p),
             'paragraphs' => [__('attestation.fiscal_amount', ['year' => $year, 'amount' => number_format($amount, 2, ',', ' ')])],
             'placeDate' => __('attestation.done_at', ['city' => $signatory['city'], 'date' => '31/12/'.$year]),
             'signatory' => $signatory['lines'],
@@ -190,6 +191,130 @@ class AttestationService
         ];
 
         return $this->document(Section::find($section), [$page], 'attestation-fiscale-'.$year.'-'.$personId.'.pdf');
+    }
+
+    // ── Membership and dues ──────────────────────────────────────────────────
+
+    /**
+     * Membership receipt (legacy pdf_document.php mode 19): member since the
+     * engagement date, or from / to for a former member.
+     *
+     * @return array<string, mixed>
+     */
+    public function membership(int $personId): array
+    {
+        $p = $this->member($personId);
+        if ($p === null) {
+            return $this->document(null, []);
+        }
+        $section = (int) $p->P_SECTION;
+        $signatory = $this->signatory($section);
+        $since = $p->P_DATE_ENGAGEMENT ? Carbon::parse($p->P_DATE_ENGAGEMENT)->format('d/m/Y') : null;
+        $until = $p->P_FIN ? Carbon::parse($p->P_FIN)->format('d/m/Y') : null;
+
+        $text = match (true) {
+            (int) $p->P_OLD_MEMBER > 0 && $since !== null && $until !== null => __('attestation.membership_former', ['from' => $since, 'to' => $until]),
+            (int) $p->P_OLD_MEMBER > 0 => __('attestation.membership_former_undated'),
+            $since !== null => __('attestation.membership_since', ['date' => $since]),
+            default => __('attestation.membership_current'),
+        };
+
+        $page = [
+            'title' => __('attestation.title_membership'),
+            'intro' => __('attestation.undersigned', ['signatory' => $signatory['intro']]),
+            'person' => $this->fullName($p),
+            'personDetail' => $this->address($p),
+            'paragraphs' => [$text],
+            'placeDate' => __('attestation.done_at', ['city' => $signatory['city'], 'date' => now()->format('d/m/Y')]),
+            'signatory' => $signatory['lines'],
+            'reference' => __('attestation.reference_membership', ['id' => $personId]),
+        ];
+
+        return $this->document(Section::find($section), [$page], 'recu-adhesion-'.$personId.'.pdf');
+    }
+
+    /**
+     * Invoice of one dues payment (legacy pdf_document.php mode 20). Empty
+     * for a refund or a payment of another member.
+     *
+     * @return array<string, mixed>
+     */
+    public function duesInvoice(int $personId, int $paymentId): array
+    {
+        $p = $this->member($personId);
+        $pay = DB::table('personnel_cotisation as pc')
+            ->leftJoin('periode as pe', 'pe.P_CODE', '=', 'pc.PERIODE_CODE')
+            ->leftJoin('type_paiement as tp', 'tp.TP_ID', '=', 'pc.TP_ID')
+            ->where(['pc.PC_ID' => $paymentId, 'pc.P_ID' => $personId, 'pc.REMBOURSEMENT' => 0])
+            ->first(['pc.*', 'pe.P_DESCRIPTION as PERIODE', 'tp.TP_DESCRIPTION']);
+        if ($p === null || $pay === null) {
+            return $this->document(null, []);
+        }
+        $section = (int) $p->P_SECTION;
+        $signatory = $this->signatory($section);
+        $amount = round((float) $pay->MONTANT, 2);
+        $sectionName = (string) DB::table('section')->where('S_ID', $section)->value('S_DESCRIPTION');
+
+        $paragraphs = [__('attestation.invoice_words', ['words' => $this->inWords($amount)])];
+        $payment = trim(($pay->TP_DESCRIPTION ?? '').' '.($pay->NUM_CHEQUE ?? ''));
+        if ($payment !== '') {
+            $paragraphs[] = __('attestation.invoice_payment', ['payment' => $payment])
+                .($pay->PC_DATE ? ' '.__('attestation.on', ['date' => Carbon::parse($pay->PC_DATE)->format('d/m/Y')]) : '').'.';
+        }
+        if (trim((string) ($pay->COMMENTAIRE ?? '')) !== '') {
+            $paragraphs[] = trim((string) $pay->COMMENTAIRE);
+        }
+
+        $page = [
+            'title' => __('attestation.title_invoice'),
+            'intro' => __('attestation.invoice_intro', ['section' => $sectionName]),
+            'person' => $this->fullName($p),
+            'personDetail' => $this->address($p),
+            'lines' => [[
+                trim(__('attestation.invoice_line', ['period' => (string) ($pay->PERIODE ?? ''), 'year' => $pay->ANNEE])),
+                number_format($amount, 2, ',', ' ').' €',
+            ]],
+            'paragraphs' => $paragraphs,
+            'placeDate' => __('attestation.done_at', ['city' => $signatory['city'], 'date' => now()->format('d/m/Y')]),
+            'signatory' => $signatory['lines'],
+            'reference' => __('attestation.reference_invoice', ['year' => $pay->ANNEE, 'id' => $paymentId]),
+        ];
+
+        return $this->document(Section::find($section), [$page], 'facture-cotisation-'.$pay->ANNEE.'-'.$paymentId.'.pdf');
+    }
+
+    private function member(int $personId): ?object
+    {
+        return DB::table('pompier as p')->leftJoin('type_civilite as tc', 'tc.TC_ID', '=', 'p.P_CIVILITE')
+            ->where('p.P_ID', $personId)->first(['p.*', 'tc.TC_LIBELLE']);
+    }
+
+    private function fullName(object $p): string
+    {
+        return trim(($p->TC_LIBELLE ?? '').' '.mb_strtoupper((string) $p->P_NOM).' '.$p->P_PRENOM);
+    }
+
+    private function address(object $p): string
+    {
+        return trim(implode(' ', array_filter([$p->P_ADDRESS ?? null, $p->P_ZIP_CODE ?? null, $p->P_CITY ?? null])));
+    }
+
+    /** « soixante euros et cinquante centimes »; the figures when the intl extension is missing. */
+    private function inWords(float $amount): string
+    {
+        $euros = (int) floor($amount);
+        $cents = (int) round(($amount - $euros) * 100);
+        if ($cents === 100) {
+            $euros++;
+            $cents = 0;
+        }
+        if (! class_exists(\NumberFormatter::class)) {
+            return number_format($amount, 2, ',', ' ').' €';
+        }
+        $spell = new \NumberFormatter('fr_FR', \NumberFormatter::SPELLOUT);
+
+        return trans_choice('attestation.words_euros', $euros, ['n' => $spell->format($euros)])
+            .($cents > 0 ? ' '.trans_choice('attestation.words_cents', $cents, ['n' => $spell->format($cents)]) : '');
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────

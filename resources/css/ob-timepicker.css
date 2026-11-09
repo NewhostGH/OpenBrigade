@@ -63,7 +63,7 @@
         border-right: 1px solid var(--ob-surface-border);
     }
 
-    .ob-timepicker-panel.has-periods .ob-timepicker-quick:last-child {
+    :where(.ob-timepicker-panel.has-periods) .ob-timepicker-quick:last-child {
         max-height: 20rem;
         overflow-y: auto;
     }
@@ -124,7 +124,7 @@
         font-weight: 700;
     }
 
-    @media (max-width: 575.98px) {
+    @media (width <= 575.98px) {
         .ob-timepicker-panel {
             grid-template-columns: 1fr;
             width: 15rem;
