@@ -30,27 +30,6 @@ function finrepFakeUser(): User
     return $user;
 }
 
-/** A small, well-formed report fixture so the controller/view render DB-free. */
-function finrepFixture(): array
-{
-    return [
-        'paymentTypes' => [1 => 'Espèces', 2 => 'Chèque'],
-        'sections' => [[
-            'S_ID' => 1,
-            'label' => 'CIS - Alpha',
-            'effectifs' => 3,
-            'lines' => [[
-                'profession' => 'SPV',
-                'amounts' => [1 => 100.0, 2 => 50.0],
-                'rejets' => 10.0,
-                'total' => 140.0,
-            ]],
-            'subtotal' => ['amounts' => [1 => 100.0, 2 => 50.0], 'rejets' => 10.0, 'total' => 140.0],
-        ]],
-        'totals' => ['effectifs' => 3, 'amounts' => [1 => 100.0, 2 => 50.0], 'rejets' => 10.0, 'total' => 140.0],
-    ];
-}
-
 function finrepStubServices(): void
 {
     $scope = Mockery::mock(SectionScopeService::class);
@@ -58,12 +37,11 @@ function finrepStubServices(): void
     app()->instance(SectionScopeService::class, $scope);
 
     $svc = Mockery::mock(FinancialReportService::class);
-    $svc->shouldReceive('report')->andReturn(finrepFixture());
     $svc->shouldReceive('ledger')->andReturn([
         'sections' => [[
-            'S_ID' => 1, 'label' => 'CIS - Alpha', 'credit' => 150.0, 'debit' => 10.0, 'balance' => 140.0,
-            'types' => [['type' => 'dues', 'credit' => 150.0, 'debit' => 10.0, 'balance' => 140.0,
-                'lines' => [['label' => 'DUPONT Jean', 'credit' => 150.0, 'debit' => 10.0, 'balance' => 140.0]]]],
+            'S_ID' => 1, 'key' => 'sec.1', 'hidden' => false, 'label' => 'CIS - Alpha', 'credit' => 150.0, 'debit' => 10.0, 'balance' => 140.0,
+            'types' => [['type' => 'dues', 'key' => 'typ.1.dues', 'hidden' => false, 'credit' => 150.0, 'debit' => 10.0, 'balance' => 140.0,
+                'lines' => [['key' => 'dues.c1', 'hidden' => false, 'ref' => 'm7', 'label' => 'DUPONT Jean', 'date' => '2026-03-05 09:20:00', 'credit' => 150.0, 'debit' => 10.0, 'balance' => 140.0]]]],
         ]],
         'totals' => ['credit' => 150.0, 'debit' => 10.0, 'balance' => 140.0],
     ]);
@@ -114,7 +92,8 @@ test('authenticated users can view the financial report', function () {
         ->assertSee('Bilan financier')
         ->assertSee('CIS - Alpha')
         ->assertSee('Cotisations')
-        ->assertSee('DUPONT Jean');
+        ->assertSee('DUPONT Jean')
+        ->assertSee('05/03/2026 09h20');
 });
 
 test('the report page passes the aggregated view data', function () {
@@ -145,8 +124,8 @@ test('the ledger assembly totals credit, debit and balance per type and section'
     $svc = new FinancialReportService(Mockery::mock(SectionScopeService::class));
     $out = $svc->assembleLedger([
         1 => [
-            'dues' => ['B' => ['credit' => 100.0, 'debit' => 10.0], 'A' => ['credit' => 50.0, 'debit' => 0.0]],
-            'expenses' => ['A' => ['credit' => 0.0, 'debit' => 30.0]],
+            'dues' => ['p2' => ['label' => 'B', 'date' => '2026-01-03', 'ref' => 'm2', 'credit' => 100.0, 'debit' => 10.0], 'p1' => ['label' => 'A', 'date' => '2026-01-02', 'ref' => 'm1', 'credit' => 50.0, 'debit' => 0.0]],
+            'expenses' => ['p1' => ['label' => 'A', 'date' => '2026-01-02', 'ref' => 'm1', 'credit' => 0.0, 'debit' => 30.0]],
         ],
     ], [1 => 'CIS']);
 
@@ -154,4 +133,36 @@ test('the ledger assembly totals credit, debit and balance per type and section'
         ->and($out['sections'][0]['types'][0]['balance'])->toBe(140.0)
         ->and($out['sections'][0]['types'][1]['type'])->toBe('expenses')
         ->and($out['totals'])->toBe(['credit' => 150.0, 'debit' => 40.0, 'balance' => 110.0]);
+});
+
+test('a hidden ledger line stays listed but counts for nothing', function () {
+    $svc = new FinancialReportService(Mockery::mock(SectionScopeService::class));
+    $out = $svc->assembleLedger([
+        1 => ['dues' => ['p1' => ['label' => 'A', 'date' => '2026-01-02', 'ref' => 'm1', 'credit' => 50.0, 'debit' => 0.0], 'p2' => ['label' => 'B', 'date' => '2026-01-03', 'ref' => 'm2', 'credit' => 100.0, 'debit' => 0.0]]],
+    ], [1 => 'CIS'], ['dues.p2']);
+
+    expect($out['sections'][0]['types'][0]['lines'][1]['hidden'])->toBeTrue()
+        ->and($out['sections'][0]['types'][0]['lines'][1]['credit'])->toBe(100.0)
+        ->and($out['totals']['credit'])->toBe(50.0);
+});
+
+test('hiding a type or a section drops it from the totals above it', function () {
+    $svc = new FinancialReportService(Mockery::mock(SectionScopeService::class));
+    $acc = [
+        1 => [
+            'dues' => ['c1' => ['label' => 'A', 'date' => '2026-01-02', 'ref' => 'm1', 'credit' => 50.0, 'debit' => 0.0]],
+            'expenses' => ['n1' => ['label' => 'A', 'date' => '2026-01-02', 'ref' => 'n1', 'credit' => 0.0, 'debit' => 30.0]],
+        ],
+        2 => ['dues' => ['c2' => ['label' => 'B', 'date' => '2026-01-03', 'ref' => 'm2', 'credit' => 100.0, 'debit' => 0.0]]],
+    ];
+
+    $type = $svc->assembleLedger($acc, [1 => 'CIS', 2 => 'DEL'], ['typ.1.expenses']);
+    expect($type['sections'][0]['debit'])->toBe(0.0)
+        ->and($type['sections'][0]['types'][1]['debit'])->toBe(30.0)
+        ->and($type['totals']['credit'])->toBe(150.0);
+
+    $section = $svc->assembleLedger($acc, [1 => 'CIS', 2 => 'DEL'], ['sec.2']);
+    expect($section['sections'][1]['hidden'])->toBeTrue()
+        ->and($section['sections'][1]['credit'])->toBe(100.0)
+        ->and($section['totals']['credit'])->toBe(50.0);
 });

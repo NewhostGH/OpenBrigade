@@ -40,44 +40,78 @@
                     }
                     [$eur, $cts] = explode(',', number_format(abs($v), 2, ',', "\u{202F}"));
 
-                    return new \Illuminate\Support\HtmlString('<span class="ob-ledger-eur">'.($v < 0 ? '−' : '').e($eur).'</span><span class="ob-ledger-cts">'.e($cts).'</span>');
+                    return new \Illuminate\Support\HtmlString('<span class="ob-ledger-eur">'.($v < 0 ? '−' : '').e($eur).'</span><span class="ob-ledger-cts">,'.e($cts).'</span>');
+                };
+                $toggle = fn (string $key) => request()->fullUrlWithQuery(['hide' => ($hidden && in_array($key, $hidden, true))
+                    ? (array_values(array_diff($hidden, [$key])) ?: null)
+                    : array_merge($hidden, [$key])]);
+                // Date of the entry; the time only when the data holds one (expense notes).
+                $stamp = function (string $d): string {
+                    $c = \Illuminate\Support\Carbon::parse($d);
+
+                    return $c->format('d/m/Y').($c->format('H:i') !== '00:00' ? $c->format(' H\\hi') : '');
+                };
+                // Opens the member, the activity or the expense note behind an entry.
+                $open = fn (string $ref) => match ($ref[0]) {
+                    'e' => route('event.show', substr($ref, 1)),
+                    'n' => route('expense.show', substr($ref, 1)),
+                    default => route('personnel.show', substr($ref, 1)),
                 };
                 $row = fn (array $r, bool $blank = false) => [
                     $amt($r['debit'], $blank), $amt($r['credit'], $blank), $amt($r['balance'], $blank),
                 ];
             @endphp
-            <div class="ob-ledger">
+            <div class="ob-ledger" data-ob-ledger>
               <div class="ob-ledger-page">
                 <div class="ob-ledger-row ob-ledger-head">
                     <span>{{ __('statistics.financial_col_label') }}</span>
+                    <span class="ob-ledger-date">{{ __('statistics.financial_col_date') }}</span>
                     <span class="ob-ledger-num">{{ __('statistics.financial_col_debit') }}</span>
                     <span class="ob-ledger-num">{{ __('statistics.financial_col_credit') }}</span>
                     <span class="ob-ledger-num">{{ __('statistics.financial_col_balance') }}</span>
                 </div>
 
                 @foreach ($sections as $section)
-                    <details class="ob-ledger-fold ob-ledger-section" @if (count($sections) === 1) open @endif>
+                    <details @class(['ob-ledger-fold', 'ob-ledger-section', 'is-hidden' => $section['hidden']]) data-fold="s{{ $section['S_ID'] }}" @if (count($sections) === 1) open @endif>
                         @php [$d, $c, $b] = $row($section); @endphp
                         <summary class="ob-ledger-row">
+                            <a class="ob-ledger-eye" href="{{ $toggle($section['key']) }}"
+                               title="{{ __($section['hidden'] ? 'statistics.financial_show_line' : 'statistics.financial_hide_line') }}"
+                               aria-label="{{ __($section['hidden'] ? 'statistics.financial_show_line' : 'statistics.financial_hide_line') }}: {{ $section['label'] }}">
+                                <i class="fas {{ $section['hidden'] ? 'fa-eye-slash' : 'fa-eye' }}" aria-hidden="true"></i>
+                            </a>
                             <span class="ob-ledger-label"><i class="fas fa-caret-right ob-ledger-caret" aria-hidden="true"></i>{{ $section['label'] }}</span>
+                            <span class=\"ob-ledger-date\"></span>
                             <span class="ob-ledger-num">{{ $d }}</span>
                             <span class="ob-ledger-num">{{ $c }}</span>
                             <span class="ob-ledger-num {{ $section['balance'] < 0 ? 'is-neg' : '' }}">{{ $b }}</span>
                         </summary>
 
                         @foreach ($section['types'] as $group)
-                            <details class="ob-ledger-fold ob-ledger-type">
+                            <details @class(['ob-ledger-fold', 'ob-ledger-type', 'is-hidden' => $group['hidden']]) data-fold="s{{ $section['S_ID'] }}.{{ $group['type'] }}">
                                 @php [$d, $c, $b] = $row($group); @endphp
                                 <summary class="ob-ledger-row">
+                                    <a class="ob-ledger-eye" href="{{ $toggle($group['key']) }}"
+                               title="{{ __($group['hidden'] ? 'statistics.financial_show_line' : 'statistics.financial_hide_line') }}"
+                               aria-label="{{ __($group['hidden'] ? 'statistics.financial_show_line' : 'statistics.financial_hide_line') }}: {{ __('statistics.financial_type_'.$group['type']) }}">
+                                <i class="fas {{ $group['hidden'] ? 'fa-eye-slash' : 'fa-eye' }}" aria-hidden="true"></i>
+                            </a>
                                     <span class="ob-ledger-label"><i class="fas fa-caret-right ob-ledger-caret" aria-hidden="true"></i>{{ __('statistics.financial_type_'.$group['type']) }}</span>
+                            <span class=\"ob-ledger-date\"></span>
                                     <span class="ob-ledger-num">{{ $d }}</span>
                                     <span class="ob-ledger-num">{{ $c }}</span>
                                     <span class="ob-ledger-num {{ $group['balance'] < 0 ? 'is-neg' : '' }}">{{ $b }}</span>
                                 </summary>
                                 @foreach ($group['lines'] as $line)
                                     @php [$d, $c, $b] = $row($line, true); @endphp
-                                    <div class="ob-ledger-row ob-ledger-line">
-                                        <span class="ob-ledger-label">{{ $line['label'] }}</span>
+                                    <div @class(['ob-ledger-row', 'ob-ledger-line', 'is-hidden' => $line['hidden']])>
+                                        <a class="ob-ledger-eye" href="{{ $toggle($line['key']) }}"
+                                           title="{{ __($line['hidden'] ? 'statistics.financial_show_line' : 'statistics.financial_hide_line') }}"
+                                           aria-label="{{ __($line['hidden'] ? 'statistics.financial_show_line' : 'statistics.financial_hide_line') }}: {{ $line['label'] }}">
+                                            <i class="fas {{ $line['hidden'] ? 'fa-eye-slash' : 'fa-eye' }}" aria-hidden="true"></i>
+                                        </a>
+                                        <span class="ob-ledger-label"><a class="ob-ledger-open" href="{{ $open($line['ref']) }}">{{ $line['label'] }}</a></span>
+                                        <span class="ob-ledger-date">@if ($line['date']){{ $stamp($line['date']) }}@endif</span>
                                         <span class="ob-ledger-num">{{ $d }}</span>
                                         <span class="ob-ledger-num">{{ $c }}</span>
                                         <span class="ob-ledger-num {{ $line['balance'] < 0 ? 'is-neg' : '' }}">{{ $b }}</span>
@@ -91,13 +125,14 @@
                 @php [$d, $c, $b] = $row($totals); @endphp
                 <div class="ob-ledger-row ob-ledger-total">
                     <span class="ob-ledger-label">{{ __('statistics.financial_grand_total') }}</span>
+                            <span class=\"ob-ledger-date\"></span>
                     <span class="ob-ledger-num">{{ $d }}</span>
                     <span class="ob-ledger-num">{{ $c }}</span>
                     <span class="ob-ledger-num {{ $totals['balance'] < 0 ? 'is-neg' : '' }}">{{ $b }}</span>
                 </div>
                 {{-- Unused ruled lines at the foot of the page. --}}
                 @for ($i = 0; $i < 3; $i++)
-                    <div class="ob-ledger-row ob-ledger-blank" aria-hidden="true"><span></span><span class="ob-ledger-num"></span><span class="ob-ledger-num"></span><span class="ob-ledger-num"></span></div>
+                    <div class="ob-ledger-row ob-ledger-blank" aria-hidden="true"><span></span><span class="ob-ledger-date"></span><span class="ob-ledger-num"></span><span class="ob-ledger-num"></span><span class="ob-ledger-num"></span></div>
                 @endfor
               </div>
             </div>

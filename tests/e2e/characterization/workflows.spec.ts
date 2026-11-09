@@ -509,3 +509,42 @@ test('W1 member: signs up for an upcoming activity and unregisters', async ({ br
     expect(found, 'an upcoming activity open to the member').toBe(true);
     await context.close();
 });
+
+test('W21 ledger: hiding a line strikes it out and lowers the total, the folds stay open', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    await page.goto('/statistics/financial-report');
+    const total = page.locator('.ob-ledger-total .ob-ledger-num').nth(1);
+    const before = await total.innerText();
+
+    const section = page.locator('details.ob-ledger-section').first();
+    await section.locator('summary').first().click();
+    const type = section.locator('details.ob-ledger-type').first();
+    await type.locator('summary').click();
+    await expect(type).toHaveAttribute('open', '');
+
+    await type.locator('.ob-ledger-line').first().hover();
+    await type.locator('.ob-ledger-line .ob-ledger-eye').first().click();
+    await expect(page.locator('.ob-ledger-line.is-hidden')).toHaveCount(1);
+    await expect(page.locator('details.ob-ledger-section').first()).toHaveAttribute('open', '');
+    await expect(page.locator('details.ob-ledger-type').first()).toHaveAttribute('open', '');
+    expect(await total.innerText()).not.toBe(before);
+    await expect(page.locator('a.ob-ls-out-tab').first()).toHaveAttribute('href', /hide/);
+
+    await page.locator('.ob-ledger-line.is-hidden .ob-ledger-eye').click();
+    await expect(page.locator('.ob-ledger-line.is-hidden')).toHaveCount(0);
+
+    // Any level can be hidden: a category, then the whole section; the folds stay open.
+    await type.locator('summary .ob-ledger-eye').click();
+    await expect(page.locator('details.ob-ledger-type.is-hidden')).toHaveCount(1);
+    await section.locator('summary .ob-ledger-eye').first().click();
+    await expect(page.locator('details.ob-ledger-section.is-hidden')).toHaveCount(1);
+    await expect(page.locator('details.ob-ledger-section').first()).toHaveAttribute('open', '');
+    await page.locator('details.ob-ledger-section.is-hidden > summary .ob-ledger-eye').click();
+    await expect(page.locator('details.ob-ledger-section.is-hidden')).toHaveCount(0);
+    await page.locator('details.ob-ledger-type.is-hidden > summary .ob-ledger-eye').click();
+    await expect(page.locator('.is-hidden')).toHaveCount(0);
+
+    // An entry opens the record behind it.
+    await expect(page.locator('.ob-ledger-line .ob-ledger-open').first()).toHaveAttribute('href', /\/(personnel|events|expenses)\/\d+/);
+    await context.close();
+});

@@ -7,8 +7,10 @@
     from    string  Start date (Y-m-d).
     to      string  End date (Y-m-d).
     action  string  URL the filter submits to (GET); other query parameters are kept.
+    years   array   Year mode, for pages computed per year: the quick list is these years and
+    year    int     the chosen one (`?year=`); no from / to dates.
 --}}
-@props(['from', 'to', 'action'])
+@props(['from' => null, 'to' => null, 'action', 'years' => null, 'year' => null])
 
 @php
     $today = \Illuminate\Support\Carbon::today();
@@ -21,20 +23,22 @@
         'this_year' => [$today->copy()->startOfYear(), $today->copy()->endOfYear()],
         'last_year' => [$today->copy()->subYear()->startOfYear(), $today->copy()->subYear()->endOfYear()],
     ];
-    $start = \Illuminate\Support\Carbon::parse($from);
-    $end = \Illuminate\Support\Carbon::parse($to);
-    $query = request()->except(['from', 'to']);
+    $yearMode = $years !== null;
+    $start = $from ? \Illuminate\Support\Carbon::parse($from) : null;
+    $end = $to ? \Illuminate\Support\Carbon::parse($to) : null;
+    $query = request()->except(['from', 'to', 'year', 'page']);
     $active = collect($presets)->search(fn ($r) => $r[0]->toDateString() === $from && $r[1]->toDateString() === $to);
 @endphp
 
 <details {{ $attributes->class(['ob-timepicker']) }} data-ob-timepicker>
     <summary class="ob-timepicker-btn" title="{{ __('components.timepicker_label') }}">
         <i class="far fa-clock" aria-hidden="true"></i>
-        <span class="ob-timepicker-range">{{ $start->translatedFormat('j M Y') }} → {{ $end->translatedFormat('j M Y') }}</span>
+        <span class="ob-timepicker-range">{{ $yearMode ? $year : $start->translatedFormat('j M Y').' → '.$end->translatedFormat('j M Y') }}</span>
         <i class="fas fa-caret-down" aria-hidden="true"></i>
     </summary>
 
-    <div class="ob-timepicker-panel">
+    <div @class(['ob-timepicker-panel', 'is-years' => $yearMode])>
+        @unless ($yearMode)
         <form method="GET" action="{{ $action }}" class="ob-timepicker-abs">
             <h2 class="ob-timepicker-h">{{ __('components.timepicker_absolute') }}</h2>
             @foreach ($query as $k => $v)
@@ -49,15 +53,23 @@
             <button type="submit" class="btn btn-sm btn-primary mt-2">{{ __('components.timepicker_apply') }}</button>
         </form>
 
+        @endunless
+
         <div class="ob-timepicker-quick">
             <h2 class="ob-timepicker-h">{{ __('components.timepicker_quick') }}</h2>
             <ul>
+                @if ($yearMode)
+                    @foreach ($years as $y)
+                        <li><a href="{{ $action }}?{{ http_build_query(array_merge($query, ['year' => $y])) }}" @class(['is-active' => (int) $y === (int) $year]) @if ((int) $y === (int) $year) aria-current="true" @endif>{{ $y }}</a></li>
+                    @endforeach
+                @else
                 @foreach ($presets as $key => [$a, $b])
                     <li>
                         <a href="{{ $action }}?{{ http_build_query(array_merge($query, ['from' => $a->toDateString(), 'to' => $b->toDateString()])) }}"
                            @class(['is-active' => $active === $key]) @if ($active === $key) aria-current="true" @endif>{{ __('components.timepicker_'.$key) }}</a>
                     </li>
                 @endforeach
+                @endif
             </ul>
         </div>
     </div>

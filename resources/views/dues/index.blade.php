@@ -38,13 +38,9 @@
                 <option value="{{ $p->P_CODE }}" @selected($periodeCode === $p->P_CODE)>{{ ucfirst($p->P_DESCRIPTION) }}</option>
             @endforeach
         </select>
-        <select name="year" class="form-select form-select-sm w-auto" onchange="this.form.submit()" aria-label="{{ __('dues.year_label') }}">
-            @for ($y = $currentYear - 2; $y <= $currentYear + 1; $y++)
-                <option value="{{ $y }}" @selected($year === $y)>{{ $y }}</option>
-            @endfor
-        </select>
         <noscript><button type="submit" class="btn btn-sm btn-secondary">{{ __('dues.filter') }}</button></noscript>
     </form>
+    <x-ob-timepicker :year="$year" :years="range($currentYear + 1, $currentYear - 2)" :action="route('dues.index')" />
     <button type="button" class="btn btn-sm btn-light" onclick="window.print()" title="{{ __('common.print') }}" aria-label="{{ __('common.print') }}">
         <i class="fas fa-print" aria-hidden="true"></i>
     </button>
@@ -114,7 +110,7 @@
                 @foreach ($items as $row)
                     @php
                         $isPaid   = ! is_null($row->PC_DATE);
-                        $amtColor = $isPaid ? 'color:var(--bs-success)' : 'color:var(--bs-secondary)';
+                        $amtColor = $isPaid ? 'color:var(--ob-ok-ink)' : 'color:var(--bs-secondary)';
                     @endphp
                     <tr id="row-{{ $row->P_ID }}" class="{{ $isPaid ? '' : 'table-light' }}">
 

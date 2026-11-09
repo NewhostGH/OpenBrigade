@@ -25,18 +25,6 @@
         @unless ($compact)
         <header class="ob-napkin-head">
             <h1 id="ob-napkin-title{{ $compact ? '-widget' : '' }}"><span data-sketch-underline>{{ __('statistics.title') }} {{ $year }}</span></h1>
-            @if ($compact)
-                <a class="ob-napkin-year" href="{{ route('statistics.dashboard') }}">{{ __('statistics.napkin_open') }}</a>
-            @else
-            <form method="GET" action="{{ route('statistics.dashboard') }}" class="ob-napkin-year">
-                <label for="ob-napkin-year-select">{{ __('statistics.year_label') }}</label>
-                <select id="ob-napkin-year-select" name="year" onchange="this.form.submit()">
-                    @foreach($years as $y)
-                        <option value="{{ $y }}" @selected($y === $year)>{{ $y }}</option>
-                    @endforeach
-                </select>
-            </form>
-            @endif
         </header>
         @endunless
 

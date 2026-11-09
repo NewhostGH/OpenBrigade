@@ -46,6 +46,14 @@
         box-shadow: 0 14px 28px -10px var(--ob-drop);
     }
 
+    .ob-timepicker-panel.is-years {
+        grid-template-columns: 9rem;
+    }
+
+    .ob-timepicker-panel.is-years .ob-timepicker-quick {
+        border-left: 0;
+    }
+
     .ob-timepicker-h {
         margin: 0 0 0.5rem;
         color: var(--ob-muted);

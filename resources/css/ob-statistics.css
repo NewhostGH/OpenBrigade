@@ -112,30 +112,6 @@
     font-size: 1.9rem;
 }
 
-.ob-napkin-year {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.4rem;
-    margin-left: auto;
-    color: var(--ob-pen);
-    font-size: 1.4rem;
-}
-
-a.ob-napkin-year {
-    text-decoration: underline wavy;
-    text-underline-offset: 4px;
-}
-
-.ob-napkin-year select {
-    padding: 0 0.3rem;
-    border: 0;
-    border-bottom: 2px dashed var(--ob-pen);
-    background: transparent;
-    color: inherit;
-    font-size: inherit;
-    font-weight: 700;
-}
-
 .ob-napkin-kpis {
     display: flex;
     flex-wrap: wrap;
@@ -437,7 +413,7 @@ a.ob-napkin-year {
 }
 
 .ob-ledger-page {
-    min-width: 40rem;
+    min-width: 48rem;
     color: var(--ob-sheet-text);
     background:
         linear-gradient(90deg, transparent 1.6rem, var(--ob-ledger-red) 1.6rem calc(1.6rem + 1px), transparent 0),
@@ -449,7 +425,7 @@ a.ob-napkin-year {
 
 .ob-ledger-row {
     display: grid;
-    grid-template-columns: minmax(14rem, 1fr) repeat(3, 9.5rem);
+    grid-template-columns: minmax(12rem, 1fr) 9rem repeat(3, 9.5rem);
     align-items: stretch;
     min-height: var(--line);
     line-height: var(--line);
@@ -489,15 +465,19 @@ a.ob-napkin-year {
     font-variant-numeric: tabular-nums;
 }
 
-.ob-ledger-label + .ob-ledger-num { border-left: 3px double var(--ob-ledger-red); }
+.ob-ledger-date + .ob-ledger-num { border-left: 3px double var(--ob-ledger-red); }
+
+.ob-ledger-date {
+    padding: 0 .5rem;
+    font-size: .9em;
+    white-space: nowrap;
+}
 
 .ob-ledger-eur { flex: 1; text-align: right; padding-right: 3px; white-space: nowrap; }
 
 .ob-ledger-cts {
     flex: none;
-    width: 2.1rem;
-    padding-left: 4px;
-    border-left: 1px dotted var(--ob-sheet-rule);
+    width: 2.3rem;
     font-size: .9em;
 }
 
@@ -541,5 +521,37 @@ details[open] > summary .ob-ledger-caret { transform: rotate(90deg); }
 
 @media (prefers-reduced-motion: reduce) {
     .ob-ledger-caret { transition: none; }
+}
+
+/* Hide a line: eye in the margin; a hidden line is struck out and counts for nothing. */
+.ob-ledger-line,
+summary.ob-ledger-row { position: relative; }
+
+.ob-ledger-open { color: inherit; text-decoration: none; }
+.ob-ledger-open:hover,
+.ob-ledger-open:focus-visible { text-decoration: underline dotted; }
+
+.ob-ledger-eye {
+    position: absolute;
+    left: .15rem;
+    width: 1rem;
+    color: var(--ob-sheet-ink);
+    font-size: .8rem;
+    text-align: center;
+    text-decoration: none;
+    opacity: 0;
+}
+
+.ob-ledger-row:hover > .ob-ledger-eye,
+.ob-ledger-eye:focus-visible,
+.is-hidden > .ob-ledger-eye,
+.is-hidden > summary > .ob-ledger-eye { opacity: 1; }
+
+@media (hover: none) { .ob-ledger-eye { opacity: .6; } }
+
+.ob-ledger-line.is-hidden > :not(.ob-ledger-eye),
+.ob-ledger-fold.is-hidden :is(.ob-ledger-label, .ob-ledger-date, .ob-ledger-num) {
+    text-decoration: line-through;
+    opacity: .45;
 }
 }

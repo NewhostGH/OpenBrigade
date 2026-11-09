@@ -7,7 +7,9 @@
     <x-ob-breadcrumb :items="[
             ['label' => __('statistics.title')],
             ['label' => __('statistics.btn_dashboard'), 'url' => route('statistics.dashboard')],
-        ]" />
+        ]">
+        <x-ob-timepicker :year="$year" :years="$years" :action="route('statistics.dashboard')" />
+    </x-ob-breadcrumb>
 
     @include('statistics._napkin', ['compact' => false])
 

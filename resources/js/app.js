@@ -17,6 +17,7 @@ import './ob-a11y.js';
 import './ob-table.js';
 import './ob-list-search.js';
 import './ob-timepicker.js';
+import './ob-ledger.js';
 import './ob-documents.js';
 import './ob-lightbox.js';
 import './ob-confirm.js';
