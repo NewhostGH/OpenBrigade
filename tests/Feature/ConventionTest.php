@@ -128,7 +128,7 @@ test('the default templates are installed once and each type picks its own', fun
     DefaultDocumentTemplates::install();
     $service = app(ConventionService::class);
 
-    expect(DB::table('ob_document_template')->count())->toBe(2)
+    expect(DB::table('ob_document_template')->count())->toBe(count(DefaultDocumentTemplates::KEYS))
         ->and($service->templateKey(conventionEvent(12)))->toBe('convention_dps')
         ->and($service->templateKey(conventionEvent(11)))->toBe('convention_formation')
         ->and($service->applies(conventionEvent(12)))->toBeTrue();

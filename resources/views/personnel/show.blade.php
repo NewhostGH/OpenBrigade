@@ -531,6 +531,11 @@
                         @endif
                         @if($duesDocuments ?? false)
                             <button type="button" class="btn btn-sm btn-outline-secondary noprint me-1"
+                                    data-convention-pdf="{{ route('attestation.welcome-letter', $personnel->P_ID) }}" data-error="{{ __('attestation.error') }}"
+                                    title="{{ __('convention.member_letter.button_hint') }}">
+                                <i class="fas fa-envelope-open-text me-1" aria-hidden="true"></i>{{ __('convention.member_letter.button') }}
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary noprint me-1"
                                     data-attestation-pdf="{{ route('attestation.membership', $personnel->P_ID) }}" data-error="{{ __('attestation.error') }}"
                                     title="{{ __('attestation.button_membership_hint') }}">
                                 <i class="fas fa-file-pdf me-1 text-danger" aria-hidden="true"></i>{{ __('attestation.button_membership') }}
@@ -1462,5 +1467,5 @@ function openEditTrainingModal(data) {
 
 @push('scripts')
 <script>window.PERS_SHOW_CONFIG = { cotisUrl: '{{ url('personnel/' . $personnel->P_ID . '/dues') }}', qualUrl: '{{ url('personnel/' . $personnel->P_ID . '/qualifications') }}' };</script>
-@vite(['resources/js/ob-personnel-show.js', 'resources/js/ob-pdf-personnel.js', 'resources/js/ob-pdf-attestation.js', 'resources/js/ob-pdf-diploma.js'])
+@vite(['resources/js/ob-personnel-show.js', 'resources/js/ob-pdf-personnel.js', 'resources/js/ob-pdf-attestation.js', 'resources/js/ob-pdf-convention.js', 'resources/js/ob-pdf-diploma.js'])
 @endpush

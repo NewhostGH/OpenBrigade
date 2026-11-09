@@ -3,6 +3,9 @@
 namespace Database\Seeders;
 
 use App\Models\ObFeature;
+use App\Models\User;
+use App\Services\DutyAutoFillService;
+use App\Services\DutyRosterService;
 use App\Services\FeatureService;
 use App\Services\OrganisationSetupService;
 use App\Support\Habilitations\BaseHabilitations;
@@ -737,7 +740,8 @@ class DemoScenarioSeeder extends Seeder
     /**
      * A weekend duty for the Isère delegation (Garde ▸ Tableau de garde):
      * day and night shifts, PSE slots, its operational VTU, and availabilities
-     * entered by its volunteers for the next five weeks.
+     * entered by its volunteers for the next five weeks, and this month's
+     * roster filled and published.
      */
     private function duty(): void
     {
@@ -770,6 +774,16 @@ class DemoScenarioSeeder extends Seeder
                     DB::table('disponibilite')->insert(['P_ID' => $pid, 'D_DATE' => $date, 'PERIOD_ID' => $period]);
                 }
             }
+        }
+
+        // This month's roster, filled from the availabilities and published: there is a garde today
+        // (Garde du jour, Tableau de garde, e2e W5).
+        $by = User::find($this->accounts['chef.isere']);
+        if ($by !== null) {
+            $roster = app(DutyRosterService::class);
+            $roster->create(self::DUTY_TYPE, $this->today->year, $this->today->month, null, true, false, $by);
+            app(DutyAutoFillService::class)->fill(self::DUTY_TYPE, $this->today->year, $this->today->month, $by);
+            $roster->setPublished(self::DUTY_TYPE, $this->today->year, $this->today->month, true, false, $by);
         }
     }
 

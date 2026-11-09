@@ -1,0 +1,208 @@
+@layer pages {
+/* ==========================================================================
+   ob-reports.css: Reporting is a steel filing cabinet (the library's cabinet,
+   `.ob-cab`, in office steel). One drawer per theme; inside, manila folders:
+   a blank form per subject and the saved reports. The chosen folder lies open
+   on the desk below (`.ob-rdossier`): criteria and result on its sheet, the
+   exports as tabs on its edge. Tokens only.
+   ========================================================================== */
+
+.ob-cab-steel {
+    --ob-wood-frame: var(--ob-steel-frame);
+    --ob-wood-front: var(--ob-steel-front);
+    --ob-wood-edge: var(--ob-steel-edge);
+    --ob-wood-interior: var(--ob-steel-interior);
+    --ob-wood-ink: var(--ob-steel-ink);
+    --ob-wood-grain: transparent;
+
+    margin: 0;
+}
+
+/* Folders stand in the drawer, tabs up. */
+.ob-rfolders {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    gap: 1.6rem .9rem;
+    margin: 0;
+    padding: .9rem 0 0;
+    list-style: none;
+}
+
+.ob-rfolder {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 3.6rem;
+    border: 1px solid var(--ob-manila-edge);
+    border-radius: 0 5px 4px 4px;
+    background: var(--ob-manila);
+    box-shadow: 0 2px 3px var(--ob-drop);
+    color: var(--ob-manila-ink);
+    transition: translate var(--motion-fast, 150ms);
+}
+
+.ob-rfolder:hover,
+.ob-rfolder:focus-within {
+    translate: 0 -3px;
+}
+
+.ob-rfolder-tab {
+    position: absolute;
+    bottom: 100%;
+    left: -1px;
+    max-width: 85%;
+    padding: .1rem .6rem;
+    overflow: hidden;
+    border: 1px solid var(--ob-manila-edge);
+    border-bottom: 0;
+    border-radius: 5px 7px 0 0;
+    background: var(--ob-manila);
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.ob-rfolder-open {
+    flex: 1;
+    min-width: 0;
+    padding: .55rem .7rem;
+    color: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* The whole folder opens, not only its name. */
+.ob-rfolder-open::after {
+    position: absolute;
+    content: "";
+    inset: 0;
+}
+
+.ob-rfolder-open:focus-visible {
+    outline: 0;
+}
+
+.ob-rfolder:has(.ob-rfolder-open:focus-visible) {
+    outline: 2px solid var(--ob-manila-ink);
+    outline-offset: 2px;
+}
+
+.ob-rfolder-tools {
+    position: relative;
+    z-index: 1;
+    padding-right: .35rem;
+}
+
+.ob-rfolder.is-blank {
+    border-style: dashed;
+}
+
+.ob-rfolder.is-blank .ob-rfolder-open {
+    font-weight: 400;
+}
+
+/* The folder taken out of the drawer leaves its place marked. */
+.ob-rfolder.is-current {
+    box-shadow: 0 0 0 2px var(--ob-manila-ink), 0 2px 3px var(--ob-drop);
+}
+
+/* ── The open folder on the desk ──────────────────────────────────────── */
+.ob-rdossier {
+    padding: 0 .6rem .6rem;
+    border: 1px solid var(--ob-manila-edge);
+    border-radius: 0 6px 6px;
+    background: var(--ob-manila);
+    box-shadow: 0 10px 18px -12px var(--ob-drop);
+    margin-top: 2.2rem;
+}
+
+.ob-rdossier-head {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: .5rem;
+    min-height: 2.1rem;
+}
+
+.ob-rdossier-tab {
+    position: absolute;
+    bottom: 100%;
+    left: calc(-.6rem - 1px);
+    max-width: 70%;
+    margin: 0;
+    padding: .3rem 1rem;
+    overflow: hidden;
+    border: 1px solid var(--ob-manila-edge);
+    border-bottom: 0;
+    border-radius: 6px 9px 0 0;
+    background: var(--ob-manila);
+    color: var(--ob-manila-ink);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ob-rdossier-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    color: var(--ob-manila-ink);
+}
+
+.ob-rdossier-close:hover,
+.ob-rdossier-close:focus-visible {
+    background: color-mix(in srgb, var(--ob-manila-ink) 14%, transparent);
+}
+
+.ob-rdossier-sheet {
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--ob-sheet-rule);
+    border-radius: 2px;
+    background: var(--ob-sheet-bg);
+    box-shadow: 0 1px 2px var(--ob-drop);
+    color: var(--ob-sheet-text);
+}
+
+.ob-rdesk-hint {
+    margin: 0;
+    color: var(--ob-muted);
+    font-size: var(--font-size-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ob-rfolder {
+        transition: none;
+    }
+}
+
+@media print {
+    .ob-rdossier {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    .ob-rdossier-tab {
+        position: static;
+        max-width: none;
+        border: 0;
+        background: none;
+    }
+
+    .ob-rdossier-sheet {
+        border: 0;
+        box-shadow: none;
+    }
+}
+}

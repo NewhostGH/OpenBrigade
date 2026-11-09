@@ -19,6 +19,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Services\AttestationService;
+use App\Services\MemberLetterService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -94,6 +95,16 @@ class AttestationController extends Controller
         $this->authorizeDues($request->user(), $personnel);
         $data = $this->attestations->duesInvoice($personnel, $payment);
         abort_if($data['pages'] === [], 404);
+
+        return response()->json($data);
+    }
+
+    /** Letter to a new member, from the template of Modèles de documents; same access (legacy pdf_courrier_nouvel_adherent.php). */
+    public function welcomeLetter(Request $request, int $personnel, MemberLetterService $letters): JsonResponse
+    {
+        $this->authorizeDues($request->user(), $personnel);
+        $data = $letters->pdfData($personnel);
+        abort_if($data === null, 404);
 
         return response()->json($data);
     }

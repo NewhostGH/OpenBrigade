@@ -28,7 +28,7 @@ return [
         'title' => 'Modèles de documents',
         'tab_conventions' => 'Conventions',
         'tab_diplomas' => 'Diplômes',
-        'intro' => 'Textes des documents imprimés depuis les activités. Les balises ##…## sont remplacées par les informations de l\'activité.',
+        'intro' => 'Textes des documents imprimés depuis les activités et les fiches des membres. Les balises ##…## sont remplacées par les informations de l\'activité ou du membre.',
         'col_name' => 'Modèle',
         'col_updated' => 'Modifié le',
         'edit' => 'Modifier',
@@ -41,7 +41,14 @@ return [
         'used_for' => [
             'convention_dps' => 'Activités dont le type imprime une convention, sauf les formations.',
             'convention_formation' => 'Formations dont le type imprime une convention.',
+            'courrier_nouvel_adherent' => 'Courrier de bienvenue imprimé depuis la fiche d\'un membre (Cotisations).',
         ],
+    ],
+
+    'member_letter' => [
+        'title' => 'Courrier au nouvel adhérent',
+        'button' => 'Courrier de bienvenue',
+        'button_hint' => 'Courrier au nouvel adhérent, d\'après le modèle de l\'administration, sur le papier à en-tête de la section.',
     ],
 
     'tags_title' => 'Balises',
@@ -62,6 +69,11 @@ return [
         'section.email' => 'Courriel de la section', 'section.responsable' => 'Responsable de la section', 'section.responsable_titre' => 'Fonction du responsable',
         'devis.montant' => 'Montant du devis', 'formation.type' => 'Type de formation', 'formation.nb_stagiaires' => 'Nombre de stagiaires', 'formation.stagiaires' => 'Liste des stagiaires', 'formation.formateurs' => 'Liste des formateurs',
         'formation.total' => 'Total formation', 'date.jour' => 'Date du jour', 'signature' => 'Signature', 'personne.nom' => 'Nom',
+        'membre.civilite' => 'Civilité', 'membre.nom' => 'Nom du membre', 'membre.prenom' => 'Prénom du membre', 'membre.adresse' => 'Adresse du membre',
+        'membre.code_postal' => 'Code postal du membre', 'membre.ville' => 'Ville du membre', 'membre.identifiant' => 'Identifiant de connexion',
+        'membre.date_adhesion' => 'Date d\'adhésion', 'cotisation.montant' => 'Cotisation annuelle', 'cotisation.mensualite' => 'Cotisation mensuelle',
+        'cotisation.mode' => 'Mode de paiement', 'cotisation.prelevement' => 'Paie par prélèvement (pour ##IF##)',
+        'organisation.nom' => 'Nom de l\'organisation', 'application.url' => 'Adresse de l\'application',
     ],
     'list' => ['stagiaires' => 'Stagiaires', 'formateurs' => 'Formateurs'],
 ];

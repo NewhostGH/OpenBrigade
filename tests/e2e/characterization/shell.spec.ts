@@ -105,7 +105,8 @@ test('S2 rail: the menu folds to icons, groups fly out on hover, it stays folded
     const set = async () => Promise.all([page.waitForResponse((r) => r.url().includes('/preferences/ui')), toggle.click()]);
     await set();
     await expect(page.locator('html')).toHaveAttribute('data-rail', '1');
-    expect((await page.locator('#obSidebar').boundingBox())?.width ?? 999).toBeLessThan(100);
+    // Polled: on the live screen (headed) the fold is still moving when the attribute is set.
+    await expect.poll(async () => (await page.locator('#obSidebar').boundingBox())?.width ?? 999).toBeLessThan(100);
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-rail', '1');
     // Hovering a group icon flies its items out beside the rail, level with the icon.

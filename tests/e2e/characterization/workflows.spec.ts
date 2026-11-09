@@ -483,6 +483,34 @@ test('W11 member: the secretariat edits a member and the change shows on the pro
     await context.close();
 });
 
+test('W28 reporting: a drawer slides open, a folder opens on the desk with its criteria, result and exports', async ({ browser }, info) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    const shot = (name: string) => page.screenshot({ path: `storage/e2e/pages/${info.project.name}/${name}.png`, fullPage: true });
+    await page.goto('/statistics/reports');
+    await expect(page.locator('.ob-rdossier')).toHaveCount(0);
+    const front = page.locator('[data-cab-toggle="personnel"]');
+    await front.click();
+    await expect(front).toHaveAttribute('aria-expanded', 'true');
+    // A blank form of the subject « Membres ».
+    await page.locator('[data-cab-unit="personnel"] .ob-rfolder.is-blank .ob-rfolder-open').first().click();
+    await expect(page.locator('.ob-rdossier #reportForm')).toBeVisible();
+    await page.locator('#reportForm button[type="submit"]').click();
+    await expect(page.locator('.ob-rdossier table tbody tr').first()).toBeVisible();
+    await shot('reports-open');
+    // The three exports follow the folder's definition.
+    for (const format of ['xls', 'csv', 'pdf']) {
+        await expect(page.locator(`.ob-rdossier .ob-ls-out-tab[href*="/export/${format}?"]`)).toHaveCount(1);
+    }
+    const pdf = await page.request.get((await page.locator('.ob-rdossier .ob-ls-out-tab[href*="/export/pdf?"]').getAttribute('href')) ?? '');
+    expect(pdf.headers()['content-type']).toContain('application/pdf');
+    // A ready-made report is a folder too.
+    await page.locator('[data-cab-unit="personnel"] .ob-rfolder:not(.is-blank) .ob-rfolder-open').first().click();
+    await expect(page.locator('.ob-rdossier-tab')).not.toBeEmpty();
+    await page.locator('.ob-rdossier-close').click();
+    await expect(page.locator('.ob-rdossier')).toHaveCount(0);
+    await context.close();
+});
+
 test('W1 member: signs up for an upcoming activity and unregisters', async ({ browser }) => {
     const { context, page } = await as(browser, personas.membre);
     page.on('dialog', (dialog) => dialog.accept());
@@ -582,7 +610,7 @@ test('W22 dues: a change is saved live (no save button), the payment method is c
     await context.close();
 });
 
-test('W22b dues documents: the membership receipt and a dues invoice are drawn from the profile (#127)', async ({ browser }) => {
+test('W22b documents: membership receipt, dues invoice and welcome letter from the profile, bulletin from Reporting (#127)', async ({ browser }) => {
     const { context, page } = await as(browser, personas.superadmin);
     await page.goto('/dues');
     const pid = ((await page.locator('tr[id^="row-"]').first().getAttribute('id')) ?? '').replace('row-', '');
@@ -601,5 +629,19 @@ test('W22b dues documents: the membership receipt and a dues invoice are drawn f
         expect(data.pages[0].title).toBe('FACTURE DE COTISATION');
         expect(data.pages[0].lines).toHaveLength(1);
     }
+
+    // The letter to a new member comes from its template (Modèles de documents).
+    const letter = page.locator('[data-convention-pdf$="/welcome-letter"]');
+    const [letterFile] = await Promise.all([page.waitForEvent('download'), letter.evaluate((b) => (b as HTMLButtonElement).click())]);
+    expect(letterFile.suggestedFilename()).toBe(`courrier-nouvel-adherent-${pid}.pdf`);
+
+    // Bulletin de renseignement: a folder of the « Activités » drawer of Reporting, the server draws the PDF.
+    await page.goto('/statistics/reports');
+    await page.locator('[data-cab-toggle="activites"]').click();
+    await page.locator('[data-bulletin]').click();
+    await expect(page.locator('.ob-rdossier .ob-timepicker')).toBeVisible();
+    const bulletin = await page.request.get('/statistics/reports/bulletin');
+    expect(bulletin.headers()['content-type']).toContain('application/pdf');
+    expect((await bulletin.body()).subarray(0, 5).toString()).toBe('%PDF-');
     await context.close();
 });

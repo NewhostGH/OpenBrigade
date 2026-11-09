@@ -2,14 +2,16 @@
 // open sideways), files dropped on a drawer upload, documents dragged onto a drawer move.
 document.querySelectorAll('[data-ob-cab]').forEach((cab) => {
     const store = window.sessionStorage;
+    // Each cabinet remembers its own drawers (data-store; the library is the default).
+    const key = cab.dataset.store || 'obCab';
     const units = new Map([...cab.querySelectorAll('[data-cab-unit]')].map((u) => [u.dataset.cabUnit, u]));
     const open = new Set(JSON.parse(cab.dataset.open || '[]').map(String));
     let current = cab.dataset.current && cab.dataset.current !== '0' ? cab.dataset.current : null;
 
     // Opened by `?folder=` (the path to it) plus the way the visitor left the cabinet.
     try {
-        JSON.parse(store.getItem('obCabOpen') || '[]').forEach((id) => open.add(String(id)));
-        if (current === null) { current = store.getItem('obCabCur') || null; }
+        JSON.parse(store.getItem(`${key}Open`) || '[]').forEach((id) => open.add(String(id)));
+        if (current === null) { current = store.getItem(`${key}Cur`) || null; }
     } catch { /* private mode: start shut */ }
     // Folders that no longer exist (deleted, moved out of reach) are forgotten.
     open.forEach((id) => { if (!units.has(id)) { open.delete(id); } });
@@ -24,8 +26,8 @@ document.querySelectorAll('[data-ob-cab]').forEach((cab) => {
         });
         cab.dataset.current = current ?? '0'; // « Nouveau dossier » and « Ajouter » go to the last opened folder
         try {
-            store.setItem('obCabOpen', JSON.stringify([...open]));
-            store.setItem('obCabCur', current ?? '');
+            store.setItem(`${key}Open`, JSON.stringify([...open]));
+            store.setItem(`${key}Cur`, current ?? '');
         } catch { /* ignore */ }
     };
 

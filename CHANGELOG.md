@@ -19,11 +19,14 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- Fiche personnel ▸ Cotisations: « Courrier de bienvenue », the letter to a new member, as PDF on the section letterhead. Its text is the new template « Courrier au nouvel adhérent » in Administration ▸ Modèles de documents (#127).
+- Statistiques ▸ Reporting ▸ Activités: « Bulletin de renseignement », the operational summary of a day or a period as PDF (activities by type, reinforcement columns, recorded figures, notable interventions, operations with ten victims or more, DPS by category), with permission 44 (#127).
 - Fiche personnel ▸ Cotisations: « Reçu d'adhésion » and, on each payment, « Facture de cotisation » as PDF on the section letterhead, for the member or with permission 59 (#127).
 - Cotisations ▸ « Enregistrer les prélèvements »: one payment by direct debit for every active member paying by debit who has not paid the period, at the section tariff share (own section, else the parent's) plus any pending regularisation, on the chosen debit day (#127).
 
 ### Changed
 
+- Statistiques ▸ Reporting is a steel filing cabinet: one drawer per theme (Personnel, Activités, Logistique, Organisation); inside, a blank folder per subject and the ready-made and saved reports. The chosen folder opens below with its criteria and result, and exports to XLS, CSV and now PDF from the tabs on its edge. The Bulletin de renseignement is a folder of the Activités drawer.
 - Cotisations saves as you type (no save button, one request per burst of changes, a mark on each row), the payment method is chosen in the table, and the sheet has the per-page choice, pagination, and CSV and PDF next to XLS. « Tout cocher » is replaced by the mass action « Marquer comme payé » on the ticked members.
 - Statistiques ▸ Bilan financier is now a paper ledger: debit, credit and balance columns, with rows that fold section ▸ type (cotisations, facturation, notes de frais, remboursements) ▸ member or activity. Each line is one entry with its date (and time when known) and opens the member, activity or expense note behind it. The eye hides any line, category or section: it is struck out and left out of the totals and the exports. The period is chosen with a time filter at the top right (quick ranges or exact dates), and the XLS and CSV exports are tabs on the ledger like on the lists. They keep the cotisations-by-profession detail.
 - Statistiques ▸ Tableau de bord chooses the year with the same time filter; Cotisations chooses year and period (année complète, semestres, trimestres, mois) in it, under « Périodes courantes ».

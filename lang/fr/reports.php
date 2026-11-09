@@ -44,6 +44,20 @@ return [
     'delete_confirm' => 'Supprimer le rapport « :name » ?',
     'open' => 'Ouvrir',
 
+    'drawers' => [
+        'personnel' => 'Personnel',
+        'activites' => 'Activités',
+        'logistique' => 'Logistique',
+        'organisation' => 'Organisation',
+    ],
+    'cabinet' => 'Classeur des rapports',
+    'new_report' => 'Nouveau rapport',
+    'desk_hint' => 'Ouvrez un tiroir et choisissez un dossier : un rapport prêt à l\'emploi, l\'un des vôtres, ou un nouveau rapport.',
+    'export' => 'Exporter le rapport',
+    'export_xls' => 'Exporter en XLS (Excel)',
+    'export_csv' => 'Exporter en CSV',
+    'export_pdf' => 'Exporter en PDF',
+    'close_folder' => 'Ranger le dossier',
     'subjects' => [
         'membres' => 'Membres',
         'participations' => 'Participations',

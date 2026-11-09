@@ -240,6 +240,7 @@ patterns rather than hand-rolling markup.
 | Fieldset       | `<x-ob-fieldset legend=… help=…>`    | `components/ob-fieldset.blade.php`, `ob-forms.css`                 |
 | Sticky note    | `<x-ob-note title=…>`                | `components/ob-note.blade.php`, `ob-forms.css`                     |
 | Desk objects   | stamp, flap, gauge, board, cork, index, logbook, drawer | `components/ob-*.blade.php`, `ob-objects.css`, `js/ob-objects.js` ([brand-identity.md §7b](brand-identity.md)) |
+| Cabinet        | `.ob-cab[data-ob-cab]` > `.ob-cab-unit[data-cab-unit]` > `.ob-cab-tray` + `.ob-cab-front[data-cab-toggle]` (drawers slide open, any number; `data-store` = own sessionStorage key); wood by default (Bibliothèque), `.ob-cab-steel` for the Reporting filing cabinet with manila folders `.ob-rfolder` and the open folder `.ob-rdossier` | `ob-documents.css`, `ob-reports.css`, `js/ob-documents.js` |
 | Command bar    | `<x-ob-commandbar>` (the paper sheet) | `resources/views/components/ob-commandbar.blade.php`              |
 | Table          | `<x-ob-table>` (rows turn into cards below 576 px of page width) | `resources/views/components/ob-table.blade.php` |
 | Section select | `<x-ob-section-select>`              | `resources/views/components/ob-section-select.blade.php` (see §10) |

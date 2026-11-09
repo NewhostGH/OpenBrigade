@@ -21,13 +21,14 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Default document templates (Administration ▸ Modèles de documents), ported
- * from eBrigade's config_doc.php conventions (#14). A horizontal rule is a
+ * from eBrigade's config_doc.php conventions (#14), plus the letter to a new
+ * member (#127). A horizontal rule is a
  * page break; ##signature## is where the signed PDF draws the section
  * signature image.
  */
 final class DefaultDocumentTemplates
 {
-    public const KEYS = ['convention_dps', 'convention_formation'];
+    public const KEYS = ['convention_dps', 'convention_formation', 'courrier_nouvel_adherent'];
 
     /** @return array<string, array{name: string, body: string}> */
     public static function all(): array
@@ -35,6 +36,7 @@ final class DefaultDocumentTemplates
         return [
             'convention_dps' => ['name' => 'Convention DPS', 'body' => self::dps()],
             'convention_formation' => ['name' => 'Convention de formation', 'body' => self::training()],
+            'courrier_nouvel_adherent' => ['name' => 'Courrier au nouvel adhérent', 'body' => self::newMember()],
         ];
     }
 
@@ -48,6 +50,25 @@ final class DefaultDocumentTemplates
                 ]);
             }
         }
+    }
+
+    /** Generic welcome letter (the legacy text was one federation's own). */
+    private static function newMember(): string
+    {
+        return <<<'HTML'
+<p style="text-align: right">##membre.civilite## ##membre.prenom## ##membre.nom##<br>##membre.adresse##<br>##membre.code_postal## ##membre.ville##</p>
+<p style="text-align: right">##section.ville##, le ##date.jour##</p>
+<p><strong>Objet : votre adhésion</strong></p>
+<p>##membre.civilite## ##membre.nom##,</p>
+<p>Nous vous souhaitons la bienvenue au sein de ##organisation.nom## et vous remercions de la confiance que vous nous témoignez. Votre adhésion prend effet le ##membre.date_adhesion##.</p>
+<p>Votre espace personnel est ouvert : ##application.url##<br>Votre identifiant : ##membre.identifiant##</p>
+<p>Si vous n'avez pas encore de mot de passe, ou si vous l'avez oublié, utilisez le lien « Mot de passe oublié » de la page de connexion.</p>
+##IF cotisation.prelevement##<p>Vous avez choisi de régler votre cotisation par prélèvement SEPA.<br>Début des échéances : ##membre.date_adhesion##<br>Montant mensuel : ##cotisation.mensualite## €</p>##ENDIF cotisation.prelevement##
+<p>Pour toute question, la section ##section.nom## se tient à votre disposition.</p>
+<p>Nous vous prions d'agréer, ##membre.civilite## ##membre.nom##, nos salutations distinguées.</p>
+<p style="text-align: right">##section.responsable##<br>##section.responsable_titre##</p>
+<div style="text-align: right">##signature##</div>
+HTML;
     }
 
     private static function training(): string

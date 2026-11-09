@@ -1,7 +1,8 @@
 # Document templates, conventions and diplomas
 
 Conventions printed from an activity (#14) replace eBrigade's fixed texts
-(`config_doc.php`, `pdf_document.php` modes 6 and 26).
+(`config_doc.php`, `pdf_document.php` modes 6 and 26). The letter to a new member (#127) is a
+template of the same screen.
 
 ## Where
 
@@ -18,6 +19,7 @@ Conventions printed from an activity (#14) replace eBrigade's fixed texts
 | --- | --- |
 | `convention_dps` | Types flagged Convention, except training (`FOR`): cover letter + DPS convention |
 | `convention_formation` | Training activities whose type is flagged Convention |
+| `courrier_nouvel_adherent` | Fiche personnel ▸ Cotisations ▸ « Courrier de bienvenue » (the member, or permission 59 in their section); tags of the member, their dues and their section; signed with the section's signature image when it has one |
 
 - Tags `##…##` are filled from the activity, its client, its section and the quote
   (list in the editor's tag picker); `##IF tag## … ##ELSE tag## … ##ENDIF tag##` as in

@@ -676,6 +676,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/attestations/training/{record}', [AttestationController::class, 'record'])->whereNumber('record')->name('attestation.record')->middleware('permission:0');
     Route::get('/personnel/{personnel}/attestations/fiscal', [AttestationController::class, 'fiscal'])->whereNumber('personnel')->name('attestation.fiscal')->middleware('permission:0');
     Route::get('/personnel/{personnel}/attestations/membership', [AttestationController::class, 'membership'])->whereNumber('personnel')->name('attestation.membership')->middleware('permission:0');
+    Route::get('/personnel/{personnel}/welcome-letter', [AttestationController::class, 'welcomeLetter'])->whereNumber('personnel')->name('attestation.welcome-letter')->middleware('permission:0');
     Route::get('/personnel/{personnel}/dues/{payment}/invoice', [AttestationController::class, 'duesInvoice'])->whereNumber(['personnel', 'payment'])->name('attestation.dues-invoice')->middleware('permission:0');
     Route::delete('/organization/sections/{section}/badge', [OrganizationController::class, 'resetBadge'])->name('organization.sections.badge.reset')->middleware('permission:52');
     Route::patch('/organization/sections/{section}/rib', [OrganizationController::class, 'updateRib'])->name('organization.sections.rib')->middleware('permission:52');
@@ -835,8 +836,9 @@ Route::middleware('auth')->group(function () {
     // Statistiques ▸ Reporting (#38): report builder, replaces export.php
     // Reporting opens on the first tab the user may use (Rapports 27, Facturation 29).
     Route::get('/statistics/reports', [ReportController::class, 'index'])->name('reports.index')->middleware('permission:0');
+    Route::get('/statistics/reports/bulletin', [ReportController::class, 'bulletin'])->name('reports.bulletin')->middleware('permission:44');
     Route::middleware('permission:27')->prefix('/statistics/reports')->name('reports.')->controller(ReportController::class)->group(function (): void {
-        Route::get('/export/{format}', 'export')->whereIn('format', ['xls', 'csv'])->name('export');
+        Route::get('/export/{format}', 'export')->whereIn('format', ['xls', 'csv', 'pdf'])->name('export');
         Route::post('/', 'store')->name('store');
         Route::delete('/{id}', 'destroy')->whereNumber('id')->name('destroy');
     });
