@@ -154,6 +154,7 @@ return [
     'financial_footnote' => 'Effectif : membres actifs sur la période. Rejets : paiements rejetés non régularisés. Total : cotisations et régularisations, déduction faite des rejets.',
 
     // Dashboard napkin
+    'napkin_open' => 'Voir toute la serviette',
     'napkin_health' => 'La santé de la brigade',
     'napkin_participation' => 'de l’équipe a participé',
     'napkin_fill' => 'des places trouvées',

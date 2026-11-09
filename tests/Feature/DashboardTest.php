@@ -214,3 +214,26 @@ test('the agenda widget is registered with a label and a default position', func
         expect($positions)->toEqual(array_unique($positions));
     }
 });
+
+// ── Napkin widget ────────────────────────────────────────────────────────────
+
+test('the napkin widget is registered and unique in its column', function () {
+    expect(array_column(DashboardService::WIDGET_DEFAULTS, 'key'))->toContain('napkin')
+        ->and(DashboardService::WIDGET_LABELS)->toHaveKey('napkin');
+});
+
+test('the number of items applies to every list widget', function () {
+    $user = dashboardFakeUser();
+    $items = array_map(fn ($i) => ['label' => "v$i", 'sub' => '', 'count' => 1, 'level' => 'warning', 'url' => '/vehicles'], range(1, 8));
+    dashboardStubService($user, [
+        'getVehiclesAlerts' => ['items' => $items],
+        'getBirthdays' => ['days' => [
+            ['label' => 'Aujourd\'hui', 'rows' => [(object) ['P_ID' => 1], (object) ['P_ID' => 2]]],
+            ['label' => 'Demain', 'rows' => [(object) ['P_ID' => 3], (object) ['P_ID' => 4]]],
+        ]],
+    ]);
+
+    $this->actingAs($user)->get('/dashboard?number_events=3')
+        ->assertViewHas('vehicles', fn ($v) => count($v['items']) === 3)
+        ->assertViewHas('birthdays', fn ($b) => count($b['days']) === 2 && count($b['days'][1]['rows']) === 1);
+});

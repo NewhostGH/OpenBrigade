@@ -52,7 +52,11 @@ class PreferenceService
 
     public const THEMES = ['auto', 'transition', 'nuit'];
 
-    public const ACTIVITIES_COUNTS = ['10', '20', '40'];
+    /** Items listed by the widgets and the statistics: very little, little, normal, many, very many, all. */
+    public const ACTIVITIES_COUNTS = ['5', '10', '20', '40', '80', 'all'];
+
+    /** What « all » stands for (a cap, the lists stay a page). */
+    public const ALL_ITEMS = 1000;
 
     public const SECTION_ORDERS = ['hierarchique', 'alphabetique'];
 
@@ -106,7 +110,9 @@ class PreferenceService
 
     public function activitiesCount(int $personId): int
     {
-        return (int) $this->get($personId, self::ACTIVITIES_COUNT);
+        $value = $this->get($personId, self::ACTIVITIES_COUNT);
+
+        return $value === 'all' ? self::ALL_ITEMS : (int) $value;
     }
 
     public function showStats(int $personId): bool

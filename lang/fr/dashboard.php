@@ -37,7 +37,8 @@ return [
         'btn_customize' => 'Personnaliser',
         'btn_done' => 'Terminer',
         'show_stats' => 'Afficher la barre de statistiques',
-        'activities_count' => 'Nombre d\'activités dans « Activités de la section »',
+        'activities_count' => 'Nombre d\'éléments dans les widgets et les statistiques',
+        'count_levels' => ['5' => 'Très peu', '10' => 'Peu', '20' => 'Normal', '40' => 'Beaucoup', '80' => 'Énormément', 'all' => 'Tout'],
     ],
 
     // ── Widget : À propos ───────────────────────────────────────────────────
@@ -205,6 +206,10 @@ return [
 
     'vehicles' => [
         'title' => 'Véhicules',
+    ],
+
+    'napkin' => [
+        'title' => 'La brigade en gribouillis',
     ],
 
     // ── Widget : Mon profil (welcome) ────────────────────────────────────────

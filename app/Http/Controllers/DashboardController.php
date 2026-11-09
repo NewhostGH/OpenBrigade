@@ -6,8 +6,10 @@ use App\Models\User;
 use App\Services\DashboardService;
 use App\Services\GeneralSettingService;
 use App\Services\PreferenceService;
+use App\Services\StatisticsDashboardService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -26,30 +28,72 @@ class DashboardController extends Controller
             'passwordExpiry' => $dash->getPasswordExpiry($user),
             'competenceAlerts' => $dash->getCompetenceWarnings($user),
             'welcome' => $dash->getWelcome($user),
-            'myActivities' => $dash->getMyActivities($user),
+            'myActivities' => $this->cap($dash->getMyActivities($user), ['events'], $limit),
             'events' => $dash->getEvents($user, $limit),
-            'duty' => $dash->getDuty($user),
-            'infos' => $dash->getInfos($user),
-            'birthdays' => $dash->getBirthdays($user),
-            'vehicles' => $dash->getVehiclesAlerts($user),
-            'consumables' => $dash->getConsumablesAlerts($user),
-            'cp' => $dash->getCpAlerts($user),
-            'horaires' => $dash->getHorairesAlerts($user),
+            'duty' => $this->cap($dash->getDuty($user), ['duty'], $limit),
+            'infos' => $this->cap($dash->getInfos($user), ['consignes', 'actualites'], $limit),
+            'birthdays' => $this->capBirthdays($dash->getBirthdays($user), $limit),
+            'vehicles' => $this->cap($dash->getVehiclesAlerts($user), ['items'], $limit),
+            'consumables' => $this->cap($dash->getConsumablesAlerts($user), ['items'], $limit),
+            'cp' => $this->cap($dash->getCpAlerts($user), ['items'], $limit),
+            'horaires' => $this->cap($dash->getHorairesAlerts($user), ['rows'], $limit),
             'remplacements' => $dash->getReplacementsAlerts($user),
             'replacementRequests' => $dash->getReplacementRequests($user),
-            'unpaidActivities' => $dash->getUnpaidActivities($user),
-            'missingStats' => $dash->getMissingStats($user),
-            'expenses' => $dash->getExpenses($user),
-            'training' => $dash->getTraining($user),
-            'mc' => $dash->getMcEvents($user),
+            'unpaidActivities' => $this->cap($dash->getUnpaidActivities($user), ['rows'], $limit),
+            'missingStats' => $this->cap($dash->getMissingStats($user), ['rows'], $limit),
+            'expenses' => $dash->getExpenses($user, $limit),
+            'training' => $this->cap($dash->getTraining($user), ['asTrainee', 'asTrainer'], $limit),
+            'mc' => $this->cap($dash->getMcEvents($user), ['events'], $limit),
             'sectionLinks' => $dash->getSectionLinks($user),
             'about' => $dash->getAbout($user),
+            'napkin' => $user->hasPermission(27)
+                ? app(StatisticsDashboardService::class)->forSection((int) $user->P_SECTION, now()->year, $limit)
+                : null,
             'numberEvents' => $limit,
-            'activitiesCount' => $prefs->activitiesCount((int) $user->P_ID),
+            'activitiesCount' => $prefs->get((int) $user->P_ID, PreferenceService::ACTIVITIES_COUNT),
             'widgetsByColumn' => $layout['columns'],
             'hiddenWidgets' => $layout['hidden'],
             'photoNag' => $this->photoNag(),
         ]);
+    }
+
+    /**
+     * Keep the first $limit items of each listed key: the « number of items » choice of the
+     * dashboard (très peu … tout) applies to every list widget.
+     *
+     * @param  array<string, mixed>  $payload
+     * @param  list<string>  $keys
+     * @return array<string, mixed>
+     */
+    private function cap(array $payload, array $keys, int $limit): array
+    {
+        foreach ($keys as $key) {
+            if (isset($payload[$key]) && is_countable($payload[$key]) && count($payload[$key]) > $limit) {
+                $items = $payload[$key];
+                $payload[$key] = $items instanceof Collection ? $items->take($limit) : array_slice($items, 0, $limit);
+            }
+        }
+
+        return $payload;
+    }
+
+    /**
+     * Birthdays come grouped by day: keep the first $limit people over all the days.
+     *
+     * @param  array<string, mixed>  $birthdays
+     * @return array<string, mixed>
+     */
+    private function capBirthdays(array $birthdays, int $limit): array
+    {
+        $left = $limit;
+        foreach ($birthdays['days'] ?? [] as $i => $day) {
+            $rows = $day['rows'] ?? [];
+            $birthdays['days'][$i]['rows'] = array_slice($rows, 0, max(0, $left));
+            $left -= count($birthdays['days'][$i]['rows']);
+        }
+        $birthdays['days'] = array_values(array_filter($birthdays['days'] ?? [], fn ($d) => ! empty($d['rows'])));
+
+        return $birthdays;
     }
 
     /**

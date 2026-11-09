@@ -173,6 +173,9 @@ test('the dashboard customize mode saves the statistics bar and activity count',
     expect((new PreferenceService)->showStats(7))->toBeFalse()
         ->and((new PreferenceService)->activitiesCount(7))->toBe(40);
 
+    $this->postJson(route('dashboard.layout.save'), ['layout' => [], 'activities_count' => 'all'])->assertOk();
+    expect((new PreferenceService)->activitiesCount(7))->toBe(PreferenceService::ALL_ITEMS);
+    $this->postJson(route('dashboard.layout.save'), ['layout' => [], 'activities_count' => '40'])->assertOk();
     $this->postJson(route('dashboard.layout.save'), ['layout' => [], 'activities_count' => '7'])->assertOk();
     expect((new PreferenceService)->showStats(7))->toBeFalse() // absent: unchanged
         ->and((new PreferenceService)->activitiesCount(7))->toBe(40); // not offered: ignored

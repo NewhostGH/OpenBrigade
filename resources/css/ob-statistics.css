@@ -61,6 +61,35 @@
     overflow: clip;
 }
 
+.ob-napkin--widget {
+    margin: 0;
+    padding: 0.4rem 1rem 1.2rem;
+    box-shadow: none;
+    font-size: 1.15rem;
+}
+
+.ob-napkin--widget .ob-napkin-h {
+    margin-top: 1rem;
+    font-size: 1.5rem;
+}
+
+.ob-napkin--widget .ob-napkin-num {
+    font-size: 2.2rem;
+}
+
+.ob-napkin--widget .ob-napkin-kpis {
+    gap: 0.6rem 1rem;
+}
+
+.ob-napkin--widget .ob-napkin-kpi {
+    min-width: 6rem;
+}
+
+.ob-napkin--widget .ob-napkin-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
 .ob-napkin-head {
     display: flex;
     flex-wrap: wrap;
@@ -87,7 +116,14 @@
     display: inline-flex;
     align-items: baseline;
     gap: 0.4rem;
+    margin-left: auto;
+    color: var(--ob-pen);
     font-size: 1.4rem;
+}
+
+a.ob-napkin-year {
+    text-decoration: underline wavy;
+    text-underline-offset: 4px;
 }
 
 .ob-napkin-year select {

@@ -97,7 +97,7 @@
             <label class="form-label mb-0" for="ob-dash-activities-count">{{ __('dashboard.index.activities_count') }}</label>
             <select class="form-select form-select-sm w-auto" id="ob-dash-activities-count">
                 @foreach (\App\Services\PreferenceService::ACTIVITIES_COUNTS as $count)
-                    <option value="{{ $count }}" @selected((string) $activitiesCount === $count)>{{ $count }}</option>
+                    <option value="{{ $count }}" @selected($activitiesCount === $count)>{{ __('dashboard.index.count_levels.'.$count) }}</option>
                 @endforeach
             </select>
         </div>
