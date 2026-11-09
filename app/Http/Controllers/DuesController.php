@@ -25,7 +25,6 @@ use App\Services\SectionScopeService;
 use App\Services\SepaExportService;
 use App\Services\TableExportService;
 use App\Support\Audit;
-use App\Support\Money;
 use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
