@@ -59,6 +59,14 @@ function finrepStubServices(): void
 
     $svc = Mockery::mock(FinancialReportService::class);
     $svc->shouldReceive('report')->andReturn(finrepFixture());
+    $svc->shouldReceive('ledger')->andReturn([
+        'sections' => [[
+            'S_ID' => 1, 'label' => 'CIS - Alpha', 'credit' => 150.0, 'debit' => 10.0, 'balance' => 140.0,
+            'types' => [['type' => 'dues', 'credit' => 150.0, 'debit' => 10.0, 'balance' => 140.0,
+                'lines' => [['label' => 'DUPONT Jean', 'credit' => 150.0, 'debit' => 10.0, 'balance' => 140.0]]]],
+        ]],
+        'totals' => ['credit' => 150.0, 'debit' => 10.0, 'balance' => 140.0],
+    ]);
     app()->instance(FinancialReportService::class, $svc);
 }
 
@@ -103,9 +111,10 @@ test('authenticated users can view the financial report', function () {
         ->get('/statistics/financial-report')
         ->assertStatus(200)
         ->assertViewIs('statistics.financial-report')
-        ->assertSee('Cotisations par section')
+        ->assertSee('Bilan financier')
         ->assertSee('CIS - Alpha')
-        ->assertSee('SPV');
+        ->assertSee('Cotisations')
+        ->assertSee('DUPONT Jean');
 });
 
 test('the report page passes the aggregated view data', function () {
@@ -113,7 +122,7 @@ test('the report page passes the aggregated view data', function () {
 
     $this->actingAs(finrepFakeUser())
         ->get('/statistics/financial-report')
-        ->assertViewHasAll(['paymentTypes', 'sections', 'totals', 'from', 'to', 'sectionId']);
+        ->assertViewHasAll(['sections', 'totals', 'from', 'to', 'sectionId']);
 });
 
 test('the xls export streams a download', function () {
@@ -130,4 +139,19 @@ test('the csv export streams a download', function () {
     $this->actingAs(finrepFakeUser())
         ->get('/statistics/financial-report/export/csv')
         ->assertStatus(200);
+});
+
+test('the ledger assembly totals credit, debit and balance per type and section', function () {
+    $svc = new FinancialReportService(Mockery::mock(SectionScopeService::class));
+    $out = $svc->assembleLedger([
+        1 => [
+            'dues' => ['B' => ['credit' => 100.0, 'debit' => 10.0], 'A' => ['credit' => 50.0, 'debit' => 0.0]],
+            'expenses' => ['A' => ['credit' => 0.0, 'debit' => 30.0]],
+        ],
+    ], [1 => 'CIS']);
+
+    expect($out['sections'][0]['types'][0]['lines'][0]['label'])->toBe('A')
+        ->and($out['sections'][0]['types'][0]['balance'])->toBe(140.0)
+        ->and($out['sections'][0]['types'][1]['type'])->toBe('expenses')
+        ->and($out['totals'])->toBe(['credit' => 150.0, 'debit' => 40.0, 'balance' => 110.0]);
 });

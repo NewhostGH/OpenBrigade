@@ -137,8 +137,8 @@ return [
     'tfoot_total' => 'Total',
 
     // ── financial report: "Cotisations par section" (report_cotisations.php) ──
-    'financial_title' => 'Cotisations par section',
-    'financial_breadcrumb' => 'Cotisations',
+    'financial_title' => 'Bilan financier',
+    'financial_breadcrumb' => 'Bilan financier',
     'financial_all_sections' => 'Toutes sections',
     'financial_from' => 'Du',
     'financial_to' => 'Au',
@@ -150,8 +150,16 @@ return [
     'financial_col_total' => 'Total',
     'financial_subtotal' => 'Sous-total',
     'financial_grand_total' => 'TOTAL',
-    'financial_no_data' => 'Aucune cotisation sur la période sélectionnée.',
-    'financial_footnote' => 'Effectif : membres actifs sur la période. Rejets : paiements rejetés non régularisés. Total : cotisations et régularisations, déduction faite des rejets.',
+    'financial_col_label' => 'Écriture',
+    'financial_col_credit' => 'Crédit',
+    'financial_col_debit' => 'Débit',
+    'financial_col_balance' => 'Solde',
+    'financial_type_dues' => 'Cotisations',
+    'financial_type_billing' => 'Facturation',
+    'financial_type_expenses' => 'Notes de frais',
+    'financial_type_refunds' => 'Remboursements',
+    'financial_no_data' => 'Aucune écriture sur la période sélectionnée.',
+    'financial_footnote' => 'Crédit : cotisations encaissées et factures payées sur la période. Débit : rejets, remboursements de cotisations et notes de frais remboursées. Les exports XLS et CSV gardent le détail des cotisations par profession.',
 
     // Dashboard napkin
     'napkin_open' => 'Voir toute la serviette',

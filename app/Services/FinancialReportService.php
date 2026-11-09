@@ -42,6 +42,9 @@ class FinancialReportService implements ServiceInterface
     /** Placeholder shown for members with no profession set. */
     public const NO_PROFESSION = '-';
 
+    /** Ledger groups, in display order. */
+    public const LEDGER_TYPES = ['dues', 'billing', 'expenses', 'refunds'];
+
     public function __construct(
         private readonly SectionScopeService $scope,
     ) {}
@@ -167,6 +170,109 @@ class FinancialReportService implements ServiceInterface
                 'total' => $grandTotal,
             ],
         ];
+    }
+
+    /**
+     * Paper-ledger view: section ▸ type ▸ line, each with credit, debit and
+     * balance (credit − debit). Types: cotisations (credit, rejections in
+     * debit), refunds of cotisations (debit), billing (invoices paid in the
+     * period, credit) and expense notes reimbursed in the period (debit).
+     *
+     * @return array{sections: list<array<string,mixed>>, totals: array{credit:float,debit:float,balance:float}}
+     */
+    public function ledger(?int $sectionId, bool $subsections, string $from, string $to): array
+    {
+        /** @var array<int,array<string,array<string,array{credit:float,debit:float}>>> $acc [sid][type][label] */
+        $acc = [];
+        $add = function (int $sid, string $type, string $label, float $credit, float $debit) use (&$acc): void {
+            $line = $acc[$sid][$type][$label] ?? ['credit' => 0.0, 'debit' => 0.0];
+            $acc[$sid][$type][$label] = ['credit' => $line['credit'] + $credit, 'debit' => $line['debit'] + $debit];
+        };
+
+        $member = 'concat(p.P_NOM, " ", p.P_PRENOM)';
+
+        $q = DB::table('personnel_cotisation as pc')->join('pompier as p', 'p.P_ID', '=', 'pc.P_ID')
+            ->whereBetween('pc.PC_DATE', [$from, $to])->where('p.P_NOM', '<>', 'admin')
+            ->groupBy('p.P_SECTION', 'pc.P_ID', 'p.P_NOM', 'p.P_PRENOM', 'pc.REMBOURSEMENT')
+            ->select('p.P_SECTION as sid', DB::raw("$member as label"), 'pc.REMBOURSEMENT as refund', DB::raw('SUM(pc.MONTANT) as total'));
+        $this->scope->apply($q, 'p.P_SECTION', $sectionId, $subsections);
+        foreach ($q->get() as $r) {
+            $refund = (int) $r->refund === 1;
+            $add((int) $r->sid, $refund ? 'refunds' : 'dues', (string) $r->label, $refund ? 0.0 : (float) $r->total, $refund ? (float) $r->total : 0.0);
+        }
+
+        $q = DB::table('rejet as r')->join('pompier as p', 'p.P_ID', '=', 'r.P_ID')
+            ->where(fn ($w) => $w->where('r.REGUL_ID', 3)->orWhere('r.REGULARISE', 0))
+            ->whereBetween('r.DATE_REJET', [$from, $to])->where('p.P_NOM', '<>', 'admin')
+            ->groupBy('p.P_SECTION', 'r.P_ID', 'p.P_NOM', 'p.P_PRENOM')
+            ->select('p.P_SECTION as sid', DB::raw("$member as label"), DB::raw('SUM(r.MONTANT_REJET) as total'));
+        $this->scope->apply($q, 'p.P_SECTION', $sectionId, $subsections);
+        foreach ($q->get() as $r) {
+            $add((int) $r->sid, 'dues', (string) $r->label, 0.0, (float) $r->total);
+        }
+
+        $q = DB::table('evenement_facturation as f')->join('evenement as e', 'e.E_CODE', '=', 'f.E_ID')
+            ->whereNotNull('f.paiement_date')->whereBetween('f.paiement_date', [$from, $to])->where('e.E_CANCELED', 0)
+            ->select('e.S_ID as sid', 'e.E_LIBELLE as label', 'f.facture_montant as total');
+        $this->scope->apply($q, 'e.S_ID', $sectionId, $subsections);
+        foreach ($q->get() as $r) {
+            $add((int) $r->sid, 'billing', (string) ($r->label ?: '-'), (float) $r->total, 0.0);
+        }
+
+        $q = DB::table('note_de_frais as n')->join('pompier as p', 'p.P_ID', '=', 'n.P_ID')
+            ->where('n.FS_CODE', 'REMB')->where('n.NF_DON', 0)->whereBetween('n.NF_REMBOURSE_DATE', [$from.' 00:00:00', $to.' 23:59:59'])
+            ->groupBy('n.S_ID', 'n.P_ID', 'p.P_NOM', 'p.P_PRENOM')
+            ->select('n.S_ID as sid', DB::raw("$member as label"), DB::raw('SUM(n.TOTAL_AMOUNT) as total'));
+        $this->scope->apply($q, 'n.S_ID', $sectionId, $subsections);
+        foreach ($q->get() as $r) {
+            $add((int) $r->sid, 'expenses', (string) $r->label, 0.0, (float) $r->total);
+        }
+
+        $labels = collect($this->sectionLabels(array_keys($acc)))->keyBy('S_ID');
+
+        return $this->assembleLedger($acc, $labels->map(fn ($s) => $s['label'])->all());
+    }
+
+    /**
+     * Pure ledger assembly: totals and balances, types in a fixed order.
+     *
+     * @param  array<int,array<string,array<string,array{credit:float,debit:float}>>>  $acc
+     * @param  array<int,string>  $sectionLabels  [sid => label], display order
+     * @return array{sections: list<array<string,mixed>>, totals: array{credit:float,debit:float,balance:float}}
+     */
+    public function assembleLedger(array $acc, array $sectionLabels): array
+    {
+        $sections = [];
+        $gc = $gd = 0.0;
+
+        foreach ($sectionLabels as $sid => $label) {
+            $types = [];
+            $sc = $sd = 0.0;
+            foreach (self::LEDGER_TYPES as $type) {
+                if (empty($acc[$sid][$type])) {
+                    continue;
+                }
+                $lines = [];
+                $tc = $td = 0.0;
+                ksort($acc[$sid][$type]);
+                foreach ($acc[$sid][$type] as $name => $v) {
+                    $lines[] = ['label' => (string) $name, 'credit' => round($v['credit'], 2), 'debit' => round($v['debit'], 2), 'balance' => round($v['credit'] - $v['debit'], 2)];
+                    $tc += $v['credit'];
+                    $td += $v['debit'];
+                }
+                $types[] = ['type' => $type, 'credit' => round($tc, 2), 'debit' => round($td, 2), 'balance' => round($tc - $td, 2), 'lines' => $lines];
+                $sc += $tc;
+                $sd += $td;
+            }
+            if ($types === []) {
+                continue;
+            }
+            $sections[] = ['S_ID' => $sid, 'label' => $label, 'credit' => round($sc, 2), 'debit' => round($sd, 2), 'balance' => round($sc - $sd, 2), 'types' => $types];
+            $gc += $sc;
+            $gd += $sd;
+        }
+
+        return ['sections' => $sections, 'totals' => ['credit' => round($gc, 2), 'debit' => round($gd, 2), 'balance' => round($gc - $gd, 2)]];
     }
 
     // ── Database-facing aggregates ─────────────────────────────────────────────

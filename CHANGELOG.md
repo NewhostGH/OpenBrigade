@@ -17,6 +17,10 @@ to cut a release.
 
 _Changes landing after 6.0.0 are listed here._
 
+### Changed
+
+- Statistiques ▸ Bilan financier is now a paper ledger: debit, credit and balance columns, with rows that fold section ▸ type (cotisations, facturation, notes de frais, remboursements) ▸ member or activity. The XLS and CSV exports keep the cotisations-by-profession detail.
+
 ### Fixed
 
 - Photo albums created from the document library (« Auto-albums », import) stored their pictures where the album page could not read them, so they showed as broken images.

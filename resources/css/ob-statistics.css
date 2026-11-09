@@ -413,29 +413,69 @@ a.ob-napkin-year {
     margin: 0;
 }
 
-.ob-finrep-table td,
-.ob-finrep-table th {
-    white-space: nowrap;
-}
-
-.ob-finrep-section {
-    font-weight: 600;
-    vertical-align: middle;
-}
-
-.ob-finrep-rejets {
-    color: var(--ob-red-ink);
-}
-
-.ob-finrep-subtotal {
-    background: color-mix(in srgb, var(--ob-primary-bg) 8%, var(--ob-surface-solid));
-    font-weight: 500;
-}
-
-.ob-finrep-total td {
+/* Paper ledger: ruled sheet, red margin, debit / credit / balance columns. */
+.ob-ledger {
+    --ob-ledger-rule: color-mix(in srgb, var(--ob-primary-bg) 22%, transparent);
     background: var(--ob-surface-solid);
-    border-top: 2px solid var(--ob-surface-border);
-    font-weight: 700;
-    padding: 12px 16px;
+    border: 1px solid var(--ob-surface-border);
+    border-left: 3px double var(--ob-red-ink);
+    border-radius: 2px;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+    overflow-x: auto;
 }
+
+.ob-ledger-row {
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) repeat(3, 8rem);
+    align-items: baseline;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--ob-ledger-rule);
+    list-style: none;
+}
+
+.ob-ledger-row::-webkit-details-marker { display: none; }
+
+.ob-ledger-head {
+    font-size: var(--font-size-xs);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--ob-muted);
+    border-bottom: 2px solid var(--ob-red-ink);
+}
+
+.ob-ledger-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    border-left: 1px solid var(--ob-ledger-rule);
+    padding-left: 8px;
+}
+
+summary.ob-ledger-row { cursor: pointer; }
+summary.ob-ledger-row:hover { background: color-mix(in srgb, var(--ob-primary-bg) 6%, transparent); }
+
+.ob-ledger-section > summary { font-weight: 700; }
+.ob-ledger-type > summary { font-weight: 600; padding-left: 28px; }
+.ob-ledger-line { padding-left: 48px; font-size: var(--font-size-sm); }
+
+.ob-ledger-caret {
+    width: 1.1em;
+    font-size: .7em;
+    color: var(--ob-muted);
+    transition: transform .15s;
+}
+
+details[open] > summary .ob-ledger-caret { transform: rotate(90deg); }
+
+.ob-ledger-balance.is-neg { color: var(--ob-red-ink); }
+
+.ob-ledger-total {
+    font-weight: 700;
+    border-top: 3px double currentColor;
+    border-bottom: 0;
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ob-ledger-caret { transition: none; }
 }

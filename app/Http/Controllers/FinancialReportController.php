@@ -41,9 +41,9 @@ class FinancialReportController extends Controller
     {
         [$sectionId, $subsections, $from, $to] = $this->parseFilters($request);
 
-        $report = $this->service->report($sectionId, $subsections, $from, $to);
+        $ledger = $this->service->ledger($sectionId, $subsections, $from, $to);
 
-        return view('statistics.financial-report', array_merge($report, [
+        return view('statistics.financial-report', array_merge($ledger, [
             'from' => $from,
             'to' => $to,
             'sectionId' => $sectionId,

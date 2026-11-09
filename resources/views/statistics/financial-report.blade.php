@@ -61,69 +61,50 @@
                 </div>
             </div>
         @else
-            <div class="ob-widget-card">
-                <div class="ob-widget-card-body p-0">
-                    <div class="table-responsive">
-                        <table class="ob-table ob-finrep-table">
-                            <thead>
-                                <tr>
-                                    <th>{{ __('statistics.financial_col_section') }}</th>
-                                    <th class="text-center">{{ __('statistics.financial_col_effectif') }}</th>
-                                    <th>{{ __('statistics.financial_col_profession') }}</th>
-                                    @foreach ($paymentTypes as $label)
-                                        <th class="text-end">{{ $label }}</th>
-                                    @endforeach
-                                    <th class="text-end">{{ __('statistics.financial_col_rejets') }}</th>
-                                    <th class="text-end">{{ __('statistics.financial_col_total') }}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($sections as $section)
-                                    @php $rowspan = count($section['lines']) + 1; @endphp
+            @php $fmt = fn ($v) => \App\Support\Money::format($v); @endphp
+            <div class="ob-ledger" role="table" aria-label="{{ __('statistics.financial_title') }}">
+                <div class="ob-ledger-row ob-ledger-head" role="row">
+                    <span role="columnheader">{{ __('statistics.financial_col_label') }}</span>
+                    <span role="columnheader" class="ob-ledger-num">{{ __('statistics.financial_col_debit') }}</span>
+                    <span role="columnheader" class="ob-ledger-num">{{ __('statistics.financial_col_credit') }}</span>
+                    <span role="columnheader" class="ob-ledger-num">{{ __('statistics.financial_col_balance') }}</span>
+                </div>
 
-                                    @foreach ($section['lines'] as $li => $line)
-                                        <tr>
-                                            @if ($li === 0)
-                                                <td rowspan="{{ $rowspan }}" class="ob-finrep-section">{{ $section['label'] }}</td>
-                                                <td rowspan="{{ $rowspan }}" class="text-center">{{ $section['effectifs'] }}</td>
-                                            @endif
-                                            <td>{{ $line['profession'] }}</td>
-                                            @foreach ($paymentTypes as $tpId => $label)
-                                                <td class="text-end">{{ \App\Support\Money::format($line['amounts'][$tpId] ?? 0) }}</td>
-                                            @endforeach
-                                            <td class="text-end ob-finrep-rejets">{{ \App\Support\Money::format($line['rejets']) }}</td>
-                                            <td class="text-end fw-semibold">{{ \App\Support\Money::format($line['total']) }}</td>
-                                        </tr>
-                                    @endforeach
+                @foreach ($sections as $section)
+                    <details class="ob-ledger-fold ob-ledger-section" @if (count($sections) === 1) open @endif>
+                        <summary class="ob-ledger-row" role="row">
+                            <span class="ob-ledger-label"><i class="fas fa-chevron-right ob-ledger-caret" aria-hidden="true"></i>{{ $section['label'] }}</span>
+                            <span class="ob-ledger-num">{{ $fmt($section['debit']) }}</span>
+                            <span class="ob-ledger-num">{{ $fmt($section['credit']) }}</span>
+                            <span class="ob-ledger-num ob-ledger-balance {{ $section['balance'] < 0 ? 'is-neg' : '' }}">{{ $fmt($section['balance']) }}</span>
+                        </summary>
 
-                                    <tr class="ob-finrep-subtotal">
-                                        @if (count($section['lines']) === 0)
-                                            <td class="ob-finrep-section">{{ $section['label'] }}</td>
-                                            <td class="text-center">{{ $section['effectifs'] }}</td>
-                                        @endif
-                                        <td>{{ __('statistics.financial_subtotal') }}</td>
-                                        @foreach ($paymentTypes as $tpId => $label)
-                                            <td class="text-end">{{ \App\Support\Money::format($section['subtotal']['amounts'][$tpId] ?? 0) }}</td>
-                                        @endforeach
-                                        <td class="text-end ob-finrep-rejets">{{ \App\Support\Money::format($section['subtotal']['rejets']) }}</td>
-                                        <td class="text-end fw-semibold">{{ \App\Support\Money::format($section['subtotal']['total']) }}</td>
-                                    </tr>
+                        @foreach ($section['types'] as $group)
+                            <details class="ob-ledger-fold ob-ledger-type">
+                                <summary class="ob-ledger-row" role="row">
+                                    <span class="ob-ledger-label"><i class="fas fa-chevron-right ob-ledger-caret" aria-hidden="true"></i>{{ __('statistics.financial_type_'.$group['type']) }}</span>
+                                    <span class="ob-ledger-num">{{ $fmt($group['debit']) }}</span>
+                                    <span class="ob-ledger-num">{{ $fmt($group['credit']) }}</span>
+                                    <span class="ob-ledger-num ob-ledger-balance {{ $group['balance'] < 0 ? 'is-neg' : '' }}">{{ $fmt($group['balance']) }}</span>
+                                </summary>
+                                @foreach ($group['lines'] as $line)
+                                    <div class="ob-ledger-row ob-ledger-line" role="row">
+                                        <span class="ob-ledger-label">{{ $line['label'] }}</span>
+                                        <span class="ob-ledger-num">{{ $line['debit'] > 0 ? $fmt($line['debit']) : '' }}</span>
+                                        <span class="ob-ledger-num">{{ $line['credit'] > 0 ? $fmt($line['credit']) : '' }}</span>
+                                        <span class="ob-ledger-num ob-ledger-balance {{ $line['balance'] < 0 ? 'is-neg' : '' }}">{{ $fmt($line['balance']) }}</span>
+                                    </div>
                                 @endforeach
-                            </tbody>
-                            <tfoot>
-                                <tr class="ob-finrep-total">
-                                    <td>{{ __('statistics.financial_grand_total') }}</td>
-                                    <td class="text-center">{{ $totals['effectifs'] }}</td>
-                                    <td></td>
-                                    @foreach ($paymentTypes as $tpId => $label)
-                                        <td class="text-end">{{ \App\Support\Money::format($totals['amounts'][$tpId] ?? 0) }}</td>
-                                    @endforeach
-                                    <td class="text-end">{{ \App\Support\Money::format($totals['rejets']) }}</td>
-                                    <td class="text-end fw-bold">{{ \App\Support\Money::format($totals['total']) }}</td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    </div>
+                            </details>
+                        @endforeach
+                    </details>
+                @endforeach
+
+                <div class="ob-ledger-row ob-ledger-total" role="row">
+                    <span class="ob-ledger-label">{{ __('statistics.financial_grand_total') }}</span>
+                    <span class="ob-ledger-num">{{ $fmt($totals['debit']) }}</span>
+                    <span class="ob-ledger-num">{{ $fmt($totals['credit']) }}</span>
+                    <span class="ob-ledger-num ob-ledger-balance {{ $totals['balance'] < 0 ? 'is-neg' : '' }}">{{ $fmt($totals['balance']) }}</span>
                 </div>
             </div>
 
