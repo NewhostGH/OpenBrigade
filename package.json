@@ -35,6 +35,7 @@
     "bs5-lightbox": "^1.8.5",
     "echarts": "^6.1.0",
     "leaflet": "^1.9.4",
-    "pdf-lib": "^1.17.1"
+    "pdf-lib": "^1.17.1",
+    "roughjs": "^4.6.6"
   }
 }

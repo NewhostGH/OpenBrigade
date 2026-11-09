@@ -30,10 +30,29 @@
 }
 
 .ob-kpi-card__value {
-    font-size: 1.75rem;
+    align-self: flex-start;
+    padding: 0 0.3rem;
+    background: linear-gradient(transparent 58%, var(--ob-sheet-mark) 58% 92%, transparent 92%);
+    color: var(--ob-ink);
+    font-family: var(--ob-font-hand);
+    font-size: 2.1rem;
     font-weight: 700;
-    color: var(--ob-text);
-    line-height: 1.1;
+    line-height: 1.15;
+    transform: rotate(-1.5deg);
+}
+
+/* Hand-drawn charts (ob-sketch.js): strokes are rough.js, the writing is marker and pencil. */
+.ob-sketch {
+    display: block;
+    overflow: visible;
+}
+
+.ob-sketch-text {
+    font-family: var(--ob-font-hand);
+}
+
+.ob-sketch-marker {
+    font-weight: 700;
 }
 
 .ob-kpi-card__sub {

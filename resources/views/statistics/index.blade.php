@@ -34,22 +34,22 @@
         <div class="ob-kpi-grid">
             <div class="ob-kpi-card ob-kpi-card--primary">
                 <span class="ob-kpi-card__label">{{ __('statistics.kpi_events_label') }}</span>
-                <span class="ob-kpi-card__value">{{ $totalEvents }}</span>
+                <span class="ob-kpi-card__value" data-sketch-number="{{ $totalEvents }}">{{ $totalEvents }}</span>
                 <span class="ob-kpi-card__sub">{{ __('statistics.kpi_events_sub', ['year' => $year]) }}</span>
             </div>
             <div class="ob-kpi-card ob-kpi-card--success">
                 <span class="ob-kpi-card__label">{{ __('statistics.kpi_participants_label') }}</span>
-                <span class="ob-kpi-card__value">{{ $totalParticipants }}</span>
+                <span class="ob-kpi-card__value" data-sketch-number="{{ $totalParticipants }}">{{ $totalParticipants }}</span>
                 <span class="ob-kpi-card__sub">{{ __('statistics.kpi_participants_sub') }}</span>
             </div>
             <div class="ob-kpi-card ob-kpi-card--accent">
                 <span class="ob-kpi-card__label">{{ __('statistics.kpi_hours_label') }}</span>
-                <span class="ob-kpi-card__value">{{ number_format($totalHours, 0, ',', ' ') }}</span>
+                <span class="ob-kpi-card__value" data-sketch-number="{{ (int) $totalHours }}">{{ number_format($totalHours, 0, ',', ' ') }}</span>
                 <span class="ob-kpi-card__sub">{{ __('statistics.kpi_hours_sub') }}</span>
             </div>
             <div class="ob-kpi-card ob-kpi-card--info">
                 <span class="ob-kpi-card__label">{{ __('statistics.kpi_members_label') }}</span>
-                <span class="ob-kpi-card__value">{{ $totalMembers }}</span>
+                <span class="ob-kpi-card__value" data-sketch-number="{{ $totalMembers }}">{{ $totalMembers }}</span>
                 <span class="ob-kpi-card__sub">{{ __('statistics.kpi_members_sub', ['new' => $newMembersThisYear, 'year' => $year]) }}</span>
             </div>
         </div>
