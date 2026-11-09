@@ -22,11 +22,6 @@
             <i class="fas fa-upload me-1" aria-hidden="true"></i> {{ __('document.add_doc') }}
         </button>
     @endif
-    @if ($canConfig)
-        <a href="{{ route('document.types') }}" class="btn btn-sm btn-outline-secondary" title="{{ __('document.doc_types_title') }}" aria-label="{{ __('document.doc_types_title') }}">
-            <i class="fas fa-tags" aria-hidden="true"></i>
-        </a>
-    @endif
 </x-ob-breadcrumb>
 
 <div class="row g-3 mx-1">

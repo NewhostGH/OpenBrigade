@@ -5,7 +5,8 @@
 @section('content')
 
 <x-ob-breadcrumb :items="[
-    ['label' => __('document.title'), 'url' => route('document.index')],
+    ['label' => 'Administration'],
+    ['label' => 'Paramétrage', 'url' => route('admin.references')],
     ['label' => __('document.types_page_title')],
 ]">
     <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#typeCreateModal">

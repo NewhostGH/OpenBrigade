@@ -19,6 +19,7 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- « Types de documents » moved from the Bibliothèque toolbar to Administration ▸ Paramétrage.
 - Véhicules: the list now has the new search (criteria cards, a « Colonnes » menu to show and order columns, saved searches);
   Excel and CSV exports follow the search, the sort and the shown columns.
 - The same search now runs on Matériels, Consommables, Personnel, Compétences, Activités, Remplacements,

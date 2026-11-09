@@ -100,6 +100,7 @@ return [
 
     // ── types ──────────────────────────────────────────────────────────────
     'types_page_title' => 'Types de documents',
+    'types_tile_desc' => 'Catégories et droits de lecture des documents',
     'types_btn_new' => 'Nouveau type',
     'types_empty' => 'Aucun type de document.',
     'modal_create_type_title' => 'Nouveau type de document',

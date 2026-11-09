@@ -34,6 +34,7 @@ class ReferenceController extends Controller
             'note_de_frais_type_frais' => DB::table('note_de_frais_type_frais')->count(),
             'custom_field' => DB::table('custom_field')->count(),
             'poste_hierarchie' => DB::table('poste_hierarchie')->count(),
+            'type_document' => DB::table('type_document')->count(),
         ];
 
         return view('admin.references.index', compact('counts'));
