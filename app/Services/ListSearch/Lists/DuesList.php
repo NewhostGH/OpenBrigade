@@ -61,7 +61,7 @@ class DuesList implements HasBulkActions, HasDefaultCriteria, ListDefinition
 
     public function defaultColumns(): array
     {
-        return ['name', 'statut', 'section', 'entree', 'fin'];
+        return ['name', 'statut', 'section', 'mode', 'entree', 'fin'];
     }
 
     public function bulkPermission(): int

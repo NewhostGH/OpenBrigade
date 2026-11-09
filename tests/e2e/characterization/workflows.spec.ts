@@ -548,3 +548,25 @@ test('W21 ledger: hiding a line strikes it out and lowers the total, the folds s
     await expect(page.locator('.ob-ledger-line .ob-ledger-open').first()).toHaveAttribute('href', /\/(personnel|events|expenses)\/\d+/);
     await context.close();
 });
+
+test('W22 dues: a change is saved live (no save button), the payment method is chosen in the table, per page and CSV are there', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    await page.goto('/dues');
+    await expect(page.getByRole('button', { name: 'Enregistrer' })).toHaveCount(0);
+    await expect(page.locator('select[name="perPage"]')).toHaveCount(1);
+    await expect(page.locator('a.ob-ls-out-tab', { hasText: 'CSV' })).toHaveCount(1);
+    await expect(page.locator('[data-dues-mode]').first()).toBeVisible();
+
+    // An unpaid row: tick it, wait for the saved mark, reload: still paid. Then put it back.
+    const unpaid = page.locator('tr[data-paid="0"]').first();
+    const pid = await unpaid.getAttribute('data-pid');
+    await unpaid.locator('.paid-check').check();
+    await expect(page.locator(`#row-${pid} .ob-dues-state.is-saved`)).toBeVisible();
+    await page.reload();
+    await expect(page.locator(`#row-${pid} .paid-check`)).toBeChecked();
+    await page.locator(`#row-${pid} .paid-check`).uncheck();
+    await expect(page.locator(`#row-${pid} .ob-dues-state.is-saved`)).toBeVisible();
+    await page.reload();
+    await expect(page.locator(`#row-${pid} .paid-check`)).not.toBeChecked();
+    await context.close();
+});

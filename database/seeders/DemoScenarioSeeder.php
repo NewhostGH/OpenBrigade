@@ -685,7 +685,7 @@ class DemoScenarioSeeder extends Seeder
                 $section = (int) DB::table('pompier')->where('P_ID', $pid)->value('P_SECTION');
                 foreach ([1, 4, 7] as $month) {
                     DB::table('personnel_cotisation')->insert([
-                        'P_ID' => $pid, 'ANNEE' => $year, 'PERIODE_CODE' => 'A',
+                        'P_ID' => $pid, 'ANNEE' => $year, 'PERIODE_CODE' => [1 => 'JAN', 4 => 'APR', 7 => 'JUL'][$month],
                         'PC_DATE' => $this->today->setMonth($month)->setDay(5)->min($this->today)->toDateString(),
                         'MONTANT' => 15 + 5 * ($i % 3), 'TP_ID' => [1, 2, 4, 5][($i + $month) % 4], 'REMBOURSEMENT' => 0,
                     ]);

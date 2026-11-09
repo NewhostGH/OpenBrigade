@@ -108,13 +108,25 @@ test('criteria narrow the sheet and hidden member columns drop out, payment inpu
         ->assertSee('<input type="hidden" name="c[0][f]" value="statut">', false);
 });
 
-test('a save comes back to the same search', function () {
-    $this->post('/dues', ['year' => 2026, 'periode' => 'A', 'people' => [2], 'payments' => [2 => 1], 'montant' => [2 => 30],
-        'c' => [['f' => 'statut', 'o' => 'is', 'v' => 'SAL']]])
-        ->assertRedirect()->assertRedirectContains('c%5B0%5D%5Bf%5D=statut');
+test('a change is saved live, with the member’s mode, and a mode change sticks', function () {
+    DB::table('type_paiement')->insert(['TP_ID' => 2, 'TP_DESCRIPTION' => 'Virement']);
+
+    $this->postJson(route('dues.rows'), ['year' => 2026, 'periode' => 'A', 'rows' => [['pid' => 2, 'paid' => true, 'montant' => 30, 'date' => '2026-03-04', 'comment' => 'x']]])
+        ->assertOk()->assertJsonPath('saved.0.paid', true);
     $row = DB::table('personnel_cotisation')->where('P_ID', 2)->first();
-    expect($row?->MONTANT)->toEqual(30)
-        ->and($row?->TP_ID)->toEqual(1); // the member's own payment mode
+    expect($row?->MONTANT)->toEqual(30)->and($row?->TP_ID)->toEqual(1)->and($row?->PC_DATE)->toBe('2026-03-04');
+
+    $this->postJson(route('dues.rows'), ['year' => 2026, 'periode' => 'A', 'rows' => [['pid' => 2, 'paid' => true, 'montant' => 30, 'mode' => 2]]])->assertOk();
+    expect(DB::table('pompier')->where('P_ID', 2)->value('TP_ID'))->toEqual(2)
+        ->and(DB::table('personnel_cotisation')->where('P_ID', 2)->count())->toBe(1);
+
+    $this->postJson(route('dues.rows'), ['year' => 2026, 'periode' => 'A', 'rows' => [['pid' => 2, 'paid' => false]]])->assertOk();
+    expect(DB::table('personnel_cotisation')->where('P_ID', 2)->count())->toBe(0);
+});
+
+test('the sheet exports to CSV and has the per-page choice', function () {
+    $this->get(route('dues.export.csv'))->assertOk();
+    $this->get('/dues')->assertOk()->assertSee('name="perPage"', false)->assertSee('data-dues-mode', false);
 });
 
 test('archived members are a criterion, hidden by default', function () {

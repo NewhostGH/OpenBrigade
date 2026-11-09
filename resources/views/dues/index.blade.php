@@ -6,9 +6,6 @@
 
 @php
     $today       = now()->format('Y-m-d'); // i18n-ignore
-    $paidCount   = $items->whereNotNull('PC_DATE')->count();
-    $unpaidCount = $items->whereNull('PC_DATE')->count();
-    $totalPaid   = $items->whereNotNull('PC_DATE')->sum('MONTANT');
 
     // Payment columns keep the legacy ?order= sort; member columns use the list search sort.
     $sortUrl = fn(string $field) => request()->fullUrlWithQuery(['order' => $field, 'sort' => null, 'dir' => null]);
@@ -45,34 +42,24 @@
 
 
 <x-ob-list-search :list="$searchList" :action="route('dues.index')" :keep="$toggleKeep"
-    :export-xls-url="route('dues.export')">
+    :export-xls-url="route('dues.export', request()->query())" :export-csv-url="route('dues.export.csv', request()->query())">
 
 {{-- ── Table card ──────────────────────────────────────────────────────────── --}}
 <x-ob-commandbar
     table-id="cotisationsTable"
     :show-sel-count="true"
-    :total="$items->count()"
+    :total="$items->total()"
     :total-label="__('dues.total_label_member')"
-    action="{{ route('dues.save') }}"
-    :wrap="true"
+    :per-page="$perPage"
+    :wrap="false"
 >
     <x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'cotisationsTable'])</x-slot:actions>
-
-    {{-- Hidden filter params so the save redirect goes back to the same view --}}
-    <input type="hidden" name="year"          value="{{ $year }}">
-    <input type="hidden" name="periode"       value="{{ $periodeCode }}">
-    <input type="hidden" name="section"       value="{{ $sectionId }}">
-    <input type="hidden" name="subsections"   value="{{ $subsections ? 1 : 0 }}">
-    @include('components.partials.ob-list-search-hidden', ['except' => ['year', 'periode', 'section', 'subsections', 'order']])
-
-    @foreach ($items as $row)
-        <input type="hidden" name="people[]" value="{{ $row->P_ID }}">
-    @endforeach
 
     @if ($items->isEmpty())
         <div class="ob-table-empty p-4">{{ __('dues.empty_dues') }}</div>
     @else
-    <div class="table-responsive" data-ob-table data-ob-table-id="cotisationsTable" data-ob-select>
+    <div class="table-responsive" data-ob-table data-ob-table-id="cotisationsTable" data-ob-select
+         data-ob-dues data-url="{{ route('dues.rows') }}" data-year="{{ $year }}" data-periode="{{ $periodeCode }}">
         <table class="ob-table" id="cotisationsTable">
             <thead>
                 <tr>
@@ -104,7 +91,7 @@
                         $isPaid   = ! is_null($row->PC_DATE);
                         $amtColor = $isPaid ? 'color:var(--ob-ok-ink)' : 'color:var(--bs-secondary)';
                     @endphp
-                    <tr id="row-{{ $row->P_ID }}" class="{{ $isPaid ? '' : 'table-light' }}">
+                    <tr id="row-{{ $row->P_ID }}" class="{{ $isPaid ? '' : 'table-light' }}" data-pid="{{ $row->P_ID }}" data-paid="{{ $isPaid ? 1 : 0 }}" data-amount="{{ $isPaid ? (float) $row->MONTANT : 0 }}">
 
                         <td class="ob-select-col noprint"><input type="checkbox" name="ids[]" value="{{ $row->P_ID }}"
                             class="cotisationsTable-row-check" aria-label="{{ __('components.select_row') }}"></td>
@@ -133,7 +120,14 @@
                                     </td>
                                     @break
                                 @case('mode')
-                                    <td class="d-none d-lg-table-cell" style="font-size:var(--font-size-xs);">{{ $row->TP_DESCRIPTION }}</td>
+                                    <td class="d-none d-lg-table-cell" onclick="event.stopPropagation()">
+                                        <select class="form-select form-select-sm" style="min-width:9rem;font-size:var(--font-size-xs);"
+                                                id="mode-{{ $row->P_ID }}" data-dues-mode aria-label="{{ __('dues.mode_label') }}">
+                                            @foreach ($typesPaiement as $tp)
+                                                <option value="{{ $tp->TP_ID }}" @selected((int) $row->TP_ID === (int) $tp->TP_ID)>{{ $tp->TP_DESCRIPTION }}</option>
+                                            @endforeach
+                                        </select>
+                                    </td>
                                     @break
                                 @case('fin')
                                     <td class="d-none d-lg-table-cell" style="font-size:var(--font-size-xs);white-space:nowrap;">
@@ -155,6 +149,7 @@
                                        data-today="{{ $today }}"
                                        {{ $isPaid ? 'checked' : '' }}
                                        onchange="onPaidToggle(this)">
+                                <span class="ob-dues-state ms-2" data-dues-state role="status" aria-live="polite"></span>
                             </div>
                         </td>
 
@@ -167,7 +162,7 @@
                                    id="montant-{{ $row->P_ID }}"
                                    value="{{ $row->MONTANT ?? '' }}"
                                    placeholder="0.00"
-                                   onchange="onAmountChange(this, {{ $row->P_ID }})">
+                                   oninput="onAmountChange(this, {{ $row->P_ID }})">
                         </td>
 
                         {{-- Date paid --}}
@@ -185,7 +180,7 @@
                         <td class="d-none d-xl-table-cell" onclick="event.stopPropagation()">
                             <input type="text" maxlength="100"
                                    class="form-control form-control-sm"
-                                   name="commentaire[{{ $row->P_ID }}]"
+                                   name="commentaire[{{ $row->P_ID }}]" id="comment-{{ $row->P_ID }}"
                                    value="{{ $row->COMMENTAIRE ?? '' }}"
                                    placeholder="{{ __('dues.comment_placeholder') }}">
                         </td>
@@ -197,6 +192,8 @@
     </div>
     @endif
 
+    <x-slot:pagination>{{ $items->links() }}</x-slot:pagination>
+
     {{-- Footer actions --}}
     <x-slot:tools>
         <div class="form-check d-flex align-items-center gap-2 noprint">
@@ -207,22 +204,20 @@
             </label>
         </div>
         <span id="paidCounter" class="badge bg-success ms-1">{{ __('dues.paid_count', ['count' => $paidCount]) }}</span>
-        <span class="badge bg-secondary">{{ __('dues.pending_count', ['count' => $unpaidCount]) }}</span>
-        @if ($totalPaid > 0)
-            <span class="small">{{ __('dues.total_collected') }} <strong>{{ \App\Support\Money::format($totalPaid) }}</strong></span>
-        @endif
-        @if (!$items->isEmpty())
-        <button type="submit" class="btn btn-sm btn-success">
-            <i class="fas fa-save me-1" aria-hidden="true"></i> {{ __('dues.save') }}
-        </button>
-        @endif
+        <span id="pendingCounter" class="badge bg-secondary">{{ __('dues.pending_count', ['count' => $unpaidCount]) }}</span>
+        <span class="small">{{ __('dues.total_collected') }} <strong id="paidTotal">{{ \App\Support\Money::format($totalPaid) }}</strong></span>
+        <span class="small text-muted noprint">{{ __('dues.live_hint') }}</span>
     </x-slot:tools>
 
 </x-ob-commandbar>
 </x-ob-list-search>
 
 @push('scripts')
-<script>window.COTIS_PAID_COUNT = {{ $paidCount }};</script>
+@php
+    $i18n = ['paid' => __('dues.paid_count', ['count' => ':count']), 'pending' => __('dues.pending_count', ['count' => ':count']), 'saving' => __('dues.saving'), 'saved' => __('dues.saved'), 'failed' => __('dues.save_failed')];
+@endphp
+<script>window.COTIS_I18N = {!! json_encode($i18n) !!};
+window.COTIS_STATS = {paid: {{ $paidCount }}, pending: {{ $unpaidCount }}, total: {{ $totalPaid }}};</script>
 @vite('resources/js/ob-dues-index.js')
 @endpush
 
