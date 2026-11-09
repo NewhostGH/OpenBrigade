@@ -90,6 +90,7 @@ app/
   | `BillingReportService`    | Statistiques ▸ Reporting ▸ Facturation: the legacy export-sql.php billing reports (typed columns, money totals) |
   | `AttestationService`      | Training and fiscal attestations, membership receipt and dues invoice as page texts for `ob-pdf-attestation.js` (letterhead, section signature) |
   | `MemberLetterService`     | Letter to a new member from its editable template, for `ob-pdf-convention.js` |
+  | `EventDocumentService`    | Documents printed from an activity (attendance sheet, call-ups…): one method per kind in `KINDS`, pages for `ob-pdf-attestation.js` |
   | `BulletinService`         | Bulletin de renseignement: operational summary of a period as tables, rendered by `PdfService` |
   | `ExpenseNoteService`      | Expense notes (`note_de_frais*`): lines, numbering, workflow CRE→ATTV→VAL/VAL1→VAL2→REMB, rejection, receipts, engine notifications, report filters and export columns, PDF data for `ob-pdf-expense.js` |
   | `PostalCodeService`       | Postal codes (`ob_postal_code`): GeoNames import per country, suggestions for the address fields |

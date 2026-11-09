@@ -19,6 +19,7 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- Activité ▸ Plus: « Fiche de présence » and « Convocations individuelles » as PDF on the section letterhead, for the activity's responsable or with permission 15; a participant gets « Ma convocation » (#127).
 - Fiche personnel ▸ Cotisations: « Courrier de bienvenue », the letter to a new member, as PDF on the section letterhead. Its text is the new template « Courrier au nouvel adhérent » in Administration ▸ Modèles de documents (#127).
 - Statistiques ▸ Reporting ▸ Activités: « Bulletin de renseignement », the operational summary of a day or a period as PDF (activities by type, reinforcement columns, recorded figures, notable interventions, operations with ten victims or more, DPS by category), with permission 44 (#127).
 - Fiche personnel ▸ Cotisations: « Reçu d'adhésion » and, on each payment, « Facture de cotisation » as PDF on the section letterhead, for the member or with permission 59 (#127).
@@ -26,6 +27,9 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Changed
 
+- Lists show every column on every screen: on a phone, a tablet or in a window, each row lists all its columns as « label  value » lines (several side by side when there is room) instead of hiding some. Cotisations shows the payment method, section and dates on narrow screens again.
+- Carte des activités, Géolocalisation des membres and Cartographie are a paper map in a frame: push pins for activities, homes and sections, a figurine for a shared live position, with a legend. The section map's popups show the section and its count again.
+- Confirmations (« Supprimer… ? ») open in the application's own message box, a slip of note paper, instead of the browser's dialog; Escape or « Annuler » cancels.
 - Statistiques ▸ Reporting is a steel filing cabinet: one drawer per theme (Personnel, Activités, Logistique, Organisation); inside, a blank folder per subject and the ready-made and saved reports. The chosen folder opens below with its criteria and result, and exports to XLS, CSV and now PDF from the tabs on its edge. The Bulletin de renseignement is a folder of the Activités drawer.
 - Cotisations saves as you type (no save button, one request per burst of changes, a mark on each row), the payment method is chosen in the table, and the sheet has the per-page choice, pagination, and CSV and PDF next to XLS. « Tout cocher » is replaced by the mass action « Marquer comme payé » on the ticked members.
 - Statistiques ▸ Bilan financier is now a paper ledger: debit, credit and balance columns, with rows that fold section ▸ type (cotisations, facturation, notes de frais, remboursements) ▸ member or activity. Each line is one entry with its date (and time when known) and opens the member, activity or expense note behind it. The eye hides any line, category or section: it is struck out and left out of the totals and the exports. The period is chosen with a time filter at the top right (quick ranges or exact dates), and the XLS and CSV exports are tabs on the ledger like on the lists. They keep the cotisations-by-profession detail.

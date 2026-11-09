@@ -172,6 +172,10 @@
     color: var(--ob-sheet-text);
 }
 
+.ob-rdossier-sheet legend {
+    font-size: var(--font-size-sm);
+}
+
 .ob-rdesk-hint {
     margin: 0;
     color: var(--ob-muted);

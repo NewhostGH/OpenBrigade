@@ -120,6 +120,18 @@
     </section>
 
     <section>
+        <h2 class="h6">{{ __('gallery.switches') }} · {{ __('gallery.dialogs') }}</h2>
+        <div class="d-flex flex-wrap gap-4 align-items-center">
+            <x-ob-switch name="gallery_switch_on" :label="__('gallery.switch_on')" :checked="true" />
+            <x-ob-switch name="gallery_switch_off" :label="__('gallery.switch_off')" :hint="__('gallery.switch_hint')" />
+            <x-ob-switch name="gallery_switch_locked" :label="__('gallery.switch_locked')" disabled />
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-gallery-dialog="alert" onclick="window.obDialog.alert(this.dataset.message)" data-message="{{ __('gallery.dialog_alert') }}">{{ __('gallery.dialog_alert_btn') }}</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-gallery-dialog="confirm" onclick="window.obDialog.confirm(this.dataset.message, { danger: true }).then((yes) => { this.dataset.answer = yes ? 'yes' : 'no'; })" data-message="{{ __('gallery.dialog_confirm') }}">{{ __('gallery.dialog_confirm_btn') }}</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-gallery-dialog="prompt" onclick="window.obDialog.prompt(this.dataset.message, 'PC').then((v) => { this.dataset.answer = v ?? ''; })" data-message="{{ __('gallery.dialog_prompt') }}">{{ __('gallery.dialog_prompt_btn') }}</button>
+        </div>
+    </section>
+
+    <section>
         <h2 class="h6">{{ __('gallery.logbook') }}</h2>
         <x-ob-logbook :entries="[
             ['time' => '08:42', 'text' => __('gallery.log_1'), 'author' => 'Martin'],

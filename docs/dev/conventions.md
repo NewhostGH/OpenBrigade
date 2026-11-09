@@ -241,15 +241,18 @@ patterns rather than hand-rolling markup.
 | Sticky note    | `<x-ob-note title=…>`                | `components/ob-note.blade.php`, `ob-forms.css`                     |
 | Desk objects   | stamp, flap, gauge, board, cork, index, logbook, drawer | `components/ob-*.blade.php`, `ob-objects.css`, `js/ob-objects.js` ([brand-identity.md §7b](brand-identity.md)) |
 | Cabinet        | `.ob-cab[data-ob-cab]` > `.ob-cab-unit[data-cab-unit]` > `.ob-cab-tray` + `.ob-cab-front[data-cab-toggle]` (drawers slide open, any number; `data-store` = own sessionStorage key); wood by default (Bibliothèque), `.ob-cab-steel` for the Reporting filing cabinet with manila folders `.ob-rfolder` and the open folder `.ob-rdossier` | `ob-documents.css`, `ob-reports.css`, `js/ob-documents.js` |
+| Wall map       | `<x-ob-wallmap :markers :label>` + `bar` slot (paper map in a frame; `kind` activity / home / section = push pin `.ob-mappin`, shared = figurine; Leaflet; `.ob-pin` is the menu's pin button, not this) | `components/ob-wallmap.blade.php`, `ob-objects.css`, `js/ob-geolocation.js` |
 | Command bar    | `<x-ob-commandbar>` (the paper sheet) | `resources/views/components/ob-commandbar.blade.php`              |
-| Table          | `<x-ob-table>` (rows turn into cards below 576 px of page width) | `resources/views/components/ob-table.blade.php` |
+| Table          | `<x-ob-table>` (every column always shown: under 992 px of page width a row is a block of « label  value » lines, one per column; never hide a column by screen size, no `d-none d-*-table-cell`). Hand-written sheet tables use `table.ob-table`: `ob-table.js` labels their cells from the headers and stacks those of five columns or more | `resources/views/components/ob-table.blade.php` |
 | Section select | `<x-ob-section-select>`              | `resources/views/components/ob-section-select.blade.php` (see §10) |
 | Card           | `<x-ob-card>`                        | `resources/views/components/ob-card.blade.php`, `ob-card.css`      |
 | Flash messages | `<x-ob-flash>` (layouts only)        | `resources/views/components/ob-flash.blade.php`                    |
 | Form errors    | `<x-ob-form-errors>`                 | `resources/views/components/ob-form-errors.blade.php`              |
 | Delete button  | `<x-ob-delete-button>`               | `resources/views/components/ob-delete-button.blade.php`            |
 | HTML editor    | `<x-ob-html-editor name=… :value=…>` | `components/ob-html-editor.blade.php` + `js/ob-notification-editor.js` |
-| Confirm prompt | `data-confirm="…"`                   | `resources/js/ob-confirm.js`                                       |
+| Confirm prompt | `data-confirm="…"` (asked in the app's message box) | `resources/js/ob-confirm.js`                                       |
+| Message box    | `window.obDialog.alert / confirm / prompt` (Promises; never the browser's `alert`, `confirm`, `prompt`) | `resources/js/ob-dialog.js`, template in `layout/app.blade.php`, `ob-toggle.css` |
+| Switch         | `<x-ob-switch name label :checked hint>` (rocker switch with pilot lamp around a real checkbox) | `components/ob-switch.blade.php`, `ob-toggle.css` |
 | Badge          | `<span class="ob-badge ob-badge-*">` | `resources/css/ob-badge.css`                                       |
 | Avatar         | `Personnel::getAvatarUrl()`          | `app/Models/Concerns/HasAvatar.php`                                |
 

@@ -188,23 +188,23 @@ class EventController extends Controller
         ];
 
         return [
-            ['key' => 'icon', 'label' => '', 'type' => 'html', 'exportable' => false, 'mobile' => true,
+            ['key' => 'icon', 'label' => '', 'type' => 'html', 'exportable' => false,
                 'value' => fn ($e) => '<i class="fas fa-'.self::typeIcon($e->TE_CODE ?? '').'" style="color:var(--ob-muted)" title="'.e($e->TE_LIBELLE ?? '').'"></i>'],
-            ['key' => 'activite', 'sortField' => 'activite', 'label' => __('event.col_activity'), 'type' => 'html', 'mobile' => true,
+            ['key' => 'activite', 'sortField' => 'activite', 'label' => __('event.col_activity'), 'type' => 'html',
                 'value' => fn ($e) => '<a href="'.route('event.show', $e->E_CODE).'" class="text-decoration-none fw-semibold">'.e($e->E_LIBELLE ?? $e->E_CODE).'</a>',
                 'exportValue' => fn ($e) => $e->E_LIBELLE ?? $e->E_CODE],
-            ['key' => 'type', 'sortField' => 'type', 'label' => __('event.col_type'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'type', 'sortField' => 'type', 'label' => __('event.col_type'), 'type' => 'text',
                 'value' => fn ($e) => $e->TE_LIBELLE ?? $empty, 'exportValue' => fn ($e) => $e->TE_LIBELLE ?? ''],
-            ['key' => 'lieu', 'sortField' => 'lieu', 'label' => __('event.col_place'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'lieu', 'sortField' => 'lieu', 'label' => __('event.col_place'), 'type' => 'text',
                 'value' => fn ($e) => $e->E_LIEU ?? $empty, 'exportValue' => fn ($e) => $e->E_LIEU ?? ''],
-            ['key' => 'date', 'sortField' => 'date', 'label' => __('event.col_date'), 'type' => 'html', 'mobile' => false,
+            ['key' => 'date', 'sortField' => 'date', 'label' => __('event.col_date'), 'type' => 'html',
                 'value' => fn ($e) => $e->first_date ? e(Carbon::parse($e->first_date)->locale('fr')->isoFormat('ddd D MMM YYYY')).($e->first_time ? ' <span class="text-muted">'.e(substr($e->first_time, 0, 5)).'</span>' : '') : $empty,
                 'exportValue' => fn ($e) => $e->first_date ? Carbon::parse($e->first_date)->format('d/m/Y') : ''],
-            ['key' => 'section', 'sortField' => 'section', 'label' => __('event.col_section'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'section', 'sortField' => 'section', 'label' => __('event.col_section'), 'type' => 'text',
                 'value' => fn ($e) => $e->section->S_CODE ?? $empty, 'exportValue' => fn ($e) => $e->section->S_CODE ?? ''],
-            ['key' => 'statut', 'sortField' => 'statut', 'label' => __('event.col_status'), 'type' => 'badge', 'mobile' => false, 'badgeMap' => $status,
+            ['key' => 'statut', 'sortField' => 'statut', 'label' => __('event.col_status'), 'type' => 'badge', 'badgeMap' => $status,
                 'value' => fn ($e) => $e->E_CLOSED ? 'CLOSE' : 'OPEN', 'exportValue' => fn ($e) => $status[$e->E_CLOSED ? 'CLOSE' : 'OPEN'][0]],
-            ['key' => 'code', 'sortField' => 'code', 'label' => __('event.col_code'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'code', 'sortField' => 'code', 'label' => __('event.col_code'), 'type' => 'text',
                 'value' => fn ($e) => $e->E_CODE, 'exportValue' => fn ($e) => $e->E_CODE],
         ];
     }
@@ -435,6 +435,7 @@ class EventController extends Controller
         $paymentModes = DB::table('type_paiement')->orderBy('TP_ID')->pluck('TP_DESCRIPTION', 'TP_ID');
         $billingAllowed = $eventRow !== null && EventBillingController::allowed(auth()->user(), $eventRow);
         $conventionAllowed = $eventRow !== null && EventConventionController::allowed(auth()->user(), $eventRow);
+        $eventDocuments = $eventRow !== null ? EventDocumentController::menu(auth()->user(), $eventRow) : [];
         // Replacement request: participant or manager of an upcoming, not cancelled activity (#120).
         $canAskReplacement = $eventRow !== null && app(FeatureService::class)->isEnabled('remplacements') && ! $eventRow->E_CANCELED
             && auth()->user()->hasPermission(41)
@@ -456,7 +457,7 @@ class EventController extends Controller
         $billingStage = $billingAllowed ? app(EventBillingService::class)->stage(app(EventBillingService::class)->record((int) $code)) : null;
 
         return view('event.show', compact(
-            'event', 'typeLabel', 'participants', 'candidates', 'vehicules', 'allVehicles', 'seatBoard', 'canSeat', 'billingAllowed', 'billingStage', 'conventionAllowed', 'resultsAllowed', 'canAskReplacement', 'canTariff', 'paymentModes',
+            'event', 'typeLabel', 'participants', 'candidates', 'vehicules', 'allVehicles', 'seatBoard', 'canSeat', 'billingAllowed', 'billingStage', 'conventionAllowed', 'eventDocuments', 'resultsAllowed', 'canAskReplacement', 'canTariff', 'paymentModes',
             'functions', 'equipes', 'renforts', 'materiels', 'allMateriels',
             'requiredPositions', 'availablePositions', 'activeCount',
             'renfortRequest', 'renfortVehicleTypes', 'renfortMaterials', 'renfortCandidates',

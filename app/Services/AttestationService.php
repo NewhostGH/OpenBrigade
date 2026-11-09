@@ -320,7 +320,7 @@ class AttestationService
     // ── Helpers ──────────────────────────────────────────────────────────────
 
     /** @param  list<array<string, mixed>>  $pages @return array<string, mixed> */
-    private function document(?Section $section, array $pages, string $filename = 'attestation.pdf'): array
+    public function document(?Section $section, array $pages, string $filename = 'attestation.pdf'): array
     {
         $signature = null;
         $file = basename(trim((string) $section?->S_IMAGE_SIGNATURE));

@@ -20,5 +20,6 @@ import './ob-timepicker.js';
 import './ob-ledger.js';
 import './ob-documents.js';
 import './ob-lightbox.js';
+import './ob-dialog.js';
 import './ob-confirm.js';
 import './ob-form-busy.js';

@@ -721,15 +721,12 @@ class OrganizationController extends Controller
             $label = ($r->S_CODE ? $r->S_CODE.' - ' : '').($r->S_DESCRIPTION ?: 'Section '.$r->P_SECTION);
 
             return [
-                'name' => $label,
-                'grade' => $r->cnt.' membre'.($r->cnt > 1 ? 's' : ''),
-                'section' => '',
-                'phone' => '',
-                'address' => $r->cnt.' membre'.($r->cnt > 1 ? 's' : '').' géolocalisé'.($r->cnt > 1 ? 's' : ''),
+                'kind' => 'section',
                 'lat' => (float) $r->lat,
                 'lng' => (float) $r->lng,
-                'photo_url' => '',
-                'profile_url' => route('geolocation.index', ['section' => $r->P_SECTION]),
+                'title' => $label,
+                'lines' => [trans_choice('organization.geolocated_members', (int) $r->cnt, ['count' => (int) $r->cnt])],
+                'url' => route('geolocation.index', ['section' => $r->P_SECTION]),
             ];
         })->values()->toArray();
 

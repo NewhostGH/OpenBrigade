@@ -251,6 +251,37 @@ test('S8 gallery: every component and object renders without errors or overflow'
     await context.close();
 });
 
+test('S8b message box: alert, confirm and prompt are the app\'s own dialog; a switch is a real checkbox', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    await page.goto('/dev/gallery');
+    const box = page.locator('dialog.ob-dialog[open]');
+    await page.locator('[data-gallery-dialog="alert"]').click();
+    await expect(box.locator('[data-dialog-cancel]')).toBeHidden();
+    await box.locator('[data-dialog-ok]').click();
+    await expect(box).toHaveCount(0);
+
+    const confirm = page.locator('[data-gallery-dialog="confirm"]');
+    await confirm.click();
+    await expect(box.locator('[data-dialog-ok]')).toHaveClass(/btn-danger/);
+    await page.keyboard.press('Escape');
+    await expect(confirm).toHaveAttribute('data-answer', 'no');
+    await confirm.click();
+    await box.locator('[data-dialog-ok]').click();
+    await expect(confirm).toHaveAttribute('data-answer', 'yes');
+
+    const prompt = page.locator('[data-gallery-dialog="prompt"]');
+    await prompt.click();
+    await box.locator('[data-dialog-input]').fill('PMA');
+    await page.keyboard.press('Enter');
+    await expect(prompt).toHaveAttribute('data-answer', 'PMA');
+
+    const sw = page.locator('input[name="gallery_switch_off"]');
+    await expect(sw).not.toBeChecked();
+    await page.locator('label[for="' + (await sw.getAttribute('id')) + '"]').click();
+    await expect(sw).toBeChecked();
+    await context.close();
+});
+
 test('S9 list search: criteria cards, saved search marker, delete', async ({ browser }, info) => {
     const { context, page } = await as(browser, personas.superadmin);
     const errors: string[] = [];

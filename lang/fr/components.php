@@ -17,6 +17,12 @@ return [
     'section_label' => 'Section',
     'editor_label' => 'Texte du message',
     'select_row' => 'Sélectionner la ligne',
+    'dialog_ok' => 'OK',
+    'wallmap_open' => 'Ouvrir',
+    'wallmap_activity' => 'Activité',
+    'wallmap_home' => 'Domicile',
+    'wallmap_section' => 'Section',
+    'wallmap_shared' => 'Position partagée',
     'fold_children' => 'Replier ou déplier les sous-éléments',
 
     // ob-theme-slider

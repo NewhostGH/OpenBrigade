@@ -934,4 +934,157 @@
     .ob-noticeboard-stack > :nth-child(even) {
         transform: rotate(0.6deg);
     }
+
+    /* ── Wall map (<x-ob-wallmap>): paper map in an aluminium frame ───────── */
+    .ob-wallmap {
+        padding: 0.55rem;
+        border: 1px solid var(--ob-clip-metal);
+        border-radius: 6px;
+        background: var(--ob-drawer-front);
+        box-shadow: inset 0 1px 0 var(--ob-highlight), 0 12px 20px -12px var(--ob-drop);
+    }
+
+    .ob-wallmap-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0 0.2rem 0.5rem;
+    }
+
+    .ob-wallmap-bar .form-select,
+    .ob-wallmap-bar .form-control {
+        width: auto;
+        max-width: 14rem;
+        height: 1.9rem;
+        padding-block: 0.15rem;
+        font-size: var(--font-size-sm);
+    }
+
+    .ob-wallmap-sheet {
+        position: relative;
+        border: 1px solid var(--ob-sheet-rule);
+        background: var(--ob-sheet-bg);
+        box-shadow: inset 0 0 14px var(--ob-drop);
+    }
+
+    .ob-wallmap .ob-geo-map {
+        height: calc(100vh - 15rem);
+        min-height: 24rem;
+    }
+
+    /* Printed-paper tint on the tiles only (pins and popups keep their colours). */
+    .ob-wallmap .leaflet-tile-pane {
+        filter: var(--ob-map-print);
+    }
+
+    .ob-wallmap .leaflet-container {
+        background: var(--ob-sheet-bg);
+        font-family: inherit;
+    }
+
+    /* The sheet was folded in eight: faint creases, never in the way of the pointer. */
+    .ob-wallmap-folds {
+        position: absolute;
+        z-index: 450;
+        background:
+            linear-gradient(90deg, transparent calc(25% - 1px), var(--ob-fold-shade) 25%, var(--ob-fold-light) calc(25% + 1px), transparent calc(25% + 2px)),
+            linear-gradient(90deg, transparent calc(50% - 1px), var(--ob-fold-shade) 50%, var(--ob-fold-light) calc(50% + 1px), transparent calc(50% + 2px)),
+            linear-gradient(90deg, transparent calc(75% - 1px), var(--ob-fold-shade) 75%, var(--ob-fold-light) calc(75% + 1px), transparent calc(75% + 2px)),
+            linear-gradient(0deg, transparent calc(50% - 1px), var(--ob-fold-shade) 50%, var(--ob-fold-light) calc(50% + 1px), transparent calc(50% + 2px));
+        inset: 0;
+        pointer-events: none;
+    }
+
+    /* Push pin: a round head on a needle; the icon tells what it marks. */
+    .ob-mappin {
+        --pin: var(--ob-red-ink);
+
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, var(--ob-highlight), transparent 45%), var(--pin);
+        box-shadow: 0 2px 3px var(--ob-drop), inset 0 -2px 3px var(--ob-drop);
+        color: var(--ob-on-ink);
+        font-size: 11px;
+    }
+
+    .ob-mappin::after {
+        position: absolute;
+        top: 100%;
+        left: calc(50% - 1px);
+        width: 2px;
+        height: 8px;
+        background: var(--ob-clip-metal);
+        content: "";
+    }
+
+    .ob-mappin-activity {
+        --pin: var(--ob-ink);
+    }
+
+    .ob-mappin-section {
+        --pin: var(--ob-purple);
+    }
+
+    /* Figurine (a live position): a game pawn standing on the map, no needle. */
+    .ob-figurine {
+        --pin: var(--ob-ok-ink);
+
+        width: 26px;
+        height: 30px;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+        color: var(--pin);
+        font-size: 26px;
+        filter: drop-shadow(0 3px 2px var(--ob-drop));
+    }
+
+    .ob-figurine::after {
+        top: auto;
+        bottom: -3px;
+        left: 3px;
+        width: 20px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--ob-drop);
+    }
+
+    .ob-wallmap-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 1.2rem;
+        margin: 0;
+        padding: 0.55rem 0.3rem 0.1rem;
+        font-size: var(--font-size-xs);
+        list-style: none;
+    }
+
+    .ob-wallmap-legend li {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .ob-wallmap-legend .ob-mappin {
+        scale: 0.7;
+    }
+
+    .ob-wallmap-legend .ob-mappin::after {
+        display: none;
+    }
+
+    @media print {
+        .ob-wallmap {
+            padding: 0;
+            border: 0;
+            background: none;
+            box-shadow: none;
+        }
+    }
 }

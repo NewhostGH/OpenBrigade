@@ -97,6 +97,10 @@ Gallery of all of them: `/dev/gallery` (debug mode or super-admin).
 | Logbook | Main courante, history | `<x-ob-logbook :entries>` (entry: time, title, text, link, stamp, author, important; `head` slot for the first line, default slot for the entry form) |
 | Filing drawer / dossier | Documents, activity dossier | `<x-ob-drawer>` (`pressboard` for the dossier, `local hash` for in-page tabs with one URL each; a hash naming an element inside a pane opens it) |
 | Account book | Bilan financier | `.ob-ledger` (ob-statistics.css): cloth cover, ruled page, euros / cents columns, entries in `--ob-font-hand`, one line per entry with its date (time when known) and a link to its record; sections and types fold with `<details>`; an eye hides any line, type or section (struck out, left out of totals and exports; `hide[]` in the URL, swapped in place by `ob-ledger.js`) |
+| Filing cabinet | Bibliothèque (wood), Reporting (steel, manila folders) | `.ob-cab[data-ob-cab]` drawers (+ `.ob-cab-steel`), `.ob-rfolder`, open folder `.ob-rdossier` |
+| Wall map | Carte des activités, Géolocalisation, Cartographie | `<x-ob-wallmap :markers :label>`: push pins = fixed points, figurine = live position, legend |
+| Rocker switch | On / off settings on control panels | `<x-ob-switch name label :checked hint>` |
+| Message box | Every alert, confirmation, short input | `window.obDialog.alert / confirm / prompt`, `data-confirm` (a slip of note paper; never the browser's dialogs) |
 | Time range filter | Bilan financier, Statistiques ▸ Tableau de bord, Cotisations (breadcrumb, right) | `<x-ob-timepicker from to action>`: Grafana-style button + panel (quick ranges, absolute dates); `years` + `year` for pages computed per year, `periods` + `period` adds a « Périodes courantes » column (Cotisations). Use it for every period / year choice |
 
 Motion explains a move and nothing else: a dialog opens out of its button, a tab pane enters from

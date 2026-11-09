@@ -31,6 +31,7 @@ use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\EventBillingController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventConventionController;
+use App\Http\Controllers\EventDocumentController;
 use App\Http\Controllers\EventDpsController;
 use App\Http\Controllers\EventFeedController;
 use App\Http\Controllers\EventSeatController;
@@ -217,6 +218,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/events/{code}/convention', [EventConventionController::class, 'show'])->whereNumber('code')->name('event.convention')->middleware('permission:0');
     Route::put('/events/{code}/convention', [EventConventionController::class, 'update'])->whereNumber('code')->name('event.convention.update')->middleware('permission:0');
     Route::delete('/events/{code}/convention', [EventConventionController::class, 'reset'])->whereNumber('code')->name('event.convention.reset')->middleware('permission:0');
+    Route::get('/events/{code}/documents/{kind}', [EventDocumentController::class, 'show'])->whereNumber('code')->where('kind', '[a-z-]+')->name('event.document')->middleware('permission:0');
     Route::get('/events/{code}/convention/pdf-data', [EventConventionController::class, 'pdf'])->whereNumber('code')->name('event.convention.pdf')->middleware('permission:0');
     Route::get('/events/{code}/billing', [EventBillingController::class, 'show'])->name('event.billing')->middleware(['permission:0', 'feature:client']);
     Route::patch('/events/{code}/billing/{part}', [EventBillingController::class, 'savePart'])->whereIn('part', ['devis', 'facture', 'relance', 'paiement'])->name('event.billing.part')->middleware(['permission:0', 'feature:client']);

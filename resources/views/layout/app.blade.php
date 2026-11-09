@@ -43,6 +43,22 @@
         @yield('content')
     @endauth
 
+    {{-- The app's message box (ob-dialog.js): alert / confirm / prompt, also behind data-confirm. --}}
+    <template id="obDialogTemplate">
+        <dialog class="ob-dialog" aria-labelledby="obDialogMessage">
+            <form method="dialog" data-ob-no-busy>
+                <p class="ob-dialog-message" id="obDialogMessage" data-dialog-message></p>
+                <div class="ob-dialog-field" data-dialog-field hidden>
+                    <input type="text" class="form-control form-control-sm" data-dialog-input aria-labelledby="obDialogMessage">
+                </div>
+                <div class="ob-dialog-actions">
+                    <button type="submit" value="cancel" class="btn btn-sm btn-light" data-dialog-cancel formnovalidate>{{ __('common.cancel') }}</button>
+                    <button type="submit" value="ok" class="btn btn-sm btn-primary" data-dialog-ok>{{ __('components.dialog_ok') }}</button>
+                </div>
+            </form>
+        </dialog>
+    </template>
+
     {{-- Built frontend JS bundle (imports jQuery/bootstrap and app code) --}}
     @vite(['resources/js/app.js'])
     @stack('scripts')

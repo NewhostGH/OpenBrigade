@@ -1,7 +1,7 @@
 // Characterization workflows on the current UI (migration plan §1 gate, §6).
 // They pin today's behaviour so the redesign keeps it; selectors use field
 // names and visible French labels, which the new design keeps.
-import { test, expect, type Browser, type Locator } from '@playwright/test';
+import { test, expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { personas, stateFile, PASSWORD } from '../support/personas';
 
 const as = async (browser: Browser, login: string) => {
@@ -13,6 +13,11 @@ const day = (offset: number) => {
     d.setDate(d.getDate() + offset);
     return d.toISOString().slice(0, 10);
 };
+
+// Confirmations are the app's own dialog (ob-dialog.js): press its OK button whenever it shows.
+const acceptDialogs = (page: Page) => page.addLocatorHandler(page.locator('dialog.ob-dialog[open]'), async () => {
+    await page.locator('dialog.ob-dialog[open] [data-dialog-ok]').click();
+});
 
 test.describe.configure({ mode: 'serial' });
 
@@ -162,7 +167,7 @@ test('U15 old legacy bookmark: redirected to the native page', async ({ browser 
 
 test('W6 month roster: created hidden, filled, published', async ({ browser }) => {
     const { context, page } = await as(browser, personas.chefGarde);
-    page.on('dialog', (dialog) => dialog.accept());
+    await acceptDialogs(page);
     const d = new Date();
     d.setMonth(d.getMonth() + 3);
     const month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -483,6 +488,40 @@ test('W11 member: the secretariat edits a member and the change shows on the pro
     await context.close();
 });
 
+test('W30 wall maps: the map hangs in its frame, points are pins and figurines', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    for (const url of ['/organization/map', '/geolocation/members', '/geolocation/activities']) {
+        const response = await page.goto(url);
+        if (response?.status() === 404 || response?.status() === 403) continue; // geolocation module off
+        await expect(page.locator('.ob-wallmap .leaflet-container')).toBeVisible();
+        const points = JSON.parse((await page.locator('#geoMap').getAttribute('data-markers')) ?? '[]') as { kind: string }[];
+        await expect(page.locator('.leaflet-marker-pane .ob-mappin')).toHaveCount(points.length);
+        if (points.length > 0) {
+            await expect(page.locator('.ob-wallmap-legend li').first()).toBeVisible();
+            await page.locator('.leaflet-marker-pane .ob-mappin').first().click({ force: true });
+            await expect(page.locator('.ob-geo-popup strong')).toBeVisible();
+        }
+    }
+    await context.close();
+});
+
+test('W29 activity documents: the attendance sheet and the call-ups are drawn from the activity (#127)', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    await page.goto('/events');
+    const href = await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('tbody tr[data-href]')).map((r) => r.dataset.href ?? '').find((h) => /\/events\/\d+$/.test(h)) ?? '');
+    expect(href).toMatch(/\/events\/\d+$/);
+    await page.goto(href);
+    const code = href.split('/').pop();
+    const sheet = page.locator('[data-event-document="attendance"]');
+    await expect(sheet).toHaveCount(1);
+    const [file] = await Promise.all([page.waitForEvent('download'), sheet.evaluate((b) => (b as HTMLButtonElement).click())]);
+    expect(file.suggestedFilename()).toBe(`fiche-presence-${code}.pdf`);
+    const data = await (await page.request.get(`/events/${code}/documents/attendance`)).json();
+    expect(data.pages[0].table.rows.length).toBeGreaterThanOrEqual(12);
+    await expect(page.locator('[data-event-document="callup"]')).toHaveCount(1);
+    await context.close();
+});
+
 test('W28 reporting: a drawer slides open, a folder opens on the desk with its criteria, result and exports', async ({ browser }, info) => {
     const { context, page } = await as(browser, personas.superadmin);
     const shot = (name: string) => page.screenshot({ path: `storage/e2e/pages/${info.project.name}/${name}.png`, fullPage: true });
@@ -513,7 +552,7 @@ test('W28 reporting: a drawer slides open, a folder opens on the desk with its c
 
 test('W1 member: signs up for an upcoming activity and unregisters', async ({ browser }) => {
     const { context, page } = await as(browser, personas.membre);
-    page.on('dialog', (dialog) => dialog.accept());
+    await acceptDialogs(page);
     await page.goto('/events');
     // Rows open their activity through data-href (ob-table), some cells hold links.
     const links = await page.evaluate(() => [...new Set([
