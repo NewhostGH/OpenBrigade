@@ -84,6 +84,7 @@ class DemoScenarioSeeder extends Seeder
             $this->qualifications();
             $this->fleet();
             $this->events();
+            $this->finances();
             $this->duty();
             $this->messages();
         });
@@ -112,6 +113,9 @@ class DemoScenarioSeeder extends Seeder
         DB::table('evenement_facturation')->where(fn ($q) => $q->whereBetween('E_ID', [self::EVENT_FIRST, self::EVENT_LAST]))->delete();
         DB::table('evenement_facturation_detail')->whereBetween('e_id', [self::EVENT_FIRST, self::EVENT_LAST])->delete();
 
+        DB::table('personnel_cotisation')->whereIn('P_ID', $people)->delete();
+        DB::table('rejet')->whereIn('P_ID', $people)->delete();
+        DB::table('note_de_frais')->whereIn('P_ID', $people)->delete();
         DB::table('qualification')->whereIn('P_ID', $people)->delete();
         DB::table('personnel_preferences')->whereIn('P_ID', $oldMembers)->delete();
         DB::table('notification_block')->whereIn('P_ID', $oldMembers)->delete();
@@ -672,6 +676,53 @@ class DemoScenarioSeeder extends Seeder
      * @param  list<int>  $pool
      * @return list<int>
      */
+    /** Dues, a rejection, refunds, paid invoices and reimbursed expense notes, so the Bilan financier has entries. */
+    private function finances(): void
+    {
+        $year = $this->today->year;
+        foreach ($this->bySection as $members) {
+            foreach (array_slice($members, 0, 6) as $i => $pid) {
+                $section = (int) DB::table('pompier')->where('P_ID', $pid)->value('P_SECTION');
+                foreach ([1, 4, 7] as $month) {
+                    DB::table('personnel_cotisation')->insert([
+                        'P_ID' => $pid, 'ANNEE' => $year, 'PERIODE_CODE' => 'A',
+                        'PC_DATE' => $this->today->setMonth($month)->setDay(5)->min($this->today)->toDateString(),
+                        'MONTANT' => 15 + 5 * ($i % 3), 'TP_ID' => [1, 2, 4, 5][($i + $month) % 4], 'REMBOURSEMENT' => 0,
+                    ]);
+                }
+                if ($i === 0) {
+                    DB::table('rejet')->insert([
+                        'P_ID' => $pid, 'ANNEE' => (string) $year, 'PERIODE_CODE' => 'A', 'DATE_REJET' => $this->today->subDays(20)->toDateString(),
+                        'DEFAUT_ID' => 1, 'MONTANT_REJET' => 15, 'REGULARISE' => 0, 'REGUL_ID' => 0,
+                    ]);
+                }
+                if ($i === 1) {
+                    DB::table('personnel_cotisation')->insert([
+                        'P_ID' => $pid, 'ANNEE' => $year, 'PERIODE_CODE' => 'A', 'PC_DATE' => $this->today->subDays(10)->toDateString(),
+                        'MONTANT' => 10, 'TP_ID' => 2, 'REMBOURSEMENT' => 1,
+                    ]);
+                }
+                if ($i < 2) {
+                    DB::table('note_de_frais')->insert([
+                        'NF_CREATE_DATE' => $this->today->subDays(30), 'NF_CREATE_BY' => $pid, 'P_ID' => $pid, 'S_ID' => $section,
+                        'NF_NATIONAL' => 0, 'NF_DEPARTEMENTAL' => 0, 'TOTAL_AMOUNT' => 24.5 + 12 * $i, 'FS_CODE' => 'REMB', 'TM_CODE' => 'OP',
+                        'NF_REMBOURSE_DATE' => $this->today->subDays(12), 'NF_REMBOURSE_BY' => $pid, 'NF_DON' => 0, 'NF_FRAIS_DEP' => 0,
+                        'NF_JUSTIF_RECUS' => 1, 'NF_VERIFIED' => 0,
+                    ]);
+                }
+            }
+        }
+
+        $events = DB::table('evenement')->whereBetween('E_CODE', [self::EVENT_FIRST, self::EVENT_LAST])
+            ->where('TE_CODE', '<>', 'MC')->where('E_CANCELED', 0)->orderBy('E_CODE')->limit(4)->pluck('E_CODE');
+        foreach ($events as $n => $code) {
+            DB::table('evenement_facturation')->updateOrInsert(['E_ID' => $code], [
+                'facture_date' => $this->today->subDays(25)->toDateString(), 'facture_numero' => 'F'.$year.'-'.(100 + $n),
+                'facture_montant' => 350 + 120 * $n, 'paiement_date' => $this->today->subDays(8 + $n)->toDateString(),
+            ]);
+        }
+    }
+
     private function pick(array $pool, int $count): array
     {
         $copy = $pool;

@@ -24,16 +24,8 @@
         </a>
     </x-ob-breadcrumb>
 
-    {{-- Report parameters (not a list filter): section and period of the report. --}}
+    {{-- Report parameters (not a list filter): period of the report; the section comes from the navbar scope. --}}
     <form method="GET" action="{{ route('statistics.financial-report') }}" class="ob-finrep-params mx-3 mt-2 d-flex flex-wrap gap-2 align-items-end">
-            @feature('multi_site')
-            <div class="ob-finrep-field">
-                <label for="finrep-section">{{ __('statistics.financial_col_section') }}</label>
-                <x-ob-section-select :selected="$sectionId" id="finrep-section"
-                    all-label="{{ __('statistics.financial_all_sections') }}" />
-            </div>
-            @endfeature
-
             <div class="ob-finrep-field">
                 <label for="finrep-from">{{ __('statistics.financial_from') }}</label>
                 <input type="date" id="finrep-from" name="from" value="{{ $from }}"
