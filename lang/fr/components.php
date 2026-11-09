@@ -68,6 +68,7 @@ return [
     'timepicker_from' => 'Du',
     'timepicker_to' => 'Au',
     'timepicker_apply' => 'Appliquer',
+    'timepicker_year' => 'Année',
     'timepicker_quick' => 'Périodes courantes',
     'timepicker_this_month' => 'Ce mois-ci',
     'timepicker_last_month' => 'Le mois dernier',

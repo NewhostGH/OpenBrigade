@@ -74,14 +74,13 @@
                 @foreach ($sections as $section)
                     <details @class(['ob-ledger-fold', 'ob-ledger-section', 'is-hidden' => $section['hidden']]) data-fold="s{{ $section['S_ID'] }}" @if (count($sections) === 1) open @endif>
                         @php [$d, $c, $b] = $row($section); @endphp
-                        <summary class="ob-ledger-row">
-                            <a class="ob-ledger-eye" href="{{ $toggle($section['key']) }}"
-                               title="{{ __($section['hidden'] ? 'statistics.financial_show_line' : 'statistics.financial_hide_line') }}"
-                               aria-label="{{ __($section['hidden'] ? 'statistics.financial_show_line' : 'statistics.financial_hide_line') }}: {{ $section['label'] }}">
+                        <summary class="ob-ledger-row" aria-keyshortcuts="H">
+                            <span class="ob-ledger-eye" role="presentation" data-ob-hide="{{ $toggle($section['key']) }}"
+                               title="{{ __($section['hidden'] ? 'statistics.financial_show_line' : 'statistics.financial_hide_line') }}">
                                 <i class="fas {{ $section['hidden'] ? 'fa-eye-slash' : 'fa-eye' }}" aria-hidden="true"></i>
-                            </a>
+                            </span>
                             <span class="ob-ledger-label"><i class="fas fa-caret-right ob-ledger-caret" aria-hidden="true"></i>{{ $section['label'] }}</span>
-                            <span class=\"ob-ledger-date\"></span>
+                            <span class="ob-ledger-date"></span>
                             <span class="ob-ledger-num">{{ $d }}</span>
                             <span class="ob-ledger-num">{{ $c }}</span>
                             <span class="ob-ledger-num {{ $section['balance'] < 0 ? 'is-neg' : '' }}">{{ $b }}</span>
@@ -90,14 +89,13 @@
                         @foreach ($section['types'] as $group)
                             <details @class(['ob-ledger-fold', 'ob-ledger-type', 'is-hidden' => $group['hidden']]) data-fold="s{{ $section['S_ID'] }}.{{ $group['type'] }}">
                                 @php [$d, $c, $b] = $row($group); @endphp
-                                <summary class="ob-ledger-row">
-                                    <a class="ob-ledger-eye" href="{{ $toggle($group['key']) }}"
-                               title="{{ __($group['hidden'] ? 'statistics.financial_show_line' : 'statistics.financial_hide_line') }}"
-                               aria-label="{{ __($group['hidden'] ? 'statistics.financial_show_line' : 'statistics.financial_hide_line') }}: {{ __('statistics.financial_type_'.$group['type']) }}">
+                                <summary class="ob-ledger-row" aria-keyshortcuts="H">
+                                    <span class="ob-ledger-eye" role="presentation" data-ob-hide="{{ $toggle($group['key']) }}"
+                               title="{{ __($group['hidden'] ? 'statistics.financial_show_line' : 'statistics.financial_hide_line') }}">
                                 <i class="fas {{ $group['hidden'] ? 'fa-eye-slash' : 'fa-eye' }}" aria-hidden="true"></i>
-                            </a>
+                            </span>
                                     <span class="ob-ledger-label"><i class="fas fa-caret-right ob-ledger-caret" aria-hidden="true"></i>{{ __('statistics.financial_type_'.$group['type']) }}</span>
-                            <span class=\"ob-ledger-date\"></span>
+                            <span class="ob-ledger-date"></span>
                                     <span class="ob-ledger-num">{{ $d }}</span>
                                     <span class="ob-ledger-num">{{ $c }}</span>
                                     <span class="ob-ledger-num {{ $group['balance'] < 0 ? 'is-neg' : '' }}">{{ $b }}</span>
@@ -125,7 +123,7 @@
                 @php [$d, $c, $b] = $row($totals); @endphp
                 <div class="ob-ledger-row ob-ledger-total">
                     <span class="ob-ledger-label">{{ __('statistics.financial_grand_total') }}</span>
-                            <span class=\"ob-ledger-date\"></span>
+                            <span class="ob-ledger-date"></span>
                     <span class="ob-ledger-num">{{ $d }}</span>
                     <span class="ob-ledger-num">{{ $c }}</span>
                     <span class="ob-ledger-num {{ $totals['balance'] < 0 ? 'is-neg' : '' }}">{{ $b }}</span>

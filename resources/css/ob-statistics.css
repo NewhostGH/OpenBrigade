@@ -532,6 +532,7 @@ summary.ob-ledger-row { position: relative; }
 .ob-ledger-open:focus-visible { text-decoration: underline dotted; }
 
 .ob-ledger-eye {
+    cursor: pointer;
     position: absolute;
     left: .15rem;
     width: 1rem;

@@ -30,17 +30,9 @@
 <x-ob-breadcrumb :items="[
     ['label' => __('dues.title_dues')],
 ]">
-    {{-- The period the sheet records (not a filter): changes keep the search. --}}
-    <form method="GET" action="{{ route('dues.index') }}" class="d-inline-flex gap-1">
-        @include('components.partials.ob-list-search-hidden', ['except' => $toggleKeep])
-        <select name="periode" class="form-select form-select-sm w-auto" onchange="this.form.submit()" aria-label="{{ __('dues.period_label') }}">
-            @foreach ($periodes as $p)
-                <option value="{{ $p->P_CODE }}" @selected($periodeCode === $p->P_CODE)>{{ ucfirst($p->P_DESCRIPTION) }}</option>
-            @endforeach
-        </select>
-        <noscript><button type="submit" class="btn btn-sm btn-secondary">{{ __('dues.filter') }}</button></noscript>
-    </form>
-    <x-ob-timepicker :year="$year" :years="range($currentYear + 1, $currentYear - 2)" :action="route('dues.index')" />
+    {{-- The period the sheet records (not a filter): year and period, the search is kept. --}}
+    <x-ob-timepicker :year="$year" :years="range($currentYear + 1, $currentYear - 2)" :action="route('dues.index')"
+        :periods="$periodes->mapWithKeys(fn ($p) => [$p->P_CODE => ucfirst($p->P_DESCRIPTION)])->all()" :period="$periodeCode" />
     <button type="button" class="btn btn-sm btn-light" onclick="window.print()" title="{{ __('common.print') }}" aria-label="{{ __('common.print') }}">
         <i class="fas fa-print" aria-hidden="true"></i>
     </button>

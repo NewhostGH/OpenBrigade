@@ -11,13 +11,22 @@
         return open;
     }
 
+    // Section and category eyes sit in a <summary>: not focusable, the H key does the same.
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'h' && e.key !== 'H') return;
+        var s = document.activeElement;
+        if (!s || s.tagName !== 'SUMMARY' || !s.closest('[data-ob-ledger]')) return;
+        var eye = s.querySelector('[data-ob-hide]');
+        if (eye) { e.preventDefault(); eye.click(); }
+    });
+
     document.addEventListener('click', function (e) {
         var eye = e.target.closest ? e.target.closest('[data-ob-ledger] .ob-ledger-eye') : null;
         if (!eye || e.ctrlKey || e.metaKey || e.shiftKey) return;
         e.preventDefault();
 
         var ledger = eye.closest('[data-ob-ledger]');
-        var url = eye.href;
+        var url = eye.href || eye.dataset.obHide;
         var open = openFolds(ledger);
         var scroll = ledger.scrollLeft;
 

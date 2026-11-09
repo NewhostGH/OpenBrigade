@@ -54,6 +54,20 @@
         border-left: 0;
     }
 
+    .ob-timepicker-panel.has-periods {
+        grid-template-columns: 7rem 14rem;
+    }
+
+    .ob-timepicker-panel.has-periods .ob-timepicker-years {
+        border-left: 0;
+        border-right: 1px solid var(--ob-surface-border);
+    }
+
+    .ob-timepicker-panel.has-periods .ob-timepicker-quick:last-child {
+        max-height: 20rem;
+        overflow-y: auto;
+    }
+
     .ob-timepicker-h {
         margin: 0 0 0.5rem;
         color: var(--ob-muted);
