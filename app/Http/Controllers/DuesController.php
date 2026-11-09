@@ -176,14 +176,21 @@ class DuesController extends Controller
         $service = new TableExportService;
         $filename = "Cotisations_{$year}_{$periodeCode}";
 
-        return $format === 'csv'
-            ? $service->toCsv($columns, $rows, $filename)
-            : $service->toXlsx($columns, $rows, $filename, ['sheetTitle' => 'Cotisations', 'headerRgb' => 'FFCC33', 'freezeHeader' => true, 'zoomScale' => 85, 'repeatHeader' => true]);
+        return match ($format) {
+            'csv' => $service->toCsv($columns, $rows, $filename),
+            'pdf' => $service->toPdf($columns, $rows, $filename, 'Cotisations '.$year.' · '.($periode->P_DESCRIPTION ?? $periodeCode)),
+            default => $service->toXlsx($columns, $rows, $filename, ['sheetTitle' => 'Cotisations', 'headerRgb' => 'FFCC33', 'freezeHeader' => true, 'zoomScale' => 85, 'repeatHeader' => true]),
+        };
     }
 
     public function exportCsv(Request $request, DuesList $list)
     {
         return $this->export($request, $list, 'csv');
+    }
+
+    public function exportPdf(Request $request, DuesList $list)
+    {
+        return $this->export($request, $list, 'pdf');
     }
 
     // ── SEPA bank files (#35) ─────────────────────────────────────────────────

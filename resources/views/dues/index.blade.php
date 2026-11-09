@@ -42,7 +42,7 @@
 
 
 <x-ob-list-search :list="$searchList" :action="route('dues.index')" :keep="$toggleKeep"
-    :export-xls-url="route('dues.export', request()->query())" :export-csv-url="route('dues.export.csv', request()->query())">
+    :export-xls-url="route('dues.export', request()->query())" :export-csv-url="route('dues.export.csv', request()->query())" :export-pdf-url="route('dues.export.pdf', request()->query())">
 
 {{-- ── Table card ──────────────────────────────────────────────────────────── --}}
 <x-ob-commandbar
@@ -53,7 +53,13 @@
     :per-page="$perPage"
     :wrap="false"
 >
-    <x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'cotisationsTable'])</x-slot:actions>
+    <x-slot:actions>
+        @include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'cotisationsTable'])
+        {{-- Everyone ticked has paid: the rows are ticked paid and saved live like any change. --}}
+        <button type="button" class="btn btn-sm btn-success mt-2" data-dues-pay-selected>
+            <i class="fas fa-check me-1" aria-hidden="true"></i>{{ __('dues.mark_paid') }}
+        </button>
+    </x-slot:actions>
 
     @if ($items->isEmpty())
         <div class="ob-table-empty p-4">{{ __('dues.empty_dues') }}</div>
@@ -93,7 +99,7 @@
                     @endphp
                     <tr id="row-{{ $row->P_ID }}" class="{{ $isPaid ? '' : 'table-light' }}" data-pid="{{ $row->P_ID }}" data-paid="{{ $isPaid ? 1 : 0 }}" data-amount="{{ $isPaid ? (float) $row->MONTANT : 0 }}">
 
-                        <td class="ob-select-col noprint"><input type="checkbox" name="ids[]" value="{{ $row->P_ID }}"
+                        <td class="ob-select-col noprint"><input type="checkbox" name="ids[]" form="cotisationsTable_form" value="{{ $row->P_ID }}"
                             class="cotisationsTable-row-check" aria-label="{{ __('components.select_row') }}"></td>
                         @foreach ($shownCols as $key)
                             @switch($key)
@@ -196,17 +202,9 @@
 
     {{-- Footer actions --}}
     <x-slot:tools>
-        <div class="form-check d-flex align-items-center gap-2 noprint">
-            <input type="checkbox" id="checkAllBox" class="form-check-input"
-                   onchange="toggleCheckAll(this)">
-            <label for="checkAllBox" class="form-check-label" style="font-size:var(--font-size-sm);">
-                {{ __('dues.check_all') }}
-            </label>
-        </div>
         <span id="paidCounter" class="badge bg-success ms-1">{{ __('dues.paid_count', ['count' => $paidCount]) }}</span>
         <span id="pendingCounter" class="badge bg-secondary">{{ __('dues.pending_count', ['count' => $unpaidCount]) }}</span>
         <span class="small">{{ __('dues.total_collected') }} <strong id="paidTotal">{{ \App\Support\Money::format($totalPaid) }}</strong></span>
-        <span class="small text-muted noprint">{{ __('dues.live_hint') }}</span>
     </x-slot:tools>
 
 </x-ob-commandbar>

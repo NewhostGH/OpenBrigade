@@ -49,8 +49,7 @@ return [
     'comment_placeholder' => 'Commentaire…',
 
     // Footer actions
-    'check_all' => 'Tout cocher',
-    'live_hint' => 'Les changements sont enregistrés au fur et à mesure.',
+    'mark_paid' => 'Marquer comme payé',
     'saving' => 'Enregistrement…',
     'saved' => 'Enregistré',
     'save_failed' => 'Échec de l’enregistrement',

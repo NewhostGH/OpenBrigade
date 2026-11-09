@@ -539,6 +539,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/dues/rows', [DuesController::class, 'saveRows'])->name('dues.rows')->middleware('permission:53');
         Route::get('/dues/export', [DuesController::class, 'export'])->name('dues.export')->middleware('permission:53');
         Route::get('/dues/export/csv', [DuesController::class, 'exportCsv'])->name('dues.export.csv')->middleware('permission:53');
+        Route::get('/dues/export/pdf', [DuesController::class, 'exportPdf'])->name('dues.export.pdf')->middleware('permission:53');
         Route::get('/dues/sepa', [DuesController::class, 'sepa'])->name('dues.sepa')->middleware('permission:53');
         Route::post('/dues/sepa/{kind}', [DuesController::class, 'sepaDownload'])->name('dues.sepa.download')
             ->whereIn('kind', ['debit', 'transfer'])->middleware('permission:53');

@@ -560,7 +560,11 @@ test('W22 dues: a change is saved live (no save button), the payment method is c
     // An unpaid row: tick it, wait for the saved mark, reload: still paid. Then put it back.
     const unpaid = page.locator('tr[data-paid="0"]').first();
     const pid = await unpaid.getAttribute('data-pid');
-    await unpaid.locator('.paid-check').check();
+    await expect(page.locator('a.ob-ls-out-tab', { hasText: 'PDF' })).toHaveCount(1);
+    await expect(page.locator('#checkAllBox')).toHaveCount(0);
+    await unpaid.locator('.cotisationsTable-row-check').check();
+    await page.getByRole('button', { name: /Actions/ }).click();
+    await page.locator('[data-dues-pay-selected]').click();
     await expect(page.locator(`#row-${pid} .ob-dues-state.is-saved`)).toBeVisible();
     await page.reload();
     await expect(page.locator(`#row-${pid} .paid-check`)).toBeChecked();

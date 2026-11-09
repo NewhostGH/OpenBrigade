@@ -126,6 +126,7 @@ test('a change is saved live, with the member’s mode, and a mode change sticks
 
 test('the sheet exports to CSV and has the per-page choice', function () {
     $this->get(route('dues.export.csv'))->assertOk();
+    expect(route('dues.export.pdf'))->toContain('/dues/export/pdf');
     $this->get('/dues')->assertOk()->assertSee('name="perPage"', false)->assertSee('data-dues-mode', false);
 });
 
@@ -146,7 +147,7 @@ test('mass actions: set the payment mode, clear the period’s payment', functio
         ['P_ID' => 1, 'ANNEE' => 2025, 'PERIODE_CODE' => 'A', 'PC_DATE' => '2025-02-01', 'MONTANT' => 30],
     ]);
 
-    $this->get('/dues')->assertOk()->assertSee('name="ids[]" value="1"', false);
+    $this->get('/dues')->assertOk()->assertSee('name="ids[]" form="cotisationsTable_form" value="1"', false);
 
     $this->post(route('list-search.bulk', 'dues'), ['bulk' => 'update', 'ids' => [1, 2], 'field' => 'mode', 'value' => ['mode' => '2'], 'back' => '/dues']);
     expect(DB::table('pompier')->pluck('TP_ID')->unique()->all())->toEqual([2]);

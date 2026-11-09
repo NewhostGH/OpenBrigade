@@ -139,14 +139,17 @@
         }
     };
 
-    window.toggleCheckAll = function (master) {
-        document.querySelectorAll('.paid-check').forEach(function (c) {
-            if (c.checked !== master.checked) {
-                c.checked = master.checked;
-                c.dispatchEvent(new Event('change'));
+    // Mass action: every ticked row has paid.
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest || !e.target.closest('[data-dues-pay-selected]')) return;
+        document.querySelectorAll('.cotisationsTable-row-check:checked').forEach(function (box) {
+            var paid = field('paid', box.value);
+            if (paid && !paid.checked) {
+                paid.checked = true;
+                paid.dispatchEvent(new Event('change'));
             }
         });
-    };
+    });
 
     // Date, comment and payment mode: save when the field is left / chosen.
     root.addEventListener('change', function (e) {
