@@ -15,7 +15,7 @@
 </x-ob-breadcrumb>
 
 <x-ob-list-search :list="$searchList" :action="route('replacement.index')"
-    :export-xls-url="route('replacement.export.xls')" :export-csv-url="route('replacement.export.csv')">
+    :export-xls-url="route('replacement.export.xls')" :export-csv-url="route('replacement.export.csv')" :export-pdf-url="route('replacement.export.pdf')">
 <x-ob-commandbar table-id="remplacementTable" :per-page="$perPage" :total="$items->total()" :total-label="__('replacement.item_label')">
     <x-ob-table
         :columns="$columns"

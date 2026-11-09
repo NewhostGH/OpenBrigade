@@ -158,6 +158,11 @@ class CompanyController extends Controller
         return $this->export($request, $list, 'csv');
     }
 
+    public function exportPdf(Request $request, CompanyList $list)
+    {
+        return $this->export($request, $list, 'pdf');
+    }
+
     private function export(Request $request, CompanyList $list, string $format)
     {
         $service = new TableExportService;
@@ -165,9 +170,11 @@ class CompanyController extends Controller
         $items = $this->buildFilteredQuery($request, $list)->get();
         $filename = 'Clients_'.date('Ymd');
 
-        return $format === 'csv'
-            ? $service->toCsv($columns, $items, $filename)
-            : $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Clients', 'freezeHeader' => true]);
+        return match ($format) {
+            'csv' => $service->toCsv($columns, $items, $filename),
+            'pdf' => $service->toPdf($columns, $items, $filename, 'Clients'),
+            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Clients', 'freezeHeader' => true]),
+        };
     }
 
     private function companyColumns(): array

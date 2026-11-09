@@ -15,7 +15,7 @@
 </x-ob-breadcrumb>
 
 <x-ob-list-search :list="$searchList" :action="route('company.index')"
-    :export-xls-url="route('company.export.xls')" :export-csv-url="route('company.export.csv')">
+    :export-xls-url="route('company.export.xls')" :export-csv-url="route('company.export.csv')" :export-pdf-url="route('company.export.pdf')">
 <x-ob-commandbar table-id="companyTable" :per-page="$perPage" :total="$items->total()" :total-label="__('company.client_label')">
     <x-ob-table
         :columns="$columns"

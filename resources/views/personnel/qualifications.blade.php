@@ -12,7 +12,7 @@
 @include('personnel._qualifications-tabs', ['active' => 'list'])
 
 <x-ob-list-search :list="$searchList" :action="route('personnel.qualifications')"
-    :export-xls-url="route('personnel.qualifications.export.xls')" :export-csv-url="route('personnel.qualifications.export.csv')">
+    :export-xls-url="route('personnel.qualifications.export.xls')" :export-csv-url="route('personnel.qualifications.export.csv')" :export-pdf-url="route('personnel.qualifications.export.pdf')">
 <x-ob-commandbar table-id="qualificationsTable" :per-page="$perPage" :total="$items->total()" total-label="qualification">
     <x-ob-table
         :columns="$columns"

@@ -388,6 +388,13 @@ test('S9c the lists on the list search: slip, columns panel, toggles kept by a s
         if (kept) {
             await expect(page, url).toHaveURL(new RegExp(kept));
         }
+        // D4.1: lists with a PDF export serve a real PDF for the searched list.
+        const pdfLink = ls.getByRole('link', { name: 'Exporter en PDF', includeHidden: true }).first();
+        if (await pdfLink.count()) {
+            const pdf = await page.request.get((await pdfLink.getAttribute('href'))!);
+            expect(pdf.status(), url).toBe(200);
+            expect((await pdf.body()).subarray(0, 5).toString(), url).toBe('%PDF-');
+        }
         await context.close();
         expect(errors).toEqual([]);
     }

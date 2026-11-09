@@ -17,7 +17,7 @@
 </x-ob-breadcrumb>
 
 <x-ob-list-search :list="$searchList" :action="route('personnel.index')"
-    :export-xls-url="route('personnel.export.xls')" :export-csv-url="route('personnel.export.csv')">
+    :export-xls-url="route('personnel.export.xls')" :export-csv-url="route('personnel.export.csv')" :export-pdf-url="route('personnel.export.pdf')">
 {{-- ── Table + commandbar ──────────────────────────────────────────────────── --}}
 <x-ob-commandbar table-id="personnelTable" :per-page="$perPage" :total="$items->total()" total-label="personne">
 

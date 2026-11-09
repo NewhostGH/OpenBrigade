@@ -187,7 +187,7 @@ class DocumentController extends Controller
     /** Export the current folder's documents as XLSX or CSV (visible columns). */
     public function export(Request $request, string $format, DocumentList $list)
     {
-        abort_unless(in_array($format, ['xlsx', 'csv'], true), 404);
+        abort_unless(in_array($format, ['xlsx', 'csv', 'pdf'], true), 404);
 
         $sectionId = $this->resolveSectionId($request);
         $folderId = (int) $request->integer('folder', 0);
@@ -200,9 +200,11 @@ class DocumentController extends Controller
         $columns = $this->exportColumns($list, $this->columns($sectionId));
         $filename = 'Documents_'.date('Ymd');
 
-        return $format === 'csv'
-            ? $service->toCsv($columns, $rows, $filename)
-            : $service->toXlsx($columns, $rows, $filename, ['sheetTitle' => 'Documents']);
+        return match ($format) {
+            'csv' => $service->toCsv($columns, $rows, $filename),
+            'pdf' => $service->toPdf($columns, $rows, $filename, 'Bibliothèque'),
+            default => $service->toXlsx($columns, $rows, $filename, ['sheetTitle' => 'Documents']),
+        };
     }
 
     /** Active section: the navbar-chosen one when allowed, else the home section. */

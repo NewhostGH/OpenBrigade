@@ -150,6 +150,11 @@ class ConsumableController extends Controller
         return $this->export($request, $list, 'csv');
     }
 
+    public function exportPdf(Request $request, ConsumableList $list)
+    {
+        return $this->export($request, $list, 'pdf');
+    }
+
     private function export(Request $request, ConsumableList $list, string $format)
     {
         $service = new TableExportService;
@@ -157,9 +162,11 @@ class ConsumableController extends Controller
         $items = $this->buildFilteredQuery($request, $list)->get();
         $filename = 'Consommables_'.date('Ymd');
 
-        return $format === 'csv'
-            ? $service->toCsv($columns, $items, $filename)
-            : $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Consommables', 'freezeHeader' => true]);
+        return match ($format) {
+            'csv' => $service->toCsv($columns, $items, $filename),
+            'pdf' => $service->toPdf($columns, $items, $filename, 'Consommables'),
+            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Consommables', 'freezeHeader' => true]),
+        };
     }
 
     private function consommableColumns(): array

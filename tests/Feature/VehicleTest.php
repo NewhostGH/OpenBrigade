@@ -53,6 +53,12 @@ test('unauthenticated users are redirected from the vehicle exports to login', f
     $this->get('/vehicles/export/pdf')->assertRedirect('/login');
 });
 
+test('every list with a PDF export registers its route', function () {
+    foreach (['vehicle', 'company', 'consumable', 'equipment', 'replacement', 'unavailability', 'event', 'personnel', 'personnel.qualifications', 'duty.on-call'] as $name) {
+        expect(route("{$name}.export.pdf"))->toEndWith('/export/pdf');
+    }
+});
+
 test('the vehicle export routes are registered', function () {
     expect(route('vehicle.export.xls'))->toContain('/vehicles/export/xls');
     expect(route('vehicle.export.csv'))->toContain('/vehicles/export/csv');

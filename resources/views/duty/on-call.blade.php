@@ -63,7 +63,7 @@
 
 <div class="mt-3">
 <x-ob-list-search :list="$searchList" :action="route('duty.on-call')" :keep="['month', 'year', 'section']"
-    :export-xls-url="route('duty.on-call.export.xls')" :export-csv-url="route('duty.on-call.export.csv')">
+    :export-xls-url="route('duty.on-call.export.xls')" :export-csv-url="route('duty.on-call.export.csv')" :export-pdf-url="route('duty.on-call.export.pdf')">
 <x-ob-commandbar table-id="astreintesTable" :per-page="$perPage" :total="$slots->total()" :total-label="__('duty.on_call_item_label')">
     <x-ob-table
         :columns="$columns"

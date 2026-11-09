@@ -25,7 +25,7 @@ _Changes landing after 6.0.0 are listed here._
 ### Added
 
 - Lists: on a narrow screen the XLS / CSV / PDF export tabs fold into one « Exporter » dropdown instead of wrapping onto the « Colonnes » tab.
-- Véhicules: « Exporter en PDF » prints the searched list (shown columns, sort) as a PDF on faint millimetre paper, in a hand-drawn black frame with ink headers. The server now has a shared PDF engine (tc-lib-pdf) that the other PDF documents will use.
+- « Exporter en PDF » on Véhicules, Matériels, Consommables, Personnel, Compétences, Activités, Remplacements, Absences, Clients, Astreintes and Bibliothèque: prints the searched list (shown columns, sort) as a PDF on faint millimetre paper, in a hand-drawn black frame with ink headers. The server now has a shared PDF engine (tc-lib-pdf) that the other PDF documents will use.
 - Album photos: each album is a bound photo album on the shelf (leather cover, cover photo mounted with corners, name plate with the number of photos); an album opens as a printed page with the photos mounted with corners. The demo data now includes four photo albums.
 - Bibliothèque: the library is a wooden filing cabinet. Each root folder is an oak drawer with a brass name tag (document count) and handle; pressing it slides the drawer open, and several can be open at once. Inside, documents are paper sheets with a type stamp and sub-folders are small drawers that open sideways. Drag a document onto a drawer to move it (the edit form no longer has a folder field) and drag files onto a drawer to upload them; « Modifier » ticks sheets for the mass actions. The demo data now includes a filled library.
 - « Types de documents » moved from the Bibliothèque toolbar to Administration ▸ Paramétrage.

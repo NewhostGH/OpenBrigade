@@ -15,7 +15,7 @@
     </x-ob-breadcrumb>
 
     <x-ob-list-search :list="$searchList" :action="route('consumable.index')"
-        :export-xls-url="route('consumable.export.xls')" :export-csv-url="route('consumable.export.csv')">
+        :export-xls-url="route('consumable.export.xls')" :export-csv-url="route('consumable.export.csv')" :export-pdf-url="route('consumable.export.pdf')">
         <x-ob-commandbar table-id="consommableTable" :per-page="$perPage" :total="$items->total()" :total-label="__('consumable.item_label')">
             <x-ob-table :columns="$columns" :items="$items" storage-key="consommableColsV3" :current-order="request('sort')"
                 :show-select="true" select-id-field="C_ID" table-id="consommableTable" row-url-pattern="/consumables/{C_ID}" />

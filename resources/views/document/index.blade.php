@@ -20,7 +20,7 @@
 
 <div class="mx-3 ob-cabinet">
     <x-ob-list-search :list="$searchList" :action="route('document.index')" :keep="['section']" :columns-tab="false"
-        :export-xls-url="route('document.export', ['format' => 'xlsx'])" :export-csv-url="route('document.export', ['format' => 'csv'])">
+        :export-xls-url="route('document.export', ['format' => 'xlsx'])" :export-csv-url="route('document.export', ['format' => 'csv'])" :export-pdf-url="route('document.export', ['format' => 'pdf'])">
     <x-ob-commandbar table-id="docTable" :total="$documents->total()" :total-label="__('document.item_label')">
         {{-- The cabinet: a wooden frame, one drawer per root folder. Pressing a front slides the drawer open
              (several at once); sub-folders are small drawers that open sideways. --}}

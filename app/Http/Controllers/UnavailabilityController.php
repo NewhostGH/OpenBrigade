@@ -68,6 +68,11 @@ class UnavailabilityController extends Controller
         return $this->export($request, $list, 'csv');
     }
 
+    public function exportPdf(Request $request, UnavailabilityList $list): Response
+    {
+        return $this->export($request, $list, 'pdf');
+    }
+
     private function export(Request $request, UnavailabilityList $list, string $format): Response
     {
         $service = new TableExportService;
@@ -75,9 +80,11 @@ class UnavailabilityController extends Controller
         $items = $this->buildFilteredQuery($request, $list)->get();
         $filename = 'Absences_'.date('Ymd');
 
-        return $format === 'csv'
-            ? $service->toCsv($columns, $items, $filename)
-            : $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Absences', 'freezeHeader' => true]);
+        return match ($format) {
+            'csv' => $service->toCsv($columns, $items, $filename),
+            'pdf' => $service->toPdf($columns, $items, $filename, 'Absences'),
+            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Absences', 'freezeHeader' => true]),
+        };
     }
 
     /**

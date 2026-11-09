@@ -232,6 +232,12 @@ class DutyController extends Controller
         return $this->exportOnCall($request, $list, 'csv');
     }
 
+    /** The month's on-call roster as a PDF. */
+    public function exportOnCallPdf(Request $request, OnCallList $list)
+    {
+        return $this->exportOnCall($request, $list, 'pdf');
+    }
+
     private function exportOnCall(Request $request, OnCallList $list, string $format)
     {
         [$month, $year] = $this->onCallPeriod($request);
@@ -241,9 +247,11 @@ class DutyController extends Controller
         $items = $this->listSearch($this->buildOnCallQuery($request), $list, $request, fn ($q) => $q->orderBy('a.AS_DEBUT'))->get();
         $filename = 'Astreintes_'.sprintf('%04d-%02d', $year, $month);
 
-        return $format === 'csv'
-            ? $service->toCsv($columns, $items, $filename)
-            : $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Astreintes', 'freezeHeader' => true]);
+        return match ($format) {
+            'csv' => $service->toCsv($columns, $items, $filename),
+            'pdf' => $service->toPdf($columns, $items, $filename, 'Astreintes'),
+            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Astreintes', 'freezeHeader' => true]),
+        };
     }
 
     private function onCallColumns(): array

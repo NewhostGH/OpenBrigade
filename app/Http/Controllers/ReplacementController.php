@@ -169,6 +169,11 @@ class ReplacementController extends Controller
         return $this->export($request, $list, 'csv');
     }
 
+    public function exportPdf(Request $request, ReplacementList $list)
+    {
+        return $this->export($request, $list, 'pdf');
+    }
+
     private function export(Request $request, ReplacementList $list, string $format)
     {
         $service = new TableExportService;
@@ -176,9 +181,11 @@ class ReplacementController extends Controller
         $items = $this->buildFilteredQuery($request, $list)->get();
         $filename = 'Remplacements_'.date('Ymd');
 
-        return $format === 'csv'
-            ? $service->toCsv($columns, $items, $filename)
-            : $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Remplacements', 'freezeHeader' => true]);
+        return match ($format) {
+            'csv' => $service->toCsv($columns, $items, $filename),
+            'pdf' => $service->toPdf($columns, $items, $filename, 'Remplacements'),
+            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Remplacements', 'freezeHeader' => true]),
+        };
     }
 
     private function remplacementColumns(): array

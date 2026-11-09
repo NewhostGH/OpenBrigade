@@ -508,6 +508,12 @@ class PersonnelController extends Controller
         return $this->exportQualifications($request, $list, 'csv');
     }
 
+    /** The searched qualifications list as a PDF. */
+    public function exportQualificationsPdf(Request $request, QualificationList $list)
+    {
+        return $this->exportQualifications($request, $list, 'pdf');
+    }
+
     private function exportQualifications(Request $request, QualificationList $list, string $format)
     {
         $service = new TableExportService;
@@ -515,9 +521,11 @@ class PersonnelController extends Controller
         $items = $this->buildQualificationsQuery($request, $list)->get();
         $filename = 'Qualifications_'.date('Ymd');
 
-        return $format === 'csv'
-            ? $service->toCsv($columns, $items, $filename)
-            : $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Qualifications', 'freezeHeader' => true]);
+        return match ($format) {
+            'csv' => $service->toCsv($columns, $items, $filename),
+            'pdf' => $service->toPdf($columns, $items, $filename, 'Compétences'),
+            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Qualifications', 'freezeHeader' => true]),
+        };
     }
 
     private function qualificationsColumns(): array
@@ -1312,6 +1320,16 @@ class PersonnelController extends Controller
             ->with(['section'])->get(self::LIST_SELECT);
 
         return $service->toCsv($columns, $items, 'Personnel_'.date('Ymd'));
+    }
+
+    public function exportPdf(Request $request, PersonnelList $list)
+    {
+        $service = new TableExportService;
+        $columns = $this->exportColumns($list, $this->personnelColumns());
+        $items = $this->listSearch($this->scopedQuery($request), $list, $request, fn ($q) => $q->orderBy('pompier.P_NOM'))
+            ->with(['section'])->get(self::LIST_SELECT);
+
+        return $service->toPdf($columns, $items, 'Personnel_'.date('Ymd'), 'Personnel');
     }
 
     public function exportEmailList(Request $request): Response

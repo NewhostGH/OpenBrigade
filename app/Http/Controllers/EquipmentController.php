@@ -163,6 +163,11 @@ class EquipmentController extends Controller
         return $this->export($request, $list, 'csv');
     }
 
+    public function exportPdf(Request $request, EquipmentList $list)
+    {
+        return $this->export($request, $list, 'pdf');
+    }
+
     private function export(Request $request, EquipmentList $list, string $format)
     {
         $service = new TableExportService;
@@ -170,9 +175,11 @@ class EquipmentController extends Controller
         $items = $this->buildFilteredQuery($request, $list)->get();
         $filename = 'Materiel_'.date('Ymd');
 
-        return $format === 'csv'
-            ? $service->toCsv($columns, $items, $filename)
-            : $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Matériel', 'freezeHeader' => true]);
+        return match ($format) {
+            'csv' => $service->toCsv($columns, $items, $filename),
+            'pdf' => $service->toPdf($columns, $items, $filename, 'Matériel'),
+            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Matériel', 'freezeHeader' => true]),
+        };
     }
 
     private function equipmentColumns(): array

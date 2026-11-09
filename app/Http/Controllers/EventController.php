@@ -131,6 +131,12 @@ class EventController extends Controller
         return $this->exportList($request, $list, 'csv');
     }
 
+    /** The searched event list as a PDF. */
+    public function exportListPdf(Request $request, EventList $list)
+    {
+        return $this->exportList($request, $list, 'pdf');
+    }
+
     private function exportList(Request $request, EventList $list, string $format)
     {
         $service = new TableExportService;
@@ -138,9 +144,11 @@ class EventController extends Controller
         $items = $this->buildFilteredQuery($request, $list)->get();
         $filename = 'Evenements_'.date('Ymd');
 
-        return $format === 'csv'
-            ? $service->toCsv($columns, $items, $filename)
-            : $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Événements', 'freezeHeader' => true]);
+        return match ($format) {
+            'csv' => $service->toCsv($columns, $items, $filename),
+            'pdf' => $service->toPdf($columns, $items, $filename, 'Activités'),
+            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Événements', 'freezeHeader' => true]),
+        };
     }
 
     private static function typeIcon(string $code): string
