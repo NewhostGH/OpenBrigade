@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\UsesListSearch;
+use App\Services\AbsenceDecisionService;
 use App\Services\ListSearch\Lists\UnavailabilityList;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
@@ -42,15 +43,14 @@ class UnavailabilityController extends Controller
     {
         $user = auth()->user();
         $canManage = (bool) $user->hasPermission(12);
-        $items = $this->buildFilteredQuery($request, $list)->paginate(30)->withQueryString();
+        $items = $this->buildFilteredQuery($request, $list)->paginate($this->perPage($request, 25))->withQueryString();
         $columns = $this->indispoColumns($canManage, (int) $user->P_ID);
 
         return view('unavailability.index', [
             'items' => $items,
-            'tab' => (string) $request->string('tab', 'section'), // section | mine
-            'status' => (string) $request->string('status', 'pending'), // pending | accepted | all
             'canManage' => $canManage,
             'searchList' => $list,
+            'perPage' => $this->perPage($request, 25),
             // The row actions are not a list field: always last.
             'columns' => [...$this->shownColumns($list, $columns), ...array_filter($columns, fn ($c) => $c['key'] === 'actions')],
         ]);
@@ -81,17 +81,12 @@ class UnavailabilityController extends Controller
     }
 
     /**
-     * Current and future absences of the member's section (or their own),
-     * by the status tabs, then the list search (D2.4h).
+     * Current and future absences with the list search (D2.4h; « Concerne »
+     * and the status are criteria since D2.7).
      */
     private function buildFilteredQuery(Request $request, UnavailabilityList $list): Builder
     {
-        $user = auth()->user();
-        $sectionId = (int) $user->P_SECTION;
-        $pid = (int) $user->P_ID;
-
-        $tab = (string) $request->string('tab', 'section');
-        $status = (string) $request->string('status', 'pending');
+        $pid = (int) auth()->user()->P_ID;
 
         $query = DB::table('indisponibilite as i')
             ->leftJoin('pompier as p', 'i.P_ID', '=', 'p.P_ID')
@@ -103,17 +98,11 @@ class UnavailabilityController extends Controller
                 'ti.TI_LIBELLE', 'p.P_SECTION', 'p.P_PRENOM', 'p.P_NOM',
             );
 
-        if ($tab === 'mine') {
-            $query->where('i.P_ID', $pid);
-        } else {
-            $query->where('p.P_SECTION', $sectionId);
+        // Never wider than the member's visible sections (plus their own absences).
+        $scope = app(SectionScopeService::class)->resolveScope(null);
+        if ($scope !== null) {
+            $query->where(fn ($w) => $w->whereIn('p.P_SECTION', $scope)->orWhere('i.P_ID', $pid));
         }
-
-        match ($status) {
-            'pending' => $query->where('i.I_STATUS', 'ATT'),
-            'accepted' => $query->where('i.I_STATUS', 'VAL'),
-            default => null,
-        };
 
         // Only current/future absences.
         $query->where(function ($q) {
@@ -209,7 +198,7 @@ class UnavailabilityController extends Controller
     }
 
     /** Accept or reject a pending absence (permission 12). */
-    public function decide(Request $request, int $code): RedirectResponse
+    public function decide(Request $request, int $code, AbsenceDecisionService $decisions): RedirectResponse
     {
         $validated = $request->validate([
             'decision' => ['required', 'in:accept,reject'],
@@ -217,46 +206,19 @@ class UnavailabilityController extends Controller
 
         $absence = $this->findManageable($code);
         // Nobody validates or refuses their own absence.
-        abort_if((int) $absence->P_ID === (int) auth()->user()->P_ID, 403);
-
-        if ($validated['decision'] === 'accept') {
-            DB::table('indisponibilite')->where('I_CODE', $code)->update([
-                'I_STATUS' => 'VAL',
-                'I_ACCEPT' => now(),
-                'I_STATUS_BY' => (int) auth()->user()->P_ID,
-            ]);
-            $this->markParticipationsAbsent($absence);
-            $this->coherence->syncAbsence($absence);
-        } else {
-            DB::table('indisponibilite')->where('I_CODE', $code)->update([
-                'I_STATUS' => 'REF',
-                'I_ACCEPT' => null,
-                'I_STATUS_BY' => (int) auth()->user()->P_ID,
-            ]);
-        }
+        abort_unless($decisions->canDecide(auth()->user(), $absence), 403);
+        $decisions->decide($absence, $validated['decision'], auth()->user());
 
         return back()->with('success', __('unavailability.'.($validated['decision'] === 'accept' ? 'accepted' : 'rejected')));
     }
 
     /** Cancel an absence (own, or any in section with permission 12). */
-    public function cancel(Request $request, int $code): RedirectResponse
+    public function cancel(Request $request, int $code, AbsenceDecisionService $decisions): RedirectResponse
     {
-        $absence = DB::table('indisponibilite as i')
-            ->leftJoin('pompier as p', 'i.P_ID', '=', 'p.P_ID')
-            ->where('i.I_CODE', $code)
-            ->select('i.*', 'p.P_SECTION')
-            ->first();
+        $absence = $decisions->find($code);
         abort_if($absence === null, 404);
-
-        $self = (int) auth()->user()->P_ID;
-        $isSelf = (int) $absence->P_ID === $self;
-        $canManage = auth()->user()->hasPermissionInSection(12, $absence->P_SECTION !== null ? (int) $absence->P_SECTION : null);
-        abort_unless($isSelf || $canManage, 403);
-
-        DB::table('indisponibilite')->where('I_CODE', $code)->update([
-            'I_CANCEL' => now(),
-            'I_STATUS' => 'ANN',
-        ]);
+        abort_unless($decisions->canCancel(auth()->user(), $absence), 403);
+        $decisions->cancel($absence);
 
         return back()->with('success', __('unavailability.cancelled'));
     }
@@ -310,32 +272,6 @@ class UnavailabilityController extends Controller
         );
 
         return $absence;
-    }
-
-    /**
-     * When a full-day absence is accepted, excuse the person from any activities
-     * they were signed up for within the absence window (mirrors the legacy
-     * behaviour of clearing the duty board).
-     */
-    private function markParticipationsAbsent(object $absence): void
-    {
-        if ((int) $absence->I_JOUR_COMPLET !== 1) {
-            return;
-        }
-
-        $codes = DB::table('evenement_horaire')
-            ->whereBetween('EH_DATE_DEBUT', [$absence->I_DEBUT, $absence->I_FIN ?: $absence->I_DEBUT])
-            ->where('EH_DATE_DEBUT', '>=', now()->toDateString())
-            ->pluck('E_CODE');
-
-        if ($codes->isEmpty()) {
-            return;
-        }
-
-        DB::table('evenement_participation')
-            ->where('P_ID', (int) $absence->P_ID)
-            ->whereIn('E_CODE', $codes)
-            ->update(['EP_ABSENT' => 1, 'EP_EXCUSE' => 1, 'EP_REMINDER' => 0]);
     }
 
     /** @return array<int, array<string, mixed>> */

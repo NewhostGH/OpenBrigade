@@ -87,13 +87,13 @@ test('the list shows the list search and the active members', function () {
         ->assertSee('ALBERT')->assertSee('BERNARD')->assertDontSee('CARON');
 });
 
-test('criteria narrow the list and the position toggle survives a search', function () {
+test('criteria narrow the list; the position is a criterion with « Actif » by default', function () {
     $this->get('/personnel?'.http_build_query(['c' => [['f' => 'city', 'o' => 'is', 'v' => 'Lyon']]]))
-        ->assertOk()->assertSee('ALBERT')->assertDontSee('BERNARD');
-    $this->get('/personnel?'.http_build_query(['position' => 'all', 'c' => [['f' => 'city', 'o' => 'is', 'v' => 'Lyon']]]))
-        ->assertOk()->assertSee('ALBERT')->assertSee('CARON')
-        ->assertSee('<input type="hidden" name="position" value="all">', false)
-        ->assertSee('<input type="hidden" name="c[0][f]" value="city">', false);
+        ->assertOk()->assertSee('ALBERT')->assertSee('CARON')->assertDontSee('BERNARD');
+    $this->get('/personnel?'.http_build_query(['c' => [['f' => 'etat', 'o' => 'is', 'v' => 'archive']]]))
+        ->assertOk()->assertSee('CARON')->assertDontSee('ALBERT');
+    // « Effacer » (cs=1, no criteria): everybody, defaults off.
+    $this->get('/personnel?cs=1')->assertOk()->assertSee('CARON')->assertSee('ALBERT');
 });
 
 test('the sort header order is the list search sort', function () {
@@ -109,4 +109,31 @@ test('the CSV export follows the search and the shown columns', function () {
 
     expect($csv)->toContain('BERNARD Bruno')->toContain('Nancy');
     expect(str_contains($csv, 'ALBERT'))->toBeFalse()->and(str_contains($csv, 'Matricule'))->toBeFalse();
+});
+
+test('the criteria card opens folded with the active criteria in words', function () {
+    $html = $this->get('/personnel')->assertOk()
+        ->assertSee(__('list_search.filtered'))
+        ->assertSee('Position est Actif · ET Statut n&#039;est pas', false)
+        ->getContent();
+    expect($html)->toMatch('/<details class="ob-ls-body" data-ob-ls-body\s*>/');
+
+    $this->get('/personnel?cs=1')->assertOk()
+        ->assertSee(__('list_search.no_criteria'))
+        ->assertSee('data-ob-ls-body  open', false);
+});
+
+test('mass actions: modify a field; « Archiver » archives, never one’s own account', function () {
+    DB::table('pompier')->insert(['P_ID' => 7, 'P_NOM' => 'MOI', 'P_PRENOM' => 'test', 'P_STATUT' => 'BEN', 'P_SECTION' => 1]);
+
+    $this->post(route('list-search.bulk', 'personnel'), ['bulk' => 'update', 'ids' => [1, 2], 'field' => 'city', 'value' => ['city' => 'Valence'], 'back' => '/personnel'])
+        ->assertRedirect('/personnel');
+    expect(DB::table('pompier')->whereIn('P_ID', [1, 2])->pluck('P_CITY')->unique()->all())->toBe(['Valence']);
+
+    $this->post(route('list-search.bulk', 'personnel'), ['bulk' => 'delete', 'ids' => [1, 7], 'back' => '/personnel'])
+        ->assertSessionHas('success', trans_choice('personnel.bulk_archive_done', 1, ['count' => 1]));
+    expect(DB::table('pompier')->where('P_ID', 1)->value('P_OLD_MEMBER'))->toEqual(1)
+        ->and(DB::table('pompier')->where('P_ID', 1)->value('P_FIN'))->not->toBeNull()
+        ->and(DB::table('pompier')->where('P_ID', 7)->value('P_OLD_MEMBER'))->toEqual(0)
+        ->and(DB::table('pompier')->count())->toBe(4);
 });

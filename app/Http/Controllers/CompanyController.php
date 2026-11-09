@@ -120,11 +120,12 @@ class CompanyController extends Controller
 
     public function index(Request $request, CompanyList $list): View
     {
-        $items = $this->buildFilteredQuery($request, $list)->paginate(50)->withQueryString();
+        $items = $this->buildFilteredQuery($request, $list)->paginate($this->perPage($request))->withQueryString();
 
         return view('company.index', [
             'items' => $items,
             'searchList' => $list,
+            'perPage' => $this->perPage($request),
             'columns' => $this->shownColumns($list, $this->companyColumns()),
         ]);
     }

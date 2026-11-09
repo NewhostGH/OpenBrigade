@@ -7,6 +7,7 @@ use App\Services\ListSearch\ListField;
 use App\Services\ListSearch\ListPreferenceService;
 use App\Services\ListSearch\ListSearchService;
 use App\Services\SectionScopeService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\View\Component;
 use Illuminate\View\View;
@@ -34,6 +35,9 @@ class ObListSearch extends Component
     /** @var list<array{f: string, o: string, v: string, l: string}> */
     public array $rows = [];
 
+    /** @var list<string> active criteria in words, for the folded card (D2.8) */
+    public array $summary = [];
+
     /** @var list<array{key: string, label: string, shown: bool}> */
     public array $columns = [];
 
@@ -52,6 +56,9 @@ class ObListSearch extends Component
     /** Current path + query, where saving and picking come back to. */
     public string $back;
 
+    /** « Effacer »: the list with no criteria at all (`cs=1`: defaults off), page params kept. */
+    public string $clearUrl;
+
     /** @var array<string, string> page params carried by the form and the exports */
     public array $kept = [];
 
@@ -68,14 +75,15 @@ class ObListSearch extends Component
         array $keep = [],
     ) {
         // Page params outside the search (a toggle, a period…) survive a search.
-        foreach ($keep as $name) {
+        foreach (array_unique([...$keep, 'perPage']) as $name) {
             $value = $request->input($name);
             if (is_scalar($value) && (string) $value !== '') {
                 $this->kept[$name] = (string) $value;
             }
         }
         // Exports follow the current search and sort (the list applies them).
-        $keep = $this->kept + array_filter([
+        // `cs=1` (criteria set by the user) is kept: it turns the list's default criteria off.
+        $keep = $this->kept + ($request->has('cs') ? ['cs' => 1] : []) + array_filter([
             'c' => $request->input('c'),
             'sort' => $request->input('sort'),
             'dir' => $request->input('dir'),
@@ -100,7 +108,7 @@ class ObListSearch extends Component
             }
             $this->fields[] = [
                 'key' => $field->key,
-                'label' => self::label($field->label),
+                'label' => $search->fieldName($list, $field),
                 'type' => $field->type,
                 'ops' => collect($field->operators())->mapWithKeys(fn ($op) => [$op => __("list_search.op_{$op}")])->all(),
                 'options' => $field->type === ListField::BOOL
@@ -110,21 +118,37 @@ class ObListSearch extends Component
         }
 
         $this->rows = $search->criteria($list, $request);
+        $byKey = collect($this->fields)->keyBy('key');
+        foreach ($this->rows as $i => $row) {
+            $field = $byKey[$row['f']] ?? null;
+            if ($field === null) {
+                continue;
+            }
+            $value = match (true) {
+                in_array($row['o'], ['empty', 'not_empty'], true) => '',
+                isset($field['options'][$row['v']]) => trim($field['options'][$row['v']], " \u{00A0}"),
+                $field['type'] === ListField::DATE => Carbon::parse($row['v'])->format('d/m/Y'),
+                default => '« '.$row['v'].' »',
+            };
+            $this->summary[] = trim(($i > 0 ? __('list_search.link_'.$row['l']).' ' : '')
+                .$field['label'].' '.($field['ops'][$row['o']] ?? $row['o']).' '.$value);
+        }
 
         $shown = $prefs->columns($list, $pid);
         $all = $search->fieldMap($list);
         foreach ($shown as $k) {
-            $this->columns[] = ['key' => $k, 'label' => self::label($all[$k]->label), 'shown' => true];
+            $this->columns[] = ['key' => $k, 'label' => $search->fieldName($list, $all[$k]), 'shown' => true];
         }
         foreach ($all as $k => $field) {
-            if (! in_array($k, $shown, true)) {
-                $this->columns[] = ['key' => $k, 'label' => self::label($field->label), 'shown' => false];
+            if ($field->showable && ! in_array($k, $shown, true)) {
+                $this->columns[] = ['key' => $k, 'label' => $search->fieldName($list, $field), 'shown' => false];
             }
         }
 
         $this->saved = $prefs->savedSearches($list, $pid, $scope->baseVisibleSectionIds());
         $this->sort = is_string($request->input('sort')) ? $request->input('sort') : null;
         $this->dir = $request->input('dir') === 'desc' ? 'desc' : ($this->sort ? 'asc' : null);
+        $this->clearUrl = $action.(str_contains($action, '?') ? '&' : '?').http_build_query($this->kept + ['cs' => 1]);
         $this->back = '/'.ltrim($request->path(), '/').($request->getQueryString() ? '?'.$request->getQueryString() : '');
     }
 

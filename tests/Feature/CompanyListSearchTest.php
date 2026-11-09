@@ -87,3 +87,22 @@ test('the CSV export follows the search and the shown columns', function () {
     expect($csv)->toContain('Mairie de Lyon')->toContain('M. Durand');
     expect(str_contains($csv, 'Club'))->toBeFalse()->and(str_contains($csv, 'Ville'))->toBeFalse();
 });
+
+test('mass actions: modify a field, delete detaches members and activities', function () {
+    Schema::table('company', fn ($t) => $t->integer('C_PARENT')->nullable());
+    Schema::create('pompier', fn ($t) => [$t->integer('P_ID'), $t->integer('C_ID')->default(0)]);
+    Schema::create('evenement', fn ($t) => [$t->integer('E_CODE'), $t->integer('C_ID')->nullable()]);
+    Schema::create('company_role', fn ($t) => $t->integer('C_ID'));
+    DB::table('pompier')->insert(['P_ID' => 5, 'C_ID' => 2]);
+
+    $this->post(route('list-search.bulk', 'company'), ['bulk' => 'update', 'ids' => [1, 2], 'field' => 'ville', 'value' => ['ville' => 'Vienne'], 'back' => '/companies']);
+    expect(DB::table('company')->whereIn('C_ID', [1, 2])->pluck('C_CITY')->unique()->all())->toBe(['Vienne']);
+
+    $this->post(route('list-search.bulk', 'company'), ['bulk' => 'delete', 'ids' => [2], 'back' => '/companies']);
+    expect(DB::table('company')->pluck('C_ID')->all())->toBe([1, 3])
+        ->and(DB::table('pompier')->value('C_ID'))->toEqual(0);
+
+    foreach (['pompier', 'evenement', 'company_role'] as $t) {
+        Schema::dropIfExists($t);
+    }
+});

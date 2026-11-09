@@ -2,14 +2,18 @@
 
 namespace App\Services\ListSearch\Lists;
 
+use App\Models\User;
+use App\Services\ListSearch\HasBulkActions;
 use App\Services\ListSearch\ListDefinition;
 use App\Services\ListSearch\ListField;
+use App\Services\OnCallService;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Astreintes list under the month board (UI plan D2.4m). Field keys match the
  * column keys of DutyController::onCallColumns(); the month stays a page toggle.
  */
-class OnCallList implements ListDefinition
+class OnCallList implements HasBulkActions, ListDefinition
 {
     public function key(): string
     {
@@ -29,5 +33,55 @@ class OnCallList implements ListDefinition
     public function defaultColumns(): array
     {
         return ['debut', 'fin', 'personnel', 'role'];
+    }
+
+    public function bulkPermission(): int
+    {
+        return 26;
+    }
+
+    /** « Modifier » = the role (dates carry times: edited one by one). */
+    public function bulkFields(): array
+    {
+        return [new ListField('role', 'a.GP_ID', 'duty.on_call_col_role', ListField::ENUM,
+            app(OnCallService::class)->roles()->map(fn ($name) => (string) $name)->all())];
+    }
+
+    public function bulkUpdate(array $ids, string $field, string $value, User $user): int
+    {
+        if ($field !== 'role' || $value === '') {
+            return 0;
+        }
+        $count = 0;
+        foreach ($this->editable($ids, $user) as $entry) {
+            $count += DB::table('astreinte')->where('AS_ID', $entry->AS_ID)->update(['GP_ID' => (int) $value]);
+        }
+
+        return $count;
+    }
+
+    public function bulkDelete(array $ids, User $user): int
+    {
+        $service = app(OnCallService::class);
+        $entries = $this->editable($ids, $user);
+        foreach ($entries as $entry) {
+            $service->delete($entry);
+        }
+
+        return count($entries);
+    }
+
+    /**
+     * Entries the user may change (OnCallService::canEdit: permission 26 in their section).
+     *
+     * @param  list<int|string>  $ids
+     * @return list<\stdClass>
+     */
+    private function editable(array $ids, User $user): array
+    {
+        $service = app(OnCallService::class);
+
+        return array_values(array_filter(array_map(fn ($id) => $service->entry((int) $id), $ids),
+            fn ($e) => $e !== null && $service->canEdit($user, $e)));
     }
 }

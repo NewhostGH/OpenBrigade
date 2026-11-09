@@ -16,11 +16,12 @@
 
     <x-ob-list-search :list="$searchList" :action="route('vehicle.index')"
         :export-xls-url="route('vehicle.export.xls')" :export-csv-url="route('vehicle.export.csv')">
-        <x-ob-commandbar table-id="vehiculeTable" :total="$items->total()" :total-label="__('vehicle.item_label')">
+        <x-ob-commandbar table-id="vehiculeTable" :per-page="$perPage" :total="$items->total()" :total-label="__('vehicle.item_label')">
             <x-ob-table :columns="$columns" :items="$items" storage-key="vehiculeColsV3" :current-order="request('sort')"
                 row-url-pattern="/vehicles/{V_ID}" :row-actions="[
                         ['url' => '/vehicles/{V_ID}', 'icon' => 'fas fa-eye', 'title' => __('vehicle.row_action_view')],
-                    ]" :show-select="false" table-id="vehiculeTable" />
+                    ]" :show-select="true" select-id-field="V_ID" table-id="vehiculeTable" />
+            <x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'vehiculeTable'])</x-slot:actions>
             <x-slot:pagination>{{ $items->links() }}</x-slot:pagination>
         </x-ob-commandbar>
     </x-ob-list-search>

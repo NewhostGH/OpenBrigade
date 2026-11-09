@@ -52,6 +52,38 @@
         white-space: nowrap;
     }
 
+    /* D2.9: every mass action in one panel, a column of full-width buttons. */
+    .ob-commandbar-actions-panel {
+        min-width: 14rem;
+        padding: 0.4rem;
+    }
+
+    .ob-commandbar-actions-panel > :where(.btn, form, .btn-group) {
+        display: flex;
+        width: 100%;
+        margin-bottom: 0.25rem;
+    }
+
+    .ob-commandbar-actions-panel :where(.btn) {
+        justify-content: flex-start;
+        width: 100%;
+        text-align: left;
+    }
+
+    .ob-bulk-edit > summary {
+        list-style: none;
+    }
+
+    .ob-bulk-edit > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .ob-bulk-edit[open] {
+        margin-bottom: 0.4rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 1px dashed var(--ob-sheet-rule);
+    }
+
     .ob-commandbar-right .pagination {
         margin-bottom: 0;
     }

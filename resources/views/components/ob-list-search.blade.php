@@ -8,6 +8,7 @@
          one criterion per dotted line below. ───────────────────────────── --}}
     <form method="GET" action="{{ $action }}" class="ob-ls-card" role="search" aria-label="{{ __('list_search.criteria') }}">
         <i class="fas fa-paperclip ob-ls-clip" aria-hidden="true"></i>
+        <input type="hidden" name="cs" value="1">
         @foreach ($kept as $name => $value)
             <input type="hidden" name="{{ $name }}" value="{{ $value }}">
         @endforeach
@@ -24,7 +25,7 @@
                 <i class="fas fa-magnifying-glass me-1" aria-hidden="true"></i>{{ __('list_search.search') }}
             </button>
             @if ($rows !== [])
-                <a class="btn btn-sm btn-link" href="{{ $action }}">{{ __('list_search.clear') }}</a>
+                <a class="btn btn-sm btn-link" href="{{ $clearUrl }}">{{ __('list_search.clear') }}</a>
             @endif
             <button type="button" class="btn btn-sm btn-outline-secondary" data-ob-ls-panel-toggle
                 aria-expanded="false" aria-controls="ob-ls-panel-{{ $key }}">
@@ -32,17 +33,29 @@
                 <span class="badge text-bg-secondary ms-1">{{ count($saved) }}</span>
             </button>
         </div>
-        <div class="ob-ls-form-head" aria-hidden="true">
-            <span>{{ __('list_search.link_short') }}</span>
-            <span>{{ __('list_search.field') }}</span>
-            <span>{{ __('list_search.operator') }}</span>
-            <span>{{ __('list_search.value') }}</span>
-        </div>
-        <div class="ob-ls-rows" data-ob-ls-cards>
-            @foreach ($rows as $i => $row)
-                @include('components.partials.ob-list-search-row', ['i' => $i, 'row' => $row])
-            @endforeach
-        </div>
+        {{-- D2.8: folded once criteria are set; the summary line shows the list is filtered. --}}
+        <details class="ob-ls-body" data-ob-ls-body @if ($rows === []) open @endif>
+            <summary class="ob-ls-summary">
+                @if ($summary !== [])
+                    <i class="fas fa-filter me-1" aria-hidden="true"></i><strong>{{ __('list_search.filtered') }}</strong>
+                    <span class="ob-ls-summary-text">{{ implode(' · ', $summary) }}</span>
+                @else
+                    <span class="ob-ls-summary-text">{{ __('list_search.no_criteria') }}</span>
+                @endif
+                <span class="ob-ls-summary-edit">{{ __('list_search.edit_criteria') }}</span>
+            </summary>
+            <div class="ob-ls-form-head" aria-hidden="true">
+                <span>{{ __('list_search.link_short') }}</span>
+                <span>{{ __('list_search.field') }}</span>
+                <span>{{ __('list_search.operator') }}</span>
+                <span>{{ __('list_search.value') }}</span>
+            </div>
+            <div class="ob-ls-rows" data-ob-ls-cards>
+                @foreach ($rows as $i => $row)
+                    @include('components.partials.ob-list-search-row', ['i' => $i, 'row' => $row])
+                @endforeach
+            </div>
+        </details>
     </form>
 
     {{-- One template per field: operator select + value control, cloned on field change. --}}

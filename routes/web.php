@@ -44,6 +44,7 @@ use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\GeolocationController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Legacy\LegacyBridgeController;
+use App\Http\Controllers\ListBulkController;
 use App\Http\Controllers\ListSearchController;
 use App\Http\Controllers\LoginBannerController;
 use App\Http\Controllers\MainCouranteController;
@@ -840,6 +841,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/searches/{id}', [ListSearchController::class, 'apply'])->whereNumber('id')->name('apply');
         Route::post('/searches/{id}/default', [ListSearchController::class, 'star'])->whereNumber('id')->name('star');
         Route::delete('/searches/{id}', [ListSearchController::class, 'destroy'])->whereNumber('id')->name('destroy');
+        // Mass « Modifier » / « Supprimer » (D2.10): the list's own permission is checked inside.
+        Route::post('/bulk', ListBulkController::class)->name('bulk');
     });
     Route::get('/dev/gallery', [GalleryController::class, 'index'])->name('dev.gallery')->middleware('permission:0');
     Route::post('/preferences/ui', [UiPreferenceController::class, 'update'])->name('preferences.ui')->middleware(['permission:0', 'throttle:60,1']);

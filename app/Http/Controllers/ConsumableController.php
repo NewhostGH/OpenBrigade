@@ -100,19 +100,19 @@ class ConsumableController extends Controller
 
     public function index(Request $request, ConsumableList $list): View
     {
-        $items = $this->buildFilteredQuery($request, $list)->paginate(50)->withQueryString();
+        $items = $this->buildFilteredQuery($request, $list)->paginate($this->perPage($request))->withQueryString();
 
         return view('consumable.index', [
             'items' => $items,
             'searchList' => $list,
-            'alert' => $request->boolean('alert'),
+            'perPage' => $this->perPage($request),
             'columns' => $this->shownColumns($list, $this->consommableColumns()),
         ]);
     }
 
     /**
      * Section-scoped consumable query shared by the list and the exports: list
-     * search criteria and sort (D2.4c), plus the « Alertes seulement » toggle.
+     * search criteria and sort (D2.4c; « En alerte » is a criterion since D2.7).
      */
     private function buildFilteredQuery(Request $request, ConsumableList $list): Builder
     {
@@ -135,13 +135,6 @@ class ConsumableController extends Controller
                 END as alert_level", [$today, $soon]);
 
         $this->sectionScope->apply($query, 'c.S_ID', null);
-
-        if ($request->boolean('alert')) {
-            $query->where(function ($q) use ($soon): void {
-                $q->where(fn ($d) => $d->whereNotNull('c.C_DATE_PEREMPTION')->where('c.C_DATE_PEREMPTION', '<=', $soon))
-                    ->orWhere(fn ($m) => $m->where('c.C_MINIMUM', '>', 0)->whereColumn('c.C_NOMBRE', '<', 'c.C_MINIMUM'));
-            });
-        }
 
         return $this->listSearch($query, $list, $request,
             fn ($q) => $q->orderBy('tc.TC_DESCRIPTION')->orderBy('c.C_DESCRIPTION'));

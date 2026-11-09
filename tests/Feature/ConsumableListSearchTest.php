@@ -81,12 +81,13 @@ test('the list shows the list search, every item and its status', function () {
         ->assertSee(__('consumable.status_low'));
 });
 
-test('criteria narrow the list and the alert toggle survives a search', function () {
+test('criteria narrow the list, « En alerte » included', function () {
     $this->get('/consumables?'.http_build_query(['c' => [['f' => 'type', 'o' => 'is', 'v' => '2']]]))
         ->assertOk()->assertSee('Gants nitrile')->assertDontSee('Compresses stériles');
-    $this->get('/consumables?alert=1')
-        ->assertOk()->assertSee('Compresses stériles')->assertDontSee('Gants nitrile')
-        ->assertSee('<input type="hidden" name="alert" value="1">', false);
+    $this->get('/consumables?'.http_build_query(['c' => [['f' => 'alerte', 'o' => 'is', 'v' => '1']]]))
+        ->assertOk()->assertSee('Compresses stériles')->assertDontSee('Gants nitrile');
+    $this->get('/consumables?'.http_build_query(['c' => [['f' => 'alerte', 'o' => 'is', 'v' => '0']]]))
+        ->assertOk()->assertSee('Gants nitrile')->assertDontSee('Compresses stériles');
 });
 
 test('the sort header order is the list search sort', function () {
@@ -97,8 +98,26 @@ test('the sort header order is the list search sort', function () {
 test('the CSV export follows the search and the shown columns', function () {
     $this->post(route('list-search.columns', 'consumable'), ['order' => ['description', 'statut'], 'show' => ['description', 'statut'], 'back' => '/consumables']);
 
-    $csv = $this->get('/consumables/export/csv?alert=1')->assertOk()->streamedContent();
+    $csv = $this->get('/consumables/export/csv?'.http_build_query(['c' => [['f' => 'alerte', 'o' => 'is', 'v' => '1']]]))->assertOk()->streamedContent();
 
     expect($csv)->toContain('Description')->toContain('Compresses')->toContain(__('consumable.status_low'));
     expect(str_contains($csv, 'nitrile'))->toBeFalse()->and(str_contains($csv, 'Lieu'))->toBeFalse();
+});
+
+test('mass actions: modify a field, delete keeping the movements', function () {
+    Schema::table('type_consommable', fn ($t) => $t->integer('TC_PEREMPTION')->default(0));
+    Schema::create('evenement_consommable', function ($t): void {
+        $t->integer('E_CODE');
+        $t->integer('C_ID');
+    });
+    DB::table('evenement_consommable')->insert(['E_CODE' => 5, 'C_ID' => 1]);
+
+    $this->post(route('list-search.bulk', 'consumable'), ['bulk' => 'update', 'ids' => [1, 2], 'field' => 'minimum', 'value' => ['minimum' => '5'], 'back' => '/consumables']);
+    expect(DB::table('consommable')->pluck('C_MINIMUM')->unique()->all())->toEqual([5]);
+
+    $this->post(route('list-search.bulk', 'consumable'), ['bulk' => 'delete', 'ids' => [1], 'back' => '/consumables']);
+    expect(DB::table('consommable')->pluck('C_ID')->all())->toBe([2])
+        ->and(DB::table('evenement_consommable')->value('C_ID'))->toEqual(0);
+
+    Schema::dropIfExists('evenement_consommable');
 });

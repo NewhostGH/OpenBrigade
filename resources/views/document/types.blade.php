@@ -14,9 +14,10 @@
 </x-ob-breadcrumb>
 
 <x-ob-list-search :list="$searchList" :action="route('document.types')">
-    <x-ob-commandbar table-id="docTypeTable" :total="$types->count()" :total-label="__('document.types_item_label')" :show-sel-count="false">
-        <x-ob-table :columns="$columns" :items="$types" table-id="docTypeTable" storage-key="docTypeColsV3" :current-order="request('sort')"
+    <x-ob-commandbar table-id="docTypeTable" :total="$types->count()" :total-label="__('document.types_item_label')">
+        <x-ob-table :columns="$columns" :items="$types" table-id="docTypeTable" storage-key="docTypeColsV3" :show-select="true" select-id-field="TD_CODE" :current-order="request('sort')"
             empty-text="{{ __('document.types_empty') }}"/>
+        <x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'docTypeTable'])</x-slot:actions>
     </x-ob-commandbar>
 </x-ob-list-search>
 

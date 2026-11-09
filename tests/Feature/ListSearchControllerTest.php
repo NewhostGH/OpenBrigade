@@ -89,7 +89,7 @@ test('a search is saved, applied with its columns, and deleted by its owner only
     expect($row->S_ID)->toBe(1)->and($row->share)->toBe('section');
 
     $this->get(route('list-search.apply', ['gallery', $row->id, 'back' => '/dev/gallery?x=1']))
-        ->assertRedirect('/dev/gallery?'.http_build_query(['c' => [['f' => 'since', 'o' => 'after', 'v' => '2026-01-01', 'l' => 'and']], 'sort' => 'since', 'dir' => 'desc']));
+        ->assertRedirect('/dev/gallery?'.http_build_query(['cs' => 1, 'c' => [['f' => 'since', 'o' => 'after', 'v' => '2026-01-01', 'l' => 'and']], 'sort' => 'since', 'dir' => 'desc']));
 
     $this->actingAs(lsUser(8))->post(route('list-search.star', ['gallery', $row->id]))->assertNotFound();
     $this->actingAs(lsUser(7))->post(route('list-search.star', ['gallery', $row->id]), ['back' => '/dev/gallery'])->assertRedirect('/dev/gallery');

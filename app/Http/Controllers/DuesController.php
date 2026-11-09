@@ -47,7 +47,7 @@ class DuesController extends Controller
 
     public function index(Request $request, DuesList $list, ListPreferenceService $prefs)
     {
-        [$year, $periodeCode, $sectionId, $subsections, $tpId, $paid, $includeOld, $order]
+        [$year, $periodeCode, $sectionId, $subsections, $order]
             = $this->parseFilters($request);
 
         $periodes = DB::table('periode')->orderBy('P_ORDER')->get();
@@ -55,7 +55,7 @@ class DuesController extends Controller
         $periode = $periodes->firstWhere('P_CODE', $periodeCode);
 
         $items = $this->listSearch(
-            $this->buildQuery($year, $periodeCode, $periode, $sectionId, $subsections, $tpId, $paid, $includeOld),
+            $this->buildQuery($year, $periodeCode, $periode, $sectionId, $subsections),
             $list, $request, fn ($q) => $this->applyOrder($q, $order),
         )->get();
 
@@ -66,9 +66,6 @@ class DuesController extends Controller
             'periodeCode' => $periodeCode,
             'sectionId' => $sectionId,
             'subsections' => $subsections,
-            'tpId' => $tpId,
-            'paid' => $paid,
-            'includeOld' => $includeOld,
             'order' => $order,
             'periodes' => $periodes,
             'typesPaiement' => $typesPaiement,
@@ -81,8 +78,9 @@ class DuesController extends Controller
     {
         $year = (int) $request->integer('year', now()->year);
         $periodeCode = (string) $request->string('periode', 'A');
-        $tpId = (int) $request->integer('type_paiement', 0);
         $people = array_filter(array_map('intval', (array) $request->input('people', [])));
+        // Each payment takes the member's own payment mode (the « mode » filter is a criterion since D2.7).
+        $modes = DB::table('pompier')->whereIn('P_ID', $people ?: [0])->pluck('TP_ID', 'P_ID');
         $today = now()->toDateString();
 
         $num = 0;
@@ -126,7 +124,7 @@ class DuesController extends Controller
                     'PERIODE_CODE' => $periodeCode,
                     'PC_DATE' => $datePaid,
                     'MONTANT' => $montant,
-                    'TP_ID' => $tpId ?: 0,
+                    'TP_ID' => (int) ($modes[$pid] ?? 0),
                     'COMMENTAIRE' => $comment,
                     'REMBOURSEMENT' => 0,
                 ]);
@@ -136,7 +134,7 @@ class DuesController extends Controller
             }
         }
 
-        $filters = $request->only(['year', 'periode', 'section', 'subsections', 'type_paiement', 'paid', 'include_old', 'c', 'sort', 'dir']);
+        $filters = $request->only(['year', 'periode', 'section', 'subsections', 'cs', 'c', 'sort', 'dir']);
 
         return redirect()->route('dues.index', $filters)
             ->with('success', "Cotisations enregistrées pour {$num} personne(s). Total : ".Money::format($total));
@@ -144,14 +142,14 @@ class DuesController extends Controller
 
     public function export(Request $request, DuesList $list)
     {
-        [$year, $periodeCode, $sectionId, $subsections, $tpId, $paid, $includeOld, $order]
+        [$year, $periodeCode, $sectionId, $subsections, $order]
             = $this->parseFilters($request);
 
         $periodes = DB::table('periode')->orderBy('P_ORDER')->get();
         $periode = $periodes->firstWhere('P_CODE', $periodeCode);
 
         $rows = $this->listSearch(
-            $this->buildQuery($year, $periodeCode, $periode, $sectionId, $subsections, $tpId, $paid, $includeOld),
+            $this->buildQuery($year, $periodeCode, $periode, $sectionId, $subsections),
             $list, $request, fn ($q) => $this->applyOrder($q, $order),
         )->get();
 
@@ -162,6 +160,7 @@ class DuesController extends Controller
             'section' => [__('dues.col_section'), fn ($r) => $r->S_CODE],
             'entree' => [__('dues.col_entry'), fn ($r) => $r->P_DATE_ENGAGEMENT ? Carbon::parse($r->P_DATE_ENGAGEMENT)->format('d/m/Y') : ''],
             'fin' => [__('dues.col_exit'), fn ($r) => $r->P_FIN ? Carbon::parse($r->P_FIN)->format('d/m/Y') : ''],
+            'mode' => [__('dues.mode_label'), fn ($r) => $r->TP_DESCRIPTION ?? ''],
         ];
         $shown = array_filter(app(ListPreferenceService::class)->columns($list, (int) $request->user()->P_ID), fn ($k) => isset($member[$k]));
         $columns = [
@@ -272,22 +271,18 @@ class DuesController extends Controller
         $periodeCode = (string) $request->string('periode', 'A');
         $sectionId = app(SectionScopeService::class)->sectionFilter($request);
         $subsections = (bool) $request->integer('subsections', 1);
-        $tpId = (string) $request->string('type_paiement', 'ALL');
-        $paid = (string) $request->string('paid', '2');
-        $includeOld = (bool) $request->integer('include_old', 0);
         $order = (string) $request->string('order', 'P_NOM');
 
         if (! in_array($order, self::ALLOWED_ORDERS, true)) {
             $order = 'P_NOM';
         }
 
-        return [$year, $periodeCode, $sectionId, $subsections, $tpId, $paid, $includeOld, $order];
+        return [$year, $periodeCode, $sectionId, $subsections, $order];
     }
 
     private function buildQuery(
         int $year, string $periodeCode, ?object $periode,
-        ?int $sectionId, bool $subsections, mixed $tpId,
-        string $paid, bool $includeOld,
+        ?int $sectionId, bool $subsections,
     ): Builder {
         $query = DB::table('pompier as p')
             ->leftJoin('personnel_cotisation as pc', function ($join) use ($year, $periodeCode) {
@@ -310,22 +305,8 @@ class DuesController extends Controller
 
         app(SectionScopeService::class)->apply($query, 'p.P_SECTION', $sectionId, $subsections);
 
-        if ($tpId !== 'ALL' && is_numeric($tpId)) {
-            $query->where('p.TP_ID', (int) $tpId);
-        }
-
         if ($periode) {
             $this->applyPeriodFilter($query, $periode, $year);
-        }
-
-        if ($paid === '1') {
-            $query->whereNotNull('pc.PC_DATE');
-        } elseif ($paid === '0') {
-            $query->whereNull('pc.PC_DATE');
-        }
-
-        if (! $includeOld) {
-            $query->where('p.P_OLD_MEMBER', 0)->where('p.SUSPENDU', 0);
         }
 
         return $query;

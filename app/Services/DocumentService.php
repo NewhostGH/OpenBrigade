@@ -149,12 +149,12 @@ class DocumentService implements ServiceInterface
      * view never re-implements the security rules. $refine (the list search)
      * adds criteria and the order; without it, newest first.
      */
-    public function documents(User $user, int $sectionId, int $folderId, string $typeCode, ?callable $refine = null): LengthAwarePaginator
+    public function documents(User $user, int $sectionId, int $folderId, string $typeCode, ?callable $refine = null, int $perPage = 25): LengthAwarePaginator
     {
         $query = $this->listingQuery($sectionId, $folderId, $typeCode);
         $refine !== null ? $refine($query) : $query->orderByDesc('d.D_CREATED_DATE');
         $page = $query
-            ->paginate(30)
+            ->paginate($perPage)
             ->withQueryString();
 
         // Warm the ACL cache for this page (folder chain + each document) once.

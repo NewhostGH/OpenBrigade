@@ -73,6 +73,7 @@ beforeEach(function () {
     $scope->shouldReceive('apply')->andReturnUsing(fn ($q) => $q);
     $scope->shouldReceive('baseVisibleSectionIds')->andReturn([1]);
     $scope->shouldReceive('options')->andReturn([]);
+    $scope->shouldReceive('resolveScope')->andReturn([1]);
     app()->instance(SectionScopeService::class, $scope);
 
     /** @var User&MockInterface $user */
@@ -97,10 +98,11 @@ test('the list shows the list search and my replacements', function () {
         ->assertSee('Paul DURAND')->assertSee(__('replacement.status_approved'));
 });
 
-test('criteria narrow the list and the tab survives a search', function () {
-    $this->get('/replacements?'.http_build_query(['tab' => 'section', 'c' => [['f' => 'remplace', 'o' => 'is', 'v' => 'MARTIN']]]))
-        ->assertOk()->assertSee('Garde du mardi')->assertDontSee('Garde du lundi')
-        ->assertSee('<input type="hidden" name="tab" value="section">', false);
+test('criteria narrow the list; « Concerne » mine by default', function () {
+    $this->get('/replacements?'.http_build_query(['c' => [['f' => 'remplace', 'o' => 'is', 'v' => 'MARTIN']]]))
+        ->assertOk()->assertSee('Garde du mardi')->assertDontSee('Garde du lundi');
+    $this->get('/replacements?'.http_build_query(['c' => [['f' => 'concerne', 'o' => 'is', 'v' => 'mine'], ['f' => 'remplacant', 'o' => 'is', 'v' => 'DURAND']]]))
+        ->assertOk()->assertSee('Garde du lundi')->assertDontSee('Garde du mardi');
 });
 
 test('the CSV export follows the sort and the shown columns', function () {
@@ -110,4 +112,16 @@ test('the CSV export follows the sort and the shown columns', function () {
 
     expect(strpos($csv, 'lundi'))->toBeLessThan(strpos($csv, 'mardi'));
     expect($csv)->toContain('Paul DURAND')->and(str_contains($csv, 'Statut'))->toBeFalse();
+});
+
+test('mass actions go through the request rules', function () {
+    Schema::table('evenement', fn ($t) => $t->integer('S_ID')->default(1));
+    Schema::table('remplacement', fn ($t) => $t->integer('REQUEST_BY')->default(0));
+
+    // R1 is already approved: no decision left on it.
+    $this->post(route('list-search.bulk', 'replacement'), ['bulk' => 'update', 'ids' => [1], 'field' => 'decision', 'value' => ['decision' => 'reject'], 'back' => '/replacements'])
+        ->assertSessionHas('success', trans_choice('components.bulk_updated', 0, ['count' => 0]));
+
+    $this->post(route('list-search.bulk', 'replacement'), ['bulk' => 'delete', 'ids' => [1, 2], 'back' => '/replacements'])->assertRedirect('/replacements');
+    expect(DB::table('remplacement')->count())->toBe(0);
 });

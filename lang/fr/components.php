@@ -45,4 +45,22 @@ return [
     'team_switch_label' => 'Afficher',
     'team_switch_me' => 'Moi',
     'team_switch_team' => 'Mon équipe',
+
+    // Table footer (D2.9)
+    'mass_actions' => 'Actions',
+    'per_page' => 'Lignes par page',
+    'per_page_option' => ':n par page',
+    'per_page_apply' => 'Afficher',
+    // Mass actions (D2.10)
+    'bulk_edit' => 'Modifier la sélection',
+    'bulk_edit_field' => 'Champ à modifier',
+    'bulk_edit_value' => 'Nouvelle valeur',
+    'bulk_edit_apply' => 'Appliquer à la sélection',
+    'bulk_delete' => 'Supprimer la sélection',
+    'bulk_delete_confirm' => 'Supprimer les lignes cochées ? Cette action est définitive.',
+    'bulk_none' => 'Cochez au moins une ligne.',
+    'bulk_field_invalid' => 'Choisissez un champ à modifier.',
+    'bulk_value_invalid' => 'Cette valeur ne convient pas à ce champ.',
+    'bulk_updated' => '{0} Aucune ligne modifiée (droits ou valeurs).|{1} 1 ligne modifiée.|[2,*] :count lignes modifiées.',
+    'bulk_deleted' => '{0} Aucune ligne supprimée (droits ou lignes utilisées ailleurs).|{1} 1 ligne supprimée.|[2,*] :count lignes supprimées.',
 ];

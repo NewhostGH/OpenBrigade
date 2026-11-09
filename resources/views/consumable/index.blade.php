@@ -14,17 +14,12 @@
         @endif
     </x-ob-breadcrumb>
 
-    <x-ob-list-search :list="$searchList" :action="route('consumable.index')" :keep="['alert']"
+    <x-ob-list-search :list="$searchList" :action="route('consumable.index')"
         :export-xls-url="route('consumable.export.xls')" :export-csv-url="route('consumable.export.csv')">
-        <x-ob-commandbar table-id="consommableTable" :total="$items->total()" :total-label="__('consumable.item_label')" :show-sel-count="false">
+        <x-ob-commandbar table-id="consommableTable" :per-page="$perPage" :total="$items->total()" :total-label="__('consumable.item_label')">
             <x-ob-table :columns="$columns" :items="$items" storage-key="consommableColsV3" :current-order="request('sort')"
-                :show-select="false" table-id="consommableTable" row-url-pattern="/consumables/{C_ID}" />
-            <x-slot:actions>
-                <a href="{{ request()->fullUrlWithQuery(['alert' => $alert ? null : 1, 'page' => null]) }}"
-                    class="btn btn-sm {{ $alert ? 'btn-primary' : 'btn-outline-secondary' }}" aria-pressed="{{ $alert ? 'true' : 'false' }}" role="button">
-                    <i class="fas fa-triangle-exclamation me-1" aria-hidden="true"></i>{{ __('consumable.alerts_only') }}
-                </a>
-            </x-slot:actions>
+                :show-select="true" select-id-field="C_ID" table-id="consommableTable" row-url-pattern="/consumables/{C_ID}" />
+            <x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'consommableTable'])</x-slot:actions>
             <x-slot:pagination>{{ $items->links() }}</x-slot:pagination>
         </x-ob-commandbar>
     </x-ob-list-search>

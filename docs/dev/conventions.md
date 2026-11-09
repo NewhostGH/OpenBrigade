@@ -145,7 +145,7 @@ module to catch it; fix by reverting just the variable name.
 
 | Piece | Role |
 |---|---|
-| `ListField` | key, SQL column (code only), label key, type `text`/`number`/`date`/`enum`/`bool` → allowed operators |
+| `ListField` | key, SQL column (code only), label key, type `text`/`number`/`date`/`enum`/`bool`/`hierarchy` → allowed operators; `hierarchy` (tree data, `ListField::sections()` for sections) adds « est rattaché à » (value and below), « est enfant de », « est parent de », resolved from its parent map |
 | `ListSearchService::apply()` | `c[i][f\|o\|v\|l]` rows + `sort`/`dir` → clauses; AND binds tighter than OR; invalid rows dropped |
 | `ListPreferenceService` | `ob_list_columns` (member, else admin default `P_ID` null, else list default) and `ob_saved_search` (share `none`/`section`/`all`, one default per member and list) |
 
@@ -153,14 +153,16 @@ Register the list in `config/list_search.php` (key → class). Routes `list-sear
 under `/lists/{list}/…` (any member, own data; `back` = local path only). Saved-search panel pin: `localStorage`
 `ob-ls-pin:{key}`. Call `apply()` inside the list's `buildFilteredQuery()`, so pagination, sort and exports follow the search.
 
-Placing the rest of a list page (replaces `x-ob-toolbar`, rolled out per list in D2.4):
+Placing the rest of a list page:
 
 | Item | Place |
 |---|---|
 | Title, « Ajouter » / page buttons | `x-ob-pagebar` (title + commands slot) |
 | Filters, columns | `x-ob-list-search` slip and « Colonnes » dropdown |
 | Exports | `x-ob-list-search` props `export-xls-url`, `export-csv-url`, `export-pdf-url`: « out tray » tabs; the links carry `c`, `sort`, `dir` |
-| Count, per page, toggles, bulk actions | `x-ob-commandbar` footer; a toggle's query param goes in `x-ob-list-search :keep="['param']"` so a search and the exports keep it |
+| Filters of any kind (former page toggles, tabs) | criteria: `ListField::custom()` (own clause, `showable: false` unless it is a column) and `HasDefaultCriteria` for the old defaults; `cs=1` (form, « Effacer », saved search) turns the defaults off |
+| Footer (`x-ob-commandbar`, D2.9) | left: the « Actions » dropdown panel (`actions` slot: every mass action), then the selection count, then `tools` (non-bulk buttons such as a sheet's « Enregistrer »); right: pages, total (filtered), then lines per page (`:per-page="$perPage"`, controller `UsesListSearch::perPage()`: `?perPage=` remembered for every table (PP 20), else Mes préférences ▸ Apparence (PP 19) when set, else the list's default) |
+| Page params that are not filters (the dues period) | `x-ob-list-search :keep="['param']"` so a search and the exports keep them (`perPage` is always kept) |
 | Card / table switch | none (rows turn into cards on narrow pages) |
 
 Wiring a list: a `ListDefinition` in `app/Services/ListSearch/Lists` (field keys = `x-ob-table`
@@ -169,7 +171,15 @@ column keys and `sortField`s; columns not searchable get `searchable: false`), r
 sort, `?order=` → `sort`, fallback order), `shownColumns()` (the member's columns, in order,
 always visible) and `exportColumns()` (exports reuse the same query and shown columns).
 
-Operator labels: `lang/fr/list_search.php`.
+Mass actions (D2.10): every list that is not read-only implements `HasBulkActions` (permission,
+`bulkFields()`, `bulkUpdate()`, `bulkDelete()`, optional `bulkDeleteLabel()` when « Supprimer » archives or
+cancels); one-table lists use `Concerns\BulkByColumns` (visible sections only, `editableIds()` /
+`deleteOne()` reuse the single-row rules). The view sets `:show-select="true" select-id-field="…"` and
+`<x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => '…'])</x-slot:actions>`.
+Route `list-search.bulk` (`POST /lists/{list}/bulk`, ids: numbers, short codes or `a:b`).
+
+Operator labels: `lang/fr/list_search.php`. Field names in criteria and « Colonnes »: `lang/fr/list_fields.php`
+(list key → field key → full name; table headers keep their short `label`).
 
 ## 7. Legacy references must be flagged
 
@@ -224,7 +234,6 @@ patterns rather than hand-rolling markup.
 | Fieldset       | `<x-ob-fieldset legend=… help=…>`    | `components/ob-fieldset.blade.php`, `ob-forms.css`                 |
 | Sticky note    | `<x-ob-note title=…>`                | `components/ob-note.blade.php`, `ob-forms.css`                     |
 | Desk objects   | stamp, flap, gauge, board, cork, index, logbook, drawer | `components/ob-*.blade.php`, `ob-objects.css`, `js/ob-objects.js` ([brand-identity.md §7b](brand-identity.md)) |
-| Toolbar        | `<x-ob-toolbar>`                     | `resources/views/components/ob-toolbar.blade.php`                  |
 | Command bar    | `<x-ob-commandbar>` (the paper sheet) | `resources/views/components/ob-commandbar.blade.php`              |
 | Table          | `<x-ob-table>` (rows turn into cards below 576 px of page width) | `resources/views/components/ob-table.blade.php` |
 | Section select | `<x-ob-section-select>`              | `resources/views/components/ob-section-select.blade.php` (see §10) |
@@ -242,21 +251,19 @@ patterns rather than hand-rolling markup.
 ```blade
 @extends('layout.app')
 
-<x-ob-pagebar :items="[['label' => 'Foos']]">
-    <a href="{{ route('foo.create') }}" class="btn btn-sm btn-primary"><i class="fas fa-plus me-1"></i> Nouveau</a>
-</x-ob-pagebar>
+<x-ob-breadcrumb :items="[['label' => 'Foos']]">
+    <a href="{{ route('foo.create') }}" class="btn btn-sm btn-primary"><i class="fas fa-plus me-1" aria-hidden="true"></i> Nouveau</a>
+</x-ob-breadcrumb>
 
-<x-ob-toolbar title="Foos" :total="$items->total()" filter-action="{{ route('foo.index') }}"
-    filter-id="filterForm" :columns="$columns" table-id="fooTable">
-    <x-slot:filters>
-        <input type="text" name="q" value="{{ $search }}" class="form-control form-control-sm"
-               placeholder="Rechercher…" data-ob-search="filterForm">
-    </x-slot:filters>
-</x-ob-toolbar>
-
-<x-ob-commandbar table-id="fooTable" :total="$items->total()" total-label="foo">
-    <x-ob-table :columns="$columns" :items="$items" table-id="fooTable" route-show="foo.show"/>
-</x-ob-commandbar>
+<x-ob-list-search :list="$searchList" :action="route('foo.index')"
+    :export-xls-url="route('foo.export.xls')" :export-csv-url="route('foo.export.csv')">
+    <x-ob-commandbar table-id="fooTable" :total="$items->total()" total-label="foo" :per-page="$perPage">
+        <x-ob-table :columns="$columns" :items="$items" table-id="fooTable" :current-order="request('sort')"
+            :show-select="true" select-id-field="FOO_ID" />
+        <x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'fooTable'])</x-slot:actions>
+        <x-slot:pagination>{{ $items->links() }}</x-slot:pagination>
+    </x-ob-commandbar>
+</x-ob-list-search>
 ```
 
 Pages lay out by their own width, not the screen's: `main` is a size container (`main`), so
@@ -268,8 +275,7 @@ Accessibility (axe clean, checked by `tests/e2e/characterization/pages.spec.ts`)
 a `<label for>` or `aria-label`, icon-only buttons have `title` and `aria-label` (same text,
 from `lang/fr`), tab strips that load pages are plain `.nav` (no `role="tablist"`). As a safety net
 `resources/js/ob-a11y.js` names unnamed controls in table rows after their row and column and
-makes scrolling tables focusable; new code does not rely on it. `<x-ob-toolbar filter-cols>` sets
-`--filter-cols`, so the filter grid can still fold to one column on a narrow page.
+makes scrolling tables focusable; new code does not rely on it.
 
 The bulk form of `<x-ob-commandbar>` is an empty `<form id="{tableId}_form">` placed before the
 table: row checkboxes and footer buttons join it with `form="{tableId}_form"`, so forms inside

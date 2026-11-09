@@ -96,10 +96,11 @@ class AdminController extends Controller
         $list = app(MonitoringLogList::class);
         $query = ObLogEntry::query()->with('actor:P_ID,P_NOM,P_PRENOM');
         $items = $this->listSearch($query, $list, $request, fn ($q) => $q->orderByDesc('created_at'))
-            ->paginate(50)->withQueryString();
+            ->paginate($this->perPage($request))->withQueryString();
 
         return [
             'items' => $items,
+            'perPage' => $this->perPage($request),
             'searchList' => $list,
             'columns' => $this->shownColumns($list, $this->logColumns()),
         ];

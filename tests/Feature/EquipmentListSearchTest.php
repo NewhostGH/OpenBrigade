@@ -107,3 +107,29 @@ test('the CSV export follows the search and the shown columns', function () {
     expect($csv)->toContain('Modèle')->toContain('Stihl MS')->toContain('Garage');
     expect(str_contains($csv, 'Petzl'))->toBeFalse()->and(str_contains($csv, 'N° série'))->toBeFalse();
 });
+
+test('mass actions follow the item rules', function () {
+    Schema::table('materiel', function ($t): void {
+        $t->integer('MA_EXTERNE')->default(0);
+        $t->dateTime('MA_ADDED')->nullable();
+        $t->integer('MA_PARENT')->nullable();
+    });
+    Schema::table('type_materiel', function ($t): void {
+        $t->integer('TM_LOT')->default(0);
+        $t->string('TT_CODE')->nullable();
+    });
+    foreach (['evenement_materiel' => 'MA_ID', 'document' => 'M_ID', 'consommable' => 'MA_PARENT'] as $table => $col) {
+        Schema::create($table, fn ($t) => $t->integer($col)->nullable());
+    }
+
+    $this->post(route('list-search.bulk', 'equipment'), ['bulk' => 'update', 'ids' => [1, 2], 'field' => 'lieu', 'value' => ['lieu' => 'Remise'], 'back' => '/equipment'])
+        ->assertRedirect('/equipment');
+    expect(DB::table('materiel')->pluck('MA_LIEU_STOCKAGE')->unique()->all())->toBe(['Remise']);
+
+    $this->post(route('list-search.bulk', 'equipment'), ['bulk' => 'delete', 'ids' => [1], 'back' => '/equipment']);
+    expect(DB::table('materiel')->pluck('MA_ID')->all())->toBe([2]);
+
+    foreach (['evenement_materiel', 'document', 'consommable'] as $table) {
+        Schema::dropIfExists($table);
+    }
+});

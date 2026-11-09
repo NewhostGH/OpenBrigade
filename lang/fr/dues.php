@@ -51,6 +51,9 @@ return [
     // Footer actions
     'check_all' => 'Tout cocher',
     'save' => 'Enregistrer',
+    'bulk_clear' => 'Effacer le paiement de la période',
+    'bulk_clear_confirm' => 'Effacer le paiement de cette période pour les membres cochés ?',
+    'bulk_clear_done' => '{0} Aucun paiement effacé.|{1} 1 paiement effacé.|[2,*] :count paiements effacés.',
 
     // Empty state
     'empty_dues' => 'Aucun membre trouvé pour ces critères.',

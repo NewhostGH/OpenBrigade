@@ -2,7 +2,11 @@
 
 namespace App\Services\ListSearch\Lists;
 
+use App\Models\User;
+use App\Services\EquipmentService;
 use App\Services\FeatureService;
+use App\Services\ListSearch\Concerns\BulkByColumns;
+use App\Services\ListSearch\HasBulkActions;
 use App\Services\ListSearch\ListDefinition;
 use App\Services\ListSearch\ListField;
 use App\Services\SectionScopeService;
@@ -12,8 +16,10 @@ use Illuminate\Support\Facades\DB;
  * Matériels list (UI plan D2.4b). Field keys match the column keys of
  * EquipmentController::equipmentColumns().
  */
-class EquipmentList implements ListDefinition
+class EquipmentList implements HasBulkActions, ListDefinition
 {
+    use BulkByColumns;
+
     public function __construct(
         private readonly FeatureService $features,
         private readonly SectionScopeService $scope,
@@ -35,8 +41,7 @@ class EquipmentList implements ListDefinition
             new ListField('type', 'm.TM_ID', 'equipment.col_type', ListField::ENUM, $types),
             new ListField('modele', 'm.MA_MODELE', 'equipment.col_model'),
             $this->features->isEnabled('multi_site')
-                ? new ListField('section', 'm.S_ID', 'equipment.field_section', ListField::ENUM,
-                    collect($this->scope->options())->mapWithKeys(fn ($s) => [$s['S_ID'] => $s['S_CODE']])->all())
+                ? ListField::sections('section', 'm.S_ID', 'equipment.field_section', $this->scope->options())
                 : null,
             new ListField('serie', 'm.MA_NUMERO_SERIE', 'equipment.col_serial'),
             new ListField('inventaire', 'm.MA_INVENTAIRE', 'equipment.field_inventory'),
@@ -51,5 +56,51 @@ class EquipmentList implements ListDefinition
     public function defaultColumns(): array
     {
         return ['type', 'modele', 'section', 'serie', 'lieu', 'revision', 'qte'];
+    }
+
+    public function bulkPermission(): int
+    {
+        return 70;
+    }
+
+    protected function bulkTable(): string
+    {
+        return 'materiel';
+    }
+
+    protected function bulkKey(): string
+    {
+        return 'MA_ID';
+    }
+
+    protected function bulkSectionColumn(): ?string
+    {
+        return 'S_ID';
+    }
+
+    protected function bulkEditable(): array
+    {
+        return ['type', 'modele', 'section', 'lieu', 'statut', 'annee', 'revision', 'qte'];
+    }
+
+    /** Per item, as the edit form (EquipmentService::canEdit: section right, 24 for lent items). */
+    protected function editableIds(array $ids, User $user): array
+    {
+        $service = app(EquipmentService::class);
+
+        return array_values(array_filter($ids, fn ($id) => ($item = $service->item($id)) !== null && $service->canEdit($user, $item)));
+    }
+
+    /** As the single delete: EquipmentService::canDelete, then delete(). */
+    protected function deleteOne(int $id, User $user): bool
+    {
+        $service = app(EquipmentService::class);
+        $item = $service->item($id);
+        if ($item === null || ! $service->canDelete($user, $item)) {
+            return false;
+        }
+        $service->delete($item);
+
+        return true;
     }
 }

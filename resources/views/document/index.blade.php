@@ -50,9 +50,10 @@
 
         <x-ob-list-search :list="$searchList" :action="route('document.index')" :keep="['folder', 'section']"
             :export-xls-url="route('document.export', ['format' => 'xlsx'])" :export-csv-url="route('document.export', ['format' => 'csv'])">
-            <x-ob-commandbar table-id="docTable" :total="$documents->total()" :total-label="__('document.item_label')" :show-sel-count="false">
-                <x-ob-table :columns="$columns" :items="$rows" table-id="docTable" storage-key="docColsV3" :current-order="request('sort')"
+            <x-ob-commandbar table-id="docTable" :per-page="$perPage" :total="$documents->total()" :total-label="__('document.item_label')">
+                <x-ob-table :columns="$columns" :items="$rows" table-id="docTable" storage-key="docColsV3" :show-select="true" select-id-field="D_ID" :current-order="request('sort')"
                     empty-text="{{ __('document.empty_folder') }}"/>
+                <x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'docTable'])</x-slot:actions>
                 <x-slot:pagination>{{ $documents->links() }}</x-slot:pagination>
             </x-ob-commandbar>
         </x-ob-list-search>

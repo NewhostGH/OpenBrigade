@@ -90,6 +90,51 @@
         display: none;
     }
 
+    /* D2.8: folded slip. The summary is one ruled line: what the list is
+       filtered by, and a hand-written « Modifier » note to unfold it. */
+    .ob-ls-summary {
+        display: flex;
+        align-items: baseline;
+        gap: 0.4rem;
+        min-height: var(--ob-ls-line);
+        padding-top: 0.45rem;
+        cursor: pointer;
+        list-style: none;
+        font-size: var(--font-size-sm);
+    }
+
+    .ob-ls-summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .ob-ls-summary .fa-filter,
+    .ob-ls-summary strong {
+        color: var(--ob-ink);
+    }
+
+    .ob-ls-summary-text {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .ob-ls-summary-edit {
+        margin-left: auto;
+        color: var(--ob-ink);
+        white-space: nowrap;
+        text-decoration: underline dotted;
+    }
+
+    .ob-ls-summary:focus-visible {
+        outline: 2px solid var(--ob-focus);
+        outline-offset: 2px;
+    }
+
+    .ob-ls-body[open] .ob-ls-summary-edit {
+        display: none;
+    }
+
     .ob-ls-form-head > span {
         align-self: stretch;
         padding: 0 0.4rem 0.2rem;

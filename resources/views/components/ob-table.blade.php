@@ -1,9 +1,8 @@
 {{--
     ob-table: Universal data table (no outer card, no form, no controls bar).
 
-    The outer card + form is provided by <x-ob-commandbar>.
-    Column-toggle, export, and card-toggle controls live in <x-ob-toolbar>
-    and are wired via data-for-table="tableId" by ob-table.js.
+    The outer card + form is provided by <x-ob-commandbar>; criteria, columns
+    and exports by <x-ob-list-search> (UI plan D2).
 
     Props
     ─────
@@ -140,10 +139,13 @@
 
                 @if ($showSelect)
                 <td class="ob-select-col" onclick="event.stopPropagation()">
+                    {{-- A row without a key (e.g. a folder among documents) cannot be ticked. --}}
+                    @if (($item->{$selectIdField} ?? '') !== '' && ($item->{$selectIdField} ?? null) !== null)
                     <input type="checkbox" name="ids[]" form="{{ $tableId }}_form"
                            class="{{ $tableId }}-row-check" aria-label="{{ __('components.select_row') }}"
-                           value="{{ $item->{$selectIdField} ?? '' }}"
+                           value="{{ $item->{$selectIdField} }}"
                            @if ($selectEmailField) data-email="{{ $item->{$selectEmailField} ?? '' }}" @endif>
+                    @endif
                 </td>
                 @endif
 

@@ -68,10 +68,10 @@ class ListSearchController extends Controller
         if (is_array($row->columns) && $row->columns !== []) {
             $this->prefs->saveColumns($def, $pid, $row->columns);
         }
-        $query = array_filter(['c' => $row->criteria, 'sort' => $row->sort, 'dir' => $row->dir]);
+        $query = ['cs' => 1] + array_filter(['c' => $row->criteria, 'sort' => $row->sort, 'dir' => $row->dir]);
         $path = strtok($this->back($request), '?') ?: '/';
 
-        return redirect($path.($query ? '?'.http_build_query($query) : ''));
+        return redirect($path.'?'.http_build_query($query));
     }
 
     public function star(Request $request, string $list, int $id): RedirectResponse

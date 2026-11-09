@@ -12,37 +12,19 @@
     </a>
 </x-ob-breadcrumb>
 
-{{-- Tab navigation --}}
-<div class="mx-3 mt-3 d-flex gap-2 flex-wrap">
-    <a href="{{ request()->fullUrlWithQuery(['tab' => 'section', 'status' => $status, 'page' => null]) }}"
-       class="btn btn-sm {{ $tab === 'section' ? 'btn-primary' : 'btn-outline-secondary' }}">
-        <i class="fas fa-users me-1" aria-hidden="true"></i> {{ __('unavailability.tab_section') }}
-    </a>
-    <a href="{{ request()->fullUrlWithQuery(['tab' => 'mine', 'status' => $status, 'page' => null]) }}"
-       class="btn btn-sm {{ $tab === 'mine' ? 'btn-primary' : 'btn-outline-secondary' }}">
-        <i class="fas fa-user me-1" aria-hidden="true"></i> {{ __('unavailability.tab_mine') }}
-    </a>
-    <span class="ms-2 d-flex gap-1">
-        <a href="{{ request()->fullUrlWithQuery(['tab' => $tab, 'status' => 'pending', 'page' => null]) }}"
-           class="btn btn-sm {{ $status === 'pending' ? 'btn-warning' : 'btn-outline-secondary' }}">{{ __('unavailability.status_pending') }}</a>
-        <a href="{{ request()->fullUrlWithQuery(['tab' => $tab, 'status' => 'accepted', 'page' => null]) }}"
-           class="btn btn-sm {{ $status === 'accepted' ? 'btn-success' : 'btn-outline-secondary' }}">{{ __('unavailability.status_accepted') }}</a>
-        <a href="{{ request()->fullUrlWithQuery(['tab' => $tab, 'status' => 'all', 'page' => null]) }}"
-           class="btn btn-sm {{ $status === 'all' ? 'btn-secondary' : 'btn-outline-secondary' }}">{{ __('unavailability.status_all') }}</a>
-    </span>
-</div>
-
-<x-ob-list-search :list="$searchList" :action="route('unavailability.index')" :keep="['tab', 'status']"
+<x-ob-list-search :list="$searchList" :action="route('unavailability.index')"
     :export-xls-url="route('unavailability.export.xls')" :export-csv-url="route('unavailability.export.csv')">
-<x-ob-commandbar table-id="indispoTable" :total="$items->total()" :total-label="__('unavailability.item_label')" :show-sel-count="false">
+<x-ob-commandbar table-id="indispoTable" :per-page="$perPage" :total="$items->total()" :total-label="__('unavailability.item_label')">
     <x-ob-table
         :columns="$columns"
         :items="$items"
         storage-key="indispoColsV3"
         :current-order="request('sort')"
-        :show-select="false"
+        :show-select="true"
+        select-id-field="I_CODE"
         table-id="indispoTable"
     />
+    <x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'indispoTable'])</x-slot:actions>
     <x-slot:pagination>{{ $items->links() }}</x-slot:pagination>
 </x-ob-commandbar>
 </x-ob-list-search>

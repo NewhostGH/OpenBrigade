@@ -2,7 +2,10 @@
 
 namespace App\Services\ListSearch\Lists;
 
+use App\Models\User;
 use App\Services\FeatureService;
+use App\Services\ListSearch\Concerns\BulkByColumns;
+use App\Services\ListSearch\HasBulkActions;
 use App\Services\ListSearch\ListDefinition;
 use App\Services\ListSearch\ListField;
 use App\Services\SectionScopeService;
@@ -12,8 +15,10 @@ use Illuminate\Support\Facades\DB;
  * Véhicules list (UI plan D2.4a). Field keys match the column keys of
  * VehicleController::vehicleColumns(); columns are those of its list query.
  */
-class VehicleList implements ListDefinition
+class VehicleList implements HasBulkActions, ListDefinition
 {
+    use BulkByColumns;
+
     public function __construct(
         private readonly FeatureService $features,
         private readonly SectionScopeService $scope,
@@ -36,8 +41,7 @@ class VehicleList implements ListDefinition
             new ListField('indicatif', 'vehicule.V_INDICATIF', 'vehicle.col_indicatif'),
             new ListField('immat', 'vehicule.V_IMMATRICULATION', 'vehicle.col_immat'),
             $this->features->isEnabled('multi_site')
-                ? new ListField('section', 'vehicule.S_ID', 'vehicle.col_section', ListField::ENUM,
-                    collect($this->scope->options())->mapWithKeys(fn ($s) => [$s['S_ID'] => $s['S_CODE']])->all())
+                ? ListField::sections('section', 'vehicule.S_ID', 'vehicle.col_section', $this->scope->options())
                 : null,
             new ListField('modele', 'vehicule.V_MODELE', 'vehicle.col_modele'),
             new ListField('annee', 'vehicule.V_ANNEE', 'vehicle.col_annee', ListField::NUMBER),
@@ -56,5 +60,43 @@ class VehicleList implements ListDefinition
     public function defaultColumns(): array
     {
         return ['type', 'indicatif', 'immat', 'section', 'modele', 'statut', 'assurance', 'ct'];
+    }
+
+    public function bulkPermission(): int
+    {
+        return 17;
+    }
+
+    protected function bulkDeletePermission(): int
+    {
+        return 19;
+    }
+
+    protected function bulkTable(): string
+    {
+        return 'vehicule';
+    }
+
+    protected function bulkKey(): string
+    {
+        return 'V_ID';
+    }
+
+    protected function bulkSectionColumn(): ?string
+    {
+        return 'S_ID';
+    }
+
+    protected function bulkEditable(): array
+    {
+        return ['statut', 'section', 'modele', 'annee', 'assurance', 'ct', 'revision', 'titre', 'neige', 'clim', 'pa', 'att'];
+    }
+
+    /** As VehicleController::destroy(): off its activities, then gone. */
+    protected function deleteOne(int $id, User $user): bool
+    {
+        DB::table('evenement_vehicule')->where('V_ID', $id)->delete();
+
+        return DB::table('vehicule')->where('V_ID', $id)->delete() > 0;
     }
 }

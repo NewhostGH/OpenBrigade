@@ -164,6 +164,7 @@ test('monitoring page renders the admin.monitoring view', function () {
         'tab' => 'logs',
         'items' => new LengthAwarePaginator([], 0, 50),
         'searchList' => new GalleryList,
+        'perPage' => 25,
         'columns' => [],
     ]);
 

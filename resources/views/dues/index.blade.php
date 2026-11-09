@@ -21,14 +21,30 @@
         'section' => ['label' => __('dues.col_section'), 'class' => 'd-none d-lg-table-cell'],
         'entree' => ['label' => __('dues.col_entry'), 'class' => 'd-none d-lg-table-cell'],
         'fin' => ['label' => __('dues.col_exit'), 'class' => 'd-none d-lg-table-cell'],
+        'mode' => ['label' => __('dues.mode_label'), 'class' => 'd-none d-lg-table-cell'],
     ];
     $shownCols = array_values(array_filter($shown, fn ($k) => isset($memberCols[$k])));
-    $toggleKeep = ['year', 'periode', 'type_paiement', 'paid', 'include_old'];
+    $toggleKeep = ['year', 'periode'];
 @endphp
 
 <x-ob-breadcrumb :items="[
     ['label' => __('dues.title_dues')],
 ]">
+    {{-- The period the sheet records (not a filter): changes keep the search. --}}
+    <form method="GET" action="{{ route('dues.index') }}" class="d-inline-flex gap-1">
+        @include('components.partials.ob-list-search-hidden', ['except' => $toggleKeep])
+        <select name="periode" class="form-select form-select-sm w-auto" onchange="this.form.submit()" aria-label="{{ __('dues.period_label') }}">
+            @foreach ($periodes as $p)
+                <option value="{{ $p->P_CODE }}" @selected($periodeCode === $p->P_CODE)>{{ ucfirst($p->P_DESCRIPTION) }}</option>
+            @endforeach
+        </select>
+        <select name="year" class="form-select form-select-sm w-auto" onchange="this.form.submit()" aria-label="{{ __('dues.year_label') }}">
+            @for ($y = $currentYear - 2; $y <= $currentYear + 1; $y++)
+                <option value="{{ $y }}" @selected($year === $y)>{{ $y }}</option>
+            @endfor
+        </select>
+        <noscript><button type="submit" class="btn btn-sm btn-secondary">{{ __('dues.filter') }}</button></noscript>
+    </form>
     <button type="button" class="btn btn-sm btn-light" onclick="window.print()" title="{{ __('common.print') }}" aria-label="{{ __('common.print') }}">
         <i class="fas fa-print" aria-hidden="true"></i>
     </button>
@@ -39,10 +55,6 @@
     </a>
 </x-ob-breadcrumb>
 
-{{-- Toggle form: its fields sit in the sheet footer (form="duesToggles"), outside the save form. --}}
-<form method="GET" action="{{ route('dues.index') }}" id="duesToggles" hidden>
-    @include('components.partials.ob-list-search-hidden', ['except' => $toggleKeep])
-</form>
 
 <x-ob-list-search :list="$searchList" :action="route('dues.index')" :keep="$toggleKeep"
     :export-xls-url="route('dues.export')">
@@ -50,21 +62,20 @@
 {{-- ── Table card ──────────────────────────────────────────────────────────── --}}
 <x-ob-commandbar
     table-id="cotisationsTable"
+    :show-sel-count="true"
     :total="$items->count()"
     :total-label="__('dues.total_label_member')"
     action="{{ route('dues.save') }}"
     :wrap="true"
-    :show-sel-count="false">
+>
+    <x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'cotisationsTable'])</x-slot:actions>
 
     {{-- Hidden filter params so the save redirect goes back to the same view --}}
     <input type="hidden" name="year"          value="{{ $year }}">
     <input type="hidden" name="periode"       value="{{ $periodeCode }}">
     <input type="hidden" name="section"       value="{{ $sectionId }}">
     <input type="hidden" name="subsections"   value="{{ $subsections ? 1 : 0 }}">
-    <input type="hidden" name="type_paiement" value="{{ $tpId }}">
-    <input type="hidden" name="paid"          value="{{ $paid }}">
-    <input type="hidden" name="include_old"   value="{{ $includeOld ? 1 : 0 }}">
-    @include('components.partials.ob-list-search-hidden', ['except' => ['year', 'periode', 'section', 'subsections', 'type_paiement', 'paid', 'include_old', 'order']])
+    @include('components.partials.ob-list-search-hidden', ['except' => ['year', 'periode', 'section', 'subsections', 'order']])
 
     @foreach ($items as $row)
         <input type="hidden" name="people[]" value="{{ $row->P_ID }}">
@@ -73,10 +84,11 @@
     @if ($items->isEmpty())
         <div class="ob-table-empty p-4">{{ __('dues.empty_dues') }}</div>
     @else
-    <div class="table-responsive">
+    <div class="table-responsive" data-ob-table data-ob-table-id="cotisationsTable" data-ob-select>
         <table class="ob-table" id="cotisationsTable">
             <thead>
                 <tr>
+                    <th class="ob-select-col noprint"><input type="checkbox" data-check-all aria-label="{{ __('components.select_all_title') }}"></th>
                     @foreach ($shownCols as $key)
                         <th class="{{ $memberCols[$key]['class'] }}">
                             <a href="{{ $lsSortUrl($key) }}" class="text-reset text-decoration-none">
@@ -106,6 +118,8 @@
                     @endphp
                     <tr id="row-{{ $row->P_ID }}" class="{{ $isPaid ? '' : 'table-light' }}">
 
+                        <td class="ob-select-col noprint"><input type="checkbox" name="ids[]" value="{{ $row->P_ID }}"
+                            class="cotisationsTable-row-check" aria-label="{{ __('components.select_row') }}"></td>
                         @foreach ($shownCols as $key)
                             @switch($key)
                                 @case('name')
@@ -129,6 +143,9 @@
                                     <td class="d-none d-lg-table-cell" style="font-size:var(--font-size-xs);white-space:nowrap;">
                                         {{ $row->P_DATE_ENGAGEMENT ? \Carbon\Carbon::parse($row->P_DATE_ENGAGEMENT)->format('d/m/Y') : __('common.empty_value') }}
                                     </td>
+                                    @break
+                                @case('mode')
+                                    <td class="d-none d-lg-table-cell" style="font-size:var(--font-size-xs);">{{ $row->TP_DESCRIPTION }}</td>
                                     @break
                                 @case('fin')
                                     <td class="d-none d-lg-table-cell" style="font-size:var(--font-size-xs);white-space:nowrap;">
@@ -193,35 +210,7 @@
     @endif
 
     {{-- Footer actions --}}
-    <x-slot:actions>
-        <div class="d-inline-flex flex-wrap gap-1 align-items-center noprint">
-            <select name="periode" form="duesToggles" class="form-select form-select-sm w-auto" onchange="this.form.submit()" aria-label="{{ __('dues.period_label') }}">
-                @foreach ($periodes as $p)
-                    <option value="{{ $p->P_CODE }}" @selected($periodeCode === $p->P_CODE)>{{ ucfirst($p->P_DESCRIPTION) }}</option>
-                @endforeach
-            </select>
-            <select name="year" form="duesToggles" class="form-select form-select-sm w-auto" onchange="this.form.submit()" aria-label="{{ __('dues.year_label') }}">
-                @for ($y = $currentYear - 2; $y <= $currentYear + 1; $y++)
-                    <option value="{{ $y }}" @selected($year === $y)>{{ $y }}</option>
-                @endfor
-            </select>
-            <select name="type_paiement" form="duesToggles" class="form-select form-select-sm w-auto" onchange="this.form.submit()" aria-label="{{ __('dues.mode_label') }}">
-                <option value="ALL" @selected($tpId === 'ALL')>{{ __('dues.all_modes') }}</option>
-                @foreach ($typesPaiement as $tp)
-                    <option value="{{ $tp->TP_ID }}" @selected((string) $tpId === (string) $tp->TP_ID)>{{ $tp->TP_DESCRIPTION }}</option>
-                @endforeach
-            </select>
-            <select name="paid" form="duesToggles" class="form-select form-select-sm w-auto" onchange="this.form.submit()" aria-label="{{ __('dues.col_paid') }}">
-                <option value="2" @selected($paid === '2')>{{ __('dues.show_all') }}</option>
-                <option value="0" @selected($paid === '0')>{{ __('dues.not_paid') }}</option>
-                <option value="1" @selected($paid === '1')>{{ __('dues.paid_recorded') }}</option>
-            </select>
-            <select name="include_old" form="duesToggles" class="form-select form-select-sm w-auto" onchange="this.form.submit()" aria-label="{{ __('dues.archived') }}">
-                <option value="0" @selected(! $includeOld)>{{ __('dues.active_only') }}</option>
-                <option value="1" @selected($includeOld)>{{ __('dues.with_archived') }}</option>
-            </select>
-            <noscript><button type="submit" form="duesToggles" class="btn btn-sm btn-secondary">{{ __('dues.filter') }}</button></noscript>
-        </div>
+    <x-slot:tools>
         <div class="form-check d-flex align-items-center gap-2 noprint">
             <input type="checkbox" id="checkAllBox" class="form-check-input"
                    onchange="toggleCheckAll(this)">
@@ -239,7 +228,7 @@
             <i class="fas fa-save me-1" aria-hidden="true"></i> {{ __('dues.save') }}
         </button>
         @endif
-    </x-slot:actions>
+    </x-slot:tools>
 
 </x-ob-commandbar>
 </x-ob-list-search>

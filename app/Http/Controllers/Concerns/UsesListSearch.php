@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Concerns;
 use App\Services\ListSearch\ListDefinition;
 use App\Services\ListSearch\ListPreferenceService;
 use App\Services\ListSearch\ListSearchService;
+use App\Services\PreferenceService;
 use App\Services\TableExportService;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\Request;
@@ -37,6 +38,29 @@ trait UsesListSearch
         }
 
         return $query;
+    }
+
+    /** Choices of the footer « par page » select (x-ob-commandbar, D2.9). */
+    public const PER_PAGE = [25, 50, 100, 200, 500];
+
+    /**
+     * Lines per page: ?perPage= (one of PER_PAGE, remembered for every table),
+     * else Mes préférences, else the last choice, else $default.
+     */
+    protected function perPage(Request $request, int $default = 50): int
+    {
+        $prefs = app(PreferenceService::class);
+        $pid = (int) $request->user()?->P_ID;
+        $asked = (int) $request->integer('perPage');
+        if (in_array($asked, self::PER_PAGE, true)) {
+            if ($pid > 0 && $prefs->get($pid, PreferenceService::LIST_PER_PAGE_LAST) !== (string) $asked) {
+                $prefs->save($pid, [PreferenceService::LIST_PER_PAGE_LAST => (string) $asked]);
+            }
+
+            return $asked;
+        }
+
+        return $pid > 0 ? $prefs->listPerPage($pid, $default) : $default;
     }
 
     /**

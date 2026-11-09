@@ -4,6 +4,7 @@ use App\Http\Middleware\RequireFeature;
 use App\Models\User;
 use App\Services\FeatureService;
 use App\Services\NavigationService;
+use App\Services\PreferenceService;
 use App\Services\SectionScopeService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\DB;
@@ -108,4 +109,60 @@ test('the CSV export follows the search and the shown columns', function () {
     expect($csv)->toContain('Indicatif')->toContain('Modèle')->toContain('Duster');
     expect(str_contains($csv, 'Master'))->toBeFalse()
         ->and(str_contains($csv, 'Immatriculation'))->toBeFalse();
+});
+
+test('criteria and « Colonnes » use the full field names, headers the short ones', function () {
+    $this->post(route('list-search.columns', 'vehicle'), ['order' => ['indicatif', 'pa'], 'show' => ['indicatif', 'pa'], 'back' => '/vehicles']);
+
+    $this->get('/vehicles')->assertOk()
+        ->assertSee('Sonorisation (PA)')
+        ->assertSee(__('vehicle.col_pa'));
+});
+
+test('a section criterion offers the family conditions', function () {
+    $this->get('/vehicles')->assertOk()->assertDontSee(__('list_search.op_under'));
+});
+
+test('lines per page: the footer choice is remembered, the preference wins when set', function () {
+    Schema::create('personnel_preferences', function ($t): void {
+        $t->integer('P_ID');
+        $t->integer('PP_ID');
+        $t->string('PP_VALUE')->nullable();
+        $t->dateTime('PP_DATE')->nullable();
+    });
+    $selected = fn (int $n) => '<option value="'.$n.'" selected>';
+
+    $this->get('/vehicles')->assertOk()->assertSee($selected(25), false);
+    $this->get('/vehicles?perPage=100')->assertOk()->assertSee($selected(100), false);
+    $this->get('/vehicles')->assertOk()->assertSee($selected(100), false); // remembered
+
+    app(PreferenceService::class)->save(7, [PreferenceService::LIST_PER_PAGE => '200']);
+    $this->get('/vehicles')->assertOk()->assertSee($selected(200), false); // preference wins
+
+    Schema::dropIfExists('personnel_preferences');
+});
+
+test('mass actions: « Modifier » sets one field on the ticked rows, « Supprimer » removes them', function () {
+    Schema::create('evenement_vehicule', function ($t): void {
+        $t->integer('E_CODE');
+        $t->integer('V_ID');
+    });
+    DB::table('evenement_vehicule')->insert(['E_CODE' => 9, 'V_ID' => 2]);
+
+    $this->get('/vehicles')->assertOk()->assertSee(__('components.bulk_edit'))->assertSee('name="ids[]"', false);
+
+    $this->post(route('list-search.bulk', 'vehicle'), ['bulk' => 'update', 'ids' => [1, 2], 'field' => 'statut', 'value' => ['statut' => 'PAN'], 'back' => '/vehicles'])
+        ->assertRedirect('/vehicles')->assertSessionHas('success');
+    expect(DB::table('vehicule')->pluck('VP_ID')->unique()->all())->toBe(['PAN']);
+
+    $this->post(route('list-search.bulk', 'vehicle'), ['bulk' => 'update', 'ids' => [1], 'field' => 'statut', 'value' => ['statut' => 'NOPE'], 'back' => '/vehicles'])
+        ->assertSessionHasErrors('value');
+    $this->post(route('list-search.bulk', 'vehicle'), ['bulk' => 'update', 'ids' => [1], 'field' => 'immat', 'value' => ['immat' => 'X'], 'back' => '/vehicles'])
+        ->assertSessionHasErrors('field'); // not an editable field
+
+    $this->post(route('list-search.bulk', 'vehicle'), ['bulk' => 'delete', 'ids' => [2], 'back' => '/vehicles'])->assertRedirect('/vehicles');
+    expect(DB::table('vehicule')->pluck('V_ID')->all())->toBe([1])
+        ->and(DB::table('evenement_vehicule')->count())->toBe(0);
+
+    Schema::dropIfExists('evenement_vehicule');
 });

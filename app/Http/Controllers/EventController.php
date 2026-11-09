@@ -20,6 +20,7 @@ use App\Services\GeneralSettingService;
 use App\Services\GeocodingService;
 use App\Services\ICalExportService;
 use App\Services\ListSearch\Lists\EventList;
+use App\Services\ListSearch\ListSearchService;
 use App\Services\MainCouranteService;
 use App\Services\ReinforcementTransmissionService;
 use App\Services\SectionScopeService;
@@ -54,29 +55,26 @@ class EventController extends Controller
 
     public function index(Request $request, EventList $list): View
     {
-        $perPage = (int) $request->integer('perPage', 50);
-        if (! in_array($perPage, [25, 50, 100, 200], true)) {
-            $perPage = 50;
-        }
+        $perPage = $this->perPage($request);
         $items = $this->buildFilteredQuery($request, $list)->paginate($perPage)->withQueryString();
 
         return view('event.index', [
             'items' => $items,
             'searchList' => $list,
-            'period' => (string) $request->string('period', 'upcoming'),
             'perPage' => $perPage,
             'columns' => $this->shownColumns($list, $this->evenementColumns()),
         ]);
     }
 
     /**
-     * Section-scoped event query shared by the list and the exports: the
-     * « Période » toggle, then the list search criteria and sort (D2.4f).
+     * Section-scoped event query shared by the list and the exports, with the
+     * list search criteria and sort (D2.4f; the period is a criterion since D2.7).
      */
     private function buildFilteredQuery(Request $request, EventList $list): Builder
     {
-        $period = (string) $request->string('period', 'upcoming');
         $filtSect = $this->sectionScope->sectionFilter($request);
+        $past = collect(app(ListSearchService::class)->criteria($list, $request))
+            ->contains(fn ($c) => $c['f'] === 'periode' && $c['o'] === 'is' && $c['v'] === 'past');
 
         $query = Event::query()
             ->with(['horaires', 'section'])
@@ -106,12 +104,6 @@ class EventController extends Controller
             ->where('evenement.E_CANCELED', 0)
             ->where('evenement.E_EQUIPE', 0);
 
-        match ($period) {
-            'past' => $query->having(DB::raw('MIN(eh.EH_DATE_DEBUT)'), '<', now()->toDateString()),
-            'upcoming' => $query->having(DB::raw('MAX(eh.EH_DATE_FIN)'), '>=', now()->toDateString()),
-            default => null, // 'all'
-        };
-
         $scope = $this->sectionScope->resolveScope($filtSect);
         if ($scope !== null && $filtSect === null) {
             // As in eBrigade, a member also sees the activities of the sections above
@@ -124,7 +116,7 @@ class EventController extends Controller
         }
 
         return $this->listSearch($query, $list, $request,
-            fn ($q) => $period === 'past' ? $q->orderByDesc('first_date') : $q->orderBy('first_date'));
+            fn ($q) => $past ? $q->orderByDesc('first_date') : $q->orderBy('first_date'));
     }
 
     /** Stream the searched event list (shown columns) as an XLSX download. */

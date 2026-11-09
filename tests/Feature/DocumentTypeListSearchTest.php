@@ -83,3 +83,18 @@ test('an option label naming a lang file stays plain text', function () {
 
     $this->get('/documents/types')->assertOk()->assertSee('>auth</option>', false);
 });
+
+test('mass actions on code keys: modify, delete only the unused types', function () {
+    Schema::create('document', fn ($t) => $t->string('TD_CODE')->nullable());
+    Schema::create('document_folder', fn ($t) => $t->string('TD_CODE')->nullable());
+    DB::table('document')->insert(['TD_CODE' => 'PV']);
+
+    $this->post(route('list-search.bulk', 'document_type'), ['bulk' => 'update', 'ids' => ['PV', 'NOTE'], 'field' => 'syndicate', 'value' => ['syndicate' => '1'], 'back' => '/documents/types']);
+    expect(DB::table('type_document')->pluck('TD_SYNDICATE')->unique()->all())->toEqual([1]);
+
+    $this->post(route('list-search.bulk', 'document_type'), ['bulk' => 'delete', 'ids' => ['PV', 'NOTE'], 'back' => '/documents/types']);
+    expect(DB::table('type_document')->pluck('TD_CODE')->all())->toBe(['PV']); // PV is used
+
+    Schema::dropIfExists('document');
+    Schema::dropIfExists('document_folder');
+});

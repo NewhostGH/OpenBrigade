@@ -139,7 +139,7 @@ class DutyController extends Controller
         [$month, $year, $first] = $this->onCallPeriod($request);
 
         $slots = $this->listSearch($this->buildOnCallQuery($request), $list, $request, fn ($q) => $q->orderBy('a.AS_DEBUT'))
-            ->paginate(50)->withQueryString();
+            ->paginate($this->perPage($request))->withQueryString();
 
         $prevMonth = $month === 1 ? 12 : $month - 1;
         $prevYear = $month === 1 ? $year - 1 : $year;
@@ -151,7 +151,7 @@ class DutyController extends Controller
         return view('duty.on-call', compact(
             'slots', 'month', 'year', 'first', 'board',
             'prevMonth', 'prevYear', 'nextMonth', 'nextYear'
-        ) + ['columns' => $this->shownColumns($list, $this->onCallColumns()), 'searchList' => $list] + $this->trayData($request));
+        ) + ['columns' => $this->shownColumns($list, $this->onCallColumns()), 'searchList' => $list, 'perPage' => $this->perPage($request)] + $this->trayData($request));
     }
 
     /**

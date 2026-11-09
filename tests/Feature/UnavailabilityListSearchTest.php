@@ -63,6 +63,7 @@ beforeEach(function () {
     $scope->shouldReceive('apply')->andReturnUsing(fn ($q) => $q);
     $scope->shouldReceive('baseVisibleSectionIds')->andReturn([1]);
     $scope->shouldReceive('options')->andReturn([]);
+    $scope->shouldReceive('resolveScope')->andReturn([1]);
     app()->instance(SectionScopeService::class, $scope);
 
     /** @var User&MockInterface $user */
@@ -87,18 +88,42 @@ test('the list shows the list search, the pending absences and their actions', f
         ->assertSee(__('unavailability.state_pending'));
 });
 
-test('criteria narrow the list and the status tab survives a search', function () {
-    $this->get('/unavailability?'.http_build_query(['status' => 'all', 'c' => [['f' => 'type', 'o' => 'is', 'v' => 'MAL']]]))
-        ->assertOk()->assertSee('Paul DURAND')->assertDontSee('Test MOI')
-        ->assertSee('<input type="hidden" name="status" value="all">', false);
+test('criteria narrow the list; « Ma section » and « En attente » by default', function () {
+    $this->get('/unavailability?'.http_build_query(['c' => [['f' => 'type', 'o' => 'is', 'v' => 'MAL']]]))
+        ->assertOk()->assertSee('Paul DURAND')->assertDontSee('Test MOI');
+    $this->get('/unavailability?'.http_build_query(['c' => [['f' => 'concerne', 'o' => 'is', 'v' => 'mine']]]))
+        ->assertOk()->assertSee('Test MOI')->assertDontSee('Paul DURAND');
 });
 
 test('the CSV export follows the search and the shown columns', function () {
     $this->post(route('list-search.columns', 'unavailability'), ['order' => ['personnel', 'commentaire'], 'show' => ['personnel', 'commentaire'], 'back' => '/unavailability']);
 
-    $csv = $this->get('/unavailability/export/csv?'.http_build_query(['status' => 'all', 'c' => [['f' => 'commentaire', 'o' => 'contains', 'v' => 'grip']]]))
+    $csv = $this->get('/unavailability/export/csv?'.http_build_query(['c' => [['f' => 'commentaire', 'o' => 'contains', 'v' => 'grip']]]))
         ->assertOk()->streamedContent();
 
     expect($csv)->toContain('Paul DURAND')->toContain('Grippe');
     expect(str_contains($csv, 'Vacances'))->toBeFalse()->and(str_contains($csv, 'Statut'))->toBeFalse();
+});
+
+test('with no criteria the list stays within the visible sections', function () {
+    DB::table('pompier')->insert(['P_ID' => 9, 'P_NOM' => 'AILLEURS', 'P_PRENOM' => 'Zoé', 'P_SECTION' => 2]);
+    DB::table('indisponibilite')->insert(['I_CODE' => 3, 'P_ID' => 9, 'TI_CODE' => 'CP', 'I_DEBUT' => now()->addDay()->toDateString(),
+        'I_FIN' => now()->addDay()->toDateString(), 'I_STATUS' => 'ATT']);
+
+    $this->get('/unavailability?cs=1')->assertOk()
+        ->assertSee('Test MOI')->assertSee('Paul DURAND')->assertDontSee('AILLEURS');
+});
+
+test('mass actions: refuse others’ absences only, cancel keeps them as « Annulée »', function () {
+    Schema::table('indisponibilite', fn ($t) => $t->integer('I_STATUS_BY')->nullable());
+
+    // I_CODE 1 is the user's own (P_ID 7): never decided by themselves.
+    $this->post(route('list-search.bulk', 'unavailability'), ['bulk' => 'update', 'ids' => [1, 2], 'field' => 'decision', 'value' => ['decision' => 'reject'], 'back' => '/unavailability'])
+        ->assertSessionHas('success', trans_choice('components.bulk_updated', 1, ['count' => 1]));
+    expect(DB::table('indisponibilite')->orderBy('I_CODE')->pluck('I_STATUS')->all())->toBe(['ATT', 'REF']);
+
+    $this->post(route('list-search.bulk', 'unavailability'), ['bulk' => 'delete', 'ids' => [1], 'back' => '/unavailability'])
+        ->assertSessionHas('success', trans_choice('unavailability.bulk_cancel_done', 1, ['count' => 1]));
+    expect(DB::table('indisponibilite')->where('I_CODE', 1)->value('I_STATUS'))->toBe('ANN')
+        ->and(DB::table('indisponibilite')->count())->toBe(2);
 });

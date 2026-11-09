@@ -2,7 +2,12 @@
 
 namespace App\Services\ListSearch\Lists;
 
+use App\Models\User;
+use App\Services\EventDeletionService;
 use App\Services\FeatureService;
+use App\Services\ListSearch\Concerns\BulkByColumns;
+use App\Services\ListSearch\HasBulkActions;
+use App\Services\ListSearch\HasDefaultCriteria;
 use App\Services\ListSearch\ListDefinition;
 use App\Services\ListSearch\ListField;
 use App\Services\SectionScopeService;
@@ -13,8 +18,10 @@ use Illuminate\Support\Facades\DB;
  * EventController::evenementColumns(). The list is grouped per activity:
  * « Date » searches any of its slots and sorts on the first one.
  */
-class EventList implements ListDefinition
+class EventList implements HasBulkActions, HasDefaultCriteria, ListDefinition
 {
+    use BulkByColumns;
+
     public function __construct(
         private readonly FeatureService $features,
         private readonly SectionScopeService $scope,
@@ -37,17 +44,72 @@ class EventList implements ListDefinition
             new ListField('lieu', 'evenement.E_LIEU', 'event.col_place'),
             new ListField('date', 'eh.EH_DATE_DEBUT', 'event.col_date', ListField::DATE, sortColumn: 'first_date'),
             $this->features->isEnabled('multi_site')
-                ? new ListField('section', 'evenement.S_ID', 'event.col_section', ListField::ENUM,
-                    collect($this->scope->options())->mapWithKeys(fn ($s) => [$s['S_ID'] => $s['S_CODE']])->all())
+                ? ListField::sections('section', 'evenement.S_ID', 'event.col_section', $this->scope->options())
                 : null,
             new ListField('statut', 'evenement.E_CLOSED', 'event.col_status', ListField::ENUM,
                 ['0' => 'event.status_open', '1' => 'event.status_closed']),
             new ListField('code', 'evenement.E_CODE', 'event.col_code', ListField::NUMBER),
+            // Former « Période » select (D2.7): upcoming = a slot ends today or later,
+            // past = a slot started before today (an ongoing activity is both).
+            ListField::custom('periode', 'event.filter_period', ListField::ENUM, [
+                'upcoming' => 'event.filter_upcoming', 'past' => 'event.filter_past',
+            ], function ($q, string $op, string $value): void {
+                $today = now()->toDateString();
+                $slot = fn ($w) => $w->select(DB::raw(1))->from('evenement_horaire as ehp')
+                    ->whereColumn('ehp.E_CODE', 'evenement.E_CODE')
+                    ->where($value === 'past' ? 'ehp.EH_DATE_DEBUT' : 'ehp.EH_DATE_FIN', $value === 'past' ? '<' : '>=', $today);
+                $op === 'is_not' ? $q->whereNotExists($slot) : $q->whereExists($slot);
+            }),
         ]));
+    }
+
+    /** As the former « À venir » default. */
+    public function defaultCriteria(): array
+    {
+        return [['f' => 'periode', 'o' => 'is', 'v' => 'upcoming']];
     }
 
     public function defaultColumns(): array
     {
         return ['icon', 'activite', 'lieu', 'date', 'section', 'statut'];
+    }
+
+    public function bulkPermission(): int
+    {
+        return 15;
+    }
+
+    protected function bulkDeletePermission(): int
+    {
+        return 19;
+    }
+
+    protected function bulkTable(): string
+    {
+        return 'evenement';
+    }
+
+    protected function bulkKey(): string
+    {
+        return 'E_CODE';
+    }
+
+    /** Only the activities of the member's own sections: those of a parent section stay theirs. */
+    protected function bulkSectionColumn(): ?string
+    {
+        return 'S_ID';
+    }
+
+    protected function bulkEditable(): array
+    {
+        return ['type', 'lieu', 'section', 'statut'];
+    }
+
+    /** As the single delete (EventDeletionService: participants, slots, documents…). */
+    protected function deleteOne(int $id, User $user): bool
+    {
+        app(EventDeletionService::class)->delete($id);
+
+        return true;
     }
 }

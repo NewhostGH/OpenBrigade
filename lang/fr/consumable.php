@@ -28,7 +28,7 @@ return [
     'status_expiring' => 'Expire bientôt',
     'status_low' => 'Stock bas',
     'status_ok' => 'OK',
-    'alerts_only' => 'Alertes seulement',
+    'field_alert' => 'En alerte (péremption sous 90 jours ou stock bas)',
 
     // Compteur (singulier, pour pluralisation cliente)
     'item_label' => 'consommable',

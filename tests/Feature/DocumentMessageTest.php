@@ -75,6 +75,7 @@ function docStubIndex(): void
                 'sectionId' => 1,
                 'columns' => [],
                 'searchList' => new GalleryList,
+                'perPage' => 25,
                 'canManage' => false,
                 'canConfig' => false,
                 'canEditAny' => false,

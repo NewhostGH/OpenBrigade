@@ -41,7 +41,7 @@ class DocumentController extends Controller
         $typeCode = $request->string('type', 'ALL')->toString() ?: 'ALL';
 
         $folders = $this->documents->folders($sectionId);
-        $documents = $this->documents->documents($user, $sectionId, $folderId, $typeCode, $this->refine($request, $list));
+        $documents = $this->documents->documents($user, $sectionId, $folderId, $typeCode, $this->refine($request, $list), $this->perPage($request, 25));
 
         // Explorer listing: the current folder's sub-folders first (only on the
         // first page, and not while searching), then the paginated documents.
@@ -78,6 +78,7 @@ class DocumentController extends Controller
             'types' => $this->documents->types(),
             'sectionId' => $sectionId,
             'searchList' => $list,
+            'perPage' => $this->perPage($request, 25),
             'columns' => $this->listColumns($list, $sectionId),
             'canManage' => $canManage,
             'canConfig' => $canConfig,

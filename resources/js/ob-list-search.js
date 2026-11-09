@@ -33,6 +33,8 @@ document.querySelectorAll('[data-ob-ls]').forEach((root) => {
     cards.querySelectorAll('[data-ob-ls-card]').forEach(syncValue);
 
     root.querySelector('[data-ob-ls-add]')?.addEventListener('click', () => {
+        const body = root.querySelector('[data-ob-ls-body]');
+        if (body) body.open = true; // a new criterion unfolds the card (D2.8)
         const n = cards.querySelectorAll('[data-ob-ls-card]').length;
         cards.append(fromTemplate(root.querySelector('template[data-ob-ls-new]'), n));
         const card = cards.lastElementChild;
@@ -184,4 +186,19 @@ document.querySelectorAll('[data-ob-ls]').forEach((root) => {
             if (e.key === 'Escape' && !pinned()) setOpen(false, true);
         });
     }
+});
+
+// ── Mass « Modifier » (D2.10): one value control per field, only the chosen one is sent.
+document.querySelectorAll('[data-ob-bulk]').forEach((bulk) => {
+    const field = bulk.querySelector('[data-ob-bulk-field]');
+    if (!field) return;
+    const show = () => {
+        bulk.querySelectorAll('[data-ob-bulk-value]').forEach((box) => {
+            const on = box.dataset.obBulkValue === field.value;
+            box.hidden = !on;
+            box.querySelectorAll('select, input').forEach((el) => { el.disabled = !on; });
+        });
+    };
+    field.addEventListener('change', show);
+    show();
 });

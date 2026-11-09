@@ -112,5 +112,33 @@ test('a save comes back to the same search', function () {
     $this->post('/dues', ['year' => 2026, 'periode' => 'A', 'people' => [2], 'payments' => [2 => 1], 'montant' => [2 => 30],
         'c' => [['f' => 'statut', 'o' => 'is', 'v' => 'SAL']]])
         ->assertRedirect()->assertRedirectContains('c%5B0%5D%5Bf%5D=statut');
-    expect(DB::table('personnel_cotisation')->where('P_ID', 2)->value('MONTANT'))->toEqual(30);
+    $row = DB::table('personnel_cotisation')->where('P_ID', 2)->first();
+    expect($row?->MONTANT)->toEqual(30)
+        ->and($row?->TP_ID)->toEqual(1); // the member's own payment mode
+});
+
+test('archived members are a criterion, hidden by default', function () {
+    DB::table('pompier')->insert(['P_ID' => 3, 'P_NOM' => 'CARON', 'P_PRENOM' => 'c', 'P_STATUT' => 'BEN', 'P_SECTION' => 1, 'TP_ID' => 1, 'P_OLD_MEMBER' => 1]);
+
+    $this->get('/dues')->assertOk()->assertSee('ALBERT')->assertDontSee('CARON');
+    $this->get('/dues?'.http_build_query(['c' => [['f' => 'archive', 'o' => 'is', 'v' => '1']]]))
+        ->assertOk()->assertSee('CARON')->assertDontSee('ALBERT');
+    $this->get('/dues?'.http_build_query(['c' => [['f' => 'paye', 'o' => 'is', 'v' => '1']]]))
+        ->assertOk()->assertDontSee('ALBERT');
+});
+
+test('mass actions: set the payment mode, clear the period’s payment', function () {
+    DB::table('type_paiement')->insert(['TP_ID' => 2, 'TP_DESCRIPTION' => 'Virement']);
+    DB::table('personnel_cotisation')->insert([
+        ['P_ID' => 1, 'ANNEE' => 2026, 'PERIODE_CODE' => 'A', 'PC_DATE' => '2026-02-01', 'MONTANT' => 30],
+        ['P_ID' => 1, 'ANNEE' => 2025, 'PERIODE_CODE' => 'A', 'PC_DATE' => '2025-02-01', 'MONTANT' => 30],
+    ]);
+
+    $this->get('/dues')->assertOk()->assertSee('name="ids[]" value="1"', false);
+
+    $this->post(route('list-search.bulk', 'dues'), ['bulk' => 'update', 'ids' => [1, 2], 'field' => 'mode', 'value' => ['mode' => '2'], 'back' => '/dues']);
+    expect(DB::table('pompier')->pluck('TP_ID')->unique()->all())->toEqual([2]);
+
+    $this->post(route('list-search.bulk', 'dues'), ['bulk' => 'delete', 'ids' => [1], 'year' => 2026, 'periode' => 'A', 'back' => '/dues']);
+    expect(DB::table('personnel_cotisation')->pluck('ANNEE')->all())->toEqual([2025]);
 });

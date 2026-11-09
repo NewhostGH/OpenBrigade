@@ -15,6 +15,8 @@ return [
     // Onglets
     'tab_mine' => 'Mes remplacements',
     'tab_section' => 'Ma section',
+    'field_concerns' => 'Concerne',
+    'field_decision' => 'Décision',
 
     // Actions
     'request' => 'Demander un remplacement',

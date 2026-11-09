@@ -30,6 +30,12 @@ function lsList(): ListDefinition
                 new ListField('seen', 'ls_item.seen', 'common.date', ListField::DATE),
                 new ListField('kind', 'ls_item.kind', 'common.type', ListField::ENUM, ['A' => 'x', 'B' => 'y']),
                 new ListField('active', 'ls_item.active', 'common.active', ListField::BOOL),
+                ListField::sections('site', 'ls_item.site', 'common.section', [
+                    ['S_ID' => 1, 'S_PARENT' => 0, 'S_CODE' => 'D26', 'depth' => 0],
+                    ['S_ID' => 2, 'S_PARENT' => 1, 'S_CODE' => 'VAL', 'depth' => 1],
+                    ['S_ID' => 3, 'S_PARENT' => 2, 'S_CODE' => 'VAL-N', 'depth' => 2],
+                    ['S_ID' => 4, 'S_PARENT' => 1, 'S_CODE' => 'DIE', 'depth' => 1],
+                ]),
             ];
         }
 
@@ -54,12 +60,13 @@ function lsNames(array $query): array
 
 beforeEach(function () {
     Schema::create('ls_item', fn ($t) => [$t->string('name')->nullable(), $t->integer('year')->nullable(),
-        $t->date('seen')->nullable(), $t->string('kind')->nullable(), $t->boolean('active')->default(false)]);
+        $t->date('seen')->nullable(), $t->string('kind')->nullable(), $t->boolean('active')->default(false),
+        $t->integer('site')->nullable()]);
     DB::table('ls_item')->insert([
-        ['name' => 'Alpha', 'year' => 2010, 'seen' => '2026-01-10', 'kind' => 'A', 'active' => true],
-        ['name' => 'Bravo', 'year' => 2020, 'seen' => '2026-03-01', 'kind' => 'B', 'active' => false],
-        ['name' => 'Charlie', 'year' => null, 'seen' => null, 'kind' => 'A', 'active' => true],
-        ['name' => '50%_off', 'year' => 2030, 'seen' => null, 'kind' => null, 'active' => false],
+        ['name' => 'Alpha', 'year' => 2010, 'seen' => '2026-01-10', 'kind' => 'A', 'active' => true, 'site' => 2],
+        ['name' => 'Bravo', 'year' => 2020, 'seen' => '2026-03-01', 'kind' => 'B', 'active' => false, 'site' => 3],
+        ['name' => 'Charlie', 'year' => null, 'seen' => null, 'kind' => 'A', 'active' => true, 'site' => 4],
+        ['name' => '50%_off', 'year' => 2030, 'seen' => null, 'kind' => null, 'active' => false, 'site' => 1],
     ]);
     (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
 });
@@ -86,6 +93,11 @@ it('applies each operator', function (array $row, array $expected) {
     'empty' => [['f' => 'seen', 'o' => 'empty', 'v' => ''], ['50%_off', 'Charlie']],
     'not empty' => [['f' => 'year', 'o' => 'not_empty'], ['50%_off', 'Alpha', 'Bravo']],
     'bool' => [['f' => 'active', 'o' => 'is', 'v' => '1'], ['Alpha', 'Charlie']],
+    'under (the section and below)' => [['f' => 'site', 'o' => 'under', 'v' => '2'], ['Alpha', 'Bravo']],
+    'child of (direct)' => [['f' => 'site', 'o' => 'child_of', 'v' => '1'], ['Alpha', 'Charlie']],
+    'parent of' => [['f' => 'site', 'o' => 'parent_of', 'v' => '3'], ['Alpha']],
+    'parent of the root' => [['f' => 'site', 'o' => 'parent_of', 'v' => '1'], []],
+    'hierarchy is' => [['f' => 'site', 'o' => 'is', 'v' => '4'], ['Charlie']],
 ]);
 
 it('binds AND tighter than OR', function () {

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\UnavailabilityController;
 use App\Models\User;
+use App\Services\AbsenceDecisionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -38,6 +39,6 @@ test('a member holding permission 12 cannot decide their own absence', function 
     $request = Request::create('/unavailability/1/decide', 'POST', ['decision' => 'accept']);
     $request->setUserResolver(fn () => $user);
 
-    expect(fn () => app(UnavailabilityController::class)->decide($request, 1))->toThrow(HttpException::class)
+    expect(fn () => app(UnavailabilityController::class)->decide($request, 1, app(AbsenceDecisionService::class)))->toThrow(HttpException::class)
         ->and(DB::table('indisponibilite')->value('I_STATUS'))->toBe('ATT');
 });

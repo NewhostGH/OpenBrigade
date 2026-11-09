@@ -29,7 +29,7 @@ class SmsHistoryController extends Controller
         $sectionId = $this->scope->sectionFilter($request);
         // Old links may still carry ?from= / ?to=; the list search « Date » replaces them.
         [$from, $to] = $request->hasAny(['from', 'to']) ? $this->parseRange($request) : [null, null];
-        $perPage = min(max($request->integer('perPage', 50), 10), 200);
+        $perPage = $this->perPage($request);
 
         $items = $this->service->history($sectionId, $from, $to, $perPage,
             fn ($q) => $this->listSearch($q, $list, $request, fn ($q) => $q->orderByDesc('s.S_DATE')));
@@ -37,6 +37,7 @@ class SmsHistoryController extends Controller
         return view('communication.sms-history', [
             'items' => $items,
             'searchList' => $list,
+            'perPage' => $perPage,
             'columns' => $this->shownColumns($list, $this->columns()),
         ]);
     }

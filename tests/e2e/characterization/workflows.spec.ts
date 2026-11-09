@@ -53,7 +53,7 @@ test('W3 absence: requested by a salaried member, validated by the chief', async
     await member.context.close();
 
     const chief = await as(browser, personas.chefCentre);
-    await chief.page.goto('/unavailability?status=pending');
+    await chief.page.goto('/unavailability'); // default criteria: Ma section, En attente
     const row = chief.page.locator('tr:visible', { hasText: 'Morin' }).filter({ has: chief.page.locator('button[value="accept"]') }).first();
     await expect(row).toBeVisible();
     await Promise.all([
@@ -61,7 +61,7 @@ test('W3 absence: requested by a salaried member, validated by the chief', async
         row.locator('button[value="accept"]').click(),
     ]);
     await chief.page.waitForLoadState('load');
-    await chief.page.goto('/unavailability?status=accepted');
+    await chief.page.goto('/unavailability?c[0][f]=statut&c[0][o]=is&c[0][v]=VAL');
     await expect(chief.page.locator('tr', { hasText: 'Morin' }).first()).toBeVisible();
     await chief.context.close();
 });

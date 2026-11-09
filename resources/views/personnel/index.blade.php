@@ -16,10 +16,10 @@
     </a>
 </x-ob-breadcrumb>
 
-<x-ob-list-search :list="$searchList" :action="route('personnel.index')" :keep="['position', 'category', 'perPage']"
+<x-ob-list-search :list="$searchList" :action="route('personnel.index')"
     :export-xls-url="route('personnel.export.xls')" :export-csv-url="route('personnel.export.csv')">
 {{-- ── Table + commandbar ──────────────────────────────────────────────────── --}}
-<x-ob-commandbar table-id="personnelTable" :total="$items->total()" total-label="personne">
+<x-ob-commandbar table-id="personnelTable" :per-page="$perPage" :total="$items->total()" total-label="personne">
 
     <x-ob-table
         :columns="$columns"
@@ -38,39 +38,17 @@
 
     {{-- Page toggles, then bulk action buttons --}}
     <x-slot:actions>
-        <form method="GET" action="{{ route('personnel.index') }}" class="d-inline-flex gap-1">
-            @include('components.partials.ob-list-search-hidden', ['except' => ['position', 'category', 'perPage']])
-            <select name="position" class="form-select form-select-sm w-auto" onchange="this.form.submit()" aria-label="{{ __('personnel.filter_position') }}">
-                @foreach (['all', 'actif', 'archive', 'bloqued'] as $p)
-                    <option value="{{ $p }}" @selected($position === $p)>{{ __('personnel.pos_'.$p) }}</option>
-                @endforeach
-            </select>
-            <select name="category" class="form-select form-select-sm w-auto" onchange="this.form.submit()" aria-label="{{ __('personnel.filter_category') }}">
-                @foreach (['ALL' => 'all', 'INT' => 'int', 'BEN' => 'ben', 'EXT' => 'ext', 'PRES' => 'pres'] as $code => $label)
-                    <option value="{{ $code }}" @selected($category === $code)>{{ __('personnel.cat_'.$label) }}</option>
-                @endforeach
-            </select>
-            <select name="perPage" class="form-select form-select-sm w-auto" onchange="this.form.submit()" aria-label="{{ __('personnel.per_page_label') }}">
-                @foreach ([12, 24, 48, 100, 500] as $ps)
-                    <option value="{{ $ps }}" @selected($perPage === $ps)>{{ $ps }} {{ __('personnel.per_page_suffix') }}</option>
-                @endforeach
-            </select>
-            <noscript><button type="submit" class="btn btn-sm btn-secondary">{{ __('list_search.search') }}</button></noscript>
-        </form>
+        @include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'personnelTable'])
         <button type="button" class="btn btn-sm btn-light"
                 onclick="personnelAction('mail')" title="{{ __('personnel.bulk_send_title') }}">
             <i class="fas fa-envelope me-1"></i> {{ __('personnel.bulk_send_label') }}
         </button>
-        <div class="btn-group">
-            <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"
-                    title="{{ __('personnel.bulk_badge_title') }}" data-badges-btn>
-                <i class="fas fa-id-badge me-1"></i> {{ __('personnel.bulk_badge_label') }}
-            </button>
-            <ul class="dropdown-menu">
-                <li><button type="button" class="dropdown-item" onclick="personnelBadges('sheet')"><i class="fas fa-th-large me-2"></i>{{ __('personnel.badges_sheet') }}</button></li>
-                <li><button type="button" class="dropdown-item" onclick="personnelBadges('cards')"><i class="fas fa-id-card me-2"></i>{{ __('personnel.badges_cards') }}</button></li>
-            </ul>
-        </div>
+        <button type="button" class="btn btn-sm btn-light" onclick="personnelBadges('sheet')" data-badges-btn>
+            <i class="fas fa-th-large me-1" aria-hidden="true"></i> {{ __('personnel.bulk_badge_label') }} : {{ __('personnel.badges_sheet') }}
+        </button>
+        <button type="button" class="btn btn-sm btn-light" onclick="personnelBadges('cards')">
+            <i class="fas fa-id-card me-1" aria-hidden="true"></i> {{ __('personnel.bulk_badge_label') }} : {{ __('personnel.badges_cards') }}
+        </button>
         <button type="button" class="btn btn-sm btn-light"
                 onclick="personnelMailto()" title="{{ __('personnel.bulk_mailto_title') }}">
             <i class="fas fa-at me-1"></i> {{ __('personnel.bulk_mailto_label') }}

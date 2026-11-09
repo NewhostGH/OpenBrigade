@@ -2,6 +2,9 @@
 
 namespace App\Services\ListSearch\Lists;
 
+use App\Models\User;
+use App\Services\DocumentService;
+use App\Services\ListSearch\HasBulkActions;
 use App\Services\ListSearch\ListDefinition;
 use App\Services\ListSearch\ListField;
 use Illuminate\Support\Facades\DB;
@@ -10,7 +13,7 @@ use Illuminate\Support\Facades\DB;
  * Types de documents list (UI plan D2.4k, redone in D3). Field keys match the
  * column keys of DocumentTypeController::columns(); the actions always show.
  */
-class DocumentTypeList implements ListDefinition
+class DocumentTypeList implements HasBulkActions, ListDefinition
 {
     public function key(): string
     {
@@ -33,5 +36,37 @@ class DocumentTypeList implements ListDefinition
     public function defaultColumns(): array
     {
         return ['code', 'libelle', 'security', 'syndicate'];
+    }
+
+    public function bulkPermission(): int
+    {
+        return 47;
+    }
+
+    public function bulkFields(): array
+    {
+        return array_values(array_filter($this->fields(), fn (ListField $f) => in_array($f->key, ['security', 'syndicate'], true)));
+    }
+
+    public function bulkUpdate(array $ids, string $field, string $value, User $user): int
+    {
+        $column = ['security' => 'TD_SECURITY', 'syndicate' => 'TD_SYNDICATE'][$field] ?? null;
+
+        return $column === null ? 0 : DB::table('type_document')->whereIn('TD_CODE', array_map('strval', $ids))
+            ->update([$column => (int) $value]);
+    }
+
+    /** As the single delete: a type still used by a document or folder stays. */
+    public function bulkDelete(array $ids, User $user): int
+    {
+        $service = app(DocumentService::class);
+        $count = 0;
+        foreach (array_map('strval', $ids) as $code) {
+            if (! $service->typeInUse($code)) {
+                $count += DB::table('type_document')->where('TD_CODE', $code)->delete();
+            }
+        }
+
+        return $count;
     }
 }

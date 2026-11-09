@@ -146,7 +146,7 @@ test('event list renders the event.index view', function () {
 test('event list passes all required view variables', function () {
     eventStubIndex();
     $this->actingAs(eventFakeUser())->get('/events')
-        ->assertViewHasAll(['items', 'searchList', 'period', 'perPage', 'columns']);
+        ->assertViewHasAll(['items', 'searchList', 'perPage', 'columns']);
 });
 
 // ── Event detail: status flag badges (stubbed controller) ────────────────

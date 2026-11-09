@@ -22,11 +22,12 @@ class VehicleController extends Controller
 
     public function index(Request $request, VehicleList $list): View
     {
-        $items = $this->buildFilteredQuery($request, $list)->paginate(30)->withQueryString();
+        $items = $this->buildFilteredQuery($request, $list)->paginate($this->perPage($request, 25))->withQueryString();
 
         return view('vehicle.index', [
             'items' => $items,
             'searchList' => $list,
+            'perPage' => $this->perPage($request, 25),
             'columns' => $this->shownColumns($list, $this->vehicleColumns()),
         ]);
     }

@@ -212,7 +212,7 @@ class ListPreferenceService
      */
     private function validKeys(ListDefinition $list, array $keys): array
     {
-        $known = array_keys(app(ListSearchService::class)->fieldMap($list));
+        $known = array_keys(array_filter(app(ListSearchService::class)->fieldMap($list), fn (ListField $f) => $f->showable));
 
         return array_values(array_unique(array_filter(
             array_map(fn ($k) => is_scalar($k) ? (string) $k : '', $keys),

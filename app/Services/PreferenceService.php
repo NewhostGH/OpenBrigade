@@ -41,6 +41,15 @@ class PreferenceService
     /** Sidebar folded to an icon rail on desktop: '1' or '0'. */
     public const SIDEBAR_RAIL = 18;
 
+    /** Lines per page set in Mes préférences ('' = none); wins over the last choice (D2.9). */
+    public const LIST_PER_PAGE = 19;
+
+    /** Lines per page last chosen in any table footer, remembered for every table. */
+    public const LIST_PER_PAGE_LAST = 20;
+
+    /** Lines-per-page choices (same as the footer select, UsesListSearch::PER_PAGE). */
+    public const LIST_PER_PAGES = ['25', '50', '100', '200', '500'];
+
     public const THEMES = ['auto', 'transition', 'nuit'];
 
     public const ACTIVITIES_COUNTS = ['10', '20', '40'];
@@ -54,6 +63,8 @@ class PreferenceService
         self::SHOW_STATS => '1',
         self::THEME => 'auto',
         self::SIDEBAR_RAIL => '0',
+        self::LIST_PER_PAGE => '',
+        self::LIST_PER_PAGE_LAST => '',
     ];
 
     /** @var array<int, array<int, string>> per-request cache, by P_ID */
@@ -113,6 +124,22 @@ class PreferenceService
     public function sidebarRail(int $personId): bool
     {
         return $this->get($personId, self::SIDEBAR_RAIL) === '1';
+    }
+
+    /**
+     * Lines per page for a table: the preference when set, else the last
+     * footer choice, else $default (D2.9).
+     */
+    public function listPerPage(int $personId, int $default): int
+    {
+        foreach ([self::LIST_PER_PAGE, self::LIST_PER_PAGE_LAST] as $pp) {
+            $value = $this->get($personId, $pp);
+            if (in_array($value, self::LIST_PER_PAGES, true)) {
+                return (int) $value;
+            }
+        }
+
+        return $default;
     }
 
     /** @param  array<int, string>  $values  PP_ID => value (unknown ids are ignored) */

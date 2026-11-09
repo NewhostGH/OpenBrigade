@@ -59,6 +59,7 @@ function materielStubIndex(): void
                 'items' => $page,
                 'columns' => [],
                 'searchList' => new GalleryList,
+                'perPage' => 25,
             ])
         );
 
@@ -84,6 +85,7 @@ function consommableStubIndex(): void
                 'items' => $page,
                 'columns' => [],
                 'searchList' => new GalleryList,
+                'perPage' => 25,
                 'alert' => false,
             ])
         );

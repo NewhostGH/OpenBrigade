@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Services\ListSearch\Lists\ReplacementList;
 use App\Services\ReplacementService;
+use App\Services\SectionScopeService;
 use App\Services\TableExportService;
 use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
@@ -116,27 +117,22 @@ class ReplacementController extends Controller
 
     public function index(Request $request, ReplacementList $list): View
     {
-        $items = $this->buildFilteredQuery($request, $list)->paginate(30)->withQueryString();
+        $items = $this->buildFilteredQuery($request, $list)->paginate($this->perPage($request, 25))->withQueryString();
 
         return view('replacement.index', [
             'items' => $items,
-            'tab' => (string) $request->string('tab', 'mine'),
             'searchList' => $list,
+            'perPage' => $this->perPage($request, 25),
             'columns' => $this->shownColumns($list, $this->remplacementColumns()),
         ]);
     }
 
     /**
-     * Replacement-request query for the active tab (mine | section) with the
-     * list search (D2.4g), shared by the list and the exports.
+     * Replacement requests with the list search (D2.4g; « Concerne » mine /
+     * my section is a criterion since D2.7), shared by the list and the exports.
      */
     private function buildFilteredQuery(Request $request, ReplacementList $list): Builder
     {
-        $user = auth()->user();
-        $pid = (int) $user->P_ID;
-        $sectionId = (int) $user->P_SECTION;
-        $tab = (string) $request->string('tab', 'mine'); // mine | section
-
         $query = DB::table('remplacement as r')
             ->join('pompier as p1', 'r.REPLACED', '=', 'p1.P_ID')
             ->leftJoin('pompier as p2', 'r.SUBSTITUTE', '=', 'p2.P_ID') // no substitute yet
@@ -153,17 +149,11 @@ class ReplacementController extends Controller
                 'p2.P_PRENOM as substitute_first', 'p2.P_NOM as substitute_last',
             );
 
-        if ($tab === 'section') {
-            $query->where(function ($q) use ($sectionId) {
-                $q->where('p1.P_SECTION', $sectionId)
-                    ->orWhere('p2.P_SECTION', $sectionId);
-            });
-        } else {
-            // Show replacements where the user is involved
-            $query->where(function ($q) use ($pid) {
-                $q->where('r.REPLACED', $pid)
-                    ->orWhere('r.SUBSTITUTE', $pid);
-            });
+        // Never wider than the member's visible sections (plus the requests they are in).
+        $pid = (int) auth()->user()->P_ID;
+        $scope = app(SectionScopeService::class)->resolveScope(null);
+        if ($scope !== null) {
+            $query->where(fn ($w) => $w->whereIn('p1.P_SECTION', $scope)->orWhere('r.REPLACED', $pid)->orWhere('r.SUBSTITUTE', $pid));
         }
 
         return $this->listSearch($query, $list, $request, fn ($q) => $q->orderByDesc('r.REQUEST_DATE'));
@@ -184,8 +174,7 @@ class ReplacementController extends Controller
         $service = new TableExportService;
         $columns = $this->exportColumns($list, $this->remplacementColumns());
         $items = $this->buildFilteredQuery($request, $list)->get();
-        $tab = (string) $request->string('tab', 'mine');
-        $filename = 'Remplacements_'.$tab.'_'.date('Ymd');
+        $filename = 'Remplacements_'.date('Ymd');
 
         return $format === 'csv'
             ? $service->toCsv($columns, $items, $filename)

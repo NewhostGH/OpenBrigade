@@ -9,7 +9,7 @@
 ]" />
 
 <x-ob-list-search :list="$searchList" :action="route('communication.sms-history')" :keep="['perPage', 'section', 'from', 'to']">
-<x-ob-commandbar table-id="smsHistoryTable" :total="$items->total()"
+<x-ob-commandbar table-id="smsHistoryTable" :per-page="$perPage" :total="$items->total()"
     total-label="{{ __('communication.sms_total_label') }}" :show-sel-count="false">
     <x-ob-table :columns="$columns" :items="$items" storage-key="smsHistoryColsV3" :current-order="request('sort')"
         :show-select="false" table-id="smsHistoryTable"

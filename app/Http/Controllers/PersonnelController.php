@@ -79,12 +79,9 @@ class PersonnelController extends Controller
 
     public function index(Request $request, PersonnelList $list): View
     {
-        $perPage = (int) $request->integer('perPage', 100);
-        if (! in_array($perPage, [12, 24, 48, 100, 500], true)) {
-            $perPage = 100;
-        }
+        $perPage = $this->perPage($request, 100);
 
-        $items = $this->listSearch($this->buildFilteredQuery($request), $list, $request, fn ($q) => $q->orderBy('pompier.P_NOM'))
+        $items = $this->listSearch($this->scopedQuery($request), $list, $request, fn ($q) => $q->orderBy('pompier.P_NOM'))
             ->with(['section'])
             ->select(self::LIST_SELECT)
             ->paginate($perPage)
@@ -94,8 +91,6 @@ class PersonnelController extends Controller
             'items' => $items,
             'searchList' => $list,
             'columns' => $this->shownColumns($list, $this->personnelColumns()),
-            'position' => (string) $request->string('position', 'actif'),
-            'category' => (string) $request->string('category', 'INT'),
             'perPage' => $perPage,
         ]);
     }
@@ -461,27 +456,26 @@ class PersonnelController extends Controller
      */
     public function qualifications(Request $request, QualificationList $list): View
     {
-        $filter = (string) $request->string('filter', 'all'); // all|expiring|expired
-
-        $items = $this->buildQualificationsQuery($request, $list)->paginate(50)->withQueryString();
+        $items = $this->buildQualificationsQuery($request, $list)->paginate($this->perPage($request))->withQueryString();
+        // Row key for the mass actions (D2.10): member and competence.
+        $items->getCollection()->each(fn ($q) => $q->QKEY = $q->P_ID.':'.$q->PS_ID);
 
         return view('personnel.qualifications', [
             'items' => $items,
-            'filter' => $filter,
             'searchList' => $list,
+            'perPage' => $this->perPage($request),
             'columns' => $this->shownColumns($list, $this->qualificationsColumns()),
             'canBulk' => app(QualificationService::class)->editablePostes($request->user())->isNotEmpty(),
         ]);
     }
 
     /**
-     * Section-scoped qualifications query (status, « Expirant bientôt » /
-     * « Expirées » tabs, list search D2.4e) shared by the list and the exports.
+     * Section-scoped qualifications query with its status and the list search
+     * (D2.4e; validity is a criterion since D2.7), shared by the list and the exports.
      */
     private function buildQualificationsQuery(Request $request, QualificationList $list): Builder
     {
         $sectionId = (int) auth()->user()->P_SECTION;
-        $filter = (string) $request->string('filter', 'all'); // all|expiring|expired
 
         $today = now()->toDateString();
         $warn30 = now()->addDays(30)->toDateString();
@@ -497,12 +491,6 @@ class PersonnelController extends Controller
                     WHEN q.Q_EXPIRATION IS NOT NULL AND q.Q_EXPIRATION <= ? THEN 'expiring'
                     ELSE 'ok'
                 END as status", [$today, $warn30]);
-
-        if ($filter === 'expiring') {
-            $query->whereNotNull('q.Q_EXPIRATION')->where('q.Q_EXPIRATION', '>', $today)->where('q.Q_EXPIRATION', '<=', $warn30);
-        } elseif ($filter === 'expired') {
-            $query->whereNotNull('q.Q_EXPIRATION')->where('q.Q_EXPIRATION', '<', $today);
-        }
 
         return $this->listSearch($query, $list, $request,
             fn ($q) => $q->orderBy('p.P_NOM')->orderBy('p.P_PRENOM')->orderBy('ps.TYPE'));
@@ -550,7 +538,7 @@ class PersonnelController extends Controller
                 'value' => fn ($q) => $q->Q_VAL ?? __('common.empty_value'), 'exportValue' => fn ($q) => $q->Q_VAL ?? ''],
             ['key' => 'expiration', 'sortField' => 'expiration', 'label' => __('personnel.qual_col_expiry'), 'type' => 'date', 'mobile' => false,
                 'value' => fn ($q) => $q->Q_EXPIRATION, 'exportValue' => fn ($q) => $q->Q_EXPIRATION ? Carbon::parse($q->Q_EXPIRATION)->format('d/m/Y') : ''],
-            ['key' => 'statut', 'sortField' => 'statut', 'label' => __('personnel.qual_col_status'), 'type' => 'badge', 'mobile' => true,
+            ['key' => 'statut', 'label' => __('personnel.qual_col_status'), 'type' => 'badge', 'mobile' => true,
                 'value' => fn ($q) => $q->status ?? 'ok', 'badgeMap' => $status, 'exportValue' => fn ($q) => $status[$q->status ?? 'ok'][0]],
         ];
     }
@@ -1310,7 +1298,7 @@ class PersonnelController extends Controller
     {
         $service = new TableExportService;
         $columns = $this->exportColumns($list, $this->personnelColumns());
-        $items = $this->listSearch($this->buildFilteredQuery($request), $list, $request, fn ($q) => $q->orderBy('pompier.P_NOM'))
+        $items = $this->listSearch($this->scopedQuery($request), $list, $request, fn ($q) => $q->orderBy('pompier.P_NOM'))
             ->with(['section'])->get(self::LIST_SELECT);
 
         return $service->toXlsx($columns, $items, 'Personnel_'.date('Ymd'), ['sheetTitle' => 'Personnel']);
@@ -1320,7 +1308,7 @@ class PersonnelController extends Controller
     {
         $service = new TableExportService;
         $columns = $this->exportColumns($list, $this->personnelColumns());
-        $items = $this->listSearch($this->buildFilteredQuery($request), $list, $request, fn ($q) => $q->orderBy('pompier.P_NOM'))
+        $items = $this->listSearch($this->scopedQuery($request), $list, $request, fn ($q) => $q->orderBy('pompier.P_NOM'))
             ->with(['section'])->get(self::LIST_SELECT);
 
         return $service->toCsv($columns, $items, 'Personnel_'.date('Ymd'));
@@ -1618,10 +1606,18 @@ class PersonnelController extends Controller
 
     // ── Shared query builder (used by index() and the XLS/CSV exports) ─────────
 
+    /** Section-scoped members: the list adds the list search (D2.4d, position and status are criteria). */
+    private function scopedQuery(Request $request): EloquentBuilder
+    {
+        $query = Personnel::query();
+        $this->sectionScope->apply($query, 'P_SECTION', $this->sectionScope->sectionFilter($request), (bool) $request->integer('subsections', 1));
+
+        return $query;
+    }
+
     /**
-     * Section-scoped members, narrowed by the « Position » and « Catégorie »
-     * page toggles. The list adds the list search (D2.4d), the photo
-     * directory its name search.
+     * Section-scoped members narrowed by ?position= / ?category= (photo
+     * directory; its own name search is added by the caller).
      */
     private function buildFilteredQuery(Request $request): EloquentBuilder
     {
@@ -2256,8 +2252,13 @@ class PersonnelController extends Controller
             $validated = $request->validate([
                 'section_order' => ['required', Rule::in(PreferenceService::SECTION_ORDERS)],
                 'favorite_section' => ['nullable', 'integer', Rule::in($allowed)],
+                'list_per_page' => ['nullable', Rule::in(PreferenceService::LIST_PER_PAGES)],
             ]);
-            $prefs->save($pid, [PreferenceService::SECTION_ORDER => $validated['section_order']]);
+            $prefs->save($pid, [
+                PreferenceService::SECTION_ORDER => $validated['section_order'],
+                // Set or cleared here; when set it wins over the last footer choice.
+                PreferenceService::LIST_PER_PAGE => (string) ($validated['list_per_page'] ?? ''),
+            ]);
             $prefs->saveFavoriteSection($pid, isset($validated['favorite_section']) ? (int) $validated['favorite_section'] : null);
         } else {
             $offered = array_map('intval', (array) $request->input('offered', []));

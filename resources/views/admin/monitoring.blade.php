@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', function () {
 {{-- ── Journaux (ob_log_entry): unified structured log + activity ─────── --}}
 @if ($tab === 'logs')
     <x-ob-list-search :list="$searchList" :action="route('admin.monitoring')" :keep="['tab']">
-    <x-ob-commandbar table-id="logsTable" :total="$items->total()" :total-label="__('admin.monitoring.item_label')" :show-sel-count="false">
+    <x-ob-commandbar table-id="logsTable" :per-page="$perPage" :total="$items->total()" :total-label="__('admin.monitoring.item_label')" :show-sel-count="false">
         <x-ob-table
             :columns="$columns"
             :items="$items"

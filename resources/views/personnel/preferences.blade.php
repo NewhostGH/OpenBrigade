@@ -83,6 +83,19 @@
                     </select>
                 </div>
 
+                <div class="mb-3">
+                    <label class="form-label" for="listPerPage">{{ __('personnel.prefs_list_per_page') }}</label>
+                    <select class="form-select form-select-sm" id="listPerPage" name="list_per_page">
+                        <option value="">{{ __('personnel.prefs_list_per_page_last') }}</option>
+                        @foreach (\App\Services\PreferenceService::LIST_PER_PAGES as $n)
+                            <option value="{{ $n }}" @selected(old('list_per_page', $values[\App\Services\PreferenceService::LIST_PER_PAGE]) === $n)>
+                                {{ __('components.per_page_option', ['n' => $n]) }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <div class="form-text">{{ __('personnel.prefs_list_per_page_hint') }}</div>
+                </div>
+
                 <div class="mb-1">
                     <span class="form-label d-block">{{ __('personnel.prefs_timezone') }}</span>
                     <span class="text-muted" style="font-size:var(--font-size-sm);">{{ $timezone }}</span>

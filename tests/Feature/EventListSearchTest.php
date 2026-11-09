@@ -97,12 +97,11 @@ test('the list shows the list search and the upcoming activities', function () {
         ->assertSee('Recyclage PSE1')->assertSee('Fête de la ville')->assertDontSee('Ancien poste');
 });
 
-test('criteria narrow the list and the period toggle survives a search', function () {
+test('criteria narrow the list; the period is a criterion, « À venir » by default', function () {
     $this->get('/events?'.http_build_query(['c' => [['f' => 'type', 'o' => 'is', 'v' => 'DPS']]]))
-        ->assertOk()->assertSee('Fête de la ville')->assertDontSee('Recyclage');
-    $this->get('/events?'.http_build_query(['period' => 'all', 'c' => [['f' => 'lieu', 'o' => 'is', 'v' => 'Stade']]]))
-        ->assertOk()->assertSee('Fête de la ville')->assertSee('Ancien poste')
-        ->assertSee('<input type="hidden" name="period" value="all">', false);
+        ->assertOk()->assertSee('Fête de la ville')->assertSee('Ancien poste')->assertDontSee('Recyclage');
+    $this->get('/events?'.http_build_query(['c' => [['f' => 'periode', 'o' => 'is', 'v' => 'past']]]))
+        ->assertOk()->assertSee('Ancien poste')->assertDontSee('Fête de la ville');
 });
 
 test('the date sort uses the first slot', function () {
@@ -118,4 +117,15 @@ test('the CSV export follows the search and the shown columns', function () {
 
     expect($csv)->toContain('Recyclage PSE1')->toContain('Caserne');
     expect(str_contains($csv, 'Stade'))->toBeFalse()->and(str_contains($csv, 'Statut'))->toBeFalse();
+});
+
+test('mass actions: close the ticked activities, delete with their slots', function () {
+    Schema::table('evenement', fn ($t) => $t->integer('E_PARENT')->nullable());
+    $this->post(route('list-search.bulk', 'event'), ['bulk' => 'update', 'ids' => [1, 2], 'field' => 'statut', 'value' => ['statut' => '1'], 'back' => '/events'])
+        ->assertRedirect('/events');
+    expect(DB::table('evenement')->whereIn('E_CODE', [1, 2])->pluck('E_CLOSED')->unique()->all())->toEqual([1]);
+
+    $this->post(route('list-search.bulk', 'event'), ['bulk' => 'delete', 'ids' => [3], 'back' => '/events'])->assertSessionHasNoErrors();
+    expect(DB::table('evenement')->pluck('E_CODE')->all())->toBe([1, 2])
+        ->and(DB::table('evenement_horaire')->where('E_CODE', 3)->count())->toBe(0);
 });

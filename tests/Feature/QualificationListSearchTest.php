@@ -91,11 +91,13 @@ test('the list shows the list search and every qualification', function () {
         ->assertSee('ALBERT')->assertSee('BERNARD')->assertSee(__('personnel.qual_status_expired'));
 });
 
-test('criteria and the « Expirées » tab narrow the list', function () {
+test('criteria narrow the list, validity included', function () {
     $this->get('/qualifications?'.http_build_query(['c' => [['f' => 'type', 'o' => 'is', 'v' => '11']]]))
         ->assertOk()->assertSee('BERNARD')->assertDontSee('ALBERT');
-    $this->get('/qualifications?filter=expired')->assertOk()->assertSee('ALBERT')->assertDontSee('BERNARD')
-        ->assertSee('<input type="hidden" name="filter" value="expired">', false);
+    $this->get('/qualifications?'.http_build_query(['c' => [['f' => 'statut', 'o' => 'is', 'v' => 'expired']]]))
+        ->assertOk()->assertSee('ALBERT')->assertDontSee('BERNARD');
+    $this->get('/qualifications?'.http_build_query(['c' => [['f' => 'statut', 'o' => 'is', 'v' => 'ok']]]))
+        ->assertOk()->assertSee('BERNARD')->assertDontSee('ALBERT');
 });
 
 test('the CSV export follows the search and the shown columns', function () {
@@ -105,4 +107,18 @@ test('the CSV export follows the search and the shown columns', function () {
 
     expect(strpos($csv, 'BERNARD'))->toBeLessThan(strpos($csv, 'ALBERT'));
     expect($csv)->toContain('CDG')->and(str_contains($csv, 'Expiration'))->toBeFalse();
+});
+
+test('mass actions on « member:competence » keys: modify the expiry, delete', function () {
+    $this->get('/qualifications')->assertOk()->assertSee('value="1:10"', false);
+
+    $this->post(route('list-search.bulk', 'qualification'), ['bulk' => 'update', 'ids' => ['1:10', '2:11'], 'field' => 'expiration',
+        'value' => ['expiration' => '2030-01-31'], 'back' => '/qualifications'])->assertRedirect('/qualifications');
+    expect(DB::table('qualification')->pluck('Q_EXPIRATION')->unique()->all())->toBe(['2030-01-31']);
+
+    $this->post(route('list-search.bulk', 'qualification'), ['bulk' => 'delete', 'ids' => ['2:11'], 'back' => '/qualifications']);
+    expect(DB::table('qualification')->pluck('P_ID')->all())->toBe([1]);
+
+    $this->post(route('list-search.bulk', 'qualification'), ['bulk' => 'delete', 'ids' => ['1:x'], 'back' => '/qualifications'])
+        ->assertSessionHasErrors('ids.0');
 });

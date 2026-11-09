@@ -270,7 +270,7 @@ test('S9 list search: criteria cards, saved search marker, delete', async ({ bro
     await expect(page).toHaveURL(/c%5B0%5D%5Bf%5D=since/);
     await expect(ls.locator('[data-ob-ls-card]')).toHaveCount(1);
     await expect(ls.getByRole('group', { name: 'Exporter' }).getByRole('link', { name: 'Exporter en XLS (Excel)' }))
-        .toHaveAttribute('href', /export=xls&c%5B0%5D.*%5Bf%5D=since/);
+        .toHaveAttribute('href', /export=xls&(cs=1&)?c%5B0%5D.*%5Bf%5D=since/);
 
     const name = `e2e-S9-${Date.now()}`;
     await ls.getByRole('button', { name: /Recherches enregistrées/ }).click();
@@ -318,24 +318,24 @@ test('S9b Véhicules on the list search: a criterion narrows the list, exports f
     await expect(page).toHaveURL(/c%5B0%5D%5Bf%5D=indicatif/);
     await expect(page.locator('#vehiculeTable tbody a[href*="/vehicles/"]')).toHaveCount(0);
     await expect(ls.getByRole('group', { name: 'Exporter' }).getByRole('link', { name: 'Exporter en CSV' }))
-        .toHaveAttribute('href', /vehicles\/export\/csv\?c%5B0%5D/);
+        .toHaveAttribute('href', /vehicles\/export\/csv\?(cs=1&)?c%5B0%5D/);
     await context.close();
 });
 
 // D2.4: every list on the list search shows its slip and « Colonnes » panel;
-// a criterion keeps the page toggles (period, tab…) in the URL.
+// a search keeps the page params (the dues period…) in the URL.
 const searchLists: [string, string, string, string?][] = [
     ['/equipment', 'equipment', personas.logisticien],
-    ['/consumables?alert=1', 'consumable', personas.logisticien, 'alert=1'],
-    ['/personnel?position=all', 'personnel', personas.chefCentre, 'position=all'],
-    ['/qualifications?filter=expired', 'qualification', personas.chefCentre, 'filter=expired'],
-    ['/events?period=all', 'event', personas.chefCentre, 'period=all'],
-    ['/replacements?tab=section', 'replacement', personas.chefCentre, 'tab=section'],
-    ['/unavailability?status=all', 'unavailability', personas.salarie, 'status=all'],
+    ['/consumables', 'consumable', personas.logisticien],
+    ['/personnel', 'personnel', personas.chefCentre],
+    ['/qualifications', 'qualification', personas.chefCentre],
+    ['/events', 'event', personas.chefCentre],
+    ['/replacements', 'replacement', personas.chefCentre],
+    ['/unavailability', 'unavailability', personas.salarie],
     ['/companies', 'company', personas.superadmin],
     ['/documents', 'document', personas.superadmin],
     ['/documents/types', 'document_type', personas.superadmin],
-    ['/dues?paid=0', 'dues', personas.superadmin, 'paid=0'],
+    ['/dues?year=2026', 'dues', personas.superadmin, 'year=2026'],
     ['/duty/monthly', 'on_call', personas.chefCentre],
     ['/communication/sms-history', 'sms_history', personas.superadmin],
     ['/admin/monitoring', 'monitoring_log', personas.superadmin],

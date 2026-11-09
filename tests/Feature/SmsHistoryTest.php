@@ -57,6 +57,7 @@ function smsStubServices(): void
     $scope = Mockery::mock(SectionScopeService::class);
     $scope->shouldReceive('sectionFilter')->andReturn(null);
     $scope->shouldReceive('baseVisibleSectionIds')->andReturn([1]);
+    $scope->shouldReceive('options')->andReturn([]);
     app()->instance(SectionScopeService::class, $scope);
 
     $page = new LengthAwarePaginator([smsFixtureRow()], 1, 50, 1, ['path' => '/communication/sms-history']);

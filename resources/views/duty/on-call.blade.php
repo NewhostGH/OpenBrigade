@@ -64,7 +64,7 @@
 <div class="mt-3">
 <x-ob-list-search :list="$searchList" :action="route('duty.on-call')" :keep="['month', 'year', 'section']"
     :export-xls-url="route('duty.on-call.export.xls')" :export-csv-url="route('duty.on-call.export.csv')">
-<x-ob-commandbar table-id="astreintesTable" :total="$slots->total()" :total-label="__('duty.on_call_item_label')" :show-sel-count="false">
+<x-ob-commandbar table-id="astreintesTable" :per-page="$perPage" :total="$slots->total()" :total-label="__('duty.on_call_item_label')">
     <x-ob-table
         :columns="$columns"
         :items="$slots"
@@ -73,9 +73,11 @@
         :row-actions="[
             ['url' => '/duty/monthly/{AS_ID}/edit', 'icon' => 'fas fa-edit', 'title' => __('duty.on_call_edit')],
         ]"
-        :show-select="false"
+        :show-select="true"
+        select-id-field="AS_ID"
         table-id="astreintesTable"
     />
+    <x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'astreintesTable'])</x-slot:actions>
     <x-slot:pagination>{{ $slots->links() }}</x-slot:pagination>
 </x-ob-commandbar>
 </x-ob-list-search>

@@ -26,6 +26,11 @@ return [
     // Onglets de vue
     'tab_section' => 'Ma section',
     'tab_mine' => 'Mes absences',
+    'field_concerns' => 'Concerne',
+    'field_decision' => 'Décision',
+    'bulk_cancel' => 'Annuler la sélection',
+    'bulk_cancel_confirm' => 'Annuler les absences cochées ? Elles restent dans l’historique, « Annulée ».',
+    'bulk_cancel_done' => '{0} Aucune absence annulée (droits).|{1} 1 absence annulée.|[2,*] :count absences annulées.',
 
     // Onglets de statut
     'status_pending' => 'En attente',

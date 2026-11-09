@@ -121,11 +121,12 @@ class EquipmentController extends Controller
 
     public function index(Request $request, EquipmentList $list): View
     {
-        $items = $this->buildFilteredQuery($request, $list)->paginate(50)->withQueryString();
+        $items = $this->buildFilteredQuery($request, $list)->paginate($this->perPage($request))->withQueryString();
 
         return view('equipment.index', [
             'items' => $items,
             'searchList' => $list,
+            'perPage' => $this->perPage($request),
             'columns' => $this->shownColumns($list, $this->equipmentColumns()),
         ]);
     }

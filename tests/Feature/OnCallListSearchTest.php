@@ -4,6 +4,7 @@ use App\Http\Middleware\RequireFeature;
 use App\Models\User;
 use App\Services\FeatureService;
 use App\Services\NavigationService;
+use App\Services\OrganisationSetupService;
 use App\Services\SectionScopeService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\DB;
@@ -91,4 +92,23 @@ test('the CSV export keeps the month, follows the search, the sort and the shown
     $csv = $this->get('/duty/monthly/export/csv?'.http_build_query(['month' => 11, 'year' => 2026, 'c' => [['f' => 'personnel', 'o' => 'is', 'v' => 'ALBERT']]]))
         ->assertOk()->streamedContent();
     expect($csv)->toContain('ALBERT')->and(str_contains($csv, 'BERNARD'))->toBeFalse();
+});
+
+test('mass actions: change the role, delete', function () {
+    Schema::table('ob_group', function ($t): void {
+        $t->string('org_type')->nullable();
+        $t->integer('ordering')->default(0);
+    });
+    $setup = Mockery::mock(OrganisationSetupService::class)->makePartial();
+    $setup->shouldReceive('isCompleted')->andReturn(true);
+    $setup->shouldReceive('activeRoleOrgTypes')->andReturn([null]);
+    app()->instance(OrganisationSetupService::class, $setup);
+    DB::table('ob_group')->insert(['id' => 31, 'kind' => 'role', 'name' => 'Officier']);
+
+    $this->post(route('list-search.bulk', 'on_call'), ['bulk' => 'update', 'ids' => [1, 2], 'field' => 'role', 'value' => ['role' => '31'], 'back' => '/duty/monthly'])
+        ->assertSessionHasNoErrors()->assertSessionHas('success', trans_choice('components.bulk_updated', 2, ['count' => 2]));
+    expect(DB::table('astreinte')->whereIn('AS_ID', [1, 2])->pluck('GP_ID')->unique()->all())->toEqual([31]);
+
+    $this->post(route('list-search.bulk', 'on_call'), ['bulk' => 'delete', 'ids' => [3], 'back' => '/duty/monthly']);
+    expect(DB::table('astreinte')->pluck('AS_ID')->all())->toBe([1, 2]);
 });

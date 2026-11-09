@@ -23,9 +23,19 @@ _Changes landing after 6.0.0 are listed here._
   Excel and CSV exports follow the search, the sort and the shown columns.
 - The same search now runs on Matériels, Consommables, Personnel, Compétences, Activités, Remplacements,
   Absences, Clients, Bibliothèque, Types de documents, Cotisations, Astreintes, Historique SMS and
-  Monitoring ▸ Journaux. Page switches (period, tab, « Alertes seulement », position…) stay put during
-  a search; on Personnel, Activités and Cotisations they moved to the bottom bar of the list.
+  Monitoring ▸ Journaux.
   The old quick search box and filter dropdowns are gone; the section filter is now a criterion.
+- List search: section criteria offer « est rattaché à », « est enfant de » and « est parent de »;
+  criteria and « Colonnes » use full field names; every filter is now a criterion (the lists open
+  with the same defaults as before, « Effacer » shows everything); once a search is set the
+  criteria card folds to one line « Liste filtrée : … », a click unfolds it.
+- Table footers, one layout: « Actions » (every mass action) then the selection count on the left;
+  pages, total and lines per page on the right. Lines per page is remembered for every table, and
+  Mes préférences ▸ Apparence can set it for good.
+- Mass actions on every list that is not read-only: tick rows, then « Modifier la sélection » (one
+  field, one value) or « Supprimer la sélection », with the same rights as one row. Personnel
+  archives instead of deleting, Absences cancel, Remplacements and Absences « Modifier » is the
+  decision, Cotisations clears the period's payment.
 - New look, first step: buttons, fields, cards, tables and menus take the "Transition" design,
   and a dark variant (Nuit) follows the device's dark mode.
 - New menu: Tableau de bord, Mon planning, Opérations, Personnel, Logistique, Communication,

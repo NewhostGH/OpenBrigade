@@ -18,9 +18,10 @@
 
     <x-ob-list-search :list="$searchList" :action="route('equipment.index')"
         :export-xls-url="route('equipment.export.xls')" :export-csv-url="route('equipment.export.csv')">
-        <x-ob-commandbar table-id="materielTable" :total="$items->total()" :total-label="__('equipment.item_label')">
+        <x-ob-commandbar table-id="materielTable" :per-page="$perPage" :total="$items->total()" :total-label="__('equipment.item_label')">
             <x-ob-table :columns="$columns" :items="$items" storage-key="materielColsV3" :current-order="request('sort')"
-                :show-select="false" table-id="materielTable" row-url-pattern="/equipment/{MA_ID}" />
+                :show-select="true" select-id-field="MA_ID" table-id="materielTable" row-url-pattern="/equipment/{MA_ID}" />
+            <x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'materielTable'])</x-slot:actions>
             <x-slot:pagination>{{ $items->links() }}</x-slot:pagination>
         </x-ob-commandbar>
     </x-ob-list-search>

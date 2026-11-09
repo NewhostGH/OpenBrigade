@@ -23,7 +23,9 @@ class ListSearchService
      */
     public function criteria(ListDefinition $list, Request $request): array
     {
-        $raw = $request->input('c', []);
+        $raw = $request->has('c') || $request->has('cs') || ! $list instanceof HasDefaultCriteria
+            ? $request->input('c', [])
+            : $list->defaultCriteria();
 
         return $this->clean($list, is_array($raw) ? $raw : []);
     }
@@ -49,7 +51,7 @@ class ListSearchService
             if ($value === '' && ! in_array($op, ['empty', 'not_empty'], true)) {
                 continue;
             }
-            if ($field->type === ListField::ENUM && $value !== '' && ! array_key_exists($value, $field->options)) {
+            if (in_array($field->type, [ListField::ENUM, ListField::HIERARCHY], true) && $value !== '' && ! array_key_exists($value, $field->options)) {
                 continue;
             }
             $rows[] = [
@@ -110,7 +112,7 @@ class ListSearchService
     public function applySort(BuilderContract $query, ListDefinition $list, mixed $sort, mixed $dir): BuilderContract
     {
         $field = $this->fieldMap($list)[is_string($sort) ? $sort : ''] ?? null;
-        if ($field !== null && $field->sortable) {
+        if ($field !== null && $field->sortable && $field->where === null) {
             $query->orderBy($field->sortColumn ?? $field->column, $dir === 'desc' ? 'desc' : 'asc');
         }
 
@@ -119,12 +121,24 @@ class ListSearchService
 
     private function clause(BuilderContract $q, ListField $field, string $op, string $value): void
     {
+        if ($field->where !== null) {
+            ($field->where)($q, $op, $value);
+
+            return;
+        }
         $col = $field->column;
         if ($field->type === ListField::BOOL) {
             $value = in_array($value, ['1', 'true', 'oui'], true) ? '1' : '0';
         }
         // `!` escapes LIKE wildcards the same way in MariaDB and SQLite.
         $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $value).'%';
+
+        if (in_array($op, ['under', 'child_of', 'parent_of'], true)) {
+            $ids = $field->family($op, $value);
+            $ids === [] ? $q->whereRaw('1 = 0') : $q->whereIn($col, $ids);
+
+            return;
+        }
 
         match ($op) {
             'contains' => $q->whereRaw("{$col} like ? escape '!'", [$like]),
@@ -143,6 +157,22 @@ class ListSearchService
                 : $q->whereNotNull($col),
             default => null,
         };
+    }
+
+    /**
+     * Full name of a field for criteria and « Colonnes » (D2.6): the entry of
+     * `lang/fr/list_fields.php`, else its (short) header label.
+     */
+    public function fieldName(ListDefinition $list, ListField $field): string
+    {
+        $key = "list_fields.{$list->key()}.{$field->key}";
+        $name = __($key);
+        if (is_string($name) && $name !== $key) {
+            return $name;
+        }
+        $label = __($field->label);
+
+        return is_string($label) ? $label : $field->label;
     }
 
     /** @return array<string, ListField> */
