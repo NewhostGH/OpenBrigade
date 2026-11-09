@@ -24,7 +24,7 @@ return [
     'types_col_security' => 'Visible si',
     'types_col_syndicate' => 'Syndicat',
     'item_label' => 'document',
-    'folder_tree_heading' => 'Dossiers',
+    'drop_hint' => 'Déposez des fichiers sur ce dossier pour les ajouter.',
     'root' => 'Racine',
     'empty_folder' => 'Ce dossier est vide.',
 

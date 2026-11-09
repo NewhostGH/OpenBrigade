@@ -9,7 +9,6 @@ use App\Models\DocumentFolder;
 use App\Models\ObDocumentAcl;
 use App\Services\DocumentService;
 use App\Services\ListSearch\Lists\DocumentList;
-use App\Services\ListSearch\ListSearchService;
 use App\Services\PhotoService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
@@ -33,7 +32,7 @@ class DocumentController extends Controller
         private readonly SectionScopeService $sectionScope,
     ) {}
 
-    public function index(Request $request, DocumentList $list, ListSearchService $search): View
+    public function index(Request $request, DocumentList $list): View
     {
         $user = $request->user();
         $sectionId = $this->resolveSectionId($request);
@@ -43,24 +42,13 @@ class DocumentController extends Controller
         $folders = $this->documents->folders($sectionId);
         $documents = $this->documents->documents($user, $sectionId, $folderId, $typeCode, $this->refine($request, $list), $this->perPage($request, 25));
 
-        // Explorer listing: the current folder's sub-folders first (only on the
-        // first page, and not while searching), then the paginated documents.
-        $rows = collect();
-        if ($documents->currentPage() === 1 && $search->criteria($list, $request) === []) {
-            $rows = $this->documents->subFolders($folders, $folderId)->map(function ($f) use ($user, $sectionId) {
-                $fid = (int) $f->DF_ID;
-
-                return (object) [
-                    'is_folder' => true,
-                    'DF_ID' => $fid,
-                    'D_NAME' => $f->DF_NAME,
-                    'can_write' => $this->documents->authorize($user, ObDocumentAcl::TYPE_FOLDER, $fid, ObDocumentAcl::RIGHT_WRITE, $sectionId),
-                    'can_delete' => $this->documents->authorize($user, ObDocumentAcl::TYPE_FOLDER, $fid, ObDocumentAcl::RIGHT_DELETE, $sectionId),
-                    'can_share' => $this->documents->authorize($user, ObDocumentAcl::TYPE_FOLDER, $fid, ObDocumentAcl::RIGHT_SHARE, $sectionId),
-                ];
-            });
-        }
-        $rows = $rows->concat($documents->items());
+        // Rights on every folder of the drawer (bar buttons: rename, share, delete).
+        $folderRights = $folders->mapWithKeys(fn ($f) => [(int) $f->DF_ID => [
+            'write' => $this->documents->authorize($user, ObDocumentAcl::TYPE_FOLDER, (int) $f->DF_ID, ObDocumentAcl::RIGHT_WRITE, $sectionId),
+            'delete' => $this->documents->authorize($user, ObDocumentAcl::TYPE_FOLDER, (int) $f->DF_ID, ObDocumentAcl::RIGHT_DELETE, $sectionId),
+            'share' => $this->documents->authorize($user, ObDocumentAcl::TYPE_FOLDER, (int) $f->DF_ID, ObDocumentAcl::RIGHT_SHARE, $sectionId),
+        ]])->all();
+        $rows = collect($documents->items());
         // May the user add to / manage the current folder? ACL write on the
         // folder, else the legacy library-manage permission (47).
         $canManage = $this->documents->authorize($user, ObDocumentAcl::TYPE_FOLDER, $folderId, ObDocumentAcl::RIGHT_WRITE, $sectionId);
@@ -82,7 +70,8 @@ class DocumentController extends Controller
             'columns' => $this->listColumns($list, $sectionId),
             'canManage' => $canManage,
             'canConfig' => $canConfig,
-            'canEditAny' => $canManage || $rows->contains(fn ($r) => (bool) ($r->can_write ?? false)),
+            'folderRights' => $folderRights,
+            'canEditAny' => $canManage || $rows->contains(fn ($r) => (bool) ($r->can_write ?? false)) || collect($folderRights)->contains(fn ($r) => $r['write']),
         ]);
     }
 
@@ -311,8 +300,8 @@ class DocumentController extends Controller
                         ? '<a href="'.e(route('document.download', $d->D_ID)).'" class="text-decoration-none">'.e($d->D_NAME).'</a>'
                         : e($d->D_NAME)),
                 'exportable' => true, 'exportValue' => fn ($d) => $d->D_NAME],
-            ['key' => 'type', 'sortField' => 'type', 'label' => __('document.col_type'), 'type' => 'text', 'mobile' => false,
-                'value' => fn ($d) => $isFolder($d) ? __('document.col_folder') : ($d->TD_LIBELLE ?? $d->TD_CODE ?? __('common.empty_value')),
+            ['key' => 'type', 'sortField' => 'type', 'label' => __('document.col_type'), 'type' => 'html', 'mobile' => false,
+                'value' => fn ($d) => $isFolder($d) ? e(__('document.col_folder')) : '<span class="ob-stamp ob-stamp-ink ob-doc-stamp">'.e($d->TD_LIBELLE ?? $d->TD_CODE ?? __('common.empty_value')).'</span>',
                 'exportable' => true, 'exportValue' => fn ($d) => $isFolder($d) ? __('document.col_folder') : ($d->TD_LIBELLE ?? '')],
             ['key' => 'created_by', 'sortField' => 'created_by', 'label' => __('document.col_added_by'), 'type' => 'text', 'mobile' => false,
                 'value' => fn ($d) => $isFolder($d) ? __('common.empty_value') : ($d->created_by_name ?: __('common.empty_value')),

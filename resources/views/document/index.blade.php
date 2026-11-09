@@ -24,36 +24,13 @@
     @endif
 </x-ob-breadcrumb>
 
-<div class="row g-3 mx-1">
-
-    {{-- ── Folder tree ─────────────────────────────────────────────────────── --}}
-    <div class="col-lg-3">
-        <x-ob-card :title="__('document.folder_tree_heading')" icon="folder-open" body-class="ob-widget-card-body p-0 ob-doc-tree">
-            <div class="ob-doc-folder {{ $folderId === 0 ? 'active' : '' }}" style="padding-left: 0.4rem;">
-                <a href="{{ route('document.index', ['section' => $sectionId]) }}" class="ob-doc-folder-link">
-                    <i class="fas fa-home fa-fw me-1"></i>{{ __('document.root') }}
-                </a>
-            </div>
-            @foreach ($tree as $node)
-                @include('document.partials.folder-node', ['node' => $node, 'depth' => 0])
-            @endforeach
-        </x-ob-card>
-    </div>
-
-    {{-- ── Documents ───────────────────────────────────────────────────────── --}}
-    <div class="col-lg-9">
-
-        <x-ob-list-search :list="$searchList" :action="route('document.index')" :keep="['folder', 'section']"
-            :export-xls-url="route('document.export', ['format' => 'xlsx'])" :export-csv-url="route('document.export', ['format' => 'csv'])">
-            <x-ob-commandbar table-id="docTable" :per-page="$perPage" :total="$documents->total()" :total-label="__('document.item_label')">
-                <x-ob-table :columns="$columns" :items="$rows" table-id="docTable" storage-key="docColsV3" :show-select="true" select-id-field="D_ID" :current-order="request('sort')"
-                    empty-text="{{ __('document.empty_folder') }}"/>
-                <x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'docTable'])</x-slot:actions>
-                <x-slot:pagination>{{ $documents->links() }}</x-slot:pagination>
-            </x-ob-commandbar>
-        </x-ob-list-search>
-    </div>
-
+<div class="mx-3 ob-drawer-cabinet">
+    <x-ob-list-search :list="$searchList" :action="route('document.index')" :keep="['folder', 'section']"
+        :export-xls-url="route('document.export', ['format' => 'xlsx'])" :export-csv-url="route('document.export', ['format' => 'csv'])">
+        <div class="ob-dossier-tree">
+            @include('document.partials.folder-node', ['node' => ['folder' => null, 'children' => $tree], 'depth' => 0])
+        </div>
+    </x-ob-list-search>
 </div>
 
 @if ($canManage || $canEditAny)
@@ -263,17 +240,23 @@ document.addEventListener('DOMContentLoaded', function () {
         if (e.data === 'acl:close') { bootstrap.Modal.getInstance(aclModalEl)?.hide(); }
     });
 
-    // Collapsible folder tree: a chevron toggles its node's children.
-    document.querySelectorAll('[data-tree-toggle]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            var node = btn.closest('.ob-doc-tree-node');
-            var children = node ? node.querySelector(':scope > .ob-doc-tree-children') : null;
-            if (children) {
-                children.classList.toggle('d-none');
-                btn.classList.toggle('open');
-            }
+    // Drop files on the open dossier: the upload form opens with them.
+    var upModalEl = document.getElementById('docUploadModal');
+    var dropZone = document.querySelector('[data-doc-drop]');
+    if (upModalEl && dropZone) {
+        ['dragenter', 'dragover'].forEach(function (ev) {
+            dropZone.addEventListener(ev, function (e) { e.preventDefault(); dropZone.classList.add('is-drop'); });
         });
-    });
+        ['dragleave', 'drop'].forEach(function (ev) {
+            dropZone.addEventListener(ev, function () { dropZone.classList.remove('is-drop'); });
+        });
+        dropZone.addEventListener('drop', function (e) {
+            e.preventDefault();
+            if (!e.dataTransfer || !e.dataTransfer.files.length) { return; }
+            document.getElementById('docUploadFiles').files = e.dataTransfer.files;
+            bootstrap.Modal.getOrCreateInstance(upModalEl).show();
+        });
+    }
 });
 </script>
 @endpush

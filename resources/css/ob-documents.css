@@ -1,80 +1,111 @@
 @layer pages {
 /* ==========================================================================
-   ob-documents.css: document library (folder tree + listing)
+   ob-documents.css: document library as a filing drawer.
+   A folder is a dossier (manila bar); the open one holds its sub-folders and the
+   documents as paper sheets with a type stamp. Tokens only.
    ========================================================================== */
 
-.ob-doc-folder {
+.ob-dossier-tree {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+}
+
+.ob-dossier {
+    --ob-dossier-indent: .75rem;
+}
+
+.ob-dossier-bar {
     display: flex;
     align-items: center;
-    gap: .25rem;
-    padding: .4rem .75rem;
+    gap: .5rem;
+    padding: .45rem .75rem;
     font-size: var(--font-size-sm);
-    border-bottom: 1px solid var(--ob-surface-border);
-}
-
-.ob-doc-folder:last-child {
-    border-bottom: 0;
-}
-
-.ob-doc-folder:hover {
-    background: var(--ob-hover);
-}
-
-.ob-doc-folder.active {
     font-weight: 600;
-    background: var(--ob-hover);
+    color: var(--ob-text);
+    background: color-mix(in srgb, var(--ob-folder-icon) 22%, var(--ob-surface-solid));
+    border: 1px solid var(--ob-surface-border);
+    border-radius: var(--ob-radius-sm) var(--ob-radius-sm) 0 0;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%);
 }
 
-.ob-doc-folder-link {
+.ob-dossier:not(.is-open) > .ob-dossier-bar {
+    border-radius: var(--ob-radius-sm);
+}
+
+.ob-dossier-bar:hover {
+    background: color-mix(in srgb, var(--ob-folder-icon) 32%, var(--ob-surface-solid));
+}
+
+.ob-dossier.is-current > .ob-dossier-bar {
+    background: color-mix(in srgb, var(--ob-folder-icon) 42%, var(--ob-surface-solid));
+}
+
+.ob-dossier-name {
     flex: 1 1 auto;
+    min-width: 0;
+    color: inherit;
     text-decoration: none;
-    color: var(--ob-text);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-/* Icons inside folder links render at normal scale even though row text is font-size-sm */
-.ob-doc-folder-link > i {
-    font-size: 1rem;
+.ob-dossier-name > i {
+    color: var(--ob-folder-icon);
 }
 
-/* Manage controls stay hidden until the row is hovered, to keep the tree tidy. */
-.ob-doc-folder-actions {
+/* Manage controls appear on hover or focus, to keep the bar tidy. */
+.ob-dossier-actions {
     display: inline-flex;
-    gap: .4rem;
+    gap: .5rem;
     opacity: 0;
     transition: opacity .12s;
 }
 
-.ob-doc-folder:hover .ob-doc-folder-actions,
-.ob-doc-folder.active .ob-doc-folder-actions {
+.ob-dossier-bar:hover .ob-dossier-actions,
+.ob-dossier-bar:focus-within .ob-dossier-actions {
     opacity: 1;
 }
 
-/* ── Collapsible tree (children indent comes from each row's padding-left) ─ */
-.ob-doc-tree-toggle {
-    border: 0;
-    background: none;
-    padding: 0;
-    width: 1rem;
-    flex: 0 0 1rem;
+.ob-dossier-actions .btn-link {
     color: var(--ob-muted);
-    cursor: pointer;
 }
 
-.ob-doc-tree-toggle > i {
-    transition: transform .12s;
+.ob-dossier-body {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    padding: .5rem 0 .5rem var(--ob-dossier-indent);
+    border-left: 3px solid color-mix(in srgb, var(--ob-folder-icon) 40%, transparent);
+    margin-left: .5rem;
 }
 
-.ob-doc-tree-toggle.open > i {
-    transform: rotate(90deg);
+.ob-dossier-body.is-drop,
+.ob-dossier-body:has(.is-drop) {
+    outline: 2px dashed var(--ob-folder-icon);
+    outline-offset: 2px;
 }
 
-/* keeps leaf rows aligned with rows that have a chevron */
-.ob-doc-tree-spacer {
-    display: inline-block;
-    width: 1rem;
-    flex: 0 0 1rem;
+/* Documents: paper sheets on the dossier. */
+.ob-dossier-sheets {
+    padding: .5rem;
+    background: var(--ob-surface-solid);
+    border: 1px solid var(--ob-surface-border);
+    border-radius: var(--ob-radius-sm);
+    box-shadow: var(--ob-surface-shadow);
+}
+
+.ob-doc-stamp {
+    font-size: .65rem;
+    padding: .05rem .4rem;
+    border-width: 2px;
+    white-space: nowrap;
+}
+
+.ob-dossier-drop {
+    margin-top: .5rem;
+    font-size: var(--font-size-xs);
+    text-align: center;
 }
 }
