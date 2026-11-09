@@ -30,7 +30,7 @@ class DashboardService
         'expenses' => 'Notes de frais',
         'events' => 'Activités de la section',
         'training' => 'Formation',
-        'napkin' => 'La brigade en gribouillis',
+        'napkin' => 'La brigade en nombres',
         'about' => 'À propos',
     ];
 

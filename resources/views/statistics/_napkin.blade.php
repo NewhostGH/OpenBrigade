@@ -1,4 +1,7 @@
     @php
+        // The home widget shows more as the dashboard « number of items » grows; the page shows it all.
+        $level = $level ?? 20;
+        $need = fn (int $n) => ! $compact || $level >= $n;
         $h = $health;
         $day = fn ($i) => __('statistics.napkin_weekdays')[$i];
         $busyDay = array_sum($h['weekdays']) > 0 ? array_search(max($h['weekdays']), $h['weekdays']) : null;
@@ -57,6 +60,7 @@
             </li>
         </ul>
 
+        @if ($need(10))
         <h2 class="ob-napkin-h"><span data-sketch-underline>{{ __('statistics.napkin_health') }}</span></h2>
         <ul class="ob-napkin-kpis ob-napkin-kpis--small">
             @if($h['members'] > 0)
@@ -96,37 +100,46 @@
                 </li>
             @endif
         </ul>
+        @endif
 
         <div class="ob-napkin-grid">
+            @if ($need(20))
             <figure class="ob-napkin-fig">
                 <figcaption><span data-sketch-underline>{{ __('statistics.chart_events_month') }}</span></figcaption>
                 <div id="chart-events-month" data-values="{{ json_encode(array_values($eventsData)) }}"></div>
             </figure>
+            @endif
 
-            @unless ($compact)
+                @if ($need(80))
             <figure class="ob-napkin-fig">
                 <figcaption><span data-sketch-underline>{{ __('statistics.chart_participants_month') }}</span></figcaption>
                 <div id="chart-participants-month" data-values="{{ json_encode(array_values($participantData)) }}"></div>
             </figure>
+            @endif
 
+            @if ($need(40))
             <figure class="ob-napkin-fig">
                 <figcaption><span data-sketch-underline>{{ __('statistics.chart_events_type') }}</span></figcaption>
                 <div id="chart-events-type" data-values="{{ json_encode($eventsByType) }}"></div>
             </figure>
+            @endif
 
-            @endunless
 
+            @if ($need(40))
             <figure class="ob-napkin-fig">
                 <figcaption><span data-sketch-underline>{{ __('statistics.napkin_chart_weekdays') }}</span></figcaption>
                 <div id="chart-weekdays" data-values="{{ json_encode($h['weekdays']) }}" data-labels="{{ json_encode(__('statistics.napkin_weekdays_short')) }}"></div>
             </figure>
+            @endif
 
-            @unless ($compact)
+                @if ($need(80))
             <figure class="ob-napkin-fig">
                 <figcaption><span data-sketch-underline>{{ __('statistics.napkin_chart_ages') }}</span></figcaption>
                 <div id="chart-ages" data-values="{{ json_encode($h['ages']) }}"></div>
             </figure>
+            @endif
 
+            @if ($need(80))
             <figure class="ob-napkin-fig">
                 <figcaption><span data-sketch-underline>{{ __('statistics.chart_new_members') }}</span></figcaption>
                 @if(empty($newMembersByYear))
@@ -135,23 +148,29 @@
                     <div id="chart-new-members" data-values="{{ json_encode($newMembersByYear) }}"></div>
                 @endif
             </figure>
+            @endif
 
             @if(array_sum($h['skills']) > 0)
-                <figure class="ob-napkin-fig">
+                @if ($need(80))
+            <figure class="ob-napkin-fig">
                     <figcaption><span data-sketch-underline>{{ __('statistics.napkin_chart_skills') }}</span></figcaption>
                     <div id="chart-skills" data-colors="--ob-ok-ink,--ob-accent,--ob-red-ink"
                         data-values="{{ json_encode([__('statistics.napkin_skill_valid') => $h['skills']['valid'], __('statistics.napkin_skill_soon') => $h['skills']['soon'], __('statistics.napkin_skill_expired') => $h['skills']['expired']]) }}"></div>
                 </figure>
             @endif
+            @endif
 
             @if($fleet > 0)
-                <figure class="ob-napkin-fig">
+                @if ($need(80))
+            <figure class="ob-napkin-fig">
                     <figcaption><span data-sketch-underline>{{ __('statistics.napkin_chart_vehicles') }}</span></figcaption>
                     <div id="chart-vehicles" data-colors="--ob-ok-ink,--ob-accent,--ob-red-ink"
                         data-values="{{ json_encode([__('statistics.napkin_vehicle_ready') => $h['vehicles']['ready'], __('statistics.napkin_vehicle_limited') => $h['vehicles']['limited'], __('statistics.napkin_vehicle_down') => $h['vehicles']['down']]) }}"></div>
                 </figure>
             @endif
+            @endif
 
+            @if ($need(80))
             <figure class="ob-napkin-fig ob-napkin-wide">
                 <figcaption><span data-sketch-underline>{{ __('statistics.napkin_chart_top', ['year' => $year]) }}</span></figcaption>
                 @if($topParticipants->isEmpty())
@@ -161,9 +180,10 @@
                         data-labels="{{ json_encode($topParticipants->map($short)->all()) }}"></div>
                 @endif
             </figure>
+            @endif
 
-            @endunless
 
+            @if ($need(20))
             <figure class="ob-napkin-fig">
                 <figcaption><span data-sketch-underline>{{ __('statistics.napkin_watch') }}</span></figcaption>
                 @if($watch === [])
@@ -176,8 +196,9 @@
                     </ul>
                 @endif
             </figure>
+            @endif
 
-            @unless ($compact)
+                @if ($need(40))
             <figure class="ob-napkin-fig">
                 <figcaption><span data-sketch-underline>{{ __('statistics.napkin_facts') }}</span></figcaption>
                 <ul class="ob-napkin-list ob-napkin-list--facts">
@@ -198,7 +219,7 @@
                     @endif
                 </ul>
             </figure>
-            @endunless
+            @endif
         </div>
     </article>
 

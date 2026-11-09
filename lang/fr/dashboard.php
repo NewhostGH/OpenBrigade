@@ -209,7 +209,7 @@ return [
     ],
 
     'napkin' => [
-        'title' => 'La brigade en gribouillis',
+        'title' => 'La brigade en nombres',
     ],
 
     // ── Widget : Mon profil (welcome) ────────────────────────────────────────
