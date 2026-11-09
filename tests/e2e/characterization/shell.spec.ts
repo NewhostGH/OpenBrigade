@@ -269,7 +269,7 @@ test('S9 list search: criteria cards, saved search marker, delete', async ({ bro
     await ls.getByRole('button', { name: 'Rechercher' }).click();
     await expect(page).toHaveURL(/c%5B0%5D%5Bf%5D=since/);
     await expect(ls.locator('[data-ob-ls-card]')).toHaveCount(1);
-    await expect(ls.getByRole('group', { name: 'Exporter' }).getByRole('link', { name: 'Exporter en XLS (Excel)' }))
+    await expect(ls.getByRole('link', { name: 'Exporter en XLS (Excel)', includeHidden: true }).first())
         .toHaveAttribute('href', /export=xls&(cs=1&)?c%5B0%5D.*%5Bf%5D=since/);
 
     const name = `e2e-S9-${Date.now()}`;
@@ -317,8 +317,23 @@ test('S9b Véhicules on the list search: a criterion narrows the list, exports f
     await ls.getByRole('button', { name: 'Rechercher' }).click();
     await expect(page).toHaveURL(/c%5B0%5D%5Bf%5D=indicatif/);
     await expect(page.locator('#vehiculeTable tbody a[href*="/vehicles/"]')).toHaveCount(0);
-    await expect(ls.getByRole('group', { name: 'Exporter' }).getByRole('link', { name: 'Exporter en CSV' }))
+    await expect(ls.getByRole('link', { name: 'Exporter en CSV', includeHidden: true }).first())
         .toHaveAttribute('href', /vehicles\/export\/csv\?(cs=1&)?c%5B0%5D/);
+    // D4.1: the PDF tab prints the same search with the server PDF engine.
+    const pdfLink = ls.getByRole('link', { name: 'Exporter en PDF', includeHidden: true }).first();
+    await expect(pdfLink).toHaveAttribute('href', /vehicles\/export\/pdf\?(cs=1&)?c%5B0%5D/);
+    const pdf = await page.request.get((await pdfLink.getAttribute('href'))!);
+    expect(pdf.headers()['content-type']).toContain('application/pdf');
+    expect((await pdf.body()).subarray(0, 5).toString()).toBe('%PDF-');
+    // Narrow page: the tabs fold into one « Exporter » dropdown (D4.1 follow-up).
+    const menu = ls.locator('.ob-ls-out-menu');
+    if (info.project.metadata.size === 'desktop') {
+        await expect(menu).toBeHidden();
+    } else if (info.project.metadata.size === 'phone') {
+        await expect(ls.locator('.ob-ls-out')).toBeHidden();
+        await menu.locator('summary').click();
+        await expect(menu.getByRole('link', { name: /PDF/ })).toBeVisible();
+    }
     await context.close();
 });
 

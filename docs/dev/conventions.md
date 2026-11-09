@@ -133,6 +133,11 @@ module to catch it; fix by reverting just the variable name.
 - **XLSX / CSV** exports **MUST** use `App\Services\TableExportService`
   (`toXlsx()` / `toCsv()`). Never instantiate `PhpSpreadsheet` directly in a
   controller.
+- **PDF** documents **MUST** use `App\Services\PdfService` (tc-lib-pdf: `html()`, `table()`,
+  `download()`); a list export is `TableExportService::toPdf()` on the same flat columns
+  (controller: add a `pdf` branch and a route next to xls/csv, pass `:export-pdf-url`).
+  Fonts are generated once (`composer pdf-fonts`, built into the Docker image) into
+  `vendor/tecnickcom/tc-lib-pdf-font/target/fonts` (`config/pdf.php`, `PDF_FONTS_PATH`).
 - **iCal** exports **MUST** use `App\Services\ICalExportService` (`toResponse()`).
   Never instantiate `Sabre\VObject` directly.
 - Export column definitions follow the flat `[[label, getter], …]` format understood
@@ -159,7 +164,7 @@ Placing the rest of a list page:
 |---|---|
 | Title, « Ajouter » / page buttons | `x-ob-pagebar` (title + commands slot) |
 | Filters, columns | `x-ob-list-search` slip (search bar `q` = contains on the list's plain text fields, then criteria rows; « + » on the last ruled line adds one) and « Colonnes » dropdown (`:columns-tab="false"` hides it) |
-| Exports | `x-ob-list-search` props `export-xls-url`, `export-csv-url`, `export-pdf-url`: « out tray » tabs; the links carry `c`, `sort`, `dir` |
+| Exports | `x-ob-list-search` props `export-xls-url`, `export-csv-url`, `export-pdf-url`: « out tray » tabs (one « Exporter » dropdown on a narrow page); the links carry `c`, `sort`, `dir` |
 | Filters of any kind (former page toggles, tabs) | criteria: `ListField::custom()` (own clause, `showable: false` unless it is a column) and `HasDefaultCriteria` for the old defaults; `cs=1` (form, « Effacer », saved search) turns the defaults off |
 | Footer (`x-ob-commandbar`, D2.9) | left: the « Actions » dropdown panel (`actions` slot: every mass action), then the selection count, then `tools` (non-bulk buttons such as a sheet's « Enregistrer »); right: pages, total (filtered), then lines per page (`:per-page="$perPage"`, controller `UsesListSearch::perPage()`: `?perPage=` remembered for every table (PP 20), else Mes préférences ▸ Apparence (PP 19) when set, else the list's default) |
 | Page params that are not filters (the dues period) | `x-ob-list-search :keep="['param']"` so a search and the exports keep them (`perPage` is always kept) |

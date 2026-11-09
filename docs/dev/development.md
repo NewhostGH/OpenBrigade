@@ -72,6 +72,7 @@ Requires [VS Code](https://code.visualstudio.com/) and the
 
 ```bash
 composer install
+composer pdf-fonts   # once: generates the PDF fonts (needs network; Docker builds do it)
 cp .env.example.dev .env
 php artisan key:generate
 php artisan migrate --seed

@@ -36,6 +36,9 @@ RUN if [ "$BUILD_ENV" = "development" ]; then \
             --ignore-platform-reqs; \
     fi
 
+# PDF engine fonts (tc-lib-pdf-font): generated once into vendor/, ~13 s
+RUN php vendor/tecnickcom/tc-lib-pdf-font/util/build_fonts.php >/dev/null
+
 RUN echo "Installed Composer packages:" && composer show -i
 
 # ── Stage 1b: Frontend assets (Vite) ──────────

@@ -119,6 +119,19 @@
                     </a>
                 @endforeach
             </span>
+            {{-- Narrow page: the same exports in one dropdown (the strip would wrap and float). --}}
+            <details class="ob-ls-out-menu">
+                <summary class="ob-ls-tab ob-ls-out-tab">
+                    <i class="fas fa-file-export" aria-hidden="true"></i>
+                    <span>{{ __('list_search.export') }}</span>
+                    <i class="fas fa-caret-down" aria-hidden="true"></i>
+                </summary>
+                <div class="ob-ls-out-list">
+                    @foreach ($exports as $export)
+                        <a href="{{ $export['url'] }}"><i class="fas {{ $export['icon'] }}" aria-hidden="true"></i> {{ __('list_search.export_'.$export['format']) }}</a>
+                    @endforeach
+                </div>
+            </details>
         @endif
     </form>
     {{ $slot }}

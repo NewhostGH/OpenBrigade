@@ -15,7 +15,7 @@
     </x-ob-breadcrumb>
 
     <x-ob-list-search :list="$searchList" :action="route('vehicle.index')"
-        :export-xls-url="route('vehicle.export.xls')" :export-csv-url="route('vehicle.export.csv')">
+        :export-xls-url="route('vehicle.export.xls')" :export-csv-url="route('vehicle.export.csv')" :export-pdf-url="route('vehicle.export.pdf')">
         <x-ob-commandbar table-id="vehiculeTable" :per-page="$perPage" :total="$items->total()" :total-label="__('vehicle.item_label')">
             <x-ob-table :columns="$columns" :items="$items" storage-key="vehiculeColsV3" :current-order="request('sort')"
                 row-url-pattern="/vehicles/{V_ID}" :row-actions="[

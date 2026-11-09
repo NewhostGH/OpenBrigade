@@ -70,6 +70,12 @@ class VehicleController extends Controller
         return $this->export($request, $list, 'csv');
     }
 
+    /** The searched vehicle list as a PDF. */
+    public function exportPdf(Request $request, VehicleList $list)
+    {
+        return $this->export($request, $list, 'pdf');
+    }
+
     private function export(Request $request, VehicleList $list, string $format)
     {
         $service = new TableExportService;
@@ -77,9 +83,11 @@ class VehicleController extends Controller
         $items = $this->buildFilteredQuery($request, $list)->get();
         $filename = 'Vehicules_'.date('Ymd');
 
-        return $format === 'csv'
-            ? $service->toCsv($columns, $items, $filename)
-            : $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Véhicules', 'freezeHeader' => true]);
+        return match ($format) {
+            'csv' => $service->toCsv($columns, $items, $filename),
+            'pdf' => $service->toPdf($columns, $items, $filename, __('vehicle.title')),
+            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Véhicules', 'freezeHeader' => true]),
+        };
     }
 
     private function vehicleColumns(): array

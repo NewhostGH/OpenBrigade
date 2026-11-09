@@ -515,6 +515,60 @@
         color: var(--ob-ink);
     }
 
+    /* Narrow page: one « Exporter » dropdown instead of the tabs. */
+    .ob-ls-out-menu {
+        display: none;
+        position: relative;
+        margin-left: auto;
+    }
+
+    .ob-ls-out-menu > summary {
+        list-style: none;
+    }
+
+    .ob-ls-out-menu > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .ob-ls-out-list {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        z-index: 5;
+        display: flex;
+        flex-direction: column;
+        min-width: 13rem;
+        padding: 0.25rem;
+        border: 1px solid var(--ob-surface-border);
+        border-radius: 0 0 6px 6px;
+        background: var(--ob-sheet-bg);
+        box-shadow: 0 10px 18px -10px var(--ob-drop);
+    }
+
+    .ob-ls-out-list a {
+        padding: 0.45rem 0.6rem;
+        border-radius: 4px;
+        color: var(--ob-sheet-text);
+        font-size: var(--font-size-sm);
+        text-decoration: none;
+    }
+
+    .ob-ls-out-list a:hover,
+    .ob-ls-out-list a:focus-visible {
+        background: var(--ob-sheet-under-1);
+        color: var(--ob-ink);
+    }
+
+    @container (width < 576px) {
+        .ob-ls-out {
+            display: none;
+        }
+
+        .ob-ls-out-menu {
+            display: block;
+        }
+    }
+
     /* ── Saved searches: a sheet beside the list (the list narrows), with
        plastic page flags stuck on it; their tips stick out past its edge. ─ */
     .ob-ls-panel {
