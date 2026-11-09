@@ -96,6 +96,8 @@ Gallery of all of them: `/dev/gallery` (debug mode or super-admin).
 | Corkboard + index cards | Org charts | `<x-ob-cork>`, `<x-ob-index>`, `ul.ob-org` |
 | Logbook | Main courante, history | `<x-ob-logbook :entries>` (entry: time, title, text, link, stamp, author, important; `head` slot for the first line, default slot for the entry form) |
 | Filing drawer / dossier | Documents, activity dossier | `<x-ob-drawer>` (`pressboard` for the dossier, `local hash` for in-page tabs with one URL each; a hash naming an element inside a pane opens it) |
+| Account book | Bilan financier | `.ob-ledger` (ob-statistics.css): cloth cover, ruled page, euros / cents columns, entries in `--ob-font-hand`; sections fold with `<details>` |
+| Time range filter | Bilan financier (breadcrumb, right) | `<x-ob-timepicker from to action>`: Grafana-style button + panel (quick ranges, absolute dates) |
 
 Motion explains a move and nothing else: a dialog opens out of its button, a tab pane enters from
 the side of the tab you left, a pin flies into the navbar, a window shrinks into the dock, a stamp

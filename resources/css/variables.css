@@ -123,6 +123,8 @@
         --ob-sheet-under-1: #f5f4ef;
         --ob-sheet-under-2: #ebe9e2;
         --ob-sheet-mark: rgb(255 222 60 / 45%);
+        --ob-fold-shade: rgb(0 0 0 / 5%); /* paper fold: shadow side / lit side */
+        --ob-fold-light: rgb(255 255 255 / 35%);
 
         /* ── Sticky note ──────────────────────────────────────────────────── */
         --ob-note-bg: linear-gradient(#fff8c8, #fdee9c);
@@ -305,6 +307,8 @@
         --ob-sheet-under-1: #183152;
         --ob-sheet-under-2: #132844;
         --ob-sheet-mark: rgb(120 190 255 / 20%);
+        --ob-fold-shade: rgb(0 0 0 / 22%);
+        --ob-fold-light: rgb(255 255 255 / 3%);
 
         --ob-note-bg: linear-gradient(#4d4426, #3e3720);
         --ob-note-text: #f3e7b5;

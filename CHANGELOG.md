@@ -19,7 +19,8 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Changed
 
-- Statistiques ▸ Bilan financier is now a paper ledger: debit, credit and balance columns, with rows that fold section ▸ type (cotisations, facturation, notes de frais, remboursements) ▸ member or activity. The XLS and CSV exports keep the cotisations-by-profession detail.
+- Statistiques ▸ Bilan financier is now a paper ledger: debit, credit and balance columns, with rows that fold section ▸ type (cotisations, facturation, notes de frais, remboursements) ▸ member or activity. The period is chosen with a time filter at the top right (quick ranges or exact dates), and the XLS and CSV exports are tabs on the ledger like on the lists. They keep the cotisations-by-profession detail.
+- The napkin folds no longer show as white bands in the Nuit theme.
 
 ### Fixed
 

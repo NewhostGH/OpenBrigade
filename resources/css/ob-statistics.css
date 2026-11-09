@@ -52,8 +52,8 @@
     padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 2rem;
     background:
         radial-gradient(circle at 50% 50%, var(--ob-sheet-rule) 0 1px, transparent 1.5px) 0 0 / 14px 14px,
-        linear-gradient(90deg, transparent 40%, rgb(0 0 0 / 5%) 49%, rgb(255 255 255 / 35%) 51%, transparent 60%),
-        linear-gradient(transparent 40%, rgb(0 0 0 / 5%) 49%, rgb(255 255 255 / 35%) 51%, transparent 60%),
+        linear-gradient(90deg, transparent 40%, var(--ob-fold-shade) 49%, var(--ob-fold-light) 51%, transparent 60%),
+        linear-gradient(transparent 40%, var(--ob-fold-shade) 49%, var(--ob-fold-light) 51%, transparent 60%),
         var(--ob-sheet-bg);
     box-shadow: 0 1px 2px var(--ob-drop), 0 14px 26px -14px var(--ob-drop);
     color: var(--ob-pen);
@@ -413,69 +413,133 @@ a.ob-napkin-year {
     margin: 0;
 }
 
-/* Paper ledger: ruled sheet, red margin, debit / credit / balance columns. */
+/* Paper ledger: a bound account book. Cloth cover and spine, ruled page with a red margin,
+   double red rules between the debit / credit / balance columns, euros and cents in their own
+   columns, entries written in pen. Colours come from the sheet tokens, so Nuit is a blueprint. */
 .ob-ledger {
-    --ob-ledger-rule: color-mix(in srgb, var(--ob-primary-bg) 22%, transparent);
-    background: var(--ob-surface-solid);
-    border: 1px solid var(--ob-surface-border);
-    border-left: 3px double var(--ob-red-ink);
-    border-radius: 2px;
-    box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+    --line: 2.1rem;
+    --ob-ledger-red: color-mix(in srgb, var(--ob-red-ink) 70%, transparent);
+
+    position: relative;
+    padding: 10px 10px 14px 34px;
+    border-radius: 4px 10px 10px 4px;
+    background: var(--ob-binding);
+    box-shadow: 0 1px 1px var(--ob-drop), 0 18px 28px -14px var(--ob-drop);
     overflow-x: auto;
+}
+
+/* Stitched spine. */
+.ob-ledger::before {
+    content: "";
+    position: absolute;
+    inset: 8px auto 8px 14px;
+    border-left: 2px dashed rgb(255 255 255 / 35%);
+}
+
+.ob-ledger-page {
+    min-width: 40rem;
+    color: var(--ob-sheet-text);
+    background:
+        linear-gradient(90deg, transparent 1.6rem, var(--ob-ledger-red) 1.6rem calc(1.6rem + 1px), transparent 0),
+        var(--ob-sheet-grid),
+        color-mix(in srgb, var(--ob-sheet-bg) 90%, #9fd4a8);
+    box-shadow: 0 0 0 1px var(--ob-sheet-rule), 3px 4px 0 -1px var(--ob-sheet-under-1), 6px 8px 0 -2px var(--ob-sheet-under-2);
+    padding-bottom: 4px;
 }
 
 .ob-ledger-row {
     display: grid;
-    grid-template-columns: minmax(12rem, 1fr) repeat(3, 8rem);
-    align-items: baseline;
-    padding: 6px 12px;
-    border-bottom: 1px solid var(--ob-ledger-rule);
+    grid-template-columns: minmax(14rem, 1fr) repeat(3, 9.5rem);
+    align-items: stretch;
+    min-height: var(--line);
+    line-height: var(--line);
+    padding-left: 2.2rem;
+    border-bottom: 1px solid var(--ob-sheet-rule);
     list-style: none;
+    font-family: var(--ob-font-hand);
+    font-size: 1.2rem;
+    color: var(--ob-sheet-ink);
 }
 
 .ob-ledger-row::-webkit-details-marker { display: none; }
 
+/* Printed header: sans-serif capitals above a double red rule. */
 .ob-ledger-head {
-    font-size: var(--font-size-xs);
+    font: 600 var(--font-size-xs)/calc(var(--line) * 1.1) var(--ob-font);
     text-transform: uppercase;
-    letter-spacing: .05em;
-    color: var(--ob-muted);
-    border-bottom: 2px solid var(--ob-red-ink);
+    letter-spacing: .12em;
+    color: var(--ob-sheet-text);
+    border-bottom: 3px double var(--ob-ledger-red);
 }
 
-.ob-ledger-num {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-    border-left: 1px solid var(--ob-ledger-rule);
-    padding-left: 8px;
+.ob-ledger-head .ob-ledger-num { justify-content: center; }
+
+.ob-ledger-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
+
+/* Money column: euros | cents, ruled. The first one carries the double rule. */
+.ob-ledger-num {
+    display: flex;
+    justify-content: flex-end;
+    border-left: 1px solid var(--ob-ledger-red);
+    font-variant-numeric: tabular-nums;
+}
+
+.ob-ledger-label + .ob-ledger-num { border-left: 3px double var(--ob-ledger-red); }
+
+.ob-ledger-eur { flex: 1; text-align: right; padding-right: 3px; white-space: nowrap; }
+
+.ob-ledger-cts {
+    flex: none;
+    width: 2.1rem;
+    padding-left: 4px;
+    border-left: 1px dotted var(--ob-sheet-rule);
+    font-size: .9em;
+}
+
+.ob-ledger-head .ob-ledger-num { padding: 0; }
+.ob-ledger-num.is-neg { color: var(--ob-red-ink); }
 
 summary.ob-ledger-row { cursor: pointer; }
-summary.ob-ledger-row:hover { background: color-mix(in srgb, var(--ob-primary-bg) 6%, transparent); }
+summary.ob-ledger-row:hover { background: var(--ob-sheet-mark); }
 
-.ob-ledger-section > summary { font-weight: 700; }
-.ob-ledger-type > summary { font-weight: 600; padding-left: 28px; }
-.ob-ledger-line { padding-left: 48px; font-size: var(--font-size-sm); }
+/* Folios (sections) are headed in capitals with the ink underlined by a ruler stroke. */
+.ob-ledger-section > summary {
+    font-weight: 700;
+    color: var(--ob-sheet-text);
+    border-bottom: 2px solid var(--ob-ledger-red);
+}
+
+.ob-ledger-type > summary { font-weight: 700; padding-left: 3.4rem; }
+.ob-ledger-line { padding-left: 4.6rem; font-size: 1.1rem; }
 
 .ob-ledger-caret {
-    width: 1.1em;
-    font-size: .7em;
-    color: var(--ob-muted);
+    display: inline-block;
+    width: 1em;
+    margin-right: .25rem;
+    color: var(--ob-sheet-ink);
     transition: transform .15s;
 }
 
 details[open] > summary .ob-ledger-caret { transform: rotate(90deg); }
 
-.ob-ledger-balance.is-neg { color: var(--ob-red-ink); }
-
+/* Totals: double rule above, closed with a double rule below. */
 .ob-ledger-total {
     font-weight: 700;
-    border-top: 3px double currentColor;
-    border-bottom: 0;
-    padding-top: 10px;
-    padding-bottom: 10px;
+    color: var(--ob-sheet-text);
+    border-top: 1px solid var(--ob-sheet-ink);
+    border-bottom: 3px double var(--ob-sheet-ink);
 }
+
+.ob-ledger-total .ob-ledger-label { text-transform: uppercase; letter-spacing: .1em; font-size: .95rem; }
+
+.ob-ledger-blank { color: transparent; }
 
 @media (prefers-reduced-motion: reduce) {
     .ob-ledger-caret { transition: none; }
+}
 }

@@ -1,4 +1,5 @@
 import $ from 'jquery';
+import '@fontsource-variable/caveat'; // handwriting on the napkin and the ledger
 window.$ = window.jQuery = $;
 
 import * as bootstrap from 'bootstrap';
@@ -15,6 +16,7 @@ import './ob-a11y.js';
 /* ── OB UI components ─────────────────────────────────────────────── */
 import './ob-table.js';
 import './ob-list-search.js';
+import './ob-timepicker.js';
 import './ob-documents.js';
 import './ob-lightbox.js';
 import './ob-confirm.js';

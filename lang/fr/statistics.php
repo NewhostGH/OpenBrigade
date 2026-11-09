@@ -140,9 +140,6 @@ return [
     'financial_title' => 'Bilan financier',
     'financial_breadcrumb' => 'Bilan financier',
     'financial_all_sections' => 'Toutes sections',
-    'financial_from' => 'Du',
-    'financial_to' => 'Au',
-    'financial_show' => 'Afficher',
     'financial_col_section' => 'Section',
     'financial_col_effectif' => 'Effectif',
     'financial_col_profession' => 'Profession',
@@ -159,7 +156,6 @@ return [
     'financial_type_expenses' => 'Notes de frais',
     'financial_type_refunds' => 'Remboursements',
     'financial_no_data' => 'Aucune écriture sur la période sélectionnée.',
-    'financial_footnote' => 'Crédit : cotisations encaissées et factures payées sur la période. Débit : rejets, remboursements de cotisations et notes de frais remboursées. Les exports XLS et CSV gardent le détail des cotisations par profession.',
 
     // Dashboard napkin
     'napkin_open' => 'Voir toute la serviette',
