@@ -19,10 +19,12 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Fixed
 
+- Photo albums created from the document library (« Auto-albums », import) stored their pictures where the album page could not read them, so they showed as broken images.
 - Downloads of PDFs, calendars and member exports sent a misspelt `Content-Disposition` header; « Dispositif prévisionnel de secours » had a typo in the organisation settings.
 
 ### Added
 
+- Album photos: each album is a bound photo album on the shelf (leather cover, cover photo mounted with corners, name plate with the number of photos); an album opens as a printed page with the photos mounted with corners. The demo data now includes four photo albums.
 - Bibliothèque: the library is a wooden filing cabinet. Each root folder is an oak drawer with a brass name tag (document count) and handle; pressing it slides the drawer open, and several can be open at once. Inside, documents are paper sheets with a type stamp and sub-folders are small drawers that open sideways. Drag a document onto a drawer to move it (the edit form no longer has a folder field) and drag files onto a drawer to upload them; « Modifier » ticks sheets for the mass actions. The demo data now includes a filled library.
 - « Types de documents » moved from the Bibliothèque toolbar to Administration ▸ Paramétrage.
 - Véhicules: the list now has the new search (criteria cards, a « Colonnes » menu to show and order columns, saved searches);

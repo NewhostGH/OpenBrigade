@@ -438,6 +438,31 @@ test('W16b documents: drawers slide open (several at once, sideways inside), dra
     await context.close();
 });
 
+test('W16c photos: albums on the shelf, an album page with mounted photos, the lightbox opens', async ({ browser }, info) => {
+    const { context, page } = await as(browser, personas.secretariat);
+    const shot = (name: string) => page.screenshot({ path: `storage/e2e/pages/${info.project.name}/${name}.png`, fullPage: true });
+    await page.goto('/photos');
+    await expect(page.locator('.ob-album').first()).toBeVisible();
+    // The generated demo pictures really load (not broken, not still lazy).
+    const cover = page.locator('.ob-album', { hasText: 'Crue de la Drôme, octobre' }).locator('.ob-photo-cover-img');
+    await cover.scrollIntoViewIfNeeded();
+    await expect.poll(() => cover.evaluate((i) => (i as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    await shot('photos-shelf');
+    // The search bar narrows the shelf (no section picker: the navbar's section decides).
+    await expect(page.locator('select[name="section"]')).toHaveCount(0);
+    await page.goto('/photos?q=nautique');
+    await expect(page.locator('.ob-album')).toHaveCount(1);
+    await page.goto('/photos');
+    await page.locator('.ob-photo-album-name', { hasText: 'Crue de la Drôme, octobre' }).click();
+    await expect(page.locator('.ob-photo-item').first()).toBeVisible();
+    await expect.poll(() => page.locator('.ob-photo-thumb').first().evaluate((i) => (i as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    await page.waitForFunction(() => [...document.images].every((i) => i.complete));
+    await shot('photos-album');
+    await page.locator('.ob-photo-thumb-link').first().click();
+    await expect(page.locator('#ob-lb')).toBeVisible();
+    await context.close();
+});
+
 test('W11 member: the secretariat edits a member and the change shows on the profile', async ({ browser }) => {
     const { context, page } = await as(browser, personas.secretariat);
     // D2.4d: the list search (criteria rows) replaced the ?q= box.

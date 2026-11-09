@@ -88,6 +88,7 @@ class DemoScenarioSeeder extends Seeder
             $this->messages();
         });
         $this->call(DemoDocumentsSeeder::class);
+        $this->call(DemoPhotosSeeder::class);
     }
 
     // ── Reset ─────────────────────────────────────────────────────────────────

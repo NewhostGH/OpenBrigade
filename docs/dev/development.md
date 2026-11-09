@@ -170,6 +170,7 @@ php artisan db:seed --class=Database\\Seeders\\DevelopmentDataSeeder
   | Members | ~60 volunteers with PSC1/PSE1/PSE2 (some expired or expiring), permits, roles |
   | Activities | Regional flood response with 2 departmental reinforcements, emergency shelter, daily crisis cell, main courante; upcoming PSE1 refresher, PSC1 course, trail first-aid post, weekend duty; past exercises |
   | Documents | `DemoDocumentsSeeder`: 7 folders with sub-folders and ~30 sheets (real one-page PDFs) in the Direction régionale library, filed by `secretariat.vr`; rerun alone with `php artisan db:seed --class=Database\\Seeders\\DemoDocumentsSeeder` |
+  | Photos | `DemoPhotosSeeder`: 4 albums, 18 generated landscape pictures (GD), filed by `secretariat.vr`; rerun alone with `php artisan db:seed --class=Database\\Seeders\\DemoPhotosSeeder` |
   | Logistics | VPSP, VTU, rescue boats (one broken down, one under service), pumps, generators, camp beds, consumables below minimum |
 
   Demo logins, all with password `Brigade-Test-2026!`:

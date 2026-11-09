@@ -101,7 +101,9 @@ class DemoDocumentsSeeder extends Seeder
     private function fill(DocumentService $documents, int $author, array $known, int $parent, array $tree): void
     {
         foreach ($tree as $name => $node) {
-            $folder = $documents->createFolder(self::SECTION, $parent, $name, $author);
+            // A demo folder that survived the wipe (it holds someone's own sub-folder) is reused.
+            $folder = DocumentFolder::where('S_ID', self::SECTION)->where('DF_PARENT', $parent)->where('DF_NAME', $documents->sanitizeFolderName($name))->first()
+                ?? $documents->createFolder(self::SECTION, $parent, $name, $author);
             foreach ($node['docs'] ?? [] as $file => [$type, $daysAgo]) {
                 $this->file($documents, $author, (int) $folder->DF_ID, $file, $type, $daysAgo, $known);
             }
@@ -128,10 +130,14 @@ class DemoDocumentsSeeder extends Seeder
         ]);
     }
 
-    /** A real one-page PDF for .pdf, a few bytes of text for the other formats. */
+    /** A real one-page PDF for .pdf, a drawn picture for .png / .jpg, a few bytes of text for the other formats. */
     private function content(string $file, string $title): string
     {
-        if (strtolower(pathinfo($file, PATHINFO_EXTENSION)) !== 'pdf') {
+        $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        if (in_array($ext, ['png', 'jpg', 'jpeg'], true) && function_exists('imagecreatetruecolor')) {
+            return $this->picture($ext);
+        }
+        if ($ext !== 'pdf') {
             return "Démonstration OpenBrigade : {$title}\n";
         }
         $text = addcslashes(mb_convert_encoding($title, 'ISO-8859-1', 'UTF-8'), '()\\');
@@ -157,5 +163,26 @@ class DemoDocumentsSeeder extends Seeder
         }
 
         return $pdf."trailer\n<< /Size ".(count($objects) + 1)." /Root 1 0 R >>\nstartxref\n{$xref}\n%%EOF\n";
+    }
+
+    /** A small drawn map (river, fields, a hatched flood zone) so image documents open as pictures. */
+    private function picture(string $ext): string
+    {
+        $im = imagecreatetruecolor(480, 320);
+        imagefill($im, 0, 0, imagecolorallocate($im, 226, 232, 214));
+        $field = imagecolorallocate($im, 196, 210, 168);
+        foreach ([[20, 20, 200, 120], [230, 30, 440, 130], [30, 200, 180, 300], [300, 210, 450, 300]] as [$a, $b, $c, $d]) {
+            imagefilledrectangle($im, $a, $b, $c, $d, $field);
+        }
+        $water = imagecolorallocate($im, 96, 156, 214);
+        imagesetthickness($im, 14);
+        imagearc($im, 240, 330, 520, 330, 200, 340, $water);
+        $flood = imagecolorallocatealpha($im, 214, 80, 60, 70);
+        imagefilledellipse($im, 240, 215, 260, 70, $flood);
+        ob_start();
+        $ext === 'png' ? imagepng($im) : imagejpeg($im, null, 85);
+        imagedestroy($im);
+
+        return (string) ob_get_clean();
     }
 }

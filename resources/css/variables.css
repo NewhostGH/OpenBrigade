@@ -191,6 +191,8 @@
         --ob-brass: linear-gradient(#f3dc8f, #b18f3d);
         --ob-brass-edge: #7a5f22;
         --ob-brass-glow: #f3dc8f;
+        --ob-leather-red: linear-gradient(90deg, #6e2a26, #8a3630 60%, #632722);
+        --ob-leather-green: linear-gradient(90deg, #1f4a33, #2a5f43 60%, #1b422e);
         --ob-wood-interior: #c4c2bb;
         --ob-wood-ink: #2a2927;
         --ob-pink: #be185d;
@@ -345,6 +347,8 @@
         --ob-brass: linear-gradient(#d9bf78, #8a6c28);
         --ob-brass-edge: #4a3912;
         --ob-brass-glow: #f3dc8f;
+        --ob-leather-red: linear-gradient(90deg, #4a1c19, #5e2622 60%, #43191a);
+        --ob-leather-green: linear-gradient(90deg, #12301f, #1b3f2c 60%, #102b1c);
         --ob-wood-interior: #09090b;
         --ob-wood-ink: #e6e6ea;
         --ob-pink: #f9a8d4;

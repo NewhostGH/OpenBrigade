@@ -54,7 +54,8 @@
         @endif
     </div>
 @else
-    <div class="mx-3 ob-photo-grid">
+    {{-- An album page: cream paper, binding holes, photos mounted with corners. --}}
+    <div class="mx-3 ob-album-page"><div class="ob-photo-grid">
         @foreach ($photos as $photo)
             <div class="ob-photo-item {{ (int) $album->cover_photo_id === (int) $photo->id ? 'ob-photo-item--cover' : '' }}"
                  data-photo-id="{{ $photo->id }}"
@@ -112,7 +113,7 @@
                 </span>
             </div>
         @endforeach
-    </div>
+    </div></div>
 
     @if ($canManage)
         {{-- Floating bulk-action bar (shown in select mode) --}}

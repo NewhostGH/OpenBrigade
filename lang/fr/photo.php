@@ -2,6 +2,8 @@
 
 return [
 
+    'search_placeholder' => 'Rechercher un album…',
+
     /*
     |--------------------------------------------------------------------------
     | Photos & Albums
