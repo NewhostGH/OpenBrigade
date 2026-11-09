@@ -30,21 +30,183 @@
 }
 
 .ob-kpi-card__value {
-    align-self: flex-start;
-    padding: 0 0.3rem;
-    background: linear-gradient(transparent 58%, var(--ob-sheet-mark) 58% 92%, transparent 92%);
-    color: var(--ob-ink);
-    font-family: var(--ob-font-hand);
-    font-size: 2.1rem;
+    font-size: 1.75rem;
     font-weight: 700;
-    line-height: 1.15;
-    transform: rotate(-1.5deg);
+    color: var(--ob-text);
+    line-height: 1.1;
+}
+
+/* ── Napkin (Tableau de bord): rough estimates scribbled on one sheet, no panels.
+   ob-sketch.js draws the frames, circles, underlines, tally marks and charts. ── */
+.ob-napkin {
+    --ob-pen: var(--ob-ink);
+
+    position: relative;
+    max-width: 78rem;
+    margin: 1rem auto 2rem;
+    padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 2rem;
+    background:
+        radial-gradient(circle at 50% 50%, var(--ob-sheet-rule) 0 1px, transparent 1.5px) 0 0 / 14px 14px,
+        linear-gradient(90deg, transparent calc(50% - 1px), var(--ob-sheet-rule) 50%, transparent calc(50% + 1px)),
+        linear-gradient(transparent calc(50% - 1px), var(--ob-sheet-rule) 50%, transparent calc(50% + 1px)),
+        var(--ob-sheet-bg);
+    box-shadow: 0 1px 2px var(--ob-drop), 0 14px 26px -14px var(--ob-drop);
+    color: var(--ob-pen);
+    font-family: var(--ob-font-hand);
+    overflow: clip;
+}
+
+@media (width >= 768px) {
+    .ob-napkin {
+        transform: rotate(-0.25deg);
+    }
+}
+
+.ob-napkin-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1.5rem;
+}
+
+.ob-napkin h1 {
+    margin: 0;
+    font-family: inherit;
+    font-size: clamp(1.6rem, 4vw, 2.3rem);
+    font-weight: 700;
+}
+
+.ob-napkin-year {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    font-size: 1.1rem;
+}
+
+.ob-napkin-year select {
+    padding: 0 0.3rem;
+    border: 0;
+    border-bottom: 2px dashed var(--ob-pen);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+}
+
+.ob-napkin-link {
+    margin-left: auto;
+    color: var(--ob-pen);
+    font-size: 1.05rem;
+    text-decoration: underline wavy;
+    text-underline-offset: 4px;
+}
+
+.ob-napkin-kpis {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 2.5rem;
+    margin: 1.5rem 0 0.5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.ob-napkin-kpi {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 9rem;
+    padding: 0.9rem 1.4rem;
+    text-align: center;
+}
+
+.ob-napkin-num {
+    font-size: 2.4rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.ob-napkin-kpi small {
+    color: var(--ob-muted);
+    font-size: 0.95rem;
+}
+
+.ob-napkin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    gap: 1.5rem 2rem;
+    margin-top: 1.5rem;
+}
+
+.ob-napkin-fig {
+    position: relative;
+    margin: 0;
+    padding: 1rem 1.2rem 0.8rem;
+}
+
+.ob-napkin-fig figcaption {
+    margin-bottom: 0.4rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.ob-napkin-note {
+    color: var(--ob-muted);
+    font-style: italic;
+}
+
+.ob-napkin-top {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 0.25rem 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ob-napkin-top li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.05rem;
+}
+
+.ob-napkin-top a {
+    color: var(--ob-pen);
+    text-decoration: none;
+}
+
+.ob-napkin-top a:hover,
+.ob-napkin-top a:focus-visible {
+    text-decoration: underline wavy;
+}
+
+/* Rough strokes drawn behind / around an element by ob-sketch.js. */
+.ob-scribble {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.ob-napkin-fig > :not(.ob-scribble),
+.ob-napkin-kpi > :not(.ob-scribble) {
+    position: relative;
+    z-index: 1;
 }
 
 /* Hand-drawn charts (ob-sketch.js): strokes are rough.js, the writing is marker and pencil. */
 .ob-sketch {
     display: block;
     overflow: visible;
+}
+
+.ob-sketch-underline {
+    display: block;
+    margin-top: -2px;
 }
 
 .ob-sketch-text {

@@ -133,3 +133,79 @@ export function onResize(host, draw) {
         }
     }).observe(host);
 }
+
+// ── Scribbles around and behind elements (napkin) ────────────────────────────
+
+/** A transparent SVG laid first in `host`, sized to it; returns [svg, rough, width, height]. */
+function overlay(host) {
+    host.querySelector(':scope > .ob-scribble')?.remove();
+    const w = host.offsetWidth;
+    const h = host.offsetHeight;
+    const el = document.createElementNS(NS, 'svg');
+    el.setAttribute('class', 'ob-scribble');
+    el.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    el.setAttribute('aria-hidden', 'true');
+    host.prepend(el);
+    return [el, rough.svg(el), w, h];
+}
+
+let seedCounter = 100;
+
+/** Circle each [data-sketch="circle"] element and underline each [data-sketch-underline], redrawn on resize. */
+export function scribbles(root = document) {
+    const pen = token('--ob-ink');
+    const draw = (host) => {
+        const [el, rc, w, h] = overlay(host);
+        const seed = Number(host.dataset.seed) || (host.dataset.seed = ++seedCounter);
+        const opt = { stroke: pen, strokeWidth: 1.6, roughness: 1.8, seed: Number(host.dataset.seed), fill: 'none' };
+        // Two loose laps of the pen around the figure.
+        el.appendChild(rc.ellipse(w / 2, h / 2, w - 4, h - 2, { ...opt, strokeWidth: 2 }));
+        el.appendChild(rc.ellipse(w / 2 + 2, h / 2 - 1, w - 8, h - 6, { ...opt, strokeWidth: 1.2, seed: seed + 3 }));
+    };
+    root.querySelectorAll('[data-sketch]').forEach((host) => {
+        draw(host);
+        let width = host.offsetWidth;
+        new ResizeObserver(() => {
+            if (Math.abs(host.offsetWidth - width) > 6) {
+                width = host.offsetWidth;
+                draw(host);
+            }
+        }).observe(host);
+    });
+
+    // A squiggle under each caption.
+    root.querySelectorAll('[data-sketch-underline]').forEach((cap) => {
+        const w = cap.offsetWidth;
+        const el = document.createElementNS(NS, 'svg');
+        el.setAttribute('class', 'ob-sketch ob-sketch-underline');
+        el.setAttribute('viewBox', `0 0 ${w} 8`);
+        el.setAttribute('width', w);
+        el.setAttribute('height', 8);
+        el.setAttribute('aria-hidden', 'true');
+        el.appendChild(rough.svg(el).line(0, 4, w, 4, { stroke: token('--ob-red-ink'), strokeWidth: 2.2, roughness: 2.4, bowing: 3, seed: 9 }));
+        cap.after(el);
+    });
+}
+
+/** Tally marks for `n` (gates of five); above 15 it writes the rounded number instead. */
+export function tally(host, n, color) {
+    host.replaceChildren();
+    if (n > 15) {
+        host.textContent = approx(n);
+        return;
+    }
+    const gates = Math.ceil(n / 5);
+    const w = gates * 36 + 6;
+    const el = svg(host, w, 30, String(n));
+    el.setAttribute('width', w);
+    el.setAttribute('height', 30);
+    const rc = rough.svg(el);
+    for (let g = 0; g < gates; g++) {
+        const count = Math.min(5, n - g * 5);
+        const x0 = g * 36 + 4;
+        for (let i = 0; i < Math.min(4, count); i++) {
+            el.appendChild(rc.line(x0 + i * 6, 3, x0 + i * 6 + 1, 27, { stroke: color, strokeWidth: 1.8, roughness: 1.6, seed: g * 7 + i }));
+        }
+        if (count === 5) el.appendChild(rc.line(x0 - 3, 22, x0 + 26, 7, { stroke: color, strokeWidth: 1.8, roughness: 1.6, seed: g + 40 }));
+    }
+}

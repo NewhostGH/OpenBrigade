@@ -24,7 +24,7 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
-- Statistiques ▸ Tableau de bord: the charts are drawn by hand (hachured bars and ring, pencilled baseline, handwritten labels) and the numbers are written rounded (« ~120 »); the exact figure shows on hover and in the screen-reader text. Precise figures stay in the reports.
+- Statistiques ▸ Tableau de bord: the whole page is a paper napkin with rough estimates scribbled on it instead of panels: circled figures written rounded (« ~120 »), hachured bar and ring drawings, red-underlined captions, tally marks for the top participants. The exact figure shows on hover and in the screen-reader text; precise figures stay in the reports.
 - Lists: on a narrow screen the XLS / CSV / PDF export tabs fold into one « Exporter » dropdown instead of wrapping onto the « Colonnes » tab.
 - « Exporter en PDF » on Véhicules, Matériels, Consommables, Personnel, Compétences, Activités, Remplacements, Absences, Clients, Astreintes and Bibliothèque: prints the searched list (shown columns, sort) as a PDF on faint millimetre paper, in a hand-drawn black frame with ink headers. The server now has a shared PDF engine (tc-lib-pdf) that the other PDF documents will use.
 - Album photos: each album is a bound photo album on the shelf (leather cover, cover photo mounted with corners, name plate with the number of photos); an album opens as a printed page with the photos mounted with corners. The demo data now includes four photo albums.
