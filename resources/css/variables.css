@@ -190,6 +190,7 @@
         --ob-wood-grain: rgb(70 68 62 / 10%);
         --ob-brass: linear-gradient(#f3dc8f, #b18f3d);
         --ob-brass-edge: #7a5f22;
+        --ob-brass-glow: #f3dc8f;
         --ob-wood-interior: #c4c2bb;
         --ob-wood-ink: #2a2927;
         --ob-pink: #be185d;
@@ -343,6 +344,7 @@
         --ob-wood-grain: rgb(255 255 255 / 5%);
         --ob-brass: linear-gradient(#d9bf78, #8a6c28);
         --ob-brass-edge: #4a3912;
+        --ob-brass-glow: #f3dc8f;
         --ob-wood-interior: #09090b;
         --ob-wood-ink: #e6e6ea;
         --ob-pink: #f9a8d4;

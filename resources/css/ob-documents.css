@@ -56,7 +56,7 @@
     transition: visibility 0s linear 420ms;
 }
 
-.ob-cab-unit.is-open > .ob-cab-tray > .ob-cab-tray-in {
+:where(.ob-cab-unit.is-open) > .ob-cab-tray > .ob-cab-tray-in {
     visibility: visible;
     transition-delay: 0s;
 }
@@ -134,10 +134,10 @@
 .is-open > .ob-cab-sfront .ob-cab-handle {
     border-color: var(--ob-brass-edge);
     background: var(--ob-brass);
-    box-shadow: 0 0 6px 1px color-mix(in srgb, #f3dc8f 70%, transparent), 0 2px 3px var(--ob-drop), inset 0 1px 0 var(--ob-highlight);
+    box-shadow: 0 0 6px 1px color-mix(in srgb, var(--ob-brass-glow) 70%, transparent), 0 2px 3px var(--ob-drop), inset 0 1px 0 var(--ob-highlight);
 }
 
-.ob-cab-unit.is-open > .ob-cab-front .ob-cab-handle {
+:where(.ob-cab-unit.is-open) > .ob-cab-front .ob-cab-handle {
     translate: 0 2px;
 }
 
@@ -234,9 +234,10 @@
 .ob-cab-sfront .ob-cab-handle {
     width: .9rem;
     height: 3rem;
+    margin-top: auto;
 }
 
-.ob-cab-sunit.is-open > .ob-cab-sfront .ob-cab-handle {
+:where(.ob-cab-sunit.is-open) > .ob-cab-sfront .ob-cab-handle {
     translate: 2px 0;
 }
 
@@ -250,10 +251,6 @@
 /* No count: keep its slot so every tag starts at the same height. */
 .ob-cab-n-empty {
     visibility: hidden;
-}
-
-.ob-cab-sfront .ob-cab-handle {
-    margin-top: auto;
 }
 
 .ob-cab-stray {
@@ -271,13 +268,13 @@
     max-height: 24rem;
     overflow: hidden auto;
     border-radius: 0 5px 5px 0;
-    background: color-mix(in srgb, #000 22%, var(--ob-wood-interior));
+    background: color-mix(in srgb, var(--ob-wood-edge) 35%, var(--ob-wood-interior));
     box-shadow: inset 8px 0 10px -4px var(--ob-drop);
     visibility: hidden;
     transition: visibility 0s linear 420ms;
 }
 
-.ob-cab-sunit.is-open > .ob-cab-stray > .ob-cab-stray-in {
+:where(.ob-cab-sunit.is-open) > .ob-cab-stray > .ob-cab-stray-in {
     visibility: visible;
     transition-delay: 0s;
 }
@@ -381,7 +378,7 @@
 }
 
 /* Mass actions only exist in edit mode. */
-.ob-cabinet .ob-commandbar-wrap:not(.is-editing) .ob-commandbar {
+:where(.ob-cabinet .ob-commandbar-wrap:not(.is-editing)) .ob-commandbar {
     display: none;
 }
 
