@@ -56,7 +56,7 @@
     overflow: clip;
 }
 
-@media (width >= 768px) {
+@media (width >= 1200px) {
     .ob-napkin {
         transform: rotate(-0.25deg);
     }
