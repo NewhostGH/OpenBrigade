@@ -256,8 +256,8 @@ test('S9 list search: criteria cards, saved search marker, delete', async ({ bro
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/dev/gallery');
     const ls = page.locator('[data-ob-ls="gallery"]');
-    await ls.getByRole('button', { name: 'Critère', exact: true }).click();
-    await ls.getByRole('button', { name: 'Critère', exact: true }).click();
+    await ls.getByRole('button', { name: 'Ajouter un critère' }).click();
+    await ls.getByRole('button', { name: 'Ajouter un critère' }).click();
     await ls.locator('[data-ob-ls-card]').nth(1).getByLabel('Champ').selectOption('state');
     await ls.screenshot({ path: `storage/e2e/list-search-${info.project.name}.png` });
     await ls.locator('[data-ob-ls-card]').nth(1).getByRole('button', { name: 'Retirer ce critère' }).click();
@@ -309,7 +309,7 @@ test('S9b Véhicules on the list search: a criterion narrows the list, exports f
     await page.screenshot({ path: `storage/e2e/list-search-columns-${info.project.name}.png` });
     await page.keyboard.press('Escape');
     await expect(ls.locator('.ob-ls-cols-panel')).toBeHidden();
-    await ls.getByRole('button', { name: 'Critère', exact: true }).click();
+    await ls.getByRole('button', { name: 'Ajouter un critère' }).click();
     const card = ls.locator('[data-ob-ls-card]').first();
     await card.getByLabel('Champ').selectOption('indicatif');
     await card.getByLabel('Condition').selectOption('contains');
@@ -349,12 +349,14 @@ test('S9c the lists on the list search: slip, columns panel, toggles kept by a s
         await page.goto(url);
         const ls = page.locator(`[data-ob-ls="${key}"]`);
         await expect(ls, url).toBeVisible();
-        const colBtn = ls.getByRole('button', { name: /^Colonnes \d/ });
-        await colBtn.click();
-        await expect(ls.locator('.ob-ls-cols-panel'), url).toBeVisible();
-        await page.keyboard.press('Escape');
-        await expect(ls.locator('.ob-ls-cols-panel'), url).toBeHidden();
-        await ls.getByRole('button', { name: 'Critère', exact: true }).click();
+        // The library draws its documents as sheets in drawers: no « Colonnes » tab there.
+        if (key !== 'document') {
+            await ls.getByRole('button', { name: /^Colonnes \d/ }).click();
+            await expect(ls.locator('.ob-ls-cols-panel'), url).toBeVisible();
+            await page.keyboard.press('Escape');
+            await expect(ls.locator('.ob-ls-cols-panel'), url).toBeHidden();
+        }
+        await ls.getByRole('button', { name: 'Ajouter un critère' }).click();
         const card = ls.locator('[data-ob-ls-card]').first();
         const field = card.getByLabel('Champ');
         await field.selectOption({ index: 0 });

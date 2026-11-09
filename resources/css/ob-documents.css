@@ -1,111 +1,405 @@
 @layer pages {
 /* ==========================================================================
-   ob-documents.css: document library as a filing drawer.
-   A folder is a dossier (manila bar); the open one holds its sub-folders and the
-   documents as paper sheets with a type stamp. Tokens only.
+   ob-documents.css: the library is a wooden filing cabinet.
+   Search = the list search slip above it. Cabinet = oak frame, one drawer per
+   root folder: brass-framed name tag, brass handle. Pressing a front slides the
+   drawer open (any number at once); inside: paper sheets and the sub-folders as
+   small drawers that open sideways. Tokens only.
    ========================================================================== */
 
-.ob-dossier-tree {
+.ob-cabinet .ob-commandbar-wrap {
+    margin: 0 0 1rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: visible;
+}
+
+.ob-cab {
+    --ob-cab-grain: repeating-linear-gradient(0deg, var(--ob-wood-grain) 0 1px, transparent 1px 6px);
+
     display: flex;
     flex-direction: column;
-    gap: .35rem;
+    gap: 4px;
+    margin: .5rem .75rem 0;
+    padding: 1.2rem .9rem .9rem;
+    border: 2px solid var(--ob-wood-edge);
+    border-radius: 8px;
+    background: var(--ob-cab-grain), var(--ob-wood-frame);
+    box-shadow: inset 0 1px 0 var(--ob-highlight), inset 0 -4px 8px var(--ob-drop), 0 14px 24px -14px var(--ob-drop);
 }
 
-.ob-dossier {
-    --ob-dossier-indent: .75rem;
+.ob-cab-unit {
+    display: flex;
+    flex-direction: column;
 }
 
-.ob-dossier-bar {
+/* The drawer's inside, revealed above its front as it slides out. */
+.ob-cab-tray {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 420ms cubic-bezier(.2, .85, .25, 1);
+}
+
+.ob-cab-unit.is-open > .ob-cab-tray {
+    grid-template-rows: 1fr;
+}
+
+.ob-cab-tray-in {
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 5px 5px 0 0;
+    background: var(--ob-cab-grain), var(--ob-wood-interior);
+    box-shadow: inset 0 9px 12px -4px var(--ob-drop), inset 7px 0 9px -6px var(--ob-drop), inset -7px 0 9px -6px var(--ob-drop);
+    color: var(--ob-wood-ink);
+    visibility: hidden;
+    transition: visibility 0s linear 420ms;
+}
+
+.ob-cab-unit.is-open > .ob-cab-tray > .ob-cab-tray-in {
+    visibility: visible;
+    transition-delay: 0s;
+}
+
+.ob-cab-pane {
+    padding: 1rem 1rem 1.25rem;
+}
+
+/* The front: oak panel, name tag in a brass holder, brass handle. */
+.ob-cab-front {
+    position: relative;
+    cursor: pointer;
     display: flex;
     align-items: center;
-    gap: .5rem;
-    padding: .45rem .75rem;
+    justify-content: center;
+    gap: 2rem;
+    width: 100%;
+    min-height: 3.3rem;
+    padding: .55rem 1rem;
+    border: 1px solid var(--ob-wood-edge);
+    border-radius: 4px 4px 7px 7px;
+    background: var(--ob-cab-grain), var(--ob-wood-front);
+    box-shadow: inset 0 1px 0 var(--ob-highlight), inset 0 -2px 3px var(--ob-drop), 0 2px 3px var(--ob-drop);
+    transition: translate 420ms cubic-bezier(.2, .85, .25, 1), box-shadow 420ms;
+}
+
+[role="button"].ob-cab-front:hover,
+.ob-cab-sfront:hover {
+    filter: brightness(1.06);
+}
+
+.ob-cab-unit.is-open > .ob-cab-front {
+    translate: 0 3px;
+    box-shadow: inset 0 1px 0 var(--ob-highlight), 0 6px 8px -2px var(--ob-drop);
+}
+
+.ob-cab-tag {
+    position: absolute;
+    left: 1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    max-width: 45%;
+    padding: .2rem .8rem;
+    border: 2px solid var(--ob-brass-edge);
+    border-radius: 3px;
+    background: var(--ob-drawer-label-bg);
+    box-shadow: 0 0 0 1px var(--ob-brass-edge), inset 0 1px 2px var(--ob-drop);
+    color: var(--ob-drawer-label-text);
     font-size: var(--font-size-sm);
-    font-weight: 600;
-    color: var(--ob-text);
-    background: color-mix(in srgb, var(--ob-folder-icon) 22%, var(--ob-surface-solid));
-    border: 1px solid var(--ob-surface-border);
-    border-radius: var(--ob-radius-sm) var(--ob-radius-sm) 0 0;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%);
-}
-
-.ob-dossier:not(.is-open) > .ob-dossier-bar {
-    border-radius: var(--ob-radius-sm);
-}
-
-.ob-dossier-bar:hover {
-    background: color-mix(in srgb, var(--ob-folder-icon) 32%, var(--ob-surface-solid));
-}
-
-.ob-dossier.is-current > .ob-dossier-bar {
-    background: color-mix(in srgb, var(--ob-folder-icon) 42%, var(--ob-surface-solid));
-}
-
-.ob-dossier-name {
-    flex: 1 1 auto;
-    min-width: 0;
-    color: inherit;
-    text-decoration: none;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-weight: 700;
     white-space: nowrap;
 }
 
-.ob-dossier-name > i {
-    color: var(--ob-folder-icon);
+.ob-cab-n {
+    padding: 0 .4rem;
+    border-radius: var(--ob-radius-pill);
+    background: var(--ob-drawer-label-text);
+    color: var(--ob-drawer-label-bg);
+    font-size: .65rem;
 }
 
-/* Manage controls appear on hover or focus, to keep the bar tidy. */
-.ob-dossier-actions {
-    display: inline-flex;
+.ob-cab-handle {
+    width: 7rem;
+    height: .9rem;
+    border: 1px solid var(--ob-clip-metal);
+    border-radius: 50rem;
+    background: var(--ob-handle);
+    box-shadow: 0 2px 3px var(--ob-drop), inset 0 1px 0 var(--ob-highlight);
+    transition: translate 420ms cubic-bezier(.2, .85, .25, 1), background 300ms, box-shadow 300ms;
+}
+
+/* The handle turns to brass, with a glow, while its drawer is open. */
+.is-open > .ob-cab-front .ob-cab-handle,
+.is-open > .ob-cab-sfront .ob-cab-handle {
+    border-color: var(--ob-brass-edge);
+    background: var(--ob-brass);
+    box-shadow: 0 0 6px 1px color-mix(in srgb, #f3dc8f 70%, transparent), 0 2px 3px var(--ob-drop), inset 0 1px 0 var(--ob-highlight);
+}
+
+.ob-cab-unit.is-open > .ob-cab-front .ob-cab-handle {
+    translate: 0 2px;
+}
+
+.is-drop {
+    outline: 2px dashed var(--ob-wood-ink);
+    outline-offset: -4px;
+}
+
+.ob-cab-front.is-drop {
+    outline-color: var(--ob-drawer-label-text);
+}
+
+/* ── Inside a folder ────────────────────────────────────────────────────── */
+.ob-cab-ftools {
+    display: flex;
+    justify-content: flex-end;
+    gap: .7rem;
+    margin-bottom: .5rem;
+    opacity: 0;
+    transition: opacity .12s;
+}
+
+.ob-cab-pane:hover > .ob-cab-ftools,
+.ob-cab-ftools:focus-within {
+    opacity: 1;
+}
+
+.ob-cab-ftools > a,
+.ob-cab-ftools button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ob-wood-ink);
+}
+
+/* Sub-folders: small drawers in a row, opening sideways. */
+.ob-cab-side {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    margin-top: 1.1rem;
+    overflow-x: auto;
+}
+
+.ob-cab-sheets + .ob-cab-side {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid color-mix(in srgb, var(--ob-wood-ink) 25%, transparent);
+}
+
+.ob-cab-sunit {
+    display: flex;
+    flex: 0 0 auto;
+}
+
+.ob-cab-sfront {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: .8rem;
+    width: 3.2rem;
+    min-height: 13rem;
+    padding: .6rem .3rem;
+    border: 1px solid var(--ob-wood-edge);
+    border-radius: 6px;
+    background: var(--ob-cab-grain), var(--ob-wood-front);
+    box-shadow: inset 0 1px 0 var(--ob-highlight), 0 2px 3px var(--ob-drop);
+    transition: translate 420ms cubic-bezier(.2, .85, .25, 1);
+}
+
+.ob-cab-sunit.is-open > .ob-cab-sfront {
+    translate: 3px 0;
+}
+
+.ob-cab-sfront .ob-cab-tag {
+    position: static;
+    max-width: none;
+    padding: .6rem .25rem;
+}
+
+.ob-cab-tagtext {
+    display: block;
+    max-height: 7rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    transform: rotate(180deg); /* reads from the bottom up, like a book spine */
+}
+
+.ob-cab-sfront .ob-cab-handle {
+    width: .9rem;
+    height: 3rem;
+}
+
+.ob-cab-sunit.is-open > .ob-cab-sfront .ob-cab-handle {
+    translate: 2px 0;
+}
+
+.ob-cab-sfront .ob-cab-n {
+    flex: 0 0 auto;
+    min-width: 1.2rem;
+    min-height: 1.1rem;
+    text-align: center;
+}
+
+/* No count: keep its slot so every tag starts at the same height. */
+.ob-cab-n-empty {
+    visibility: hidden;
+}
+
+.ob-cab-sfront .ob-cab-handle {
+    margin-top: auto;
+}
+
+.ob-cab-stray {
+    display: grid;
+    grid-template-columns: 0fr;
+    transition: grid-template-columns 420ms cubic-bezier(.2, .85, .25, 1);
+}
+
+.ob-cab-sunit.is-open > .ob-cab-stray {
+    grid-template-columns: 1fr;
+}
+
+.ob-cab-stray-in {
+    min-width: 0;
+    max-height: 24rem;
+    overflow: hidden auto;
+    border-radius: 0 5px 5px 0;
+    background: color-mix(in srgb, #000 22%, var(--ob-wood-interior));
+    box-shadow: inset 8px 0 10px -4px var(--ob-drop);
+    visibility: hidden;
+    transition: visibility 0s linear 420ms;
+}
+
+.ob-cab-sunit.is-open > .ob-cab-stray > .ob-cab-stray-in {
+    visibility: visible;
+    transition-delay: 0s;
+}
+
+.ob-cab-stray-in > .ob-cab-pane {
+    width: 17rem;
+    padding: .8rem;
+}
+
+.ob-cab-stray-in .ob-cab-sheets {
+    grid-template-columns: 1fr;
+}
+
+/* Paper sheets, standing in the drawer. */
+.ob-cab-sheets {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
+    gap: 1.5rem 1.25rem;
+    padding-top: .4rem;
+}
+
+.ob-cab-sheet .ob-doc {
+    display: flex;
+    flex-direction: column;
+    min-height: 8.5rem;
+    padding-bottom: 3rem;
+}
+
+.ob-cab-sheet .ob-doc[draggable="true"] {
+    cursor: grab;
+}
+
+.ob-cab-sheet .ob-doc.is-picked {
+    outline: 2px solid var(--ob-ink);
+    outline-offset: 2px;
+}
+
+.ob-cab-meta {
+    display: flex;
+    flex-direction: column;
+    margin-top: .3rem;
+    color: var(--ob-muted);
+    font-size: var(--font-size-xs);
+}
+
+.ob-cab-meta a {
+    color: inherit;
+}
+
+.ob-cab-sheet .ob-stamp {
+    font-size: .58rem;
+    max-width: 60%;
+    text-align: center;
+}
+
+.ob-cab-sheet-foot {
+    position: absolute;
+    inset: auto .6rem .5rem .7rem;
+    display: flex;
+    align-items: center;
     gap: .5rem;
     opacity: 0;
     transition: opacity .12s;
 }
 
-.ob-dossier-bar:hover .ob-dossier-actions,
-.ob-dossier-bar:focus-within .ob-dossier-actions {
+.ob-cab-sheet:hover .ob-cab-sheet-foot,
+.ob-cab-sheet:focus-within .ob-cab-sheet-foot,
+.is-editing .ob-cab-sheet-foot {
     opacity: 1;
 }
 
-.ob-dossier-actions .btn-link {
-    color: var(--ob-muted);
+.ob-cab-pick {
+    display: none;
 }
 
-.ob-dossier-body {
+.is-editing .ob-cab-pick {
+    display: block;
+}
+
+.ob-cab-sheet-actions {
     display: flex;
-    flex-direction: column;
-    gap: .35rem;
-    padding: .5rem 0 .5rem var(--ob-dossier-indent);
-    border-left: 3px solid color-mix(in srgb, var(--ob-folder-icon) 40%, transparent);
-    margin-left: .5rem;
+    gap: .2rem;
 }
 
-.ob-dossier-body.is-drop,
-.ob-dossier-body:has(.is-drop) {
-    outline: 2px dashed var(--ob-folder-icon);
-    outline-offset: 2px;
+.ob-cab-hit {
+    grid-column: 1 / -1;
+    color: var(--ob-wood-ink);
 }
 
-/* Documents: paper sheets on the dossier. */
-.ob-dossier-sheets {
-    padding: .5rem;
-    background: var(--ob-surface-solid);
-    border: 1px solid var(--ob-surface-border);
-    border-radius: var(--ob-radius-sm);
-    box-shadow: var(--ob-surface-shadow);
-}
-
-.ob-doc-stamp {
-    font-size: .65rem;
-    padding: .05rem .4rem;
-    border-width: 2px;
-    white-space: nowrap;
-}
-
-.ob-dossier-drop {
-    margin-top: .5rem;
-    font-size: var(--font-size-xs);
+.ob-cab-empty {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 1.5rem 0;
     text-align: center;
+}
+
+.ob-cab-note {
+    margin: .5rem .75rem 0;
+    color: var(--ob-muted);
+    font-size: var(--font-size-xs);
+}
+
+/* Mass actions only exist in edit mode. */
+.ob-cabinet .ob-commandbar-wrap:not(.is-editing) .ob-commandbar {
+    display: none;
+}
+
+@container main (width < 576px) {
+    .ob-cab-tag {
+        position: static;
+        max-width: 60%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .ob-cab-handle {
+        width: 3.5rem;
+    }
+
+    .ob-cab-front {
+        gap: 1rem;
+        justify-content: space-between;
+    }
 }
 }

@@ -119,7 +119,7 @@ class DocumentService implements ServiceInterface
      * Base library-listing query (joins, library filter, type filter, select)
      * for a section + folder. Shared by the paginated view and the export.
      */
-    private function listingQuery(int $sectionId, int $folderId, string $typeCode): Builder
+    private function listingQuery(int $sectionId, ?int $folderId, string $typeCode): Builder
     {
         $query = DB::table('document as d')
             ->leftJoin('type_document as td', 'd.TD_CODE', '=', 'td.TD_CODE')
@@ -128,8 +128,12 @@ class DocumentService implements ServiceInterface
             ->where('d.S_ID', $sectionId)
             // library documents only: not attached to any entity
             ->where('d.E_CODE', 0)->where('d.P_ID', 0)->where('d.V_ID', 0)
-            ->where('d.M_ID', 0)->where('d.NF_ID', 0)->where('d.VI_ID', 0)->where('d.EL_ID', 0)
-            ->where('d.DF_ID', $folderId);
+            ->where('d.M_ID', 0)->where('d.NF_ID', 0)->where('d.VI_ID', 0)->where('d.EL_ID', 0);
+
+        // null = every folder of the section (the « Par type » view).
+        if ($folderId !== null) {
+            $query->where('d.DF_ID', $folderId);
+        }
 
         if ($typeCode !== 'ALL') {
             $query->where('d.TD_CODE', $typeCode);
@@ -149,7 +153,7 @@ class DocumentService implements ServiceInterface
      * view never re-implements the security rules. $refine (the list search)
      * adds criteria and the order; without it, newest first.
      */
-    public function documents(User $user, int $sectionId, int $folderId, string $typeCode, ?callable $refine = null, int $perPage = 25): LengthAwarePaginator
+    public function documents(User $user, int $sectionId, ?int $folderId, string $typeCode, ?callable $refine = null, int $perPage = 25): LengthAwarePaginator
     {
         $query = $this->listingQuery($sectionId, $folderId, $typeCode);
         $refine !== null ? $refine($query) : $query->orderByDesc('d.D_CREATED_DATE');
@@ -158,7 +162,7 @@ class DocumentService implements ServiceInterface
             ->withQueryString();
 
         // Warm the ACL cache for this page (folder chain + each document) once.
-        $resources = $this->acl->inheritanceChain(ObDocumentAcl::TYPE_FOLDER, $folderId);
+        $resources = $folderId === null ? [] : $this->acl->inheritanceChain(ObDocumentAcl::TYPE_FOLDER, $folderId);
         foreach ($page->getCollection() as $row) {
             $resources[] = [ObDocumentAcl::TYPE_DOCUMENT, (int) $row->D_ID];
         }

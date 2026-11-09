@@ -17,16 +17,16 @@
             <input type="hidden" name="dir" value="{{ $dir }}">
         @endif
         <div class="ob-ls-card-head">
-            <span class="ob-ls-card-title" aria-hidden="true">{{ __('list_search.criteria') }}</span>
-            <button type="button" class="btn btn-sm btn-outline-secondary" data-ob-ls-add>
-                <i class="fas fa-plus me-1" aria-hidden="true"></i>{{ __('list_search.add') }}
-            </button>
+            <label class="ob-ls-search">
+                <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="search" name="q" value="{{ $quick }}" placeholder="{{ __('list_search.quick_placeholder') }}" aria-label="{{ __('list_search.quick_placeholder') }}" autocomplete="off">
+            </label>
+            @if ($rows !== [] || $quick !== '')
+                <a class="btn btn-sm btn-link" href="{{ $clearUrl }}">{{ __('list_search.clear') }}</a>
+            @endif
             <button type="submit" class="btn btn-sm btn-primary">
                 <i class="fas fa-magnifying-glass me-1" aria-hidden="true"></i>{{ __('list_search.search') }}
             </button>
-            @if ($rows !== [])
-                <a class="btn btn-sm btn-link" href="{{ $clearUrl }}">{{ __('list_search.clear') }}</a>
-            @endif
             <button type="button" class="btn btn-sm btn-outline-secondary" data-ob-ls-panel-toggle
                 aria-expanded="false" aria-controls="ob-ls-panel-{{ $key }}">
                 <i class="fas fa-bookmark me-1" aria-hidden="true"></i>{{ __('list_search.saved') }}
@@ -56,6 +56,10 @@
                 @endforeach
             </div>
         </details>
+        {{-- « + »: add a criterion, on the last ruled line of the slip. --}}
+        <button type="button" class="ob-ls-add" data-ob-ls-add title="{{ __('list_search.add_criterion') }}" aria-label="{{ __('list_search.add_criterion') }}">
+            <i class="fas fa-plus" aria-hidden="true"></i>
+        </button>
     </form>
 
     {{-- One template per field: operator select + value control, cloned on field change. --}}
@@ -73,6 +77,7 @@
         @csrf
         <input type="hidden" name="back" value="{{ $back }}">
         @php $shownCount = count(array_filter($columns, fn ($c) => $c['shown'])); @endphp
+        @if ($columnsTab)
         <div class="ob-ls-cols" data-ob-ls-cols>
             <button type="button" class="ob-ls-tab ob-ls-cols-btn" data-ob-ls-cols-toggle
                 aria-expanded="false" aria-controls="ob-ls-cols-panel-{{ $key }}">
@@ -102,6 +107,7 @@
                 </ul>
             </div>
         </div>
+        @endif
         @if ($exports !== [])
             {{-- Out tray: exports of what the sheet shows (search, sort, columns). --}}
             <span class="ob-ls-out" role="group" aria-label="{{ __('list_search.export') }}">

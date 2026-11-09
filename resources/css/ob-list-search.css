@@ -63,6 +63,56 @@
         text-transform: uppercase;
     }
 
+    /* Search bar on the head line: a dotted line to write on, like a criterion. */
+    .ob-ls-search {
+        display: flex;
+        flex: 1 1 12rem;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 0;
+        margin: 0;
+        border-bottom: 1px dotted var(--ob-ink);
+        color: var(--ob-ink);
+    }
+
+    .ob-ls-search input {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 0.1rem 0;
+        border: 0;
+        outline: 0;
+        background: none;
+        color: var(--ob-sheet-text);
+        font-size: var(--font-size-sm);
+    }
+
+    .ob-ls-search:focus-within {
+        border-bottom-style: solid;
+    }
+
+    /* « + »: add a criterion, bottom right on the slip's last ruled line. */
+    .ob-ls-add {
+        position: absolute;
+        right: 0.75rem;
+        bottom: 0.3rem;
+        display: grid;
+        place-items: center;
+        width: 1.5rem;
+        height: 1.5rem;
+        padding: 0;
+        border: 1px solid var(--ob-ink);
+        border-radius: 50%;
+        background: none;
+        color: var(--ob-ink);
+        font-size: 0.7rem;
+    }
+
+    .ob-ls-add:hover,
+    .ob-ls-add:focus-visible {
+        background: var(--ob-ink);
+        color: var(--ob-on-ink);
+    }
+
     .ob-ls-clip {
         position: absolute;
         top: -0.85rem;

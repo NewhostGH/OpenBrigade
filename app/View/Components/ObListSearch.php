@@ -49,6 +49,9 @@ class ObListSearch extends Component
 
     public string $key;
 
+    /** Search bar text. */
+    public string $quick = '';
+
     public ?string $sort;
 
     public ?string $dir;
@@ -73,7 +76,9 @@ class ObListSearch extends Component
         ?string $exportCsvUrl = null,
         ?string $exportPdfUrl = null,
         array $keep = [],
+        public bool $columnsTab = true,
     ) {
+        $this->quick = $search->quick($request);
         // Page params outside the search (a toggle, a period…) survive a search.
         foreach (array_unique([...$keep, 'perPage']) as $name) {
             $value = $request->input($name);
@@ -84,6 +89,7 @@ class ObListSearch extends Component
         // Exports follow the current search and sort (the list applies them).
         // `cs=1` (criteria set by the user) is kept: it turns the list's default criteria off.
         $keep = $this->kept + ($request->has('cs') ? ['cs' => 1] : []) + array_filter([
+            'q' => $this->quick,
             'c' => $request->input('c'),
             'sort' => $request->input('sort'),
             'dir' => $request->input('dir'),
@@ -132,6 +138,10 @@ class ObListSearch extends Component
             };
             $this->summary[] = trim(($i > 0 ? __('list_search.link_'.$row['l']).' ' : '')
                 .$field['label'].' '.($field['ops'][$row['o']] ?? $row['o']).' '.$value);
+        }
+
+        if ($this->quick !== '') {
+            array_unshift($this->summary, __('list_search.quick_summary', ['q' => $this->quick]));
         }
 
         $shown = $prefs->columns($list, $pid);

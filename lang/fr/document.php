@@ -24,7 +24,17 @@ return [
     'types_col_security' => 'Visible si',
     'types_col_syndicate' => 'Syndicat',
     'item_label' => 'document',
-    'drop_hint' => 'Déposez des fichiers sur ce dossier pour les ajouter.',
+    'move_folder_inside' => 'Un dossier ne peut pas être déplacé dans lui-même ni dans un de ses sous-dossiers.',
+    'move_folder_exists' => 'Un dossier nommé « :name » existe déjà à cet endroit.',
+    'move_exists' => 'Un document nommé « :name » existe déjà dans ce dossier.',
+    'results' => 'Résultats',
+    'loose' => 'Sans dossier',
+    'search_placeholder' => 'Rechercher dans la bibliothèque…',
+    'all_types' => 'Tous les types',
+    'no_result' => 'Aucun document ne correspond à la recherche.',
+    'edit_mode' => 'Modifier',
+    'edit_done' => 'OK',
+    'limit_note' => 'Seuls les :n premiers documents sont affichés : affinez la recherche.',
     'root' => 'Racine',
     'empty_folder' => 'Ce dossier est vide.',
 
@@ -45,7 +55,6 @@ return [
     'modal_edit_doc_title' => 'Modifier le document',
     'doc_name_label' => 'Nom du fichier',
     'doc_type_label' => 'Type',
-    'doc_folder_label' => 'Dossier',
     'btn_delete_doc' => 'Supprimer',
 
     // modals: rename folder

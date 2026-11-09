@@ -23,7 +23,7 @@
                 <button type="button" class="ob-folder-tab {{ $key === $active ? 'active' : '' }}" role="tab" data-folder="{{ $key }}"
                         aria-selected="{{ $key === $active ? 'true' : 'false' }}">{{ $tab['label'] }}@if (! empty($tab['count']))<span class="ob-folder-count">{{ $tab['count'] }}</span>@endif</button>
             @else
-                <a class="ob-folder-tab {{ $key === $active ? 'active' : '' }}" href="{{ $tab['url'] }}" @if ($key === $active) aria-current="page" @endif>{{ $tab['label'] }}</a>
+                <a class="ob-folder-tab {{ $key === $active ? 'active' : '' }}" href="{{ $tab['url'] }}" @if ($key === $active) aria-current="page" @endif>{{ $tab['label'] }}@if (! empty($tab['count']))<span class="ob-folder-count">{{ $tab['count'] }}</span>@endif</a>
             @endif
         @endforeach
     </div>

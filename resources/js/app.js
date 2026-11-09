@@ -15,6 +15,7 @@ import './ob-a11y.js';
 /* ── OB UI components ─────────────────────────────────────────────── */
 import './ob-table.js';
 import './ob-list-search.js';
+import './ob-documents.js';
 import './ob-lightbox.js';
 import './ob-confirm.js';
 import './ob-form-busy.js';

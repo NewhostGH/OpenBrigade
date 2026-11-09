@@ -4,17 +4,11 @@
 
 @section('content')
 
-@php
-    $crumbs = [['label' => __('document.title'), 'url' => route('document.index')]];
-    foreach ($breadcrumb as $i => $c) {
-        $crumbs[] = $i === array_key_last($breadcrumb)
-            ? ['label' => $c['name']]
-            : ['label' => $c['name'], 'url' => route('document.index', ['folder' => $c['id'], 'section' => $sectionId])];
-    }
-@endphp
-
-<x-ob-breadcrumb :items="$crumbs">
-    @if ($canManage)
+<x-ob-breadcrumb :items="[['label' => __('document.title')]]">
+    @if ($canEditAny)
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-cab-edit aria-pressed="false" data-label="{{ __('document.edit_mode') }}" data-done="{{ __('document.edit_done') }}">
+            <i class="fas fa-square-check me-1" aria-hidden="true"></i><span>{{ __('document.edit_mode') }}</span>
+        </button>
         <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#folderCreateModal">
             <i class="fas fa-folder-plus me-1" aria-hidden="true"></i> {{ __('document.new_folder') }}
         </button>
@@ -24,12 +18,75 @@
     @endif
 </x-ob-breadcrumb>
 
-<div class="mx-3 ob-drawer-cabinet">
-    <x-ob-list-search :list="$searchList" :action="route('document.index')" :keep="['folder', 'section']"
+<div class="mx-3 ob-cabinet">
+    <x-ob-list-search :list="$searchList" :action="route('document.index')" :keep="['section']" :columns-tab="false"
         :export-xls-url="route('document.export', ['format' => 'xlsx'])" :export-csv-url="route('document.export', ['format' => 'csv'])">
-        <div class="ob-dossier-tree">
-            @include('document.partials.folder-node', ['node' => ['folder' => null, 'children' => $tree], 'depth' => 0])
+    <x-ob-commandbar table-id="docTable" :total="$documents->total()" :total-label="__('document.item_label')">
+        {{-- The cabinet: a wooden frame, one drawer per root folder. Pressing a front slides the drawer open
+             (several at once); sub-folders are small drawers that open sideways. --}}
+        <div class="ob-cab" data-ob-cab data-open="{{ json_encode($openIds) }}" data-current="{{ $folderId }}">
+            @if ($filtering)
+                <section class="ob-cab-unit is-open" data-cab-fixed>
+                    <div class="ob-cab-tray"><div class="ob-cab-tray-in"><div class="ob-cab-pane">
+                        <div class="ob-cab-sheets">
+                            @foreach ($matchingFolders as $mf)
+                                <a class="ob-cab-hit" href="{{ route('document.index', ['folder' => $mf->DF_ID]) }}"><i class="fas fa-folder" aria-hidden="true"></i>{{ $folderPaths[$mf->DF_ID] }}</a>
+                            @endforeach
+                            @forelse ($results as $sh)
+                                @include('document.partials.cab-sheet', ['sh' => $sh, 'showPath' => true])
+                            @empty
+                                @if ($matchingFolders->isEmpty())<p class="ob-cab-empty">{{ __('document.no_result') }}</p>@endif
+                            @endforelse
+                        </div>
+                    </div></div></div>
+                    <div class="ob-cab-front" aria-hidden="true">
+                        <span class="ob-cab-tag">{{ __('document.results') }}<span class="ob-cab-n">{{ count($results) }}</span></span>
+                        <span class="ob-cab-handle"></span>
+                    </div>
+                </section>
+            @else
+                @foreach ($tree as $node)
+                    @php $rid = (int) $node['folder']->DF_ID; @endphp
+                    <section class="ob-cab-unit" data-cab-unit="{{ $rid }}">
+                        <div class="ob-cab-tray"><div class="ob-cab-tray-in">
+                            @include('document.partials.cab-folder', ['node' => $node])
+                        </div></div>
+                        <div class="ob-cab-front" role="button" tabindex="0" data-cab-toggle="{{ $rid }}" data-cab-drop="{{ $rid }}" aria-expanded="false"
+                            @if ($folderRights[$rid]['write'] ?? false) draggable="true" data-cab-folder="{{ $rid }}" data-move-url="{{ route('document.folder.move', $rid) }}" @endif>
+                            <span class="ob-cab-tag">{{ $node['folder']->DF_NAME }}@if (($counts[$rid] ?? 0) > 0)<span class="ob-cab-n">{{ $counts[$rid] }}</span>@endif</span>
+                            <span class="ob-cab-handle" aria-hidden="true"></span>
+                        </div>
+                    </section>
+                @endforeach
+                @if (! empty($byFolder[0]) || $canManage)
+                    <section class="ob-cab-unit" data-cab-unit="0">
+                        <div class="ob-cab-tray"><div class="ob-cab-tray-in">
+                            <div class="ob-cab-pane" data-cab-pane="0" data-cab-drop="0">
+                                <div class="ob-cab-sheets">
+                                    @forelse ($byFolder[0] ?? [] as $sh)
+                                        @include('document.partials.cab-sheet', ['sh' => $sh, 'showPath' => false])
+                                    @empty
+                                        <p class="ob-cab-empty">{{ __('document.empty_folder') }}</p>
+                                    @endforelse
+                                </div>
+                            </div>
+                        </div></div>
+                        <div class="ob-cab-front" role="button" tabindex="0" data-cab-toggle="0" data-cab-drop="0" aria-expanded="false">
+                            <span class="ob-cab-tag">{{ __('document.loose') }}@if (count($byFolder[0] ?? []) > 0)<span class="ob-cab-n">{{ count($byFolder[0]) }}</span>@endif</span>
+                            <span class="ob-cab-handle" aria-hidden="true"></span>
+                        </div>
+                    </section>
+                @endif
+                @if ($tree === [] && empty($byFolder[0]) && ! $canManage)
+                    <p class="ob-cab-empty">{{ __('document.empty_folder') }}</p>
+                @endif
+            @endif
         </div>
+        @if ($documents->total() > $documents->count())
+            <p class="ob-cab-note">{{ __('document.limit_note', ['n' => $documents->count()]) }}</p>
+        @endif
+        <x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'docTable'])</x-slot:actions>
+    </x-ob-commandbar>
     </x-ob-list-search>
 </div>
 
@@ -115,20 +172,11 @@
                             <label class="form-label" for="docEditName">{{ __('document.doc_name_label') }}</label>
                             <input type="text" id="docEditName" name="name" class="form-control" maxlength="120" required>
                         </div>
-                        <div class="mb-3">
+                        <div class="mb-0">
                             <label class="form-label" for="docEditType">{{ __('document.doc_type_label') }}</label>
                             <select id="docEditType" name="type" class="form-select" required>
                                 @foreach ($types as $t)
                                     <option value="{{ $t->TD_CODE }}">{{ $t->TD_LIBELLE }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="mb-0">
-                            <label class="form-label" for="docEditFolder">{{ __('document.doc_folder_label') }}</label>
-                            <select id="docEditFolder" name="folder_id" class="form-select">
-                                <option value="0">{{ __('document.root') }}</option>
-                                @foreach ($folders as $f)
-                                    <option value="{{ $f->DF_ID }}">{{ $f->DF_NAME }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -220,8 +268,18 @@ document.addEventListener('DOMContentLoaded', function () {
             docDeleteForm.setAttribute('action', docBase + '/' + btn.dataset.id);
             docEditForm.querySelector('#docEditName').value = btn.dataset.name || '';
             docEditForm.querySelector('#docEditType').value = btn.dataset.type || '';
-            docEditForm.querySelector('#docEditFolder').value = btn.dataset.folder || '0';
             bootstrap.Modal.getOrCreateInstance(docEditModalEl).show();
+        });
+    });
+
+    // New folder / upload go to the folder the explorer is on.
+    var fx = document.querySelector('[data-ob-cab]');
+    ['folderCreateModal', 'docUploadModal'].forEach(function (id) {
+        var m = document.getElementById(id);
+        if (!m || !fx) { return; }
+        m.addEventListener('show.bs.modal', function () {
+            var f = m.querySelector('input[name="parent_id"], input[name="folder_id"]');
+            if (f) { f.value = m.dataset.fxTarget || fx.dataset.current || '0'; }
         });
     });
 
@@ -240,23 +298,6 @@ document.addEventListener('DOMContentLoaded', function () {
         if (e.data === 'acl:close') { bootstrap.Modal.getInstance(aclModalEl)?.hide(); }
     });
 
-    // Drop files on the open dossier: the upload form opens with them.
-    var upModalEl = document.getElementById('docUploadModal');
-    var dropZone = document.querySelector('[data-doc-drop]');
-    if (upModalEl && dropZone) {
-        ['dragenter', 'dragover'].forEach(function (ev) {
-            dropZone.addEventListener(ev, function (e) { e.preventDefault(); dropZone.classList.add('is-drop'); });
-        });
-        ['dragleave', 'drop'].forEach(function (ev) {
-            dropZone.addEventListener(ev, function () { dropZone.classList.remove('is-drop'); });
-        });
-        dropZone.addEventListener('drop', function (e) {
-            e.preventDefault();
-            if (!e.dataTransfer || !e.dataTransfer.files.length) { return; }
-            document.getElementById('docUploadFiles').files = e.dataTransfer.files;
-            bootstrap.Modal.getOrCreateInstance(upModalEl).show();
-        });
-    }
 });
 </script>
 @endpush

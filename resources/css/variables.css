@@ -184,6 +184,14 @@
         --ob-drawer-label-text: #2b2620;
         --ob-handle: linear-gradient(#f4f5f7, #9da2aa);
         --ob-clip-metal: #8d939b;
+        --ob-wood-frame: linear-gradient(135deg, #f1f1ee, #dddcd7 60%, #e8e7e3);
+        --ob-wood-front: linear-gradient(#fafaf8, #e6e5e0);
+        --ob-wood-edge: #b4b2ab;
+        --ob-wood-grain: rgb(70 68 62 / 10%);
+        --ob-brass: linear-gradient(#f3dc8f, #b18f3d);
+        --ob-brass-edge: #7a5f22;
+        --ob-wood-interior: #c4c2bb;
+        --ob-wood-ink: #2a2927;
         --ob-pink: #be185d;
         --ob-pink-soft: #fce7f3;
 
@@ -329,6 +337,14 @@
         --ob-pressboard-edge: #1a1d22;
         --ob-pressboard-ink: #dfe4ea;
         --ob-drawer-front: linear-gradient(#4b5058, #353940);
+        --ob-wood-frame: linear-gradient(135deg, #1d1d22, #101013 60%, #17171b);
+        --ob-wood-front: linear-gradient(#2c2c32, #1d1d22);
+        --ob-wood-edge: #050506;
+        --ob-wood-grain: rgb(255 255 255 / 5%);
+        --ob-brass: linear-gradient(#d9bf78, #8a6c28);
+        --ob-brass-edge: #4a3912;
+        --ob-wood-interior: #09090b;
+        --ob-wood-ink: #e6e6ea;
         --ob-pink: #f9a8d4;
         --ob-pink-soft: #4a1d33;
 

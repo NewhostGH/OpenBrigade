@@ -87,6 +87,7 @@ class DemoScenarioSeeder extends Seeder
             $this->duty();
             $this->messages();
         });
+        $this->call(DemoDocumentsSeeder::class);
     }
 
     // ── Reset ─────────────────────────────────────────────────────────────────

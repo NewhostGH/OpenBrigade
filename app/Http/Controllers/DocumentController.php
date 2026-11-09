@@ -9,10 +9,12 @@ use App\Models\DocumentFolder;
 use App\Models\ObDocumentAcl;
 use App\Services\DocumentService;
 use App\Services\ListSearch\Lists\DocumentList;
+use App\Services\ListSearch\ListSearchService;
 use App\Services\PhotoService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -32,48 +34,81 @@ class DocumentController extends Controller
         private readonly SectionScopeService $sectionScope,
     ) {}
 
-    public function index(Request $request, DocumentList $list): View
+    public function index(Request $request, DocumentList $list, ListSearchService $search): View
     {
         $user = $request->user();
         $sectionId = $this->resolveSectionId($request);
         $folderId = (int) $request->integer('folder', 0);
-        $typeCode = $request->string('type', 'ALL')->toString() ?: 'ALL';
+
+        // The search (bar + criteria) turns the cabinet into one drawer of results.
+        $filtering = $search->quick($request) !== '' || $search->criteria($list, $request) !== [];
+        $quick = $search->quick($request);
 
         $folders = $this->documents->folders($sectionId);
-        $documents = $this->documents->documents($user, $sectionId, $folderId, $typeCode, $this->refine($request, $list), $this->perPage($request, 25));
+        // The whole library in one go (the tree opens and folds in the browser).
+        $documents = $this->documents->documents($user, $sectionId, null, 'ALL', $this->refine($request, $list), self::TREE_LIMIT);
+        $rows = collect($documents->items());
 
-        // Rights on every folder of the drawer (bar buttons: rename, share, delete).
         $folderRights = $folders->mapWithKeys(fn ($f) => [(int) $f->DF_ID => [
             'write' => $this->documents->authorize($user, ObDocumentAcl::TYPE_FOLDER, (int) $f->DF_ID, ObDocumentAcl::RIGHT_WRITE, $sectionId),
             'delete' => $this->documents->authorize($user, ObDocumentAcl::TYPE_FOLDER, (int) $f->DF_ID, ObDocumentAcl::RIGHT_DELETE, $sectionId),
             'share' => $this->documents->authorize($user, ObDocumentAcl::TYPE_FOLDER, (int) $f->DF_ID, ObDocumentAcl::RIGHT_SHARE, $sectionId),
         ]])->all();
-        $rows = collect($documents->items());
-        // May the user add to / manage the current folder? ACL write on the
-        // folder, else the legacy library-manage permission (47).
-        $canManage = $this->documents->authorize($user, ObDocumentAcl::TYPE_FOLDER, $folderId, ObDocumentAcl::RIGHT_WRITE, $sectionId);
-        $canConfig = $user->hasPermission((int) config('documents.feature_manage'));
+        // May the user add to the library root? ACL write on it, else the legacy permission (47).
+        $canManage = $this->documents->authorize($user, ObDocumentAcl::TYPE_FOLDER, 0, ObDocumentAcl::RIGHT_WRITE, $sectionId);
+
+        $sheetOf = fn ($d) => ['doc' => $d, 'actions' => $this->rowActions($d, $sectionId)];
+        $byFolder = $rows->groupBy(fn ($d) => (int) $d->DF_ID)
+            ->map(fn ($g) => $g->sortBy(fn ($d) => mb_strtolower($d->D_NAME))->map($sheetOf)->values()->all())->all();
+
+        $paths = [];
+        $crumbsOf = [];
+        foreach ($folders as $f) {
+            $crumbsOf[(int) $f->DF_ID] = $this->documents->breadcrumb($folders, (int) $f->DF_ID);
+            $paths[(int) $f->DF_ID] = implode(' › ', array_column($crumbsOf[(int) $f->DF_ID], 'name'));
+        }
+        // Documents in each folder and everything below it (the number on the name tag).
+        $tree = $this->documents->folderTree($folders);
+        $counts = [];
+        $count = function (array $nodes) use (&$count, &$counts, $byFolder): int {
+            $sum = 0;
+            foreach ($nodes as $n) {
+                $id = (int) $n['folder']->DF_ID;
+                $counts[$id] = count($byFolder[$id] ?? []) + $count($n['children']);
+                $sum += $counts[$id];
+            }
+
+            return $sum;
+        };
+        $count($tree);
+        $matchingFolders = $quick !== '' && $search->criteria($list, $request) === []
+            ? $folders->filter(fn ($f) => mb_stripos($f->DF_NAME, $quick) !== false)->values()
+            : collect();
 
         return view('document.index', [
-            'folders' => $folders,
-            'tree' => $this->documents->folderTree($folders),
-            'openFolders' => $this->documents->openFolderIds($folders, $folderId),
-            'breadcrumb' => $this->documents->breadcrumb($folders, $folderId),
-            'rows' => $rows,
-            'documents' => $documents,
+            'tree' => $tree,
+            'counts' => $counts,
+            'crumbsOf' => $crumbsOf,
+            'openIds' => $this->documents->openFolderIds($folders, $folderId),
             'folderId' => $folderId,
-            'typeCode' => $typeCode,
+            'folderPaths' => $paths,
+            'byFolder' => $byFolder,
+            'results' => $rows->map($sheetOf)->all(),
+            'matchingFolders' => $matchingFolders,
+            'filtering' => $filtering,
+            'documents' => $documents,
             'types' => $this->documents->types(),
+            'folders' => $folders,
             'sectionId' => $sectionId,
             'searchList' => $list,
-            'perPage' => $this->perPage($request, 25),
-            'columns' => $this->listColumns($list, $sectionId),
             'canManage' => $canManage,
-            'canConfig' => $canConfig,
             'folderRights' => $folderRights,
             'canEditAny' => $canManage || $rows->contains(fn ($r) => (bool) ($r->can_write ?? false)) || collect($folderRights)->contains(fn ($r) => $r['write']),
         ]);
     }
+
+    /** Most documents the explorer loads at once (the tree is folded in the browser, not paged). */
+    private const TREE_LIMIT = 1000;
 
     /** Upload one or more files to the current section/folder (permission 47). */
     public function store(StoreDocumentRequest $request): RedirectResponse
@@ -104,7 +139,8 @@ class DocumentController extends Controller
             'type' => ['required', 'string', 'exists:type_document,TD_CODE'],
             'folder_id' => ['nullable', 'integer'],
         ]);
-        $folderId = (int) ($v['folder_id'] ?? 0);
+        // The edit form no longer moves a document (drag it onto a folder instead).
+        $folderId = array_key_exists('folder_id', $v) ? (int) $v['folder_id'] : (int) $document->DF_ID;
 
         $this->documents->updateDocument($document, $v['name'], $v['type'], $folderId);
 
@@ -112,6 +148,29 @@ class DocumentController extends Controller
     }
 
     /** Delete a document and its file (permission 47). */
+    /** Move a document to another folder (drag and drop in the cabinet). */
+    public function move(Request $request, Document $document): JsonResponse
+    {
+        abort_unless($this->isLibraryDocument($document), 404);
+        $sectionId = (int) $document->S_ID;
+        $user = $request->user();
+        abort_unless($this->sectionScope->allows($sectionId), 403);
+        abort_unless($this->documents->authorize($user, ObDocumentAcl::TYPE_DOCUMENT, (int) $document->D_ID, ObDocumentAcl::RIGHT_WRITE, $sectionId), 403);
+
+        $target = (int) $request->validate(['folder_id' => ['required', 'integer', 'min:0']])['folder_id'];
+        abort_if($target > 0 && ! DocumentFolder::where('DF_ID', $target)->where('S_ID', $sectionId)->exists(), 422);
+        abort_unless($this->documents->authorize($user, ObDocumentAcl::TYPE_FOLDER, $target, ObDocumentAcl::RIGHT_WRITE, $sectionId), 403);
+
+        if ($target !== (int) $document->DF_ID) {
+            if (Document::where('S_ID', $sectionId)->where('DF_ID', $target)->where('D_NAME', $document->D_NAME)->where('D_ID', '!=', $document->D_ID)->exists()) {
+                return response()->json(['message' => __('document.move_exists', ['name' => $document->D_NAME])], 422);
+            }
+            $this->documents->updateDocument($document, (string) $document->D_NAME, (string) $document->TD_CODE, $target);
+        }
+
+        return response()->json(['ok' => true]);
+    }
+
     public function destroy(Document $document): RedirectResponse
     {
         abort_unless($this->isLibraryDocument($document), 404);
@@ -207,6 +266,34 @@ class DocumentController extends Controller
     }
 
     /** Delete an empty folder (permission 47). */
+    /** Move a folder under another one (0 = a root folder), by drag and drop in the cabinet. */
+    public function folderMove(Request $request, DocumentFolder $folder): JsonResponse
+    {
+        $sectionId = (int) $folder->S_ID;
+        $user = $request->user();
+        abort_unless($this->sectionScope->allows($sectionId), 403);
+        abort_unless($this->documents->authorize($user, ObDocumentAcl::TYPE_FOLDER, (int) $folder->DF_ID, ObDocumentAcl::RIGHT_WRITE, $sectionId), 403);
+
+        $target = (int) $request->validate(['parent_id' => ['required', 'integer', 'min:0']])['parent_id'];
+        abort_if($target > 0 && ! DocumentFolder::where('DF_ID', $target)->where('S_ID', $sectionId)->exists(), 422);
+        abort_unless($this->documents->authorize($user, ObDocumentAcl::TYPE_FOLDER, $target, ObDocumentAcl::RIGHT_WRITE, $sectionId), 403);
+
+        if ($target === (int) $folder->DF_PARENT) {
+            return response()->json(['ok' => true]);
+        }
+        // A folder cannot go into itself or into one of its own sub-folders.
+        $folders = $this->documents->folders($sectionId);
+        if (in_array((int) $folder->DF_ID, array_column($this->documents->breadcrumb($folders, $target), 'id'), true)) {
+            return response()->json(['message' => __('document.move_folder_inside')], 422);
+        }
+        if ($this->documents->folderNameExists($sectionId, $target, (string) $folder->DF_NAME, (int) $folder->DF_ID)) {
+            return response()->json(['message' => __('document.move_folder_exists', ['name' => $folder->DF_NAME])], 422);
+        }
+        $folder->update(['DF_PARENT' => $target]);
+
+        return response()->json(['ok' => true]);
+    }
+
     public function folderDestroy(DocumentFolder $folder): RedirectResponse
     {
         $sectionId = (int) $folder->S_ID;
@@ -249,7 +336,7 @@ class DocumentController extends Controller
         $inline = strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'pdf';
 
         return response()->file($path, [
-            'Content-Availabilitysition' => ($inline ? 'inline' : 'attachment')
+            'Content-Disposition' => ($inline ? 'inline' : 'attachment')
                 .'; filename="'.basename($document->D_NAME).'"',
         ]);
     }
@@ -263,19 +350,10 @@ class DocumentController extends Controller
             && (int) $document->EL_ID === 0;
     }
 
-    /** List search criteria and sort for the listing query (D2.4j). */
+    /** The list search (bar, criteria, sort) for the listing query (D2.4j). */
     private function refine(Request $request, DocumentList $list, ?callable $fallback = null): callable
     {
         return fn ($q) => $this->listSearch($q, $list, $request, $fallback ?? fn ($q) => $q->orderByDesc('d.D_CREATED_DATE'));
-    }
-
-    /** The shown columns between the always-on icon and actions. */
-    private function listColumns(DocumentList $list, int $sectionId): array
-    {
-        $all = $this->columns($sectionId);
-        $pinned = fn (string $key) => array_values(array_filter($all, fn ($c) => $c['key'] === $key));
-
-        return [...$pinned('icon'), ...$this->shownColumns($list, $all), ...$pinned('actions')];
     }
 
     /**
@@ -300,8 +378,8 @@ class DocumentController extends Controller
                         ? '<a href="'.e(route('document.download', $d->D_ID)).'" class="text-decoration-none">'.e($d->D_NAME).'</a>'
                         : e($d->D_NAME)),
                 'exportable' => true, 'exportValue' => fn ($d) => $d->D_NAME],
-            ['key' => 'type', 'sortField' => 'type', 'label' => __('document.col_type'), 'type' => 'html', 'mobile' => false,
-                'value' => fn ($d) => $isFolder($d) ? e(__('document.col_folder')) : '<span class="ob-stamp ob-stamp-ink ob-doc-stamp">'.e($d->TD_LIBELLE ?? $d->TD_CODE ?? __('common.empty_value')).'</span>',
+            ['key' => 'type', 'sortField' => 'type', 'label' => __('document.col_type'), 'type' => 'text', 'mobile' => false,
+                'value' => fn ($d) => $isFolder($d) ? __('document.col_folder') : ($d->TD_LIBELLE ?? $d->TD_CODE ?? __('common.empty_value')),
                 'exportable' => true, 'exportValue' => fn ($d) => $isFolder($d) ? __('document.col_folder') : ($d->TD_LIBELLE ?? '')],
             ['key' => 'created_by', 'sortField' => 'created_by', 'label' => __('document.col_added_by'), 'type' => 'text', 'mobile' => false,
                 'value' => fn ($d) => $isFolder($d) ? __('common.empty_value') : ($d->created_by_name ?: __('common.empty_value')),

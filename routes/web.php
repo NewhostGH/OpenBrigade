@@ -578,6 +578,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/consumables/{id}', [ConsumableController::class, 'destroy'])->whereNumber('id')->name('consumable.destroy')->middleware(['permission:71', 'feature:consommables']);
     Route::get('/documents', [DocumentController::class, 'index'])->name('document.index')->middleware('permission:44');
     Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('document.download')->middleware('permission:44');
+    Route::post('/documents/{document}/move', [DocumentController::class, 'move'])->name('document.move')->middleware('permission:44');
     Route::get('/documents/export/{format}', [DocumentController::class, 'export'])->name('document.export')->middleware('permission:44');
     // Per-object ACL ("Partager"): entry needs library access (44); the SHARE
     // right (or permission 47) is enforced in the controller.
@@ -594,6 +595,7 @@ Route::middleware('auth')->group(function () {
     // the controller, so an ACL grant can authorise a non-manager.
     Route::post('/documents/folders', [DocumentController::class, 'folderStore'])->name('document.folder.store')->middleware('permission:44');
     Route::patch('/documents/folders/{folder}', [DocumentController::class, 'folderUpdate'])->name('document.folder.update')->middleware('permission:44');
+    Route::post('/documents/folders/{folder}/move', [DocumentController::class, 'folderMove'])->name('document.folder.move')->middleware('permission:44');
     Route::delete('/documents/folders/{folder}', [DocumentController::class, 'folderDestroy'])->name('document.folder.destroy')->middleware('permission:44');
     // Document upload / edit / delete (replaces upd_document.php / save_documents.php).
     Route::post('/documents', [DocumentController::class, 'store'])->name('document.store')->middleware('permission:44');

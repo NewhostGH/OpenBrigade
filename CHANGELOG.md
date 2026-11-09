@@ -17,9 +17,13 @@ to cut a release.
 
 _Changes landing after 6.0.0 are listed here._
 
+### Fixed
+
+- Downloads of PDFs, calendars and member exports sent a misspelt `Content-Disposition` header; « Dispositif prévisionnel de secours » had a typo in the organisation settings.
+
 ### Added
 
-- Bibliothèque: the folder tree is now a filing drawer. Folders are dossiers that open and fold in place, documents are sheets with a type stamp, and files can be dropped on the open dossier.
+- Bibliothèque: the library is a wooden filing cabinet. Each root folder is an oak drawer with a brass name tag (document count) and handle; pressing it slides the drawer open, and several can be open at once. Inside, documents are paper sheets with a type stamp and sub-folders are small drawers that open sideways. Drag a document onto a drawer to move it (the edit form no longer has a folder field) and drag files onto a drawer to upload them; « Modifier » ticks sheets for the mass actions. The demo data now includes a filled library.
 - « Types de documents » moved from the Bibliothèque toolbar to Administration ▸ Paramétrage.
 - Véhicules: the list now has the new search (criteria cards, a « Colonnes » menu to show and order columns, saved searches);
   Excel and CSV exports follow the search, the sort and the shown columns.
@@ -27,6 +31,7 @@ _Changes landing after 6.0.0 are listed here._
   Absences, Clients, Bibliothèque, Types de documents, Cotisations, Astreintes, Historique SMS and
   Monitoring ▸ Journaux.
   The old quick search box and filter dropdowns are gone; the section filter is now a criterion.
+- List search: a search bar on top of the criteria card looks in the text fields of the list (« Effacer » then « Rechercher » sit to its right); « + » to add a criterion moved to the last line of the card.
 - List search: section criteria offer « est rattaché à », « est enfant de » and « est parent de »;
   criteria and « Colonnes » use full field names; every filter is now a criterion (the lists open
   with the same defaults as before, « Effacer » shows everything); once a search is set the

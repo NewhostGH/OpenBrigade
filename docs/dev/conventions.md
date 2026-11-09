@@ -158,7 +158,7 @@ Placing the rest of a list page:
 | Item | Place |
 |---|---|
 | Title, « Ajouter » / page buttons | `x-ob-pagebar` (title + commands slot) |
-| Filters, columns | `x-ob-list-search` slip and « Colonnes » dropdown |
+| Filters, columns | `x-ob-list-search` slip (search bar `q` = contains on the list's plain text fields, then criteria rows; « + » on the last ruled line adds one) and « Colonnes » dropdown (`:columns-tab="false"` hides it) |
 | Exports | `x-ob-list-search` props `export-xls-url`, `export-csv-url`, `export-pdf-url`: « out tray » tabs; the links carry `c`, `sort`, `dir` |
 | Filters of any kind (former page toggles, tabs) | criteria: `ListField::custom()` (own clause, `showable: false` unless it is a column) and `HasDefaultCriteria` for the old defaults; `cs=1` (form, « Effacer », saved search) turns the defaults off |
 | Footer (`x-ob-commandbar`, D2.9) | left: the « Actions » dropdown panel (`actions` slot: every mass action), then the selection count, then `tools` (non-bulk buttons such as a sheet's « Enregistrer »); right: pages, total (filtered), then lines per page (`:per-page="$perPage"`, controller `UsesListSearch::perPage()`: `?perPage=` remembered for every table (PP 20), else Mes préférences ▸ Apparence (PP 19) when set, else the list's default) |

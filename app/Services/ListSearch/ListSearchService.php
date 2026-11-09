@@ -70,8 +70,42 @@ class ListSearchService
      */
     public function apply(BuilderContract $query, ListDefinition $list, Request $request): BuilderContract
     {
+        $this->applyQuick($query, $list, $this->quick($request));
         $this->applyCriteria($query, $list, $this->criteria($list, $request));
         $this->applySort($query, $list, $request->input('sort'), $request->input('dir'));
+
+        return $query;
+    }
+
+    /** The search bar text (`q`), trimmed; empty when none. */
+    public function quick(Request $request): string
+    {
+        $q = $request->input('q');
+
+        return is_string($q) ? trim($q) : '';
+    }
+
+    /**
+     * Search bar: the text must be contained in any of the list's plain text fields.
+     */
+    public function applyQuick(BuilderContract $query, ListDefinition $list, string $text): BuilderContract
+    {
+        if ($text === '') {
+            return $query;
+        }
+        $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $text).'%';
+        $columns = collect($this->fieldMap($list))
+            ->filter(fn (ListField $f) => $f->searchable && $f->type === ListField::TEXT && $f->where === null)
+            ->map(fn (ListField $f) => $f->column)
+            ->values()->all();
+        if ($columns === []) {
+            return $query;
+        }
+        $query->where(function ($w) use ($columns, $like): void {
+            foreach ($columns as $col) {
+                $w->orWhereRaw("{$col} like ? escape '!'", [$like]);
+            }
+        });
 
         return $query;
     }

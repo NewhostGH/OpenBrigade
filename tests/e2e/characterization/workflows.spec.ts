@@ -1,7 +1,7 @@
 // Characterization workflows on the current UI (migration plan §1 gate, §6).
 // They pin today's behaviour so the redesign keeps it; selectors use field
 // names and visible French labels, which the new design keeps.
-import { test, expect, type Browser } from '@playwright/test';
+import { test, expect, type Browser, type Locator } from '@playwright/test';
 import { personas, stateFile, PASSWORD } from '../support/personas';
 
 const as = async (browser: Browser, login: string) => {
@@ -330,7 +330,111 @@ test('W16 documents: a file uploaded to the library is listed', async ({ browser
     const modal = page.locator('#docUploadModal');
     await modal.locator('input[name="userfile[]"]').setInputFiles({ name: 'e2e-note.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%%EOF\n') });
     await Promise.all([page.waitForResponse((r) => r.url().endsWith('/documents') && r.request().method() === 'POST'), modal.locator('button[type="submit"]').click()]);
-    await expect(page.getByText('e2e-note').first()).toBeVisible();
+    // The file sits in the « Sans dossier » drawer: open it.
+    const loose = page.locator('.ob-cab-front[data-cab-toggle="0"]');
+    if ((await loose.getAttribute('aria-expanded')) !== 'true') await loose.click();
+    const sheet = page.locator('.ob-cab-sheet', { hasText: 'e2e-note.pdf' }).first();
+    await expect(sheet).toBeVisible();
+    // Clean up: the sheet's own delete form (the confirm dialog is a click handler, not part of the request).
+    await Promise.all([page.waitForNavigation(), sheet.locator('form[action*="/documents/"]').evaluate((f) => (f as HTMLFormElement).submit())]);
+    await context.close();
+});
+
+test('W16b documents: drawers slide open (several at once, sideways inside), drag and drop moves and uploads, search works', async ({ browser }, info) => {
+    const { context, page } = await as(browser, personas.secretariat);
+    await page.goto('/documents');
+    await page.evaluate(() => window.sessionStorage.clear());
+    await page.goto('/documents');
+    const shot = (name: string) => page.screenshot({ path: `storage/e2e/pages/${info.project.name}/${name}.png`, fullPage: true });
+    // Drawers slide for ~400 ms: drag only once everything has stopped moving.
+    const settled = () => page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+    // HTML5 drag and drop with real drag events and one shared DataTransfer (the mouse-driven dragTo
+    // is at the mercy of the drawers' animations); the page reloads once a move is saved.
+    const drag = async (source: Locator, target: Locator) => {
+        const dt = await page.evaluateHandle(() => new DataTransfer());
+        await source.dispatchEvent('dragstart', { dataTransfer: dt });
+        await target.dispatchEvent('dragover', { dataTransfer: dt });
+        await target.dispatchEvent('drop', { dataTransfer: dt });
+        await source.dispatchEvent('dragend', { dataTransfer: dt });
+    };
+    const unit = (name: string) => page.locator('.ob-cab-unit, .ob-cab-sunit', { has: page.locator(':scope > [data-cab-toggle]', { hasText: name }) }).last();
+    // Closed cabinet: one front per root folder, nothing inside is shown.
+    await shot('documents-closed');
+    const formation = unit('Formation');
+    await expect(formation.locator('.ob-cab-sheet').first()).toBeHidden();
+    // Several drawers open at once; a sub-folder drawer opens sideways inside.
+    await formation.locator(':scope > [data-cab-toggle]').click();
+    await unit('Administratif').locator(':scope > [data-cab-toggle]').click();
+    await expect(formation).toHaveClass(/is-open/);
+    await expect(unit('Administratif')).toHaveClass(/is-open/);
+    await expect(page.getByText('Planning_des_recyclages.xlsx')).toBeVisible();
+    await unit('Supports PSC1').locator(':scope > [data-cab-toggle]').click();
+    await expect(page.getByText('Diaporama_PSC1.pptx')).toBeVisible();
+    await shot('documents-open');
+    try {
+        // Drag and drop between folders, on folders made by this test only: a document goes from
+        // « e2e-a » to « e2e-b », then the folder « e2e-b » goes into « e2e-a ». Cleaned up at the end.
+        const makeFolder = async (name: string) => {
+            await page.locator('[data-bs-target="#folderCreateModal"]').click();
+            const m = page.locator('#folderCreateModal');
+            await m.locator('input[name="name"]').fill(name);
+            await Promise.all([page.waitForNavigation(), m.locator('button[type="submit"]').click()]);
+        };
+        await page.evaluate(() => window.sessionStorage.clear());
+        await page.goto('/documents');
+        await makeFolder('e2e-a');
+        await makeFolder('e2e-b');
+        const front = (name: string) => unit(name).locator(':scope > [data-cab-toggle]');
+        await front('e2e-a').click();
+        await front('e2e-b').click();
+        await page.locator('[data-bs-target="#docUploadModal"]').click();
+        const up = page.locator('#docUploadModal');
+        await up.locator('input[name="folder_id"]').evaluate((i, id) => ((i as HTMLInputElement).value = id), (await front('e2e-a').getAttribute('data-cab-toggle')) ?? '');
+        await up.locator('input[name="userfile[]"]').setInputFiles({ name: 'e2e-move.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%%EOF\n') });
+        await Promise.all([page.waitForNavigation(), up.locator('button[type="submit"]').click()]);
+        await expect(unit('e2e-a').locator('.ob-cab-sheet', { hasText: 'e2e-move.pdf' })).toBeVisible();
+        await front('e2e-b').click();
+        await settled();
+        await Promise.all([page.waitForNavigation(), drag(unit('e2e-a').locator('.ob-doc[data-cab-doc]', { hasText: 'e2e-move.pdf' }), front('e2e-b'))]);
+        await expect(unit('e2e-b').locator('.ob-cab-sheet', { hasText: 'e2e-move.pdf' })).toBeVisible();
+        await settled();
+        await Promise.all([page.waitForNavigation(), drag(front('e2e-b'), front('e2e-a'))]);
+        await expect(unit('e2e-a').locator('.ob-cab-sunit', { hasText: 'e2e-b' })).toBeVisible();
+    } finally {
+        // Clean up whatever this test made, even when it failed half way (by the app's own delete routes).
+        await page.goto('/documents');
+        const token = (await page.locator('meta[name="csrf-token"]').getAttribute('content')) ?? '';
+        const ids = async (selector: string, attr: string) => page.locator(selector).evaluateAll((els, a) => els.map((e) => e.getAttribute(a)), attr);
+        for (const doc of await ids('.ob-doc[data-cab-doc]:has-text("e2e-move.pdf")', 'data-cab-doc')) {
+            await page.request.delete(`/documents/${doc}`, { headers: { 'X-CSRF-TOKEN': token } });
+        }
+        for (const name of ['e2e-b', 'e2e-a']) {
+            const id = await page.locator('[data-cab-toggle]', { hasText: name }).first().getAttribute('data-cab-toggle').catch(() => null);
+            if (id) await page.request.delete(`/documents/folders/${id}`, { headers: { 'X-CSRF-TOKEN': token } });
+        }
+    }
+    // Drag and drop upload: a file dropped on a drawer front opens the upload form for that folder.
+    const id = await formation.locator(':scope > [data-cab-toggle]').getAttribute('data-cab-toggle');
+    const dt = await page.evaluateHandle(() => {
+        const d = new DataTransfer();
+        d.items.add(new File(['%PDF-1.4\n%%EOF\n'], 'e2e-drop.pdf', { type: 'application/pdf' }));
+        return d;
+    });
+    await formation.locator(':scope > [data-cab-toggle]').dispatchEvent('drop', { dataTransfer: dt });
+    const modal = page.locator('#docUploadModal');
+    await expect(modal).toBeVisible();
+    await expect(modal.locator('input[name="folder_id"]')).toHaveValue(id ?? '');
+    expect(await modal.locator('input[name="userfile[]"]').evaluate((i) => (i as HTMLInputElement).files?.length)).toBe(1);
+    await Promise.all([page.waitForResponse((r) => r.url().endsWith('/documents') && r.request().method() === 'POST'), modal.locator('button[type="submit"]').click()]);
+    const dropped = page.locator('.ob-cab-sheet', { hasText: 'e2e-drop.pdf' }).first();
+    await expect(dropped).toBeVisible();
+    await Promise.all([page.waitForNavigation(), dropped.locator('form[action*="/documents/"]').evaluate((f) => (f as HTMLFormElement).submit())]);
+    // Search: the bar (by name) and a criterion (by type) give one drawer of results.
+    await page.goto('/documents?q=intérieur');
+    await expect(page.locator('.ob-cab-sheet')).toHaveCount(1);
+    await page.goto('/documents?cs=1&c[0][f]=type&c[0][o]=is&c[0][v]=CRAG');
+    await expect(page.locator('.ob-cab-sheet').first()).toBeVisible();
+    await shot('documents-search');
     await context.close();
 });
 

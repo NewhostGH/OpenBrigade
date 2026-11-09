@@ -63,21 +63,24 @@ function docStubIndex(): void
         $page->setPath('/documents');
         $ctrl->shouldReceive('index')->andReturn(
             view('document.index', [
-                'folders' => Collection::make([]),
                 'tree' => [],
-                'openFolders' => [],
-                'rows' => Collection::make([]),
-                'breadcrumb' => [],
-                'documents' => $page,
+                'openIds' => [],
                 'folderId' => 0,
-                'typeCode' => 'ALL',
+                'folderPaths' => [],
+                'counts' => [],
+                'crumbsOf' => [],
+                'byFolder' => [],
+                'results' => [],
+                'matchingFolders' => Collection::make([]),
+                'filtering' => false,
+                'filters' => ['q' => '', 'type' => 'ALL', 'from' => null, 'to' => null, 'by' => ''],
+                'documents' => $page,
                 'types' => Collection::make([]),
+                'folders' => Collection::make([]),
                 'sectionId' => 1,
-                'columns' => [],
                 'searchList' => new GalleryList,
-                'perPage' => 25,
                 'canManage' => false,
-                'canConfig' => false,
+                'folderRights' => [],
                 'canEditAny' => false,
             ])
         );
@@ -140,7 +143,7 @@ test('document library renders the document.index view', function () {
 test('document library passes all required view variables', function () {
     docStubIndex();
     $this->actingAs(docMsgFakeUser())->get('/documents')
-        ->assertViewHasAll(['folders', 'tree', 'openFolders', 'rows', 'breadcrumb', 'documents', 'folderId', 'typeCode', 'types', 'sectionId', 'columns', 'searchList', 'canManage', 'canConfig', 'canEditAny']);
+        ->assertViewHasAll(['tree', 'openIds', 'folderId', 'folderPaths', 'counts', 'crumbsOf', 'byFolder', 'results', 'matchingFolders', 'filtering', 'filters', 'documents', 'types', 'folders', 'sectionId', 'searchList', 'canManage', 'folderRights', 'canEditAny']);
 });
 
 // ── Document folders (permission gating) ──────────────────────────────────────

@@ -77,6 +77,13 @@ afterEach(function () {
     }
 });
 
+it('the search bar looks in the plain text fields and escapes wildcards', function () {
+    expect(lsNames(['q' => 'ar']))->toBe(['Charlie'])
+        ->and(lsNames(['q' => '%_']))->toBe(['50%_off'])
+        ->and(lsNames(['q' => '  ']))->toHaveCount(4)
+        ->and(lsNames(['q' => 'a', 'c' => [['f' => 'kind', 'o' => 'is', 'v' => 'A']]]))->toBe(['Alpha', 'Charlie']);
+});
+
 it('applies each operator', function (array $row, array $expected) {
     expect(lsNames(['c' => [$row]]))->toBe($expected);
 })->with([

@@ -1509,7 +1509,7 @@ class PersonnelController extends Controller
 
         return response($vcf, 200, [
             'Content-Type' => 'text/vcard; charset=UTF-8',
-            'Content-Availabilitysition' => "attachment; filename=\"{$filename}\"",
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
         ]);
     }
 
