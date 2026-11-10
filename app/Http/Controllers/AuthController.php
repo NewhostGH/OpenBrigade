@@ -17,6 +17,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\EmbedMode;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
 use App\Services\Auth\AuthService;
@@ -71,7 +72,7 @@ class AuthController extends Controller
                 ->with('warning', __('Votre mot de passe a expiré. Veuillez en choisir un nouveau.'));
         }
 
-        $intended = (string) $request->session()->pull('url.intended', '');
+        $intended = EmbedMode::afterLogin((string) $request->session()->pull('url.intended', ''));
         if ($intended !== '') {
             // Collapse double index.php prefix produced by some legacy redirects.
             $normalizedIntended = str_replace('/index.php/index.php/', '/index.php/', $intended);

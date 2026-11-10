@@ -36,6 +36,18 @@ class EmbedMode
         return $response;
     }
 
+    /**
+     * Where to go after the login: a window's page (?embed=1) is not a place for the whole tab
+     * (it has no shell), so it gives '' (the caller falls back to the dashboard; the windows of
+     * the tab reload on their own).
+     */
+    public static function afterLogin(string $intended): string
+    {
+        parse_str((string) parse_url($intended, PHP_URL_QUERY), $query);
+
+        return ($query[self::PARAM] ?? null) === '1' ? '' : $intended;
+    }
+
     public static function withEmbed(string $url): string
     {
         $fragment = '';
