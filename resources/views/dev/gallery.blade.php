@@ -20,6 +20,9 @@
                         ['key' => 'name', 'label' => __('gallery.field_name'), 'value' => fn ($r) => $r->name],
                         ['key' => 'city', 'label' => __('gallery.field_city'), 'value' => fn ($r) => $r->city],
                         ['key' => 'state', 'label' => __('gallery.stamps'), 'type' => 'html', 'value' => fn ($r) => e($r->state)],
+                        ['key' => 'phone', 'label' => __('gallery.field_phone'), 'value' => fn ($r) => '06 12 34 56 7'.$r->id],
+                        ['key' => 'since', 'label' => __('gallery.field_since'), 'type' => 'date', 'value' => fn ($r) => '2024-0'.($r->id + 1).'-15'],
+                        ['key' => 'active', 'label' => __('gallery.field_active'), 'type' => 'bool', 'value' => fn ($r) => $r->id !== 1],
                     ]"
                     :items="collect(__('gallery.table_rows'))->map(fn ($r, $i) => (object) ['id' => $i, 'name' => $r[0], 'city' => $r[1], 'state' => $r[2]])"/>
             </x-ob-commandbar>
@@ -132,6 +135,51 @@
     </section>
 
     <section>
+        <h2 class="h6">{{ __('gallery.wallmap') }}</h2>
+        <x-ob-wallmap :label="__('gallery.wallmap')" :markers="[
+            ['kind' => 'section', 'lat' => 44.9334, 'lng' => 4.8924, 'title' => __('gallery.map_section'), 'lines' => [__('gallery.flap_members').' : 24'], 'url' => '#'],
+            ['kind' => 'activity', 'lat' => 44.9010, 'lng' => 4.8760, 'title' => __('gallery.map_activity'), 'lines' => ['14/11/2026'], 'url' => '#'],
+            ['kind' => 'home', 'lat' => 44.9480, 'lng' => 4.9300, 'title' => 'MARTIN Julie', 'lines' => ['06 12 34 56 78'], 'url' => '#'],
+            ['kind' => 'shared', 'lat' => 44.9200, 'lng' => 4.9100, 'title' => 'DURAND Paul', 'lines' => ['09:15'], 'url' => '#'],
+        ]">
+            <x-slot:bar>
+                <select class="form-select" aria-label="{{ __('gallery.field_city') }}"><option>{{ __('gallery.map_section') }}</option></select>
+                <span class="ob-geo-stat"><i class="fas fa-map-marker-alt me-1" aria-hidden="true"></i>4</span>
+            </x-slot:bar>
+        </x-ob-wallmap>
+    </section>
+
+    <section>
+        <h2 class="h6">{{ __('gallery.cabinet') }}</h2>
+        <x-ob-cabinet :steel="true" store="obGalleryCab" :open="['a']" :label="__('gallery.cabinet')">
+            @foreach (['a', 'b'] as $unit)
+                <x-ob-cabinet-drawer :id="$unit" :label="__('gallery.drawer_'.$unit)" :count="2">
+                    <div class="ob-cab-pane">
+                        <ul class="ob-rfolders">
+                            <li class="ob-rfolder is-blank"><span class="ob-rfolder-tab">{{ __('gallery.flap_members') }}</span><a class="ob-rfolder-open" href="#galleryDossier"><i class="fas fa-plus me-1" aria-hidden="true"></i>{{ __('gallery.folder_new') }}</a></li>
+                            <li class="ob-rfolder is-current"><span class="ob-rfolder-tab">{{ __('gallery.flap_members') }} <i class="fas fa-star ms-1" aria-hidden="true"></i></span><a class="ob-rfolder-open" href="#galleryDossier">{{ __('gallery.folder_saved') }}</a></li>
+                        </ul>
+                    </div>
+                </x-ob-cabinet-drawer>
+            @endforeach
+        </x-ob-cabinet>
+        <section class="ob-rdossier" id="galleryDossier">
+            <header class="ob-rdossier-head">
+                <h3 class="ob-rdossier-tab">{{ __('gallery.folder_saved') }}</h3>
+                <span class="ob-ls-out" role="group" aria-label="{{ __('reports.export') }}">
+                    <a class="ob-ls-tab ob-ls-out-tab" href="#galleryDossier" title="{{ __('reports.export_pdf') }}" aria-label="{{ __('reports.export_pdf') }}"><i class="fas fa-file-pdf" aria-hidden="true"></i><span aria-hidden="true">PDF</span></a>
+                </span>
+            </header>
+            <div class="ob-rdossier-sheet">
+                <p class="mb-2">{{ __('gallery.intro') }}</p>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-attestation-pdf="{{ route('dev.gallery', ['document' => 1]) }}" data-error="{{ __('attestation.error') }}" data-gallery-document>
+                    <i class="fas fa-file-pdf me-1 text-danger" aria-hidden="true"></i>{{ __('gallery.document_sample') }}
+                </button>
+            </div>
+        </section>
+    </section>
+
+    <section>
         <h2 class="h6">{{ __('gallery.logbook') }}</h2>
         <x-ob-logbook :entries="[
             ['time' => '08:42', 'text' => __('gallery.log_1'), 'author' => 'Martin'],
@@ -174,3 +222,7 @@
     </section>
 </div>
 @endsection
+
+@push('scripts')
+@vite(['resources/js/ob-geolocation.js', 'resources/js/ob-pdf-attestation.js'])
+@endpush

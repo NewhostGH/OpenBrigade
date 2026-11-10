@@ -41,11 +41,13 @@ function open(kind, message, { value = '', danger = false } = {}) {
         dialog.addEventListener('click', (e) => {
             if (e.target === dialog && kind !== 'alert') { dialog.close('cancel'); }
         });
+        // Enter in the field and the OK button submit the form; « Annuler » is a plain button.
         form.addEventListener('submit', (e) => {
             e.preventDefault();
             e.stopPropagation();
-            dialog.close(e.submitter?.value === 'cancel' ? 'cancel' : 'ok');
+            dialog.close('ok');
         });
+        dialog.querySelector('[data-dialog-cancel]').addEventListener('click', () => dialog.close('cancel'));
         document.body.appendChild(dialog);
         dialog.showModal();
         (kind === 'prompt' ? input : ok).focus();

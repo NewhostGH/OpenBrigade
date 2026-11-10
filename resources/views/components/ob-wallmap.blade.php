@@ -1,5 +1,6 @@
 {{--
-    ob-wallmap: a paper map pinned on the wall, in an aluminium frame. Static
+    ob-wallmap: a printed paper map taped to the wall (cut edge, white margin,
+    neatline, fold creases, legend in the bottom margin). Static
     points are push pins (activity, home, section), live points are little game
     figurines (shared position). Leaflet draws it (resources/js/ob-geolocation.js).
 
@@ -20,20 +21,22 @@
 
 <section {{ $attributes->class(['ob-wallmap']) }} aria-label="{{ $label }}">
     @isset($bar)<div class="ob-wallmap-bar noprint">{{ $bar }}</div>@endisset
-    <div class="ob-wallmap-sheet">
-        <div id="geoMap" class="ob-geo-map"
-             data-markers="{{ json_encode($markers) }}" data-config="{{ json_encode(config('brigade.geo')) }}"
-             data-open="{{ __('components.wallmap_open') }}"
-             @foreach (array_keys($pins) as $kind) data-kind-{{ $kind }}="{{ __('components.wallmap_'.$kind) }}" @endforeach></div>
-        <span class="ob-wallmap-folds" aria-hidden="true"></span>
+    <div class="ob-wallmap-paper">
+        <div class="ob-wallmap-sheet">
+            <div id="geoMap" class="ob-geo-map"
+                 data-markers="{{ json_encode($markers) }}" data-config="{{ json_encode(config('brigade.geo')) }}"
+                 data-open="{{ __('components.wallmap_open') }}"
+                 @foreach (array_keys($pins) as $kind) data-kind-{{ $kind }}="{{ __('components.wallmap_'.$kind) }}" @endforeach></div>
+        @if ($kinds !== [])
+            <ul class="ob-wallmap-legend">
+                @foreach ($pins as $kind => $icon)
+                    @if (in_array($kind, $kinds, true))
+                        <li><span @class(['ob-mappin', 'ob-mappin-'.$kind, 'ob-figurine' => $kind === 'shared']) aria-hidden="true"><i class="fas {{ $icon }}"></i></span>{{ __('components.wallmap_'.$kind) }}</li>
+                    @endif
+                @endforeach
+            </ul>
+        @endif
+            <span class="ob-wallmap-folds" aria-hidden="true"></span>
+        </div>
     </div>
-    @if ($kinds !== [])
-        <ul class="ob-wallmap-legend">
-            @foreach ($pins as $kind => $icon)
-                @if (in_array($kind, $kinds, true))
-                    <li><span @class(['ob-mappin', 'ob-mappin-'.$kind, 'ob-figurine' => $kind === 'shared']) aria-hidden="true"><i class="fas {{ $icon }}"></i></span>{{ __('components.wallmap_'.$kind) }}</li>
-                @endif
-            @endforeach
-        </ul>
-    @endif
 </section>

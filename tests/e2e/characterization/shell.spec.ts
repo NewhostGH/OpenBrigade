@@ -239,13 +239,19 @@ test('S8 gallery: every component and object renders without errors or overflow'
     page.on('pageerror', (e) => errors.push(e.message));
     const response = await page.goto('/dev/gallery');
     expect(response?.status()).toBe(200);
-    for (const sel of ['.ob-sheet, .ob-commandbar-wrap', '.ob-stamp', '.ob-flap', '.ob-gauge', '.ob-wallcal', '.ob-board', '.ob-cork', '.ob-logbook', '.ob-folder', '.ob-dossier-cover']) {
+    for (const sel of ['.ob-sheet, .ob-commandbar-wrap', '.ob-stamp', '.ob-flap', '.ob-gauge', '.ob-wallcal', '.ob-board', '.ob-cork', '.ob-logbook', '.ob-folder', '.ob-dossier-cover', '.ob-wallmap .leaflet-container', '.ob-cab-steel', '.ob-rdossier', '.ob-rocker']) {
         await expect(page.locator(sel).first()).toBeVisible();
     }
     await page.getByRole('button', { name: 'Changer les chiffres' }).click();
     await expect(page.locator('#galleryFlap')).toHaveAttribute('data-value', '1301');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(1);
+    // Wall map: four points, one of them a figurine; the sample document is drawn on two sheets.
+    await expect(page.locator('.leaflet-marker-pane .ob-mappin')).toHaveCount(4);
+    await expect(page.locator('.leaflet-marker-pane .ob-figurine')).toHaveCount(1);
+    const [pdf] = await Promise.all([page.waitForEvent('download'), page.locator('[data-gallery-document]').click()]);
+    expect(pdf.suggestedFilename()).toBe('galerie-document.pdf');
+    await pdf.saveAs(`storage/e2e/gallery-document-${info.project.name}.pdf`);
     await page.screenshot({ path: `storage/e2e/gallery-${info.project.name}.png`, fullPage: true });
     expect(errors).toEqual([]);
     await context.close();

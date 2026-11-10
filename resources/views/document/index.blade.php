@@ -24,10 +24,10 @@
     <x-ob-commandbar table-id="docTable" :total="$documents->total()" :total-label="__('document.item_label')">
         {{-- The cabinet: a wooden frame, one drawer per root folder. Pressing a front slides the drawer open
              (several at once); sub-folders are small drawers that open sideways. --}}
-        <div class="ob-cab" data-ob-cab data-open="{{ json_encode($openIds) }}" data-current="{{ $folderId }}">
+        <x-ob-cabinet :open="$openIds" :current="$folderId">
             @if ($filtering)
-                <section class="ob-cab-unit is-open" data-cab-fixed>
-                    <div class="ob-cab-tray"><div class="ob-cab-tray-in"><div class="ob-cab-pane">
+                <x-ob-cabinet-drawer :fixed="true" :label="__('document.results')" :count="count($results)">
+                    <div class="ob-cab-pane">
                         <div class="ob-cab-sheets">
                             @foreach ($matchingFolders as $mf)
                                 <a class="ob-cab-hit" href="{{ route('document.index', ['folder' => $mf->DF_ID]) }}"><i class="fas fa-folder" aria-hidden="true"></i>{{ $folderPaths[$mf->DF_ID] }}</a>
@@ -38,50 +38,37 @@
                                 @if ($matchingFolders->isEmpty())<p class="ob-cab-empty">{{ __('document.no_result') }}</p>@endif
                             @endforelse
                         </div>
-                    </div></div></div>
-                    <div class="ob-cab-front" aria-hidden="true">
-                        <span class="ob-cab-tag">{{ __('document.results') }}<span class="ob-cab-n">{{ count($results) }}</span></span>
-                        <span class="ob-cab-handle"></span>
                     </div>
-                </section>
+                </x-ob-cabinet-drawer>
             @else
                 @foreach ($tree as $node)
-                    @php $rid = (int) $node['folder']->DF_ID; @endphp
-                    <section class="ob-cab-unit" data-cab-unit="{{ $rid }}">
-                        <div class="ob-cab-tray"><div class="ob-cab-tray-in">
-                            @include('document.partials.cab-folder', ['node' => $node])
-                        </div></div>
-                        <div class="ob-cab-front" role="button" tabindex="0" data-cab-toggle="{{ $rid }}" data-cab-drop="{{ $rid }}" aria-expanded="false"
-                            @if ($folderRights[$rid]['write'] ?? false) draggable="true" data-cab-folder="{{ $rid }}" data-move-url="{{ route('document.folder.move', $rid) }}" @endif>
-                            <span class="ob-cab-tag">{{ $node['folder']->DF_NAME }}@if (($counts[$rid] ?? 0) > 0)<span class="ob-cab-n">{{ $counts[$rid] }}</span>@endif</span>
-                            <span class="ob-cab-handle" aria-hidden="true"></span>
-                        </div>
-                    </section>
+                    @php
+                        $rid = (int) $node['folder']->DF_ID;
+                        $front = ['data-cab-drop' => $rid] + (($folderRights[$rid]['write'] ?? false)
+                            ? ['draggable' => 'true', 'data-cab-folder' => $rid, 'data-move-url' => route('document.folder.move', $rid)] : []);
+                    @endphp
+                    <x-ob-cabinet-drawer :id="$rid" :label="$node['folder']->DF_NAME" :count="$counts[$rid] ?? 0" :front="$front">
+                        @include('document.partials.cab-folder', ['node' => $node])
+                    </x-ob-cabinet-drawer>
                 @endforeach
                 @if (! empty($byFolder[0]) || $canManage)
-                    <section class="ob-cab-unit" data-cab-unit="0">
-                        <div class="ob-cab-tray"><div class="ob-cab-tray-in">
-                            <div class="ob-cab-pane" data-cab-pane="0" data-cab-drop="0">
-                                <div class="ob-cab-sheets">
-                                    @forelse ($byFolder[0] ?? [] as $sh)
-                                        @include('document.partials.cab-sheet', ['sh' => $sh, 'showPath' => false])
-                                    @empty
-                                        <p class="ob-cab-empty">{{ __('document.empty_folder') }}</p>
-                                    @endforelse
-                                </div>
+                    <x-ob-cabinet-drawer id="0" :label="__('document.loose')" :count="count($byFolder[0] ?? [])" :front="['data-cab-drop' => 0]">
+                        <div class="ob-cab-pane" data-cab-pane="0" data-cab-drop="0">
+                            <div class="ob-cab-sheets">
+                                @forelse ($byFolder[0] ?? [] as $sh)
+                                    @include('document.partials.cab-sheet', ['sh' => $sh, 'showPath' => false])
+                                @empty
+                                    <p class="ob-cab-empty">{{ __('document.empty_folder') }}</p>
+                                @endforelse
                             </div>
-                        </div></div>
-                        <div class="ob-cab-front" role="button" tabindex="0" data-cab-toggle="0" data-cab-drop="0" aria-expanded="false">
-                            <span class="ob-cab-tag">{{ __('document.loose') }}@if (count($byFolder[0] ?? []) > 0)<span class="ob-cab-n">{{ count($byFolder[0]) }}</span>@endif</span>
-                            <span class="ob-cab-handle" aria-hidden="true"></span>
                         </div>
-                    </section>
+                    </x-ob-cabinet-drawer>
                 @endif
                 @if ($tree === [] && empty($byFolder[0]) && ! $canManage)
                     <p class="ob-cab-empty">{{ __('document.empty_folder') }}</p>
                 @endif
             @endif
-        </div>
+        </x-ob-cabinet>
         @if ($documents->total() > $documents->count())
             <p class="ob-cab-note">{{ __('document.limit_note', ['n' => $documents->count()]) }}</p>
         @endif

@@ -23,10 +23,10 @@
 
 {{-- The filing cabinet: one steel drawer per theme; inside, a blank form per subject and the saved reports. --}}
 <div class="mx-3 mt-3 noprint">
-    <div class="ob-cab ob-cab-steel" data-ob-cab data-store="obReportCab" data-open="{{ json_encode($opened || $bulletin ? [$bulletin ? 'activites' : $drawer] : []) }}" aria-label="{{ __('reports.cabinet') }}">
+    <x-ob-cabinet :steel="true" store="obReportCab" :open="$opened || $bulletin ? [$bulletin ? 'activites' : $drawer] : []" :label="__('reports.cabinet')">
         @foreach ($drawers as $theme => $d)
-            <section class="ob-cab-unit" data-cab-unit="{{ $theme }}">
-                <div class="ob-cab-tray"><div class="ob-cab-tray-in"><div class="ob-cab-pane">
+            <x-ob-cabinet-drawer :id="$theme" :label="__('reports.drawers.'.$theme)" :count="$d['count']">
+                <div class="ob-cab-pane">
                     <ul class="ob-rfolders">
                         @foreach ($d['subjects'] as $key)
                             <li @class(['ob-rfolder', 'is-blank', 'is-current' => $opened && $current === null && $def['subject'] === $key])>
@@ -58,14 +58,10 @@
                             </li>
                         @endif
                     </ul>
-                </div></div></div>
-                <div class="ob-cab-front" role="button" tabindex="0" data-cab-toggle="{{ $theme }}" aria-expanded="false">
-                    <span class="ob-cab-tag">{{ __('reports.drawers.'.$theme) }}@if ($d['count'] > 0)<span class="ob-cab-n">{{ $d['count'] }}</span>@endif</span>
-                    <span class="ob-cab-handle" aria-hidden="true"></span>
                 </div>
-            </section>
+            </x-ob-cabinet-drawer>
         @endforeach
-    </div>
+    </x-ob-cabinet>
 </div>
 
 <div class="mx-3 mt-3" id="dossier">

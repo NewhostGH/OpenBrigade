@@ -52,7 +52,7 @@
                     <input type="text" class="form-control form-control-sm" data-dialog-input aria-labelledby="obDialogMessage">
                 </div>
                 <div class="ob-dialog-actions">
-                    <button type="submit" value="cancel" class="btn btn-sm btn-light" data-dialog-cancel formnovalidate>{{ __('common.cancel') }}</button>
+                    <button type="button" class="btn btn-sm btn-light" data-dialog-cancel>{{ __('common.cancel') }}</button>
                     <button type="submit" value="ok" class="btn btn-sm btn-primary" data-dialog-ok>{{ __('components.dialog_ok') }}</button>
                 </div>
             </form>
