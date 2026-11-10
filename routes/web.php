@@ -262,11 +262,10 @@ Route::middleware('auth')->group(function () {
     Route::patch('/events/{code}/log/{logId}', [EventController::class, 'logUpdate'])->name('event.log.update')->middleware('permission:15');
     Route::delete('/events/{code}/log/{logId}', [EventController::class, 'logDestroy'])->name('event.log.destroy')->middleware('permission:15');
     // Guard views: Garde du jour, then the Tableau de garde tabs Journée / Semaine / Mois / Tableau du mois.
-    // Route names stay stable; /duty redirects to the weekly (main) view.
-    Route::redirect('/duty', '/duty/weekly');
+    // /duty is the Journée board (route duty.day); the week is /duty/weekly.
     Route::get('/duty/today', [DutyController::class, 'today'])->name('duty.today')->middleware('permission:61');
     Route::get('/duty/weekly', [DutyController::class, 'index'])->name('duty.index')->middleware('permission:61');
-    Route::get('/duty/day', [DutyController::class, 'day'])->name('duty.day')->middleware('permission:61');
+    Route::get('/duty', [DutyController::class, 'day'])->name('duty.day')->middleware('permission:61');
     // Magnetic boards: one magnet moved, saved at once (rights checked per place)
     Route::post('/duty/board/move', [DutyBoardController::class, 'move'])->name('duty.board.move')->middleware('permission:61');
     Route::get('/duty/monthly/create', [OnCallController::class, 'create'])->name('duty.on-call.create')->middleware('permission:26');
@@ -849,7 +848,6 @@ Route::middleware('auth')->group(function () {
     // Suivi de facturation (replaces the "facturation" reports of export-sql.php)
     Route::get('/statistics/reports/billing', [BillingReportController::class, 'index'])->name('billing.reports')->middleware(['permission:29', 'feature:client']);
     Route::get('/statistics/reports/billing/export/{format}', [BillingReportController::class, 'export'])->whereIn('format', ['xls', 'csv'])->name('billing.reports.export')->middleware(['permission:29', 'feature:client']);
-    Route::redirect('/billing/reports', '/statistics/reports/billing');
     Route::get('/statistics/reports/expenses', [ExpenseNoteController::class, 'report'])->name('reports.expenses')->middleware(['permission:0', 'feature:notes']);
     Route::get('/billable-elements', [BillableElementController::class, 'index'])->name('billable-element.index')->middleware(['permission:29', 'feature:client']);
     Route::post('/billable-elements', [BillableElementController::class, 'store'])->name('billable-element.store')->middleware(['permission:29', 'feature:client']);
@@ -878,8 +876,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/account/authentification/2fa/codes', [TotpController::class, 'regenerateCodes'])->name('totp.codes.regenerate');
     Route::delete('/account/authentification/2fa', [TotpController::class, 'disable'])->name('totp.disable');
     // Legacy redirects
-    Route::redirect('/account/password', '/account/authentification')->name('account.password');
-    Route::redirect('/account/2fa', '/account/authentification?tab=2fa')->name('totp.setup');
 
     // GDPR (#7): data export and anonymisation of former members.
     Route::get('/account/data', [PersonalDataController::class, 'mine'])->name('account.data')->middleware('throttle:10,1');

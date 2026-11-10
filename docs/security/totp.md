@@ -8,7 +8,7 @@ their identity with a 6-digit code on each login.
 
 ## User flow
 
-- **Enrollment**: **Mes préférences ▸ Sécurité ▸ Double authentification** (`/personnel/{id}/preferences?tab=security&part=2fa`; `/account/2fa` and `/account/authentification` redirect there) →
+- **Enrollment**: **Mes préférences ▸ Sécurité ▸ Double authentification** (`/personnel/{id}/preferences?tab=security&part=2fa`) →
   scan the QR code with any TOTP app (Google Authenticator, Aegis, Authy,
   Bitwarden, 1Password, etc.) → enter the 6-digit code to confirm → save the
   displayed **recovery codes** offline.

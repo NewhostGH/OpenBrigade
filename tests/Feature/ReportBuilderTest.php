@@ -173,13 +173,11 @@ test('ready-made reports are shared and run; own reports are managed by their ow
     expect($result['rows'])->toBe([['section' => 'D26 - Drôme', '_count' => 2]]);
 });
 
-test('billing and expense reports are tabs of Reporting; the old billing URL redirects', function () {
+test('billing and expense reports are tabs of Reporting; the old billing URL is gone', function () {
     expect(route('billing.reports'))->toEndWith('/statistics/reports/billing')
         ->and(route('reports.expenses'))->toEndWith('/statistics/reports/expenses');
 
-    $redirect = collect(app('router')->getRoutes()->getRoutes())->first(fn ($r) => $r->uri() === 'billing/reports');
-    expect($redirect)->not->toBeNull()
-        ->and($redirect->defaults['destination'] ?? null)->toBe('/statistics/reports/billing');
+    expect(collect(app('router')->getRoutes()->getRoutes())->contains(fn ($r) => $r->uri() === 'billing/reports'))->toBeFalse();
 
     $find = function (mixed $node, string $key) use (&$find): ?array {
         if (! is_array($node)) {

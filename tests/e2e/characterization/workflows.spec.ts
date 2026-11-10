@@ -198,7 +198,7 @@ test('W5 garde board: a member put on today\'s shift from the week tray is seate
     }, body);
     const moved = () => page.waitForResponse((r) => r.url().endsWith('/duty/board/move') && r.request().method() === 'POST');
 
-    await page.goto('/duty/day');
+    await page.goto('/duty');
     const pane = page.locator('.tab-pane.active');
     const shift = JSON.parse((await pane.locator('.ob-pool').getAttribute('data-drop')) ?? '{}') as { code: number; shift: number };
     expect(shift.code).toBeGreaterThan(0);
@@ -219,7 +219,7 @@ test('W5 garde board: a member put on today\'s shift from the week tray is seate
     await expect(cell.locator(`.ob-magnet[data-person="${person}"]`)).toHaveCount(1);
 
     // Day board: the new member waits among the people present.
-    await page.goto('/duty/day');
+    await page.goto('/duty');
     await expect(pane.locator(`.ob-pool .ob-magnet[data-person="${person}"]`)).toBeVisible();
 
     // Tap someone present, then a seat they can take (holding dims the others).
