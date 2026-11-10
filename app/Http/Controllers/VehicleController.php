@@ -11,6 +11,7 @@ use App\Services\SectionScopeService;
 use App\Services\TableExportService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -18,18 +19,50 @@ use Illuminate\View\View;
 
 class VehicleController extends Controller
 {
+    /** Keys shown on the board (the list below pages through the rest). */
+    private const BOARD_KEYS = 60;
+
     use UsesListSearch;
 
     public function index(Request $request, VehicleList $list): View
     {
-        $items = $this->buildFilteredQuery($request, $list)->paginate($this->perPage($request, 25))->withQueryString();
+        $query = $this->buildFilteredQuery($request, $list);
+        $items = (clone $query)->paginate($this->perPage($request, 25))->withQueryString();
 
         return view('vehicle.index', [
             'items' => $items,
+            'keyRails' => $this->keyRails((clone $query)->limit(self::BOARD_KEYS)->get()),
             'searchList' => $list,
             'perPage' => $this->perPage($request, 25),
             'columns' => $this->shownColumns($list, $this->vehicleColumns()),
         ]);
+    }
+
+    /**
+     * The key board above the list: the searched vehicles hung by state
+     * (operational, limited, unavailable).
+     *
+     * @param  iterable<Model>  $vehicles  Vehicle rows of the list query
+     * @return list<array{label: string, tone: string, keys: list<array{label: string, sub: string, url: string}>}>
+     */
+    private function keyRails(iterable $vehicles): array
+    {
+        $rails = [
+            3 => ['label' => __('vehicle.status_operational'), 'tone' => 'ok', 'keys' => []],
+            1 => ['label' => __('vehicle.status_limited'), 'tone' => 'warn', 'keys' => []],
+            0 => ['label' => __('vehicle.status_unavailable'), 'tone' => 'off', 'keys' => []],
+        ];
+        foreach ($vehicles as $v) {
+            /** @var Vehicle $v */
+            $state = (int) ($v->VP_OPERATIONNEL ?? -999);
+            $rails[$state >= 3 ? 3 : ($state >= 1 ? 1 : 0)]['keys'][] = [
+                'label' => (string) ($v->V_INDICATIF ?: $v->TV_CODE ?: $v->V_ID),
+                'sub' => (string) ($v->V_IMMATRICULATION ?? ''),
+                'url' => route('vehicle.show', $v->V_ID),
+            ];
+        }
+
+        return array_values($rails);
     }
 
     /**
@@ -111,8 +144,10 @@ class VehicleController extends Controller
                 'alwaysVisible' => true, 'sortField' => 'indicatif',
             ],
             [
-                'key' => 'immat', 'label' => __('vehicle.col_immat'), 'type' => 'text',
-                'value' => fn ($v) => $v->V_IMMATRICULATION ?? __('common.empty_value'),
+                'key' => 'immat', 'label' => __('vehicle.col_immat'), 'type' => 'html',
+                'value' => fn ($v) => trim((string) $v->V_IMMATRICULATION) !== ''
+                    ? '<span class="ob-plate">'.e($v->V_IMMATRICULATION).'</span>' : e(__('common.empty_value')),
+                'exportValue' => fn ($v) => $v->V_IMMATRICULATION ?? '',
                 'alwaysVisible' => true, 'sortField' => 'immat',
             ],
             // Only meaningful with several sites.

@@ -99,6 +99,7 @@ return [
     'dt_indicatif' => 'Indicatif',
     'dt_section' => 'Section',
     'dt_status' => 'Statut',
+    'key_board' => 'Tableau des clés',
     'status_operational' => 'Opérationnel',
     'status_limited' => 'Limité',
     'status_unavailable' => 'Indisponible',

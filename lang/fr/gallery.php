@@ -81,4 +81,5 @@ return [
     'document_sample' => 'Document sur papier à en-tête (PDF)',
     'document_title' => 'FICHE DE PRÉSENCE',
     'document_subtitle' => 'Formation : exemple de la galerie',
+    'keyboard' => 'Tableau des clés · Plaque',
 ];

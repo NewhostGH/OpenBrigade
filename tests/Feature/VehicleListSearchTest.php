@@ -94,10 +94,27 @@ test('criteria narrow the list', function () {
 });
 
 test('the sort header order is the list search sort', function () {
-    $html = $this->get('/vehicles?order=immat')->assertOk()->getContent();
+    // The sheet only: the key board above it hangs the same vehicles by state.
+    $sheet = fn (string $url) => strstr($this->get($url)->assertOk()->getContent(), 'id="vehiculeTable"');
+    $html = $sheet('/vehicles?order=immat');
     expect(strpos($html, 'AA-111-AA'))->toBeLessThan(strpos($html, 'BB-222-BB'));
-    $html = $this->get('/vehicles?sort=immat&dir=desc')->assertOk()->getContent();
+    $html = $sheet('/vehicles?sort=immat&dir=desc');
     expect(strpos($html, 'BB-222-BB'))->toBeLessThan(strpos($html, 'AA-111-AA'));
+});
+
+test('the key board hangs the searched vehicles by state and the list shows number plates', function () {
+    $html = $this->get('/vehicles')->assertOk()->getContent();
+    $board = substr($html, strpos($html, 'class="ob-keyboard'), strpos($html, 'id="vehiculeTable"') - strpos($html, 'class="ob-keyboard'));
+
+    expect(substr_count($board, 'class="ob-keyrail '))->toBe(3)
+        ->and($board)->toContain('VSAV 1')->toContain('VL 2')
+        ->and($html)->toContain('<span class="ob-plate">AA-111-AA</span>');
+
+    // A search narrows the board with the list.
+    $narrow = $this->get('/vehicles?'.http_build_query(['c' => [['f' => 'statut', 'o' => 'is', 'v' => 'PAN']]]))->getContent();
+    $board = substr($narrow, strpos($narrow, 'class="ob-keyboard'), strpos($narrow, 'id="vehiculeTable"') - strpos($narrow, 'class="ob-keyboard'));
+    expect($board)->toContain('VL 2')
+        ->and($board)->not->toContain('VSAV 1');
 });
 
 test('the CSV export follows the search and the shown columns', function () {

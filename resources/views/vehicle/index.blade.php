@@ -14,6 +14,11 @@
         @endif
     </x-ob-breadcrumb>
 
+    {{-- Key board: the searched vehicles hung by state; the sheet below is the same list. --}}
+    @if ($items->total() > 0)
+        <x-ob-keyboard class="mx-3 mt-3" :label="__('vehicle.key_board')" :rails="$keyRails" />
+    @endif
+
     <x-ob-list-search :list="$searchList" :action="route('vehicle.index')"
         :export-xls-url="route('vehicle.export.xls')" :export-csv-url="route('vehicle.export.csv')" :export-pdf-url="route('vehicle.export.pdf')">
         <x-ob-commandbar table-id="vehiculeTable" :per-page="$perPage" :total="$items->total()" :total-label="__('vehicle.item_label')">

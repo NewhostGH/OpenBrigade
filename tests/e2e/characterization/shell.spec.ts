@@ -239,7 +239,7 @@ test('S8 gallery: every component and object renders without errors or overflow'
     page.on('pageerror', (e) => errors.push(e.message));
     const response = await page.goto('/dev/gallery');
     expect(response?.status()).toBe(200);
-    for (const sel of ['.ob-sheet, .ob-commandbar-wrap', '.ob-stamp', '.ob-flap', '.ob-gauge', '.ob-wallcal', '.ob-board', '.ob-cork', '.ob-logbook', '.ob-folder', '.ob-dossier-cover', '.ob-wallmap .leaflet-container', '.ob-cab-steel', '.ob-rdossier', '.ob-rocker']) {
+    for (const sel of ['.ob-sheet, .ob-commandbar-wrap', '.ob-stamp', '.ob-flap', '.ob-gauge', '.ob-wallcal', '.ob-board', '.ob-cork', '.ob-logbook', '.ob-folder', '.ob-dossier-cover', '.ob-wallmap .leaflet-container', '.ob-cab-steel', '.ob-rdossier', '.ob-rocker', '.ob-keyboard .ob-key', '.ob-plate']) {
         await expect(page.locator(sel).first()).toBeVisible();
     }
     await page.getByRole('button', { name: 'Changer les chiffres' }).click();

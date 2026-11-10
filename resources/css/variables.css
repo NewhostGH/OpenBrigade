@@ -203,6 +203,11 @@
         --ob-steel-interior: #4c5852;
         --ob-steel-ink: #f3f5f1;
         --ob-map-print: sepia(0.28) saturate(0.85) contrast(0.96);
+        --ob-plate-bg: linear-gradient(#fff, #e6e6e6);
+        --ob-plate-text: #111;
+        --ob-plate-edge: #333;
+        --ob-plate-band: linear-gradient(#2a4fb5, #1b3a8f);
+        --ob-plate-ring: rgb(255 214 64 / 95%);
         --ob-rocker-high: #4a4f57;
         --ob-rocker-low: #17191d;
         --ob-backdrop: rgb(20 24 34 / 45%);
@@ -370,6 +375,11 @@
         --ob-steel-interior: #121614;
         --ob-steel-ink: #e6ebe7;
         --ob-map-print: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) sepia(0.2);
+        --ob-plate-bg: linear-gradient(#d9d9d6, #bdbdb9);
+        --ob-plate-text: #111;
+        --ob-plate-edge: #000;
+        --ob-plate-band: linear-gradient(#24439a, #172f75);
+        --ob-plate-ring: rgb(255 214 64 / 85%);
         --ob-rocker-high: #5a606a;
         --ob-rocker-low: #0b0c0e;
         --ob-backdrop: rgb(0 0 0 / 60%);

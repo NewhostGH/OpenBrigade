@@ -1138,4 +1138,193 @@
         border-radius: 50%;
         background: var(--ob-drop);
     }
+
+    /* ── Number plate (<x-ob-plate>) ──────────────────────────────────────── */
+    .ob-plate {
+        display: inline-flex;
+        align-items: stretch;
+        overflow: hidden;
+        border: 1px solid var(--ob-plate-edge);
+        border-radius: 4px;
+        background: var(--ob-plate-bg);
+        box-shadow: inset 0 1px 0 var(--ob-highlight), 0 1px 2px var(--ob-drop);
+        color: var(--ob-plate-text);
+        font-family: ui-monospace, "DejaVu Sans Mono", Consolas, monospace;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        line-height: 1.6;
+        padding-right: 0.45rem;
+        white-space: nowrap;
+    }
+
+    /* The blue band with its ring of stars, drawn, no country code. */
+    .ob-plate::before {
+        width: 0.85rem;
+        margin-right: 0.4rem;
+        background:
+            radial-gradient(circle at 50% 40%, transparent 0.12rem, var(--ob-plate-ring) 0.13rem 0.18rem, transparent 0.19rem),
+            var(--ob-plate-band);
+        content: "";
+    }
+
+    /* ── Key board (<x-ob-keyboard>): rails of hooks, a tagged key on each ── */
+    .ob-keyboard {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+        gap: 0.9rem;
+        margin-bottom: 1.25rem;
+        padding: 0.9rem;
+        border: 2px solid var(--ob-wood-edge);
+        border-radius: 6px;
+        background: repeating-linear-gradient(0deg, var(--ob-wood-grain) 0 1px, transparent 1px 6px), var(--ob-wood-front);
+        box-shadow: inset 0 1px 0 var(--ob-highlight), 0 12px 20px -14px var(--ob-drop);
+    }
+
+    .ob-keyrail {
+        --key: var(--ob-ok-ink);
+
+        min-width: 0;
+    }
+
+    .ob-keyrail-warn {
+        --key: var(--ob-tape-dps);
+    }
+
+    .ob-keyrail-off {
+        --key: var(--ob-red-ink);
+    }
+
+    /* Engraved plate naming the rail. */
+    .ob-keyrail-plate {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0 0 0.35rem;
+        padding: 0.12rem 0.6rem;
+        border: 2px solid var(--ob-brass-edge);
+        border-radius: 3px;
+        background: var(--ob-drawer-label-bg);
+        color: var(--ob-drawer-label-text);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .ob-keyrail-n {
+        padding: 0 0.4rem;
+        border-radius: var(--ob-radius-pill);
+        background: var(--ob-drawer-label-text);
+        color: var(--ob-drawer-label-bg);
+        font-size: 0.65rem;
+    }
+
+    /* The rail: a metal strip the hooks are screwed on. */
+    .ob-keyrail-hooks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 0.7rem;
+        margin: 0;
+        padding: 0.55rem 0.6rem 0.2rem;
+        border-top: 1px solid var(--ob-clip-metal);
+        background: var(--ob-handle) 0 0 / 100% 0.45rem no-repeat;
+        list-style: none;
+    }
+
+    .ob-keyhook {
+        position: relative;
+        min-width: 5.4rem;
+        padding-top: 0.75rem;
+    }
+
+    /* The hook: a small bent pin under the rail. */
+    .ob-keyhook::before {
+        position: absolute;
+        top: -0.15rem;
+        left: 1.05rem;
+        width: 0.5rem;
+        height: 0.95rem;
+        border: 2px solid var(--ob-clip-metal);
+        border-top: 0;
+        border-radius: 0 0 0.3rem 0.3rem;
+        content: "";
+    }
+
+    .ob-keyhook.is-empty {
+        min-height: 2.2rem;
+        opacity: 0.6;
+    }
+
+    .ob-key {
+        position: relative;
+        display: inline-flex;
+        flex-direction: column;
+        align-items: flex-start;
+        color: inherit;
+        text-decoration: none;
+        transform-origin: 1.3rem 0;
+        transition: rotate var(--motion-duration-fast);
+    }
+
+    /* A key swings a little on its hook when touched. */
+    .ob-key:hover,
+    .ob-key:focus-visible {
+        rotate: -4deg;
+    }
+
+    .ob-key:focus-visible {
+        outline: 0;
+    }
+
+    .ob-key-ring {
+        width: 0.95rem;
+        height: 0.95rem;
+        margin-left: 0.82rem;
+        border: 2px solid var(--ob-clip-metal);
+        border-radius: 50%;
+    }
+
+    /* The tag: coloured plastic with a paper label. */
+    .ob-key-tag {
+        display: flex;
+        flex-direction: column;
+        gap: 0.1rem;
+        min-width: 5rem;
+        margin-top: -0.2rem;
+        padding: 0.3rem 0.45rem 0.35rem;
+        border-top: 0.35rem solid var(--key);
+        border-radius: 3px 3px 5px 5px;
+        background: var(--ob-drawer-label-bg);
+        box-shadow: 0 2px 3px var(--ob-drop);
+        color: var(--ob-drawer-label-text);
+    }
+
+    .ob-key:focus-visible .ob-key-tag {
+        outline: 2px solid var(--ob-accent);
+        outline-offset: 2px;
+    }
+
+    .ob-key-name {
+        font-size: var(--font-size-sm);
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .ob-key-sub {
+        font-family: ui-monospace, "DejaVu Sans Mono", Consolas, monospace;
+        font-size: 0.65rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .ob-key {
+            transition: none;
+        }
+    }
+
+    @media print {
+        .ob-keyboard {
+            display: none;
+        }
+    }
 }

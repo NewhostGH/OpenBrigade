@@ -135,6 +135,18 @@
     </section>
 
     <section>
+        <h2 class="h6">{{ __('gallery.keyboard') }}</h2>
+        <x-ob-keyboard :label="__('gallery.keyboard')" :rails="[
+            ['label' => __('vehicle.status_operational'), 'tone' => 'ok', 'keys' => [
+                ['label' => 'VSAV 1', 'sub' => 'AB-123-CD', 'url' => '#'], ['label' => 'VTU 38', 'sub' => 'EF-456-GH', 'url' => '#'], ['label' => 'VL 2', 'sub' => '', 'url' => '#'],
+            ]],
+            ['label' => __('vehicle.status_limited'), 'tone' => 'warn', 'keys' => [['label' => 'VPSP 3', 'sub' => 'JK-789-LM', 'url' => '#']]],
+            ['label' => __('vehicle.status_unavailable'), 'tone' => 'off', 'keys' => []],
+        ]" />
+        <p class="mt-3 mb-0"><x-ob-plate>AB-123-CD</x-ob-plate></p>
+    </section>
+
+    <section>
         <h2 class="h6">{{ __('gallery.wallmap') }}</h2>
         <x-ob-wallmap :label="__('gallery.wallmap')" :markers="[
             ['kind' => 'section', 'lat' => 44.9334, 'lng' => 4.8924, 'title' => __('gallery.map_section'), 'lines' => [__('gallery.flap_members').' : 24'], 'url' => '#'],
