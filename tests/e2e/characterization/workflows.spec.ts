@@ -632,9 +632,11 @@ test('W21 ledger: hiding a line strikes it out and lowers the total, the folds s
     await context.close();
 });
 
-test('W22 dues: a change is saved live (no save button), the payment method is chosen in the table, per page and CSV are there', async ({ browser }) => {
+test('W22 dues: a change is saved live (no save button), the payment method is chosen in the table, per page and CSV are there', async ({ browser }, testInfo) => {
     const { context, page } = await as(browser, personas.superadmin);
     await page.goto('/dues');
+    // Mass actions (row ticks + « Actions ») are a desktop tool; on a phone the paid checkmark of the row is used.
+    const phone = testInfo.project.name.includes('phone');
     await expect(page.getByRole('button', { name: 'Enregistrer' })).toHaveCount(0);
     await expect(page.locator('select[name="perPage"]')).toHaveCount(1);
     await expect(page.locator('a.ob-ls-out-tab', { hasText: 'CSV' })).toHaveCount(1);
@@ -645,9 +647,13 @@ test('W22 dues: a change is saved live (no save button), the payment method is c
     const pid = await unpaid.getAttribute('data-pid');
     await expect(page.locator('a.ob-ls-out-tab', { hasText: 'PDF' })).toHaveCount(1);
     await expect(page.locator('#checkAllBox')).toHaveCount(0);
-    await unpaid.locator('.cotisationsTable-row-check').check();
-    await page.getByRole('button', { name: /Actions/ }).click();
-    await page.locator('[data-dues-pay-selected]').click();
+    if (phone) {
+        await unpaid.locator('.paid-check').check();
+    } else {
+        await unpaid.locator('.cotisationsTable-row-check').check();
+        await page.getByRole('button', { name: /Actions/ }).click();
+        await page.locator('[data-dues-pay-selected]').click();
+    }
     await expect(page.locator(`#row-${pid} .ob-dues-state.is-saved`)).toBeVisible();
     await page.reload();
     await expect(page.locator(`#row-${pid} .paid-check`)).toBeChecked();
@@ -657,6 +663,11 @@ test('W22 dues: a change is saved live (no save button), the payment method is c
     await expect(page.locator(`#row-${pid} .paid-check`)).not.toBeChecked();
 
     // Direct debits (#127): the batch form sits with the mass actions (not submitted: demo data stays).
+    if (phone) {
+        await context.close();
+
+        return;
+    }
     await page.getByRole('button', { name: /Actions/ }).click();
     await expect(page.locator('form[action$="/dues/debits"] input[name="date"]')).toBeHidden();
     await page.locator('summary', { hasText: 'Enregistrer les prélèvements' }).click();
