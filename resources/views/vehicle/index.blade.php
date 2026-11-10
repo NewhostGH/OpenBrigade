@@ -14,9 +14,11 @@
         @endif
     </x-ob-breadcrumb>
 
-    {{-- Key board: the searched vehicles hung by state; the sheet below is the same list. --}}
+    {{-- Key board: is the key on its hook? Out = on a running activity or taken here (drag, or the key's button). --}}
     @if ($items->total() > 0)
-        <x-ob-keyboard class="mx-3 mt-3" :label="__('vehicle.key_board')" :rails="$keyRails" />
+        <x-ob-keyboard class="mx-3 mt-3" :label="__('vehicle.key_board')" :rails="$keyRails"
+            :move-url="str_replace('__id__', '{id}', route('vehicle.key', '__id__'))"
+            :failed="__('vehicle.key_failed')" :show-all="__('vehicle.key_show_all')" />
     @endif
 
     <x-ob-list-search :list="$searchList" :action="route('vehicle.index')"

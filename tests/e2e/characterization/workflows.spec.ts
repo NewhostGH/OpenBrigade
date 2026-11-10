@@ -505,6 +505,22 @@ test('W30 wall maps: the map hangs in its frame, points are pins and figurines',
     await context.close();
 });
 
+test('W33 key board: a key is taken with its button, shows who holds it, and is hung back', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.logisticien);
+    await page.goto('/vehicles');
+    const board = page.locator('[data-ob-keyboard]');
+    const free = board.locator('[data-rail="in"] .ob-key').first();
+    const id = await free.getAttribute('data-key');
+    const moved = () => page.waitForResponse((r) => r.url().endsWith(`/vehicles/${id}/key`) && r.request().method() === 'POST');
+    await Promise.all([moved(), free.locator('[data-key-move="out"]').click()]);
+    const out = board.locator(`[data-rail="out"] .ob-key[data-key="${id}"]`);
+    await expect(out.locator('.ob-key-by')).toContainText('depuis');
+    // Hung back (the test leaves the board as it found it).
+    await Promise.all([moved(), out.locator('[data-key-move="in"]').click()]);
+    await expect(board.locator(`[data-rail="in"] .ob-key[data-key="${id}"]`)).toHaveCount(1);
+    await context.close();
+});
+
 test('W29 activity documents: the attendance sheet and the call-ups are drawn from the activity (#127)', async ({ browser }) => {
     const { context, page } = await as(browser, personas.superadmin);
     await page.goto('/events');

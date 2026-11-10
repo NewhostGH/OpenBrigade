@@ -27,7 +27,7 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Changed
 
-- Véhicules: a key board above the list hangs the searched vehicles by state (opérationnel, limité, indisponible), each key opening its vehicle; registrations show as number plates.
+- Véhicules: a key board above the list shows which vehicles are out. A vehicle is « Sorti » while an activity it is assigned to is running, or when someone takes its key on the board (drag the key to « Sortis », or its « Sortir » button; « Rentrer » hangs it back); the tag says who or which activity holds it and since when. Unavailable vehicles hang under « Hors service ». Registrations show as number plates.
 - Lists show every column on every screen: on a phone, a tablet or in a window, each row lists all its columns as « label  value » lines (several side by side when there is room) instead of hiding some. Cotisations shows the payment method, section and dates on narrow screens again.
 - Carte des activités, Géolocalisation des membres and Cartographie are a printed paper map taped to the wall (cut edge, white margin, fold shadows): push pins for activities, homes and sections, a figurine for a shared live position, with a legend. The section map's popups show the section and its count again.
 - Confirmations (« Supprimer… ? ») open in the application's own message box, a slip of note paper, instead of the browser's dialog; Escape or « Annuler » cancels.

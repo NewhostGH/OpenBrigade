@@ -81,6 +81,7 @@ use App\Http\Controllers\TrainingResultController;
 use App\Http\Controllers\UiPreferenceController;
 use App\Http\Controllers\UnavailabilityController;
 use App\Http\Controllers\VehicleController;
+use App\Http\Controllers\VehicleKeyController;
 use App\Http\Controllers\VictimController;
 use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -563,6 +564,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/vehicles/create', [VehicleController::class, 'create'])->name('vehicle.create')->middleware('permission:17');
         Route::post('/vehicles', [VehicleController::class, 'store'])->name('vehicle.store')->middleware('permission:17');
         Route::get('/vehicles/{vehicule}', [VehicleController::class, 'show'])->name('vehicle.show')->middleware('permission:42');
+        Route::post('/vehicles/{vehicule}/key', [VehicleKeyController::class, 'move'])->name('vehicle.key')->middleware('permission:42');
         Route::get('/vehicles/{vehicule}/edit', [VehicleController::class, 'edit'])->name('vehicle.edit')->middleware('permission:17');
         Route::put('/vehicles/{vehicule}', [VehicleController::class, 'update'])->name('vehicle.update')->middleware('permission:17');
         Route::delete('/vehicles/{vehicule}', [VehicleController::class, 'destroy'])->name('vehicle.destroy')->middleware('permission:19');

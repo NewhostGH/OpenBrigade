@@ -9,9 +9,9 @@ use App\Services\FeatureService;
 use App\Services\ListSearch\Lists\VehicleList;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
+use App\Services\VehicleKeyService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,8 +19,8 @@ use Illuminate\View\View;
 
 class VehicleController extends Controller
 {
-    /** Keys shown on the board (the list below pages through the rest). */
-    private const BOARD_KEYS = 60;
+    /** Keys read for the board (the searched vehicles; the list below pages through all of them). */
+    private const BOARD_KEYS = 300;
 
     use UsesListSearch;
 
@@ -31,38 +31,11 @@ class VehicleController extends Controller
 
         return view('vehicle.index', [
             'items' => $items,
-            'keyRails' => $this->keyRails((clone $query)->limit(self::BOARD_KEYS)->get()),
+            'keyRails' => app(VehicleKeyService::class)->rails((clone $query)->limit(self::BOARD_KEYS)->get()),
             'searchList' => $list,
             'perPage' => $this->perPage($request, 25),
             'columns' => $this->shownColumns($list, $this->vehicleColumns()),
         ]);
-    }
-
-    /**
-     * The key board above the list: the searched vehicles hung by state
-     * (operational, limited, unavailable).
-     *
-     * @param  iterable<Model>  $vehicles  Vehicle rows of the list query
-     * @return list<array{label: string, tone: string, keys: list<array{label: string, sub: string, url: string}>}>
-     */
-    private function keyRails(iterable $vehicles): array
-    {
-        $rails = [
-            3 => ['label' => __('vehicle.status_operational'), 'tone' => 'ok', 'keys' => []],
-            1 => ['label' => __('vehicle.status_limited'), 'tone' => 'warn', 'keys' => []],
-            0 => ['label' => __('vehicle.status_unavailable'), 'tone' => 'off', 'keys' => []],
-        ];
-        foreach ($vehicles as $v) {
-            /** @var Vehicle $v */
-            $state = (int) ($v->VP_OPERATIONNEL ?? -999);
-            $rails[$state >= 3 ? 3 : ($state >= 1 ? 1 : 0)]['keys'][] = [
-                'label' => (string) ($v->V_INDICATIF ?: $v->TV_CODE ?: $v->V_ID),
-                'sub' => (string) ($v->V_IMMATRICULATION ?? ''),
-                'url' => route('vehicle.show', $v->V_ID),
-            ];
-        }
-
-        return array_values($rails);
     }
 
     /**
