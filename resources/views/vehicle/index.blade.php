@@ -18,7 +18,7 @@
     @if ($items->total() > 0)
         <x-ob-keyboard class="mx-3 mt-3" :label="__('vehicle.key_board')" :rails="$keyRails"
             :move-url="str_replace('__id__', '{id}', route('vehicle.key', '__id__'))"
-            :failed="__('vehicle.key_failed')" :show-all="__('vehicle.key_show_all')" />
+            :failed="__('vehicle.key_failed')" :show-rail="__('vehicle.key_rail_show')" :hide-rail="__('vehicle.key_rail_hide')" />
     @endif
 
     <x-ob-list-search :list="$searchList" :action="route('vehicle.index')"

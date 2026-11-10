@@ -136,16 +136,15 @@
 
     <section>
         <h2 class="h6">{{ __('gallery.keyboard') }}</h2>
-        <x-ob-keyboard :label="__('gallery.keyboard')" :show-all="__('vehicle.key_show_all')" :rails="[
+        <x-ob-keyboard :label="__('gallery.keyboard')" :show-rail="__('vehicle.key_rail_show')" :hide-rail="__('vehicle.key_rail_hide')" :rails="[
             ['key' => 'out', 'label' => __('vehicle.key_out'), 'tone' => 'warn', 'drop' => true, 'fold' => false, 'keys' => [
-                ['id' => 1, 'label' => 'VSAV 1', 'sub' => 'AB-123-CD', 'url' => '#', 'by' => __('vehicle.key_by', ['who' => __('gallery.map_activity'), 'time' => '08:00']), 'byUrl' => '#', 'move' => null],
-                ['id' => 2, 'label' => 'VL 2', 'sub' => '', 'url' => '#', 'by' => __('vehicle.key_by', ['who' => 'Paul DURAND', 'time' => '09:15']), 'move' => ['to' => 'in', 'label' => __('vehicle.key_return'), 'aria' => __('vehicle.key_return_of', ['name' => 'VL 2'])]],
+                ['id' => 1, 'model' => 0, 'label' => 'VSAV 1', 'sub' => 'AB-123-CD', 'url' => '#', 'by' => __('vehicle.key_by', ['who' => __('gallery.map_activity'), 'time' => '08:00']), 'byUrl' => '#', 'move' => null],
+                ['id' => 2, 'model' => 1, 'label' => 'VL 2', 'sub' => '', 'url' => '#', 'by' => __('vehicle.key_by', ['who' => 'Paul DURAND', 'time' => '09:15']), 'move' => ['to' => 'in', 'label' => __('vehicle.key_return'), 'aria' => __('vehicle.key_return_of', ['name' => 'VL 2'])]],
             ]],
             ['key' => 'in', 'label' => __('vehicle.key_in'), 'tone' => 'ok', 'drop' => true, 'fold' => false, 'keys' => [
-                ['id' => 3, 'label' => 'VTU 38', 'sub' => 'EF-456-GH', 'url' => '#', 'move' => ['to' => 'out', 'label' => __('vehicle.key_take'), 'aria' => __('vehicle.key_take_of', ['name' => 'VTU 38'])]],
-                ['id' => 4, 'label' => 'VPSP 3', 'sub' => 'JK-789-LM', 'url' => '#', 'move' => ['to' => 'out', 'label' => __('vehicle.key_take'), 'aria' => __('vehicle.key_take_of', ['name' => 'VPSP 3'])]],
+                ['id' => 3, 'model' => 2, 'label' => 'VTU 38', 'sub' => 'EF-456-GH', 'url' => '#', 'move' => ['to' => 'out', 'label' => __('vehicle.key_take'), 'aria' => __('vehicle.key_take_of', ['name' => 'VTU 38'])]],
+                ['id' => 4, 'model' => 3, 'label' => 'VPSP 3', 'sub' => 'JK-789-LM', 'url' => '#', 'move' => ['to' => 'out', 'label' => __('vehicle.key_take'), 'aria' => __('vehicle.key_take_of', ['name' => 'VPSP 3'])]],
             ]],
-            ['key' => 'off', 'label' => __('vehicle.key_off'), 'tone' => 'off', 'drop' => false, 'fold' => false, 'keys' => []],
         ]" />
         <p class="mt-3 mb-0"><x-ob-plate>AB-123-CD</x-ob-plate></p>
     </section>

@@ -444,6 +444,20 @@ class DemoScenarioSeeder extends Seeder
             [930, 'VTU', 'VTU 38', 'Trafic', 'GD-382-VR', 'OP', 270],
             [931, 'VL', 'VL 38-GRE', 'Clio', 'GD-383-VR', 'OP', 160],
         ];
+        // A busy fleet for the key board: more vehicles in every section, mostly operational.
+        $fleet = [
+            'VL' => ['Clio', 'Berlingo', 'Duster', 'Partner'], 'VTU' => ['Trafic', 'Transit'], 'VPSP' => ['Sprinter', 'Master'],
+            'VTP' => ['Master', 'Boxer'], 'VLHR' => ['Hilux', 'Ranger'],
+        ];
+        $towns = [900 => 'REG', 910 => '26', 911 => 'VAL', 912 => 'MON', 913 => 'DIE', 920 => '07', 921 => 'PRI', 922 => 'AUB', 930 => '38', 931 => 'GRE', 932 => 'VIE'];
+        $n = 200;
+        foreach ($towns as $section => $tag) {
+            foreach (array_slice(array_keys($fleet), 0, $section % 3 === 0 ? 5 : 4) as $i => $type) {
+                $n++;
+                $vehicles[] = [$section, $type, sprintf('%s %s-%02d', $type, $tag, $i + 2), $fleet[$type][$n % count($fleet[$type])],
+                    sprintf('GF-%03d-VR', $n), $n % 17 === 0 ? 'PAN' : ($n % 11 === 0 ? 'LIM' : 'OP'), 40 + ($n * 7) % 300];
+            }
+        }
         foreach ($vehicles as [$section, $type, $callSign, $model, $plate, $position, $insurance]) {
             DB::table('vehicule')->insert([
                 'V_ID' => $this->nextAsset++, 'TV_CODE' => $type, 'V_INDICATIF' => $callSign, 'V_MODELE' => $model,

@@ -129,10 +129,10 @@ test('the key board shows which keys are out: on a running activity, or taken by
     DB::table('vehicule')->where('V_ID', 2)->update(['VP_ID' => 'HS']);
     app(SectionScopeService::class)->shouldReceive('allows')->andReturn(true); // the member sees the vehicles' section
 
-    // Everything hangs on the board, the broken one is out of service; plates in the list.
+    // Everything hangs on the board but the broken one (out of service); plates in the list.
     $html = $this->get('/vehicles')->assertOk()->getContent();
     expect($rail($html, 'in'))->toContain('VSAV 1')->toContain('VTU 3')
-        ->and($rail($html, 'off'))->toContain('VL 2')
+        ->and($html)->not->toContain('data-rail="off"')->not->toContain('>VL 2<') // out of service: no key
         ->and($rail($html, 'out'))->not->toContain('data-key=')
         ->and($html)->toContain('<span class="ob-plate">AA-111-AA</span>');
 
