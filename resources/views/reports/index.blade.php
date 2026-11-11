@@ -97,123 +97,73 @@
                 <a class="ob-rdossier-close noprint" href="{{ route('reports.index') }}" title="{{ __('reports.close_folder') }}" aria-label="{{ __('reports.close_folder') }}"><i class="fas fa-xmark" aria-hidden="true"></i></a>
             </header>
             <div class="ob-rdossier-sheet">
-            <form method="GET" action="{{ route('reports.index') }}" id="reportForm" class="noprint">
-                <input type="hidden" name="show" value="1">
-                <input type="hidden" name="subject" value="{{ $def['subject'] }}">
-                @if ($current)<input type="hidden" name="report" value="{{ $current->id }}">@endif
-                <p class="text-muted" style="font-size:var(--font-size-xs);">{{ __('reports.intro') }}</p>
-
-                <div class="row g-2 mb-3">
-                    @foreach ([0, 1] as $g)
-                        <div class="col-md-4">
-                            <label class="form-label form-label-sm" for="group{{ $g }}">{{ __('reports.group') }}{{ $g ? ' (2)' : '' }}</label>
-                            <select class="form-select form-select-sm" id="group{{ $g }}" name="group[]">
-                                <option value="">{{ __('reports.group_none') }}</option>
-                                @foreach ($groupable as $key => $c)
-                                    <option value="{{ $key }}" @selected(($def['group'][$g] ?? null) === $key)>{{ __($c['label']) }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    @endforeach
-                </div>
-
-                <fieldset class="mb-3" @if ($grouped) hidden @endif data-columns>
-                    <legend class="form-label form-label-sm fw-semibold mb-1">{{ __('reports.columns') }}</legend>
-                    <div class="d-flex flex-wrap gap-3">
-                        @foreach ($subject['columns'] as $key => $c)
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="columns[]" value="{{ $key }}" id="col_{{ $key }}" @checked(in_array($key, $def['columns'], true))>
-                                <label class="form-check-label" for="col_{{ $key }}" style="font-size:var(--font-size-sm);">{{ __($c['label']) }}</label>
-                            </div>
-                        @endforeach
+            @if ($subject['date'] !== null)
+                {{-- Outside the form: the picker is a form of its own (forms do not nest). --}}
+                <section class="ob-rpanel ob-rperiod noprint mb-2" aria-labelledby="rpPeriod">
+                    <h3 class="ob-rpanel-title" id="rpPeriod">{{ __('reports.builder.period') }}</h3>
+                    <div class="ob-rcard">
+                        <x-ob-timepicker :from="$def['from'] ?? now()->subYear()->toDateString()" :to="$def['to'] ?? now()->toDateString()" :action="route('reports.index')" />
+                        @if (! isset($def['from']) && ! isset($def['to']))<span class="text-muted" style="font-size:var(--font-size-xs);">{{ __('reports.builder.no_period') }}</span>@endif
                     </div>
-                </fieldset>
+                </section>
+            @endif
+            <form method="GET" action="{{ route('reports.index') }}" id="reportForm" class="ob-rbuilder noprint" data-subject-url="{{ route('reports.index', ['subject' => '__subject__']) }}#dossier">
+                <input type="hidden" name="show" value="1">
+                <input type="hidden" name="q" value="">
+                @if ($current)<input type="hidden" name="report" value="{{ $current->id }}">@endif
+                <p class="text-muted mb-2" style="font-size:var(--font-size-xs);">{{ __('reports.intro') }}</p>
 
-                @if ($summable !== [])
-                    <fieldset class="mb-3" @if (! $grouped) hidden @endif data-sums>
-                        <legend class="form-label form-label-sm fw-semibold mb-1">{{ __('reports.sums') }}</legend>
-                        <p class="text-muted mb-1" style="font-size:var(--font-size-xs);">{{ __('reports.group_hint') }}</p>
-                        <div class="d-flex flex-wrap gap-3">
-                            @foreach ($summable as $key => $c)
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" name="sums[]" value="{{ $key }}" id="sum_{{ $key }}" @checked(in_array($key, $def['sums'], true))>
-                                    <label class="form-check-label" for="sum_{{ $key }}" style="font-size:var(--font-size-sm);">{{ __($c['label']) }}</label>
-                                </div>
+                {{-- 1. Source and period --}}
+                <section class="ob-rpanel" aria-labelledby="rpSource">
+                    <h3 class="ob-rpanel-title" id="rpSource">{{ __('reports.builder.source') }}</h3>
+                    <div class="ob-rcard">
+                        <label class="visually-hidden" for="rSubject">{{ __('reports.subject') }}</label>
+                        <select class="form-select form-select-sm w-auto" id="rSubject">
+                            @foreach ($subjects as $key => $sub)
+                                <option value="{{ $key }}" @selected($def['subject'] === $key)>{{ __('reports.subjects.'.$key) }}</option>
                             @endforeach
-                        </div>
-                    </fieldset>
-                @endif
-
-                <div class="fw-semibold form-label-sm mb-1">{{ __('reports.filters') }}</div>
-                <div class="row g-2 align-items-end mb-3">
-                    @if (! empty($sectionOptions))
-                        <div class="col-md-3">
-                            <label class="form-label form-label-sm" for="fSection">{{ __('reports.section') }}</label>
-                            <select class="form-select form-select-sm" id="fSection" name="filters[section]">
+                        </select>
+                        @if (! empty($sectionOptions))
+                            <label class="visually-hidden" for="fSection">{{ __('reports.section') }}</label>
+                            <select class="form-select form-select-sm w-auto" id="fSection">
                                 <option value="">{{ __('reports.all_sections') }}</option>
                                 @foreach ($sectionOptions as $o)
-                                    <option value="{{ $o['S_ID'] }}" @selected((int) ($f['section'] ?? -1) === (int) $o['S_ID'])>{{ str_repeat('· ', $o['depth']) }}{{ $o['S_CODE'] }}</option>
+                                    <option value="{{ $o['S_ID'] }}" @selected((int) ($def['section'] ?? -1) === (int) $o['S_ID'])>{{ str_repeat('· ', $o['depth']) }}{{ $o['S_CODE'] }}</option>
                                 @endforeach
                             </select>
-                        </div>
-                        <div class="col-auto form-check mb-1 ms-2">
-                            <input class="form-check-input" type="checkbox" id="fSub" name="filters[sub]" value="1" @checked(($f['sub'] ?? '1') === '1')>
-                            <label class="form-check-label" for="fSub" style="font-size:var(--font-size-sm);">{{ __('reports.sub') }}</label>
-                        </div>
-                    @endif
-                    @if (count($subject['sections']) > 1)
-                        <div class="col-md-2">
-                            <label class="form-label form-label-sm" for="fScope">{{ __('reports.scope') }}</label>
-                            <select class="form-select form-select-sm" id="fScope" name="filters[scope]">
+                            <span class="form-check mb-0">
+                                <input class="form-check-input" type="checkbox" id="fSub" @checked(($def['sub'] ?? '1') === '1')>
+                                <label class="form-check-label" for="fSub" style="font-size:var(--font-size-sm);">{{ __('reports.sub') }}</label>
+                            </span>
+                        @endif
+                        @if (count($subject['sections']) > 1)
+                            <label class="form-label-sm mb-0" for="fScope">{{ __('reports.scope') }}</label>
+                            <select class="form-select form-select-sm w-auto" id="fScope">
                                 @foreach (array_keys($subject['sections']) as $scope)
-                                    <option value="{{ $scope }}" @selected($f['scope'] === $scope)>{{ __('reports.scopes.'.$scope) }}</option>
+                                    <option value="{{ $scope }}" @selected($def['scope'] === $scope)>{{ __('reports.scopes.'.$scope) }}</option>
                                 @endforeach
                             </select>
-                        </div>
-                    @endif
-                    @if ($subject['date'] !== null)
-                        <div class="col-auto">
-                            <label class="form-label form-label-sm" for="fFrom">{{ __('reports.from') }}</label>
-                            <input type="date" class="form-control form-control-sm" id="fFrom" name="filters[from]" value="{{ $f['from'] ?? '' }}">
-                        </div>
-                        <div class="col-auto">
-                            <label class="form-label form-label-sm" for="fTo">{{ __('reports.to') }}</label>
-                            <input type="date" class="form-control form-control-sm" id="fTo" name="filters[to]" value="{{ $f['to'] ?? '' }}">
-                        </div>
-                    @endif
-                    @foreach ($subject['filters'] as $name => $filter)
-                        <div class="col-md-2">
-                            <label class="form-label form-label-sm" for="f_{{ $name }}">{{ __($filter['label']) }}</label>
-                            <select class="form-select form-select-sm" id="f_{{ $name }}" name="filters[{{ $name }}]">
+                        @endif
+                        @foreach ($subject['filters'] as $name => $filter)
+                            <label class="form-label-sm mb-0" for="f_{{ $name }}">{{ __($filter['label']) }}</label>
+                            <select class="form-select form-select-sm w-auto" id="f_{{ $name }}" data-option="{{ $name }}">
                                 @if (! isset($filter['default']))<option value="">{{ __('reports.any') }}</option>@endif
                                 @foreach (($filter['options'])() as $value => $label)
-                                    <option value="{{ $value }}" @selected(($f[$name] ?? null) === (string) $value)>{{ $label }}</option>
+                                    <option value="{{ $value }}" @selected(($def['options'][$name] ?? null) === (string) $value)>{{ $label }}</option>
                                 @endforeach
                             </select>
-                        </div>
-                    @endforeach
-                </div>
+                        @endforeach
+                    </div>
+                </section>
 
-                <div class="d-flex flex-wrap gap-2 align-items-end">
-                    <div>
-                        <label class="form-label form-label-sm" for="sort">{{ __('reports.sort') }}</label>
-                        <select class="form-select form-select-sm" id="sort" name="sort">
-                            @if ($grouped)
-                                @foreach ($def['group'] as $key)<option value="{{ $key }}" @selected($def['sort'] === $key)>{{ __($subject['columns'][$key]['label']) }}</option>@endforeach
-                                <option value="_count" @selected($def['sort'] === '_count')>{{ __('reports.count') }}</option>
-                                @foreach ($def['sums'] as $key)<option value="{{ $key }}" @selected($def['sort'] === $key)>{{ __($subject['columns'][$key]['label']) }}</option>@endforeach
-                            @else
-                                @foreach ($def['columns'] as $key)<option value="{{ $key }}" @selected($def['sort'] === $key)>{{ __($subject['columns'][$key]['label']) }}</option>@endforeach
-                            @endif
-                        </select>
-                    </div>
-                    <div class="form-check mb-1">
-                        <input class="form-check-input" type="checkbox" id="dir" name="dir" value="desc" @checked($def['dir'] === 'desc')>
-                        <label class="form-check-label" for="dir" style="font-size:var(--font-size-sm);">{{ __('reports.sort_desc') }}</label>
-                    </div>
-                    <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-search me-1"></i>{{ __('reports.show') }}</button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()"><i class="fas fa-print me-1"></i>{{ __('reports.print') }}</button>
-                    <button type="button" class="btn btn-sm btn-outline-success ms-auto" data-bs-toggle="modal" data-bs-target="#saveReport"><i class="fas fa-bookmark me-1"></i>{{ __('reports.save') }}</button>
+                {{-- 2-5. Fields, filters, grouping, sorting: rows drawn by ob-report-builder.js --}}
+                <div id="obReportBuilder"></div>
+                <script type="application/json" id="obReportBlueprint">{!! json_encode($blueprint, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+
+                <div class="d-flex flex-wrap gap-2 align-items-center mt-3">
+                    <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-search me-1" aria-hidden="true"></i>{{ __('reports.show') }}</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()"><i class="fas fa-print me-1" aria-hidden="true"></i>{{ __('reports.print') }}</button>
+                    <button type="button" class="btn btn-sm btn-outline-success ms-auto" data-bs-toggle="modal" data-bs-target="#saveReport"><i class="fas fa-bookmark me-1" aria-hidden="true"></i>{{ __('reports.save') }}</button>
                 </div>
             </form>
 
@@ -223,41 +173,62 @@
                     {{ __('reports.subjects.'.$def['subject']) }} · {{ trans_choice('reports.rows', count($result['rows']), ['count' => count($result['rows'])]) }}
                 </p>
                 @if ($result['truncated'])
-                    <div class="alert alert-warning py-2" style="font-size:var(--font-size-sm);">{{ __('reports.truncated', ['max' => \App\Services\ReportBuilderService::MAX_ROWS]) }}</div>
+                    <div class="alert alert-warning py-2" style="font-size:var(--font-size-sm);">{{ __('reports.truncated', ['max' => $def['limit']]) }}</div>
                 @endif
                 @if ($result['rows'] === [])
                     <p class="text-muted mb-0">{{ __('reports.empty') }}</p>
                 @else
-                    <div class="table-responsive">
-                        <table class="table table-sm table-hover align-middle" style="font-size:var(--font-size-sm);">
-                            <thead>
-                                <tr>
-                                    @foreach ($result['columns'] as $c)
-                                        <th class="{{ in_array($c['type'], ['int', 'number'], true) ? 'text-end' : '' }} text-nowrap">{{ $c['label'] }}</th>
-                                    @endforeach
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($result['rows'] as $row)
+                    <div class="ob-rpanels" id="obReportOut" data-panel="{{ $def['panel'] }}" data-chart="{{ $chart !== null ? json_encode($chart, JSON_UNESCAPED_UNICODE) : '' }}">
+                        <div class="ob-rchart" data-view="chart" hidden>
+                            @if ($chart === null)<p class="text-muted mb-0">{{ __('reports.builder.no_number') }}</p>@endif
+                            <div class="ob-rchart-host" role="img" aria-label="{{ __('reports.builder.chart') }}"></div>
+                        </div>
+                        <div class="ob-rstat" data-view="stat" hidden>
+                            @if ($chart !== null)
+                                <span class="ob-rstat-value">{{ $service->format($chart['values'][0] ?? 0, 'number') }}</span>
+                                <span class="ob-rstat-label">{{ $chart['label'] }}</span>
+                            @else
+                                <p class="text-muted mb-0">{{ __('reports.builder.no_number') }}</p>
+                            @endif
+                        </div>
+                        <div class="table-responsive" data-view="table">
+                            <table class="table table-sm table-hover align-middle" style="font-size:var(--font-size-sm);">
+                                <thead>
                                     <tr>
                                         @foreach ($result['columns'] as $c)
-                                            <td class="{{ in_array($c['type'], ['int', 'number'], true) ? 'text-end' : '' }}">{{ $service->format($row[$c['key']] ?? null, $c['type']) }}</td>
+                                            <th class="{{ in_array($c['type'], ['int', 'number'], true) ? 'text-end' : '' }} text-nowrap">{{ $c['label'] }}</th>
                                         @endforeach
                                     </tr>
-                                @endforeach
-                            </tbody>
-                            @if ($result['totals'] !== [])
-                                <tfoot>
-                                    <tr class="fw-semibold">
-                                        @foreach ($result['columns'] as $c)
-                                            <td class="text-end">{{ $loop->first && ! isset($result['totals'][$c['key']]) ? __('reports.total') : (isset($result['totals'][$c['key']]) ? $service->format($result['totals'][$c['key']], 'number') : '') }}</td>
-                                        @endforeach
-                                    </tr>
-                                </tfoot>
-                            @endif
-                        </table>
+                                </thead>
+                                <tbody>
+                                    @foreach ($result['rows'] as $row)
+                                        <tr>
+                                            @foreach ($result['columns'] as $c)
+                                                <td class="{{ in_array($c['type'], ['int', 'number'], true) ? 'text-end' : '' }}">{{ $service->format($row[$c['key']] ?? null, $c['type']) }}</td>
+                                            @endforeach
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                                @if ($result['totals'] !== [])
+                                    <tfoot>
+                                        <tr class="fw-semibold">
+                                            @foreach ($result['columns'] as $c)
+                                                <td class="text-end">{{ $loop->first && ! isset($result['totals'][$c['key']]) ? __('reports.total') : (isset($result['totals'][$c['key']]) ? $service->format($result['totals'][$c['key']], 'number') : '') }}</td>
+                                            @endforeach
+                                        </tr>
+                                    </tfoot>
+                                @endif
+                            </table>
+                        </div>
                     </div>
                 @endif
+
+                {{-- 7. The query that ran, read-only, in the words of the report --}}
+                <section class="ob-rsql noprint" aria-labelledby="rpSql">
+                    <h3 class="ob-rpanel-title" id="rpSql">{{ __('reports.builder.query') }}</h3>
+                    <pre class="ob-rsql-text" id="obReportSql" tabindex="0">{{ $sql }}</pre>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="obReportSqlCopy" data-done="{{ __('reports.builder.copied') }}"><i class="fas fa-copy me-1" aria-hidden="true"></i><span>{{ __('reports.builder.copy') }}</span></button>
+                </section>
             @endif
             </div>
         </section>
@@ -271,7 +242,7 @@
     <div class="modal-dialog">
         <form method="POST" action="{{ route('reports.store') }}" class="modal-content">
             @csrf
-            <input type="hidden" name="definition" value="{{ json_encode($def) }}">
+            <input type="hidden" name="definition" value="{{ json_encode($def, JSON_UNESCAPED_UNICODE) }}">
             <div class="modal-header">
                 <h5 class="modal-title" id="saveReportTitle">{{ __('reports.save') }}</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('common.close') }}"></button>
@@ -299,19 +270,7 @@
 @endsection
 
 @push('scripts')
-<script>
-    // With a grouping, the report shows groups and sums instead of columns.
-    (function () {
-        var form = document.getElementById('reportForm');
-        if (!form) { return; }
-        var sync = function () {
-            var grouped = Array.from(form.querySelectorAll('select[name="group[]"]')).some(function (s) { return s.value !== ''; });
-            var cols = form.querySelector('[data-columns]');
-            var sums = form.querySelector('[data-sums]');
-            if (cols) { cols.hidden = grouped; }
-            if (sums) { sums.hidden = !grouped; }
-        };
-        form.addEventListener('change', function (e) { if (e.target.name === 'group[]') { sync(); } });
-    })();
-</script>
+@if ($opened && ! $bulletin)
+    @vite(['resources/js/ob-report-builder.js'])
+@endif
 @endpush

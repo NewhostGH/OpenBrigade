@@ -4,22 +4,12 @@
 
 return [
     'title' => 'Rapports',
-    'intro' => 'Choisissez un sujet, les colonnes et les filtres, puis affichez le résultat ou exportez-le. Regroupez par une ou deux colonnes pour obtenir des totaux (nombre, heures, kilomètres…).',
+    'intro' => 'Composez votre rapport comme une requête : choisissez la source, les champs à afficher, les filtres, le regroupement et le tri. Le texte de la requête, en bas, vous montre ce qui est exécuté.',
     'subject' => 'Sujet',
-    'columns' => 'Colonnes',
-    'group' => 'Regrouper par',
-    'group_none' => '— Pas de regroupement —',
-    'group_hint' => 'Avec un regroupement, le rapport compte les lignes de chaque groupe et additionne les colonnes cochées ci-dessous.',
-    'sums' => 'Additionner',
-    'filters' => 'Filtres',
     'section' => 'Section',
     'all_sections' => 'Toutes mes sections',
     'sub' => 'Avec les sous-sections',
     'scope' => 'Section de',
-    'from' => 'Du',
-    'to' => 'au',
-    'sort' => 'Trier par',
-    'sort_desc' => 'Décroissant',
     'show' => 'Afficher',
     'print' => 'Imprimer',
     'count' => 'Nombre',
@@ -40,6 +30,32 @@ return [
     'deleted' => 'Rapport supprimé.',
     'delete_confirm' => 'Supprimer le rapport « :name » ?',
     'open' => 'Ouvrir',
+
+    'count_rows' => 'Nombre de lignes',
+    'agg' => [
+        'value' => 'Valeur', 'count' => 'Nombre', 'sum' => 'Somme', 'avg' => 'Moyenne', 'min' => 'Minimum', 'max' => 'Maximum', 'distinct' => 'Nombre distinct',
+    ],
+    'agg_short' => [
+        'count' => 'nombre', 'sum' => 'somme', 'avg' => 'moyenne', 'min' => 'minimum', 'max' => 'maximum', 'distinct' => 'distinct',
+    ],
+    'op' => [
+        'is' => 'est', 'not' => 'n\'est pas', 'contains' => 'contient', 'starts' => 'commence par', 'empty' => 'est vide', 'filled' => 'n\'est pas vide',
+        'in' => 'est dans la liste', 'eq' => '=', 'ne' => '≠', 'gt' => '>', 'gte' => '≥', 'lt' => '<', 'lte' => '≤', 'between' => 'entre',
+        'last_days' => 'les derniers jours', 'this_month' => 'ce mois-ci', 'this_year' => 'cette année', 'yes' => 'est oui', 'no' => 'est non',
+    ],
+    'by' => ['day' => 'jour', 'month' => 'mois', 'year' => 'année'],
+    'builder' => [
+        'source' => 'Source', 'period' => 'Période', 'no_period' => 'Toute la période', 'fields' => 'Champs', 'add_field' => 'Ajouter un champ', 'label' => 'Nom affiché',
+        'column' => 'Colonne', 'calc' => 'Calcul', 'filters' => 'Filtres', 'add_filter' => 'Ajouter un filtre', 'operator' => 'Opérateur',
+        'value' => 'Valeur', 'value_to' => 'et', 'days' => 'jours', 'list_hint' => 'Valeurs séparées par des virgules',
+        'or' => 'ou', 'and' => 'et', 'or_hint' => 'Ce filtre est une alternative au filtre précédent',
+        'group' => 'Regrouper par', 'add_group' => 'Ajouter un regroupement', 'by' => 'Par', 'by_none' => 'Tel quel',
+        'sort' => 'Trier', 'add_sort' => 'Ajouter un tri', 'sort_by' => 'Trier selon', 'asc' => 'Croissant', 'desc' => 'Décroissant',
+        'limit' => 'Limite', 'panel' => 'Présentation', 'remove' => 'Retirer', 'up' => 'Monter', 'down' => 'Descendre',
+        'query' => 'Requête', 'query_hint' => 'Lecture seule : voici ce qui est exécuté. Modifiez le rapport avec les champs ci-dessus.',
+        'copy' => 'Copier', 'copied' => 'Copié', 'chart' => 'Graphique du rapport', 'no_number' => 'Ajoutez un champ numérique (nombre, somme…) pour le dessiner.',
+        'panels' => ['table' => 'Tableau', 'bars' => 'Barres', 'line' => 'Courbe', 'pie' => 'Camembert', 'stat' => 'Chiffre'],
+    ],
 
     'drawers' => [
         'personnel' => 'Personnel',

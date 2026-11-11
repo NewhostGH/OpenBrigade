@@ -549,7 +549,7 @@ test('W28 rapports: a drawer slides open, a folder opens on the desk with its cr
     // A blank form of the subject « Membres ».
     await page.locator('[data-cab-unit="personnel"] .ob-rfolder.is-blank .ob-rfolder-open').first().click();
     await expect(page.locator('.ob-rdossier #reportForm')).toBeVisible();
-    await page.locator('#reportForm button[type="submit"]').click();
+    await page.locator('#reportForm .btn-primary[type="submit"]').click();
     await expect(page.locator('.ob-rdossier table tbody tr').first()).toBeVisible();
     await shot('reports-open');
     // The three exports follow the folder's definition.
@@ -563,6 +563,47 @@ test('W28 rapports: a drawer slides open, a folder opens on the desk with its cr
     await expect(page.locator('.ob-rdossier-tab')).not.toBeEmpty();
     await page.locator('.ob-rdossier-close').click();
     await expect(page.locator('.ob-rdossier')).toHaveCount(0);
+    await context.close();
+});
+
+test('W34 rapports: build a report from scratch (fields, filter, grouping), save, reopen, export, delete', async ({ browser }, info) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    await acceptDialogs(page);
+    const name = `E2E rapport ${Date.now()}`;
+    await page.goto('/statistics/reports?subject=membres');
+    const builder = page.locator('#obReportBuilder');
+    await expect(builder.locator('.ob-rrow').first()).toBeVisible();
+    // Group members by section and count them, keep the sections whose count is at least 1.
+    await builder.getByRole('button', { name: /Ajouter un regroupement/ }).click();
+    await builder.locator('#rpGroup ~ .ob-rrow select').first().selectOption('section');
+    await builder.getByRole('button', { name: /Ajouter un filtre/ }).click();
+    await builder.locator('#rpFilters ~ .ob-rrow select').first().selectOption('*');
+    await builder.locator('#rpFilters ~ .ob-rrow select').nth(1).selectOption('gte');
+    await builder.locator('#rpFilters ~ .ob-rrow input').first().fill('1');
+    await page.locator('#reportForm .btn-primary[type="submit"]').click();
+    await expect(page.locator('.ob-rdossier table tbody tr').first()).toBeVisible();
+    await expect(page.locator('#obReportSql')).toContainText('group by');
+    await expect(page.locator('#obReportSql')).toContainText('« Section »');
+    await page.screenshot({ path: `storage/e2e/pages/${info.project.name}/reports-builder.png`, fullPage: true });
+    // The panel switch draws the same numbers.
+    await page.locator('#obReportBuilder').getByRole('button', { name: 'Barres' }).click();
+    await expect(page.locator('#obReportOut .ob-rchart-host svg')).toBeVisible();
+    // Save, reopen from the cabinet, export CSV.
+    await page.locator('[data-bs-target="#saveReport"]').click();
+    await page.locator('#reportName').fill(name);
+    await page.locator('#saveReport button[type="submit"]').click();
+    await expect(page.locator('.ob-rdossier-tab')).toHaveText(name);
+    await expect(page.locator('#obReportOut .ob-rchart-host svg')).toBeVisible(); // reopened as saved: bars
+    const csv = await page.request.get((await page.locator('.ob-rdossier .ob-ls-out-tab[href*="/export/csv?"]').getAttribute('href')) ?? '');
+    expect(csv.headers()['content-type']).toContain('csv');
+    expect(await csv.text()).toContain('Nombre de lignes');
+    // Delete it from its drawer.
+    await page.goto('/statistics/reports');
+    const front = page.locator('[data-cab-toggle="personnel"]');
+    if ((await front.getAttribute('aria-expanded')) !== 'true') await front.click(); // the cabinet remembers its open drawer
+    const folder = page.locator('[data-cab-unit="personnel"] .ob-rfolder', { hasText: name });
+    await folder.locator('button[type="submit"], .ob-rfolder-tools button').first().click();
+    await expect(page.locator('[data-cab-unit="personnel"] .ob-rfolder', { hasText: name })).toHaveCount(0);
     await context.close();
 });
 

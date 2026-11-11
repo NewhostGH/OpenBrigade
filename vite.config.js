@@ -37,6 +37,7 @@ export default defineConfig({
                 'resources/js/ob-statistics-index.js',
                 'resources/js/ob-statistics-report.js',
                 'resources/js/ob-pdf-report.js',
+                'resources/js/ob-report-builder.js',
                 'resources/js/ob-pdf-personnel.js',
                 'resources/js/ob-dashboard.js',
                 'resources/js/ob-calendar.js',
