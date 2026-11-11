@@ -19,7 +19,10 @@ class ErrorPage
      */
     public static function meta(int $code): array
     {
-        return config("error_pages.codes.$code", config('error_pages.default'));
+        $meta = config("error_pages.codes.$code", config('error_pages.default'));
+        $key = trans()->has("errors.$code.title") ? (string) $code : 'default';
+
+        return $meta + ['title' => __("errors.$key.title"), 'message' => __("errors.$key.message")];
     }
 
     /**

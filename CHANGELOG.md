@@ -27,6 +27,7 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Changed
 
+- Error pages: the texts now all come from the language file, and the « Session expirée » page (419) offers « Recharger la page » first.
 - Statistiques: the page and menu entry « Reporting » are now called « Rapports ».
 - Statistiques: « Facturation » and « Notes de frais » are now tabs of « Bilan financier » (`/statistics/financial-report/billing` and `/expenses`) and no longer of Reporting. The old addresses under `/statistics/reports/` no longer exist. The « Bilan financier » menu entry opens for anyone who may see one of the three tabs.
 - Garde: the Journée board is now the page `/duty` (the week stays at `/duty/weekly`), and the menu entry opens it. The old addresses `/duty/day`, `/account/password`, `/account/2fa` and `/billing/reports` no longer exist: the application keeps no redirects for moved pages.
