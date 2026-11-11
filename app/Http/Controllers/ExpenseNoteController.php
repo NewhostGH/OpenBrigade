@@ -75,7 +75,7 @@ class ExpenseNoteController extends Controller
             'sectionOptions' => $this->seesOthers($user) ? $this->scope->options(ignoreChosen: true) : [],
             'canCreate' => $user->hasPermission(77),
             'report' => $report,
-            'reportUrl' => $this->seesOthers($user) ? route('reports.expenses') : null,
+            'reportUrl' => $this->seesOthers($user) ? route('statistics.financial-report.expenses') : null,
         ]);
     }
 

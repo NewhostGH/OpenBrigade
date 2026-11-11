@@ -14,8 +14,6 @@
     $canManage = $current !== null && $service->canManage($current, auth()->user());
 @endphp
 
-@include('reports._tabs', ['active' => 'reports'])
-
 @php
     $folderUrl = fn (array $q) => route('reports.index', $q).'#dossier';
     $mayBulletin = auth()->user()->hasPermission(44);

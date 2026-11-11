@@ -578,3 +578,19 @@ test('S9c the lists on the list search: slip, columns panel, toggles kept by a s
         expect(errors).toEqual([]);
     }
 });
+
+test('Bilan financier carries Facturation and Notes de frais as tabs; the Rapports page has none', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    await page.goto('/statistics/financial-report');
+    const tabs = page.locator('.nav-tabs').first().locator('.nav-link');
+    await expect(tabs).toHaveText([/Bilan financier/, /Facturation/, /Notes de frais/]);
+    await tabs.filter({ hasText: 'Facturation' }).click();
+    await expect(page).toHaveURL(/\/statistics\/financial-report\/billing/);
+    await page.locator('.nav-tabs').first().locator('.nav-link', { hasText: 'Notes de frais' }).click();
+    await expect(page).toHaveURL(/\/statistics\/financial-report\/expenses/);
+    // The menu keeps Bilan financier lit on all three.
+    await expect(page.locator('#obSidebar .active, #obSidebar [aria-current]').first()).toBeAttached();
+    await page.goto('/statistics/reports');
+    await expect(page.locator('.nav-tabs').first()).toHaveCount(0);
+    await context.close();
+});

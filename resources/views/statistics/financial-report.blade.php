@@ -10,6 +10,7 @@
     ]">
         <x-ob-timepicker :from="$from" :to="$to" :action="route('statistics.financial-report')" />
     </x-ob-breadcrumb>
+    @include('statistics._financial-tabs', ['active' => 'ledger'])
 
     {{-- Out tray: the export tabs of the lists, on the ledger's top edge. --}}
     <div class="ob-ls-tabs mt-3" role="group" aria-label="{{ __('list_search.export') }}">

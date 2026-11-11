@@ -87,7 +87,7 @@ app/
   | `QualificationService`    | Who may edit a competence (`poste.F_ID` in the member's section, or self when `PS_USER_MODIFIABLE`) and the bulk entry of one competence for many members |
   | `VehicleSeatService`      | Crew seats per shift (`evenement_piquets_feu`): roles per vehicle type, one seat per person, automatic seating |
   | `EventBillingService`     | Activity billing (`evenement_facturation*`): quote, invoice, reminder, payment, lines with optional VAT, numbering, stage |
-  | `BillingReportService`    | Statistiques ▸ Reporting ▸ Facturation: the legacy export-sql.php billing reports (typed columns, money totals) |
+  | `BillingReportService`    | Statistiques ▸ Bilan financier ▸ Facturation (tab, `/statistics/financial-report/billing`): the legacy export-sql.php billing reports (typed columns, money totals) |
   | `AttestationService`      | Training and fiscal attestations, membership receipt and dues invoice as page texts for `ob-pdf-attestation.js` (letterhead, section signature) |
   | `MemberLetterService`     | Letter to a new member from its editable template, for `ob-pdf-convention.js` |
   | `EventDocumentService`    | Documents printed from an activity (attendance sheet, call-ups…): one method per kind in `KINDS`, pages for `ob-pdf-attestation.js` |

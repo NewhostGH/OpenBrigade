@@ -695,7 +695,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/statistics/annual-report/activities', [StatisticsController::class, 'reportActivities'])->name('statistics.annual-report.activities')->middleware('permission:27');
     Route::get('/statistics/annual-report/training', [StatisticsController::class, 'reportTraining'])->name('statistics.annual-report.training')->middleware('permission:27');
     // Financial report: "Cotisations par section" (replaces report_cotisations.php)
-    Route::get('/statistics/financial-report', [FinancialReportController::class, 'index'])->name('statistics.financial-report')->middleware('permission:53');
+    Route::get('/statistics/financial-report', [FinancialReportController::class, 'index'])->name('statistics.financial-report')->middleware('permission:0');
     Route::get('/statistics/financial-report/export/xls', [FinancialReportController::class, 'exportXls'])->name('statistics.financial-report.export.xls')->middleware('permission:53');
     Route::get('/statistics/financial-report/export/csv', [FinancialReportController::class, 'exportCsv'])->name('statistics.financial-report.export.csv')->middleware('permission:53');
     // SMS history: "Historique SMS" (replaces histo_sms.php)
@@ -838,7 +838,7 @@ Route::middleware('auth')->group(function () {
     });
     // Statistiques ▸ Reporting (#38): report builder, replaces export.php
     // Reporting opens on the first tab the user may use (Rapports 27, Facturation 29).
-    Route::get('/statistics/reports', [ReportController::class, 'index'])->name('reports.index')->middleware('permission:0');
+    Route::get('/statistics/reports', [ReportController::class, 'index'])->name('reports.index')->middleware('permission:27');
     Route::get('/statistics/reports/bulletin', [ReportController::class, 'bulletin'])->name('reports.bulletin')->middleware('permission:44');
     Route::middleware('permission:27')->prefix('/statistics/reports')->name('reports.')->controller(ReportController::class)->group(function (): void {
         Route::get('/export/{format}', 'export')->whereIn('format', ['xls', 'csv', 'pdf'])->name('export');
@@ -846,9 +846,9 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{id}', 'destroy')->whereNumber('id')->name('destroy');
     });
     // Suivi de facturation (replaces the "facturation" reports of export-sql.php)
-    Route::get('/statistics/reports/billing', [BillingReportController::class, 'index'])->name('billing.reports')->middleware(['permission:29', 'feature:client']);
-    Route::get('/statistics/reports/billing/export/{format}', [BillingReportController::class, 'export'])->whereIn('format', ['xls', 'csv'])->name('billing.reports.export')->middleware(['permission:29', 'feature:client']);
-    Route::get('/statistics/reports/expenses', [ExpenseNoteController::class, 'report'])->name('reports.expenses')->middleware(['permission:0', 'feature:notes']);
+    Route::get('/statistics/financial-report/billing', [BillingReportController::class, 'index'])->name('statistics.financial-report.billing')->middleware(['permission:29', 'feature:client']);
+    Route::get('/statistics/financial-report/billing/export/{format}', [BillingReportController::class, 'export'])->whereIn('format', ['xls', 'csv'])->name('statistics.financial-report.billing.export')->middleware(['permission:29', 'feature:client']);
+    Route::get('/statistics/financial-report/expenses', [ExpenseNoteController::class, 'report'])->name('statistics.financial-report.expenses')->middleware(['permission:0', 'feature:notes']);
     Route::get('/billable-elements', [BillableElementController::class, 'index'])->name('billable-element.index')->middleware(['permission:29', 'feature:client']);
     Route::post('/billable-elements', [BillableElementController::class, 'store'])->name('billable-element.store')->middleware(['permission:29', 'feature:client']);
     Route::patch('/billable-elements/{billableElement}', [BillableElementController::class, 'update'])->name('billable-element.update')->middleware(['permission:29', 'feature:client']);

@@ -67,6 +67,8 @@ export const MIGRATED: [string, string, string][] = [
     ['annual-report', '/statistics/annual-report/overview', personas.superadmin],
     ['financial-report', '/statistics/financial-report', personas.superadmin],
     ['reports', '/statistics/reports', personas.superadmin],
+    ['billing-report', '/statistics/financial-report/billing', personas.superadmin],
+    ['expenses-report', '/statistics/financial-report/expenses', personas.superadmin],
     ['admin-settings', '/admin/settings', personas.superadmin],
     ['admin-features', '/admin/features', personas.superadmin],
     ['admin-references', '/admin/references', personas.superadmin],

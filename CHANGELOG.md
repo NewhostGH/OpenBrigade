@@ -27,6 +27,7 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Changed
 
+- Statistiques: « Facturation » and « Notes de frais » are now tabs of « Bilan financier » (`/statistics/financial-report/billing` and `/expenses`) and no longer of Reporting. The old addresses under `/statistics/reports/` no longer exist. The « Bilan financier » menu entry opens for anyone who may see one of the three tabs.
 - Garde: the Journée board is now the page `/duty` (the week stays at `/duty/weekly`), and the menu entry opens it. The old addresses `/duty/day`, `/account/password`, `/account/2fa` and `/billing/reports` no longer exist: the application keeps no redirects for moved pages.
 - Véhicules: a key board above the list shows which vehicles are out. A vehicle is « Sorti » while an activity it is assigned to is running, or when someone takes its key on the board (drag the key to « Sortis », or its « Sortir » button; « Rentrer » hangs it back); the tag says who or which activity holds it and since when. Vehicles out of service have no key on the board. Every tag has the same size and carries one of four car keys. The board folds behind its header, and each rail hides behind the eye on its plate; both stay as you left them. Registrations show as number plates.
 - Lists show every column on every screen: on a phone, a tablet or in a window, each row lists all its columns as « label  value » lines (several side by side when there is room) instead of hiding some. Cotisations shows the payment method, section and dates on narrow screens again.

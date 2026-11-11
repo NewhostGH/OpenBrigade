@@ -4,9 +4,6 @@
 
 return [
     'title' => 'Reporting',
-    'tab_reports' => 'Rapports',
-    'tab_billing' => 'Facturation',
-    'tab_expenses' => 'Notes de frais',
     'intro' => 'Choisissez un sujet, les colonnes et les filtres, puis affichez le résultat ou exportez-le. Regroupez par une ou deux colonnes pour obtenir des totaux (nombre, heures, kilomètres…).',
     'subject' => 'Sujet',
     'columns' => 'Colonnes',

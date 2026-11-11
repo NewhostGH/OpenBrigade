@@ -5,6 +5,7 @@ use App\Services\FeatureService;
 use App\Services\ReportBuilderService;
 use App\Services\SectionScopeService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
@@ -173,9 +174,11 @@ test('ready-made reports are shared and run; own reports are managed by their ow
     expect($result['rows'])->toBe([['section' => 'D26 - Drôme', '_count' => 2]]);
 });
 
-test('billing and expense reports are tabs of Reporting; the old billing URL is gone', function () {
-    expect(route('billing.reports'))->toEndWith('/statistics/reports/billing')
-        ->and(route('reports.expenses'))->toEndWith('/statistics/reports/expenses');
+test('billing and expense reports are tabs of Bilan financier; the old URLs are gone', function () {
+    expect(route('statistics.financial-report.billing'))->toEndWith('/statistics/financial-report/billing')
+        ->and(route('statistics.financial-report.expenses'))->toEndWith('/statistics/financial-report/expenses')
+        ->and(Route::has('billing.reports'))->toBeFalse()
+        ->and(Route::has('reports.expenses'))->toBeFalse();
 
     expect(collect(app('router')->getRoutes()->getRoutes())->contains(fn ($r) => $r->uri() === 'billing/reports'))->toBeFalse();
 
@@ -195,7 +198,8 @@ test('billing and expense reports are tabs of Reporting; the old billing URL is 
         return null;
     };
     expect($find(config('navigation'), 'companies.billing'))->toBeNull()
-        ->and($find(config('navigation'), 'stats.reporting')['permission'])->toBe([27, 29, 73, 74, 75]);
+        ->and($find(config('navigation'), 'stats.reporting')['permission'])->toBe(27)
+        ->and($find(config('navigation'), 'stats.dues')['permission'])->toBe([53, 29, 73, 74, 75]);
 });
 
 test('the filing cabinet files subjects and saved reports by theme', function () {

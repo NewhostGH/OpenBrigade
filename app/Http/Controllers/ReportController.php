@@ -18,7 +18,6 @@
 namespace App\Http\Controllers;
 
 use App\Services\BulletinService;
-use App\Services\FeatureService;
 use App\Services\PdfService;
 use App\Services\ReportBuilderService;
 use App\Services\SectionScopeService;
@@ -69,14 +68,9 @@ class ReportController extends Controller
         );
     }
 
-    public function index(Request $request): View|RedirectResponse
+    public function index(Request $request): View
     {
         $user = $request->user();
-        if (! $user->hasPermission(27)) {
-            abort_unless($user->hasPermission(29) && app(FeatureService::class)->isEnabled('client'), 403);
-
-            return redirect()->route('billing.reports');
-        }
         $saved = $request->filled('report') ? $this->reports->find((int) $request->query('report'), $user) : null;
         $def = $this->definition($request, $saved);
         $subjects = $this->reports->subjects();

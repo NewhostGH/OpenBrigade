@@ -152,8 +152,8 @@ return [
             'items' => [
                 ['key' => 'stats.dashboard', 'label' => 'items.stats_dashboard', 'route' => 'statistics.dashboard',          'active' => ['statistics.dashboard*', 'statistics.index'], 'icon' => 'chart-line', 'permission' => 27],
                 ['key' => 'stats.report',    'label' => 'items.annual_report',   'route' => 'statistics.annual-report.overview', 'active' => ['statistics.annual-report*'],          'icon' => 'chart-pie',  'permission' => 27],
-                ['key' => 'stats.dues',      'label' => 'items.financial_report', 'route' => 'statistics.financial-report',  'active' => ['statistics.financial-report*'],             'icon' => 'euro-sign',  'permission' => 53],
-                ['key' => 'stats.reporting', 'label' => 'items.reporting',       'route' => 'reports.index',                 'active' => ['reports.*', 'statistics.billing*', 'statistics.expenses*'], 'icon' => 'table', 'permission' => [27, 29, 73, 74, 75]],
+                ['key' => 'stats.dues',      'label' => 'items.financial_report', 'route' => 'statistics.financial-report',  'active' => ['statistics.financial-report*'],             'icon' => 'euro-sign',  'permission' => [53, 29, 73, 74, 75]],
+                ['key' => 'stats.reporting', 'label' => 'items.reporting',       'route' => 'reports.index',                 'active' => ['reports.*'], 'icon' => 'table', 'permission' => 27],
             ],
         ],
 
