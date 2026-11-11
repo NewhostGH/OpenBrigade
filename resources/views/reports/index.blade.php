@@ -85,15 +85,6 @@
         <section class="ob-rdossier">
             <header class="ob-rdossier-head">
                 <h2 class="ob-rdossier-tab">{{ $current->name ?? __('reports.subjects.'.$def['subject']).' : '.mb_strtolower(__('reports.new_report')) }}</h2>
-                <span class="ob-ls-out noprint" role="group" aria-label="{{ __('reports.export') }}">
-                    @foreach (['xls' => 'fa-file-excel', 'csv' => 'fa-file-csv', 'pdf' => 'fa-file-pdf'] as $format => $icon)
-                        <a class="ob-ls-tab ob-ls-out-tab" href="{{ route('reports.export', ['format' => $format] + $query) }}"
-                           title="{{ __('reports.export_'.$format) }}" aria-label="{{ __('reports.export_'.$format) }}">
-                            <i class="fas {{ $icon }}" aria-hidden="true"></i>
-                            <span aria-hidden="true">{{ strtoupper($format) }}</span>
-                        </a>
-                    @endforeach
-                </span>
                 <a class="ob-rdossier-close noprint" href="{{ route('reports.index') }}" title="{{ __('reports.close_folder') }}" aria-label="{{ __('reports.close_folder') }}"><i class="fas fa-xmark" aria-hidden="true"></i></a>
             </header>
             <div class="ob-rdossier-sheet">
@@ -144,6 +135,7 @@
                                 @endforeach
                             </select>
                         @endif
+                        @if ($subject['filters'] !== [])<span class="w-100"></span>@endif
                         @foreach ($subject['filters'] as $name => $filter)
                             <label class="form-label-sm mb-0" for="f_{{ $name }}">{{ __($filter['label']) }}</label>
                             <select class="form-select form-select-sm w-auto" id="f_{{ $name }}" data-option="{{ $name }}">
@@ -162,7 +154,6 @@
 
                 <div class="d-flex flex-wrap gap-2 align-items-center mt-3">
                     <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-search me-1" aria-hidden="true"></i>{{ __('reports.show') }}</button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()"><i class="fas fa-print me-1" aria-hidden="true"></i>{{ __('reports.print') }}</button>
                     <button type="button" class="btn btn-sm btn-outline-success ms-auto" data-bs-toggle="modal" data-bs-target="#saveReport"><i class="fas fa-bookmark me-1" aria-hidden="true"></i>{{ __('reports.save') }}</button>
                 </div>
             </form>
@@ -191,34 +182,34 @@
                                 <p class="text-muted mb-0">{{ __('reports.builder.no_number') }}</p>
                             @endif
                         </div>
-                        <div class="table-responsive" data-view="table">
-                            <table class="table table-sm table-hover align-middle" style="font-size:var(--font-size-sm);">
-                                <thead>
-                                    <tr>
-                                        @foreach ($result['columns'] as $c)
-                                            <th class="{{ in_array($c['type'], ['int', 'number'], true) ? 'text-end' : '' }} text-nowrap">{{ $c['label'] }}</th>
-                                        @endforeach
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach ($result['rows'] as $row)
-                                        <tr>
-                                            @foreach ($result['columns'] as $c)
-                                                <td class="{{ in_array($c['type'], ['int', 'number'], true) ? 'text-end' : '' }}">{{ $service->format($row[$c['key']] ?? null, $c['type']) }}</td>
-                                            @endforeach
-                                        </tr>
+                        <div data-view="table" class="ob-rtable">
+                            <span class="ob-ls-out ob-rtable-out noprint" role="group" aria-label="{{ __('reports.export') }}">
+                                @foreach (['xls' => 'fa-file-excel', 'csv' => 'fa-file-csv', 'pdf' => 'fa-file-pdf'] as $format => $icon)
+                                    <a class="ob-ls-tab ob-ls-out-tab" href="{{ route('reports.export', ['format' => $format] + $query) }}"
+                                       title="{{ __('reports.export_'.$format) }}" aria-label="{{ __('reports.export_'.$format) }}">
+                                        <i class="fas {{ $icon }}" aria-hidden="true"></i>
+                                        <span aria-hidden="true">{{ strtoupper($format) }}</span>
+                                    </a>
+                                @endforeach
+                            </span>
+                            @php
+                                $tableColumns = array_map(fn ($c) => ['key' => $c['key'], 'label' => $c['label'], 'type' => 'text', 'alwaysVisible' => true,
+                                    'value' => fn ($row) => $service->format($row->{$c['key']} ?? null, $c['type'])], $result['columns']);
+                                $tableRows = collect($result['rows'])->map(fn ($r) => (object) $r);
+                            @endphp
+                            <x-ob-commandbar table-id="reportTable" :total="$tableRows->count()" total-label="ligne">
+                                <x-ob-table :columns="$tableColumns" :items="$tableRows" table-id="reportTable" storage-key="obReportCols" />
+                            </x-ob-commandbar>
+                            @if ($result['totals'] !== [])
+                                <p class="ob-rtotals">
+                                    <strong>{{ __('reports.total') }}</strong>
+                                    @foreach ($result['columns'] as $c)
+                                        @if (isset($result['totals'][$c['key']]))
+                                            · {{ $c['label'] }} : {{ $service->format($result['totals'][$c['key']], 'number') }}
+                                        @endif
                                     @endforeach
-                                </tbody>
-                                @if ($result['totals'] !== [])
-                                    <tfoot>
-                                        <tr class="fw-semibold">
-                                            @foreach ($result['columns'] as $c)
-                                                <td class="text-end">{{ $loop->first && ! isset($result['totals'][$c['key']]) ? __('reports.total') : (isset($result['totals'][$c['key']]) ? $service->format($result['totals'][$c['key']], 'number') : '') }}</td>
-                                            @endforeach
-                                        </tr>
-                                    </tfoot>
-                                @endif
-                            </table>
+                                </p>
+                            @endif
                         </div>
                     </div>
                 @endif

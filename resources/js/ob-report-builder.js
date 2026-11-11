@@ -118,6 +118,10 @@ if (blueprint && root && form) {
             el('input', { class: 'form-control form-control-sm ob-rlimit', id: 'rLimit', type: 'number', min: 1, max: 5000, value: state.limit, oninput: (e) => { state.limit = Math.max(1, Math.min(5000, Number(e.target.value) || 100)); } })));
 
     function render() {
+        if (state.group.length) {
+            state.fields = state.fields.filter((f) => f.agg !== 'value'); // the groups are the rows
+            if (!state.fields.length) state.fields.push({ col: bp.rows.key, agg: 'count', label: '' });
+        }
         root.replaceChildren(
             panel('rpFields', T.fields, state.fields.map(fieldRow), { label: T.add_field, run: () => { state.fields.push({ col: bp.columns[0].key, agg: 'value', label: '' }); render(); } }),
             panel('rpFilters', T.filters, state.filters.map(filterRow), { label: T.add_filter, run: () => { state.filters.push({ col: bp.columns[0].key, agg: 'value', op: bp.ops[bp.columns[0].type][0].v, value: '', value2: '', or: false }); render(); } }),

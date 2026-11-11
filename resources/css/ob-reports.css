@@ -193,6 +193,23 @@
     gap: .45rem;
 }
 
+#obReportBuilder {
+    display: grid;
+    gap: 1.4rem;
+    margin-top: 1.1rem;
+}
+
+.ob-rtable-out {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.ob-rtotals {
+    margin: .5rem 0 0;
+    color: var(--ob-sheet-text);
+    font-size: var(--font-size-sm);
+}
+
 .ob-rpanel-title {
     margin: 0;
     color: var(--ob-sheet-ink);
@@ -243,6 +260,7 @@
 
 .ob-radd {
     justify-self: start;
+    margin-top: .25rem;
 }
 
 .ob-rlimit {

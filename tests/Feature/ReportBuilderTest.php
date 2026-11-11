@@ -126,9 +126,8 @@ test('a definition keeps only what the subject allows', function () {
         'sort' => [['key' => 'f0', 'dir' => 'desc'], ['key' => '1; --'], ['key' => 'f0']], 'limit' => 999999, 'panel' => 'hologram', 'from' => 'DROP TABLE',
     ]);
 
-    expect(array_column($def['fields'], 'col'))->toBe(['nom', 'email', 'age'])             // P_MDP is not a column
-        ->and($def['fields'][1]['agg'])->toBe('value')                                    // no sum of a text column
-        ->and($def['fields'][2]['label'])->toBe('Âge moyen')
+    expect(array_column($def['fields'], 'col'))->toBe(['age'])                             // P_MDP is not a column, no sum of a text column; with a grouping the plain fields go
+        ->and($def['fields'][0]['label'])->toBe('Âge moyen')
         ->and($def['group'])->toBe([['col' => 'section', 'by' => ''], ['col' => 'naissance', 'by' => 'month'], ['col' => 'sexe', 'by' => '']])
         ->and(array_column($def['filters'], 'op'))->toBe(['contains', 'between'])         // "plus grand que" on text, unknown column, unknown operator
         ->and($def['options'])->toBe(['membres' => 'actifs', 'statut' => 'SAL'])

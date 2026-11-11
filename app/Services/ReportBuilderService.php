@@ -104,6 +104,10 @@ class ReportBuilderService
             $by = is_array($g) ? (string) ($g['by'] ?? '') : '';
             $group[] = ['col' => $col, 'by' => $columns[$col]['type'] === 'date' && in_array($by, ReportVocabulary::BY, true) ? $by : ''];
         }
+        if ($group !== []) {
+            // With a grouping the rows are the groups: a plain field would split them again.
+            $fields = array_values(array_filter($fields, fn (array $f) => $f['agg'] !== 'value'));
+        }
         if ($group !== [] && ! $this->aggregated($fields)) {
             $fields[] = ['col' => ReportVocabulary::ROWS, 'agg' => 'count', 'label' => ''];
         }
