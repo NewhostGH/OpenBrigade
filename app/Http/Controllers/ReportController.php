@@ -32,7 +32,7 @@ use stdClass;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Statistiques ▸ Reporting ▸ Rapports (#38, legacy export.php): the report
+ * Statistiques ▸ Rapports (#38, legacy export.php): the report
  * builder, saved reports and their XLS / CSV exports. Permission 27.
  */
 class ReportController extends Controller

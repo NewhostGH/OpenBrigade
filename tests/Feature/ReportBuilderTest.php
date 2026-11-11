@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 /*
- * Statistiques ▸ Reporting: report builder (#38, replaces export.php).
+ * Statistiques ▸ Rapports: report builder (#38, replaces export.php).
  */
 
 beforeEach(function () {

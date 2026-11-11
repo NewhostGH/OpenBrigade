@@ -14,7 +14,7 @@
 - Equipment and vehicle inventory
 - Training records and qualifications
 - Document management
-- Reporting and exports (Excel, PDF)
+- Reports and exports (Excel, PDF)
 - Notifications (email / SMS)
 
 ---

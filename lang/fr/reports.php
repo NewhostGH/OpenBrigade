@@ -1,9 +1,9 @@
 <?php
 
-// Statistiques ▸ Reporting: report builder (#38, replaces eBrigade's export.php).
+// Statistiques ▸ Rapports: report builder (#38, replaces eBrigade's export.php).
 
 return [
-    'title' => 'Reporting',
+    'title' => 'Rapports',
     'intro' => 'Choisissez un sujet, les colonnes et les filtres, puis affichez le résultat ou exportez-le. Regroupez par une ou deux colonnes pour obtenir des totaux (nombre, heures, kilomètres…).',
     'subject' => 'Sujet',
     'columns' => 'Colonnes',
@@ -35,7 +35,7 @@ return [
     'save' => 'Enregistrer ce rapport',
     'save_as' => 'Enregistrer sous un nouveau nom',
     'name' => 'Nom du rapport',
-    'shared' => 'Partager avec les personnes ayant accès au Reporting',
+    'shared' => 'Partager avec les personnes ayant accès aux Rapports',
     'saved_ok' => 'Rapport enregistré.',
     'deleted' => 'Rapport supprimé.',
     'delete_confirm' => 'Supprimer le rapport « :name » ?',

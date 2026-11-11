@@ -48,7 +48,7 @@ class ExpenseNoteController extends Controller
         return $this->listing($request, false);
     }
 
-    /** Statistiques ▸ Reporting ▸ Notes de frais: the legacy 1note_* reports (period, section, national, exports). */
+    /** Statistiques ▸ Bilan financier ▸ Notes de frais: the legacy 1note_* reports (period, section, national, exports). */
     public function report(Request $request): View
     {
         abort_unless($this->seesOthers($request->user()), 403);

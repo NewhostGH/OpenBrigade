@@ -97,7 +97,7 @@ Gallery of all of them: `/dev/gallery` (debug mode or super-admin).
 | Logbook | Main courante, history | `<x-ob-logbook :entries>` (entry: time, title, text, link, stamp, author, important; `head` slot for the first line, default slot for the entry form) |
 | Filing drawer / dossier | Documents, activity dossier | `<x-ob-drawer>` (`pressboard` for the dossier, `local hash` for in-page tabs with one URL each; a hash naming an element inside a pane opens it) |
 | Account book | Bilan financier | `.ob-ledger` (ob-statistics.css): cloth cover, ruled page, euros / cents columns, entries in `--ob-font-hand`, one line per entry with its date (time when known) and a link to its record; sections and types fold with `<details>`; an eye hides any line, type or section (struck out, left out of totals and exports; `hide[]` in the URL, swapped in place by `ob-ledger.js`) |
-| Filing cabinet | Bibliothèque (wood), Reporting (steel, manila folders) | `<x-ob-cabinet>` + `<x-ob-cabinet-drawer>` (`steel`), folders `.ob-rfolder`, open folder `.ob-rdossier` |
+| Filing cabinet | Bibliothèque (wood), Rapports (steel, manila folders) | `<x-ob-cabinet>` + `<x-ob-cabinet-drawer>` (`steel`), folders `.ob-rfolder`, open folder `.ob-rdossier` |
 | Wall map | Carte des activités, Géolocalisation, Cartographie | `<x-ob-wallmap :markers :label>`: push pins = fixed points, figurine = live position, legend |
 | Key board, number plate | Véhicules: which keys are out (running activity, or taken by hand: drag or button) and by whom; registrations as plates | `<x-ob-keyboard :rails>`, `<x-ob-plate>` |
 | Rocker switch | On / off settings on control panels | `<x-ob-switch name label :checked hint>` |

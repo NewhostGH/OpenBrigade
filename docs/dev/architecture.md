@@ -101,7 +101,7 @@ app/
   | `OnCallService`           | On-call periods (`astreinte`) add / edit / delete, role from the section roles (`ob_group`), permission 26 |
   | `CompanyService`          | Clients add / edit / delete and responsables (`company_role`), rights 29 / 45 / 19+37, Particulier (C_ID 0) protected |
   | `ConsumableService`       | Consumable stocks add / edit / delete (71), best-before for expiring types, activity movements kept |
-  | `ReportBuilderService`    | Statistiques ▸ Reporting: validates and runs report definitions over `App\Support\Reports\ReportCatalogue` (subjects: base query, whitelisted column expressions, filters, section and date columns), saved reports `ob_report`. New report data: add a subject or a column there |
+  | `ReportBuilderService`    | Statistiques ▸ Rapports: validates and runs report definitions over `App\Support\Reports\ReportCatalogue` (subjects: base query, whitelisted column expressions, filters, section and date columns), saved reports `ob_report`. New report data: add a subject or a column there |
   | `DiplomaService`          | Diplomas: layout per competence and level (`diplome_param`), background image, print modes, page texts for `ob-pdf-diploma.js` |
   | `TrainingResultService`   | Training results: trainees, passed / diploma number / validity, `personnel_formation` + `qualification`, hierarchy prolongation, notifications |
   | `ConventionService`       | Activity conventions: template per type, ##tags## of the activity, editable copy (`ob_event_convention`), PDF data for `ob-pdf-convention.js` |

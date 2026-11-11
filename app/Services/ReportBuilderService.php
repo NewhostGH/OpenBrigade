@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\DB;
 use stdClass;
 
 /**
- * Statistiques ▸ Reporting (#38): runs a report definition built by the user
+ * Statistiques ▸ Rapports (#38): runs a report definition built by the user
  * (subject, columns, filters, grouping) against the whitelisted subjects of
  * ReportCatalogue, scoped to the sections the user sees; saved reports live in
  * ob_report.

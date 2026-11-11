@@ -1,6 +1,6 @@
 {{--
     ob-cabinet: a filing cabinet whose drawers slide open (any number at once).
-    Wood by default (Bibliothèque); `steel` for the office cabinet (Reporting).
+    Wood by default (Bibliothèque); `steel` for the office cabinet (Rapports).
     Put <x-ob-cabinet-drawer> inside. Behaviour: resources/js/ob-documents.js.
 
     Props

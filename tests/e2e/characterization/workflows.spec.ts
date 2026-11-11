@@ -538,7 +538,7 @@ test('W29 activity documents: the attendance sheet and the call-ups are drawn fr
     await context.close();
 });
 
-test('W28 reporting: a drawer slides open, a folder opens on the desk with its criteria, result and exports', async ({ browser }, info) => {
+test('W28 rapports: a drawer slides open, a folder opens on the desk with its criteria, result and exports', async ({ browser }, info) => {
     const { context, page } = await as(browser, personas.superadmin);
     const shot = (name: string) => page.screenshot({ path: `storage/e2e/pages/${info.project.name}/${name}.png`, fullPage: true });
     await page.goto('/statistics/reports');
@@ -676,7 +676,7 @@ test('W22 dues: a change is saved live (no save button), the payment method is c
     await context.close();
 });
 
-test('W22b documents: membership receipt, dues invoice and welcome letter from the profile, bulletin from Reporting (#127)', async ({ browser }) => {
+test('W22b documents: membership receipt, dues invoice and welcome letter from the profile, bulletin from Rapports (#127)', async ({ browser }) => {
     const { context, page } = await as(browser, personas.superadmin);
     await page.goto('/dues');
     const pid = ((await page.locator('tr[id^="row-"]').first().getAttribute('id')) ?? '').replace('row-', '');
@@ -701,7 +701,7 @@ test('W22b documents: membership receipt, dues invoice and welcome letter from t
     const [letterFile] = await Promise.all([page.waitForEvent('download'), letter.evaluate((b) => (b as HTMLButtonElement).click())]);
     expect(letterFile.suggestedFilename()).toBe(`courrier-nouvel-adherent-${pid}.pdf`);
 
-    // Bulletin de renseignement: a folder of the « Activités » drawer of Reporting, the server draws the PDF.
+    // Bulletin de renseignement: a folder of the « Activités » drawer of Rapports, the server draws the PDF.
     await page.goto('/statistics/reports');
     await page.locator('[data-cab-toggle="activites"]').click();
     await page.locator('[data-bulletin]').click();
