@@ -29,7 +29,7 @@ return [
     'new_section' => 'Nouvelle section',
     'expand_all' => 'Tout déplier',
     'collapse_all' => 'Tout replier',
-    'export_image' => 'Exporter en image',
+    'members_count' => ':count membre|:count membres',
 
     // ── map.blade.php ─────────────────────────────────────────────────────
     'no_geolocated' => 'Aucune section géolocalisée. Les sections sont placées au barycentre des positions GPS de leurs membres (renseignées depuis la fiche de chaque membre).',

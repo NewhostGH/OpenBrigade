@@ -816,3 +816,25 @@ test('W35 activity desk: a document is lifted on top, Esc puts it back, the hash
     }
     await context.close();
 });
+
+test('W25 org chart: a card folds its children and opens its section', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    await page.goto('/organization/org-chart');
+    const cork = page.locator('.ob-cork');
+    await expect(cork.locator('.ob-index').first()).toBeVisible();
+    const fold = cork.locator('[data-ob-fold]').first();
+    if (await fold.count()) {
+        const children = cork.locator('.ob-org > li > ul').first();
+        await page.locator('#obOrgCollapseAll').click();
+        await expect(fold).toHaveAttribute('aria-expanded', 'false');
+        await page.locator('#obOrgExpandAll').click();
+        await expect(fold).toHaveAttribute('aria-expanded', 'true');
+        await fold.click();
+        await expect(children).toHaveClass(/ob-folded/);
+        await fold.click();
+        await expect(children).not.toHaveClass(/ob-folded/);
+    }
+    await cork.locator('.ob-index a').first().click();
+    await expect(page).toHaveURL(/\/organization\/sections\/\d+/);
+    await context.close();
+});
