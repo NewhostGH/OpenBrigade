@@ -1,6 +1,6 @@
 /* Absences: the declaration form as a request slip with a perforated top edge. */
 @layer pages {
-    .ob-slip {
+    .ob-absence-slip {
         position: relative;
         max-width: 42rem;
         padding: 1.75rem 1rem 1rem;
@@ -10,7 +10,7 @@
         box-shadow: var(--ob-surface-shadow);
     }
 
-    .ob-slip::before {
+    .ob-absence-slip::before {
         content: "";
         position: absolute;
         inset: 0.5rem 0.5rem auto;
@@ -18,13 +18,13 @@
         background: radial-gradient(circle at 50% 50%, var(--ob-sheet-rule) 2px, transparent 3px) 0 0 / 14px 6px repeat-x;
     }
 
-    .ob-slip-title {
+    .ob-absence-slip-title {
         margin: 0 0 1rem;
         font-size: var(--font-size-lg);
     }
 
     /* Hours are asked only for an « Heures » absence. */
-    .ob-slip:where(:has(#scope-hours:not(:checked))) [data-hours-field] {
+    .ob-absence-slip:where(:has(#scope-hours:not(:checked))) [data-hours-field] {
         display: none;
     }
 }

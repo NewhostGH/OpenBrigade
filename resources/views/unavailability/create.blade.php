@@ -10,8 +10,8 @@
 ]"/>
 
 <div class="mx-3 mt-3">
-    <div class="ob-slip mb-3">
-        <h2 class="ob-slip-title"><i class="fas fa-user-clock me-2" aria-hidden="true"></i>{{ __('unavailability.declare_absence') }}</h2>
+    <div class="ob-absence-slip mb-3">
+        <h2 class="ob-absence-slip-title"><i class="fas fa-user-clock me-2" aria-hidden="true"></i>{{ __('unavailability.declare_absence') }}</h2>
         <form method="POST" action="{{ route('unavailability.store') }}">
             @csrf
 
