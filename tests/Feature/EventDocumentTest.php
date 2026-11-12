@@ -154,13 +154,13 @@ test('a manager gets every document, a participant only their own call-up', func
     // The activity responsable, and permission 15 in the section.
     expect($call($as(1), 'attendance')->getStatusCode())->toBe(200)
         ->and($call($as(9, [15]), 'callup')->getData(true)['pages'])->toHaveCount(3)
-        ->and(array_column(EventDocumentController::menu($as(1), documentEvent()), 'kind'))->toBe(['attendance', 'callup', 'trainees', 'callup-group']);
+        ->and(array_column(EventDocumentController::menu($as(1), documentEvent()), 'kind'))->toBe(['attendance', 'callup', 'trainees', 'callup-group', 'mission-order']);
 
     // A participant: own call-up whatever ?pid= says, no attendance sheet.
     $own = $call($as(2), 'callup', ['pid' => 3])->getData(true);
     expect($own['pages'])->toHaveCount(1)
         ->and($own['pages'][0]['person'])->toBe('GIRARD Thomas')
-        ->and(array_column(EventDocumentController::menu($as(2), documentEvent()), 'label'))->toBe(['Ma convocation (PDF)']);
+        ->and(array_column(EventDocumentController::menu($as(2), documentEvent()), 'label'))->toBe(['Ma convocation (PDF)', 'Mon ordre de mission (PDF)']);
     expect(fn () => $call($as(2), 'attendance'))->toThrow(HttpException::class)
         ->and(fn () => $call($as(9), 'callup'))->toThrow(HttpException::class) // a stranger
         ->and(fn () => $call($as(1), 'nope'))->toThrow(HttpException::class)
@@ -179,7 +179,7 @@ test('the trainee list has one line per trainee, no blank line, and is offered f
         ]);
 
     DB::table('evenement')->where('E_CODE', 50)->update(['TE_CODE' => 'DPS']);
-    expect($service->kinds(documentEvent()))->toBe(['attendance', 'callup', 'callup-group']);
+    expect($service->kinds(documentEvent()))->toBe(['attendance', 'callup', 'callup-group', 'mission-order']);
 });
 
 test('the group call-up is one page with every person, their phone and function', function () {
@@ -196,4 +196,19 @@ test('the group call-up is one page with every person, their phone and function'
             ['ROUX Ana', '', ''],
         ])
         ->and($page['signatory'][0])->toBe('Sophie LAMBERT');
+});
+
+test('the mission order is one page per person, and a participant may print their own', function () {
+    $service = app(EventDocumentService::class);
+    $all = $service->document('mission-order', documentEvent());
+    $one = $service->document('mission-order', documentEvent(), 3);
+
+    expect($all['pages'])->toHaveCount(3)
+        ->and($one['pages'])->toHaveCount(1)
+        ->and($one['filename'])->toBe('ordre-mission-50-3.pdf')
+        ->and($one['pages'][0]['title'])->toBe('ORDRE DE MISSION')
+        ->and($one['pages'][0]['person'])->toBe('ROUX Ana')
+        ->and($one['pages'][0]['intro'])->toStartWith('Je soussigné(e), Sophie LAMBERT')
+        ->and($one['pages'][0]['paragraphs'][0])->toContain('« PSE1 automne »')
+        ->and($one['pages'][0]['signatory'][0])->toBe('Sophie LAMBERT');
 });

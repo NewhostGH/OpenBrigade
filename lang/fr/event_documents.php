@@ -40,4 +40,12 @@ return [
         'phone' => 'Téléphone',
         'function' => 'Fonction',
     ],
+    'mission-order' => [
+        'label' => 'Ordres de mission (PDF)',
+        'label_own' => 'Mon ordre de mission (PDF)',
+        'file' => 'ordre-mission',
+        'title' => 'ORDRE DE MISSION',
+        'intro' => 'Je soussigné(e), :signatory, donne ordre de mission à :',
+        'body' => 'pour participer à l\'activité « :activity », :dates, :place.',
+    ],
 ];

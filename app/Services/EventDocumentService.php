@@ -48,6 +48,7 @@ class EventDocumentService
         'callup' => ['method' => 'callUp', 'who' => 'member', 'only' => null, 'icon' => 'fa-envelope-open-text'],
         'trainees' => ['method' => 'trainees', 'who' => 'manager', 'only' => ['FOR'], 'icon' => 'fa-user-graduate'],
         'callup-group' => ['method' => 'callUpGroup', 'who' => 'manager', 'only' => null, 'icon' => 'fa-users'],
+        'mission-order' => ['method' => 'missionOrder', 'who' => 'member', 'only' => null, 'icon' => 'fa-file-signature'],
     ];
 
     /** Blank lines kept on a sheet people sign by hand. */
@@ -232,6 +233,37 @@ class EventDocumentService
             ],
             'reference' => $this->reference($event),
         ]];
+    }
+
+    /**
+     * Mission order (legacy mode 4): one page per person signed up, or only
+     * $personId, the section's signatory giving the order.
+     *
+     * @return list<array<string, mixed>>
+     */
+    protected function missionOrder(object $event, ?int $personId): array
+    {
+        $shifts = $this->shifts($event);
+        $signatory = $this->attestations->signatory((int) $event->S_ID);
+        $pages = [];
+
+        foreach ($this->participants($event, only: $personId) as $p) {
+            $pages[] = [
+                'title' => __('event_documents.mission-order.title'),
+                'subtitle' => $this->heading($event),
+                'intro' => __('event_documents.mission-order.intro', ['signatory' => $signatory['intro']]),
+                'person' => $this->name($p),
+                'paragraphs' => [__('event_documents.mission-order.body', [
+                    'activity' => (string) $event->E_LIBELLE, 'dates' => $this->dates($event, $shifts),
+                    'place' => trim($event->E_LIEU.' '.($event->E_ADDRESS ?? '')),
+                ])],
+                'placeDate' => __('attestation.done_at', ['city' => $signatory['city'], 'date' => now()->format('d/m/Y')]),
+                'signatory' => $signatory['lines'],
+                'reference' => $this->reference($event),
+            ];
+        }
+
+        return $pages;
     }
 
     // ── Building blocks (shared by every document) ───────────────────────────

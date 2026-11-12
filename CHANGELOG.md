@@ -19,7 +19,7 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
-- Activité ▸ Plus: « Fiche de présence » and « Convocations individuelles » as PDF on the section letterhead, for the activity's responsable or with permission 15; a participant gets « Ma convocation » (#127). Trainings also get « Liste des stagiaires »; every activity gets « Convocation collective ».
+- Activité ▸ Plus: « Fiche de présence » and « Convocations individuelles » as PDF on the section letterhead, for the activity's responsable or with permission 15; a participant gets « Ma convocation » (#127). Trainings also get « Liste des stagiaires »; every activity gets « Convocation collective » and « Ordres de mission » (a participant gets « Mon ordre de mission »).
 - Fiche personnel ▸ Cotisations: « Courrier de bienvenue », the letter to a new member, as PDF on the section letterhead. Its text is the new template « Courrier au nouvel adhérent » in Administration ▸ Modèles de documents (#127).
 - Statistiques ▸ Reporting ▸ Activités: « Bulletin de renseignement », the operational summary of a day or a period as PDF (activities by type, reinforcement columns, recorded figures, notable interventions, operations with ten victims or more, DPS by category), with permission 44 (#127).
 - Fiche personnel ▸ Cotisations: « Reçu d'adhésion » and, on each payment, « Facture de cotisation » as PDF on the section letterhead, for the member or with permission 59 (#127).
