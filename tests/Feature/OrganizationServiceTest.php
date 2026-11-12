@@ -65,6 +65,8 @@ test('sections nest under their parent with chief and member count', function ()
     $nord = $tree[0]['children'][0];
     expect($nord['chief'])->toBe('Alice DURAND')
         ->and($nord['count'])->toBe(2)
+        ->and(array_column($nord['members'], 'name'))->toBe(['Alice DURAND', 'Paul MARTIN'])
+        ->and($nord['members'][1]['role'])->toBe('Adjoint')
         ->and($tree[0]['children'][1]['chief'])->toBe('');
 });
 

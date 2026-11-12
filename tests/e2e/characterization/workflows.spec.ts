@@ -834,6 +834,11 @@ test('W25 org chart: a card folds its children and opens its section', async ({ 
         await fold.click();
         await expect(children).not.toHaveClass(/ob-folded/);
     }
+    // The cards go down to the members.
+    await page.locator('#obOrgExpandAll').click();
+    const members = cork.locator('.ob-org-members').first();
+    await members.locator('summary').click();
+    await expect(members.locator('a').first()).toBeVisible();
     await cork.locator('.ob-index a').first().click();
     await expect(page).toHaveURL(/\/organization\/sections\/\d+/);
     await context.close();

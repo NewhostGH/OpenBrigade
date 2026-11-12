@@ -19,11 +19,28 @@
             <div><i class="fas fa-user-tie" aria-hidden="true"></i> {{ $node['chief'] }}</div>
         @endif
         <div>{{ trans_choice('organization.members_count', $node['count']) }}</div>
+        @if ($node['members'] !== [])
+            <details class="ob-org-members">
+                <summary>{{ __('organization.show_members') }}</summary>
+                <ul>
+                    @foreach ($node['members'] as $m)
+                        <li>
+                            @if ($canOpenMember)
+                                <a href="{{ route('personnel.show', $m['id']) }}">{{ $m['name'] }}</a>
+                            @else
+                                {{ $m['name'] }}
+                            @endif
+                            @if ($m['role'] !== '')<small>{{ $m['role'] }}</small>@endif
+                        </li>
+                    @endforeach
+                </ul>
+            </details>
+        @endif
     </x-ob-index>
     @if ($hasChildren)
         <ul @class(['ob-folded' => $folded])>
             @foreach ($node['children'] as $child)
-                @include('organization.partials.org-node', ['node' => $child, 'depth' => $depth + 1, 'canOpen' => $canOpen])
+                @include('organization.partials.org-node', ['node' => $child, 'depth' => $depth + 1, 'canOpen' => $canOpen, 'canOpenMember' => $canOpenMember])
             @endforeach
         </ul>
     @endif

@@ -29,6 +29,7 @@ return [
     'new_section' => 'Nouvelle section',
     'expand_all' => 'Tout déplier',
     'collapse_all' => 'Tout replier',
+    'show_members' => 'Voir les membres',
     'members_count' => ':count membre|:count membres',
 
     // ── map.blade.php ─────────────────────────────────────────────────────

@@ -11,4 +11,34 @@
 .ob-org-page .ob-cork {
     overflow-x: auto;
 }
+
+.ob-org-members summary {
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.ob-org-members ul {
+    display: block;
+    max-height: 12rem;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.ob-org-members li {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    line-height: 1.2rem;
+}
+
+.ob-org-members li::before,
+.ob-org-members li::after {
+    display: none;
+}
+
+.ob-org-members small {
+    color: var(--ob-sheet-text);
+    opacity: 0.75;
+}
 }

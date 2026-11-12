@@ -28,7 +28,7 @@
     <x-ob-cork>
         <ul class="ob-org">
             @foreach ($tree as $node)
-                @include('organization.partials.org-node', ['node' => $node, 'depth' => 0, 'canOpen' => auth()->user()->hasPermission(52)])
+                @include('organization.partials.org-node', ['node' => $node, 'depth' => 0, 'canOpen' => auth()->user()->hasPermission(52), 'canOpenMember' => true])
             @endforeach
         </ul>
     </x-ob-cork>
