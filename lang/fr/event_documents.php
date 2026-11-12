@@ -77,4 +77,14 @@ return [
         'strengths' => 'Points forts :',
         'improvements' => 'Points à améliorer :',
     ],
+    'consumables' => [
+        'label' => 'Consommables utilisés (PDF)',
+        'file' => 'consommables-utilises',
+        'title' => 'CONSOMMABLES UTILISÉS',
+        'body' => 'Voici la liste des produits consommables utilisés au cours de l\'activité ci-dessus.',
+        'date' => 'Date',
+        'item' => 'Consommable',
+        'quantity' => 'Quantité',
+        'total' => 'Total',
+    ],
 ];

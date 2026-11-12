@@ -51,12 +51,13 @@ class EventDocumentService
         'mission-order' => ['method' => 'missionOrder', 'who' => 'member', 'only' => null, 'icon' => 'fa-file-signature'],
         'minutes' => ['method' => 'minutes', 'who' => 'manager', 'only' => ['FOR'], 'icon' => 'fa-clipboard-check'],
         'evaluation' => ['method' => 'evaluation', 'who' => 'manager', 'only' => ['FOR'], 'icon' => 'fa-star-half-stroke'],
+        'consumables' => ['method' => 'consumables', 'who' => 'manager', 'only' => null, 'icon' => 'fa-box-open'],
     ];
 
     /** Blank lines kept on a sheet people sign by hand. */
     private const MIN_ROWS = 12;
 
-    public function __construct(private readonly AttestationService $attestations) {}
+    public function __construct(private readonly AttestationService $attestations, private readonly EventConsumableService $consumables) {}
 
     /** Kinds offered for this activity. @return list<string> */
     public function kinds(object $event): array
@@ -341,6 +342,36 @@ class EventDocumentService
                 'rowHeight' => 22,
             ],
             'paragraphs' => [__('event_documents.evaluation.strengths'), __('event_documents.evaluation.improvements')],
+            'reference' => $this->reference($event),
+        ]];
+    }
+
+    /**
+     * Consumables used (legacy mode 27): the activity's consumable lines (and
+     * its reinforcements') with a total.
+     *
+     * @return list<array<string, mixed>>
+     */
+    protected function consumables(object $event, ?int $personId): array
+    {
+        $lines = $this->consumables->lines($event instanceof stdClass ? $event : (object) (array) $event);
+        $rows = $lines->map(fn ($l): array => [
+            $l->EC_DATE_CONSO ? Carbon::parse($l->EC_DATE_CONSO)->format('d/m/Y') : '',
+            trim(ucfirst((string) $l->TC_DESCRIPTION).' '.($l->C_DESCRIPTION ?? '')),
+            (string) (int) $l->EC_NOMBRE,
+        ])->all();
+        $rows[] = [__('event_documents.consumables.total'), '', (string) $lines->sum(fn ($l) => (int) $l->EC_NOMBRE)];
+
+        return [[
+            'title' => __('event_documents.consumables.title'),
+            'subtitle' => $this->heading($event),
+            'info' => $this->info($event, $this->shifts($event)),
+            'paragraphs' => [__('event_documents.consumables.body')],
+            'table' => [
+                'headers' => [__('event_documents.consumables.date'), __('event_documents.consumables.item'), __('event_documents.consumables.quantity')],
+                'widths' => [2.5, 8, 2],
+                'rows' => $rows,
+            ],
             'reference' => $this->reference($event),
         ]];
     }

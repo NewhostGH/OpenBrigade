@@ -36,6 +36,9 @@ beforeEach(function () {
     });
     Schema::create('evenement_participation', fn ($t) => [$t->integer('E_CODE'), $t->integer('P_ID'), $t->integer('TP_ID')->default(0)]);
     Schema::create('personnel_formation', fn ($t) => [$t->integer('P_ID'), $t->integer('E_CODE'), $t->integer('PF_ADMIS')->default(1), $t->string('PF_DIPLOME')->nullable()]);
+    Schema::create('evenement_consommable', fn ($t) => [$t->increments('EC_ID'), $t->integer('E_CODE'), $t->integer('C_ID')->default(0), $t->integer('TC_ID'), $t->integer('EC_NOMBRE')->default(0), $t->date('EC_DATE_CONSO')->nullable()]);
+    Schema::create('type_consommable', fn ($t) => [$t->integer('TC_ID')->primary(), $t->string('TC_DESCRIPTION'), $t->string('TC_UNITE_MESURE')->nullable()]);
+    Schema::create('consommable', fn ($t) => [$t->integer('C_ID')->primary(), $t->integer('S_ID')->nullable(), $t->string('C_DESCRIPTION')->nullable(), $t->integer('C_NOMBRE')->default(0)]);
     Schema::create('evenement_chef', fn ($t) => [$t->integer('E_CODE'), $t->integer('E_CHEF')]);
     Schema::create('type_participation', fn ($t) => [$t->integer('TP_ID')->primary(), $t->integer('INSTRUCTOR')->default(0), $t->string('TP_LIBELLE')->nullable()]);
     Schema::create('type_evenement', fn ($t) => [$t->string('TE_CODE')->primary(), $t->string('TE_LIBELLE')]);
@@ -88,7 +91,7 @@ beforeEach(function () {
 });
 
 afterEach(function () {
-    foreach (['evenement', 'evenement_horaire', 'evenement_participation', 'evenement_chef', 'personnel_formation', 'type_participation', 'type_evenement', 'pompier', 'section', 'ob_user_assignment', 'ob_group'] as $table) {
+    foreach (['evenement', 'evenement_horaire', 'evenement_participation', 'evenement_chef', 'evenement_consommable', 'type_consommable', 'consommable', 'personnel_formation', 'type_participation', 'type_evenement', 'pompier', 'section', 'ob_user_assignment', 'ob_group'] as $table) {
         Schema::dropIfExists($table);
     }
 });
@@ -155,7 +158,7 @@ test('a manager gets every document, a participant only their own call-up', func
     // The activity responsable, and permission 15 in the section.
     expect($call($as(1), 'attendance')->getStatusCode())->toBe(200)
         ->and($call($as(9, [15]), 'callup')->getData(true)['pages'])->toHaveCount(3)
-        ->and(array_column(EventDocumentController::menu($as(1), documentEvent()), 'kind'))->toBe(['attendance', 'callup', 'trainees', 'callup-group', 'mission-order', 'minutes', 'evaluation']);
+        ->and(array_column(EventDocumentController::menu($as(1), documentEvent()), 'kind'))->toBe(['attendance', 'callup', 'trainees', 'callup-group', 'mission-order', 'minutes', 'evaluation', 'consumables']);
 
     // A participant: own call-up whatever ?pid= says, no attendance sheet.
     $own = $call($as(2), 'callup', ['pid' => 3])->getData(true);
@@ -180,7 +183,7 @@ test('the trainee list has one line per trainee, no blank line, and is offered f
         ]);
 
     DB::table('evenement')->where('E_CODE', 50)->update(['TE_CODE' => 'DPS']);
-    expect($service->kinds(documentEvent()))->toBe(['attendance', 'callup', 'callup-group', 'mission-order']);
+    expect($service->kinds(documentEvent()))->toBe(['attendance', 'callup', 'callup-group', 'mission-order', 'consumables']);
 });
 
 test('the group call-up is one page with every person, their phone and function', function () {
@@ -241,4 +244,21 @@ test('the evaluation form is a blank grid of criteria and four satisfaction leve
         ->and($page['table']['rows'][0])->toBe(['Pertinence des méthodes pédagogiques', '', '', '', ''])
         ->and($page['table']['rowHeight'])->toBe(22)
         ->and($page['paragraphs'])->toBe(['Points forts :', 'Points à améliorer :']);
+});
+
+test('the consumables document lists the lines of the activity with a total', function () {
+    DB::table('type_consommable')->insert(['TC_ID' => 1, 'TC_DESCRIPTION' => 'compresses', 'TC_UNITE_MESURE' => 'un']);
+    DB::table('evenement_consommable')->insert([
+        ['E_CODE' => 50, 'C_ID' => 0, 'TC_ID' => 1, 'EC_NOMBRE' => 4, 'EC_DATE_CONSO' => '2026-11-14'],
+        ['E_CODE' => 50, 'C_ID' => 0, 'TC_ID' => 1, 'EC_NOMBRE' => 2, 'EC_DATE_CONSO' => null],
+    ]);
+    $page = app(EventDocumentService::class)->document('consumables', documentEvent())['pages'][0];
+
+    expect($page['title'])->toBe('CONSOMMABLES UTILISÉS')
+        ->and($page['table']['headers'])->toBe(['Date', 'Consommable', 'Quantité'])
+        ->and($page['table']['rows'])->toBe([
+            ['14/11/2026', 'Compresses', '4'],
+            ['', 'Compresses', '2'],
+            ['Total', '', '6'],
+        ]);
 });
