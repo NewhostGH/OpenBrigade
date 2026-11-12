@@ -53,6 +53,7 @@ beforeEach(function () {
     Schema::create('section', function ($t): void {
         $t->integer('S_ID')->primary();
         $t->integer('S_PARENT')->default(0);
+        $t->string('S_CODE')->default('');
         $t->string('S_DESCRIPTION')->default('');
         $t->string('S_CITY')->nullable();
         $t->string('S_IMAGE_SIGNATURE')->nullable();
@@ -63,15 +64,15 @@ beforeEach(function () {
     Schema::create('ob_user_assignment', fn ($t) => [$t->integer('person_id'), $t->integer('section_id'), $t->integer('group_id')]);
     Schema::create('ob_group', fn ($t) => [$t->integer('id')->primary(), $t->string('name'), $t->string('kind'), $t->integer('ordering')->default(50)]);
 
-    DB::table('section')->insert(['S_ID' => 10, 'S_DESCRIPTION' => 'Antenne de Valence', 'S_CITY' => 'Valence']);
+    DB::table('section')->insert(['S_ID' => 10, 'S_CODE' => 'VAL', 'S_DESCRIPTION' => 'Antenne de Valence', 'S_CITY' => 'Valence']);
     DB::table('ob_group')->insert(['id' => 1020, 'name' => 'Chef de section', 'kind' => 'role']);
     DB::table('ob_user_assignment')->insert(['person_id' => 1, 'section_id' => 10, 'group_id' => 1020]);
     DB::table('type_evenement')->insert(['TE_CODE' => 'FOR', 'TE_LIBELLE' => 'Formation']);
     DB::table('type_participation')->insert(['TP_ID' => 2, 'INSTRUCTOR' => 1]);
     DB::table('pompier')->insert([
-        ['P_ID' => 1, 'P_NOM' => 'Lambert', 'P_PRENOM' => 'Sophie', 'P_BIRTHDATE' => null, 'P_PHONE' => '06 11 22 33 44', 'P_ADDRESS' => null, 'P_ZIP_CODE' => null, 'P_CITY' => null],
-        ['P_ID' => 2, 'P_NOM' => 'Girard', 'P_PRENOM' => 'Thomas', 'P_BIRTHDATE' => '2000-05-04', 'P_PHONE' => null, 'P_ADDRESS' => '3 rue Haute', 'P_ZIP_CODE' => '26000', 'P_CITY' => 'Valence'],
-        ['P_ID' => 3, 'P_NOM' => 'Roux', 'P_PRENOM' => 'Ana', 'P_BIRTHDATE' => null, 'P_PHONE' => null, 'P_ADDRESS' => null, 'P_ZIP_CODE' => null, 'P_CITY' => null],
+        ['P_ID' => 1, 'P_NOM' => 'Lambert', 'P_PRENOM' => 'Sophie', 'P_BIRTHDATE' => null, 'P_BIRTHPLACE' => null, 'P_PHONE' => '06 11 22 33 44', 'P_ADDRESS' => null, 'P_ZIP_CODE' => null, 'P_CITY' => null],
+        ['P_ID' => 2, 'P_NOM' => 'Girard', 'P_PRENOM' => 'Thomas', 'P_BIRTHDATE' => '2000-05-04', 'P_BIRTHPLACE' => 'Lyon', 'P_PHONE' => null, 'P_ADDRESS' => '3 rue Haute', 'P_ZIP_CODE' => '26000', 'P_CITY' => 'Valence'],
+        ['P_ID' => 3, 'P_NOM' => 'Roux', 'P_PRENOM' => 'Ana', 'P_BIRTHDATE' => null, 'P_BIRTHPLACE' => null, 'P_PHONE' => null, 'P_ADDRESS' => null, 'P_ZIP_CODE' => null, 'P_CITY' => null],
     ]);
     DB::table('evenement')->insert(['E_CODE' => 50, 'TE_CODE' => 'FOR', 'S_ID' => 10, 'E_CHEF' => 1, 'E_LIBELLE' => 'PSE1 automne', 'E_LIEU' => 'Antenne', 'E_ADDRESS' => '1 quai du Rhône', 'E_COMMENT' => 'Tenue de sport.']);
     DB::table('evenement_horaire')->insert([
@@ -153,7 +154,7 @@ test('a manager gets every document, a participant only their own call-up', func
     // The activity responsable, and permission 15 in the section.
     expect($call($as(1), 'attendance')->getStatusCode())->toBe(200)
         ->and($call($as(9, [15]), 'callup')->getData(true)['pages'])->toHaveCount(3)
-        ->and(array_column(EventDocumentController::menu($as(1), documentEvent()), 'kind'))->toBe(['attendance', 'callup']);
+        ->and(array_column(EventDocumentController::menu($as(1), documentEvent()), 'kind'))->toBe(['attendance', 'callup', 'trainees']);
 
     // A participant: own call-up whatever ?pid= says, no attendance sheet.
     $own = $call($as(2), 'callup', ['pid' => 3])->getData(true);
@@ -164,4 +165,19 @@ test('a manager gets every document, a participant only their own call-up', func
         ->and(fn () => $call($as(9), 'callup'))->toThrow(HttpException::class) // a stranger
         ->and(fn () => $call($as(1), 'nope'))->toThrow(HttpException::class)
         ->and(EventDocumentController::menu($as(9), documentEvent()))->toBe([]);
+});
+
+test('the trainee list has one line per trainee, no blank line, and is offered for trainings only', function () {
+    $service = app(EventDocumentService::class);
+    $page = $service->document('trainees', documentEvent())['pages'][0];
+
+    expect($page['title'])->toBe('LISTE DES STAGIAIRES')
+        ->and($page['table']['headers'])->toBe(['Nom Prénom', 'Né(e) le', 'Lieu de naissance', 'Section'])
+        ->and($page['table']['rows'])->toBe([
+            ['GIRARD Thomas', '04/05/2000', 'Lyon', 'VAL'],
+            ['ROUX Ana', '', '', 'VAL'],
+        ]);
+
+    DB::table('evenement')->where('E_CODE', 50)->update(['TE_CODE' => 'DPS']);
+    expect($service->kinds(documentEvent()))->toBe(['attendance', 'callup']);
 });

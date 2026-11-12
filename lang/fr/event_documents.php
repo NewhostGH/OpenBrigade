@@ -25,4 +25,11 @@ return [
         'contact' => 'Responsable de l\'activité : :name :phone',
         'closing' => 'En cas d\'empêchement, merci de prévenir le responsable de l\'activité au plus tôt.',
     ],
+    'trainees' => [
+        'label' => 'Liste des stagiaires (PDF)',
+        'file' => 'liste-stagiaires',
+        'title' => 'LISTE DES STAGIAIRES',
+        'birthplace' => 'Lieu de naissance',
+        'section' => 'Section',
+    ],
 ];

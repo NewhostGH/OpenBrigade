@@ -46,6 +46,7 @@ class EventDocumentService
     public const KINDS = [
         'attendance' => ['method' => 'attendance', 'who' => 'manager', 'only' => null, 'icon' => 'fa-signature'],
         'callup' => ['method' => 'callUp', 'who' => 'member', 'only' => null, 'icon' => 'fa-envelope-open-text'],
+        'trainees' => ['method' => 'trainees', 'who' => 'manager', 'only' => ['FOR'], 'icon' => 'fa-user-graduate'],
     ];
 
     /** Blank lines kept on a sheet people sign by hand. */
@@ -164,6 +165,36 @@ class EventDocumentService
         }
 
         return $pages;
+    }
+
+    /**
+     * Trainee list (legacy mode 10): who is on the training, born when and
+     * where, from which section. No blank lines: it is a list, not a sheet.
+     *
+     * @return list<array<string, mixed>>
+     */
+    protected function trainees(object $event, ?int $personId): array
+    {
+        $shifts = $this->shifts($event);
+        $people = $this->participants($event, trainers: false);
+        $sections = DB::table('section')->whereIn('S_ID', $people->pluck('P_SECTION')->unique())->pluck('S_CODE', 'S_ID');
+
+        return [[
+            'title' => __('event_documents.trainees.title'),
+            'subtitle' => $this->heading($event),
+            'info' => $this->info($event, $shifts),
+            'table' => [
+                'headers' => [__('event_documents.col_name'), __('event_documents.col_born'), __('event_documents.trainees.birthplace'), __('event_documents.trainees.section')],
+                'widths' => [4.5, 2.2, 3.5, 2.5],
+                'rows' => $people->map(fn ($p) => [
+                    $this->name($p),
+                    $p->P_BIRTHDATE ? Carbon::parse($p->P_BIRTHDATE)->format('d/m/Y') : '',
+                    (string) ($p->P_BIRTHPLACE ?? ''),
+                    (string) ($sections[$p->P_SECTION] ?? ''),
+                ])->all(),
+            ],
+            'reference' => $this->reference($event),
+        ]];
     }
 
     // ── Building blocks (shared by every document) ───────────────────────────
