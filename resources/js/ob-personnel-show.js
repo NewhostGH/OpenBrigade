@@ -1,12 +1,5 @@
 // window.PERS_SHOW_CONFIG = { cotisUrl, qualUrl }: set by the Blade template
 
-import { initSectionNav } from './ob-section-nav.js';
-
-initSectionNav(
-    document.getElementById('persSideNav'),
-    document.querySelectorAll('[data-pers-section]')
-);
-
 window.openCotisModal = function (cotis) {
     var cfg      = window.PERS_SHOW_CONFIG || {};
     var form     = document.getElementById('cotisForm');

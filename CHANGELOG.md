@@ -27,6 +27,7 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Changed
 
+- Personnel ▸ fiche: the member file is a pressboard dossier with a cover and one folder per section (information, compétences, cotisations…), instead of a side menu. Each folder keeps its own address (`#cotisations`).
 - Error pages: the texts now all come from the language file, and the « Session expirée » page (419) offers « Recharger la page » first.
 - Statistiques: the page and menu entry « Reporting » are now called « Rapports ».
 - Rapports: the report form is now a query builder in plain French: fields with a calculation (count, sum, average, minimum, maximum, distinct), filters with operators by type (and « ou »), any number of groupings (dates by day, month or year), several sort keys, a limit, a time range, a table / bars / line / pie / number presentation, and the read-only query shown under the result. Reports saved before this change are not carried over (ready-made ones are).

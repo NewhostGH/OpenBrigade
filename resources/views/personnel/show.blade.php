@@ -4,86 +4,100 @@
 
 @section('content')
 
-<x-ob-breadcrumb :items="[
+@php
+    // Dossier tabs: one per section the file shows (same rules as the panes below).
+    $dossierTabs = array_filter([
+        'info' => ['label' => __('personnel.dossier_info')],
+        'competences' => ['label' => __('personnel.dossier_competences'), 'count' => $personnel->qualifications->count()],
+        'formations' => ['label' => __('personnel.dossier_formations'), 'count' => $formations->count()],
+        'cotisations' => ['label' => __('personnel.dossier_cotisations'), 'count' => $cotisations->count()],
+        'participation' => ['label' => __('personnel.dossier_participation'), 'count' => $participation->count()],
+        'dotation' => ['label' => __('personnel.dossier_dotation'), 'count' => $tenues->count()],
+        'documents' => ['label' => __('personnel.dossier_documents')],
+        'notedfrais' => ['label' => __('personnel.dossier_notedfrais')],
+        'disponibilite' => ['label' => __('personnel.dossier_disponibilite')],
+        'calendrier' => ['label' => __('personnel.dossier_calendrier')],
+        'absences' => ['label' => __('personnel.dossier_absences')],
+        'geo' => ['label' => __('personnel.dossier_geo')],
+        'acces' => ['label' => __('personnel.dossier_acces')],
+        'contacts' => isset($contactHandles) && $contactHandles->isNotEmpty() ? ['label' => __('personnel.dossier_contacts')] : null,
+        'custom-fields' => isset($customFields) && $customFields->isNotEmpty() ? ['label' => __('personnel.nav_custom_fields')] : null,
+        'salarie' => auth()->user()->hasPermission(2) && $personnel->P_STATUT === 'SAL' ? ['label' => __('personnel.dossier_salarie')] : null,
+        'homonymes' => $homonyms->isNotEmpty() ? ['label' => __('personnel.dossier_homonymes'), 'count' => $homonyms->count()] : null,
+        'historique' => ['label' => __('personnel.dossier_historique')],
+    ]);
+@endphp
+
+<x-ob-pagebar :items="[
     ['label' => __('personnel.title'), 'url' => route('personnel.index')],
     ['label' => $personnel->P_NOM . ' ' . $personnel->P_PRENOM],
-]"/>
+]">
 
-<div class="mx-3 mt-3">
-
-    {{-- ── Profile header card ─────────────────────────────────────────────── --}}
-    <x-ob-card class="mb-3">
-        <x-slot:title>@if ($personnel->civiliteLabel())
-                    <span class="fw-normal text-muted">{{ $personnel->civiliteLabel() }}</span>
-                @endif
-                {{ strtoupper($personnel->P_NOM) }} {{ $personnel->P_PRENOM }}
-                @if ($personnel->P_ABBREGE)
-                    <span class="text-muted fw-normal" style="font-size:var(--font-size-sm);">· {{ $personnel->P_ABBREGE }}</span>
-                @endif</x-slot:title>
-        <x-slot:actions>
-            <div class="d-flex gap-2">
-                <a href="{{ route('personnel.edit', $personnel) }}" class="btn btn-sm btn-outline-secondary">
-                    <i class="fas fa-edit me-1"></i> {{ __('personnel.btn_edit') }}
-                </a>
-                @if(auth()->id() !== $personnel->P_ID && auth()->user()->hasPermission(43) && ($personnel->P_EMAIL || $personnel->P_PHONE))
-                <a href="{{ route('communication.compose', ['to' => $personnel->P_ID]) }}" class="btn btn-sm btn-outline-secondary noprint" title="{{ __('message.compose_write_member') }}" aria-label="{{ __('message.compose_write_member') }}">
-                    <i class="fas fa-paper-plane" aria-hidden="true"></i>
-                </a>
-                @endif
-                @if(auth()->id() === $personnel->P_ID || auth()->user()->hasPermission(2))
-                <a href="{{ route('personnel.preferences', $personnel) }}" class="btn btn-sm btn-outline-secondary noprint" title="{{ __('personnel.btn_preferences_title') }}" aria-label="{{ __('personnel.btn_preferences_title') }}">
-                    <i class="fas fa-sliders-h" aria-hidden="true"></i>
-                </a>
-                @endif
-                <div class="dropdown">
-                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button"
-                            data-bs-toggle="dropdown" title="{{ __('personnel.btn_export_title') }}">
-                        <i class="fas fa-download"></i>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li>
-                            <a class="dropdown-item" href="{{ route('personnel.vcard', $personnel) }}">
-                                <i class="fas fa-address-card me-2 text-muted"></i> {{ __('personnel.export_vcard') }}
-                            </a>
-                        </li>
-                        @if(auth()->id() === $personnel->P_ID || auth()->user()->hasPermission(14))
-                        <li>
-                            <a class="dropdown-item" href="{{ route('personnel.qr-code', $personnel) }}">
-                                <i class="fas fa-qrcode me-2 text-muted"></i> {{ __('personnel.qr_menu') }}
-                            </a>
-                        </li>
-                        @endif
-                        <li>
-                            <button type="button" class="dropdown-item" data-livret-btn
-                                onclick="window.__downloadLivretPdf && window.__downloadLivretPdf({{ $personnel->P_ID }})">
-                                <i class="fas fa-file-pdf me-2 text-danger"></i> {{ __('personnel.export_livret') }}
-                            </button>
-                        </li>
-                        <li>
-                            <button type="button" class="dropdown-item" data-carte-btn
-                                onclick="window.__downloadCartePdf && window.__downloadCartePdf({{ $personnel->P_ID }})">
-                                <i class="fas fa-id-card me-2 text-danger"></i> {{ __('personnel.export_carte') }}
-                            </button>
-                        </li>
-                    </ul>
-                </div>
-                @if (auth()->id() !== $personnel->P_ID && auth()->user()->hasPermissionInSection(2, (int) $personnel->P_SECTION))
-                    <a href="{{ route('personnel.data', $personnel->P_ID) }}" class="btn btn-sm btn-outline-secondary noprint" title="{{ __('gdpr.member_data') }}" aria-label="{{ __('gdpr.member_data') }}">
-                        <i class="fas fa-file-export"></i>
+        <a href="{{ route('personnel.edit', $personnel) }}" class="btn btn-sm btn-outline-secondary">
+            <i class="fas fa-edit me-1"></i> {{ __('personnel.btn_edit') }}
+        </a>
+        @if(auth()->id() !== $personnel->P_ID && auth()->user()->hasPermission(43) && ($personnel->P_EMAIL || $personnel->P_PHONE))
+        <a href="{{ route('communication.compose', ['to' => $personnel->P_ID]) }}" class="btn btn-sm btn-outline-secondary noprint" title="{{ __('message.compose_write_member') }}" aria-label="{{ __('message.compose_write_member') }}">
+            <i class="fas fa-paper-plane" aria-hidden="true"></i>
+        </a>
+        @endif
+        @if(auth()->id() === $personnel->P_ID || auth()->user()->hasPermission(2))
+        <a href="{{ route('personnel.preferences', $personnel) }}" class="btn btn-sm btn-outline-secondary noprint" title="{{ __('personnel.btn_preferences_title') }}" aria-label="{{ __('personnel.btn_preferences_title') }}">
+            <i class="fas fa-sliders-h" aria-hidden="true"></i>
+        </a>
+        @endif
+        <div class="dropdown">
+            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button"
+                    data-bs-toggle="dropdown" title="{{ __('personnel.btn_export_title') }}">
+                <i class="fas fa-download"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                    <a class="dropdown-item" href="{{ route('personnel.vcard', $personnel) }}">
+                        <i class="fas fa-address-card me-2 text-muted"></i> {{ __('personnel.export_vcard') }}
                     </a>
+                </li>
+                @if(auth()->id() === $personnel->P_ID || auth()->user()->hasPermission(14))
+                <li>
+                    <a class="dropdown-item" href="{{ route('personnel.qr-code', $personnel) }}">
+                        <i class="fas fa-qrcode me-2 text-muted"></i> {{ __('personnel.qr_menu') }}
+                    </a>
+                </li>
                 @endif
-                @if (app(\App\Services\PersonalDataService::class)->canAnonymise(auth()->user(), (object) $personnel->getAttributes()))
-                    <form method="POST" action="{{ route('personnel.anonymise', $personnel->P_ID) }}" class="d-inline noprint" data-confirm="{{ __('gdpr.anonymise_confirm') }}">
-                        @csrf
-                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-user-slash me-1"></i>{{ __('gdpr.anonymise') }}</button>
-                    </form>
-                @endif
-                <a href="{{ route('personnel.index') }}" class="btn btn-sm btn-outline-secondary" title="{{ __('common.back') }}" aria-label="{{ __('common.back') }}">
-                    <i class="fas fa-arrow-left" aria-hidden="true"></i>
-                </a>
-            </div>
-        </x-slot:actions>
-        <div class="row g-4 align-items-start">
+                <li>
+                    <button type="button" class="dropdown-item" data-livret-btn
+                        onclick="window.__downloadLivretPdf && window.__downloadLivretPdf({{ $personnel->P_ID }})">
+                        <i class="fas fa-file-pdf me-2 text-danger"></i> {{ __('personnel.export_livret') }}
+                    </button>
+                </li>
+                <li>
+                    <button type="button" class="dropdown-item" data-carte-btn
+                        onclick="window.__downloadCartePdf && window.__downloadCartePdf({{ $personnel->P_ID }})">
+                        <i class="fas fa-id-card me-2 text-danger"></i> {{ __('personnel.export_carte') }}
+                    </button>
+                </li>
+            </ul>
+        </div>
+        @if (auth()->id() !== $personnel->P_ID && auth()->user()->hasPermissionInSection(2, (int) $personnel->P_SECTION))
+            <a href="{{ route('personnel.data', $personnel->P_ID) }}" class="btn btn-sm btn-outline-secondary noprint" title="{{ __('gdpr.member_data') }}" aria-label="{{ __('gdpr.member_data') }}">
+                <i class="fas fa-file-export"></i>
+            </a>
+        @endif
+        @if (app(\App\Services\PersonalDataService::class)->canAnonymise(auth()->user(), (object) $personnel->getAttributes()))
+            <form method="POST" action="{{ route('personnel.anonymise', $personnel->P_ID) }}" class="d-inline noprint" data-confirm="{{ __('gdpr.anonymise_confirm') }}">
+                @csrf
+                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-user-slash me-1"></i>{{ __('gdpr.anonymise') }}</button>
+            </form>
+        @endif
+        <a href="{{ route('personnel.index') }}" class="btn btn-sm btn-outline-secondary" title="{{ __('common.back') }}" aria-label="{{ __('common.back') }}">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+        </a>
+</x-ob-pagebar>
+
+<div class="mx-2 mx-sm-3 mt-3 ob-dossier">
+
+    <div class="ob-dossier-cover">
+        <div class="row g-4 align-items-start w-100">
 
             {{-- ── Photo ───────────────────────────────────────────── --}}
             <div class="col-auto" style="flex:0 0 auto;">
@@ -95,6 +109,11 @@
 
             {{-- ── Identity dl ─────────────────────────────────────── --}}
             <div class="col">
+                <h1 class="h4 mb-2">
+                    @if ($personnel->civiliteLabel())<span class="fw-normal">{{ $personnel->civiliteLabel() }}</span>@endif
+                    {{ strtoupper($personnel->P_NOM) }} {{ $personnel->P_PRENOM }}
+                    @if ($personnel->P_ABBREGE)<span class="fw-normal small">· {{ $personnel->P_ABBREGE }}</span>@endif
+                </h1>
                 <dl class="mb-0" style="display:grid; grid-template-columns:auto 1fr; gap:5px 16px;
                                         font-size:var(--font-size-sm); align-items:baseline;">
                     <dt class="text-muted fw-normal">{{ __('personnel.field_matricule') }}</dt>
@@ -173,29 +192,13 @@
             </div>
 
         </div>
-    </x-ob-card>
+    </div>{{-- /cover --}}
 
-    {{-- ── Sidebar + content layout ─────────────────────────────────────────── --}}
-    <div class="ob-sidenav-layout">
+    <x-ob-drawer :local="true" :hash="true" :pressboard="true" active="info" :tabs="$dossierTabs">
 
-        {{-- ── Left sidebar nav ────────────────────────────────────────────── --}}
-        <div class="ob-pers-sidenav-wrap noprint">
-            <div class="ob-widget-card">
-                <div class="ob-widget-card-body p-0">
-                    {{-- Links are generated by ob-personnel-show.js from the
-                         [data-pers-section] blocks (their data-nav-* attributes),
-                         so the menu always matches the sections actually rendered
-                         and their order, no separate list to keep in sync. --}}
-                    <nav id="persSideNav"></nav>
-                </div>
-            </div>
-        </div>
-
-        {{-- ── Main content ────────────────────────────────────────────────── --}}
-        <div style="flex:1; min-width:0;">
 
             {{-- ▸ Information ─────────────────────────────────────────────── --}}
-            <div id="section-info" data-pers-section data-nav-icon="fas fa-user" data-nav-label="Information">
+            <div id="section-info" data-folder-pane="info">
                 <x-ob-card class="mb-3" :title="__('personnel.section_coordonnees')" icon="address-book">
                     <dl class="ob-info-grid mb-0">
                         <div class="ob-info-item">
@@ -320,7 +323,7 @@
             </div>{{-- /section-info --}}
 
             {{-- ▸ Compétences ─────────────────────────────────────────────── --}}
-            <div id="section-competences" data-pers-section data-nav-icon="fas fa-certificate" data-nav-label="Compétences" data-nav-badge="{{ $personnel->qualifications->count() ?: '' }}">
+            <div id="section-competences" data-folder-pane="competences" hidden>
                 <x-ob-card class="mb-3" icon="certificate" body-class="ob-widget-card-body p-0">
                     <x-slot:title>{{ __('personnel.section_competences') }}
                             @if($personnel->qualifications->isNotEmpty())
@@ -409,7 +412,7 @@
             </div>{{-- /section-competences --}}
 
             {{-- ▸ Formations ──────────────────────────────────────────────── --}}
-            <div id="section-formations" data-pers-section data-nav-icon="fas fa-graduation-cap" data-nav-label="Formations" data-nav-badge="{{ $formations->count() ?: '' }}">
+            <div id="section-formations" data-folder-pane="formations" hidden>
                 <x-ob-card class="mb-3" icon="graduation-cap" body-class="ob-widget-card-body p-0">
                     <x-slot:title>{{ __('personnel.section_formations') }}
                             @if($formations->isNotEmpty())
@@ -515,7 +518,7 @@
             </div>{{-- /section-formations --}}
 
             {{-- ▸ Cotisations ────────────────────────────────────────────── --}}
-            <div id="section-cotisations" data-pers-section data-nav-icon="fas fa-euro-sign" data-nav-label="Cotisations" data-nav-badge="{{ $cotisations->count() ?: '' }}">
+            <div id="section-cotisations" data-folder-pane="cotisations" hidden>
                 <x-ob-card class="mb-3" icon="euro-sign" body-class="ob-widget-card-body p-0">
                     <x-slot:title>{{ __('personnel.section_cotisations') }}
                             @if($cotisations->isNotEmpty())
@@ -682,7 +685,7 @@
             </div>{{-- /section-cotisations --}}
 
             {{-- ▸ Participation ───────────────────────────────────────────── --}}
-            <div id="section-participation" data-pers-section data-nav-icon="fas fa-calendar-check" data-nav-label="Participation" data-nav-badge="{{ $participation->count() ?: '' }}">
+            <div id="section-participation" data-folder-pane="participation" hidden>
                 <x-ob-card class="mb-3" icon="calendar-check" body-class="ob-widget-card-body p-0">
                     <x-slot:title>{{ __('personnel.section_participation') }}
                             @if($participation->isNotEmpty())
@@ -753,7 +756,7 @@
             </div>{{-- /section-participation --}}
 
             {{-- ▸ Dotation ───────────────────────────────────────────────── --}}
-            <div id="section-dotation" data-pers-section data-nav-icon="fas fa-box" data-nav-label="Dotation" data-nav-badge="{{ $tenues->count() ?: '' }}">
+            <div id="section-dotation" data-folder-pane="dotation" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_dotation')" icon="box" body-class="ob-widget-card-body p-0">
                     <x-slot:actions>
                         <div class="ob-widget-card-actions">
@@ -794,14 +797,14 @@
             </div>{{-- /section-dotation --}}
 
             {{-- ▸ Documents ──────────────────────────────────────────────── --}}
-            <div id="section-documents" data-pers-section data-nav-icon="fas fa-file-alt" data-nav-label="Documents">
+            <div id="section-documents" data-folder-pane="documents" hidden>
                 @if (! empty($attachments))
                     @include('attachments._panel', ['attachments' => $attachments])
                 @endif
             </div>{{-- /section-documents --}}
 
             {{-- ▸ Notes de frais ─────────────────────────────────────────── --}}
-            <div id="section-notedfrais" data-pers-section data-nav-icon="fas fa-receipt" data-nav-label="Notes de frais">
+            <div id="section-notedfrais" data-folder-pane="notedfrais" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_notes_frais')" icon="receipt">
                     <x-slot:actions>
                         <button class="btn btn-sm btn-success noprint" disabled title="{{ __('personnel.feature_coming') }}">
@@ -813,7 +816,7 @@
             </div>{{-- /section-notedfrais --}}
 
             {{-- ▸ Disponibilité ──────────────────────────────────────────── --}}
-            <div id="section-disponibilite" data-pers-section data-nav-icon="fas fa-calendar-day" data-nav-label="Disponibilité">
+            <div id="section-disponibilite" data-folder-pane="disponibilite" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_disponibilite')" icon="calendar-day">
                     <x-slot:actions>
                         <button class="btn btn-sm btn-success noprint" disabled title="{{ __('personnel.feature_coming') }}">
@@ -825,14 +828,14 @@
             </div>{{-- /section-disponibilite --}}
 
             {{-- ▸ Calendrier ─────────────────────────────────────────────── --}}
-            <div id="section-calendrier" data-pers-section data-nav-icon="fas fa-calendar" data-nav-label="Calendrier">
+            <div id="section-calendrier" data-folder-pane="calendrier" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_calendrier')" icon="calendar">
                     <p class="ob-widget-empty mb-0">{{ __('personnel.empty_calendrier') }}</p>
                 </x-ob-card>
             </div>{{-- /section-calendrier --}}
 
             {{-- ▸ Absences ───────────────────────────────────────────────── --}}
-            <div id="section-absences" data-pers-section data-nav-icon="fas fa-user-times" data-nav-label="Absences">
+            <div id="section-absences" data-folder-pane="absences" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_absences')" icon="user-times">
                     <x-slot:actions>
                         <button class="btn btn-sm btn-success noprint" disabled title="{{ __('personnel.feature_coming') }}">
@@ -844,7 +847,7 @@
             </div>{{-- /section-absences --}}
 
             {{-- ▸ Géolocalisation ────────────────────────────────────────── --}}
-            <div id="section-geo" data-pers-section data-nav-icon="fas fa-map-marker-alt" data-nav-label="Géolocalisation">
+            <div id="section-geo" data-folder-pane="geo" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_geo')" icon="map-marker-alt">
                     <x-slot:actions>
                         <a href="{{ route('geolocation.members') }}" class="btn btn-sm btn-light noprint">
@@ -873,7 +876,7 @@
             </div>{{-- /section-geo --}}
 
             {{-- ▸ Accès ─────────────────────────────────────────────────── --}}
-            <div id="section-acces" data-pers-section data-nav-icon="fas fa-shield-alt" data-nav-label="Accès">
+            <div id="section-acces" data-folder-pane="acces" hidden>
                 <div class="ob-widget-card mb-3">
                     <div class="ob-widget-card-header">
                         <div class="ob-widget-card-title"><i class="fas fa-shield-alt"></i> {{ __('personnel.section_acces') }}</div>
@@ -993,7 +996,7 @@
 
             {{-- ▸ Identifiants de contact ────────────────────────────────── --}}
             @if(isset($contactHandles) && $contactHandles->isNotEmpty())
-            <div id="section-contacts" data-pers-section data-nav-icon="fas fa-address-card" data-nav-label="Identifiants">
+            <div id="section-contacts" data-folder-pane="contacts" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_identifiants')" icon="address-card">
                     <form method="POST" action="{{ route('personnel.contacts.update', $personnel) }}">
                         @csrf
@@ -1026,7 +1029,7 @@
             @php
                 $cfEditable = $customFields->contains('editable', true);
             @endphp
-            <div id="section-custom-fields" data-pers-section data-nav-icon="fas fa-list-alt" data-nav-label="{{ __('personnel.nav_custom_fields') }}">
+            <div id="section-custom-fields" data-folder-pane="custom-fields" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_custom_fields')" icon="list-alt">
                     <form method="POST" action="{{ route('personnel.custom-fields.update', $personnel) }}">
                         @csrf
@@ -1090,7 +1093,7 @@
 
             {{-- ▸ Salarié ────────────────────────────────────────────────── --}}
             @if (auth()->user()->hasPermission(2) && $personnel->P_STATUT === 'SAL')
-            <div id="section-salarie" data-pers-section data-nav-icon="fas fa-briefcase" data-nav-label="Salarié">
+            <div id="section-salarie" data-folder-pane="salarie" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_salarie')" icon="briefcase">
                     <form method="POST" action="{{ route('personnel.salarie.update', $personnel) }}">
                         @csrf
@@ -1142,7 +1145,7 @@
             @endif
 
             @if ($homonyms->isNotEmpty())
-            <div id="section-homonymes" data-pers-section data-nav-icon="fas fa-user-friends" data-nav-label="Homonymes" data-nav-badge="{{ $homonyms->count() }}" data-nav-badge-class="bg-warning text-dark">
+            <div id="section-homonymes" data-folder-pane="homonymes" hidden>
                 <x-ob-card class="mb-3 border-warning">
                     <x-slot:title><i class="fas fa-user-friends text-warning"></i> {{ __('personnel.section_homonymes') }}</x-slot:title>
                     <p class="text-muted mb-3" style="font-size:var(--font-size-sm);">
@@ -1212,14 +1215,13 @@
             @endif
 
             {{-- ▸ Historique ─────────────────────────────────────────────── --}}
-            <div id="section-historique" data-pers-section data-nav-icon="fas fa-history" data-nav-label="Historique">
+            <div id="section-historique" data-folder-pane="historique" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_historique')" icon="history">
                     <p class="ob-widget-empty mb-0">{{ __('personnel.empty_historique') }}</p>
                 </x-ob-card>
             </div>{{-- /section-historique --}}
 
-        </div>{{-- /content --}}
-    </div>{{-- /sidebar layout --}}
+    </x-ob-drawer>
 
 </div>
 
