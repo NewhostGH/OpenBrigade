@@ -87,4 +87,14 @@ return [
         'quantity' => 'Quantité',
         'total' => 'Total',
     ],
+    'request' => [
+        'label' => 'Demande de moyens (PDF)',
+        'file' => 'demande-moyens',
+        'title' => 'DEMANDE DE PERSONNELS ET DE MOYENS',
+        'body' => 'Dans le cadre de l\'activité ci-dessus, nous sollicitons les moyens humains et matériels détaillés ci-dessous.',
+        'means' => 'Moyen',
+        'number' => 'Nombre',
+        'people' => 'Personnes',
+        'vehicle' => 'Véhicules :type',
+    ],
 ];

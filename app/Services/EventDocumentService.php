@@ -52,6 +52,7 @@ class EventDocumentService
         'minutes' => ['method' => 'minutes', 'who' => 'manager', 'only' => ['FOR'], 'icon' => 'fa-clipboard-check'],
         'evaluation' => ['method' => 'evaluation', 'who' => 'manager', 'only' => ['FOR'], 'icon' => 'fa-star-half-stroke'],
         'consumables' => ['method' => 'consumables', 'who' => 'manager', 'only' => null, 'icon' => 'fa-box-open'],
+        'request' => ['method' => 'request', 'who' => 'manager', 'only' => null, 'icon' => 'fa-truck-medical'],
     ];
 
     /** Blank lines kept on a sheet people sign by hand. */
@@ -372,6 +373,48 @@ class EventDocumentService
                 'widths' => [2.5, 8, 2],
                 'rows' => $rows,
             ],
+            'reference' => $this->reference($event),
+        ]];
+    }
+
+    /**
+     * Request for people and vehicles (legacy mode 25): what the activity
+     * asks for (people per competence, vehicles per type), then the comment.
+     *
+     * @return list<array<string, mixed>>
+     */
+    protected function request(object $event, ?int $personId): array
+    {
+        $signatory = $this->attestations->signatory((int) $event->S_ID);
+        $rows = [];
+
+        foreach (DB::table('evenement_competences as ec')->leftJoin('poste as p', 'p.PS_ID', '=', 'ec.PS_ID')
+            ->where('ec.E_CODE', $event->E_CODE)->where('ec.EH_ID', 1)->orderBy('ec.PS_ID')->get(['ec.PS_ID', 'ec.NB', 'p.TYPE']) as $line) {
+            $rows[] = [(int) $line->PS_ID === 0 ? __('event_documents.request.people') : (string) $line->TYPE, (string) (int) $line->NB];
+        }
+        foreach (DB::table('evenement_vehicule as ev')->join('vehicule as v', 'v.V_ID', '=', 'ev.V_ID')
+            ->where('ev.E_CODE', $event->E_CODE)->groupBy('v.TV_CODE')->orderBy('v.TV_CODE')
+            ->selectRaw('v.TV_CODE, COUNT(DISTINCT v.V_ID) as nb')->get() as $line) {
+            $rows[] = [__('event_documents.request.vehicle', ['type' => (string) $line->TV_CODE]), (string) (int) $line->nb];
+        }
+
+        $paragraphs = [__('event_documents.request.body')];
+        if (trim((string) ($event->E_COMMENT ?? '')) !== '') {
+            $paragraphs[] = trim((string) $event->E_COMMENT);
+        }
+
+        return [[
+            'title' => __('event_documents.request.title'),
+            'subtitle' => $this->heading($event),
+            'info' => $this->info($event, $this->shifts($event)),
+            'paragraphs' => $paragraphs,
+            'table' => [
+                'headers' => [__('event_documents.request.means'), __('event_documents.request.number')],
+                'widths' => [9, 3],
+                'rows' => $rows,
+            ],
+            'placeDate' => __('attestation.done_at', ['city' => $signatory['city'], 'date' => now()->format('d/m/Y')]),
+            'signatory' => $signatory['lines'],
             'reference' => $this->reference($event),
         ]];
     }
