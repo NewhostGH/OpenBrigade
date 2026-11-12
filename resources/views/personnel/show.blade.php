@@ -101,14 +101,14 @@
     <div class="ob-casefile-leaf ob-casefile-back">
     <div class="ob-casefile-tab" aria-hidden="true">{{ __('personnel.casefile_tab', ['code' => $personnel->P_CODE]) }}</div>
 
-    <div class="ob-casefile-drawer" data-ob-drawer data-ob-drawer-hash>
-    <div class="ob-folder-tabs ob-casefile-index" role="tablist">
+    <div class="ob-casefile-drawer" data-ob-casefile data-casefile-hash data-close-label="{{ __('personnel.casefile_file_back') }}">
+    <div class="ob-casefile-index" role="tablist" aria-multiselectable="true">
         @foreach ($dossierTabs as $key => $tab)
             <button type="button" class="ob-casefile-divider {{ $loop->first ? 'active' : '' }}" role="tab" data-folder="{{ $key }}"
                     aria-selected="{{ $loop->first ? 'true' : 'false' }}">{{ $tab['label'] }}@if (! empty($tab['count']))<span class="ob-casefile-count">{{ $tab['count'] }}</span>@endif</button>
         @endforeach
     </div>
-    <div class="ob-folder ob-casefile-pages">
+    <div class="ob-casefile-pages">
 
 
             {{-- ▸ Information ─────────────────────────────────────────────── --}}

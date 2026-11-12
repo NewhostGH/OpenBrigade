@@ -43,12 +43,12 @@
 
         <div class="ob-casefile-leaf ob-casefile-back">
         <div class="ob-casefile-tab" aria-hidden="true">{{ $isEdit ? __('personnel.casefile_tab', ['code' => $personnel->P_CODE]) : __('personnel.casefile_new') }}</div>
-        <div class="ob-casefile-drawer">
+        <div class="ob-casefile-drawer" data-ob-casefile data-close-label="{{ __('personnel.casefile_file_back') }}">
 
-        <nav class="ob-casefile-index" role="tablist">
+        <nav class="ob-casefile-index" role="tablist" aria-multiselectable="true">
             @foreach (['identite', 'contact', 'urgence', 'autres', 'acces'] as $tabKey)
-                <button class="ob-casefile-divider {{ $loop->first ? 'active' : '' }}" data-bs-toggle="tab"
-                        data-bs-target="#tab-{{ $tabKey }}" type="button" role="tab">
+                <button class="ob-casefile-divider {{ $loop->first ? 'active' : '' }}" data-folder="{{ $tabKey }}"
+                        aria-selected="{{ $loop->first ? 'true' : 'false' }}" type="button" role="tab">
                     {{ __('personnel.tab_'.$tabKey) }}
                 </button>
             @endforeach
@@ -57,13 +57,13 @@
         <div class="ob-casefile-pages ob-casefile-edit">
             <div>
 
-                <div class="tab-content">
+                <div class="ob-casefile-stack">
 
                     {{-- ── Tab: Identité ─────────────────────────── --}}
-                    <div class="tab-pane fade show active" id="tab-identite">
-                        <div class="row g-2">
+                    <div id="tab-identite" data-folder-pane="identite">
+                        <div class="row g-3">
 
-                            <div class="col-md-1">
+                            <div class="col-md-2">
                                 <label class="form-label form-label-sm" for="P_CIVILITE">{{ __('personnel.label_civilite') }}</label>
                                 <select id="P_CIVILITE" name="P_CIVILITE"
                                         class="form-select form-select-sm @error('P_CIVILITE') is-invalid @enderror">
@@ -75,7 +75,7 @@
                                 @error('P_CIVILITE')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
 
-                            <div class="col-md-2">
+                            <div class="col-md-5">
                                 <label class="form-label form-label-sm" for="P_NOM">{{ __('personnel.label_nom') }} <span class="text-danger">*</span></label>
                                 <input id="P_NOM" name="P_NOM" type="text"
                                        class="form-control form-control-sm @error('P_NOM') is-invalid @enderror"
@@ -83,7 +83,7 @@
                                 @error('P_NOM')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
 
-                            <div class="col-md-2">
+                            <div class="col-md-5">
                                 <label class="form-label form-label-sm" for="P_NOM_NAISSANCE">{{ __('personnel.label_nom_naissance') }}</label>
                                 <input id="P_NOM_NAISSANCE" name="P_NOM_NAISSANCE" type="text"
                                        class="form-control form-control-sm @error('P_NOM_NAISSANCE') is-invalid @enderror"
@@ -91,7 +91,7 @@
                                 @error('P_NOM_NAISSANCE')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
 
-                            <div class="col-md-2">
+                            <div class="col-md-6">
                                 <label class="form-label form-label-sm" for="P_PRENOM">{{ __('personnel.label_prenom') }} <span class="text-danger">*</span></label>
                                 <input id="P_PRENOM" name="P_PRENOM" type="text"
                                        class="form-control form-control-sm @error('P_PRENOM') is-invalid @enderror"
@@ -99,7 +99,7 @@
                                 @error('P_PRENOM')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
 
-                            <div class="col-md-2">
+                            <div class="col-md-6">
                                 <label class="form-label form-label-sm" for="P_PRENOM2">{{ __('personnel.label_prenom2') }}</label>
                                 <input id="P_PRENOM2" name="P_PRENOM2" type="text"
                                        class="form-control form-control-sm @error('P_PRENOM2') is-invalid @enderror"
@@ -107,7 +107,7 @@
                                 @error('P_PRENOM2')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
 
-                            <div class="col-md-3">
+                            <div class="col-md-4">
                                 <label class="form-label form-label-sm" for="P_SEXE">{{ __('personnel.label_sexe') }}</label>
                                 <select id="P_SEXE" name="P_SEXE"
                                         class="form-select form-select-sm @error('P_SEXE') is-invalid @enderror">
@@ -118,7 +118,7 @@
                                 @error('P_SEXE')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
 
-                            <div class="col-md-3">
+                            <div class="col-md-4">
                                 <label class="form-label form-label-sm" for="P_CODE">{{ __('personnel.label_matricule') }} <span class="text-danger">*</span></label>
                                 <input id="P_CODE" name="P_CODE" type="text"
                                        class="form-control form-control-sm @error('P_CODE') is-invalid @enderror"
@@ -126,7 +126,7 @@
                                 @error('P_CODE')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
 
-                            <div class="col-md-2">
+                            <div class="col-md-4">
                                 <label class="form-label form-label-sm" for="P_ABBREGE">
                                     {{ __('personnel.label_abrege') }}
                                     <span class="text-muted fw-normal" style="font-size:0.7rem;">{{ __('personnel.label_abrege_hint') }}</span>
@@ -139,7 +139,7 @@
                             </div>
 
                             @feature('grades')
-                            <div class="col-md-2">
+                            <div class="col-md-4">
                                 <label class="form-label form-label-sm" for="P_GRADE">{{ __('personnel.label_grade') }}</label>
                                 @php $curGrade = $val('P_GRADE'); @endphp
                                 <div class="d-flex align-items-center gap-2">
@@ -170,7 +170,7 @@
                             </div>
                             @endfeature
 
-                            <div class="col-md-2">
+                            <div class="col-md-4">
                                 <label class="form-label form-label-sm" for="P_STATUT">{{ __('personnel.label_statut') }} <span class="text-danger">*</span></label>
                                 <select id="P_STATUT" name="P_STATUT"
                                         class="form-select form-select-sm @error('P_STATUT') is-invalid @enderror" required>
@@ -181,7 +181,7 @@
                                 @error('P_STATUT')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
 
-                            <div class="col-md-3">
+                            <div class="col-md-4">
                                 <label class="form-label form-label-sm" for="P_PROFESSION">{{ __('personnel.label_profession') }}</label>
                                 <input id="P_PROFESSION" name="P_PROFESSION" type="text"
                                        class="form-control form-control-sm @error('P_PROFESSION') is-invalid @enderror"
@@ -190,7 +190,7 @@
                             </div>
 
                             @feature('multi_site')
-                            <div class="col-md-3">
+                            <div class="col-md-6">
                                 <label class="form-label form-label-sm" for="P_SECTION"
                                        title="{{ __('personnel.field_section_title') }}">{{ __('personnel.label_section_principale') }} <span class="text-danger">*</span></label>
                                 {{-- @error n'est pas compilé dans les attributs de composant: expression liée obligatoire. --}}
@@ -204,7 +204,7 @@
                                 <input type="hidden" name="P_SECTION" value="{{ $val('P_SECTION', auth()->user()->P_SECTION) }}">
                             @endfeature
 
-                            <div class="col-md-2">
+                            <div class="col-md-3">
                                 <label class="form-label form-label-sm" for="P_DATE_ENGAGEMENT">{{ __('personnel.label_date_entree') }}</label>
                                 <input id="P_DATE_ENGAGEMENT" name="P_DATE_ENGAGEMENT" type="date"
                                        class="form-control form-control-sm @error('P_DATE_ENGAGEMENT') is-invalid @enderror"
@@ -212,7 +212,7 @@
                                 @error('P_DATE_ENGAGEMENT')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
 
-                            <div class="col-md-2">
+                            <div class="col-md-3">
                                 <label class="form-label form-label-sm" for="P_FIN">{{ __('personnel.label_date_fin') }}</label>
                                 <input id="P_FIN" name="P_FIN" type="date"
                                        class="form-control form-control-sm @error('P_FIN') is-invalid @enderror"
@@ -225,7 +225,7 @@
                     </div>
 
                     {{-- ── Tab: Contact ───────────────────────────── --}}
-                    <div class="tab-pane fade" id="tab-contact">
+                    <div id="tab-contact" data-folder-pane="contact" hidden>
                         <div class="row g-2">
 
                             <div class="col-md-6">
@@ -289,7 +289,7 @@
                     </div>
 
                     {{-- ── Tab: Urgence ────────────────────────────── --}}
-                    <div class="tab-pane fade" id="tab-urgence">
+                    <div id="tab-urgence" data-folder-pane="urgence" hidden>
                         <p class="text-muted small mb-3">
                             <i class="fas fa-info-circle me-1"></i>
                             {{ __('personnel.urgence_intro') }}
@@ -348,7 +348,7 @@
                     </div>
 
                     {{-- ── Tab: Autres ─────────────────────────────── --}}
-                    <div class="tab-pane fade" id="tab-autres">
+                    <div id="tab-autres" data-folder-pane="autres" hidden>
                         <div class="row g-2">
 
                             <div class="col-md-4">
@@ -471,7 +471,7 @@
                     </div>
 
                     {{-- ── Tab: Accès ──────────────────────────────── --}}
-                    <div class="tab-pane fade" id="tab-acces">
+                    <div id="tab-acces" data-folder-pane="acces" hidden>
                         <p class="text-muted small mb-3">
                             <i class="fas fa-shield-alt me-1"></i>
                             {{ __('personnel.acces_intro') }}

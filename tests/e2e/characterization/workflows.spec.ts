@@ -485,11 +485,15 @@ test('W11 member: the secretariat edits a member and the change shows on the pro
     await expect(page.getByText('Fiche personnel mise à jour.')).toBeVisible();
     await page.goto(profile);
     await expect(page.getByText('Crest-e2e').first()).toBeVisible();
-    // H4: the file is a case file, its sections are index dividers of one drawer.
+    // H4: the file is an open folder, its sections are sheets behind coloured dividers.
     await expect(page.locator('.ob-casefile .ob-casefile-divider').first()).toBeVisible();
+    // Several sheets can lie open: Cotisations joins Informations, then Informations is filed back.
     await page.locator('.ob-casefile-divider[data-folder="cotisations"]').click();
     await expect(page.locator('[data-folder-pane="cotisations"]')).toBeVisible();
+    await expect(page.locator('[data-folder-pane="info"]')).toBeVisible();
+    await page.locator('.ob-casefile-divider[data-folder="info"]').click();
     await expect(page.locator('[data-folder-pane="info"]')).toBeHidden();
+    await expect(page.locator('[data-folder-pane="cotisations"]')).toBeVisible();
     await context.close();
 });
 

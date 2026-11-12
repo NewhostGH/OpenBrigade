@@ -1,5 +1,6 @@
 import '@fontsource-variable/caveat';
 import { scribbles } from './ob-sketch.js';
+import { initCasefile } from './ob-casefile.js';
 
 // window.PERS_FORM_GRADE_URL: set by the Blade template before this module loads
 
@@ -34,22 +35,13 @@ window.previewPhoto       = previewPhoto;
         wrap.addEventListener('mouseleave', function () { overlay.style.opacity = '0'; });
     }
 
-    var saved = sessionStorage.getItem('personnelEditTab');
-    if (saved) {
-        var btn = document.querySelector('[data-bs-target="' + saved + '"]');
-        if (btn) btn.click();
-    }
-    document.querySelectorAll('[data-bs-toggle="tab"]').forEach(function (btn) {
-        btn.addEventListener('shown.bs.tab', function (e) {
-            sessionStorage.setItem('personnelEditTab', e.target.dataset.bsTarget);
-        });
-    });
-
+    // Sheets of the folder: several can lie open; a field in error opens its sheet.
+    var casefile = initCasefile(document.querySelector('[data-ob-casefile]'));
     document.querySelectorAll('.is-invalid').forEach(function (el) {
-        var pane = el.closest('.tab-pane');
-        if (pane) {
-            var tab = document.querySelector('[data-bs-target="#' + pane.id + '"]');
-            if (tab) tab.style.color = 'var(--bs-danger, #dc3545)';
+        var pane = el.closest('[data-folder-pane]');
+        if (pane && casefile) {
+            casefile.open(pane.dataset.folderPane);
+            casefile.tabOf(pane.dataset.folderPane)?.classList.add('is-invalid-tab');
         }
     });
 

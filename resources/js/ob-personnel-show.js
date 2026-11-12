@@ -1,5 +1,8 @@
 import '@fontsource-variable/caveat';
 import { scribbles } from './ob-sketch.js';
+import { initCasefile } from './ob-casefile.js';
+
+initCasefile(document.querySelector('[data-ob-casefile]'));
 
 // window.PERS_SHOW_CONFIG = { cotisUrl, qualUrl }: set by the Blade template
 

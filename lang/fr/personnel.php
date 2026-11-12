@@ -255,6 +255,7 @@ return [
     'dossier_homonymes' => 'Homonymes',
     'dossier_historique' => 'Historique',
     'casefile_tab' => ':code',
+    'casefile_file_back' => 'Ranger la feuille',
     'casefile_new' => 'Nouveau dossier',
     'nav_custom_fields' => 'Champs perso.',
     'custom_fields_saved' => 'Champs personnalisés mis à jour.',

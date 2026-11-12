@@ -483,50 +483,59 @@
         content: ")";
     }
 
-    /* The open divider's colour, for the card under the sheet. */
-    :where(.ob-casefile-drawer:has(.ob-casefile-divider:nth-child(5n + 2).active)) {
-        --open-tab: var(--ob-file-tab-2);
+    .ob-casefile-divider.is-invalid-tab {
+        color: var(--ob-red-ink);
     }
 
-    :where(.ob-casefile-drawer:has(.ob-casefile-divider:nth-child(5n + 3).active)) {
-        --open-tab: var(--ob-file-tab-3);
+    /* The desk part of the right leaf: open sheets lie side by side. */
+    .ob-casefile-pages,
+    .ob-casefile-stack {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
+        gap: 1.4rem;
+        align-items: start;
     }
 
-    :where(.ob-casefile-drawer:has(.ob-casefile-divider:nth-child(5n + 4).active)) {
-        --open-tab: var(--ob-file-tab-4);
-    }
-
-    :where(.ob-casefile-drawer:has(.ob-casefile-divider:nth-child(5n).active)) {
-        --open-tab: var(--ob-file-tab-5);
-    }
-
-    /* The sheet lies on the open divider card (its colour shows on the right
-       edge, joined to the tab); under it, the edges of the other cards. */
     .ob-casefile-pages {
         position: relative;
         z-index: 1;
         grid-column: 1;
         grid-row: 1;
-        min-height: 24rem;
-        padding: 1.8rem 1.6rem 1.4rem;
-        border: 0;
-        border-radius: 0;
-        background:
-            linear-gradient(90deg, transparent calc(100% - 0.9rem), color-mix(in srgb, var(--ob-drop) 50%, transparent) calc(100% - 0.9rem), var(--open-tab, var(--ob-file-tab-1)) calc(100% - 0.75rem)),
-            linear-gradient(175deg, var(--ob-file-paper), color-mix(in srgb, var(--ob-file-paper) 94%, var(--ob-file-paper-under)));
-        box-shadow:
-            0 1px 0 var(--ob-file-rule),
-            2px 3px 0 -1px var(--ob-file-tab-2),
-            4px 6px 0 -2px var(--ob-file-tab-3),
-            6px 9px 0 -3px var(--ob-file-tab-4),
-            8px 12px 0 -4px var(--ob-file-tab-5),
-            0 14px 18px -12px var(--ob-drop);
-        color: var(--ob-file-type);
         font-family: var(--ob-font);
     }
 
-    /* Two-prong fastener through the top of the sheets. */
-    .ob-casefile-pages::before {
+    /* The edit form's sheets are wide forms: one under the other. */
+    .ob-casefile-edit,
+    .ob-casefile-edit .ob-casefile-stack {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* A sheet pulled out of the folder: paper with its divider's colour band on
+       top, held by the fastener, the stack of the folder under it. */
+    .ob-casefile-sheet {
+        position: relative;
+        min-width: 0;
+        padding: 2rem 1.6rem 1.4rem;
+        border-top: 0.55rem solid var(--tab, var(--ob-file-tab-1));
+        background: linear-gradient(175deg, var(--ob-file-paper), color-mix(in srgb, var(--ob-file-paper) 94%, var(--ob-file-paper-under)));
+        box-shadow:
+            0 1px 0 var(--ob-file-rule),
+            2px 3px 0 -1px var(--ob-file-paper-under),
+            4px 6px 0 -2px var(--ob-file-rule),
+            0 14px 18px -12px var(--ob-drop);
+        color: var(--ob-file-type);
+    }
+
+    .ob-casefile-sheet:nth-child(even) {
+        rotate: 0.25deg;
+    }
+
+    .ob-casefile-sheet:nth-child(3n) {
+        rotate: -0.3deg;
+    }
+
+    /* Two-prong fastener through the top of the sheet. */
+    .ob-casefile-sheet::before {
         content: "";
         position: absolute;
         top: 0.55rem;
@@ -538,6 +547,43 @@
             radial-gradient(circle at 0.25rem 50%, var(--ob-file-folder-edge) 0 0.2rem, transparent 0.22rem),
             radial-gradient(circle at calc(100% - 0.25rem) 50%, var(--ob-file-folder-edge) 0 0.2rem, transparent 0.22rem),
             linear-gradient(var(--ob-clip-metal), var(--ob-clip-metal)) center / calc(100% - 0.5rem) 2px no-repeat;
+    }
+
+    .ob-casefile-file-back {
+        position: absolute;
+        top: 0.35rem;
+        right: 0.45rem;
+        z-index: 2;
+        display: grid;
+        place-items: center;
+        width: 1.8rem;
+        height: 1.8rem;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--ob-file-label);
+    }
+
+    /* The last sheet out cannot be filed back. */
+    .is-alone .ob-casefile-file-back {
+        display: none;
+    }
+
+    .ob-casefile-file-back:hover {
+        background: var(--ob-file-paper-under);
+        color: var(--ob-file-type);
+    }
+
+    .ob-casefile-sheet.ob-pulled-out {
+        animation: ob-casefile-pull 220ms ease-out both;
+    }
+
+    @keyframes ob-casefile-pull {
+        from {
+            opacity: 0.2;
+            translate: 2.5rem 0;
+        }
     }
 
     .ob-casefile-pages .ob-widget-card {
@@ -673,10 +719,10 @@
 
         .ob-casefile-pages {
             grid-row: 2;
+        }
+
+        .ob-casefile-sheet {
             padding-inline: 1rem;
-            background:
-                linear-gradient(transparent calc(100% - 0.6rem), var(--open-tab, var(--ob-file-tab-1)) calc(100% - 0.6rem)),
-                var(--ob-file-paper);
         }
     }
 
@@ -684,6 +730,10 @@
         .ob-casefile-divider,
         .ob-casefile-photo-overlay {
             transition: none;
+        }
+
+        .ob-casefile-sheet.ob-pulled-out {
+            animation: none;
         }
     }
 }
