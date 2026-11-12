@@ -50,6 +50,7 @@ class EventDocumentService
         'callup-group' => ['method' => 'callUpGroup', 'who' => 'manager', 'only' => null, 'icon' => 'fa-users'],
         'mission-order' => ['method' => 'missionOrder', 'who' => 'member', 'only' => null, 'icon' => 'fa-file-signature'],
         'minutes' => ['method' => 'minutes', 'who' => 'manager', 'only' => ['FOR'], 'icon' => 'fa-clipboard-check'],
+        'evaluation' => ['method' => 'evaluation', 'who' => 'manager', 'only' => ['FOR'], 'icon' => 'fa-star-half-stroke'],
     ];
 
     /** Blank lines kept on a sheet people sign by hand. */
@@ -314,6 +315,32 @@ class EventDocumentService
             'paragraphs' => [__('event_documents.minutes.counts', ['trainees' => count($rows), 'admitted' => $admitted, 'failed' => $failed])],
             'placeDate' => __('attestation.done_at', ['city' => $signatory['city'], 'date' => now()->format('d/m/Y')]),
             'signatory' => $signatory['lines'],
+            'reference' => $this->reference($event),
+        ]];
+    }
+
+    /**
+     * Training evaluation form (legacy mode 3): a blank sheet each trainee
+     * ticks by hand, one row per criterion and four levels of satisfaction.
+     *
+     * @return list<array<string, mixed>>
+     */
+    protected function evaluation(object $event, ?int $personId): array
+    {
+        $levels = __('event_documents.evaluation.levels');
+        $criteria = __('event_documents.evaluation.criteria');
+
+        return [[
+            'title' => __('event_documents.evaluation.title'),
+            'subtitle' => $this->heading($event),
+            'info' => $this->info($event, $this->shifts($event)),
+            'table' => [
+                'headers' => [__('event_documents.evaluation.criterion'), ...$levels],
+                'widths' => [5, 2, 2, 2, 2],
+                'rows' => array_map(fn (string $criterion): array => [$criterion, ...array_fill(0, count($levels), '')], $criteria),
+                'rowHeight' => 22,
+            ],
+            'paragraphs' => [__('event_documents.evaluation.strengths'), __('event_documents.evaluation.improvements')],
             'reference' => $this->reference($event),
         ]];
     }

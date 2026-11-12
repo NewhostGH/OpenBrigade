@@ -155,7 +155,7 @@ test('a manager gets every document, a participant only their own call-up', func
     // The activity responsable, and permission 15 in the section.
     expect($call($as(1), 'attendance')->getStatusCode())->toBe(200)
         ->and($call($as(9, [15]), 'callup')->getData(true)['pages'])->toHaveCount(3)
-        ->and(array_column(EventDocumentController::menu($as(1), documentEvent()), 'kind'))->toBe(['attendance', 'callup', 'trainees', 'callup-group', 'mission-order', 'minutes']);
+        ->and(array_column(EventDocumentController::menu($as(1), documentEvent()), 'kind'))->toBe(['attendance', 'callup', 'trainees', 'callup-group', 'mission-order', 'minutes', 'evaluation']);
 
     // A participant: own call-up whatever ?pid= says, no attendance sheet.
     $own = $call($as(2), 'callup', ['pid' => 3])->getData(true);
@@ -230,4 +230,15 @@ test('the training minutes give each trainee a result, a diploma number and the 
     $page = app(EventDocumentService::class)->document('minutes', documentEvent())['pages'][0];
     expect($page['table']['rows'][1][2])->toBe('Ajourné')
         ->and($page['paragraphs'][0])->toBe('2 stagiaires, 1 admis, 1 ajournés.');
+});
+
+test('the evaluation form is a blank grid of criteria and four satisfaction levels', function () {
+    $page = app(EventDocumentService::class)->document('evaluation', documentEvent())['pages'][0];
+
+    expect($page['title'])->toBe('FICHE D\'ÉVALUATION DE LA FORMATION')
+        ->and($page['table']['headers'])->toBe(['Critère', 'Très satisfait', 'Satisfait', 'Peu satisfait', 'Pas satisfait'])
+        ->and($page['table']['rows'])->toHaveCount(8)
+        ->and($page['table']['rows'][0])->toBe(['Pertinence des méthodes pédagogiques', '', '', '', ''])
+        ->and($page['table']['rowHeight'])->toBe(22)
+        ->and($page['paragraphs'])->toBe(['Points forts :', 'Points à améliorer :']);
 });

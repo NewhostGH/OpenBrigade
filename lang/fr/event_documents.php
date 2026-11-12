@@ -58,4 +58,23 @@ return [
         'failed' => 'Ajourné',
         'counts' => ':trainees stagiaires, :admitted admis, :failed ajournés.',
     ],
+    'evaluation' => [
+        'label' => 'Fiche d\'évaluation de la formation (PDF)',
+        'file' => 'fiche-evaluation',
+        'title' => 'FICHE D\'ÉVALUATION DE LA FORMATION',
+        'criterion' => 'Critère',
+        'levels' => ['Très satisfait', 'Satisfait', 'Peu satisfait', 'Pas satisfait'],
+        'criteria' => [
+            'Pertinence des méthodes pédagogiques',
+            'Conditions d\'emploi et qualité des outils pédagogiques',
+            'Niveau d\'acquisition des savoirs',
+            'Niveau de la logistique',
+            'Intérêt des contenus',
+            'Qualité des formateurs',
+            'Clarté des objectifs',
+            'Qualité de l\'organisation',
+        ],
+        'strengths' => 'Points forts :',
+        'improvements' => 'Points à améliorer :',
+    ],
 ];
