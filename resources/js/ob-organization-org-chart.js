@@ -1,6 +1,6 @@
 // Organigramme: fold / unfold every card at once. One card folds through ob-objects.js.
 function setAll(open) {
-    document.querySelectorAll('.ob-org ul ul').forEach((ul) => ul.classList.toggle('ob-folded', !open));
+    document.querySelectorAll('.ob-org li > ul').forEach((ul) => ul.classList.toggle('ob-folded', !open));
     document.querySelectorAll('.ob-org [data-ob-fold]').forEach((btn) => {
         btn.setAttribute('aria-expanded', open ? 'true' : 'false');
         btn.querySelector('i').className = `fas fa-chevron-${open ? 'up' : 'down'}`;

@@ -827,6 +827,7 @@ test('W25 org chart: a card folds its children and opens its section', async ({ 
         const children = cork.locator('.ob-org > li > ul').first();
         await page.locator('#obOrgCollapseAll').click();
         await expect(fold).toHaveAttribute('aria-expanded', 'false');
+        await expect(children).toHaveClass(/ob-folded/);
         await page.locator('#obOrgExpandAll').click();
         await expect(fold).toHaveAttribute('aria-expanded', 'true');
         await fold.click();

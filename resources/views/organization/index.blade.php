@@ -17,11 +17,6 @@
     <a href="{{ route('organization.sections') }}" class="btn btn-sm btn-outline-secondary">
         <i class="fas fa-layer-group me-1" aria-hidden="true"></i>{{ __('organization.manage_sections') }}
     </a>
-    @if(auth()->user()->hasPermission(55))
-        <a href="{{ route('organization.sections.create') }}" class="btn btn-sm btn-primary">
-            <i class="fas fa-plus me-1" aria-hidden="true"></i>{{ __('organization.new_section') }}
-        </a>
-    @endif
 </x-ob-breadcrumb>
 
 <div class="mx-3 mt-3 ob-org-page">
