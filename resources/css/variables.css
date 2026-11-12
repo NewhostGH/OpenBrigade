@@ -195,6 +195,7 @@
         --ob-file-label: #4f5868;
         --ob-file-rule: #d9d6cc;
         --ob-file-accent: #8a2f28;
+        --ob-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
         --ob-typewriter-font: "Courier Prime", "Courier New", courier, monospace;
         --ob-pressboard: linear-gradient(#f3f5f8, #e4e8ee);
         --ob-pressboard-edge: #c3cad3;
@@ -386,6 +387,7 @@
         --ob-file-label: #b5bfce;
         --ob-file-rule: rgb(236 239 244 / 18%);
         --ob-file-accent: #f0978b;
+        --ob-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
         --ob-typewriter-font: "Courier Prime", "Courier New", courier, monospace;
         --ob-pressboard: linear-gradient(#30353e, #282c34);
         --ob-pressboard-edge: #1a1d22;

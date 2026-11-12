@@ -46,6 +46,7 @@
         <div class="ob-casefile-drawer" data-ob-casefile data-close-label="{{ __('personnel.casefile_file_back') }}">
 
         <nav class="ob-casefile-index" role="tablist" aria-multiselectable="true">
+            <button type="button" class="ob-casefile-divider ob-casefile-divider-all" data-casefile-all role="tab" aria-selected="false">{{ __('personnel.casefile_all') }}</button>
             @foreach (['identite', 'contact', 'urgence', 'autres', 'acces'] as $tabKey)
                 <button class="ob-casefile-divider {{ $loop->first ? 'active' : '' }}" data-folder="{{ $tabKey }}"
                         aria-selected="{{ $loop->first ? 'true' : 'false' }}" type="button" role="tab">

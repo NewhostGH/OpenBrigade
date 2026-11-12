@@ -13,6 +13,10 @@ export function initCasefile(root) {
     const useHash = root.hasAttribute('data-casefile-hash');
     const label = root.dataset.closeLabel || '';
     const memo = `ob-casefile:${location.pathname}`;
+    const all = root.querySelector('[data-casefile-all]');
+    let before = null; // sheets open before « Tout » was pressed
+    // A narrow folder shows one sheet at a time, as views.
+    const single = () => root.offsetWidth < 820;
     const openKeys = () => tabs.filter((t) => t.classList.contains('active')).map((t) => t.dataset.folder);
 
     const show = (key, on) => {
@@ -25,15 +29,27 @@ export function initCasefile(root) {
         return true;
     };
     const only = (keys) => tabs.forEach((t) => show(t.dataset.folder, keys.includes(t.dataset.folder)));
+    const setAll = (on) => {
+        all?.classList.toggle('active', on);
+        all?.setAttribute('aria-selected', on ? 'true' : 'false');
+    };
     const remember = () => {
         root.classList.toggle('is-alone', openKeys().length === 1);
+        root.classList.toggle('is-single', single());
         if (useHash) history.replaceState(null, '', `#${openKeys().join(',')}`);
     };
 
     const toggle = (key, on) => {
-        // One sheet always stays out of the folder.
-        if (!on && openKeys().length === 1) return;
-        if (!show(key, on)) return;
+        if (single()) {
+            if (!on) return;
+            only([key]);
+        } else {
+            // One sheet always stays out of the folder.
+            if (!on && openKeys().length === 1) return;
+            if (!show(key, on)) return;
+        }
+        before = null;
+        setAll(false);
         remember();
         if (!on) return;
         const p = pane(key);
@@ -61,6 +77,20 @@ export function initCasefile(root) {
         back.innerHTML = '<i class="fas fa-times" aria-hidden="true"></i>';
         back.addEventListener('click', () => toggle(tab.dataset.folder, false));
         p.prepend(back);
+    });
+
+    all?.addEventListener('click', () => {
+        if (before === null) {
+            before = openKeys();
+            only(tabs.map((t) => t.dataset.folder));
+            setAll(true);
+        } else {
+            only(before);
+            before = null;
+            setAll(false);
+        }
+        remember();
+        window.dispatchEvent(new Event('resize'));
     });
 
     root.addEventListener('click', (e) => {
@@ -103,7 +133,17 @@ export function initCasefile(root) {
     sessionStorage.removeItem(memo);
     if (!location.hash && kept) only(kept.split(',').filter((k) => pane(k)));
     fromHash();
+    if (single() && openKeys().length > 1) only(openKeys().slice(0, 1));
     root.classList.toggle('is-alone', openKeys().length === 1);
+    root.classList.toggle('is-single', single());
+    new ResizeObserver(() => {
+        if (single() && openKeys().length > 1) {
+            only(openKeys().slice(0, 1));
+            before = null;
+            setAll(false);
+        }
+        root.classList.toggle('is-single', single());
+    }).observe(root);
     window.addEventListener('hashchange', () => {
         fromHash();
         root.classList.toggle('is-alone', openKeys().length === 1);

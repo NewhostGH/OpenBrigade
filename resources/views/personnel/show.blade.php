@@ -103,6 +103,7 @@
 
     <div class="ob-casefile-drawer" data-ob-casefile data-casefile-hash data-close-label="{{ __('personnel.casefile_file_back') }}">
     <div class="ob-casefile-index" role="tablist" aria-multiselectable="true">
+        <button type="button" class="ob-casefile-divider ob-casefile-divider-all" data-casefile-all role="tab" aria-selected="false">{{ __('personnel.casefile_all') }}</button>
         @foreach ($dossierTabs as $key => $tab)
             <button type="button" class="ob-casefile-divider {{ $loop->first ? 'active' : '' }}" role="tab" data-folder="{{ $key }}"
                     aria-selected="{{ $loop->first ? 'true' : 'false' }}">{{ $tab['label'] }}@if (! empty($tab['count']))<span class="ob-casefile-count">{{ $tab['count'] }}</span>@endif</button>

@@ -486,14 +486,25 @@ test('W11 member: the secretariat edits a member and the change shows on the pro
     await page.goto(profile);
     await expect(page.getByText('Crest-e2e').first()).toBeVisible();
     // H4: the file is an open folder, its sections are sheets behind coloured dividers.
-    await expect(page.locator('.ob-casefile .ob-casefile-divider').first()).toBeVisible();
+    await expect(page.locator('.ob-casefile .ob-casefile-divider[data-folder]').first()).toBeVisible();
     // Several sheets can lie open: Cotisations joins Informations, then Informations is filed back.
+    // A narrow folder shows one sheet at a time (views).
     await page.locator('.ob-casefile-divider[data-folder="cotisations"]').click();
     await expect(page.locator('[data-folder-pane="cotisations"]')).toBeVisible();
-    await expect(page.locator('[data-folder-pane="info"]')).toBeVisible();
-    await page.locator('.ob-casefile-divider[data-folder="info"]').click();
-    await expect(page.locator('[data-folder-pane="info"]')).toBeHidden();
-    await expect(page.locator('[data-folder-pane="cotisations"]')).toBeVisible();
+    if (await page.locator('[data-ob-casefile].is-single').count()) {
+        await expect(page.locator('[data-folder-pane="info"]')).toBeHidden();
+    } else {
+        await expect(page.locator('[data-folder-pane="info"]')).toBeVisible();
+        await page.locator('.ob-casefile-divider[data-folder="info"]').click();
+        await expect(page.locator('[data-folder-pane="info"]')).toBeHidden();
+        await expect(page.locator('[data-folder-pane="cotisations"]')).toBeVisible();
+        // « Tout » opens every sheet, a second press puts back the ones open before.
+        await page.locator('[data-casefile-all]').click();
+        await expect(page.locator('[data-folder-pane="info"]')).toBeVisible();
+        await page.locator('[data-casefile-all]').click();
+        await expect(page.locator('[data-folder-pane="info"]')).toBeHidden();
+        await expect(page.locator('[data-folder-pane="cotisations"]')).toBeVisible();
+    }
     await context.close();
 });
 

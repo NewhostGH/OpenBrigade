@@ -190,7 +190,7 @@
         margin-top: 3.4rem;
         border: 1px solid var(--ob-file-folder-edge);
         border-radius: 6px;
-        background: var(--ob-file-folder);
+        background: var(--ob-grain), var(--ob-file-folder);
         box-shadow: inset 0 1px 0 var(--ob-highlight), 0 18px 28px -16px var(--ob-drop);
         color: var(--ob-file-tab-ink);
     }
@@ -245,9 +245,7 @@
         align-items: end;
         padding: 0 1rem 1rem;
         border-top: 3px solid var(--ob-file-accent);
-        background:
-            repeating-linear-gradient(transparent 0 calc(1.6rem - 1px), var(--ob-sheet-rule) calc(1.6rem - 1px) 1.6rem) 0 6.2rem / 100% calc(100% - 6.2rem) no-repeat,
-            var(--ob-file-paper);
+        background: var(--ob-grain), var(--ob-file-paper);
         box-shadow: 0 1px 2px var(--ob-drop), 0 10px 16px -12px var(--ob-drop);
         color: var(--ob-file-type);
         font-family: var(--ob-typewriter-font);
@@ -319,14 +317,25 @@
         font-size: 0.85rem;
     }
 
+    /* Index card lines: each label and value sits on a ruled line (1.6rem). */
     .ob-casefile-fields {
+        --line: 1.6rem;
+
         display: grid;
         grid-column: 1 / -1;
         grid-template-columns: auto 1fr;
         gap: 0 0.9rem;
-        margin: 0.8rem 0 0;
+        margin: 0.8rem -1rem 0;
+        padding: 0 1rem;
+        background: repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), var(--ob-sheet-rule) calc(var(--line) - 1px) var(--line));
         font-size: 0.82rem;
-        line-height: 1.6rem;
+        line-height: var(--line);
+    }
+
+    .ob-casefile-fields :where(dt, dd) {
+        margin: 0;
+        padding: 0;
+        line-height: var(--line);
     }
 
     .ob-casefile-fields dt {
@@ -335,13 +344,23 @@
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
+        white-space: nowrap;
     }
 
     .ob-casefile-fields dd {
         min-width: 0;
-        margin: 0;
         font-weight: 700;
         overflow-wrap: anywhere;
+    }
+
+    .ob-casefile-fields :where(.ob-badge) {
+        line-height: 1.2;
+        vertical-align: baseline;
+    }
+
+    .ob-casefile-fields :where(.ob-grade-img) {
+        max-height: calc(var(--line) - 0.3rem);
+        vertical-align: middle;
     }
 
     .ob-casefile-hint {
@@ -452,6 +471,12 @@
         --tab: var(--ob-file-tab-5);
     }
 
+    .ob-casefile-divider-all {
+        --tab: var(--ob-file-paper-under);
+
+        margin-bottom: 0.4rem;
+    }
+
     .ob-casefile-divider:hover {
         translate: 0.3rem 0;
     }
@@ -517,7 +542,9 @@
         min-width: 0;
         padding: 2rem 1.6rem 1.4rem;
         border-top: 0.55rem solid var(--tab, var(--ob-file-tab-1));
-        background: linear-gradient(175deg, var(--ob-file-paper), color-mix(in srgb, var(--ob-file-paper) 94%, var(--ob-file-paper-under)));
+        background:
+            var(--ob-grain),
+            linear-gradient(175deg, var(--ob-file-paper), color-mix(in srgb, var(--ob-file-paper) 94%, var(--ob-file-paper-under)));
         box-shadow:
             0 1px 0 var(--ob-file-rule),
             2px 3px 0 -1px var(--ob-file-paper-under),
@@ -710,6 +737,10 @@
 
         .ob-casefile-divider:hover {
             translate: 0 0.15rem;
+        }
+
+        .ob-casefile-divider-all {
+            display: none;
         }
 
         .ob-casefile-divider.active {
