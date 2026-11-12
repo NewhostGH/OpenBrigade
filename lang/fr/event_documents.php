@@ -48,4 +48,14 @@ return [
         'intro' => 'Je soussigné(e), :signatory, donne ordre de mission à :',
         'body' => 'pour participer à l\'activité « :activity », :dates, :place.',
     ],
+    'minutes' => [
+        'label' => 'Procès-verbal de formation (PDF)',
+        'file' => 'proces-verbal',
+        'title' => 'PROCÈS-VERBAL DE FORMATION',
+        'result' => 'Résultat',
+        'diploma' => 'N° de diplôme',
+        'admitted' => 'Admis',
+        'failed' => 'Ajourné',
+        'counts' => ':trainees stagiaires, :admitted admis, :failed ajournés.',
+    ],
 ];

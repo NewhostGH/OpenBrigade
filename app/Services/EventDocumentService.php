@@ -49,6 +49,7 @@ class EventDocumentService
         'trainees' => ['method' => 'trainees', 'who' => 'manager', 'only' => ['FOR'], 'icon' => 'fa-user-graduate'],
         'callup-group' => ['method' => 'callUpGroup', 'who' => 'manager', 'only' => null, 'icon' => 'fa-users'],
         'mission-order' => ['method' => 'missionOrder', 'who' => 'member', 'only' => null, 'icon' => 'fa-file-signature'],
+        'minutes' => ['method' => 'minutes', 'who' => 'manager', 'only' => ['FOR'], 'icon' => 'fa-clipboard-check'],
     ];
 
     /** Blank lines kept on a sheet people sign by hand. */
@@ -264,6 +265,57 @@ class EventDocumentService
         }
 
         return $pages;
+    }
+
+    /**
+     * Training minutes (legacy mode 5): each trainee's result and diploma
+     * number, the counts, signed by the section's signatory.
+     *
+     * @return list<array<string, mixed>>
+     */
+    protected function minutes(object $event, ?int $personId): array
+    {
+        $shifts = $this->shifts($event);
+        $signatory = $this->attestations->signatory((int) $event->S_ID);
+        $people = $this->participants($event, trainers: false);
+        $results = DB::table('personnel_formation')->where('E_CODE', $event->E_CODE)->get(['P_ID', 'PF_ADMIS', 'PF_DIPLOME'])->keyBy('P_ID');
+        $admitted = 0;
+        $failed = 0;
+
+        $rows = $people->map(function ($p) use ($results, &$admitted, &$failed): array {
+            $result = $results->get($p->P_ID);
+            if ($result === null) {
+                $label = '—';
+            } elseif ((int) $result->PF_ADMIS === 1) {
+                $label = __('event_documents.minutes.admitted');
+                $admitted++;
+            } else {
+                $label = __('event_documents.minutes.failed');
+                $failed++;
+            }
+
+            return [
+                $this->name($p),
+                $p->P_BIRTHDATE ? Carbon::parse($p->P_BIRTHDATE)->format('d/m/Y') : '',
+                $label,
+                (string) ($result->PF_DIPLOME ?? ''),
+            ];
+        })->all();
+
+        return [[
+            'title' => __('event_documents.minutes.title'),
+            'subtitle' => $this->heading($event),
+            'info' => $this->info($event, $shifts),
+            'table' => [
+                'headers' => [__('event_documents.col_name'), __('event_documents.col_born'), __('event_documents.minutes.result'), __('event_documents.minutes.diploma')],
+                'widths' => [4.5, 2.2, 2.5, 3.5],
+                'rows' => $rows,
+            ],
+            'paragraphs' => [__('event_documents.minutes.counts', ['trainees' => count($rows), 'admitted' => $admitted, 'failed' => $failed])],
+            'placeDate' => __('attestation.done_at', ['city' => $signatory['city'], 'date' => now()->format('d/m/Y')]),
+            'signatory' => $signatory['lines'],
+            'reference' => $this->reference($event),
+        ]];
     }
 
     // ── Building blocks (shared by every document) ───────────────────────────

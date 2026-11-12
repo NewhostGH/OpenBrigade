@@ -35,6 +35,7 @@ beforeEach(function () {
         $t->string('EH_FIN')->nullable();
     });
     Schema::create('evenement_participation', fn ($t) => [$t->integer('E_CODE'), $t->integer('P_ID'), $t->integer('TP_ID')->default(0)]);
+    Schema::create('personnel_formation', fn ($t) => [$t->integer('P_ID'), $t->integer('E_CODE'), $t->integer('PF_ADMIS')->default(1), $t->string('PF_DIPLOME')->nullable()]);
     Schema::create('evenement_chef', fn ($t) => [$t->integer('E_CODE'), $t->integer('E_CHEF')]);
     Schema::create('type_participation', fn ($t) => [$t->integer('TP_ID')->primary(), $t->integer('INSTRUCTOR')->default(0), $t->string('TP_LIBELLE')->nullable()]);
     Schema::create('type_evenement', fn ($t) => [$t->string('TE_CODE')->primary(), $t->string('TE_LIBELLE')]);
@@ -87,7 +88,7 @@ beforeEach(function () {
 });
 
 afterEach(function () {
-    foreach (['evenement', 'evenement_horaire', 'evenement_participation', 'evenement_chef', 'type_participation', 'type_evenement', 'pompier', 'section', 'ob_user_assignment', 'ob_group'] as $table) {
+    foreach (['evenement', 'evenement_horaire', 'evenement_participation', 'evenement_chef', 'personnel_formation', 'type_participation', 'type_evenement', 'pompier', 'section', 'ob_user_assignment', 'ob_group'] as $table) {
         Schema::dropIfExists($table);
     }
 });
@@ -154,7 +155,7 @@ test('a manager gets every document, a participant only their own call-up', func
     // The activity responsable, and permission 15 in the section.
     expect($call($as(1), 'attendance')->getStatusCode())->toBe(200)
         ->and($call($as(9, [15]), 'callup')->getData(true)['pages'])->toHaveCount(3)
-        ->and(array_column(EventDocumentController::menu($as(1), documentEvent()), 'kind'))->toBe(['attendance', 'callup', 'trainees', 'callup-group', 'mission-order']);
+        ->and(array_column(EventDocumentController::menu($as(1), documentEvent()), 'kind'))->toBe(['attendance', 'callup', 'trainees', 'callup-group', 'mission-order', 'minutes']);
 
     // A participant: own call-up whatever ?pid= says, no attendance sheet.
     $own = $call($as(2), 'callup', ['pid' => 3])->getData(true);
@@ -211,4 +212,22 @@ test('the mission order is one page per person, and a participant may print thei
         ->and($one['pages'][0]['intro'])->toStartWith('Je soussigné(e), Sophie LAMBERT')
         ->and($one['pages'][0]['paragraphs'][0])->toContain('« PSE1 automne »')
         ->and($one['pages'][0]['signatory'][0])->toBe('Sophie LAMBERT');
+});
+
+test('the training minutes give each trainee a result, a diploma number and the counts', function () {
+    DB::table('personnel_formation')->insert(['P_ID' => 2, 'E_CODE' => 50, 'PF_ADMIS' => 1, 'PF_DIPLOME' => 'D-77']);
+    $page = app(EventDocumentService::class)->document('minutes', documentEvent())['pages'][0];
+
+    expect($page['title'])->toBe('PROCÈS-VERBAL DE FORMATION')
+        ->and($page['table']['rows'])->toBe([
+            ['GIRARD Thomas', '04/05/2000', 'Admis', 'D-77'],
+            ['ROUX Ana', '', '—', ''],
+        ])
+        ->and($page['paragraphs'][0])->toBe('2 stagiaires, 1 admis, 0 ajournés.')
+        ->and($page['signatory'][0])->toBe('Sophie LAMBERT');
+
+    DB::table('personnel_formation')->insert(['P_ID' => 3, 'E_CODE' => 50, 'PF_ADMIS' => 0, 'PF_DIPLOME' => null]);
+    $page = app(EventDocumentService::class)->document('minutes', documentEvent())['pages'][0];
+    expect($page['table']['rows'][1][2])->toBe('Ajourné')
+        ->and($page['paragraphs'][0])->toBe('2 stagiaires, 1 admis, 1 ajournés.');
 });
