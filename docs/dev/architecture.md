@@ -57,7 +57,7 @@ app/
   | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
   | `Auth/AuthService`       | Login against `pompier`, legacy-hash upgrade                                                                                               |
   | `Auth/LdapAuthService`   | LDAP authentication delegation (see [../security/ldap.md](../security/ldap.md))                                                            |
-  | `OrganizationService`   | Organigramme read model: active sections as a tree with chief and member count (`orgTree`)                                                  |
+  | `OrganizationService`   | Organigramme read model: active sections as a tree with chief, member count and member list (`orgTree`)                                                |
   | `NavigationService`      | Render `config/navigation.php`: permission + feature filtering, active entry by route name, role fading                                   |
   | `FeatureService`         | Read/toggle feature-module flags (`ob_feature`), kept in sync with legacy `configuration`                                                  |
   | `DashboardService`       | Aggregate dashboard widget data                                                                                                            |
