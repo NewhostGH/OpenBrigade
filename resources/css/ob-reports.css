@@ -164,6 +164,7 @@
 }
 
 .ob-rdossier-sheet {
+    min-width: 0;
     padding: 1rem 1.1rem;
     border: 1px solid var(--ob-sheet-rule);
     border-radius: 2px;
@@ -185,23 +186,43 @@
 /* ── The query editor on the sheet (H8): panels, one card per row ──────── */
 .ob-rbuilder {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: .9rem;
 }
 
 .ob-rpanel {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: .45rem;
 }
 
-#obReportBuilder {
+.ob-rbuilder-rows {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.4rem;
     margin-top: 1.1rem;
 }
 
 .ob-rtable-out {
+    position: relative;
     display: flex;
+    align-items: flex-end;
     justify-content: flex-end;
+    margin: 0 .75rem -1px;
+    padding: 0 .5rem;
+}
+
+.ob-rtable-out + * {
+    margin-top: 0;
+}
+
+:where(.ob-rtable) .ob-commandbar-wrap {
+    margin-inline: 0;
+}
+
+/* The sheet sits inside a cabinet and a folder: on a phone a row's columns must fit the little width left. */
+:where(.ob-rtable .ob-table-stack) tbody tr {
+    grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
 }
 
 .ob-rtotals {
@@ -230,6 +251,11 @@
     border-radius: 4px;
     background: var(--ob-sheet-bg);
     box-shadow: 0 1px 2px var(--ob-drop);
+}
+
+.ob-rcard > :where(select, input, label),
+.ob-rrow > :where(select, input) {
+    max-width: 100%;
 }
 
 .ob-rcard > label,
@@ -261,6 +287,11 @@
 .ob-radd {
     justify-self: start;
     margin-top: .25rem;
+}
+
+.ob-rcard > :where(.btn-group) {
+    flex-wrap: wrap;
+    max-width: 100%;
 }
 
 .ob-rlimit {

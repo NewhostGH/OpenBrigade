@@ -149,7 +149,7 @@
                 </section>
 
                 {{-- 2-5. Fields, filters, grouping, sorting: rows drawn by ob-report-builder.js --}}
-                <div id="obReportBuilder"></div>
+                <div id="obReportBuilder" class="ob-rbuilder-rows"></div>
                 <script type="application/json" id="obReportBlueprint">{!! json_encode($blueprint, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 
                 <div class="d-flex flex-wrap gap-2 align-items-center mt-3">
