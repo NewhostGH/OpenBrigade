@@ -512,11 +512,11 @@
         color: var(--ob-red-ink);
     }
 
-    /* The desk part of the right leaf: open sheets lie side by side. */
+    /* Open sheets lie one under the other, each beside its own divider. */
     .ob-casefile-pages,
     .ob-casefile-stack {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
+        grid-template-columns: minmax(0, 1fr);
         gap: 1.4rem;
         align-items: start;
     }

@@ -495,6 +495,12 @@ test('W11 member: the secretariat edits a member and the change shows on the pro
         await expect(page.locator('[data-folder-pane="info"]')).toBeHidden();
     } else {
         await expect(page.locator('[data-folder-pane="info"]')).toBeVisible();
+        // Under Informations, the Cotisations divider sits level with the top of its sheet.
+        await expect.poll(async () => {
+            const tabTop = (await page.locator('.ob-casefile-divider[data-folder="cotisations"]').boundingBox())?.y ?? 0;
+            const sheetTop = (await page.locator('[data-folder-pane="cotisations"]').boundingBox())?.y ?? 0;
+            return Math.abs(tabTop - sheetTop);
+        }).toBeLessThan(6);
         await page.locator('.ob-casefile-divider[data-folder="info"]').click();
         await expect(page.locator('[data-folder-pane="info"]')).toBeHidden();
         await expect(page.locator('[data-folder-pane="cotisations"]')).toBeVisible();

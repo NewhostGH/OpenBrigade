@@ -15,8 +15,31 @@ export function initCasefile(root) {
     const memo = `ob-casefile:${location.pathname}`;
     const all = root.querySelector('[data-casefile-all]');
     let before = null; // sheets open before « Tout » was pressed
-    // A narrow folder shows one sheet at a time, as views.
-    const single = () => root.offsetWidth < 820;
+    const index = root.querySelector('[role="tablist"]');
+    // Dividers along the top (narrow folder, ob-personnel.css) = views, one sheet
+    // at a time; dividers down the side = several sheets can lie open.
+    const single = () => getComputedStyle(index).flexDirection === 'row';
+
+    // Each open sheet's divider sits level with the top of its sheet; closed
+    // dividers file in right after the one before them.
+    const align = () => {
+        const items = [...index.children];
+        items.forEach((t) => { t.style.marginTop = ''; });
+        if (single()) return;
+        const base = index.getBoundingClientRect().top;
+        let cursor = null;
+        items.forEach((t) => {
+            const r = t.getBoundingClientRect();
+            const natural = r.top - base;
+            if (cursor === null) cursor = natural;
+            const p = t.dataset.folder ? pane(t.dataset.folder) : null;
+            const want = p && !p.hidden ? Math.max(cursor, p.getBoundingClientRect().top - base) : cursor;
+            // Earlier dividers already moved this one: `natural` includes their shift.
+            const shift = Math.max(0, Math.round(want - natural));
+            if (shift > 1) t.style.marginTop = `${shift - 1}px`;
+            cursor = natural + shift + r.height - 1;
+        });
+    };
     const openKeys = () => tabs.filter((t) => t.classList.contains('active')).map((t) => t.dataset.folder);
 
     const show = (key, on) => {
@@ -34,6 +57,7 @@ export function initCasefile(root) {
         all?.setAttribute('aria-selected', on ? 'true' : 'false');
     };
     const remember = () => {
+        requestAnimationFrame(align);
         root.classList.toggle('is-alone', openKeys().length === 1);
         root.classList.toggle('is-single', single());
         if (useHash) history.replaceState(null, '', `#${openKeys().join(',')}`);
@@ -137,6 +161,7 @@ export function initCasefile(root) {
     root.classList.toggle('is-alone', openKeys().length === 1);
     root.classList.toggle('is-single', single());
     new ResizeObserver(() => {
+        requestAnimationFrame(align);
         if (single() && openKeys().length > 1) {
             only(openKeys().slice(0, 1));
             before = null;
@@ -144,6 +169,9 @@ export function initCasefile(root) {
         }
         root.classList.toggle('is-single', single());
     }).observe(root);
+    const pages = root.querySelector('.ob-casefile-pages');
+    if (pages) new ResizeObserver(() => requestAnimationFrame(align)).observe(pages);
+    requestAnimationFrame(align);
     window.addEventListener('hashchange', () => {
         fromHash();
         root.classList.toggle('is-alone', openKeys().length === 1);
