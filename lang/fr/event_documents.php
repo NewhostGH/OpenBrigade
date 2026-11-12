@@ -32,4 +32,12 @@ return [
         'birthplace' => 'Lieu de naissance',
         'section' => 'Section',
     ],
+    'callup-group' => [
+        'label' => 'Convocation collective (PDF)',
+        'file' => 'convocation-collective',
+        'title' => 'CONVOCATION COLLECTIVE',
+        'body' => 'Les personnes suivantes sont convoquées à l\'activité ci-dessus.',
+        'phone' => 'Téléphone',
+        'function' => 'Fonction',
+    ],
 ];

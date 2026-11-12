@@ -36,7 +36,7 @@ beforeEach(function () {
     });
     Schema::create('evenement_participation', fn ($t) => [$t->integer('E_CODE'), $t->integer('P_ID'), $t->integer('TP_ID')->default(0)]);
     Schema::create('evenement_chef', fn ($t) => [$t->integer('E_CODE'), $t->integer('E_CHEF')]);
-    Schema::create('type_participation', fn ($t) => [$t->integer('TP_ID')->primary(), $t->integer('INSTRUCTOR')->default(0)]);
+    Schema::create('type_participation', fn ($t) => [$t->integer('TP_ID')->primary(), $t->integer('INSTRUCTOR')->default(0), $t->string('TP_LIBELLE')->nullable()]);
     Schema::create('type_evenement', fn ($t) => [$t->string('TE_CODE')->primary(), $t->string('TE_LIBELLE')]);
     Schema::create('pompier', function ($t): void {
         $t->integer('P_ID')->primary();
@@ -68,7 +68,7 @@ beforeEach(function () {
     DB::table('ob_group')->insert(['id' => 1020, 'name' => 'Chef de section', 'kind' => 'role']);
     DB::table('ob_user_assignment')->insert(['person_id' => 1, 'section_id' => 10, 'group_id' => 1020]);
     DB::table('type_evenement')->insert(['TE_CODE' => 'FOR', 'TE_LIBELLE' => 'Formation']);
-    DB::table('type_participation')->insert(['TP_ID' => 2, 'INSTRUCTOR' => 1]);
+    DB::table('type_participation')->insert([['TP_ID' => 0, 'INSTRUCTOR' => 0, 'TP_LIBELLE' => null], ['TP_ID' => 2, 'INSTRUCTOR' => 1, 'TP_LIBELLE' => 'Formateur']]);
     DB::table('pompier')->insert([
         ['P_ID' => 1, 'P_NOM' => 'Lambert', 'P_PRENOM' => 'Sophie', 'P_BIRTHDATE' => null, 'P_BIRTHPLACE' => null, 'P_PHONE' => '06 11 22 33 44', 'P_ADDRESS' => null, 'P_ZIP_CODE' => null, 'P_CITY' => null],
         ['P_ID' => 2, 'P_NOM' => 'Girard', 'P_PRENOM' => 'Thomas', 'P_BIRTHDATE' => '2000-05-04', 'P_BIRTHPLACE' => 'Lyon', 'P_PHONE' => null, 'P_ADDRESS' => '3 rue Haute', 'P_ZIP_CODE' => '26000', 'P_CITY' => 'Valence'],
@@ -154,7 +154,7 @@ test('a manager gets every document, a participant only their own call-up', func
     // The activity responsable, and permission 15 in the section.
     expect($call($as(1), 'attendance')->getStatusCode())->toBe(200)
         ->and($call($as(9, [15]), 'callup')->getData(true)['pages'])->toHaveCount(3)
-        ->and(array_column(EventDocumentController::menu($as(1), documentEvent()), 'kind'))->toBe(['attendance', 'callup', 'trainees']);
+        ->and(array_column(EventDocumentController::menu($as(1), documentEvent()), 'kind'))->toBe(['attendance', 'callup', 'trainees', 'callup-group']);
 
     // A participant: own call-up whatever ?pid= says, no attendance sheet.
     $own = $call($as(2), 'callup', ['pid' => 3])->getData(true);
@@ -179,5 +179,21 @@ test('the trainee list has one line per trainee, no blank line, and is offered f
         ]);
 
     DB::table('evenement')->where('E_CODE', 50)->update(['TE_CODE' => 'DPS']);
-    expect($service->kinds(documentEvent()))->toBe(['attendance', 'callup']);
+    expect($service->kinds(documentEvent()))->toBe(['attendance', 'callup', 'callup-group']);
+});
+
+test('the group call-up is one page with every person, their phone and function', function () {
+    $data = app(EventDocumentService::class)->document('callup-group', documentEvent());
+    $page = $data['pages'][0];
+
+    expect($data['pages'])->toHaveCount(1)
+        ->and($data['filename'])->toBe('convocation-collective-50.pdf')
+        ->and($page['title'])->toBe('CONVOCATION COLLECTIVE')
+        ->and($page['table']['headers'])->toBe(['Nom Prénom', 'Téléphone', 'Fonction'])
+        ->and($page['table']['rows'])->toBe([
+            ['GIRARD Thomas', '', ''],
+            ['LAMBERT Sophie', '06 11 22 33 44', 'Formateur'],
+            ['ROUX Ana', '', ''],
+        ])
+        ->and($page['signatory'][0])->toBe('Sophie LAMBERT');
 });

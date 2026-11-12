@@ -47,6 +47,7 @@ class EventDocumentService
         'attendance' => ['method' => 'attendance', 'who' => 'manager', 'only' => null, 'icon' => 'fa-signature'],
         'callup' => ['method' => 'callUp', 'who' => 'member', 'only' => null, 'icon' => 'fa-envelope-open-text'],
         'trainees' => ['method' => 'trainees', 'who' => 'manager', 'only' => ['FOR'], 'icon' => 'fa-user-graduate'],
+        'callup-group' => ['method' => 'callUpGroup', 'who' => 'manager', 'only' => null, 'icon' => 'fa-users'],
     ];
 
     /** Blank lines kept on a sheet people sign by hand. */
@@ -165,6 +166,42 @@ class EventDocumentService
         }
 
         return $pages;
+    }
+
+    /**
+     * Group call-up (legacy mode 15): one page naming everyone convened, with
+     * their phone and their function in the activity.
+     *
+     * @return list<array<string, mixed>>
+     */
+    protected function callUpGroup(object $event, ?int $personId): array
+    {
+        $shifts = $this->shifts($event);
+        $signatory = $this->attestations->signatory((int) $event->S_ID);
+        $functions = DB::table('evenement_participation as ep')
+            ->join('type_participation as tp', 'tp.TP_ID', '=', 'ep.TP_ID')
+            ->where('ep.E_CODE', $event->E_CODE)
+            ->orderBy('ep.TP_ID')
+            ->pluck('tp.TP_LIBELLE', 'ep.P_ID');
+
+        return [[
+            'title' => __('event_documents.callup-group.title'),
+            'subtitle' => $this->heading($event),
+            'info' => $this->info($event, $shifts),
+            'paragraphs' => [__('event_documents.callup-group.body')],
+            'table' => [
+                'headers' => [__('event_documents.col_name'), __('event_documents.callup-group.phone'), __('event_documents.callup-group.function')],
+                'widths' => [5, 3, 4],
+                'rows' => $this->participants($event)->map(fn ($p) => [
+                    $this->name($p),
+                    (string) ($p->P_PHONE ?? ''),
+                    (string) ($functions[$p->P_ID] ?? ''),
+                ])->all(),
+            ],
+            'placeDate' => __('attestation.done_at', ['city' => $signatory['city'], 'date' => now()->format('d/m/Y')]),
+            'signatory' => $signatory['lines'],
+            'reference' => $this->reference($event),
+        ]];
     }
 
     /**
