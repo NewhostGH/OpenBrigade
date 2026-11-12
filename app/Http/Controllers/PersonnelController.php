@@ -110,8 +110,8 @@ class PersonnelController extends Controller
         $search = trim((string) $request->string('q'));
         $items = $this->searchByText($this->buildFilteredQuery($request), $search)
             ->orderBy('P_NOM')
-            ->with(['section'])
-            ->select(['P_ID', 'P_PHOTO', 'P_PRENOM', 'P_NOM', 'P_GRADE', 'P_SECTION', 'P_CIVILITE', 'P_SEXE'])
+            ->with(['section', 'groupe'])
+            ->select(['P_ID', 'P_PHOTO', 'P_PRENOM', 'P_NOM', 'GP_ID', 'P_SECTION', 'P_CIVILITE', 'P_SEXE'])
             ->paginate(48)
             ->withQueryString();
 

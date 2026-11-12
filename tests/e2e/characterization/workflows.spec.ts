@@ -855,3 +855,12 @@ test('W25 org chart: a card folds its children and opens its section', async ({ 
     await expect(page).toHaveURL(/\/organization\/sections\/\d+/);
     await context.close();
 });
+
+test('W26 photo directory: a badge opens the member', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.chefCentre);
+    await page.goto('/personnel/photos');
+    const badge = page.locator('a.ob-idbadge').first();
+    await expect(badge).toBeVisible();
+    await Promise.all([page.waitForURL(/\/personnel\/\d+/), badge.click()]);
+    await context.close();
+});

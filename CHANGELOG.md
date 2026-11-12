@@ -27,6 +27,7 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Changed
 
+- Trombinoscope: members are photo ID badges (punched slot, photo, name, section, role) on a grid.
 - Absences: the start and end hours appear only when « Heures » is chosen.
 - Lists: the « Actions » panel opens above the footer, so « Modifier la sélection » is no longer cut off (and unclickable) on a short list.
 - Absences: the status column shows a stamp (Validé, Refusé, En attente) and the declaration form is a request slip with a perforated top edge.
