@@ -1689,6 +1689,8 @@ class PersonnelController extends Controller
 
         return view('personnel.form', [
             'personnel' => null,
+            'company' => null,
+            'participationCount' => 0,
             'sections' => $this->visibleSections(),
             'companies' => $companies,
             'allPersonnel' => $allPersonnel,
@@ -1880,8 +1882,17 @@ class PersonnelController extends Controller
             ->orderBy('P_NOM')->orderBy('P_PRENOM')
             ->get(['P_ID', 'P_NOM', 'P_PRENOM', 'P_PHONE', 'P_EMAIL']);
 
+        // Cover sheet (shared with the show page): same company and activity count.
+        $company = $personnel->C_ID ? $companies->firstWhere('C_ID', $personnel->C_ID) : null;
+        $participationCount = min(50, DB::table('evenement_participation as ep')
+            ->join('evenement as e', 'ep.E_CODE', '=', 'e.E_CODE')
+            ->where('ep.P_ID', $personnel->P_ID)
+            ->count());
+
         return view('personnel.form', [
             'personnel' => $personnel,
+            'company' => $company,
+            'participationCount' => $participationCount,
             'sections' => $this->visibleSections(),
             'companies' => $companies,
             'allPersonnel' => $allPersonnel,

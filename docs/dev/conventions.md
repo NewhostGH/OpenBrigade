@@ -334,7 +334,9 @@ private function fooColumns(): array
   submit button or link (never inline `onsubmit="return confirm(...)"`, which breaks on
   apostrophes). A plain trash button is `<x-ob-delete-button :action="…" :confirm="…"/>`.
 - For 4+ sections, make the page a dossier: `<x-ob-drawer :local="true" :hash="true">` with one
-  `data-folder-pane` per section, as in `personnel/show.blade.php` and `event/show.blade.php`.
+  `data-folder-pane` per section, as in `event/show.blade.php`. The member file
+  (`personnel/show` and `personnel/form`) is a case file instead: `.ob-casefile*` in
+  `ob-personnel.css`, shared cover `personnel/_casefile-cover.blade.php`, `--ob-file-*` tokens.
 - Inline create/edit uses Bootstrap modals (same pattern as the qualification /
   cotisation modals on `personnel/show.blade.php`).
 

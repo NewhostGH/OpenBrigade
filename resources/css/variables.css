@@ -179,6 +179,19 @@
         --ob-manila: linear-gradient(#f3dfa8, #e8cf8a);
         --ob-manila-edge: #c9a95c;
         --ob-manila-ink: #4a3d1c;
+
+        /* Member case file (ob-personnel.css): buff folder, typed paper, slate form ink. */
+        --ob-file-folder: linear-gradient(170deg, #f2e6c4, #eadbb0 70%, #e6d6a8);
+        --ob-file-folder-edge: #cdb67a;
+        --ob-file-tab: #f3f1ea;
+        --ob-file-tab-ink: #3a3f4a;
+        --ob-file-paper: #fdfcf7;
+        --ob-file-paper-under: #efece4;
+        --ob-file-type: #1f2329;
+        --ob-file-label: #4f5868;
+        --ob-file-rule: #d9d6cc;
+        --ob-file-accent: #8a2f28;
+        --ob-typewriter-font: "Courier Prime", "Courier New", courier, monospace;
         --ob-pressboard: linear-gradient(#f3f5f8, #e4e8ee);
         --ob-pressboard-edge: #c3cad3;
         --ob-pressboard-ink: #2b3445;
@@ -355,6 +368,17 @@
         --ob-manila: linear-gradient(#6d5f3d, #5c5033);
         --ob-manila-edge: #463c25;
         --ob-manila-ink: #f1e6c4;
+        --ob-file-folder: linear-gradient(170deg, #4a4538, #403b2f 70%, #3b362b);
+        --ob-file-folder-edge: #29251c;
+        --ob-file-tab: #2d3138;
+        --ob-file-tab-ink: #d9dee6;
+        --ob-file-paper: #262a31;
+        --ob-file-paper-under: #1f2329;
+        --ob-file-type: #eceff4;
+        --ob-file-label: #b5bfce;
+        --ob-file-rule: rgb(236 239 244 / 18%);
+        --ob-file-accent: #f0978b;
+        --ob-typewriter-font: "Courier Prime", "Courier New", courier, monospace;
         --ob-pressboard: linear-gradient(#30353e, #282c34);
         --ob-pressboard-edge: #1a1d22;
         --ob-pressboard-ink: #dfe4ea;

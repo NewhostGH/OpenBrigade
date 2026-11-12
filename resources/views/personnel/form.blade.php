@@ -22,26 +22,17 @@
     }
 @endphp
 
-<x-ob-breadcrumb :items="$breadcrumb"/>
+<x-ob-pagebar :items="$breadcrumb">
+    @if ($isEdit)
+        <a href="{{ route('personnel.show', $personnel) }}" class="btn btn-sm btn-outline-secondary">
+            <i class="fas fa-eye me-1" aria-hidden="true"></i>{{ __('personnel.btn_voir_fiche') }}
+        </a>
+    @endif
+</x-ob-pagebar>
 
-<div class="mx-3 mt-3">
-<div class="ob-widget-card">
-
-    <div class="ob-widget-card-header">
-        <div class="ob-widget-card-title">
-            <i class="fas fa-{{ $isEdit ? 'edit' : 'user-plus' }}"></i>
-            {{ $isEdit
-                ? __('personnel.form_edit_title', ['name' => strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM])
-                : __('personnel.form_new_title') }}
-        </div>
-        @if ($isEdit)
-            <a href="{{ route('personnel.show', $personnel) }}" class="btn btn-sm btn-outline-secondary">
-                <i class="fas fa-eye me-1"></i> {{ __('personnel.btn_voir_fiche') }}
-            </a>
-        @endif
-    </div>
-
-    <div class="ob-widget-card-body">
+<div class="mx-2 mx-sm-3 mt-3 ob-casefile">
+<div class="ob-casefile-tab" aria-hidden="true">{{ $isEdit ? __('personnel.casefile_tab', ['code' => $personnel->P_CODE]) : __('personnel.casefile_new') }}</div>
+<div class="ob-casefile-folder">
 
     <form method="POST"
           action="{{ $isEdit ? route('personnel.update', $personnel) : route('personnel.store') }}"
@@ -49,64 +40,23 @@
         @csrf
         @if ($isEdit) @method('PATCH') @endif
 
-        <div class="d-flex gap-4 align-items-flex-start flex-wrap">
+        @include('personnel._casefile-cover', ['editing' => true])
 
-            {{-- ── Photo column ──────────────────────────────────── --}}
-            <div style="flex: 0 0 130px;">
-                <div style="width:120px; height:120px; border-radius:var(--ob-radius-sm); overflow:hidden;
-                            border:2px solid var(--ob-surface-border); cursor:pointer; position:relative;
-                            background:var(--ob-stripe);"
-                     onclick="document.getElementById('photo_upload').click()">
-                    <img id="photoPreview"
-                         src="{{ $isEdit ? $personnel->getAvatarUrl() : asset('images/autre.png') }}"
-                         alt="{{ __('personnel.photo_alt', ['name' => $isEdit ? $personnel->P_NOM . ' ' . $personnel->P_PRENOM : '']) }}"
-                         style="width:100%; height:100%; object-fit:cover; display:block;">
-                    <div id="photoOverlay"
-                         style="position:absolute; inset:0; background:rgba(0,0,0,.45); color:#fff;
-                                font-size:11px; display:flex; flex-direction:column;
-                                align-items:center; justify-content:center; gap:4px;
-                                opacity:0; transition:opacity .15s;">
-                        <i class="fas fa-camera fa-lg"></i><span>{{ __('personnel.photo_change_label') }}</span>
-                    </div>
-                </div>
-                <input type="file" id="photo_upload" name="photo_upload" accept="image/*" class="d-none"
-                       onchange="previewPhoto(this)">
-                <p class="text-center mt-1" style="font-size:0.7rem; color:var(--ob-muted);">
-                    {{ __('personnel.photo_click_label') }}<br>{{ __('personnel.photo_format_hint') }}
-                </p>
-                @error('photo_upload')
-                    <p class="text-danger" style="font-size:0.75rem;">{{ $message }}</p>
-                @enderror
-            </div>
+        <div class="ob-casefile-drawer">
 
-            {{-- ── Form column ───────────────────────────────────── --}}
-            <div style="flex: 1 1 500px; min-width: 0;">
+        <nav class="ob-casefile-index" role="tablist">
+            @foreach (['identite', 'contact', 'urgence', 'autres', 'acces'] as $tabKey)
+                <button class="ob-casefile-divider {{ $loop->first ? 'active' : '' }}" data-bs-toggle="tab"
+                        data-bs-target="#tab-{{ $tabKey }}" type="button" role="tab">
+                    {{ __('personnel.tab_'.$tabKey) }}
+                </button>
+            @endforeach
+        </nav>
 
-                {{-- Tabs --}}
-                <nav class="ob-subnav" role="tablist">
-                    <button class="ob-subnav-tab active" data-bs-toggle="tab"
-                            data-bs-target="#tab-identite" type="button" role="tab">
-                        <i class="fas fa-user me-1"></i> {{ __('personnel.tab_identite') }}
-                    </button>
-                    <button class="ob-subnav-tab" data-bs-toggle="tab"
-                            data-bs-target="#tab-contact" type="button" role="tab">
-                        <i class="fas fa-address-card me-1"></i> {{ __('personnel.tab_contact') }}
-                    </button>
-                    <button class="ob-subnav-tab" data-bs-toggle="tab"
-                            data-bs-target="#tab-urgence" type="button" role="tab">
-                        <i class="fas fa-phone-alt me-1"></i> {{ __('personnel.tab_urgence') }}
-                    </button>
-                    <button class="ob-subnav-tab" data-bs-toggle="tab"
-                            data-bs-target="#tab-autres" type="button" role="tab">
-                        <i class="fas fa-info-circle me-1"></i> {{ __('personnel.tab_autres') }}
-                    </button>
-                    <button class="ob-subnav-tab" data-bs-toggle="tab"
-                            data-bs-target="#tab-acces" type="button" role="tab">
-                        <i class="fas fa-shield-alt me-1"></i> {{ __('personnel.tab_acces') }}
-                    </button>
-                </nav>
+        <div class="ob-casefile-pages ob-casefile-edit">
+            <div>
 
-                <div class="tab-content pt-3">
+                <div class="tab-content">
 
                     {{-- ── Tab: Identité ─────────────────────────── --}}
                     <div class="tab-pane fade show active" id="tab-identite">
@@ -739,12 +689,12 @@
                 </div>
 
             </div>{{-- /form column --}}
-        </div>{{-- /flex row --}}
+        </div>{{-- /pages --}}
+        </div>{{-- /drawer --}}
     </form>
 
-    </div>{{-- /ob-widget-card-body --}}
-</div>{{-- /ob-widget-card --}}
-</div>{{-- /mx-3 mt-3 --}}
+</div>{{-- /folder --}}
+</div>{{-- /casefile --}}
 
 @endsection
 

@@ -176,4 +176,353 @@
         max-width: 100%;
         height: auto;
     }
+
+    /*
+     * Member file as a personnel case file (personnel/show, personnel/form): a kraft
+     * folder holding typed sheets (photo clipped on, form lines), with buff index
+     * tabs on the right edge. Hooks of the local drawer (ob-objects.js):
+     * [data-ob-drawer], .ob-folder, [data-folder], [data-folder-pane].
+     */
+    .ob-casefile {
+        position: relative;
+        padding-top: 1.8rem;
+        font-family: var(--ob-typewriter-font);
+    }
+
+    .ob-casefile-tab {
+        position: absolute;
+        top: 0;
+        left: 1.6rem;
+        min-width: 11rem;
+        padding: 0.35rem 1.2rem 0.25rem;
+        border: 1px solid var(--ob-file-folder-edge);
+        border-bottom: 0;
+        border-radius: 10px 10px 0 0;
+        background: var(--ob-file-folder);
+        color: var(--ob-file-tab-ink);
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        isolation: isolate;
+    }
+
+    .ob-casefile-tab::after {
+        content: "";
+        position: absolute;
+        inset: 0.3rem 0.7rem 0.25rem;
+        z-index: -1;
+        border: 1px solid var(--ob-file-rule);
+        background: var(--ob-file-paper);
+    }
+
+    .ob-casefile-folder {
+        padding: 1.1rem 1.1rem 1.4rem;
+        border: 1px solid var(--ob-file-folder-edge);
+        border-radius: 0 10px 10px;
+        background: var(--ob-file-folder);
+        box-shadow: inset 0 1px 0 var(--ob-highlight), 0 16px 24px -14px var(--ob-drop);
+        color: var(--ob-file-tab-ink);
+    }
+
+    .ob-casefile-cover,
+    .ob-casefile-pages {
+        border: 1px solid var(--ob-file-rule);
+        background: var(--ob-file-paper);
+        box-shadow: 2px 3px 0 -1px var(--ob-file-paper-under), 4px 6px 0 -2px var(--ob-file-rule), 0 6px 12px -8px var(--ob-drop);
+        color: var(--ob-file-type);
+    }
+
+    .ob-casefile-cover {
+        position: relative;
+        margin-bottom: 1.2rem;
+        padding: 1.6rem 1.6rem 1.3rem;
+    }
+
+    /* Two-prong fastener punched through the top of the cover sheet. */
+    .ob-casefile-cover::before {
+        content: "";
+        position: absolute;
+        top: 0.45rem;
+        left: 50%;
+        width: 5.5rem;
+        height: 0.5rem;
+        translate: -50% 0;
+        background:
+            radial-gradient(circle at 0.25rem 50%, var(--ob-file-folder-edge) 0 0.2rem, transparent 0.22rem),
+            radial-gradient(circle at calc(100% - 0.25rem) 50%, var(--ob-file-folder-edge) 0 0.2rem, transparent 0.22rem),
+            linear-gradient(var(--ob-clip-metal), var(--ob-clip-metal)) center / calc(100% - 0.5rem) 2px no-repeat;
+    }
+
+    .ob-casefile-name {
+        display: block;
+        margin: 0 0 0.9rem;
+        padding-bottom: 0.3rem;
+        border-bottom: 2px solid var(--ob-file-accent);
+        color: var(--ob-file-type);
+        font-family: var(--ob-typewriter-font);
+        font-size: 1.4rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+    }
+
+    .ob-casefile-fields {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.4rem 1.1rem;
+        align-items: baseline;
+        font-size: var(--font-size-sm);
+    }
+
+    .ob-casefile-fields dt,
+    .ob-casefile-cover .ob-pers-stat-label,
+    .ob-casefile-edit .form-label {
+        color: var(--ob-file-label);
+        font-family: var(--ob-typewriter-font);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .ob-casefile-fields dd {
+        margin: 0;
+        padding-bottom: 0.1rem;
+        border-bottom: 1px dotted var(--ob-file-rule);
+        color: var(--ob-file-type);
+        font-weight: 700;
+    }
+
+    .ob-casefile-photo {
+        position: relative;
+        width: 7.6rem;
+        padding: 0.45rem 0.45rem 1.4rem;
+        border: 1px solid var(--ob-file-rule);
+        background: var(--ob-file-paper);
+        box-shadow: 0 6px 10px -6px var(--ob-drop);
+        rotate: -2.5deg;
+    }
+
+    .ob-casefile-photo img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        filter: sepia(0.15);
+    }
+
+    .ob-casefile-clip {
+        position: absolute;
+        top: -1rem;
+        left: 30%;
+        color: var(--ob-clip-metal);
+        font-size: 2.1rem;
+        rotate: 12deg;
+        filter: drop-shadow(0 2px 1px var(--ob-drop));
+    }
+
+    .ob-casefile-cover .ob-pers-stat {
+        border: 1px solid var(--ob-file-rule);
+        border-top: 3px double var(--ob-file-label);
+        border-radius: 0;
+        background: transparent;
+    }
+
+    .ob-casefile-cover .ob-pers-stat-value {
+        color: var(--ob-file-type);
+        font-family: var(--ob-typewriter-font);
+    }
+
+    .ob-casefile-cover .ob-pers-stat-danger .ob-pers-stat-value {
+        color: var(--ob-file-accent);
+    }
+
+    .ob-casefile-drawer {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: start;
+    }
+
+    .ob-casefile-index {
+        z-index: 1;
+        display: flex;
+        grid-column: 2;
+        grid-row: 1;
+        flex-direction: column;
+        gap: 0.2rem;
+        margin-left: -1px;
+        padding-top: 0.8rem;
+    }
+
+    /* Index dividers: paper sheets filed under the page, their tabs sticking out. */
+    .ob-casefile-divider {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        min-width: 9.5rem;
+        padding: 0.5rem 0.9rem 0.45rem 0.8rem;
+        border: 1px solid var(--ob-file-rule);
+        border-left: 0;
+        border-radius: 0 4px 4px 0;
+        background: var(--ob-file-tab);
+        box-shadow: 2px 1px 0 -1px var(--ob-file-paper-under), 0 2px 3px -2px var(--ob-drop);
+        color: var(--ob-file-label);
+        font: 700 0.74rem/1.2 var(--ob-typewriter-font);
+        text-align: left;
+        white-space: nowrap;
+        transition: translate 180ms ease-out;
+    }
+
+    .ob-casefile-divider:hover {
+        translate: 0.2rem 0;
+        color: var(--ob-file-type);
+    }
+
+    .ob-casefile-divider.active {
+        z-index: 2;
+        translate: -2px 0;
+        background: var(--ob-file-paper);
+        box-shadow: 2px 2px 3px -2px var(--ob-drop);
+        color: var(--ob-file-type);
+    }
+
+    .ob-casefile-count {
+        font-weight: 400;
+    }
+
+    .ob-casefile-count::before {
+        content: "(";
+    }
+
+    .ob-casefile-count::after {
+        content: ")";
+    }
+
+    .ob-casefile-pages {
+        grid-column: 1;
+        grid-row: 1;
+        min-height: 20rem;
+        padding: 1.2rem 1.4rem;
+        border-radius: 0;
+        font-family: var(--ob-font);
+    }
+
+    .ob-casefile-pages .ob-widget-card {
+        margin-bottom: 1.2rem;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        backdrop-filter: none;
+        color: inherit;
+    }
+
+    .ob-casefile-pages .ob-widget-card-header {
+        padding-inline: 0;
+        border-bottom: 2px solid var(--ob-file-accent);
+        background: transparent;
+        color: var(--ob-file-type);
+        text-shadow: none;
+    }
+
+    .ob-casefile-pages .ob-widget-card-title {
+        font-family: var(--ob-typewriter-font);
+        font-size: 0.85rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .ob-casefile-pages .ob-widget-card-title i {
+        color: var(--ob-file-label);
+    }
+
+    .ob-casefile-pages .ob-widget-card-body {
+        padding-inline: 0;
+    }
+
+    .ob-casefile-pages :where(dt, th) {
+        color: var(--ob-file-label);
+    }
+
+    /* Edit form: the same folder and cover; the photo is the upload control. */
+    .ob-casefile-photo-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+        background: color-mix(in srgb, var(--ob-file-type) 55%, transparent);
+        color: var(--ob-file-paper);
+        font-size: 0.7rem;
+        opacity: 0;
+        transition: opacity 150ms ease-out;
+    }
+
+    .ob-casefile-photo-hint {
+        width: 7.6rem;
+        margin: 0.6rem 0 0;
+        color: var(--ob-file-label);
+        font-size: 0.68rem;
+        text-align: center;
+    }
+
+    .ob-casefile-frame {
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+    }
+
+    .ob-casefile-edit :where(.form-control, .form-select) {
+        border-width: 0 0 1px;
+        border-color: var(--ob-file-rule);
+        border-radius: 0;
+        background-color: transparent;
+        color: var(--ob-file-type);
+        font-family: var(--ob-typewriter-font);
+    }
+
+    @container main (width < 900px) {
+        .ob-casefile-drawer {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .ob-casefile-index {
+            grid-column: 1;
+            flex-direction: row;
+            margin: 0 0 -1px;
+            padding: 0 0 0 0.4rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .ob-casefile-pages {
+            grid-row: 2;
+        }
+
+        .ob-casefile-divider {
+            min-width: 0;
+            border: 1px solid var(--ob-file-rule);
+            border-bottom: 0;
+            border-radius: 4px 4px 0 0;
+        }
+
+        .ob-casefile-divider:hover,
+        .ob-casefile-divider.active {
+            translate: 0 0;
+        }
+
+        .ob-casefile-cover {
+            padding: 1.4rem 1rem 1rem;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .ob-casefile-divider,
+        .ob-casefile-photo-overlay {
+            transition: none;
+        }
+    }
 }
