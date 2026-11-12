@@ -46,6 +46,11 @@
         box-shadow: 0 14px 28px -10px var(--ob-drop);
     }
 
+    :where(.ob-timepicker.is-left) .ob-timepicker-panel {
+        right: auto;
+        left: 0;
+    }
+
     .ob-timepicker-panel.is-years {
         grid-template-columns: 9rem;
     }

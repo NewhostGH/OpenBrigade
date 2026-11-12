@@ -44,6 +44,8 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Fixed
 
+- The period picker opens toward the right when its button is near the left edge of the screen (Rapports), so its dates and « Appliquer » are no longer cut off.
+
 - After a session expired with windows open, logging in again opened the window's page without the menu and the windows were lost; the login now returns to the dashboard and the windows come back.
 - Photo albums created from the document library (« Auto-albums », import) stored their pictures where the album page could not read them, so they showed as broken images.
 - Downloads of PDFs, calendars and member exports sent a misspelt `Content-Disposition` header; « Dispositif prévisionnel de secours » had a typo in the organisation settings.
