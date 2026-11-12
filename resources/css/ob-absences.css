@@ -1,0 +1,25 @@
+/* Absences: the declaration form as a request slip with a perforated top edge. */
+@layer pages {
+    .ob-slip {
+        position: relative;
+        max-width: 42rem;
+        padding: 1.75rem 1rem 1rem;
+        background: var(--ob-sheet-bg);
+        border: 1px solid var(--ob-sheet-rule);
+        border-radius: var(--ob-radius-sm);
+        box-shadow: var(--ob-surface-shadow);
+    }
+
+    .ob-slip::before {
+        content: "";
+        position: absolute;
+        inset: 0.5rem 0.5rem auto;
+        height: 6px;
+        background: radial-gradient(circle at 50% 50%, var(--ob-sheet-rule) 2px, transparent 3px) 0 0 / 14px 6px repeat-x;
+    }
+
+    .ob-slip-title {
+        margin: 0 0 1rem;
+        font-size: var(--font-size-lg);
+    }
+}

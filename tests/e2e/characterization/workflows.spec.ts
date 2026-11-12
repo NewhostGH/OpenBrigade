@@ -68,6 +68,7 @@ test('W3 absence: requested by a salaried member, validated by the chief', async
     await chief.page.waitForLoadState('load');
     await chief.page.goto('/unavailability?c[0][f]=statut&c[0][o]=is&c[0][v]=VAL');
     await expect(chief.page.locator('tr', { hasText: 'Morin' }).first()).toBeVisible();
+    await expect(chief.page.locator('.ob-stamp').first()).toBeVisible();
     await chief.context.close();
 });
 
