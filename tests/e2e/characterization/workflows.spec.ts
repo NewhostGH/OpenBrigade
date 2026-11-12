@@ -43,10 +43,14 @@ test('login: wrong password is refused, right one opens the dashboard', async ({
     await expect(page).toHaveURL(/\/dashboard/);
 });
 
-test('W3 absence: requested by a salaried member, validated by the chief', async ({ browser }) => {
+test('W3 absence: requested by a salaried member, validated by the chief', async ({ browser }, testInfo) => {
     // Absences with a validation circuit (CP) are for salaried staff only.
     const member = await as(browser, personas.salarie);
     await member.page.goto('/unavailability/create');
+    await expect(member.page.locator('input[name="heure_debut"]')).toBeHidden();
+    await member.page.locator('label[for="scope-hours"]').click();
+    await expect(member.page.locator('input[name="heure_debut"]')).toBeVisible();
+    await member.page.locator('label[for="scope-full"]').click();
     await member.page.selectOption('select[name="type"]', 'CP');
     await member.page.fill('input[name="debut"]', day(20));
     await member.page.fill('input[name="fin"]', day(22));
@@ -69,6 +73,12 @@ test('W3 absence: requested by a salaried member, validated by the chief', async
     await chief.page.goto('/unavailability?c[0][f]=statut&c[0][o]=is&c[0][v]=VAL');
     await expect(chief.page.locator('tr', { hasText: 'Morin' }).first()).toBeVisible();
     await expect(chief.page.locator('.ob-stamp').first()).toBeVisible();
+    // The « Actions » panel opens above the footer: « Modifier la sélection » is reachable on a short list.
+    if (!testInfo.project.name.includes('phone')) {
+        await chief.page.getByRole('button', { name: /Actions/ }).click();
+        await chief.page.locator('.ob-bulk-edit > summary').click();
+        await expect(chief.page.locator('select[data-ob-bulk-field]')).toBeVisible();
+    }
     await chief.context.close();
 });
 

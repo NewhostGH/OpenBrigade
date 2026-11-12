@@ -69,7 +69,7 @@
 
             <div class="ob-commandbar-left">
                 @if (isset($actions) && trim((string) $actions) !== '')
-                <div class="dropdown ob-commandbar-actions">
+                <div class="dropdown dropup ob-commandbar-actions">
                     <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-bs-toggle="dropdown"
                         data-bs-auto-close="outside" aria-expanded="false">
                         <i class="fas fa-list-check me-1" aria-hidden="true"></i>{{ __('components.mass_actions') }}

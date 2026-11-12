@@ -22,4 +22,9 @@
         margin: 0 0 1rem;
         font-size: var(--font-size-lg);
     }
+
+    /* Hours are asked only for an « Heures » absence. */
+    .ob-slip:where(:has(#scope-hours:not(:checked))) [data-hours-field] {
+        display: none;
+    }
 }

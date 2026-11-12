@@ -27,6 +27,8 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Changed
 
+- Absences: the start and end hours appear only when « Heures » is chosen.
+- Lists: the « Actions » panel opens above the footer, so « Modifier la sélection » is no longer cut off (and unclickable) on a short list.
 - Absences: the status column shows a stamp (Validé, Refusé, En attente) and the declaration form is a request slip with a perforated top edge.
 - Organigramme: the tree is now index cards pinned on a corkboard (section, chief, member count), a card folds its children, « Tout déplier » / « Tout replier » sit in the page bar. Each card lists its members (linked to their file); the image export is gone.
 - Remplacements ▸ « Demander un remplacement » is a carbon-copy slip: numbered boxes (activity, person, period, substitute), answers typed on the lines, the substitute picked among name tags, a stamp to send.
