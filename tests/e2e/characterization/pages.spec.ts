@@ -29,6 +29,11 @@ export const MIGRATED: [string, string, string][] = [
     ...['inscrits', 'equipage', 'moyens', 'renforts', 'options', 'log'].map((tab): [string, string, string] =>
         [`event-show-${tab}`, `/events/960006#${tab}`, personas.chefCentre]),
     ['event-show-member', '/events/960006', personas.membre],
+    // The fully stocked activity (DemoScenarioSeeder::fullActivity): every desk object filled.
+    ['event-show-full', '/events/960008', personas.superadmin],
+    ['event-show-full-victimes', '/events/960008#victimes', personas.superadmin],
+    ['event-show-full-remplacement', '/events/960008#remplacement', personas.superadmin],
+    ['event-edit-full', '/events/960008/edit', personas.superadmin],
     ['event-create', '/events/create', personas.chefCentre],
     ['main-courante', '/main-courante', personas.chefCentre],
     ['main-courante-history', '/main-courante/history', personas.chefCentre],

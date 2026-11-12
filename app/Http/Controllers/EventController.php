@@ -15,6 +15,7 @@ use App\Services\EventBillingService;
 use App\Services\EventConsumableService;
 use App\Services\EventDeletionService;
 use App\Services\EventNotificationService;
+use App\Services\EventOptionService;
 use App\Services\FeatureService;
 use App\Services\GeneralSettingService;
 use App\Services\GeocodingService;
@@ -470,6 +471,23 @@ class EventController extends Controller
             'victimsAllowed' => ($victimEvent = app(VictimService::class)->event((int) $code)) !== null
                 && ((int) $victimEvent->TE_VICTIMES === 1 || (int) $victimEvent->TE_MAIN_COURANTE === 1)
                 && app(VictimService::class)->canView(auth()->user(), $victimEvent),
+            // Victims of the activity (interventions and reception centres), drawn as triage tags on the desk.
+            'deskVictims' => DB::table('victime as v')
+                ->leftJoin('evenement_log as l', 'l.EL_ID', '=', 'v.EL_ID')
+                ->leftJoin('centre_accueil_victime as c', 'c.CAV_ID', '=', 'v.CAV_ID')
+                ->where(fn ($q) => $q->where('l.E_CODE', $code)->orWhere('c.E_CODE', $code))
+                ->orderBy('v.VI_NUMEROTATION')->limit(6)
+                ->get(['v.VI_NUMEROTATION', 'v.VI_NOM', 'v.VI_PRENOM', 'v.VI_DETRESSE_VITALE', 'v.VI_TRANSPORT', 'v.VI_DECEDE']),
+            // Each participant's answers to the registration options, written on the roster.
+            'optionAnswers' => DB::table('evenement_option_choix')->where('E_CODE', $code)->where('EOC_VALUE', '<>', '')
+                ->get(['P_ID', 'EO_ID', 'EOC_VALUE'])->groupBy('P_ID')->map(fn ($rows) => $rows->pluck('EOC_VALUE', 'EO_ID')),
+            // Replacement requests still waiting (neither approved nor rejected), listed on the desk's form.
+            'deskReplacements' => DB::table('remplacement as r')
+                ->leftJoin('pompier as a', 'a.P_ID', '=', 'r.REPLACED')->leftJoin('pompier as b', 'b.P_ID', '=', 'r.SUBSTITUTE')
+                ->leftJoin('evenement_horaire as h', fn ($j) => $j->on('h.E_CODE', '=', 'r.E_CODE')->on('h.EH_ID', '=', 'r.EH_ID'))
+                ->where('r.E_CODE', $code)->where('r.APPROVED', 0)->where('r.REJECTED', 0)
+                ->orderBy('h.EH_DATE_DEBUT')->limit(30)
+                ->get(['a.P_NOM as replaced', 'a.P_PRENOM as replaced_first', 'b.P_NOM as substitute', 'b.P_PRENOM as substitute_first', 'h.EH_DATE_DEBUT', 'h.EH_DEBUT', 'h.EH_FIN', 'r.REQUEST_DATE', 'r.ACCEPTED']),
             'sitacAllowed' => ($sitacEvent = app(SitacService::class)->event((int) $code)) !== null
                 && app(SitacService::class)->applies($sitacEvent) && app(SitacService::class)->canView(auth()->user(), $sitacEvent),
         ]);
@@ -2037,32 +2055,7 @@ class EventController extends Controller
             403
         );
 
-        // Clear existing choices for this participant on this event, then re-insert.
-        DB::table('evenement_option_choix')
-            ->where('E_CODE', $event->E_CODE)->where('P_ID', $pid)->delete();
-
-        $options = DB::table('evenement_option')->where('E_CODE', $event->E_CODE)->get();
-
-        foreach ($options as $opt) {
-            $key = 'O'.$opt->EO_ID;
-            if (! $request->has($key)) {
-                continue;
-            }
-            $value = $request->input($key);
-            if ($value === null || $value === '') {
-                continue;
-            }
-            if ($opt->EO_TYPE === 'dropdown' && (int) $value <= 0) {
-                continue;
-            }
-
-            DB::table('evenement_option_choix')->insert([
-                'E_CODE' => $event->E_CODE,
-                'P_ID' => $pid,
-                'EO_ID' => $opt->EO_ID,
-                'EOC_VALUE' => (string) $value,
-            ]);
-        }
+        app(EventOptionService::class)->saveChoices((int) $event->E_CODE, $pid, $request->all());
 
         return back()->with('success', __('event.flash_choices_saved'));
     }

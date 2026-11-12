@@ -1,0 +1,1142 @@
+/*
+ * Activity desk (D8, x-ob-desk, x-ob-desk-doc, x-ob-desk-pane): an oak
+ * operations desk seen from above. Every document is its own object
+ * (clipboard, pinned map, logbook, telex…) drawing its real content, scattered
+ * at a fixed spot. The desk keeps its shape and scales as one picture
+ * (container units); it can go full screen. Below 1100px it becomes a list of
+ * cards and a document opens full screen. Behaviour in resources/js/ob-desk.js.
+ */
+@layer objects {
+    .ob-desk {
+        position: relative;
+    }
+
+    .ob-desk-mat {
+        position: relative;
+        container-type: inline-size;
+        border: 6px solid var(--ob-desk-wood-edge);
+        border-radius: 10px;
+        background: var(--ob-desk-wood);
+        box-shadow: inset 0 2px 0 rgb(255 255 255 / 18%), inset 0 0 60px rgb(0 0 0 / 25%), 0 14px 30px -18px rgb(0 0 0 / 60%);
+    }
+
+    .ob-desk-fullscreen {
+        position: absolute;
+        inset-block-start: 0.7rem;
+        inset-inline-end: 0.9rem;
+        z-index: 4;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.25rem 0.65rem;
+        border: 1px solid var(--ob-brass-edge);
+        border-radius: 4px;
+        background: var(--ob-brass);
+        color: var(--ob-wood-ink);
+        font-size: var(--font-size-sm);
+        font-weight: 700;
+        box-shadow: 0 3px 5px rgb(0 0 0 / 40%);
+    }
+
+    /* ── A document lying on the desk ────────────────────────────────── */
+    .ob-desk-doc {
+        --tilt: 0deg;
+        position: relative;
+        padding: 0.9em 1em 1em;
+        border-radius: 2px;
+        background: var(--ob-grain), var(--ob-desk-paper);
+        box-shadow: 0 1px 1px rgb(0 0 0 / 25%), 0 1.2em 1.4em -0.8em rgb(0 0 0 / 55%);
+        color: var(--ob-desk-paper-ink);
+        transform: rotate(var(--tilt));
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .ob-desk-doc:hover,
+    .ob-desk-doc:focus-within {
+        z-index: 3;
+        transform: rotate(var(--tilt)) translateY(-0.3em) scale(1.03);
+        box-shadow: 0 2px 2px rgb(0 0 0 / 20%), 0 2.2em 2.4em -1.2em rgb(0 0 0 / 60%);
+    }
+
+    .ob-desk-doc-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5em;
+        margin: 0 1.6em 0.5em 0;
+        font-size: 1.15em;
+        font-weight: 800;
+    }
+
+    /* The title button covers the whole object: anywhere on it lifts it. */
+    .ob-desk-doc-open {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4em;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: start;
+    }
+
+    .ob-desk-doc-open::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+    }
+
+    .ob-desk-doc-open:focus-visible {
+        outline: none;
+    }
+
+    .ob-desk-doc:has(.ob-desk-doc-open:focus-visible) {
+        outline: 3px solid var(--ob-brass-glow);
+        outline-offset: 3px;
+    }
+
+    .ob-desk-doc-count {
+        padding: 0 0.45em;
+        border: 1.5px solid currentcolor;
+        border-radius: 50rem;
+        font-size: 0.85em;
+    }
+
+    .ob-desk-doc-face {
+        font-size: 0.95em;
+        line-height: 1.45;
+    }
+
+    .ob-desk-fold {
+        position: absolute;
+        inset-block-start: 0.5em;
+        inset-inline-end: 0.4em;
+        z-index: 2;
+        padding: 0.1em 0.35em;
+        border: 0;
+        border-radius: 4px;
+        background: none;
+        color: inherit;
+        font-size: 1em;
+        opacity: 0.5;
+    }
+
+    .ob-desk-fold:hover,
+    .ob-desk-fold:focus-visible {
+        opacity: 1;
+    }
+
+    .ob-desk-folded .ob-desk-doc-face {
+        display: none;
+    }
+
+    .ob-desk-folded .ob-desk-doc-title {
+        margin-bottom: 0;
+    }
+
+    .ob-desk-folded .ob-desk-fold i {
+        transform: rotate(180deg);
+    }
+
+    /* ── What is drawn on the documents ──────────────────────────────── */
+    .ob-face-heading {
+        margin-bottom: 0.3em;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .ob-face-empty,
+    .ob-face-more {
+        opacity: 0.65;
+    }
+
+    .ob-face-typed,
+    .ob-face-telex,
+    .ob-face-form {
+        font-family: var(--ob-typewriter-font);
+    }
+
+    .ob-face-typed > div {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .ob-face-roster,
+    .ob-face-lines {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-family: "Caveat Variable", cursive;
+        font-size: 1.35em;
+        line-height: 1.25;
+    }
+
+    .ob-face-roster li,
+    .ob-face-lines li {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        border-bottom: 1px solid var(--ob-file-rule);
+    }
+
+    .ob-face-tick {
+        display: inline-block;
+        width: 1.2em;
+        color: var(--ob-ok-ink);
+        font-weight: 700;
+    }
+
+    .ob-face-absent {
+        text-decoration: line-through;
+        opacity: 0.6;
+    }
+
+    .ob-face-absent .ob-face-tick {
+        color: var(--ob-file-accent);
+    }
+
+    .ob-face-time {
+        font-weight: 700;
+    }
+
+    .ob-face-important {
+        color: var(--ob-file-accent);
+    }
+
+    .ob-face-magnets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4em;
+    }
+
+    .ob-face-magnet {
+        padding: 0.15em 0.5em;
+        border-radius: 3px;
+        background: var(--ob-magnet-bg);
+        box-shadow: 0 2px 2px rgb(0 0 0 / 30%), inset 3px 0 0 var(--ob-magnet-band);
+        color: var(--ob-magnet-text);
+        font-weight: 600;
+    }
+
+    .ob-face-marker {
+        color: var(--ob-print-ink);
+        font-family: "Caveat Variable", cursive;
+        font-size: 1.3em;
+    }
+
+    .ob-face-map {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 5 / 3;
+    }
+
+    .ob-map-river { fill: none; stroke: var(--ob-print); stroke-width: 9; opacity: 0.7; }
+    .ob-map-road { fill: none; stroke: var(--ob-desk-paper-ink); stroke-width: 2; opacity: 0.35; }
+    .ob-map-zone { fill: var(--ob-string); fill-opacity: 0.12; stroke: var(--ob-string); stroke-width: 2.5; stroke-dasharray: 8 5; }
+    .ob-map-means { fill: var(--ob-desk-paper); stroke: var(--ob-string); stroke-width: 2.5; }
+    .ob-map-action { stroke: var(--ob-string); stroke-width: 3; }
+    .ob-map-action-head { fill: var(--ob-string); }
+    .ob-map-pc { fill: var(--ob-print-ink); }
+    .ob-map-water { fill: var(--ob-print); stroke: var(--ob-print-ink); stroke-width: 2; }
+
+    .ob-face-cartouche {
+        position: absolute;
+        inset-block-end: 0.9em;
+        inset-inline-end: 0.9em;
+        max-width: 45%;
+        padding: 0.3em 0.6em;
+        border: 1.5px solid var(--ob-desk-paper-ink);
+        background: var(--ob-desk-paper);
+        font-family: var(--ob-typewriter-font);
+        font-size: 0.85em;
+    }
+
+    .ob-face-tags {
+        display: flex;
+        gap: 0.4em;
+    }
+
+    .ob-face-tag {
+        position: relative;
+        flex: 1;
+        padding: 1.4em 0.3em 1.6em;
+        border-radius: 3px;
+        background: var(--ob-desk-paper);
+        box-shadow: 0 2px 3px rgb(0 0 0 / 35%);
+        color: var(--ob-desk-paper-ink);
+        font-size: 0.75em;
+        font-weight: 700;
+        text-align: center;
+        text-transform: uppercase;
+    }
+
+    .ob-face-tag::before {
+        content: "";
+        position: absolute;
+        inset-block-start: 0.4em;
+        inset-inline-start: 50%;
+        width: 0.6em;
+        height: 0.6em;
+        border: 1px solid var(--ob-clip-metal);
+        border-radius: 50%;
+        transform: translateX(-50%);
+    }
+
+    .ob-face-tag::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        height: 1em;
+        border-radius: 0 0 3px 3px;
+    }
+
+    .ob-face-tag-red::after { background: var(--ob-dot-off); }
+    .ob-face-tag-yellow::after { background: var(--ob-magnet-trainee); }
+    .ob-face-tag-green::after { background: var(--ob-dot-on); }
+
+    .ob-face-keys {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45em;
+        align-items: center;
+    }
+
+    .ob-face-keytag .ob-plate {
+        font-size: 0.85em;
+    }
+
+    .ob-face-label {
+        padding: 0.1em 0.45em;
+        border: 1px dashed currentcolor;
+        border-radius: 3px;
+        font-size: 0.85em;
+    }
+
+    .ob-face-hand {
+        color: var(--ob-print-ink);
+        font-family: "Caveat Variable", cursive;
+        font-size: 1.3em;
+    }
+
+    .ob-face-form {
+        position: relative;
+    }
+
+    .ob-face-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .ob-face-table th {
+        font-size: 0.8em;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .ob-face-table td {
+        border-bottom: 1px solid var(--ob-file-rule);
+        font-size: 1.1em;
+        white-space: nowrap;
+    }
+
+    /* A page of the app shown inside the desk: no breadcrumb (ob-desk.js marks it). */
+    .ob-in-desk .ob-breadcrumb {
+        display: none;
+    }
+
+    .ob-face-invoice {
+        position: relative;
+        min-height: 5em;
+    }
+
+    .ob-face-rule {
+        height: 0.5em;
+        margin: 0.45em 0;
+        border-bottom: 1px solid var(--ob-file-rule);
+    }
+
+    .ob-face-stamp {
+        position: absolute;
+        inset-block-end: 0;
+        inset-inline-end: 0;
+        padding: 0.1em 0.4em;
+        border: 2px solid var(--ob-file-accent);
+        border-radius: 3px;
+        color: var(--ob-file-accent);
+        font-weight: 800;
+        text-transform: uppercase;
+        transform: rotate(-8deg);
+    }
+
+    .ob-face-telex {
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    .ob-face-telex > div {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .ob-face-tally {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    /* Label above, strokes under: fits a narrow sheet. */
+    .ob-face-tally tr {
+        display: block;
+        margin-bottom: 0.3em;
+    }
+
+    .ob-face-tally th,
+    .ob-face-tally td {
+        display: block;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .ob-face-tally td {
+        min-height: 1.3em;
+    }
+
+    .ob-tally-more {
+        font-family: "Caveat Variable", cursive;
+        font-size: 1.2em;
+        color: var(--ob-print-ink);
+    }
+
+    .ob-tally-one,
+    .ob-tally-five {
+        display: inline-block;
+        height: 1.1em;
+        margin-inline-end: 0.2em;
+        vertical-align: middle;
+    }
+
+    .ob-tally-one {
+        width: 2px;
+        background: var(--ob-print-ink);
+        transform: rotate(4deg);
+    }
+
+    .ob-tally-five {
+        width: 1.3em;
+        margin-inline-end: 0.5em;
+        background:
+            linear-gradient(to top right, transparent calc(50% - 1px), var(--ob-print-ink) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+            repeating-linear-gradient(90deg, var(--ob-print-ink) 0 2px, transparent 2px 0.3em);
+    }
+
+    .ob-face-switches {
+        display: grid;
+        gap: 0.35em;
+    }
+
+    .ob-face-switch {
+        display: flex;
+        align-items: center;
+        gap: 0.5em;
+        overflow: hidden;
+        white-space: nowrap;
+    }
+
+    .ob-face-switch::before {
+        content: "";
+        flex: none;
+        width: 1.8em;
+        height: 0.9em;
+        border-radius: 50rem;
+        background: radial-gradient(circle at 75% 50%, var(--ob-steel-ink) 0 0.32em, transparent 0.36em), var(--ob-dot-on);
+        box-shadow: inset 0 1px 2px rgb(0 0 0 / 50%);
+    }
+
+    .ob-face-switch-off::before {
+        background: radial-gradient(circle at 25% 50%, var(--ob-steel-ink) 0 0.32em, transparent 0.36em), var(--ob-steel-edge);
+    }
+
+    .ob-face-stack {
+        display: grid;
+        gap: 0.25em;
+    }
+
+    .ob-face-sheet {
+        padding: 0.25em 0.5em;
+        border: 1px solid var(--ob-file-rule);
+        background: var(--ob-desk-paper);
+        box-shadow: 0 1px 1px rgb(0 0 0 / 15%);
+        color: var(--ob-desk-paper-ink);
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    /* ── Each document's material ────────────────────────────────────── */
+
+    /* Ordre de mission: typed sheet, red margin, paper clip. */
+    .ob-desk-doc-programme {
+        padding-inline-start: 2.6em;
+        background:
+            linear-gradient(90deg, transparent 1.8em, var(--ob-file-accent) 1.8em calc(1.8em + 1px), transparent calc(1.8em + 1px)),
+            var(--ob-grain), var(--ob-desk-paper);
+    }
+
+    .ob-desk-doc-programme::before {
+        content: "";
+        position: absolute;
+        inset-block-start: -0.8em;
+        inset-inline-start: 1.2em;
+        width: 0.8em;
+        height: 2.6em;
+        border: 2px solid var(--ob-clip-metal);
+        border-radius: 0.5em;
+    }
+
+    /* Participants: ruled sheet on a clipboard, metal clip on top. */
+    .ob-desk-doc-inscrits {
+        padding: 2.4em 0.7em 0.7em;
+        border-radius: 0.6em;
+        background: var(--ob-desk-clipboard);
+    }
+
+    .ob-desk-doc-inscrits .ob-desk-doc-title,
+    .ob-desk-doc-inscrits .ob-desk-doc-face {
+        margin: 0;
+        padding: 0.5em 0.8em;
+        background: var(--ob-desk-paper);
+    }
+
+    .ob-desk-doc-inscrits .ob-desk-doc-title {
+        padding-inline-end: 2em;
+    }
+
+    .ob-desk-doc-inscrits .ob-desk-doc-face {
+        padding-top: 0;
+        box-shadow: 0 2px 2px rgb(0 0 0 / 25%);
+    }
+
+    .ob-desk-doc-inscrits::before {
+        content: "";
+        position: absolute;
+        inset-block-start: 0.5em;
+        inset-inline-start: 50%;
+        z-index: 1;
+        width: 7em;
+        height: 2.4em;
+        border-radius: 0.5em 0.5em 0.25em 0.25em;
+        background: var(--ob-handle);
+        box-shadow: 0 2px 3px rgb(0 0 0 / 40%);
+        transform: translateX(-50%);
+    }
+
+    .ob-desk-doc-inscrits .ob-desk-fold {
+        inset-block-start: 2.9em;
+        color: var(--ob-desk-paper-ink);
+    }
+
+    /* Équipage: magnetic whiteboard in its aluminium frame. */
+    .ob-desk-doc-equipage {
+        border: 0.55em solid transparent;
+        border-radius: 4px;
+        background: linear-gradient(var(--ob-board-cell), var(--ob-board-cell)) padding-box, var(--ob-board-frame) border-box;
+    }
+
+    /* SITAC: the map, pinned at the corners, cartouche bottom right. */
+    .ob-desk-doc-sitac {
+        padding: 0.6em;
+        background: var(--ob-desk-map);
+    }
+
+    /* The title stays in the flow (a positioned title would trap the
+       click area of its button), as the map's top band. */
+    .ob-desk-doc-sitac .ob-desk-doc-title {
+        margin: 0 0 0.4em;
+        padding: 0.2em 0.6em;
+        border: 1.5px solid var(--ob-desk-paper-ink);
+        background: var(--ob-desk-paper);
+        width: fit-content;
+    }
+
+    .ob-desk-doc-sitac .ob-desk-doc-face {
+        position: relative;
+        border: 1px solid var(--ob-desk-map-grid);
+        background:
+            repeating-linear-gradient(0deg, transparent 0 2.4em, var(--ob-desk-map-grid) 2.4em calc(2.4em + 1px)),
+            repeating-linear-gradient(90deg, transparent 0 2.4em, var(--ob-desk-map-grid) 2.4em calc(2.4em + 1px));
+    }
+
+    .ob-desk-doc-sitac::before,
+    .ob-desk-doc-sitac::after {
+        content: "";
+        position: absolute;
+        inset-block-start: -0.3em;
+        z-index: 2;
+        width: 1.1em;
+        height: 1.1em;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 35%, var(--ob-highlight), var(--ob-string) 45%);
+        box-shadow: 2px 3px 3px rgb(0 0 0 / 45%);
+    }
+
+    .ob-desk-doc-sitac::before { inset-inline-start: -0.3em; }
+    .ob-desk-doc-sitac::after { inset-inline-end: -0.3em; }
+
+    /* Main courante: open logbook, cloth spine, ruled paper. */
+    .ob-desk-doc-log {
+        border-inline-start: 1.2em solid transparent;
+        border-radius: 3px 2px 2px 3px;
+        background:
+            linear-gradient(var(--ob-desk-paper), var(--ob-desk-paper)) padding-box,
+            var(--ob-leather-green) border-box;
+    }
+
+    /* Victimes: a bundle of triage tags on a card. */
+    .ob-desk-doc-victimes {
+        background: var(--ob-grain), var(--ob-manila);
+        color: var(--ob-manila-ink);
+    }
+
+    /* Remplacement: carbon-copy form, pink copy under it. */
+    .ob-desk-doc-remplacement {
+        box-shadow: 0.35em 0.35em 0 var(--ob-pink-soft), 0 1.2em 1.4em -0.8em rgb(0 0 0 / 55%);
+    }
+
+    /* Moyens: manila folder, its tab, plates and labels inside. */
+    .ob-desk-doc-moyens {
+        border-radius: 0 4px 4px;
+        background: var(--ob-grain), var(--ob-manila);
+        color: var(--ob-manila-ink);
+    }
+
+    .ob-desk-doc-moyens::before {
+        content: "";
+        position: absolute;
+        inset-block-start: -1.3em;
+        inset-inline-start: 0;
+        width: 40%;
+        height: 1.4em;
+        border-radius: 6px 6px 0 0;
+        background: var(--ob-manila);
+    }
+
+    /* Facturation: invoice on a spike. */
+    .ob-desk-doc-facturation {
+        padding-top: 1.9em;
+    }
+
+    .ob-desk-doc-facturation::before {
+        content: "";
+        position: absolute;
+        inset-block-start: 0.6em;
+        inset-inline-start: 50%;
+        width: 0.7em;
+        height: 0.7em;
+        border-radius: 50%;
+        background: var(--ob-clip-metal);
+        box-shadow: 0 0 0 0.2em var(--ob-desk-paper), 0 0 0 calc(0.2em + 1px) var(--ob-file-rule);
+    }
+
+    /* Renforts: telex printout, tractor-feed holes down both edges. */
+    .ob-desk-doc-renforts {
+        padding-inline: 1.7em;
+        background:
+            radial-gradient(circle, var(--ob-desk-wood-edge) 0 0.2em, transparent 0.24em) 0.4em 0 / 0.6em 0.9em repeat-y,
+            radial-gradient(circle, var(--ob-desk-wood-edge) 0 0.2em, transparent 0.24em) calc(100% - 0.4em) 0 / 0.6em 0.9em repeat-y,
+            repeating-linear-gradient(180deg, transparent 0 1.8em, var(--ob-desk-graph) 1.8em 2.7em),
+            var(--ob-desk-paper);
+    }
+
+    .ob-desk-doc-renforts .ob-desk-doc-title {
+        font-family: var(--ob-typewriter-font);
+        text-transform: uppercase;
+    }
+
+    /* Bilan: tally sheet on graph paper. */
+    .ob-desk-doc-bilan {
+        background:
+            repeating-linear-gradient(0deg, transparent 0 0.7em, var(--ob-desk-graph) 0.7em calc(0.7em + 1px)),
+            repeating-linear-gradient(90deg, transparent 0 0.7em, var(--ob-desk-graph) 0.7em calc(0.7em + 1px)),
+            var(--ob-desk-paper);
+    }
+
+    /* Options: small steel control panel, four screws. */
+    .ob-desk-doc-options {
+        border-radius: 6px;
+        background:
+            radial-gradient(circle at 0.6em 0.6em, var(--ob-steel-edge) 0 0.2em, transparent 0.24em),
+            radial-gradient(circle at calc(100% - 0.6em) 0.6em, var(--ob-steel-edge) 0 0.2em, transparent 0.24em),
+            radial-gradient(circle at 0.6em calc(100% - 0.6em), var(--ob-steel-edge) 0 0.2em, transparent 0.24em),
+            radial-gradient(circle at calc(100% - 0.6em) calc(100% - 0.6em), var(--ob-steel-edge) 0 0.2em, transparent 0.24em),
+            var(--ob-steel-front);
+        color: var(--ob-steel-ink);
+    }
+
+    /* Documents: wire in-tray with printed sheets. */
+    .ob-desk-doc-documents {
+        border: 2px solid var(--ob-clip-metal);
+        border-radius: 4px;
+        background:
+            repeating-linear-gradient(90deg, transparent 0 0.9em, rgb(0 0 0 / 8%) 0.9em calc(0.9em + 2px)),
+            var(--ob-wood-interior);
+        color: var(--ob-wood-ink);
+    }
+
+    /* ── The lifted document ─────────────────────────────────────────── */
+    .ob-desk:not(.ob-desk-has-top) .ob-desk-top {
+        display: none;
+    }
+
+    .ob-desk-has-top .ob-desk-top {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        padding: 1.2rem;
+        border-radius: 10px;
+        background: rgb(0 0 0 / 35%);
+    }
+
+    /* The lifted document scrolls inside itself; its children keep their
+       height (a flex column would squeeze and clip them). */
+    .ob-desk-pane {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding: 1rem 1.4rem 1.4rem;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        border-radius: 3px;
+        background: var(--ob-grain), var(--ob-desk-paper);
+        background-attachment: local;
+        box-shadow: 0 24px 40px -18px rgb(0 0 0 / 70%);
+        color: var(--ob-desk-paper-ink);
+    }
+
+    .ob-desk-pane > * {
+        flex-shrink: 0;
+    }
+
+    .ob-desk-pane-embed > .ob-desk-frame {
+        min-height: 26rem;
+        flex: 1 0 30rem;
+    }
+
+    /* Inside a document, no web cards: sections are typed headings on the
+       paper, tables are ruled lines. */
+    .ob-desk-pane .ob-widget-card,
+    .ob-desk-pane .card {
+        margin-bottom: 1.4rem !important;
+        overflow: visible;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+        color: inherit;
+    }
+
+    .ob-desk-pane .ob-widget-card-header,
+    .ob-desk-pane .card-header {
+        padding: 0 0 0.3rem;
+        border: 0;
+        border-bottom: 2px solid currentcolor;
+        background: none;
+        color: inherit;
+    }
+
+    .ob-desk-pane .ob-widget-card-title,
+    .ob-desk-pane .card-header {
+        font-family: var(--ob-typewriter-font);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .ob-desk-pane .ob-widget-card-body,
+    .ob-desk-pane .card-body {
+        padding-inline: 0 !important;
+        background: none;
+    }
+
+    .ob-desk-pane .table {
+        --bs-table-bg: transparent;
+        --bs-table-striped-bg: transparent;
+        --bs-table-hover-bg: rgb(0 0 0 / 4%);
+        --bs-table-color: currentcolor;
+        margin-bottom: 0;
+    }
+
+    .ob-desk-pane .table > :not(caption) > * > * {
+        border-bottom-color: var(--ob-file-rule);
+    }
+
+    .ob-desk-pane .table thead th {
+        background: none;
+        font-family: var(--ob-typewriter-font);
+        font-weight: 700;
+    }
+
+    .ob-roster-answers {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.2rem 0.8rem;
+        margin-top: 0.15rem;
+    }
+
+    .ob-roster-answer {
+        color: var(--ob-print-ink);
+        font-family: "Caveat Variable", cursive;
+        font-size: 1.05rem;
+        line-height: 1.1;
+    }
+
+    /* ── Each lifted document keeps its material ─────────────────────── */
+    .ob-desk-pane-programme {
+        padding-inline-start: 3.4rem;
+        background:
+            linear-gradient(90deg, transparent 2.4rem, var(--ob-file-accent) 2.4rem calc(2.4rem + 1px), transparent calc(2.4rem + 1px)),
+            var(--ob-grain), var(--ob-desk-paper);
+        background-attachment: local;
+    }
+
+    .ob-desk-pane-inscrits {
+        border: 1rem solid transparent;
+        border-top-width: 3.2rem;
+        border-radius: 14px;
+        background:
+            linear-gradient(var(--ob-desk-paper), var(--ob-desk-paper)) padding-box,
+            var(--ob-handle) 50% 0.5rem / 10rem 2.3rem no-repeat border-box,
+            var(--ob-desk-clipboard) border-box;
+    }
+
+    .ob-desk-pane-equipage {
+        --pane-paper: var(--ob-board-cell);
+        border: 0.9rem solid transparent;
+        border-radius: 6px;
+        background: linear-gradient(var(--ob-board-cell), var(--ob-board-cell)) padding-box, var(--ob-board-frame) border-box;
+    }
+
+    .ob-desk-pane-log {
+        border-inline-start: 2rem solid transparent;
+        background:
+            linear-gradient(var(--ob-desk-paper), var(--ob-desk-paper)) padding-box,
+            var(--ob-leather-green) border-box;
+    }
+
+    .ob-desk-pane-moyens,
+    .ob-desk-pane-victimes {
+        --pane-paper: var(--ob-manila);
+        background: var(--ob-grain), var(--ob-manila);
+        background-attachment: local;
+        color: var(--ob-manila-ink);
+    }
+
+    .ob-desk-pane-renforts {
+        padding-inline: 2.4rem;
+        background:
+            radial-gradient(circle, var(--ob-desk-wood-edge) 0 0.3rem, transparent 0.34rem) 0.7rem 0 / 0.9rem 1.3rem repeat-y,
+            radial-gradient(circle, var(--ob-desk-wood-edge) 0 0.3rem, transparent 0.34rem) calc(100% - 0.7rem) 0 / 0.9rem 1.3rem repeat-y,
+            var(--ob-desk-paper);
+        background-attachment: local;
+    }
+
+    .ob-desk-pane-bilan {
+        background:
+            repeating-linear-gradient(0deg, transparent 0 1rem, var(--ob-desk-graph) 1rem calc(1rem + 1px)),
+            repeating-linear-gradient(90deg, transparent 0 1rem, var(--ob-desk-graph) 1rem calc(1rem + 1px)),
+            var(--ob-desk-paper);
+        background-attachment: local;
+    }
+
+    .ob-desk-pane-options {
+        border: 1rem solid transparent;
+        border-radius: 10px;
+        background:
+            linear-gradient(var(--ob-desk-paper), var(--ob-desk-paper)) padding-box,
+            radial-gradient(circle at 0.5rem 0.5rem, var(--ob-steel-edge) 0 0.22rem, transparent 0.26rem) border-box,
+            radial-gradient(circle at calc(100% - 0.5rem) 0.5rem, var(--ob-steel-edge) 0 0.22rem, transparent 0.26rem) border-box,
+            radial-gradient(circle at 0.5rem calc(100% - 0.5rem), var(--ob-steel-edge) 0 0.22rem, transparent 0.26rem) border-box,
+            radial-gradient(circle at calc(100% - 0.5rem) calc(100% - 0.5rem), var(--ob-steel-edge) 0 0.22rem, transparent 0.26rem) border-box,
+            var(--ob-steel-front) border-box;
+    }
+
+    .ob-desk-pane-documents {
+        border: 0.8rem solid transparent;
+        border-radius: 6px;
+        background:
+            linear-gradient(var(--ob-desk-paper), var(--ob-desk-paper)) padding-box,
+            repeating-linear-gradient(90deg, var(--ob-clip-metal) 0 2px, transparent 2px 0.9rem) border-box,
+            var(--ob-wood-interior) border-box;
+    }
+
+    .ob-desk-pane-sitac {
+        --pane-paper: var(--ob-desk-map);
+        border: 0.7rem solid var(--ob-desk-map);
+        background: var(--ob-desk-map);
+    }
+
+    .ob-desk-pane-remplacement {
+        box-shadow: 0.6rem 0.6rem 0 var(--ob-pink-soft), 0 24px 40px -18px rgb(0 0 0 / 70%);
+    }
+
+    .ob-desk-pane[hidden] {
+        display: none;
+    }
+
+    .ob-desk-pane.ob-desk-lifted {
+        animation: ob-desk-lift 0.22s ease-out;
+    }
+
+    @keyframes ob-desk-lift {
+        from { opacity: 0.4; transform: translateY(12px) scale(0.97); }
+        to { opacity: 1; transform: none; }
+    }
+
+    /* The heading stays at the top of the lifted document while it scrolls. */
+    .ob-desk-pane-head {
+        position: sticky;
+        inset-block-start: -1rem;
+        z-index: 2;
+        margin-block-start: -1rem;
+        padding-block-start: 1rem;
+        background: var(--pane-paper, var(--ob-desk-paper));
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid var(--ob-file-rule);
+    }
+
+    .ob-desk-pane-title {
+        margin: 0;
+        font-size: var(--font-size-lg, 1.1rem);
+        font-weight: 700;
+    }
+
+    .ob-desk-pane-title:focus {
+        outline: none;
+    }
+
+    .ob-desk-back {
+        padding: 0.25rem 0.6rem;
+        border: 1px solid currentcolor;
+        border-radius: 4px;
+        background: none;
+        color: inherit;
+        font-size: var(--font-size-sm);
+    }
+
+    .ob-desk-frame {
+        flex: 1;
+        width: 100%;
+        min-height: 30rem;
+        border: 0;
+        background: var(--ob-desk-paper);
+    }
+
+    .ob-desk-props {
+        display: none;
+    }
+
+    /* ── Wide screens: the operations desk, documents scattered ──────── */
+    @media (width >= 1100px) {
+        /* No fixed shape: the desk takes the screen's width and height. */
+        .ob-desk-mat {
+            height: max(38rem, calc(100vh - 15rem));
+            overflow: hidden;
+            font-size: 0.92cqw;
+        }
+
+        .ob-desk-doc {
+            position: absolute;
+            inset-inline-start: var(--x);
+            inset-block-start: var(--y);
+            width: var(--w);
+            margin: 0;
+        }
+
+        .ob-desk-doc-programme { --x: 2.5%; --y: 4%; --w: 21%; --tilt: -3.5deg; }
+        .ob-desk-doc-inscrits { --x: 4%; --y: 34%; --w: 19%; --tilt: 4deg; }
+        .ob-desk-doc-equipage { --x: 2%; --y: 68%; --w: 21%; --tilt: -2deg; }
+        .ob-desk-doc-sitac { --x: 27%; --y: 4%; --w: 40%; --tilt: 0.8deg; }
+        .ob-desk-doc-log { --x: 26%; --y: 63%; --w: 24%; --tilt: -4deg; }
+        .ob-desk-doc-victimes { --x: 52%; --y: 62%; --w: 15%; --tilt: 5deg; }
+        .ob-desk-doc-remplacement { --x: 52%; --y: 76%; --w: 15%; --tilt: -3deg; }
+        .ob-desk-doc-moyens { --x: 70%; --y: 6%; --w: 16%; --tilt: 3deg; }
+        .ob-desk-doc-facturation { --x: 87%; --y: 6%; --w: 11.5%; --tilt: -5deg; }
+        .ob-desk-doc-renforts { --x: 71%; --y: 34%; --w: 16%; --tilt: -4.5deg; }
+        .ob-desk-doc-bilan { --x: 87%; --y: 34%; --w: 12%; --tilt: 3.5deg; }
+        .ob-desk-doc-options { --x: 70%; --y: 66%; --w: 12.5%; --tilt: 6deg; }
+        .ob-desk-doc-documents { --x: 84%; --y: 64%; --w: 14%; --tilt: -2deg; }
+
+        .ob-desk-props {
+            display: block;
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .ob-desk-prop {
+            position: absolute;
+        }
+
+        /* Coffee mug from above, and the ring it left. */
+        .ob-desk-prop-mug {
+            inset-inline-start: 21%;
+            inset-block-start: 58%;
+            width: 4.6em;
+            height: 4.6em;
+            border: 0.5em solid var(--ob-desk-paper);
+            border-radius: 50%;
+            background: radial-gradient(circle at 40% 40%, var(--ob-manila-ink), var(--ob-desk-wood-edge));
+            box-shadow: 0 0.6em 1em rgb(0 0 0 / 45%), 3.4em 2.6em 0 -1.5em rgb(70 38 12 / 35%);
+        }
+
+        .ob-desk-prop-mug::after {
+            content: "";
+            position: absolute;
+            inset-inline-end: -1.8em;
+            inset-block-start: 1em;
+            width: 1.4em;
+            height: 1.7em;
+            border: 0.45em solid var(--ob-desk-paper);
+            border-inline-start: 0;
+            border-radius: 0 1em 1em 0;
+        }
+
+        /* Radio handset with its coiled cord. */
+        .ob-desk-prop-radio {
+            inset-inline-start: 92%;
+            inset-block-start: 86%;
+            width: 3.2em;
+            height: 7em;
+            border-radius: 1.3em 1.3em 1em 1em;
+            background:
+                repeating-linear-gradient(90deg, transparent 0 0.3em, rgb(0 0 0 / 35%) 0.3em 0.45em) 50% 0.9em / 1.9em 1.7em no-repeat,
+                var(--ob-rocker-low);
+            box-shadow: 0 0.8em 1.2em rgb(0 0 0 / 50%), inset 0 1px 0 var(--ob-rocker-high);
+            transform: rotate(-24deg);
+        }
+
+        .ob-desk-prop-radio > span {
+            position: absolute;
+            inset-block-end: -3.8em;
+            inset-inline-start: 1.2em;
+            width: 0.85em;
+            height: 3.9em;
+            border-radius: 0.4em;
+            background: repeating-linear-gradient(180deg, var(--ob-rocker-low) 0 0.25em, var(--ob-rocker-high) 0.25em 0.4em);
+        }
+
+        /* Pens, and the stencil ruler of SITAC symbols. */
+        .ob-desk-prop-pen {
+            inset-inline-start: 58%;
+            inset-block-start: 57%;
+            width: 10em;
+            height: 0.6em;
+            border-radius: 0.3em 0.1em 0.1em 0.3em;
+            background: linear-gradient(90deg, var(--ob-clip-metal) 0 8%, var(--ob-print-ink) 8% 85%, var(--ob-clip-metal) 85%);
+            box-shadow: 0 0.4em 0.5em rgb(0 0 0 / 45%);
+            transform: rotate(24deg);
+        }
+
+        .ob-desk-prop-pen-red {
+            inset-inline-start: 6%;
+            inset-block-start: 69%;
+            background: linear-gradient(90deg, var(--ob-clip-metal) 0 8%, var(--ob-string) 8% 85%, var(--ob-clip-metal) 85%);
+            transform: rotate(-10deg);
+        }
+
+        .ob-desk-prop-ruler {
+            inset-inline-start: 30%;
+            inset-block-start: 56%;
+            width: 20em;
+            height: 2.8em;
+            border: 1px solid rgb(255 255 255 / 55%);
+            border-radius: 3px;
+            background:
+                radial-gradient(circle, transparent 0 0.5em, rgb(255 255 255 / 70%) 0.5em 0.62em, transparent 0.66em) 1em 50% / 2.6em 100% repeat-x,
+                repeating-linear-gradient(90deg, rgb(0 0 0 / 35%) 0 1px, transparent 1px 0.5em) 0 0 / 100% 0.5em no-repeat,
+                rgb(255 248 200 / 35%);
+            box-shadow: 0 0.5em 0.8em rgb(0 0 0 / 35%);
+            transform: rotate(-3deg);
+        }
+    }
+
+    /* Full screen: the desk fills the screen, keeping its shape. */
+    .ob-desk:fullscreen {
+        display: grid;
+        padding: 1rem;
+        background: var(--ob-desk-wood-edge);
+    }
+
+    .ob-desk:fullscreen .ob-desk-mat {
+        width: 100%;
+        height: 100%;
+    }
+
+    .ob-desk-has-top:fullscreen .ob-desk-top {
+        inset: 1rem;
+    }
+
+    /* ── Narrow screens: a list of cards, a document opens full screen ─ */
+    @media (width < 1100px) {
+        .ob-desk-mat {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+            gap: 1.6rem 1.2rem;
+            padding: 3rem 1.2rem 1.2rem;
+        }
+
+        .ob-desk-doc {
+            --tilt: 0deg;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .ob-desk-doc-title {
+            flex-wrap: wrap;
+        }
+
+        .ob-desk-fullscreen {
+            display: none;
+        }
+
+        .ob-desk-has-top .ob-desk-top {
+            position: fixed;
+            inset: 0;
+            z-index: 1040;
+            padding: 0;
+            border-radius: 0;
+        }
+
+        .ob-desk-pane {
+            border-radius: 0;
+        }
+
+        .ob-desk-locked {
+            overflow: hidden;
+        }
+    }
+
+    @media (width < 576px) {
+        .ob-desk-mat {
+            grid-template-columns: minmax(0, 1fr);
+            padding: 1.6rem 0.8rem 0.8rem;
+            border-width: 4px;
+        }
+
+        .ob-desk-fold {
+            display: none;
+        }
+
+        .ob-desk-folded .ob-desk-doc-face {
+            display: block;
+        }
+    }
+}

@@ -11,6 +11,7 @@ import './ob-embed.js';
 import './ob-windows.js';
 import './ob-motion.js';
 import './ob-objects.js';
+import './ob-desk.js';
 import './ob-a11y.js';
 
 /* ── OB UI components ─────────────────────────────────────────────── */

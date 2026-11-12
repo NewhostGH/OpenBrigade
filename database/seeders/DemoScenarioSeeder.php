@@ -12,6 +12,7 @@ use App\Support\Habilitations\BaseHabilitations;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
@@ -87,6 +88,7 @@ class DemoScenarioSeeder extends Seeder
             $this->qualifications();
             $this->fleet();
             $this->events();
+            $this->fullActivity();
             $this->finances();
             $this->duty();
             $this->messages();
@@ -108,6 +110,22 @@ class DemoScenarioSeeder extends Seeder
 
         $events = fn ($q) => $q->whereBetween('E_CODE', [self::EVENT_FIRST, self::EVENT_LAST])
             ->orWhereBetween('E_CODE', [900000, 900099]); // previous dev fixtures
+        // The fully stocked activity's victims, centres, teams, options, map points, files, replacements.
+        $logIds = DB::table('evenement_log')->where($events)->pluck('EL_ID');
+        $victims = DB::table('victime')->whereIn('EL_ID', $logIds)
+            ->orWhereIn('CAV_ID', DB::table('centre_accueil_victime')->where($events)->pluck('CAV_ID'))->pluck('VI_ID');
+        DB::table('bilan_victime')->whereIn('V_ID', $victims)->delete();
+        DB::table('victime')->whereIn('VI_ID', $victims)->delete();
+        DB::table('intervention_equipe')->whereIn('EL_ID', $logIds)->delete();
+        foreach (['centre_accueil_victime', 'evenement_option_choix', 'evenement_option', 'remplacement', 'bilan_evenement'] as $table) {
+            DB::table($table)->where($events)->delete();
+        }
+        DB::table('geolocalisation')->where(fn ($q) => $q->whereBetween('CODE', [self::EVENT_FIRST, self::EVENT_LAST]))
+            ->whereIn('TYPE', ['E', 'F', '1', '2', '3', '4', 'Q', 'I', 'C'])->delete();
+        foreach (DB::table('document')->where($events)->get(['D_ID', 'E_CODE', 'D_NAME']) as $doc) {
+            File::delete(storage_path('app/private/attachments/evenement/'.$doc->E_CODE.'/'.$doc->D_NAME));
+        }
+        DB::table('document')->where($events)->delete();
         // Every table keyed by E_CODE: a leftover row would collide with the next activity number.
         foreach (['evenement_participation', 'evenement_vehicule', 'evenement_materiel', 'evenement_chef', 'evenement_competences',
             'evenement_equipe', 'evenement_log', 'evenement_consommable', 'evenement_horaire', 'evenement'] as $table) {
@@ -609,6 +627,182 @@ class DemoScenarioSeeder extends Seeder
             [[-30, -30, '09:00', '16:00']], $this->bySection[913], perShift: 5, closed: true);
         $this->event(960021, 'SPO', 911, 'chef.valence', 'Foulées valentinoises : poste de secours', 'Parc Jouvet, Valence',
             [[-15, -15, '07:30', '13:00']], $this->bySection[911], perShift: 6, closed: true, vehicles: [$vehicle('VPSP 26-1')]);
+    }
+
+    // ── A fully stocked activity (D8 desk) ───────────────────────────────────
+
+    /**
+     * 960008: a DPS where every part of the activity holds data, so the desk
+     * shows each object filled: positions, absent member, vehicles, material,
+     * reinforcements, options and answers, main courante, teams on the map,
+     * victims with their full assessment, a reception centre, files, a quote
+     * and a replacement request.
+     */
+    private function fullActivity(): void
+    {
+        $code = 960008;
+        // Legacy eBrigade ships a DPS type (type_bilan has its rows); add it where missing.
+        if (! DB::table('type_evenement')->where('TE_CODE', 'DPS')->exists()) {
+            $gar = (array) DB::table('type_evenement')->where('TE_CODE', 'GAR')->first();
+            DB::table('type_evenement')->insert(array_merge($gar, [
+                'TE_CODE' => 'DPS', 'TE_LIBELLE' => 'Dispositif prévisionnel de secours', 'CLIENT' => 1, 'TE_DPS' => 1,
+                'CONVENTION' => 1, 'TE_MAP' => 1, 'TE_VICTIMES' => 1, 'TE_MAIN_COURANTE' => 1, 'REMPLACEMENT' => 1,
+            ]));
+        }
+        $vehicle = fn (string $callSign) => (int) DB::table('vehicule')->where('V_INDICATIF', $callSign)->value('V_ID');
+        $material = fn (int $section, int $type) => (int) DB::table('materiel')->where('S_ID', $section)->where('TM_ID', $type)->value('MA_ID');
+        $drome = array_merge($this->bySection[910], $this->bySection[911], $this->bySection[912]);
+        $chief = $this->accounts['chef.drome'];
+
+        $this->event($code, 'DPS', 910, 'chef.drome', 'Foire de Crest : dispositif de secours', 'Champ de foire, Crest',
+            [[-1, -1, '08:00', '20:00'], [0, 0, '08:00', '20:00'], [1, 1, '08:00', '22:00']], $drome, perShift: 10,
+            comment: '15 000 visiteurs attendus sur trois jours. Poste de secours sous la halle, une équipe mobile à pied, un VPSP en réserve à l\'entrée nord. Briefing à 7 h 45 au poste.',
+            vehicles: [$vehicle('VPSP 26-1'), $vehicle('VPSP 26-2'), $vehicle('VTU 26'), $vehicle('VL 26-VAL')],
+            material: [[$material(910, 52), 2], [$material(910, 16), 1], [$material(910, 56), 3], [$material(910, 10), 6]],
+            extra: ['E_ALLOW_REINFORCEMENT' => 1, 'E_NB' => 12, 'C_ID' => self::CLIENT_ID, 'E_TARIF' => 0,
+                'E_CONVENTION' => 'DPS-26-2026-031', 'E_NB_VPSP' => 2, 'E_NB_AUTRES_VEHICULES' => 2, 'E_REPAS' => 1,
+                'E_CONTACT_LOCAL' => 'M. Bonnet, comité des fêtes', 'E_CONTACT_TEL' => '06 00 00 00 31',
+                'E_MOYENS_INSTALLATION' => 'Halle couverte avec point d\'eau et électricité, accès véhicules par la rue du Champ de foire.']);
+        DB::table('evenement')->where('E_CODE', $code)->update(['E_ADDRESS' => 'Place du Champ de foire, 26400 Crest']);
+
+        // Required positions on each shift, one member marked absent.
+        foreach ([1, 2, 3] as $eh) {
+            foreach (['CE' => 2, 'PSE2' => 4, 'PSE1' => 4, 'VL' => 2] as $poste => $nb) {
+                DB::table('evenement_competences')->insert(['E_CODE' => $code, 'EH_ID' => $eh, 'PS_ID' => $this->postes[$poste], 'NB' => $nb]);
+            }
+        }
+        $absent = DB::table('evenement_participation')->where(['E_CODE' => $code, 'EH_ID' => 2])->orderBy('P_ID')->value('P_ID');
+        DB::table('evenement_participation')->where(['E_CODE' => $code, 'EH_ID' => 2, 'P_ID' => $absent])->update(['EP_ABSENT' => 1, 'EP_EXCUSE' => 1]);
+        DB::table('evenement_chef')->insertOrIgnore(['E_CODE' => $code, 'E_CHEF' => $this->accounts['chef.valence']]);
+
+        // Reinforcements answering the activity.
+        $this->event(960016, 'REN', 911, 'chef.valence', 'Renfort Valence : équipe mobile foire de Crest', 'Champ de foire, Crest',
+            [[0, 0, '10:00', '20:00']], $this->bySection[911], perShift: 4, parent: $code, vehicles: [$vehicle('VL 26-VAL')]);
+        $this->event(960017, 'REN', 920, 'chef.ardeche', 'Renfort Ardèche : binôme PSE2 nocturne', 'Champ de foire, Crest',
+            [[1, 1, '16:00', '22:00']], array_slice($this->bySection[921], 0, 2), perShift: 2, parent: $code);
+
+        // Registration options and answers.
+        $options = [
+            ['Repas du midi', 'Pris en charge par le comité des fêtes', 'checkbox'],
+            ['Taille de polo', 'Pour la dotation de l\'événement', 'text'],
+            ['Arrivée prévue', 'Heure d\'arrivée au poste', 'hour'],
+        ];
+        $participants = DB::table('evenement_participation')->where('E_CODE', $code)->distinct()->pluck('P_ID')->all();
+        foreach ($options as $i => [$title, $comment, $type]) {
+            $eo = (int) DB::table('evenement_option')->insertGetId(['E_CODE' => $code, 'EO_TITLE' => $title, 'EO_COMMENT' => $comment, 'EO_TYPE' => $type, 'EO_ORDER' => $i + 1, 'EOG_ID' => 0], 'EO_ID');
+            foreach (array_slice($participants, 0, 8) as $j => $pid) {
+                DB::table('evenement_option_choix')->insert(['EO_ID' => $eo, 'P_ID' => $pid, 'E_CODE' => $code,
+                    'EOC_VALUE' => match ($type) {
+                        'checkbox' => '1', 'text' => ['S', 'M', 'L', 'XL'][$j % 4], default => sprintf('07:%02d', 30 + $j * 3)
+                    }]);
+            }
+        }
+
+        // Teams on the ground, with their status.
+        foreach ([[1, 'Poste de secours', 1, 'Halle du champ de foire'], [2, 'Équipe mobile 1', 5, 'Allée des forains'], [3, 'Équipe mobile 2', 7, 'Parking nord'], [4, 'VPSP réserve', 6, 'Entrée nord']] as [$ee, $name, $status, $where]) {
+            DB::table('evenement_equipe')->insert(['E_CODE' => $code, 'EE_ID' => $ee, 'EE_NAME' => $name, 'EE_ORDER' => $ee, 'EE_DESCRIPTION' => null, 'EE_ADDRESS' => $where, 'IS_ID' => $status]);
+        }
+        DB::table('evenement_participation')->where('E_CODE', $code)->update(['EE_ID' => DB::raw('1 + (P_ID % 4)')]);
+
+        // Main courante: messages and interventions over the first two days.
+        $day = fn (int $d, string $t) => $this->today->addDays($d)->setTimeFromTimeString($t);
+        $log = function (string $type, CarbonImmutable $at, string $title, string $text, bool $important = false, ?string $address = null) use ($code, $chief): int {
+            return (int) DB::table('evenement_log')->insertGetId([
+                'E_CODE' => $code, 'TEL_CODE' => $type, 'EL_IMPORTANT' => $important ? 1 : 0, 'EL_IMPRIMER' => 1,
+                'EL_DEBUT' => $at, 'EL_SLL' => $type === 'I' ? $at->addMinutes(4)->format('H:i:s') : null, 'EL_FIN' => $type === 'I' ? $at->addMinutes(40) : null,
+                'EL_ADDRESS' => $address, 'EL_ORIGINE' => $type === 'I' ? 'Public' : 'PC', 'EL_DESTINATAIRE' => 'Chef de poste',
+                'EL_TITLE' => $title, 'EL_COMMENTAIRE' => $text, 'EL_RESPONSABLE' => $chief, 'EL_DATE_ADD' => $at, 'EL_AUTHOR' => $chief,
+            ], 'EL_ID');
+        };
+        $log('M', $day(-1, '07:50'), 'Prise de poste', 'Poste ouvert, 10 secouristes présents, liaison radio établie avec le PC de la mairie.');
+        $fall = $log('I', $day(-1, '10:12'), 'Chute d\'un visiteur', 'Homme de 67 ans, chute de sa hauteur devant le stand 42, douleur au poignet droit.', false, 'Allée des forains, stand 42');
+        $faint = $log('I', $day(-1, '13:40'), 'Malaise sous la halle', 'Femme de 34 ans, malaise vagal, chaleur. Prise en charge au poste.', false, 'Halle du champ de foire');
+        $log('M', $day(-1, '15:05'), 'Point de situation', 'Affluence forte, 2 interventions, pas de renfort nécessaire.');
+        $burn = $log('I', $day(0, '11:25'), 'Brûlure stand de restauration', 'Employé de 22 ans, brûlure de l\'avant-bras par huile chaude. Évacué par nos soins vers le CH de Crest.', true, 'Stand de restauration, allée centrale');
+        $child = $log('I', $day(0, '16:50'), 'Enfant égaré', 'Enfant de 7 ans retrouvé seul près du manège, confié au centre d\'accueil en attendant ses parents.', false, 'Manège, parking nord');
+        $log('M', $day(0, '18:30'), 'Demande de renfort', 'Renfort de deux PSE2 demandé pour la soirée de demain (concert).', true);
+        foreach ([[$fall, [2]], [$faint, [1]], [$burn, [4, 1]], [$child, [3]]] as [$el, $teams]) {
+            foreach ($teams as $ee) {
+                DB::table('intervention_equipe')->insert(['EL_ID' => $el, 'E_CODE' => $code, 'EE_ID' => $ee]);
+            }
+        }
+
+        // Reception centre and victims, every sheet filled in.
+        $cav = (int) DB::table('centre_accueil_victime')->insertGetId(['E_CODE' => $code, 'CAV_NAME' => 'Poste de secours de la halle',
+            'CAV_ADDRESS' => 'Halle du champ de foire, Crest', 'CAV_COMMENTAIRE' => 'Six lits picots, point d\'eau, coin enfants.', 'CAV_RESPONSABLE' => $chief, 'CAV_OUVERT' => 1], 'CAV_ID');
+        $victims = [
+            [$fall, 0, 1, 'MARTIN', 'Gérard', 'M', 67, '12 rue des Remparts, 26400 Crest', ['VI_SOINS' => 1, 'VI_TRAUMATISME' => 1, 'VI_TRANSPORT' => 1, 'T_CODE' => 'AP', 'D_CODE' => 'HOSP'], '11:05:00',
+                'Douleur poignet droit, déformation, immobilisé par attelle. Transport en ambulance privée vers le CH de Crest.',
+                [10 => 1, 20 => 1, 130 => 'Oui', 140 => 1, 200 => 1, 230 => 4, 240 => 5, 250 => 6, 300 => 'Oui', 310 => 16, 320 => 'Oui', 330 => 'Oui', 340 => 'Oui', 390 => 98,
+                    400 => 'Oui', 410 => 88, 420 => 'Oui', 430 => 'Oui', 440 => 'Oui', 450 => '14/8', 480 => 1, 500 => 7, 510 => 34, 520 => 1, 530 => 4,
+                    620 => 1, 660 => 1, 688 => 1, 1050 => 1, 1060 => 4, 1070 => 2, 1072 => '11:05', 1075 => 'Urgences du CH de Crest', 1200 => '10:30', 1220 => 'Victime calme, coopérante. Pouls radial présent sous l\'attelle.',
+                    1900 => '06 00 00 10 01', 1910 => 'Mme Martin (épouse)']],
+            [$faint, 0, 2, 'ROCHE', 'Amélie', 'F', 34, '4 chemin du Pré, 26400 Aouste-sur-Sye', ['VI_MALAISE' => 1, 'VI_SOINS' => 1, 'VI_REPOS' => 1, 'VI_REPARTI' => 1], null,
+                'Malaise vagal à la chaleur, allongée, jambes surélevées, resucrée. Repartie par ses propres moyens après 40 minutes.',
+                [10 => 4, 20 => 3, 130 => 'Oui', 140 => 2, 200 => 1, 230 => 4, 240 => 5, 250 => 6, 300 => 'Oui', 310 => 20, 320 => 'Oui', 390 => 99,
+                    400 => 'Oui', 410 => 56, 420 => 'Oui', 430 => 'Oui', 440 => 'Non', 450 => '9/6', 470 => 1, 480 => 2, 540 => 'Pas d\'antécédent. A peu mangé ce matin.',
+                    650 => 1, 800 => 36.8, 810 => 0.82, 1100 => 1, 1200 => '13:55', 1220 => 'Constantes normalisées à 14 h 15.']],
+            [$burn, 0, 3, 'BENSAÏD', 'Karim', 'M', 22, '7 avenue Jean Jaurès, 26400 Crest', ['VI_SOINS' => 1, 'VI_TRAUMATISME' => 1, 'VI_TRANSPORT' => 1, 'VI_MEDICALISE' => 1, 'T_CODE' => 'ASS', 'D_CODE' => 'HOSP'], '12:20:00',
+                'Brûlure du 2e degré de l\'avant-bras gauche (environ 3 %). Refroidie 15 minutes, pansement, avis SAMU, évacué par notre VPSP.',
+                [10 => 3, 20 => 1, 130 => 'Oui', 140 => 1, 230 => 4, 240 => 5, 250 => 6, 300 => 'Oui', 310 => 22, 390 => 99, 400 => 'Oui', 410 => 104, 450 => '13/7',
+                    500 => 2, 510 => 31, 520 => 2, 530 => 5, 687 => 1, 1020 => 1, 1050 => 1, 1060 => 1, 1070 => 2, 1072 => '12:20', 1200 => '11:35', 1210 => '11:40',
+                    1220 => 'Douleur forte calmée après refroidissement. Bijoux retirés.', 1900 => '06 00 00 10 03', 1910 => 'Gérant du stand']],
+            [$child, $cav, 4, 'PETIT', 'Lucas', 'M', 7, null, ['VI_INFORMATION' => 1, 'VI_IMPLIQUE' => 1, 'VI_ALIMENTATION' => 1], null,
+                'Enfant égaré, rassuré, goûter donné. Remis à sa mère à 17 h 35 sur présentation d\'une pièce d\'identité.',
+                [2000 => 0, 2012 => 1, 2016 => 1, 2030 => 1, 2035 => 1, 2100 => 2, 2103 => 'Calme après dix minutes, joue au coin enfants.', 2129 => 0, 2130 => 1, 1900 => '06 00 00 10 04', 1910 => 'Mme Petit (mère)']],
+        ];
+        foreach ($victims as [$el, $centre, $num, $name, $first, $sex, $age, $address, $flags, $hospital, $comment, $answers]) {
+            $vi = (int) DB::table('victime')->insertGetId(array_merge([
+                'EL_ID' => $el, 'CAV_ID' => $centre, 'VI_NUMEROTATION' => $num, 'VI_NOM' => $name, 'VI_PRENOM' => $first, 'VI_SEXE' => $sex,
+                'VI_AGE' => $age, 'VI_BIRTHDATE' => $this->today->subYears($age)->subDays(40 * $num)->toDateString(), 'VI_ADDRESS' => $address, 'VI_PAYS' => 65,
+                'VI_COMMENTAIRE' => $comment, 'HEURE_HOPITAL' => $hospital, 'IDENTIFICATION' => 'CREST-'.str_pad((string) $num, 3, '0', STR_PAD_LEFT),
+                'CAV_ENTREE' => $centre ? $day(0, '16:55') : null, 'CAV_SORTIE' => $centre ? $day(0, '17:35') : null, 'CAV_RAISON' => $centre ? 'Remis à sa mère' : null, 'CAV_REGULATED' => 1,
+            ], $flags), 'VI_ID');
+            foreach ($answers as $param => $value) {
+                if ($value !== 0) {
+                    DB::table('bilan_victime')->insert(['V_ID' => $vi, 'BVP_ID' => $param, 'BVP_VALUE' => (string) $value]);
+                }
+            }
+        }
+        foreach (DB::table('type_bilan')->where('TE_CODE', 'DPS')->get() as $i => $field) {
+            DB::table('bilan_evenement')->insert(['E_CODE' => $code, 'TB_NUM' => $field->TB_NUM, 'BE_VALUE' => [3, 2, 1][$i] ?? 1]);
+        }
+
+        // SITAC: the activity, flags, a perimeter trace, teams, interventions and the centre.
+        $at = fn (float $dLat, float $dLng) => ['LAT' => 44.7285 + $dLat, 'LNG' => 5.0225 + $dLng];
+        $geo = fn (string $type, int $id, array $pos, ?string $comment = null, ?int $zoom = null) => DB::table('geolocalisation')->insert(
+            ['TYPE' => $type, 'CODE' => $code, 'CODE2' => $id, 'ZOOMLEVEL' => $zoom, 'MAPTYPEID' => null, 'COMMENT' => $comment] + $pos);
+        $geo('E', 0, $at(0, 0), null, 17);
+        $geo('F', 1, $at(0.0006, -0.0012), 'PC du dispositif');
+        $geo('F', 2, $at(-0.0011, 0.0016), 'Point de rassemblement des victimes');
+        $geo('F', 3, $at(0.0014, 0.0009), 'Accès secours, entrée nord');
+        foreach ([[0.0018, -0.0021], [0.0019, 0.0022], [-0.0016, 0.0024], [-0.0017, -0.0019], [0.0018, -0.0021]] as $i => [$a, $b]) {
+            $geo('1', $i + 1, $at($a, $b));
+        }
+        foreach ([[1, 0, 0], [2, -0.0007, -0.0010], [3, 0.0012, 0.0011], [4, 0.0015, 0.0006]] as [$ee, $a, $b]) {
+            $geo('Q', $ee, $at($a, $b));
+        }
+        foreach ([[$fall, -0.0008, -0.0012], [$faint, 0.0001, 0.0002], [$burn, -0.0003, 0.0009], [$child, 0.0011, 0.0013]] as [$el, $a, $b]) {
+            $geo('I', $el, $at($a, $b));
+        }
+        $geo('C', $cav, $at(0.0002, -0.0003));
+
+        // Files of the activity.
+        $dir = storage_path('app/private/attachments/evenement/'.$code);
+        File::ensureDirectoryExists($dir);
+        foreach (['Plan_du_dispositif.pdf' => 2, 'Convention_comite_des_fetes.pdf' => 9, 'Consignes_de_poste.pdf' => 3, 'Liste_des_frequences.pdf' => 2] as $file => $daysAgo) {
+            File::put($dir.'/'.$file, "%PDF-1.4\n% Démonstration OpenBrigade : {$file}\n");
+            DB::table('document')->insert(['S_ID' => 910, 'E_CODE' => $code, 'P_ID' => 0, 'V_ID' => 0, 'M_ID' => 0, 'NF_ID' => 0, 'VI_ID' => 0, 'EL_ID' => 0,
+                'TD_CODE' => 'AC', 'D_NAME' => $file, 'DS_ID' => 1, 'D_CREATED_BY' => $chief, 'D_CREATED_DATE' => now()->subDays($daysAgo), 'DF_ID' => 0]);
+        }
+
+        // Quote accepted (Facturation) and a pending replacement request.
+        DB::table('evenement_facturation')->insert(['E_ID' => $code, 'devis_numero' => 'D-2026-031', 'devis_date' => $this->today->subDays(30)->toDateString(),
+            'devis_montant' => 1850, 'devis_acompte' => 500, 'devis_orga' => 'Mairie de Privas', 'devis_contact' => 'Mme Arnaud', 'devis_accepte' => 1,
+            'devis_comment' => 'Trois jours de dispositif, deux VPSP.']);
+        $replaced = DB::table('evenement_participation')->where(['E_CODE' => $code, 'EH_ID' => 3, 'EP_ABSENT' => 0])->orderByDesc('P_ID')->value('P_ID');
+        DB::table('remplacement')->insert(['E_CODE' => $code, 'EH_ID' => 3, 'REPLACED' => $replaced, 'SUBSTITUTE' => 0,
+            'REQUEST_DATE' => now()->subHours(5), 'REQUEST_BY' => $replaced, 'ACCEPTED' => 0, 'APPROVED' => 0, 'REJECTED' => 0]);
     }
 
     /**

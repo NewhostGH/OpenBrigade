@@ -52,8 +52,9 @@ beforeEach(function () {
         $t->integer('EP_REMINDER')->default(0);
         $t->unique(['E_CODE', 'EH_ID', 'P_ID']);
     });
+    Schema::create('evenement_option', fn ($t) => [$t->integer('EO_ID'), $t->integer('E_CODE'), $t->string('EO_TYPE')]);
     foreach (['evenement_option_choix', 'evenement_piquets_feu'] as $table) {
-        Schema::create($table, fn ($t) => [$t->integer('E_CODE'), $t->integer('P_ID')]);
+        Schema::create($table, fn ($t) => [$t->integer('E_CODE'), $t->integer('P_ID'), $t->integer('EO_ID')->nullable(), $t->string('EOC_VALUE')->nullable()]);
     }
     DB::table('type_evenement')->insert([['TE_CODE' => 'DPS', 'TE_PERSONNEL' => 1], ['TE_CODE' => 'X', 'TE_PERSONNEL' => 0]]);
     $future = now()->addDays(5)->toDateString();

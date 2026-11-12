@@ -1,0 +1,245 @@
+/*
+ * Activity form (event/form) as a pre-printed sheet, « Fiche d'activité »:
+ * letterhead, numbered typed sections, answers typed on ruled lines, printed
+ * tick boxes, a rubber stamp to save, deletion on a coupon under a
+ * perforation. Same paper and inks as the member case file (--ob-file-*).
+ */
+@layer objects {
+    .ob-fiche {
+        --fiche-pad: clamp(1rem, 3vw, 2.6rem);
+        position: relative;
+        max-width: 1200px;
+        margin-inline: auto;
+        border-radius: 2px;
+        background:
+            linear-gradient(90deg, transparent calc(var(--fiche-pad) - 0.9rem), var(--ob-file-accent) calc(var(--fiche-pad) - 0.9rem) calc(var(--fiche-pad) - 0.9rem + 1px), transparent calc(var(--fiche-pad) - 0.9rem + 1px)),
+            var(--ob-grain), var(--ob-file-paper);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 15%), 0 0.35rem 0 -0.15rem var(--ob-file-paper-under), 0 1.4rem 2rem -1.2rem rgb(0 0 0 / 45%);
+        color: var(--ob-file-type);
+        counter-reset: fiche;
+    }
+
+    /* Letterhead: form name, title typed in, reference box on the right. */
+    .ob-fiche-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.4rem var(--fiche-pad) 1rem;
+        border-bottom: 3px double var(--ob-file-type);
+    }
+
+    .ob-fiche-kicker {
+        color: var(--ob-file-label);
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+    }
+
+    .ob-fiche-title {
+        margin: 0.2rem 0 0;
+        font-family: var(--ob-typewriter-font);
+        font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+        font-weight: 700;
+    }
+
+    .ob-fiche-ref {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    .ob-fiche-ref-label {
+        color: var(--ob-file-label);
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+
+    .ob-fiche-ref-value {
+        min-width: 6rem;
+        padding: 0.15rem 0.6rem;
+        border: 1.5px solid var(--ob-file-type);
+        font-family: var(--ob-typewriter-font);
+        font-size: 1.1rem;
+        text-align: center;
+    }
+
+    .ob-fiche-link {
+        color: var(--ob-file-label);
+        font-size: var(--font-size-sm);
+        text-decoration: underline dotted;
+    }
+
+    .ob-fiche-body {
+        padding: 1.2rem var(--fiche-pad) 1.6rem;
+    }
+
+    /* Numbered sections, typed headings with a rule. */
+    .ob-fiche .ob-form-label {
+        counter-increment: fiche;
+        margin: 1.4rem 0 0.8rem;
+        padding: 0 0 0.25rem;
+        border: 0;
+        border-bottom: 1.5px solid var(--ob-file-type);
+        background: none;
+        color: var(--ob-file-type);
+        font-family: var(--ob-typewriter-font);
+        font-size: 0.95rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .ob-fiche .ob-form-label::before {
+        content: counter(fiche) ". ";
+    }
+
+    .ob-fiche .ob-form-label i {
+        display: none;
+    }
+
+    .ob-fiche .form-label {
+        margin-bottom: 0.05rem;
+        color: var(--ob-file-label);
+        font-size: 0.74rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    /* Answers typed on the printed line. */
+    .ob-fiche .form-control,
+    .ob-fiche .form-select {
+        padding-inline: 0.15rem;
+        border: 0;
+        border-bottom: 1px solid var(--ob-file-rule);
+        border-radius: 0;
+        background-color: transparent;
+        box-shadow: none;
+        color: var(--ob-print-ink);
+        font-family: var(--ob-typewriter-font);
+    }
+
+    .ob-fiche .form-select {
+        padding-inline-end: 1.6rem;
+        background-position: right 0.15rem center;
+    }
+
+    .ob-fiche textarea.form-control {
+        border: 1px solid var(--ob-file-rule);
+        background:
+            repeating-linear-gradient(180deg, transparent 0 1.45rem, var(--ob-file-rule) 1.45rem calc(1.45rem + 1px)) 0 0.35rem;
+        line-height: 1.5rem;
+    }
+
+    .ob-fiche .form-control:focus,
+    .ob-fiche .form-select:focus {
+        border-bottom-color: var(--ob-print-ink);
+        background-color: color-mix(in srgb, var(--ob-print) 10%, transparent);
+        box-shadow: none;
+    }
+
+    /* Printed tick boxes instead of switches. */
+    .ob-fiche .form-check-input,
+    .ob-fiche .form-switch .form-check-input {
+        width: 1.05rem;
+        height: 1.05rem;
+        margin-inline-start: -1.6em;
+        border: 1.5px solid var(--ob-file-type);
+        border-radius: 1px;
+        background-color: transparent;
+        background-image: none;
+    }
+
+    .ob-fiche .form-switch {
+        padding-inline-start: 1.6em;
+    }
+
+    .ob-fiche .form-check-input:checked {
+        background:
+            linear-gradient(45deg, transparent 45%, var(--ob-print-ink) 45% 57%, transparent 57%),
+            linear-gradient(-45deg, transparent 45%, var(--ob-print-ink) 45% 57%, transparent 57%);
+        border-color: var(--ob-file-type);
+    }
+
+    /* Shifts: boxes printed on the sheet. */
+    .ob-fiche .ob-horaire-fieldset {
+        border: 1.5px solid var(--ob-file-type) !important;
+        border-radius: 0 !important;
+        background: none;
+    }
+
+    .ob-fiche .ob-horaire-fieldset legend {
+        font-family: var(--ob-typewriter-font);
+        font-size: 0.85rem;
+        font-weight: 700;
+    }
+
+    /* Saving: a rubber stamp. */
+    .ob-fiche-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1.2rem;
+        margin-top: 1.6rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--ob-file-rule);
+    }
+
+    .ob-fiche-stamp {
+        padding: 0.35rem 1rem;
+        border: 2.5px solid var(--ob-ok-ink);
+        border-radius: 4px;
+        background: none;
+        color: var(--ob-ok-ink);
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        transform: rotate(-2deg);
+        transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    .ob-fiche-stamp:hover,
+    .ob-fiche-stamp:focus-visible {
+        background: color-mix(in srgb, currentcolor 10%, transparent);
+        transform: rotate(-2deg) scale(1.04);
+    }
+
+    .ob-fiche-stamp:active {
+        transform: rotate(-2deg) scale(0.97);
+    }
+
+    .ob-fiche-stamp-danger {
+        border-color: var(--ob-file-accent);
+        color: var(--ob-file-accent);
+    }
+
+    /* Deletion: a coupon under a perforated line. */
+    .ob-fiche-coupon {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.1rem var(--fiche-pad) 1.3rem;
+        border-top: 2px dashed var(--ob-file-rule);
+        color: var(--ob-file-label);
+        font-size: var(--font-size-sm);
+    }
+
+    .ob-fiche-coupon-title {
+        color: var(--ob-file-accent);
+        font-family: var(--ob-typewriter-font);
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    @media (width < 576px) {
+        .ob-fiche {
+            background: var(--ob-grain), var(--ob-file-paper);
+        }
+    }
+}

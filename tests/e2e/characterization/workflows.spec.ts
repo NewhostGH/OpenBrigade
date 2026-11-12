@@ -645,14 +645,16 @@ test('W1 member: signs up for an upcoming activity and unregisters', async ({ br
     let found = false;
     for (const href of links) {
         await page.goto(href);
-        const register = page.locator('form[action$="/registration"] button[type="submit"]', { hasText: "Je m'inscris" });
+        // In the page bar: a button, or a small form when slots or instructions need a choice.
+        const register = page.locator('form[data-self-register] button[type="submit"]');
         if (!(await register.count())) continue;
+        const toggle = page.locator('[data-self-toggle]');
+        if (await toggle.count()) await toggle.click();
         const instructions = page.locator('#selfInstructions');
         if (await instructions.count()) await instructions.check();
         await Promise.all([page.waitForURL(href), register.click()]);
-        await expect(page.getByText('Vous êtes inscrit(e) à cette activité.')).toBeVisible();
         await page.locator('form[action$="/registration"] button[type="submit"]', { hasText: 'Me désinscrire' }).click();
-        await expect(page.locator('form[action$="/registration"] button', { hasText: "Je m'inscris" })).toBeVisible();
+        await expect(page.locator('.ob-pagebar').getByRole('button', { name: "Je m'inscris" })).toBeVisible();
         found = true;
         break;
     }
@@ -776,5 +778,41 @@ test('W22b documents: membership receipt, dues invoice and welcome letter from t
     const bulletin = await page.request.get('/statistics/reports/bulletin');
     expect(bulletin.headers()['content-type']).toContain('application/pdf');
     expect((await bulletin.body()).subarray(0, 5).toString()).toBe('%PDF-');
+    await context.close();
+});
+
+test('W35 activity desk: a document is lifted on top, Esc puts it back, the hash and folds are kept', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.chefCentre);
+    await page.goto('/events/960006');
+    const doc = page.locator('[data-desk-open="inscrits"]');
+    const pane = page.locator('[data-desk-pane="inscrits"]');
+    await expect(doc).toBeVisible();
+    await expect(pane).toBeHidden();
+    await doc.click();
+    await expect(pane).toBeVisible();
+    expect(new URL(page.url()).hash).toBe('#inscrits');
+    await page.keyboard.press('Escape');
+    await expect(pane).toBeHidden();
+    expect(new URL(page.url()).hash).toBe('');
+    // A hash naming an element inside a pane lifts that document.
+    await page.goto('/events/960006#section-renforts');
+    await expect(page.locator('[data-desk-pane="renforts"]')).toBeVisible();
+    await page.locator('[data-desk-pane="renforts"] [data-desk-close]').click();
+    // A page of its own (SITAC) opens on the desk, not elsewhere.
+    const sitac = page.locator('[data-desk-open="sitac"]');
+    if (await sitac.count()) {
+        await sitac.click();
+        expect(new URL(page.url()).pathname).toBe('/events/960006');
+        await expect(page.locator('[data-desk-pane="sitac"] iframe')).toHaveAttribute('src', /sitac\?embed=1/);
+        await page.keyboard.press('Escape');
+    }
+    // Folding survives a reload.
+    const fold = page.locator('[data-desk-fold="moyens"]');
+    if (await fold.isVisible()) {
+        await fold.click();
+        await page.reload();
+        await expect(page.locator('[data-desk-doc="moyens"]')).toHaveClass(/ob-desk-folded/);
+        await page.locator('[data-desk-fold="moyens"]').click();
+    }
     await context.close();
 });

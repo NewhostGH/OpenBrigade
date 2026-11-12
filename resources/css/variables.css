@@ -197,6 +197,15 @@
         --ob-file-accent: #8a2f28;
         --ob-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
         --ob-typewriter-font: "Courier Prime", "Courier New", courier, monospace;
+        /* Activity desk (ob-desk.css): oak planks, the documents' own materials. */
+        --ob-desk-wood: url("/images/desk/oak.svg") 0 0 / 100% 100% no-repeat, #b47d47;
+        --ob-desk-wood-edge: #5e3a17;
+        --ob-desk-clipboard: linear-gradient(160deg, #8a5a30, #6f4521);
+        --ob-desk-map: #eef1e4;
+        --ob-desk-map-grid: rgb(30 63 122 / 14%);
+        --ob-desk-graph: rgb(47 158 85 / 22%);
+        --ob-desk-paper: #fdfdfb;
+        --ob-desk-paper-ink: #22262d;
         --ob-pressboard: linear-gradient(#f3f5f8, #e4e8ee);
         --ob-pressboard-edge: #c3cad3;
         --ob-pressboard-ink: #2b3445;
@@ -373,6 +382,14 @@
         --ob-manila: linear-gradient(#6d5f3d, #5c5033);
         --ob-manila-edge: #463c25;
         --ob-manila-ink: #f1e6c4;
+        --ob-desk-wood: url("/images/desk/walnut.svg") 0 0 / 100% 100% no-repeat, #43291a;
+        --ob-desk-wood-edge: #1a0f06;
+        --ob-desk-clipboard: linear-gradient(160deg, #4b301a, #3a2513);
+        --ob-desk-map: #2b302a;
+        --ob-desk-map-grid: rgb(143 169 214 / 14%);
+        --ob-desk-graph: rgb(47 158 85 / 25%);
+        --ob-desk-paper: #24262b;
+        --ob-desk-paper-ink: #e3e5ea;
         --ob-file-folder: linear-gradient(170deg, #4a4538, #403b2f 70%, #3b362b);
         --ob-file-folder-edge: #29251c;
         --ob-file-tab-1: #2e4560;

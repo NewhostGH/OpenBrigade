@@ -62,4 +62,10 @@ return [
     'deleted' => 'Supprimé.',
     'updated' => 'Mis à jour.',
 
+    // Desk documents (x-ob-desk)
+    'desk_fold' => 'Replier',
+    'desk_unfold' => 'Déplier',
+    'desk_back' => 'Remettre sur le bureau',
+    'desk_fullscreen' => 'Plein écran',
+    'desk_fullscreen_exit' => 'Quitter le plein écran',
 ];

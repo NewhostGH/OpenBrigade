@@ -1,0 +1,136 @@
+// Desk (x-ob-desk): documents lie on a mat; one is brought forward full size
+// at a time (« sur le dessus »), Esc or [data-desk-close] puts it back.
+// The open document has its URL (#key); a hash naming an element inside a
+// pane (#section-log, as redirects use) opens that pane and scrolls to it.
+// Folded documents (strip only) are kept in localStorage, for every desk.
+
+const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FOLD_KEY = 'ob-desk-fold';
+
+const readFolds = () => {
+    try { return new Set(JSON.parse(localStorage.getItem(FOLD_KEY) || '[]')); } catch { return new Set(); }
+};
+
+document.querySelectorAll('[data-ob-desk]').forEach((desk) => {
+    const pane = (key) => desk.querySelector(`[data-desk-pane="${CSS.escape(key)}"]`);
+    const url = () => location.pathname + location.search;
+    let opener = null;
+
+    const close = (keepUrl) => {
+        const open = desk.querySelector('[data-desk-pane]:not([hidden])');
+        if (!open) return;
+        open.hidden = true;
+        desk.classList.remove('ob-desk-has-top');
+        document.documentElement.classList.remove('ob-desk-locked');
+        if (!keepUrl) history.replaceState(null, '', url());
+        (opener || desk.querySelector(`[data-desk-open="${CSS.escape(open.dataset.deskPane)}"]`))?.focus();
+        opener = null;
+    };
+
+    const open = (key, animate) => {
+        const p = pane(key);
+        if (!p) return false;
+        desk.querySelectorAll('[data-desk-pane]').forEach((x) => { x.hidden = x !== p; });
+        desk.classList.add('ob-desk-has-top');
+        document.documentElement.classList.add('ob-desk-locked');
+        // A page shown on the desk (embed) loads on first open.
+        const frame = p.querySelector('iframe[data-src]');
+        if (frame && !frame.src) {
+            // Each page loaded in the frame is marked, so it drops its breadcrumb.
+            frame.addEventListener('load', () => frame.contentDocument?.documentElement.classList.add('ob-in-desk'));
+            frame.src = frame.dataset.src;
+        }
+        // Maps and charts drawn while hidden measure again.
+        window.dispatchEvent(new Event('resize'));
+        p.querySelector('.ob-desk-pane-title')?.setAttribute('tabindex', '-1');
+        p.querySelector('.ob-desk-pane-title')?.focus({ preventScroll: true });
+        if (animate && !reduced()) {
+            p.classList.remove('ob-desk-lifted');
+            void p.offsetWidth;
+            p.classList.add('ob-desk-lifted');
+        }
+        return true;
+    };
+
+    const fromHash = () => {
+        const id = decodeURIComponent(location.hash.slice(1));
+        if (!id) { close(true); return; }
+        if (open(id, false)) return;
+        const target = document.getElementById(id);
+        const p = target?.closest('[data-desk-pane]');
+        if (p && desk.contains(p) && open(p.dataset.deskPane, false)) target.scrollIntoView();
+    };
+
+    desk.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-desk-open]');
+        if (btn) {
+            opener = btn;
+            if (open(btn.dataset.deskOpen, true)) history.replaceState(null, '', `#${btn.dataset.deskOpen}`);
+            return;
+        }
+        if (e.target.closest('[data-desk-close]')) { close(false); return; }
+        // A click on the mat around the lifted document puts it back.
+        if (e.target.classList.contains('ob-desk-top')) close(false);
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || !desk.classList.contains('ob-desk-has-top')) return;
+        if (document.querySelector('.modal.show, dialog[open]')) return; // the modal closes first
+        close(false);
+    });
+
+    // Folding: the document keeps only its title strip, giving the others room.
+    const folds = readFolds();
+    const setFold = (doc, folded) => {
+        const btn = doc.querySelector('[data-desk-fold]');
+        doc.classList.toggle('ob-desk-folded', folded);
+        btn.setAttribute('aria-pressed', folded ? 'true' : 'false');
+        const word = folded ? btn.dataset.labelUnfold : btn.dataset.labelFold;
+        btn.title = word;
+        btn.setAttribute('aria-label', `${word} : ${doc.querySelector('.ob-desk-doc-title')?.textContent.trim() ?? ''}`);
+    };
+    desk.querySelectorAll('[data-desk-doc]').forEach((doc) => setFold(doc, folds.has(doc.dataset.deskDoc)));
+    desk.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-desk-fold]');
+        if (!btn) return;
+        const key = btn.dataset.deskFold;
+        const all = readFolds();
+        all.has(key) ? all.delete(key) : all.add(key);
+        localStorage.setItem(FOLD_KEY, JSON.stringify([...all]));
+        setFold(btn.closest('[data-desk-doc]'), all.has(key));
+    });
+
+    // Full screen: the whole desk, keeping its shape.
+    const fsBtn = desk.querySelector('[data-desk-fullscreen]');
+    if (fsBtn && !document.fullscreenEnabled) fsBtn.hidden = true;
+    fsBtn?.addEventListener('click', () => {
+        if (document.fullscreenElement === desk) document.exitFullscreen();
+        else desk.requestFullscreen?.();
+    });
+    document.addEventListener('fullscreenchange', () => {
+        const on = document.fullscreenElement === desk;
+        if (!fsBtn) return;
+        fsBtn.querySelector('span').textContent = on ? fsBtn.dataset.labelOff : fsBtn.dataset.labelOn;
+        fsBtn.querySelector('i').className = `fas ${on ? 'fa-compress' : 'fa-expand'}`;
+        window.dispatchEvent(new Event('resize'));
+    });
+    // Modals sit in <body>, outside the full-screen desk: bring them in.
+    document.addEventListener('show.bs.modal', (e) => {
+        if (document.fullscreenElement === desk && !desk.contains(e.target)) desk.append(e.target);
+    });
+
+    // Controllers answer a form with back(), and the Referer carries no hash:
+    // on any submit (modals sit outside the desk), remember the open document
+    // so the reload brings it forward again.
+    const memo = `ob-desk:${location.pathname}`;
+    document.addEventListener('submit', (e) => {
+        if (e.defaultPrevented) return; // handled in place (fetch), no reload
+        const p = desk.querySelector('[data-desk-pane]:not([hidden])');
+        if (p) sessionStorage.setItem(memo, p.dataset.deskPane);
+    });
+    const kept = sessionStorage.getItem(memo);
+    sessionStorage.removeItem(memo);
+    if (!location.hash && kept && open(kept, false)) history.replaceState(null, '', `#${kept}`);
+    fromHash();
+    window.addEventListener('hashchange', fromHash);
+});

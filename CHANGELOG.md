@@ -27,6 +27,7 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Changed
 
+- Activité: the page is now an operations desk seen from above. Every part of the activity is an object lying on it and showing its content: the mission order, the roster on a clipboard, the crew whiteboard, the SITAC map, the main courante logbook, triage tags, the replacement form, the vehicle plates in a folder, the invoice, the reinforcement telex, the tally sheet, the options panel and the in-tray. A click brings it forward, Échap puts it back; SITAC, Victimes, Facturation and Remplacement now open on the desk instead of the « Plus » menu, without their breadcrumb; Remplacement lists the requests still waiting above the request form. The desk can go full screen and documents can be folded away; on narrow screens it is a list of cards. « Je m'inscris » moves to the bar next to « Modifier » and asks the registration options with the slots; each participant's answers are written on the roster. « Modifier » shows the activity as a pre-printed « Fiche d'activité »: numbered sections, answers typed on the lines, a stamp to save.
 - Personnel ▸ fiche and « Modifier »: the member file is an open personnel folder. Left leaf: the photo clipped to a typed index card, and the figures circled in pen. Right leaf: the section sheets on a fastener, with coloured divider tabs, one per section. A divider pulls its sheet out of the folder or files it back, so several sections can lie open side by side; « Tout » opens them all and, pressed again, puts back the ones open before; the open sheets are kept in the address (`#info,cotisations`). Open sheets lie one under the other, each divider level with the top of its sheet. When the dividers run along the top (narrow screens) they switch views, one sheet at a time. Paper and folder have a grain, and the index card's lines run under each field. The edit form is the same folder: click the photo to change it, its sheets (Identité, Contact…) open the same way, and Identité is less dense.
 - Error pages: the texts now all come from the language file, and the « Session expirée » page (419) offers « Recharger la page » first.
 - Statistiques: the page and menu entry « Reporting » are now called « Rapports ».
@@ -45,6 +46,7 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Fixed
 
+- Activité ▸ Bilan ▸ Dimensionnement DPS: the choices of P2, E1 and E2 showed their translation key (« dps.p2_options.0.25 ») instead of their text.
 - The period picker opens toward the right when its button is near the left edge of the screen (Rapports), so its dates and « Appliquer » are no longer cut off.
 
 - After a session expired with windows open, logging in again opened the window's page without the menu and the windows were lost; the login now returns to the dashboard and the windows come back.
