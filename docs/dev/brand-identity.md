@@ -17,7 +17,7 @@ Professional but friendly: clear, calm, respectful. Never cold, never casual.
 
 All UI text lives in `lang/fr/*.php` (Blade hardcoding is blocked by the i18n lint).
 `lang/fr.json` only translates strings that framework views use as `@lang('…')`, such as the
-mail layout footer.
+mail layout footer and the pagination summary (« Affichage de 1 à 48 sur 66 résultats »).
 
 - **Sentence case** everywhere: `Journal d'activité`. Acronyms and names keep their case.
 - **Patterns**: success `Événement enregistré.` · error `Le fichier est trop volumineux. La taille maximale est de 10 Mo.` · confirm `Voulez-vous vraiment supprimer ce véhicule ? Cette action est irréversible.` · empty `Aucun événement pour cette période.` · loading `Chargement…`

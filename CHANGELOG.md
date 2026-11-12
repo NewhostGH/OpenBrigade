@@ -27,6 +27,7 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Changed
 
+- Lists: the pagination summary is in French (« Affichage de 1 à 48 sur 66 résultats »).
 - Trombinoscope: members are photo ID badges (punched slot, photo, name, section, role) on a grid.
 - Absences: the start and end hours appear only when « Heures » is chosen.
 - Lists: the « Actions » panel opens above the footer, so « Modifier la sélection » is no longer cut off (and unclickable) on a short list.
