@@ -17,10 +17,16 @@
     font-weight: 700;
 }
 
-.ob-org-members ul {
+.ob-org .ob-org-members ul::before {
+    display: none;
+}
+
+.ob-org .ob-org-members ul {
+    position: static;
     display: block;
     max-height: 12rem;
     padding: 0;
+    text-align: left;
     overflow-y: auto;
     list-style: none;
 }
