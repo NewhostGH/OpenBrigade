@@ -135,7 +135,12 @@ class VictimService
         $engaged = $interventionId ? DB::table('intervention_equipe')->where('EL_ID', $interventionId)->pluck('EE_ID')->map(fn ($v) => (int) $v)->all() : [];
 
         return DB::table('evenement_equipe')->where('E_CODE', $code)->orderBy('EE_ORDER')->get(['EE_ID', 'EE_NAME'])
-            ->each(fn ($t) => $t->engaged = in_array((int) $t->EE_ID, $engaged, true));
+            // map, not each: each() stops at the first callback returning false (a team not engaged).
+            ->map(function ($t) use ($engaged) {
+                $t->engaged = in_array((int) $t->EE_ID, $engaged, true);
+
+                return $t;
+            });
     }
 
     /**
