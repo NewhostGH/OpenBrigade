@@ -51,6 +51,9 @@ export const MIGRATED: [string, string, string][] = [
     ['rest', '/rest', personas.chefCentre],
     ['timesheet', '/timesheet', personas.salarie],
     ['replacements', '/replacements', personas.chefCentre],
+    // Request slip: a participant asking for themselves, a manager choosing who (activity under way).
+    ['replacement-create-member', '/replacements/create?event=960008', personas.membre],
+    ['replacement-create-manager', '/replacements/create?event=960008&replaced=9003', personas.superadmin],
     ['expenses', '/expenses', personas.superadmin],
     ['vehicles', '/vehicles', personas.logisticien],
     ['equipment', '/equipment', personas.logisticien],
