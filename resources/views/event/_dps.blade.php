@@ -31,7 +31,7 @@
                         @foreach (\App\Services\DpsSizingService::LEVELS as $level)
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" name="{{ $field }}" value="{{ $level }}" id="dps{{ $field }}{{ $loop->index }}" @checked(abs($dps['inputs'][$field] - (float) $level) < 0.001)>
-                                <label class="form-check-label" for="dps{{ $field }}{{ $loop->index }}"><strong>{{ str_replace('.', ',', $level) }}</strong> · {{ __('dps.' . $key . '_options.' . $level) }}</label>
+                                <label class="form-check-label" for="dps{{ $field }}{{ $loop->index }}"><strong>{{ str_replace('.', ',', $level) }}</strong> · {{ __('dps.' . $key . '_options')[$level] ?? $level }}</label>
                             </div>
                         @endforeach
                     </fieldset>
