@@ -94,11 +94,12 @@
         </a>
 </x-ob-pagebar>
 
-<div class="mx-2 mx-sm-3 mt-3 ob-casefile">
-    <div class="ob-casefile-tab" aria-hidden="true">{{ __('personnel.casefile_tab', ['code' => $personnel->P_CODE]) }}</div>
-    <div class="ob-casefile-folder">
-
+<div class="mx-2 mx-sm-3 ob-casefile">
+    <aside class="ob-casefile-leaf">
     @include('personnel._casefile-cover', ['participationCount' => $participation->count(), 'editing' => false])
+    </aside>
+    <div class="ob-casefile-leaf ob-casefile-back">
+    <div class="ob-casefile-tab" aria-hidden="true">{{ __('personnel.casefile_tab', ['code' => $personnel->P_CODE]) }}</div>
 
     <div class="ob-casefile-drawer" data-ob-drawer data-ob-drawer-hash>
     <div class="ob-folder-tabs ob-casefile-index" role="tablist">
@@ -1136,7 +1137,7 @@
 
     </div>{{-- /pages --}}
     </div>{{-- /drawer --}}
-    </div>{{-- /folder --}}
+    </div>{{-- /back leaf --}}
 
 </div>
 

@@ -30,18 +30,19 @@
     @endif
 </x-ob-pagebar>
 
-<div class="mx-2 mx-sm-3 mt-3 ob-casefile">
-<div class="ob-casefile-tab" aria-hidden="true">{{ $isEdit ? __('personnel.casefile_tab', ['code' => $personnel->P_CODE]) : __('personnel.casefile_new') }}</div>
-<div class="ob-casefile-folder">
-
+<div class="mx-2 mx-sm-3">
     <form method="POST"
           action="{{ $isEdit ? route('personnel.update', $personnel) : route('personnel.store') }}"
-          enctype="multipart/form-data" id="editForm">
+          enctype="multipart/form-data" id="editForm" class="ob-casefile">
         @csrf
         @if ($isEdit) @method('PATCH') @endif
 
-        @include('personnel._casefile-cover', ['editing' => true])
+        <aside class="ob-casefile-leaf">
+            @include('personnel._casefile-cover', ['editing' => true])
+        </aside>
 
+        <div class="ob-casefile-leaf ob-casefile-back">
+        <div class="ob-casefile-tab" aria-hidden="true">{{ $isEdit ? __('personnel.casefile_tab', ['code' => $personnel->P_CODE]) : __('personnel.casefile_new') }}</div>
         <div class="ob-casefile-drawer">
 
         <nav class="ob-casefile-index" role="tablist">
@@ -691,10 +692,9 @@
             </div>{{-- /form column --}}
         </div>{{-- /pages --}}
         </div>{{-- /drawer --}}
+        </div>{{-- /back leaf --}}
     </form>
-
-</div>{{-- /folder --}}
-</div>{{-- /casefile --}}
+</div>
 
 @endsection
 

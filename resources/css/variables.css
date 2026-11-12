@@ -183,7 +183,11 @@
         /* Member case file (ob-personnel.css): buff folder, typed paper, slate form ink. */
         --ob-file-folder: linear-gradient(170deg, #f2e6c4, #eadbb0 70%, #e6d6a8);
         --ob-file-folder-edge: #cdb67a;
-        --ob-file-tab: #f3f1ea;
+        --ob-file-tab-1: #cfe0f3;
+        --ob-file-tab-2: #d4ead0;
+        --ob-file-tab-3: #f5e6a6;
+        --ob-file-tab-4: #f4d3d7;
+        --ob-file-tab-5: #e1d7f1;
         --ob-file-tab-ink: #3a3f4a;
         --ob-file-paper: #fdfcf7;
         --ob-file-paper-under: #efece4;
@@ -370,7 +374,11 @@
         --ob-manila-ink: #f1e6c4;
         --ob-file-folder: linear-gradient(170deg, #4a4538, #403b2f 70%, #3b362b);
         --ob-file-folder-edge: #29251c;
-        --ob-file-tab: #2d3138;
+        --ob-file-tab-1: #2e4560;
+        --ob-file-tab-2: #2f4a36;
+        --ob-file-tab-3: #574b20;
+        --ob-file-tab-4: #5a2f37;
+        --ob-file-tab-5: #44395c;
         --ob-file-tab-ink: #d9dee6;
         --ob-file-paper: #262a31;
         --ob-file-paper-under: #1f2329;

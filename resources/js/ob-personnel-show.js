@@ -1,3 +1,6 @@
+import '@fontsource-variable/caveat';
+import { scribbles } from './ob-sketch.js';
+
 // window.PERS_SHOW_CONFIG = { cotisUrl, qualUrl }: set by the Blade template
 
 window.openCotisModal = function (cotis) {
@@ -61,3 +64,6 @@ window.openQualModal = function (qual) {
         document.getElementById('qualModalLabel').textContent = 'Ajouter une compétence';
     }
 };
+
+// Figures circled in pen on the inside cover (left leaf).
+document.querySelectorAll('.ob-casefile-figures').forEach((leaf) => scribbles(leaf));

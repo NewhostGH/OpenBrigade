@@ -27,7 +27,7 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Changed
 
-- Personnel ▸ fiche and « Modifier »: the member file is a personnel case file: a buff folder with the member's code on its tab, a typed cover sheet (clipped photo, identity, figures) and paper index dividers on the right edge, one per section, each with its own address (`#cotisations`). The edit form uses the same folder and cover: the photo is changed by clicking it, and the form's tabs are the dividers.
+- Personnel ▸ fiche and « Modifier »: the member file is an open personnel folder. Left leaf: the photo clipped to a typed index card, and the figures circled in pen. Right leaf: the section sheets on a fastener, with coloured divider tabs, one per section, each with its own address (`#cotisations`). The edit form is the same folder: click the photo to change it, and the form's tabs are the dividers.
 - Error pages: the texts now all come from the language file, and the « Session expirée » page (419) offers « Recharger la page » first.
 - Statistiques: the page and menu entry « Reporting » are now called « Rapports ».
 - Rapports: the report form is now a query builder in plain French: fields with a calculation (count, sum, average, minimum, maximum, distinct), filters with operators by type (and « ou »), any number of groupings (dates by day, month or year), several sort keys, a limit, a time range, a table / bars / line / pie / number presentation, and the read-only query shown under the result. Reports saved before this change are not carried over (ready-made ones are).

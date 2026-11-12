@@ -1,3 +1,6 @@
+import '@fontsource-variable/caveat';
+import { scribbles } from './ob-sketch.js';
+
 // window.PERS_FORM_GRADE_URL: set by the Blade template before this module loads
 
 function updateGradePreview(val) {
@@ -118,3 +121,6 @@ window.previewPhoto       = previewPhoto;
         });
     }
 }());
+
+// Figures circled in pen on the inside cover (left leaf).
+document.querySelectorAll('.ob-casefile-figures').forEach((leaf) => scribbles(leaf));
