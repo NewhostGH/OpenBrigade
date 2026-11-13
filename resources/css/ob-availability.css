@@ -272,4 +272,77 @@
     align-items: center;
     gap: 0.4rem;
 }
+
+/* Drawn grid: rules between days as well as between people; columns never squash. */
+.ob-ruled .ob-sp-table {
+    width: max-content;
+    min-width: 100%;
+    table-layout: auto;
+}
+
+.ob-ruled .ob-sp-table th,
+.ob-ruled .ob-sp-table td {
+    border-left: 1px solid var(--ob-sheet-rule);
+    border-bottom-color: color-mix(in srgb, var(--ob-sheet-rule) 140%, transparent);
+}
+
+.ob-ruled .ob-sp-table th:first-child,
+.ob-ruled .ob-sp-table td:first-child {
+    border-left: 0;
+}
+
+.ob-ruled .ob-sp-table thead th:not(.ob-sp-name),
+.ob-ruled .ob-sp-cell {
+    min-width: 4.25rem;
+}
+
+.ob-ruled .ob-sp-name {
+    width: 12rem;
+    min-width: 12rem;
+}
+
+.ob-ruled .ob-sp-today {
+    background: color-mix(in srgb, var(--ob-sheet-ink) 7%, transparent);
+}
+
+.ob-ruled .ob-sp-weekend {
+    background: color-mix(in srgb, var(--ob-sheet-rule) 35%, transparent);
+}
+
+/* Slots sit in a small grid inside the cell: two per row, never overflowing. */
+.ob-slots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, 24px);
+    justify-content: center;
+    gap: 3px;
+}
+
+.ob-slots:has(> :nth-child(3)) {
+    grid-template-columns: repeat(2, 24px);
+}
+
+.ob-ruled .ob-slots .ob-av-slot,
+.ob-ruled .ob-slots .ob-av-badge {
+    margin: 0;
+}
+
+.ob-ruled .ob-repos-cell {
+    gap: 3px;
+}
+
+.ob-ruled .ob-sp-cell {
+    height: auto;
+    padding: 4px;
+}
+
+/* Paper has square corners. */
+.ob-ruled,
+.ob-sp-wrap.ob-ruled,
+.ob-roster {
+    border-radius: 0;
+}
+
+.ob-roster .ob-sp-person {
+    border-radius: 0;
+}
 }

@@ -99,6 +99,7 @@
                             @foreach($days as $day)
                                 @php $slots = $byPersonDate[$p->P_ID][$day['key']] ?? []; @endphp
                                 <td class="ob-sp-cell {{ $day['isWeekend'] ? 'ob-sp-weekend' : '' }} {{ $day['isToday'] ? 'ob-sp-today' : '' }}">
+                                    <div class="ob-slots">
                                     @if($isSelf && ! $day['isPast'])
                                         @foreach($periods as $per)
                                             @php
@@ -122,6 +123,7 @@
                                             <span class="ob-av-badge" title="{{ optional($periodMap[$periodId] ?? null)->DP_NAME }}"><x-ob-period-icon :code="optional($periodMap[$periodId] ?? null)->DP_CODE ?? '·'" /></span>
                                         @endforeach
                                     @endif
+                                    </div>
                                 </td>
                             @endforeach
                         </tr>
