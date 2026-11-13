@@ -827,6 +827,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/create', 'create')->name('create');
         Route::get('/export/{format}', 'export')->whereIn('format', ['xls', 'csv'])->name('export');
+        Route::get('/list-export/xls', 'exportListXls')->name('export.xls');
+        Route::get('/list-export/csv', 'exportListCsv')->name('export.csv');
+        Route::get('/list-export/pdf', 'exportListPdf')->name('export.pdf');
         Route::post('/', 'store')->name('store');
         Route::get('/{id}', 'show')->whereNumber('id')->name('show');
         Route::put('/{id}', 'update')->whereNumber('id')->name('update');

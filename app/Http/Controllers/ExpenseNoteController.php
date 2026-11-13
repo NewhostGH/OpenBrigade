@@ -18,13 +18,18 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\UploadRejectedException;
+use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Models\User;
 use App\Services\ExpenseNoteService;
+use App\Services\ListSearch\Lists\ExpenseNoteList;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
+use Carbon\Carbon;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -38,14 +43,94 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class ExpenseNoteController extends Controller
 {
+    use UsesListSearch;
+
     public function __construct(
         private readonly ExpenseNoteService $notes,
         private readonly SectionScopeService $scope,
     ) {}
 
-    public function index(Request $request): View
+    public function index(Request $request, ExpenseNoteList $list): View
     {
-        return $this->listing($request, false);
+        $user = $request->user();
+        abort_unless($this->mayUse($user), 403);
+        $perPage = $this->perPage($request);
+
+        return view('expense.list', [
+            'items' => $this->listQuery($request, $list)->paginate($perPage)->withQueryString(),
+            'searchList' => $list,
+            'perPage' => $perPage,
+            'columns' => $this->shownColumns($list, $this->listColumns()),
+            'canCreate' => $user->hasPermission(77),
+            'reportUrl' => $this->seesOthers($user) ? route('statistics.financial-report.expenses') : null,
+        ]);
+    }
+
+    /** Visible notes with the list search; the old ?status= and ?person= links still filter. */
+    private function listQuery(Request $request, ExpenseNoteList $list): Builder
+    {
+        $query = $this->notes->visibleQuery($request->user(), $request->filled('person') ? (int) $request->query('person') : null);
+        $status = (string) $request->query('status', '');
+        if ($status !== '' && ! $request->has('c')) {
+            $query->whereIn('n.FS_CODE', $status === 'VAL' ? ['VAL', 'VAL1'] : [$status]);
+        }
+
+        return $this->listSearch($query, $list, $request, fn ($q) => $q->orderByDesc('n.NF_CREATE_DATE')->orderByDesc('n.NF_ID'));
+    }
+
+    public function exportListXls(Request $request, ExpenseNoteList $list)
+    {
+        return $this->exportList($request, $list, 'xlsx');
+    }
+
+    public function exportListCsv(Request $request, ExpenseNoteList $list)
+    {
+        return $this->exportList($request, $list, 'csv');
+    }
+
+    public function exportListPdf(Request $request, ExpenseNoteList $list)
+    {
+        return $this->exportList($request, $list, 'pdf');
+    }
+
+    private function exportList(Request $request, ExpenseNoteList $list, string $format)
+    {
+        abort_unless($this->mayUse($request->user()), 403);
+        $service = new TableExportService;
+        $columns = $this->exportColumns($list, $this->listColumns());
+        $items = $this->listQuery($request, $list)->get();
+        $filename = 'Notes_de_frais_'.date('Ymd');
+
+        return match ($format) {
+            'csv' => $service->toCsv($columns, $items, $filename),
+            'pdf' => $service->toPdf($columns, $items, $filename, __('expense.title')),
+            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => __('expense.title'), 'freezeHeader' => true]),
+        };
+    }
+
+    private function listColumns(): array
+    {
+        $tone = ['REMB' => 'ok', 'REJ' => 'red', 'ANN' => 'red'];
+        $label = fn ($n) => __('expense.status.'.$n->FS_CODE).((int) $n->NF_DON === 1 ? ' ('.__('expense.donation').')' : '');
+
+        return [
+            ['key' => 'numero', 'sortField' => 'numero', 'label' => __('expense.col_number'), 'type' => 'html',
+                'value' => fn ($n) => '<a href="'.route('expense.show', $n->NF_ID).'" class="fw-semibold text-decoration-none">'.e($this->notes->number($n)).'</a>',
+                'exportValue' => fn ($n) => $this->notes->number($n)],
+            ['key' => 'date', 'sortField' => 'date', 'label' => __('expense.col_date'), 'type' => 'html',
+                'value' => fn ($n) => e(Carbon::parse($n->NF_CREATE_DATE)->format('d/m/Y')),
+                'exportValue' => fn ($n) => Carbon::parse($n->NF_CREATE_DATE)->format('d/m/Y')],
+            ['key' => 'personne', 'sortField' => 'personne', 'label' => __('expense.col_person'), 'type' => 'text',
+                'value' => fn ($n) => mb_strtoupper((string) $n->P_NOM).' '.$n->P_PRENOM, 'exportValue' => fn ($n) => mb_strtoupper((string) $n->P_NOM).' '.$n->P_PRENOM],
+            ['key' => 'section', 'sortField' => 'section', 'label' => __('expense.col_section'), 'type' => 'text',
+                'value' => fn ($n) => (string) $n->S_CODE, 'exportValue' => fn ($n) => (string) $n->S_CODE],
+            ['key' => 'statut', 'label' => __('expense.col_status'), 'type' => 'html',
+                'value' => fn ($n) => Blade::render('<x-ob-stamp :tone="$tone">{{ $label }}</x-ob-stamp>', ['label' => $label($n), 'tone' => $tone[$n->FS_CODE] ?? 'ink']),
+                'exportValue' => $label],
+            ['key' => 'montant', 'sortField' => 'montant', 'label' => __('expense.col_amount'), 'type' => 'text',
+                'value' => fn ($n) => number_format((float) $n->TOTAL_AMOUNT, 2, ',', ' ').' €',
+                'exportValue' => fn ($n) => round((float) $n->TOTAL_AMOUNT, 2)],
+        ];
     }
 
     /** Statistiques ▸ Bilan financier ▸ Notes de frais: the legacy 1note_* reports (period, section, national, exports). */

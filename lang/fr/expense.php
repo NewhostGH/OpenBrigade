@@ -7,6 +7,7 @@ return [
     'note' => 'Note de frais',
     'new' => 'Nouvelle note de frais',
     'for' => 'pour :name',
+    'item_label' => 'note de frais',
     'empty' => 'Aucune note de frais.',
     'all_statuses' => 'Tous les statuts',
     'col_number' => 'Numéro',
