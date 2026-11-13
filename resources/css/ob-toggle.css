@@ -272,3 +272,72 @@
     }
 }
 }
+
+@layer components {
+/* =============================================================================
+   ob-panel: control-panel section (Fonctionnalités): metal plate with screws,
+   an engraved label and a grid of switch cells. S6.
+   ============================================================================= */
+
+.ob-panel {
+    position: relative;
+    padding: 1rem;
+    background: var(--ob-panel-base);
+    border: 1px solid var(--ob-panel-base-edge);
+    border-radius: 6px;
+}
+
+.ob-panel::before,
+.ob-panel-cell::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    pointer-events: none;
+    background:
+        radial-gradient(circle, var(--ob-panel-screw) 0 2px, transparent 3px) top left / 8px 8px no-repeat,
+        radial-gradient(circle, var(--ob-panel-screw) 0 2px, transparent 3px) top right / 8px 8px no-repeat,
+        radial-gradient(circle, var(--ob-panel-screw) 0 2px, transparent 3px) bottom left / 8px 8px no-repeat,
+        radial-gradient(circle, var(--ob-panel-screw) 0 2px, transparent 3px) bottom right / 8px 8px no-repeat;
+}
+
+.ob-panel-plate {
+    display: inline-block;
+    margin: 0 0 .75rem 1rem;
+    padding: .15rem .6rem;
+    font-size: .7rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ob-panel-engrave-ink);
+    background: var(--ob-panel-engrave-bg);
+    border-radius: 2px;
+}
+
+.ob-panel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: .75rem 1rem;
+    padding: 0 .5rem .5rem;
+}
+
+.ob-panel-cell {
+    position: relative;
+    min-width: 0;
+    padding: .6rem 1.4rem;
+    color: var(--ob-panel-ink);
+    background: var(--ob-panel-plate);
+    border: 1px solid var(--ob-panel-plate-edge);
+    border-radius: 3px;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+}
+
+.ob-panel-cell :where(.ob-rocker-label, .ob-rocker-hint) {
+    color: var(--ob-panel-ink);
+}
+
+.ob-panel-meta {
+    margin-top: .25rem;
+    font-size: var(--font-size-xs);
+    color: var(--ob-panel-ink);
+}
+}

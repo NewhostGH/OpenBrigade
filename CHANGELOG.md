@@ -27,6 +27,7 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Changed
 - Sections: rows are tinted by nesting depth and indented, actions are in the page bar.
+- Administration ▸ Fonctionnalités and Options: on/off settings are rocker switches; features sit on screwed metal plates (S6).
 
 - Lists: the pagination summary is in French (« Affichage de 1 à 48 sur 66 résultats »).
 - Trombinoscope: members are photo ID badges (punched slot, photo, name, section, role) on a grid.

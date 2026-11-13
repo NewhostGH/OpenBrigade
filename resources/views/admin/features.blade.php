@@ -26,48 +26,33 @@
     <div class="px-3 px-md-4 mt-3">
         @foreach($groups as $key => $group)
             @if($features->has($key))
-                <div class="ob-widget-card mb-3">
-                    <div class="ob-widget-card-header">
-                        <div class="ob-widget-card-title">
-                            <i class="fas fa-{{ $group['icon'] }} me-2"></i>{{ $group['label'] }}
-                        </div>
-                    </div>
+                <section class="ob-panel mb-3">
+                    <h2 class="ob-panel-plate">
+                        <i class="fas fa-{{ $group['icon'] }} me-2" aria-hidden="true"></i>{{ $group['label'] }}
+                    </h2>
 
-                    <table class="table table-sm table-hover mb-0">
-                        <tbody>
-                            @foreach($features->get($key) as $feature)
-                                <tr>
-                                    <td class="px-2" style="width:100%;vertical-align:middle;font-size:var(--font-size-sm);">
-                                        <span class="fw-semibold">
-                                            @if($feature->icon)
-                                                <i class="fas fa-{{ $feature->icon }} me-1"></i>
-                                            @endif
-                                            {{ $feature->name }}
-                                        </span>
-                                        @if($feature->status === 'wip')
-                                            <span class="ob-badge ob-badge-ext ms-1"
-                                                title="{{ __('admin.features.wip_title') }}">WIP</span>
-                                        @endif
-                                        @if($feature->description)
-                                            <div class="text-muted" style="font-size:var(--font-size-xs);">
-                                                {{ $feature->description }}
-                                            </div>
-                                        @endif
-                                    </td>
-                                    <td style="vertical-align:middle;">
-                                        <form method="POST" action="{{ route('admin.features.toggle', $feature) }}">
-                                            @csrf @method('PATCH')
-                                            <div class="form-check form-switch">
-                                                <input type="checkbox" class="form-check-input ob-feature-toggle" name="enabled"
-                                                    value="1" @checked($feature->enabled)>
-                                            </div>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                    <div class="ob-panel-grid">
+                        @foreach($features->get($key) as $feature)
+                            <div class="ob-panel-cell">
+                                <form method="POST" action="{{ route('admin.features.toggle', $feature) }}">
+                                    @csrf @method('PATCH')
+                                    <x-ob-switch name="enabled" :label="$feature->name" :checked="$feature->enabled"
+                                        class="ob-feature-toggle" :id="'feature_'.$feature->id" />
+                                </form>
+                                <div class="ob-panel-meta">
+                                    @if($feature->icon)
+                                        <i class="fas fa-{{ $feature->icon }} me-1" aria-hidden="true"></i>
+                                    @endif
+                                    @if($feature->status === 'wip')
+                                        <span class="ob-badge ob-badge-ext me-1"
+                                            title="{{ __('admin.features.wip_title') }}">WIP</span>
+                                    @endif
+                                    {{ $feature->description }}
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </section>
             @endif
         @endforeach
     </div>

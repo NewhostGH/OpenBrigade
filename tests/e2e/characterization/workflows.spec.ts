@@ -258,7 +258,7 @@ test('W5 garde board: a member put on today\'s shift from the week tray is seate
 
 test('W20 module off: the menu entry disappears and the route refuses, then back on', async ({ browser }) => {
     const { context, page } = await as(browser, personas.superadmin);
-    const toggle = () => page.locator('tr:visible', { hasText: 'Horaires de travail' }).locator('input.ob-feature-toggle');
+    const toggle = () => page.locator('.ob-panel-cell:visible', { hasText: 'Horaires de travail' }).locator('input.ob-feature-toggle');
     const flip = async () => {
         await page.goto('/admin/features');
         await Promise.all([page.waitForResponse((r) => r.url().includes('/admin/features/') && r.request().method() !== 'GET'), toggle().click()]);

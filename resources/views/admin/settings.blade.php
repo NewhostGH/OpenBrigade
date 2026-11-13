@@ -154,13 +154,8 @@
                                                     @csrf @method('PATCH')
                                                     <input type="hidden" name="_tab" value="{{ $tabId }}">
                                                     <input type="hidden" name="toggle" value="1">
-                                                    <div class="form-check form-switch">
-                                                        <input class="form-check-input ob-setting-toggle"
-                                                               type="checkbox"
-                                                               name="VALUE"
-                                                               value="1"
-                                                               {{ $row->VALUE == '1' ? 'checked' : '' }}>
-                                                    </div>
+                                                    <x-ob-switch name="VALUE" :label="$label" :checked="$row->VALUE == '1'"
+                                                        class="ob-setting-toggle" :id="'setting_'.$row->ID" />
                                                 </form>
 
                                             @elseif($row->ID == 76)
