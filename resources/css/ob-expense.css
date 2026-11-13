@@ -42,12 +42,12 @@
 
     .ob-ticket::before {
         top: calc(var(--ob-ticket-edge) * -1 + 1px);
-        mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 90deg, #0000 91deg) 50% / var(--ob-ticket-edge) 100%;
+        mask: conic-gradient(from -45deg at bottom, transparent, currentcolor 1deg 90deg, transparent 91deg) 50% / var(--ob-ticket-edge) 100%;
     }
 
     .ob-ticket::after {
         bottom: calc(var(--ob-ticket-edge) * -1 + 1px);
-        mask: conic-gradient(from 135deg at top, #0000, #000 1deg 90deg, #0000 91deg) 50% / var(--ob-ticket-edge) 100%;
+        mask: conic-gradient(from 135deg at top, transparent, currentcolor 1deg 90deg, transparent 91deg) 50% / var(--ob-ticket-edge) 100%;
     }
 
     .ob-ticket-head {

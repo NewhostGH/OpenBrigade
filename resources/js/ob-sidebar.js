@@ -109,7 +109,12 @@ function initContext() {
     const folded = window.matchMedia('(width < 992px)');
     const partOf = (e) => e.target.closest('[data-ctx-focus]')?.dataset.ctxFocus ?? 'section';
     const show = (part) => {
-        if (menu) menu.dataset.only = part;
+        if (menu) {
+            menu.dataset.only = part;
+            menu.classList.add('ob-split');
+        }
+        document.querySelectorAll('.ob-ctx-col').forEach((c) => c.classList.toggle('ob-col-off', c.dataset.col !== part));
+        document.querySelectorAll('.ob-ctx-part').forEach((p) => p.classList.toggle('ob-open', p.dataset.ctxFocus === part));
         document.querySelectorAll('.ob-ctx-col').forEach((c) => c.classList.toggle('ob-focus', c.dataset.col === part));
         setTimeout(() => document.querySelector(`.ob-ctx-col[data-col="${part}"] .ob-pick.active`)?.focus(), 50);
     };
