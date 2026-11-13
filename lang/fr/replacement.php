@@ -31,7 +31,7 @@ return [
     'col_substitute' => 'Remplaçant',
     'col_requested' => 'Demandé le',
     'item_label' => 'remplacement',
-    'status_approved' => 'Approuvé',
+    'status_approved' => 'Validé',
     'status_rejected' => 'Refusé',
     'status_accepted' => 'Accepté',
     'status_pending' => 'En attente',

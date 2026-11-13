@@ -11,6 +11,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -193,10 +194,10 @@ class ReplacementController extends Controller
         $empty = __('common.empty_value');
         $name = fn (?string $first, ?string $last) => trim(($first ?? '').' '.($last ?? ''));
         $status = [
-            'APPROVED' => [__('replacement.status_approved'), 'ob-badge-actif'],
-            'REJECTED' => [__('replacement.status_rejected'), 'ob-badge-bloqued'],
-            'ACCEPTED' => [__('replacement.status_accepted'), 'ob-badge-int'],
-            'PENDING' => [__('replacement.status_pending'), 'ob-badge-ben'],
+            'APPROVED' => [__('replacement.status_approved'), 'ok'],
+            'REJECTED' => [__('replacement.status_rejected'), 'red'],
+            'ACCEPTED' => [__('replacement.status_accepted'), 'ink'],
+            'PENDING' => [__('replacement.status_pending'), 'ink'],
         ];
         $state = fn ($r) => $r->APPROVED ? 'APPROVED' : ($r->REJECTED ? 'REJECTED' : ($r->ACCEPTED ? 'ACCEPTED' : 'PENDING'));
 
@@ -213,8 +214,8 @@ class ReplacementController extends Controller
                 'value' => fn ($r) => $name($r->substitute_first, $r->substitute_last), 'exportValue' => fn ($r) => $name($r->substitute_first, $r->substitute_last)],
             ['key' => 'demande', 'sortField' => 'demande', 'label' => __('replacement.col_requested'), 'type' => 'date',
                 'value' => fn ($r) => $r->REQUEST_DATE, 'exportValue' => fn ($r) => $r->REQUEST_DATE ? Carbon::parse($r->REQUEST_DATE)->format('d/m/Y') : ''],
-            ['key' => 'statut', 'label' => __('replacement.col_status'), 'type' => 'badge', 'badgeMap' => $status,
-                'value' => $state, 'exportValue' => fn ($r) => $status[$state($r)][0]],
+            ['key' => 'statut', 'label' => __('replacement.col_status'), 'type' => 'html',
+                'value' => fn ($r) => Blade::render('<x-ob-stamp :tone="$tone">{{ $label }}</x-ob-stamp>', ['label' => $status[$state($r)][0], 'tone' => $status[$state($r)][1]]), 'exportValue' => fn ($r) => $status[$state($r)][0]],
         ];
     }
 }
