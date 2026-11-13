@@ -15,56 +15,45 @@
     $blocked = $blocked ?? [];
 @endphp
 
-<x-ob-breadcrumb :items="[
-    ['label' => __('availability.breadcrumb')],
-]">
-    @if ($canSeeOthers)<x-ob-team-switch :team="$team" />@endif
-</x-ob-breadcrumb>
-
-<div class="ob-toolbar mx-3 mt-3">
-    <div class="ob-toolbar-title">
-        <h1>{{ __('availability.title') }}</h1>
-        <a href="{{ route('availability.print', request()->only('section')) }}" target="_blank"
-           class="btn btn-sm btn-outline-secondary ms-auto" title="{{ __('availability.export_pdf_title') }}">
-            <i class="fas fa-file-pdf me-1"></i> PDF
-        </a>
-    </div>
-    <div class="d-flex align-items-center gap-3 mt-2 flex-wrap">
+<div class="mx-2 mx-sm-3 mt-3">
+<x-ob-pagebar :items="[['label' => __('availability.breadcrumb')]]">
+    <div class="btn-group btn-group-sm" role="group" aria-label="{{ __('availability.title') }}">
         <a href="{{ route('availability.index', ['week' => $prevWeek] + request()->only('section')) }}"
-           class="btn btn-sm btn-outline-secondary" title="{{ __('common.previous') }}" aria-label="{{ __('common.previous') }}"><i class="fas fa-chevron-left"></i></a>
-        <span class="fw-semibold" style="font-size:var(--font-size-sm); min-width:180px; text-align:center">
-            {{ ucfirst($first->locale('fr')->isoFormat('D MMM')) }} - {{ ucfirst($end->locale('fr')->isoFormat('D MMM YYYY')) }}
-        </span>
+           class="btn btn-light" title="{{ __('common.previous') }}" aria-label="{{ __('common.previous') }}"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>
+        <a href="{{ route('availability.index', request()->only('section')) }}" class="btn btn-light ob-pagebar-date"
+           title="{{ __('availability.this_week') }}">{{ ucfirst($first->locale('fr')->isoFormat('D MMM')) }} - {{ ucfirst($end->locale('fr')->isoFormat('D MMM YYYY')) }}</a>
         <a href="{{ route('availability.index', ['week' => $nextWeek] + request()->only('section')) }}"
-           class="btn btn-sm btn-outline-secondary" title="{{ __('common.next') }}" aria-label="{{ __('common.next') }}"><i class="fas fa-chevron-right"></i></a>
-        @if($week !== 0)
-            <a href="{{ route('availability.index', request()->only('section')) }}"
-               class="btn btn-sm btn-outline-primary">{{ __('availability.this_week') }}</a>
-        @endif
-
-        @if($team)
-            @feature('multi_site')
-                <form method="GET" action="{{ route('availability.index') }}" class="ms-auto">
-                    <input type="hidden" name="week" value="{{ $week }}">
-                    <x-ob-section-select :selected="$sectionId" name="section" id="av-section"
-                        all-label="{{ __('availability.all_sections') }}" :auto-submit="true" />
-                </form>
-            @endfeature
-        @endif
+           class="btn btn-light" title="{{ __('common.next') }}" aria-label="{{ __('common.next') }}"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
     </div>
+    @if($team)
+        @feature('multi_site')
+            <form method="GET" action="{{ route('availability.index') }}" class="d-inline-block">
+                <input type="hidden" name="week" value="{{ $week }}">
+                <x-ob-section-select :selected="$sectionId" name="section" id="av-section"
+                    all-label="{{ __('availability.all_sections') }}" :auto-submit="true" />
+            </form>
+        @endfeature
+    @endif
+    @if ($canSeeOthers)<x-ob-team-switch :team="$team" />@endif
+    <a href="{{ route('availability.print', request()->only('section')) }}" target="_blank"
+       class="btn btn-sm btn-light" title="{{ __('availability.export_pdf_title') }}">
+        <i class="fas fa-file-pdf me-1" aria-hidden="true"></i> PDF
+    </a>
+</x-ob-pagebar>
 </div>
 
 @if($periods->isEmpty())
-    <div class="mx-3 mt-3"><p class="ob-widget-empty p-3">{{ __('availability.no_periods') }}</p></div>
+    <div class="mx-2 mx-sm-3 mt-3"><p class="ob-widget-empty p-3">{{ __('availability.no_periods') }}</p></div>
 @else
-<div class="mx-3 mt-3 row g-3">
+<div class="mx-2 mx-sm-3 mt-3 row g-3">
 
     {{-- Personnel filter (managers) --}}
     <div class="col-lg-3 {{ $showFilter ? '' : 'd-none' }}">
-        <x-ob-card icon="users" body-class="ob-widget-card-body p-2">
-            <x-slot:title>{{ __('availability.people_title') }}
-                    <span class="ob-badge ob-badge-archive ms-1">{{ $personnel->count() }}</span></x-slot:title>
-            <div class="d-flex gap-2 mb-2">
+        <div class="ob-roster ob-ruled">
+            <i class="fas fa-thumbtack ob-note-pin" aria-hidden="true"></i>
+            <div class="ob-roster-title"><i class="fas fa-users me-1" aria-hidden="true"></i>{{ __('availability.people_title') }}
+                <span class="ob-roster-count">{{ $personnel->count() }}</span></div>
+            <div class="ob-roster-tools">
                 <button type="button" class="btn btn-xs btn-light" data-av-toggle="all">{{ __('availability.select_all') }}</button>
                 <button type="button" class="btn btn-xs btn-light" data-av-toggle="none">{{ __('availability.select_none') }}</button>
             </div>
@@ -76,18 +65,13 @@
                     </label>
                 @endforeach
             </div>
-
-            <hr class="my-2">
-            <div style="font-size:var(--font-size-xs)">
-                <div class="text-muted mb-1">{{ __('availability.legend_note') }}</div>
-                @foreach($periods as $per)
-                    <div class="ob-sp-legend-row">
-                        <span class="ob-av-badge" style="background:{{ $periodColor[$per->DP_ID] }}">{{ mb_substr($per->DP_NAME, 0, 1) }}</span>
-                        {{ $per->DP_NAME }}
-                    </div>
-                @endforeach
-            </div>
-        </x-ob-card>
+        </div>
+        <x-ob-note class="mt-3">
+            <div>{{ __('availability.legend_note') }}</div>
+            @foreach($periods as $per)
+                <div class="ob-sp-legend-row"><x-ob-period-icon :code="$per->DP_CODE" /> {{ $per->DP_NAME }}</div>
+            @endforeach
+        </x-ob-note>
     </div>
 
     {{-- Availability grid --}}
@@ -130,13 +114,12 @@
                                                         class="ob-av-slot {{ $on ? 'is-on' : '' }}"
                                                         data-av-slot data-date="{{ $day['key'] }}" data-period="{{ $per->DP_ID }}"
                                                         style="--slot-color:{{ $periodColor[$per->DP_ID] ?? '#64748b' }}"
-                                                        title="{{ $per->DP_NAME }}">{{ mb_substr($per->DP_NAME, 0, 1) }}</button>
+                                                        title="{{ $per->DP_NAME }}" aria-label="{{ $per->DP_NAME }}"><x-ob-period-icon :code="$per->DP_CODE" /></button>
                                             @endif
                                         @endforeach
                                     @else
                                         @foreach($slots as $periodId)
-                                            <span class="ob-av-badge" style="background:{{ $periodColor[$periodId] ?? '#64748b' }}"
-                                                  title="{{ optional($periodMap[$periodId] ?? null)->DP_NAME }}">{{ mb_substr(optional($periodMap[$periodId] ?? null)->DP_NAME ?? '·', 0, 1) }}</span>
+                                            <span class="ob-av-badge" title="{{ optional($periodMap[$periodId] ?? null)->DP_NAME }}"><x-ob-period-icon :code="optional($periodMap[$periodId] ?? null)->DP_CODE ?? '·'" /></span>
                                         @endforeach
                                     @endif
                                 </td>

@@ -73,6 +73,7 @@ class AvailabilityController extends Controller
         $allowedPeriodIds = $sets[$count];
         $periods = collect($allowedPeriodIds)->map(fn ($id) => (object) [
             'DP_ID' => $id,
+            'DP_CODE' => [1 => 'M', 2 => 'AM', 3 => 'S', 4 => 'N'][$id],
             'DP_NAME' => $names[$count][$id] ?? '',
         ])->values();
 

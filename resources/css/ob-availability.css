@@ -174,40 +174,102 @@
 
 .ob-ruled .ob-av-slot,
 .ob-ruled .ob-repos-toggle span,
-.ob-ruled .ob-repos-badge {
-    position: relative;
+.ob-ruled .ob-repos-badge,
+.ob-ruled .ob-av-badge {
+    width: 24px;
+    height: 24px;
     border-color: transparent;
     background: transparent;
-    color: transparent;
+    color: var(--ob-sheet-ink);
+    font-size: 1rem;
+}
+
+/* Off: a faint pencil outline; on: the icon in ink, ticked in the corner. */
+.ob-ruled .ob-av-slot:not(.is-on):not(.is-blocked),
+.ob-ruled .ob-repos-toggle input:not(:checked) + span {
+    opacity: 0.28;
+}
+
+.ob-ruled .ob-av-slot:not(.is-on):not(.is-blocked):hover,
+.ob-ruled .ob-repos-toggle:hover input:not(:checked) + span {
+    opacity: 0.6;
 }
 
 .ob-ruled .ob-av-slot.is-on,
 .ob-ruled .ob-repos-toggle input:checked + span,
-.ob-ruled .ob-repos-badge {
+.ob-ruled .ob-repos-badge,
+.ob-ruled .ob-av-badge {
+    position: relative;
     background: transparent;
     border-color: transparent;
+    color: var(--ob-sheet-ink);
 }
 
 .ob-ruled .ob-av-slot.is-on::after,
 .ob-ruled .ob-repos-toggle input:checked + span::after,
-.ob-ruled .ob-repos-badge::after {
+.ob-ruled .ob-repos-badge::after,
+.ob-ruled .ob-av-badge::after {
     content: "\2713";
     position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    right: -3px;
+    bottom: -5px;
     color: var(--ob-muted);
     font-family: var(--ob-font-hand);
-    font-size: 1.4em;
+    font-size: 1rem;
+    line-height: 1;
     rotate: -8deg;
 }
 
-.ob-ruled .ob-repos-badge {
-    font-size: 0;
+.ob-period-icon {
+    font-style: normal;
+    font-weight: 700;
 }
 
-.ob-ruled .ob-av-slot:not(.is-on):not(.is-blocked):hover {
-    border-color: var(--ob-sheet-rule);
+/* Personnel roster: a ruled sheet pinned beside the grid. */
+.ob-roster {
+    position: relative;
+    padding: 1.25rem 0.75rem 0.75rem 2.8rem;
+    border: 1px solid var(--ob-sheet-rule);
+    border-radius: var(--ob-radius-sm);
+    box-shadow: var(--ob-surface-shadow);
+}
+
+.ob-roster .ob-note-pin {
+    position: absolute;
+    top: -0.4rem;
+    left: 1.2rem;
+}
+
+.ob-roster-title {
+    color: var(--ob-sheet-ink);
+    font-weight: 700;
+    font-variant: small-caps;
+    border-bottom: 2px solid var(--ob-sheet-rule);
+    padding-bottom: 0.3rem;
+}
+
+.ob-roster-count {
+    margin-left: 0.25rem;
+    color: var(--ob-muted);
+    font-family: var(--ob-font-hand);
+    font-size: 1.2em;
+}
+
+.ob-roster-tools {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.4rem 0;
+}
+
+.ob-roster .ob-sp-person {
+    border-bottom: 1px solid var(--ob-sheet-rule);
+    border-radius: 0;
+    min-height: 1.9rem;
+}
+
+.ob-sp-legend-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
 }
 }

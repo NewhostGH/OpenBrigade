@@ -4,54 +4,39 @@
 
 @section('content')
 
-<x-ob-breadcrumb :items="[
-    ['label' => __('repos.breadcrumb')],
-]">
+<div class="mx-2 mx-sm-3 mt-3">
+<x-ob-pagebar :items="[['label' => __('repos.breadcrumb')]]">
+    <div class="btn-group btn-group-sm" role="group" aria-label="{{ __('repos.title') }}">
+        <a href="{{ route('repos.index', ['month' => $prevMonth] + request()->only('section')) }}"
+           class="btn btn-light" title="{{ __('common.previous') }}" aria-label="{{ __('common.previous') }}"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>
+        <a href="{{ route('repos.index', request()->only('section')) }}" class="btn btn-light ob-pagebar-date"
+           title="{{ __('repos.this_month') }}">{{ ucfirst($first->locale('fr')->isoFormat('MMMM YYYY')) }}</a>
+        <a href="{{ route('repos.index', ['month' => $nextMonth] + request()->only('section')) }}"
+           class="btn btn-light" title="{{ __('common.next') }}" aria-label="{{ __('common.next') }}"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+    </div>
+    @if($team)
+        @feature('multi_site')
+            <form method="GET" action="{{ route('repos.index') }}" class="d-inline-block">
+                <input type="hidden" name="month" value="{{ $month }}">
+                <x-ob-section-select :selected="$sectionId" name="section" id="repos-section"
+                    all-label="{{ __('repos.all_sections') }}" :auto-submit="true" />
+            </form>
+        @endfeature
+    @endif
     @if ($canSeeOthers)<x-ob-team-switch :team="$team" />@endif
-</x-ob-breadcrumb>
-
-<div class="ob-toolbar mx-3 mt-3">
-    <div class="ob-toolbar-title">
-        <h1>{{ __('repos.title') }}</h1>
-    </div>
-
-    <div class="d-flex align-items-center gap-3 mt-2 flex-wrap">
-        @if($team)
-            @feature('multi_site')
-                <form method="GET" action="{{ route('repos.index') }}">
-                    <input type="hidden" name="month" value="{{ $month }}">
-                    <x-ob-section-select :selected="$sectionId" name="section" id="repos-section"
-                        all-label="{{ __('repos.all_sections') }}" :auto-submit="true" />
-                </form>
-            @endfeature
-        @endif
-
-        <div class="d-flex align-items-center gap-2 ms-auto">
-            <a href="{{ route('repos.index', ['month' => $prevMonth] + request()->only('section')) }}"
-               class="btn btn-sm btn-outline-secondary" title="{{ __('common.previous') }}" aria-label="{{ __('common.previous') }}"><i class="fas fa-chevron-left"></i></a>
-            <span class="fw-semibold" style="font-size:var(--font-size-sm); min-width:150px; text-align:center">
-                {{ ucfirst($first->locale('fr')->isoFormat('MMMM YYYY')) }}
-            </span>
-            <a href="{{ route('repos.index', ['month' => $nextMonth] + request()->only('section')) }}"
-               class="btn btn-sm btn-outline-secondary" title="{{ __('common.next') }}" aria-label="{{ __('common.next') }}"><i class="fas fa-chevron-right"></i></a>
-            @if($month !== 0)
-                <a href="{{ route('repos.index', request()->only('section')) }}"
-                   class="btn btn-sm btn-outline-primary">{{ __('repos.this_month') }}</a>
-            @endif
-            @if($canEditAny && $autoEnabled)
-                <a href="{{ route('repos.index', ['month' => $month, 'suggest' => 1] + request()->only('section')) }}"
-                   class="btn btn-sm btn-outline-info" title="{{ __('repos.suggest_hint') }}">
-                    <i class="fas fa-wand-magic-sparkles me-1"></i> {{ __('repos.suggest') }}
-                </a>
-            @endif
-        </div>
-    </div>
+    @if($canEditAny && $autoEnabled)
+        <a href="{{ route('repos.index', ['month' => $month, 'suggest' => 1] + request()->only('section')) }}"
+           class="btn btn-sm btn-light" title="{{ __('repos.suggest_hint') }}">
+            <i class="fas fa-wand-magic-sparkles me-1" aria-hidden="true"></i> {{ __('repos.suggest') }}
+        </a>
+    @endif
+</x-ob-pagebar>
 </div>
 
 @if($rows->isEmpty())
-    <div class="mx-3 mt-3"><p class="ob-widget-empty p-3">{{ __('repos.no_staff') }}</p></div>
+    <div class="mx-2 mx-sm-3 mt-3"><p class="ob-widget-empty p-3">{{ __('repos.no_staff') }}</p></div>
 @else
-<div class="mx-3 mt-3">
+<div class="mx-2 mx-sm-3 mt-3">
     @if($suggesting)
         <div class="alert alert-info py-2"><i class="fas fa-wand-magic-sparkles me-1"></i> {{ __('repos.suggest_banner') }}</div>
     @endif
@@ -87,15 +72,15 @@
                                         @if($row->editable)
                                             <label class="ob-repos-toggle {{ $c['jourSuggested'] ? 'is-suggested' : '' }}" title="{{ __('repos.col_day_rest') }}">
                                                 <input type="checkbox" name="jour[{{ $row->P_ID }}][]" value="{{ $day['key'] }}" @checked($c['jour'])>
-                                                <span>J</span>
+                                                <span><x-ob-period-icon code="J" /></span>
                                             </label>
                                             <label class="ob-repos-toggle ob-repos-toggle--night {{ $c['nuitSuggested'] ? 'is-suggested' : '' }}" title="{{ __('repos.col_night_rest') }}">
                                                 <input type="checkbox" name="nuit[{{ $row->P_ID }}][]" value="{{ $day['key'] }}" @checked($c['nuit'])>
-                                                <span>N</span>
+                                                <span><x-ob-period-icon code="N" /></span>
                                             </label>
                                         @else
-                                            @if($c['jour'])<span class="ob-repos-badge">J</span>@endif
-                                            @if($c['nuit'])<span class="ob-repos-badge ob-repos-badge--night">N</span>@endif
+                                            @if($c['jour'])<span class="ob-repos-badge"><x-ob-period-icon code="J" /></span>@endif
+                                            @if($c['nuit'])<span class="ob-repos-badge ob-repos-badge--night"><x-ob-period-icon code="N" /></span>@endif
                                         @endif
                                     </div>
                                 </td>
@@ -111,8 +96,8 @@
                 <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-save me-1"></i> {{ __('repos.save') }}</button>
             @endif
             <span class="text-muted" style="font-size:var(--font-size-xs)">
-                <span class="ob-repos-badge">J</span> {{ __('repos.col_day_rest') }}
-                <span class="ob-repos-badge ob-repos-badge--night ms-2">N</span> {{ __('repos.col_night_rest') }}
+                <span class="ob-repos-badge"><x-ob-period-icon code="J" /></span> {{ __('repos.col_day_rest') }}
+                <span class="ob-repos-badge ob-repos-badge--night ms-2"><x-ob-period-icon code="N" /></span> {{ __('repos.col_night_rest') }}
                 - {{ __('repos.hint') }}
             </span>
         </div>
