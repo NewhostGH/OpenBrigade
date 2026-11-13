@@ -140,75 +140,126 @@
     }
 }
 
-/* ── Ruled sheet (Disponibilités, Repos): paper, rules, margin line, pencil ticks ── */
+/* ── Ruled sheets (Disponibilités, Repos) ──────────────────────────────────────
+   Paper, pencil rules, red margin line, period icons. The rules are rough.js strokes drawn by
+   ob-sketch.js (ruledPaper) into the --ob-pencil-* custom properties of each .ob-ruled. */
 .ob-ruled {
     background-color: var(--ob-sheet-bg);
-    background-image: linear-gradient(
-        90deg,
-        transparent 2.2rem,
-        var(--ob-sheet-margin) 2.2rem,
-        var(--ob-sheet-margin) calc(2.2rem + 1px),
-        transparent calc(2.2rem + 1px)
-    );
+    background-image: var(--ob-pencil-margin, none);
+    background-repeat: no-repeat;
+    background-size: 8px 100%;
+    background-position: 2.2rem 0;
+    border-radius: 0;
     color: var(--ob-sheet-text);
 }
 
-.ob-ruled .ob-sp-table th,
-.ob-ruled .ob-sp-table td {
+.ob-ruled .ob-sp-table {
+    width: max-content;
+    min-width: 100%;
+    table-layout: auto;
+}
+
+.ob-ruled th,
+.ob-ruled td {
     border: 0;
-    border-bottom: 1px solid var(--ob-sheet-rule);
+    background-color: transparent;
+    background-image: var(--ob-pencil-h1, none), var(--ob-pencil-v1, none);
+    background-repeat: no-repeat;
+    background-size: 100% 6px, 6px 100%;
+    background-position: 0 100%, 0 0;
 }
 
-.ob-ruled .ob-sp-name {
-    background-color: transparent;
-    padding-left: 2.8rem;
+.ob-ruled th:nth-child(4n + 2),
+.ob-ruled td:nth-child(4n + 2) {
+    background-image: var(--ob-pencil-h2, none), var(--ob-pencil-v2, none);
 }
 
-.ob-ruled .ob-sp-table thead th,
-.ob-ruled .ob-sp-table thead .ob-sp-name {
-    background-color: transparent;
+.ob-ruled th:nth-child(4n + 3),
+.ob-ruled td:nth-child(4n + 3) {
+    background-image: var(--ob-pencil-h3, none), var(--ob-pencil-v3, none);
+}
+
+.ob-ruled th:nth-child(4n),
+.ob-ruled td:nth-child(4n) {
+    background-image: var(--ob-pencil-h4, none), var(--ob-pencil-v4, none);
+}
+
+.ob-ruled th:first-child,
+.ob-ruled td:first-child {
+    background-size: 100% 6px, 0 0;
+}
+
+.ob-ruled thead th {
     color: var(--ob-sheet-ink);
     font-variant: small-caps;
-    
 }
 
-.ob-ruled .ob-av-slot,
+.ob-ruled .ob-sp-weekend {
+    background-color: color-mix(in srgb, var(--ob-sheet-rule) 35%, transparent);
+}
+
+.ob-ruled .ob-sp-today {
+    background-color: color-mix(in srgb, var(--ob-sheet-ink) 7%, transparent);
+}
+
+/* The names column stays put while the days slide under it, on solid paper. */
+.ob-ruled .ob-sp-name {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    width: 12rem;
+    min-width: 12rem;
+    padding-left: 2.8rem;
+    background-color: var(--ob-sheet-bg);
+}
+
+.ob-ruled thead .ob-sp-name {
+    z-index: 3;
+}
+
+.ob-ruled thead th:not(.ob-sp-name),
+.ob-ruled .ob-sp-cell {
+    min-width: 4.25rem;
+}
+
+.ob-ruled .ob-sp-cell {
+    height: auto;
+    padding: 4px;
+}
+
+/* Period icons: faint when off, ink and ticked in pencil when on. */
+.ob-ruled .ob-av-slot:not(.is-blocked),
+.ob-ruled .ob-av-badge,
 .ob-ruled .ob-repos-toggle span,
-.ob-ruled .ob-repos-badge,
-.ob-ruled .ob-av-badge {
+.ob-ruled .ob-repos-badge {
+    position: relative;
     width: 24px;
     height: 24px;
+    margin: 0;
     border-color: transparent;
     background: transparent;
     color: var(--ob-sheet-ink);
     font-size: 1rem;
 }
 
-/* Off: a faint pencil outline; on: the icon in ink, ticked in the corner. */
-.ob-ruled .ob-av-slot:not(.is-on):not(.is-blocked),
-.ob-ruled .ob-repos-toggle input:not(:checked) + span {
+.ob-av-slot:not(.is-on, .is-blocked),
+.ob-repos-toggle input:not(:checked) + span {
     opacity: 0.28;
 }
 
-.ob-ruled .ob-av-slot:not(.is-on):not(.is-blocked):hover,
-.ob-ruled .ob-repos-toggle:hover input:not(:checked) + span {
+.ob-av-slot:not(.is-on, .is-blocked):hover,
+.ob-repos-toggle:hover span {
     opacity: 0.6;
 }
 
-.ob-ruled .ob-av-slot.is-on,
-.ob-ruled .ob-repos-toggle input:checked + span,
-.ob-ruled .ob-repos-badge,
-.ob-ruled .ob-av-badge {
-    position: relative;
-    background: transparent;
-    border-color: transparent;
-    color: var(--ob-sheet-ink);
+.ob-repos-toggle input:checked + span {
+    opacity: 1;
 }
 
-.ob-ruled .ob-av-slot.is-on::after,
-.ob-ruled .ob-repos-toggle input:checked + span::after,
-.ob-ruled .ob-repos-badge::after,
-.ob-ruled .ob-av-badge::after {
+.ob-av-slot.is-on::after,
+.ob-av-badge::after,
+.ob-repos-toggle input:checked + span::after,
+.ob-repos-badge::after {
     content: "\2713";
     position: absolute;
     right: -3px;
@@ -225,12 +276,27 @@
     font-weight: 700;
 }
 
+/* Slots sit in a small grid inside the cell: two per row from three up, never overflowing. */
+.ob-slots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, 24px);
+    justify-content: center;
+    gap: 3px;
+}
+
+.ob-slots:has(> :nth-child(3)) {
+    grid-template-columns: repeat(2, 24px);
+}
+
+.ob-ruled .ob-repos-cell {
+    gap: 3px;
+}
+
 /* Personnel roster: a ruled sheet pinned beside the grid. */
 .ob-roster {
     position: relative;
     padding: 1.25rem 0.75rem 0.75rem 2.8rem;
     border: 1px solid var(--ob-sheet-rule);
-    border-radius: var(--ob-radius-sm);
     box-shadow: var(--ob-surface-shadow);
 }
 
@@ -241,11 +307,14 @@
 }
 
 .ob-roster-title {
+    padding-bottom: 0.3rem;
     color: var(--ob-sheet-ink);
     font-weight: 700;
     font-variant: small-caps;
-    border-bottom: 2px solid var(--ob-sheet-rule);
-    padding-bottom: 0.3rem;
+    background-image: var(--ob-pencil-h2, none);
+    background-repeat: no-repeat;
+    background-size: 100% 6px;
+    background-position: 0 100%;
 }
 
 .ob-roster-count {
@@ -262,143 +331,17 @@
 }
 
 .ob-roster .ob-sp-person {
-    border-bottom: 1px solid var(--ob-sheet-rule);
-    border-radius: 0;
     min-height: 1.9rem;
+    border-radius: 0;
+    background-image: var(--ob-pencil-h3, none);
+    background-repeat: no-repeat;
+    background-size: 100% 6px;
+    background-position: 0 100%;
 }
 
 .ob-sp-legend-row {
     display: flex;
     align-items: center;
     gap: 0.4rem;
-}
-
-/* Drawn grid: rules between days as well as between people; columns never squash. */
-.ob-ruled .ob-sp-table {
-    width: max-content;
-    min-width: 100%;
-    table-layout: auto;
-}
-
-.ob-ruled .ob-sp-table th,
-.ob-ruled .ob-sp-table td {
-    border-left: 1px solid var(--ob-sheet-rule);
-    border-bottom-color: color-mix(in srgb, var(--ob-sheet-rule) 140%, transparent);
-}
-
-.ob-ruled .ob-sp-table th:first-child,
-.ob-ruled .ob-sp-table td:first-child {
-    border-left: 0;
-}
-
-.ob-ruled .ob-sp-table thead th:not(.ob-sp-name),
-.ob-ruled .ob-sp-cell {
-    min-width: 4.25rem;
-}
-
-.ob-ruled .ob-sp-name {
-    width: 12rem;
-    min-width: 12rem;
-}
-
-.ob-ruled .ob-sp-today {
-    background: color-mix(in srgb, var(--ob-sheet-ink) 7%, transparent);
-}
-
-.ob-ruled .ob-sp-weekend {
-    background: color-mix(in srgb, var(--ob-sheet-rule) 35%, transparent);
-}
-
-/* Slots sit in a small grid inside the cell: two per row, never overflowing. */
-.ob-slots {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, 24px);
-    justify-content: center;
-    gap: 3px;
-}
-
-.ob-slots:has(> :nth-child(3)) {
-    grid-template-columns: repeat(2, 24px);
-}
-
-.ob-ruled .ob-slots .ob-av-slot,
-.ob-ruled .ob-slots .ob-av-badge {
-    margin: 0;
-}
-
-.ob-ruled .ob-repos-cell {
-    gap: 3px;
-}
-
-.ob-ruled .ob-sp-cell {
-    height: auto;
-    padding: 4px;
-}
-
-/* Paper has square corners. */
-.ob-ruled,
-.ob-sp-wrap.ob-ruled,
-.ob-roster {
-    border-radius: 0;
-}
-
-.ob-roster .ob-sp-person {
-    border-radius: 0;
-}
-
-/* ── Hand-drawn rules: every line is a pencil stroke (SVG), slightly different from cell to cell.
-   The stroke colours are literal: they cannot read CSS variables inside a data URI. */
-.ob-ruled {
-    --ob-pencil-h1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M0 3 Q20 1.4 42 3.3 T100 2.4' fill='none' stroke='rgb%2870%2C110%2C190%29' stroke-width='1.1' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); --ob-pencil-h2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M0 2.4 Q30 4.2 55 2.6 T100 3.4' fill='none' stroke='rgb%2870%2C110%2C190%29' stroke-width='1.1' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); --ob-pencil-h3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M0 3.2 Q15 2 38 2.8 T70 3.6 T100 2.2' fill='none' stroke='rgb%2870%2C110%2C190%29' stroke-width='1.1' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-    --ob-pencil-v1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 100' preserveAspectRatio='none'%3E%3Cpath d='M3 0 Q1.4 20 3.3 42 T2.4 100' fill='none' stroke='rgb%2870%2C110%2C190%29' stroke-width='1.1' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); --ob-pencil-v2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 100' preserveAspectRatio='none'%3E%3Cpath d='M2.4 0 Q4.2 30 2.6 55 T3.4 100' fill='none' stroke='rgb%2870%2C110%2C190%29' stroke-width='1.1' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); --ob-pencil-v3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 100' preserveAspectRatio='none'%3E%3Cpath d='M3.2 0 Q2 15 2.8 38 T3.6 70 T2.2 100' fill='none' stroke='rgb%2870%2C110%2C190%29' stroke-width='1.1' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-    --ob-pencil-margin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 100' preserveAspectRatio='none'%3E%3Cpath d='M4 0 Q2 25 4.5 50 T3.5 100' fill='none' stroke='rgb%28220%2C70%2C70%29' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-}
-
-.ob-ruled {
-    background-image: var(--ob-pencil-margin);
-    background-repeat: no-repeat;
-    background-size: 8px 100%;
-    background-position: 2.2rem 0;
-}
-
-.ob-ruled .ob-sp-table th,
-.ob-ruled .ob-sp-table td,
-.ob-ruled .ob-roster-title,
-.ob-ruled .ob-sp-person {
-    border: 0;
-    background-repeat: no-repeat;
-    background-image: var(--ob-pencil-h1), var(--ob-pencil-v1);
-    background-size: 100% 6px, 6px 100%;
-    background-position: 0 100%, 0 0;
-}
-
-.ob-ruled .ob-sp-table th:nth-child(3n),
-.ob-ruled .ob-sp-table td:nth-child(3n) { background-image: var(--ob-pencil-h2), var(--ob-pencil-v2); }
-.ob-ruled .ob-sp-table th:nth-child(3n+1),
-.ob-ruled .ob-sp-table td:nth-child(3n+1) { background-image: var(--ob-pencil-h3), var(--ob-pencil-v3); }
-
-.ob-ruled .ob-sp-table th:first-child,
-.ob-ruled .ob-sp-table td:first-child {
-    background-size: 100% 6px, 0 0;
-}
-
-.ob-ruled .ob-roster-title,
-.ob-ruled .ob-sp-person {
-    background-image: var(--ob-pencil-h2);
-    background-size: 100% 6px;
-    background-position: 0 100%;
-}
-
-/* The names column stays put while the days slide under it, on solid paper. */
-.ob-ruled .ob-sp-table .ob-sp-name,
-.ob-ruled .ob-sp-table thead .ob-sp-name {
-    position: sticky;
-    left: 0;
-    z-index: 2;
-    background-color: var(--ob-sheet-bg);
-}
-
-.ob-ruled .ob-sp-table thead .ob-sp-name {
-    z-index: 3;
 }
 }

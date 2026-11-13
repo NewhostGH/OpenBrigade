@@ -138,5 +138,5 @@
 @endsection
 
 @push('scripts')
-    @vite('resources/js/ob-availability.js')
+    @vite(['resources/js/ob-availability.js', 'resources/js/ob-ruled.js'])
 @endpush

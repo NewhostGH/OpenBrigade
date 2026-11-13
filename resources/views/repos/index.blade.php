@@ -106,3 +106,7 @@
 @endif
 
 @endsection
+
+@push('scripts')
+    @vite('resources/js/ob-ruled.js')
+@endpush
