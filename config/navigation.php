@@ -43,7 +43,6 @@ return [
                 ['key' => 'planning.availability', 'label' => 'items.availability',  'route' => 'availability.index',   'active' => ['availability.*'],   'icon' => 'calendar-check', 'permission' => 38, 'feature' => 'disponibilites'],
                 ['key' => 'planning.absences',     'label' => 'items.absences',      'route' => 'unavailability.index', 'active' => ['unavailability.*'], 'icon' => 'user-times',     'permission' => 11, 'feature' => 'disponibilites'],
                 ['key' => 'planning.rest',         'label' => 'items.rest',          'route' => 'repos.index',          'active' => ['repos.*'],          'icon' => 'bed',            'permission' => 11, 'feature' => 'disponibilites'],
-                ['key' => 'planning.timesheet',    'label' => 'items.timesheet',     'route' => 'timesheet.index',      'active' => ['timesheet.*'],      'icon' => 'clock',                                'feature' => 'horaires'],
                 ['key' => 'planning.replacement',  'label' => 'items.replacements',  'route' => 'replacement.index',    'active' => ['replacement.*'],    'icon' => 'exchange-alt',   'permission' => 41, 'feature' => 'remplacements'],
             ],
         ],
@@ -76,6 +75,7 @@ return [
                 ['key' => 'personnel.dues',        'label' => 'items.dues',          'route' => 'dues.index',               'active' => ['dues.*'],                     'icon' => 'receipt',      'permission' => 53, 'feature' => 'cotisations'],
                 ['key' => 'personnel.expenses',    'label' => 'items.expenses',      'route' => 'expense.index',            'active' => ['expense.*'],                  'icon' => 'file-invoice', 'permission' => [77, 73, 74, 75], 'feature' => 'notes'],
                 ['key' => 'personnel.geolocation', 'label' => 'items.geolocation',   'route' => 'geolocation.members',      'active' => ['geolocation.members'],        'icon' => 'map-marker-alt', 'permission' => 76, 'feature' => 'geolocalize_enabled'],
+                ['key' => 'personnel.timesheet',    'label' => 'items.timesheet',     'route' => 'timesheet.index',      'active' => ['timesheet.*'],      'icon' => 'clock',                                'feature' => 'horaires'],
             ],
         ],
 

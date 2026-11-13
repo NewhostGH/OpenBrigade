@@ -186,4 +186,70 @@ input.ob-ts-input[type='time'] {
         appearance: none;
     }
 }
+
+/* ── Weekly punch card: manila stock with a cut corner ──────────────────────── */
+.ob-punchcard {
+    background: var(--ob-manila);
+    border: 1px solid var(--ob-manila-edge);
+    color: var(--ob-manila-ink);
+    box-shadow: var(--ob-surface-shadow);
+    clip-path: polygon(1.4rem 0, 100% 0, 100% 100%, 0 100%, 0 1.4rem);
+}
+
+.ob-punchcard-head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem 1rem 0.5rem 2rem;
+    border-bottom: 1px dashed var(--ob-manila-edge);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.ob-punchcard-body {
+    padding: 0.75rem 1rem 1rem;
+}
+
+.ob-punchcard .ob-ts-table th,
+.ob-punchcard .ob-ts-table td {
+    border: 0;
+    border-bottom: 1px solid var(--ob-manila-edge);
+    color: inherit;
+}
+
+.ob-punchcard .ob-ts-table thead th {
+    background: transparent;
+    color: var(--ob-manila-ink);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.ob-punchcard .ob-ts-weekend,
+.ob-punchcard .ob-ts-today {
+    background: color-mix(in srgb, var(--ob-manila-edge) 22%, transparent);
+}
+
+.ob-punchcard .ob-ts-input,
+.ob-punchcard .ob-ts-comment {
+    border: 0;
+    border-bottom: 1px solid var(--ob-manila-ink);
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font-variant-numeric: tabular-nums;
+    box-shadow: none;
+}
+
+.ob-punchcard .ob-ts-total {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.ob-punchcard .ob-ts-totals {
+    border-top: 2px dotted var(--ob-manila-edge);
+    padding-top: 0.5rem;
+}
 }
