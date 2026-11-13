@@ -476,6 +476,7 @@ return [
     'qual_col_status' => 'Statut',
     'qual_status_expired' => 'Expirée',
     'qual_status_expiring' => 'Expire bientôt',
+    'qual_stamp_renew' => 'À renouveler',
     'qual_status_ok' => 'Valide',
     'qual_filter_expiring' => 'Expirant bientôt',
     'qual_filter_expired' => 'Expirées',

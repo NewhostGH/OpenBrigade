@@ -58,6 +58,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
@@ -544,8 +545,16 @@ class PersonnelController extends Controller
                 'value' => fn ($q) => $q->PS_TYPE ?? __('common.empty_value'), 'exportValue' => fn ($q) => $q->PS_TYPE ?? ''],
             ['key' => 'valeur', 'sortField' => 'valeur', 'label' => __('personnel.qual_col_value'), 'type' => 'text',
                 'value' => fn ($q) => $q->Q_VAL ?? __('common.empty_value'), 'exportValue' => fn ($q) => $q->Q_VAL ?? ''],
-            ['key' => 'expiration', 'sortField' => 'expiration', 'label' => __('personnel.qual_col_expiry'), 'type' => 'date',
-                'value' => fn ($q) => $q->Q_EXPIRATION, 'exportValue' => fn ($q) => $q->Q_EXPIRATION ? Carbon::parse($q->Q_EXPIRATION)->format('d/m/Y') : ''],
+            ['key' => 'expiration', 'sortField' => 'expiration', 'label' => __('personnel.qual_col_expiry'), 'type' => 'html',
+                'value' => function ($q) {
+                    $date = $q->Q_EXPIRATION ? Carbon::parse($q->Q_EXPIRATION)->format('d/m/Y') : __('common.empty_value');
+
+                    return match ($q->status ?? 'ok') {
+                        'expired' => Blade::render('<x-ob-stamp>{{ $l }}</x-ob-stamp> {{ $d }}', ['l' => __('personnel.qual_status_expired'), 'd' => $date]),
+                        'expiring' => Blade::render('<x-ob-stamp tone="ink">{{ $l }}</x-ob-stamp> {{ $d }}', ['l' => __('personnel.qual_stamp_renew'), 'd' => $date]),
+                        default => e($date),
+                    };
+                }, 'exportValue' => fn ($q) => $q->Q_EXPIRATION ? Carbon::parse($q->Q_EXPIRATION)->format('d/m/Y') : ''],
             ['key' => 'statut', 'label' => __('personnel.qual_col_status'), 'type' => 'badge',
                 'value' => fn ($q) => $q->status ?? 'ok', 'badgeMap' => $status, 'exportValue' => fn ($q) => $status[$q->status ?? 'ok'][0]],
         ];

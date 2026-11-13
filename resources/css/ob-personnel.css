@@ -832,4 +832,23 @@
     .ob-idbadge:where(:hover, :focus-visible) {
         translate: 0 -3px;
     }
+
+    /* S14: the list as a sheet in a ring binder, three holes down the left edge. */
+    .ob-binder .ob-commandbar-wrap {
+        padding-left: 2.6rem;
+        background-image:
+            radial-gradient(circle, var(--ob-surface-bg) 0 .42rem, transparent .45rem),
+            radial-gradient(circle, var(--ob-surface-bg) 0 .42rem, transparent .45rem),
+            radial-gradient(circle, var(--ob-surface-bg) 0 .42rem, transparent .45rem);
+        background-size: 1rem 1rem;
+        background-repeat: no-repeat;
+        background-position: 1.1rem 15%, 1.1rem 50%, 1.1rem 85%;
+    }
+
+    @media (width < 768px) {
+        .ob-binder .ob-commandbar-wrap {
+            padding-left: 0;
+            background-image: none;
+        }
+    }
 }
