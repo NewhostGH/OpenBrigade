@@ -357,6 +357,17 @@ test('W2b repos: a ticked half-day is saved at once, without a save button', asy
     await context.close();
 });
 
+test('W2c planning PDFs: Disponibilités and Repos are served as real PDFs', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.membre);
+    for (const url of ['/availability/print', '/rest/pdf']) {
+        const res = await page.request.get(url);
+        expect(res.status(), url).toBe(200);
+        expect(res.headers()['content-type'], url).toContain('application/pdf');
+        expect((await res.body()).subarray(0, 4).toString(), url).toBe('%PDF');
+    }
+    await context.close();
+});
+
 test('W16 documents: a file uploaded to the library is listed', async ({ browser }) => {
     const { context, page } = await as(browser, personas.secretariat);
     await page.goto('/documents');

@@ -301,6 +301,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/unavailability/{code}/cancel', [UnavailabilityController::class, 'cancel'])->name('unavailability.cancel')->middleware(['permission:11', 'feature:disponibilites'])->whereNumber('code');
     // Repos (régime de travail mixte): monthly Jour/Nuit half-day rest grid.
     Route::get('/rest', [ReposController::class, 'index'])->name('repos.index')->middleware(['permission:11', 'feature:disponibilites']);
+    Route::get('/rest/pdf', [ReposController::class, 'pdf'])->name('repos.pdf')->middleware(['permission:11', 'feature:disponibilites']);
     Route::post('/rest', [ReposController::class, 'save'])->name('repos.save')->middleware(['permission:0', 'feature:disponibilites']);
     Route::get('/replacements/create', [ReplacementController::class, 'create'])->name('replacement.create')->middleware(['permission:41', 'feature:remplacements']);
     Route::post('/replacements', [ReplacementController::class, 'store'])->name('replacement.store')->middleware(['permission:41', 'feature:remplacements']);

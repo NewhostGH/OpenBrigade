@@ -24,6 +24,10 @@
         @endfeature
     @endif
     @if ($canSeeOthers)<x-ob-team-switch :team="$team" />@endif
+    <a href="{{ route('repos.pdf', ['month' => $month] + request()->only('section')) }}" target="_blank"
+       class="btn btn-sm btn-light" title="{{ __('repos.export_pdf_title') }}">
+        <i class="fas fa-file-pdf me-1" aria-hidden="true"></i> PDF
+    </a>
     @if($canEditAny && $autoEnabled)
         <a href="{{ route('repos.index', ['month' => $month, 'suggest' => 1] + request()->only('section')) }}"
            class="btn btn-sm btn-light" title="{{ __('repos.suggest_hint') }}">

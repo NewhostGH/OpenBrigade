@@ -37,7 +37,7 @@ class PdfService
      * @param  list<string>  $headers
      * @param  iterable<list<scalar|null>>  $rows
      * @param  list<scalar|null>|null  $totals
-     * @param  array{subtitle?: string, landscape?: bool, font_size?: float, align?: list<string>}  $options  align: 'l'|'r'|'c' per column
+     * @param  array{subtitle?: string, landscape?: bool, font_size?: float, align?: list<string>, lead_mm?: float}  $options  align: 'l'|'r'|'c' per column; lead_mm: fixed width of the first column
      */
     public function table(string $title, array $headers, iterable $rows, ?array $totals = null, array $options = []): string
     {
@@ -65,6 +65,12 @@ class PdfService
         }
         $sum = array_sum($weights);
         $cols = array_map(fn ($w) => $width * $w / $sum, $weights);
+        if (! empty($options['lead_mm']) && $count > 1) {
+            // First column at a fixed width (names), the others share the rest.
+            $lead = min((float) $options['lead_mm'], $width * 0.3);
+            $others = array_sum(array_slice($weights, 1));
+            $cols = array_merge([$lead], array_map(fn ($w) => ($width - $lead) * $w / $others, array_slice($weights, 1)));
+        }
         $charMm = $fs * 0.21; // average DejaVu glyph, mm
 
         $all = $rows;

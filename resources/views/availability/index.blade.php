@@ -35,7 +35,7 @@
         @endfeature
     @endif
     @if ($canSeeOthers)<x-ob-team-switch :team="$team" />@endif
-    <a href="{{ route('availability.print', request()->only('section')) }}" target="_blank"
+    <a href="{{ route('availability.print', ['week' => $week] + request()->only('section')) }}" target="_blank"
        class="btn btn-sm btn-light" title="{{ __('availability.export_pdf_title') }}">
         <i class="fas fa-file-pdf me-1" aria-hidden="true"></i> PDF
     </a>
