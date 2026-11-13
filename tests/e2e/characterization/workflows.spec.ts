@@ -329,6 +329,7 @@ test('W2 availability: a member declares a slot next week, it stays after reload
     await page.goto('/availability?week=1');
     const first = page.locator('[data-av-slot]').first();
     await expect(first).toBeVisible();
+    await expect(page.locator('.ob-ruled')).toBeVisible();
     const date = await first.getAttribute('data-date');
     const period = await first.getAttribute('data-period');
     const slot = () => page.locator(`[data-av-slot][data-date="${date}"][data-period="${period}"]`);

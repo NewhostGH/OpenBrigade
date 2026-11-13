@@ -60,7 +60,7 @@
         @csrf
         <input type="hidden" name="month" value="{{ $month }}">
 
-        <div class="ob-sp-wrap ob-widget-card">
+        <div class="ob-sp-wrap ob-widget-card ob-ruled">
             <table class="ob-sp-table mb-0">
                 <thead>
                     <tr>

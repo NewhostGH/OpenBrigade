@@ -26,6 +26,7 @@ _Changes landing after 6.0.0 are listed here._
 - Cotisations ▸ « Enregistrer les prélèvements »: one payment by direct debit for every active member paying by debit who has not paid the period, at the section tariff share (own section, else the parent's) plus any pending regularisation, on the chosen debit day (#127).
 
 ### Changed
+- Disponibilités and Repos: the grid is a ruled sheet with a red margin line; chosen cells are pencil ticks (S11).
 - « Types de garde » is now a tile of Paramétrage and « Sauvegarde » a tab of Maintenance, instead of menu entries of their own.
 - Administration ▸ Paramétrage ▸ Types de document now lives at `/admin/references/document-type` like the other panels; `/documents/types` redirects there.
 - Sections: rows are tinted by nesting depth and indented, actions are in the page bar.

@@ -92,7 +92,7 @@
 
     {{-- Availability grid --}}
     <div class="{{ $showFilter ? 'col-lg-9' : 'col-12' }}">
-        <div class="ob-sp-wrap ob-widget-card">
+        <div class="ob-sp-wrap ob-widget-card ob-ruled">
             <table class="ob-sp-table mb-0" id="av-grid" data-toggle-url="{{ route('availability.toggle') }}">
                 <thead>
                     <tr>

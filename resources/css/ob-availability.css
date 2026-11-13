@@ -139,4 +139,75 @@
         visibility: hidden;
     }
 }
+
+/* ── Ruled sheet (Disponibilités, Repos): paper, rules, margin line, pencil ticks ── */
+.ob-ruled {
+    background-color: var(--ob-sheet-bg);
+    background-image: linear-gradient(
+        90deg,
+        transparent 2.2rem,
+        var(--ob-sheet-margin) 2.2rem,
+        var(--ob-sheet-margin) calc(2.2rem + 1px),
+        transparent calc(2.2rem + 1px)
+    );
+    color: var(--ob-sheet-text);
+}
+
+.ob-ruled .ob-sp-table th,
+.ob-ruled .ob-sp-table td {
+    border: 0;
+    border-bottom: 1px solid var(--ob-sheet-rule);
+}
+
+.ob-ruled .ob-sp-name {
+    background: transparent;
+    padding-left: 2.8rem;
+}
+
+.ob-ruled .ob-sp-table thead th,
+.ob-ruled .ob-sp-table thead .ob-sp-name {
+    background: transparent;
+    color: var(--ob-sheet-ink);
+    font-variant: small-caps;
+    border-bottom: 2px solid var(--ob-sheet-rule);
+}
+
+.ob-ruled .ob-av-slot,
+.ob-ruled .ob-repos-toggle span,
+.ob-ruled .ob-repos-badge {
+    position: relative;
+    border-color: transparent;
+    background: transparent;
+    color: transparent;
+}
+
+.ob-ruled .ob-av-slot.is-on,
+.ob-ruled .ob-repos-toggle input:checked + span,
+.ob-ruled .ob-repos-badge {
+    background: transparent;
+    border-color: transparent;
+}
+
+.ob-ruled .ob-av-slot.is-on::after,
+.ob-ruled .ob-repos-toggle input:checked + span::after,
+.ob-ruled .ob-repos-badge::after {
+    content: "\2713";
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ob-muted);
+    font-family: var(--ob-font-hand);
+    font-size: 1.4em;
+    rotate: -8deg;
+}
+
+.ob-ruled .ob-repos-badge {
+    font-size: 0;
+}
+
+.ob-ruled .ob-av-slot:not(.is-on):not(.is-blocked):hover {
+    border-color: var(--ob-sheet-rule);
+}
 }
