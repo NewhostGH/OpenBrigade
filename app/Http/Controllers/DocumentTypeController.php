@@ -53,7 +53,7 @@ class DocumentTypeController extends Controller
             'TD_SYNDICATE' => (int) ($v['syndicate'] ?? 0),
         ]);
 
-        return redirect()->route('document.types')->with('success', 'Type créé.');
+        return redirect()->route('admin.references.document-type')->with('success', 'Type créé.');
     }
 
     public function update(Request $request, DocumentType $type): RedirectResponse
@@ -70,19 +70,19 @@ class DocumentTypeController extends Controller
             'TD_SYNDICATE' => (int) ($v['syndicate'] ?? 0),
         ]);
 
-        return redirect()->route('document.types')->with('success', 'Type mis à jour.');
+        return redirect()->route('admin.references.document-type')->with('success', 'Type mis à jour.');
     }
 
     public function destroy(DocumentType $type): RedirectResponse
     {
         if ($this->documents->typeInUse($type->TD_CODE)) {
-            return redirect()->route('document.types')
+            return redirect()->route('admin.references.document-type')
                 ->with('error', 'Ce type est utilisé par des documents ou dossiers : suppression impossible.');
         }
 
         $type->delete();
 
-        return redirect()->route('document.types')->with('success', 'Type supprimé.');
+        return redirect()->route('admin.references.document-type')->with('success', 'Type supprimé.');
     }
 
     /**
@@ -105,7 +105,7 @@ class DocumentTypeController extends Controller
                     .' data-type-edit data-code="'.e($t->TD_CODE).'" data-libelle="'.e($t->TD_LIBELLE).'"'
                     .' data-security="'.(int) $t->TD_SECURITY.'" data-syndicate="'.(int) $t->TD_SYNDICATE.'">'
                     .'<i class="fas fa-pen fa-xs"></i></button>'
-                    .'<form method="POST" action="'.e(route('document.types.destroy', $t->TD_CODE)).'" class="d-inline ms-1" data-confirm="'.e(__('document.confirm_delete_type')).'">'
+                    .'<form method="POST" action="'.e(route('admin.references.document-type.destroy', $t->TD_CODE)).'" class="d-inline ms-1" data-confirm="'.e(__('document.confirm_delete_type')).'">'
                     .csrf_field().method_field('DELETE')
                     .'<button type="submit" class="btn btn-sm btn-outline-danger py-0 px-1" title="Supprimer"><i class="fas fa-trash fa-xs"></i></button></form>'],
         ];

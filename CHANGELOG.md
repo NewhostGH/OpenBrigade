@@ -27,6 +27,7 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Changed
 - « Types de garde » is now a tile of Paramétrage and « Sauvegarde » a tab of Maintenance, instead of menu entries of their own.
+- Administration ▸ Paramétrage ▸ Types de document now lives at `/admin/references/document-type` like the other panels; `/documents/types` redirects there.
 - Sections: rows are tinted by nesting depth and indented, actions are in the page bar.
 - Administration ▸ Fonctionnalités and Options: on/off settings are rocker switches; features sit on screwed metal plates (S6).
 - Confirmations, alerts and text prompts in scripts use the app's own dialog instead of the browser one (S7).

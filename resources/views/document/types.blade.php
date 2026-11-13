@@ -14,7 +14,7 @@
     </button>
 </x-ob-breadcrumb>
 
-<x-ob-list-search :list="$searchList" :action="route('document.types')">
+<x-ob-list-search :list="$searchList" :action="route('admin.references.document-type')">
     <x-ob-commandbar table-id="docTypeTable" :total="$types->count()" :total-label="__('document.types_item_label')">
         <x-ob-table :columns="$columns" :items="$types" table-id="docTypeTable" storage-key="docTypeColsV3" :show-select="true" select-id-field="TD_CODE" :current-order="request('sort')"
             empty-text="{{ __('document.types_empty') }}"/>
@@ -25,7 +25,7 @@
 {{-- Create type --}}
 <div class="modal fade" id="typeCreateModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
-        <form method="POST" action="{{ route('document.types.store') }}" class="modal-content">
+        <form method="POST" action="{{ route('admin.references.document-type.store') }}" class="modal-content">
             @csrf
             <div class="modal-header">
                 <h5 class="modal-title"><i class="fas fa-plus me-2"></i>{{ __('document.modal_create_type_title') }}</h5>
@@ -106,7 +106,7 @@
 document.addEventListener('DOMContentLoaded', function () {
     var modalEl = document.getElementById('typeEditModal');
     var form = document.getElementById('typeEditForm');
-    var base = "{{ url('/documents/types') }}";
+    var base = "{{ url('/admin/references/document-type') }}";
 
     document.querySelectorAll('[data-type-edit]').forEach(function (btn) {
         btn.addEventListener('click', function () {

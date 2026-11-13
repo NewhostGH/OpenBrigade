@@ -528,7 +528,7 @@ const searchLists: [string, string, string, string?][] = [
     ['/unavailability', 'unavailability', personas.salarie],
     ['/companies', 'company', personas.superadmin],
     ['/documents', 'document', personas.superadmin],
-    ['/documents/types', 'document_type', personas.superadmin],
+    ['/admin/references/document-type', 'document_type', personas.superadmin],
     ['/dues?year=2026', 'dues', personas.superadmin, 'year=2026'],
     ['/duty/monthly', 'on_call', personas.chefCentre],
     ['/communication/sms-history', 'sms_history', personas.superadmin],

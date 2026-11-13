@@ -599,10 +599,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/documents/acl/{type}/{id}', [DocumentAclController::class, 'store'])->name('document.acl.store')->middleware('permission:44')->whereIn('type', ['folder', 'document']);
     Route::delete('/documents/acl/ace/{ace}', [DocumentAclController::class, 'destroy'])->name('document.acl.destroy')->middleware('permission:44');
     // Document type & security configuration: permission 47
-    Route::get('/documents/types', [DocumentTypeController::class, 'index'])->name('document.types')->middleware('permission:47');
-    Route::post('/documents/types', [DocumentTypeController::class, 'store'])->name('document.types.store')->middleware('permission:47');
-    Route::patch('/documents/types/{type}', [DocumentTypeController::class, 'update'])->name('document.types.update')->middleware('permission:47');
-    Route::delete('/documents/types/{type}', [DocumentTypeController::class, 'destroy'])->name('document.types.destroy')->middleware('permission:47');
+    Route::redirect('/documents/types', '/admin/references/document-type', 301);
+    Route::get('/admin/references/document-type', [DocumentTypeController::class, 'index'])->name('admin.references.document-type')->middleware('permission:47');
+    Route::post('/admin/references/document-type', [DocumentTypeController::class, 'store'])->name('admin.references.document-type.store')->middleware('permission:47');
+    Route::patch('/admin/references/document-type/{type}', [DocumentTypeController::class, 'update'])->name('admin.references.document-type.update')->middleware('permission:47');
+    Route::delete('/admin/references/document-type/{type}', [DocumentTypeController::class, 'destroy'])->name('admin.references.document-type.destroy')->middleware('permission:47');
     // Folder management (replaces save_folder.php / upd_folder.php). Entry needs
     // library access (44); the per-object ACL (or permission 47) is enforced in
     // the controller, so an ACL grant can authorise a non-manager.
