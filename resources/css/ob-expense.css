@@ -9,8 +9,13 @@
         margin-inline: auto;
     }
 
-    .ob-ticket-actions {
-        margin-bottom: 1rem;
+    .ob-ticket-foot {
+        --bs-gutter-x: 0;
+        --bs-gutter-y: 1.5rem;
+
+        margin-top: 1.25rem;
+        padding-top: 1rem;
+        border-top: 2px dashed var(--ob-sheet-margin);
     }
 
     .ob-ticket {

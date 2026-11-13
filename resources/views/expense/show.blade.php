@@ -6,17 +6,8 @@
 <x-ob-breadcrumb :items="[
     ['label' => __('expense.title'), 'url' => route('expense.index')],
     ['label' => $number ?? __('expense.new')],
-]"/>
-
-@php
-    $v = fn (string $k, $default = null) => old($k, $note->{$k} ?? $default);
-    $prices = $types->mapWithKeys(fn ($t) => [$t->TF_CODE => (float) $t->TF_PRIX_UNITAIRE])->all();
-    $rows = old('lines', array_map(fn ($l) => ['date' => $l->NFD_DATE_FRAIS, 'type' => $l->TF_CODE, 'qty' => $l->QUANTITE,
-        'amount' => $l->AMOUNT, 'place' => $l->LIEU, 'description' => $l->NFD_DESCRIPTION], $lines));
-@endphp
-
-<div class="mx-3 mt-3 ob-ticket-wrap">
-        <div class="ob-ticket-actions d-flex gap-2 flex-wrap noprint">
+]">
+        <div class="d-flex gap-2 flex-wrap noprint">
             @foreach ($actions as $action)
                 @if ($action === 'reject')
                     <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#rejectModal">
@@ -47,6 +38,16 @@
             @endif
             <a href="{{ route('expense.index') }}" class="btn btn-sm btn-light"><i class="fas fa-arrow-left me-1"></i>{{ __('common.back') }}</a>
         </div>
+</x-ob-breadcrumb>
+
+@php
+    $v = fn (string $k, $default = null) => old($k, $note->{$k} ?? $default);
+    $prices = $types->mapWithKeys(fn ($t) => [$t->TF_CODE => (float) $t->TF_PRIX_UNITAIRE])->all();
+    $rows = old('lines', array_map(fn ($l) => ['date' => $l->NFD_DATE_FRAIS, 'type' => $l->TF_CODE, 'qty' => $l->QUANTITE,
+        'amount' => $l->AMOUNT, 'place' => $l->LIEU, 'description' => $l->NFD_DESCRIPTION], $lines));
+@endphp
+
+<div class="mt-3 px-3 ob-ticket-wrap">
 
     <div class="ob-ticket">
         <header class="ob-ticket-head">
@@ -141,10 +142,6 @@
                         <tfoot><tr class="fw-semibold"><td colspan="3" class="text-end">{{ __('expense.total') }}</td><td data-total class="text-nowrap"></td><td colspan="3"></td></tr></tfoot>
                     </table>
                 </div>
-                @php($km = $types->firstWhere('TF_PRIX_UNITAIRE', '>', 0))
-                @if ($km)
-                    <p class="text-muted" style="font-size:var(--font-size-xs);"><i class="fas fa-info-circle me-1"></i>{{ $km->TF_DESCRIPTION }} : {{ __('expense.unit_price_hint', ['price' => number_format((float) $km->TF_PRIX_UNITAIRE, 2, ',', ' '), 'unit' => $km->TF_UNITE ?: 'km']) }}</p>
-                @endif
             </fieldset>
 
             @if ($editable)
@@ -157,12 +154,12 @@
                 </div>
             @endif
         </form>
-    </div>
 
-    @if ($note)
-        <div class="row g-3 mt-2">
-            <div class="col-lg-6">
-                <x-ob-card :title="__('expense.receipts')" icon="paperclip">
+        @if ($note)
+        <div class="row g-4 ob-ticket-foot">
+            <div class="col-md-6">
+                <h6 class="ob-ticket-kicker"><i class="fas fa-paperclip me-1"></i>{{ __('expense.receipts') }}</h6>
+                <div>
                     @forelse ($receipts as $r)
                         <div class="d-flex justify-content-between align-items-center mb-1" style="font-size:var(--font-size-sm);">
                             <a href="{{ route('expense.receipt', [$note->NF_ID, $r['name']]) }}"><i class="fas fa-file me-1 text-muted"></i>{{ $r['name'] }}</a>
@@ -181,10 +178,11 @@
                         </form>
                         <div class="form-text">{{ __('expense.receipt_hint') }}</div>
                     @endif
-                </x-ob-card>
+                </div>
             </div>
-            <div class="col-lg-6">
-                <x-ob-card :title="__('expense.history')" icon="history">
+            <div class="col-md-6">
+                <h6 class="ob-ticket-kicker"><i class="fas fa-history me-1"></i>{{ __('expense.history') }}</h6>
+                <div>
                     <ul class="list-unstyled mb-2" style="font-size:var(--font-size-sm);">
                         <li>{{ __('expense.history_created', ['date' => \Carbon\Carbon::parse($note->NF_CREATE_DATE)->format('d/m/Y')]) }}</li>
                         @if ($note->NF_VALIDATED_DATE)<li>{{ __('expense.history_validated', ['date' => \Carbon\Carbon::parse($note->NF_VALIDATED_DATE)->format('d/m/Y')]) }}</li>@endif
@@ -200,10 +198,13 @@
                             </div>
                         </form>
                     @endif
-                </x-ob-card>
+                </div>
             </div>
         </div>
+        @endif
+    </div>
 
+    @if ($note)
         @if (in_array('reject', $actions, true))
             <div class="modal fade" id="rejectModal" tabindex="-1" aria-hidden="true">
                 <div class="modal-dialog">
