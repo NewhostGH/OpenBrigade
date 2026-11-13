@@ -252,4 +252,19 @@ input.ob-ts-input[type='time'] {
     border-top: 2px dotted var(--ob-manila-edge);
     padding-top: 0.5rem;
 }
+
+/* Back arrow drawn by hand (ob-sketch.js arrows()) in the card's header strip. */
+.ob-ts-back {
+    display: inline-block;
+    width: 2.6rem;
+    height: 1.4rem;
+    margin-left: -0.5rem;
+    color: var(--ob-manila-ink);
+    line-height: 0;
+}
+
+.ob-ts-back:hover,
+.ob-ts-back:focus-visible {
+    color: var(--ob-red-ink);
+}
 }

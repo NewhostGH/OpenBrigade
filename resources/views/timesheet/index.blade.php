@@ -14,11 +14,6 @@
         <a href="{{ route('timesheet.index', ['person' => $personId, 'week' => $nextWeek]) }}"
            class="btn btn-light" title="{{ __('common.next') }}" aria-label="{{ __('common.next') }}"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
     </div>
-    @if($team && $overview === null)
-        <a href="{{ route('timesheet.index', ['week' => $week]) }}" class="btn btn-sm btn-light">
-            <i class="fas fa-users me-1" aria-hidden="true"></i> {{ __('timesheet.back_to_team') }}
-        </a>
-    @endif
     @if ($canSeeOthers && $hasOwn)<x-ob-team-switch :team="$team" />@endif
     @if($personId && $overview === null)
         <a href="{{ route('timesheet.print', ['person' => $personId, 'week' => $week]) }}" target="_blank"
@@ -73,6 +68,10 @@
 <div class="mx-2 mx-sm-3 mt-3">
     <div class="ob-punchcard">
         <div class="ob-punchcard-head">
+            @if($team)
+                <a href="{{ route('timesheet.index', ['week' => $week]) }}" class="ob-ts-back" data-sketch-arrow
+                   title="{{ __('timesheet.back_to_team') }}" aria-label="{{ __('timesheet.back_to_team') }}"></a>
+            @endif
             <span>{{ strtoupper($person->P_NOM) }} {{ $person->P_PRENOM }}</span>
             <span>{{ ucfirst($first->locale('fr')->isoFormat('D MMM')) }} - {{ ucfirst($end->locale('fr')->isoFormat('D MMM YYYY')) }}</span>
             <span class="ob-ts-badge {{ $statusClass }} ms-auto">{{ $statusLabel }}</span>

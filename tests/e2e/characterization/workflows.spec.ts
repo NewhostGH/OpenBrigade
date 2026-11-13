@@ -370,7 +370,7 @@ test('W2c planning PDFs: Disponibilités and Repos are served as real PDFs', asy
 
 test('W31 timesheet: the week is a punch card, and the entry sits under Membres', async ({ browser }) => {
     const { context, page } = await as(browser, personas.salarie);
-    await page.goto('/timesheet');
+    await page.goto('/timesheet?vue=moi');
     await expect(page.locator('.ob-punchcard')).toBeVisible();
     await expect(page.locator('.ob-punchcard #ts-grid')).toBeVisible();
     await expect(page.locator('#obSidebar a[data-nav-key="personnel.timesheet"]')).toHaveCount(1);
@@ -388,7 +388,12 @@ test('W31b timesheet: Moi is the own card, Mon équipe (with the right) lists ev
     await expect(open).toBeVisible();
     await open.click();
     await expect(manager.page.locator('.ob-punchcard #ts-grid')).toBeVisible();
+    // The hand-drawn back arrow returns to the team list.
+    await expect(manager.page.locator('a.ob-ts-back svg')).toBeVisible();
+    await manager.page.locator('a.ob-ts-back').click();
+    await expect(manager.page.locator('.ob-punchcard #ts-grid')).toHaveCount(0);
     await manager.page.goto('/timesheet?vue=moi');
+    await expect(manager.page.locator('a.ob-ts-back')).toHaveCount(0);
     await manager.context.close();
 
     // Without the right (permission 13): no switch, no team list.

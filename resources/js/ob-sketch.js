@@ -297,3 +297,24 @@ export function ruledPaper(root = document) {
         host.style.setProperty('--ob-pencil-h3', line(23));
     });
 }
+
+/** A hand-drawn left arrow (back link) in every `[data-sketch-arrow]` element, in the element's text colour. */
+export function arrows(root = document) {
+    root.querySelectorAll('[data-sketch-arrow]').forEach((host) => {
+        host.replaceChildren();
+        const w = host.clientWidth || 40;
+        const h = host.clientHeight || 22;
+        const el = document.createElementNS(NS, 'svg');
+        el.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        el.setAttribute('width', w);
+        el.setAttribute('height', h);
+        el.setAttribute('aria-hidden', 'true');
+        const rc = rough.svg(el);
+        const color = getComputedStyle(host).color;
+        const opt = { stroke: color, strokeWidth: 2, roughness: 1.6, bowing: 2, seed: 8 };
+        el.appendChild(rc.line(w - 3, h / 2, 4, h / 2, opt));
+        el.appendChild(rc.line(4, h / 2, h * 0.55, 3, { ...opt, seed: 9 }));
+        el.appendChild(rc.line(4, h / 2, h * 0.55, h - 3, { ...opt, seed: 10 }));
+        host.appendChild(el);
+    });
+}
