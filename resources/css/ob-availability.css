@@ -388,4 +388,17 @@
     background-size: 100% 6px;
     background-position: 0 100%;
 }
+
+/* The names column stays put while the days slide under it, on solid paper. */
+.ob-ruled .ob-sp-table .ob-sp-name,
+.ob-ruled .ob-sp-table thead .ob-sp-name {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background-color: var(--ob-sheet-bg);
+}
+
+.ob-ruled .ob-sp-table thead .ob-sp-name {
+    z-index: 3;
+}
 }
