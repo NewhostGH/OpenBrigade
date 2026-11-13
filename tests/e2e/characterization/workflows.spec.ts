@@ -368,13 +368,13 @@ test('W2c planning PDFs: Disponibilités and Repos are served as real PDFs', asy
     await context.close();
 });
 
-test('W31 timesheet: the week is a punch card, and the entry sits under Membres', async ({ browser }) => {
+test('W31 timesheet: the week is a punch card, and the entry sits under Mon planning', async ({ browser }) => {
     const { context, page } = await as(browser, personas.salarie);
     await page.goto('/timesheet?vue=moi');
     await expect(page.locator('.ob-punchcard')).toBeVisible();
     await expect(page.locator('.ob-punchcard #ts-grid')).toBeVisible();
-    await expect(page.locator('#obSidebar a[data-nav-key="personnel.timesheet"]')).toHaveCount(1);
-    await expect(page.locator('#obSidebar a[data-nav-key="planning.timesheet"]')).toHaveCount(0);
+    await expect(page.locator('#obSidebar a[data-nav-key="planning.timesheet"]')).toHaveCount(1);
+    await expect(page.locator('#obSidebar a[data-nav-key="personnel.timesheet"]')).toHaveCount(0);
     await context.close();
 });
 
