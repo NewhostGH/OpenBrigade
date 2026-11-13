@@ -160,16 +160,16 @@
 }
 
 .ob-ruled .ob-sp-name {
-    background: transparent;
+    background-color: transparent;
     padding-left: 2.8rem;
 }
 
 .ob-ruled .ob-sp-table thead th,
 .ob-ruled .ob-sp-table thead .ob-sp-name {
-    background: transparent;
+    background-color: transparent;
     color: var(--ob-sheet-ink);
     font-variant: small-caps;
-    border-bottom: 2px solid var(--ob-sheet-rule);
+    
 }
 
 .ob-ruled .ob-av-slot,
@@ -344,5 +344,48 @@
 
 .ob-roster .ob-sp-person {
     border-radius: 0;
+}
+
+/* ── Hand-drawn rules: every line is a pencil stroke (SVG), slightly different from cell to cell.
+   The stroke colours are literal: they cannot read CSS variables inside a data URI. */
+.ob-ruled {
+    --ob-pencil-h1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M0 3 Q20 1.4 42 3.3 T100 2.4' fill='none' stroke='rgb%2870%2C110%2C190%29' stroke-width='1.1' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); --ob-pencil-h2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M0 2.4 Q30 4.2 55 2.6 T100 3.4' fill='none' stroke='rgb%2870%2C110%2C190%29' stroke-width='1.1' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); --ob-pencil-h3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M0 3.2 Q15 2 38 2.8 T70 3.6 T100 2.2' fill='none' stroke='rgb%2870%2C110%2C190%29' stroke-width='1.1' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    --ob-pencil-v1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 100' preserveAspectRatio='none'%3E%3Cpath d='M3 0 Q1.4 20 3.3 42 T2.4 100' fill='none' stroke='rgb%2870%2C110%2C190%29' stroke-width='1.1' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); --ob-pencil-v2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 100' preserveAspectRatio='none'%3E%3Cpath d='M2.4 0 Q4.2 30 2.6 55 T3.4 100' fill='none' stroke='rgb%2870%2C110%2C190%29' stroke-width='1.1' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); --ob-pencil-v3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 100' preserveAspectRatio='none'%3E%3Cpath d='M3.2 0 Q2 15 2.8 38 T3.6 70 T2.2 100' fill='none' stroke='rgb%2870%2C110%2C190%29' stroke-width='1.1' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    --ob-pencil-margin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 100' preserveAspectRatio='none'%3E%3Cpath d='M4 0 Q2 25 4.5 50 T3.5 100' fill='none' stroke='rgb%28220%2C70%2C70%29' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+}
+
+.ob-ruled {
+    background-image: var(--ob-pencil-margin);
+    background-repeat: no-repeat;
+    background-size: 8px 100%;
+    background-position: 2.2rem 0;
+}
+
+.ob-ruled .ob-sp-table th,
+.ob-ruled .ob-sp-table td,
+.ob-ruled .ob-roster-title,
+.ob-ruled .ob-sp-person {
+    border: 0;
+    background-repeat: no-repeat;
+    background-image: var(--ob-pencil-h1), var(--ob-pencil-v1);
+    background-size: 100% 6px, 6px 100%;
+    background-position: 0 100%, 0 0;
+}
+
+.ob-ruled .ob-sp-table th:nth-child(3n),
+.ob-ruled .ob-sp-table td:nth-child(3n) { background-image: var(--ob-pencil-h2), var(--ob-pencil-v2); }
+.ob-ruled .ob-sp-table th:nth-child(3n+1),
+.ob-ruled .ob-sp-table td:nth-child(3n+1) { background-image: var(--ob-pencil-h3), var(--ob-pencil-v3); }
+
+.ob-ruled .ob-sp-table th:first-child,
+.ob-ruled .ob-sp-table td:first-child {
+    background-size: 100% 6px, 0 0;
+}
+
+.ob-ruled .ob-roster-title,
+.ob-ruled .ob-sp-person {
+    background-image: var(--ob-pencil-h2);
+    background-size: 100% 6px;
+    background-position: 0 100%;
 }
 }
