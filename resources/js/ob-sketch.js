@@ -194,37 +194,106 @@ export function scribbles(root = document) {
     });
 }
 
-// ── Ruled sheets (Disponibilités, Repos): pencil rules for the grid and the margin ────────────
+// ── Ruled sheets (Disponibilités, Repos): complete pencil lines ──────────────────────────────
 
-function dataUri(el) {
-    return `url("data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(el))}")`;
+/** Small seeded generator, so the lines are the same on every load. */
+function prng(seed) {
+    let x = seed * 9301 + 49297;
+    return () => ((x = (x * 9301 + 49297) % 233280) / 233280) - 0.5;
 }
 
-/** A pool of rough.js strokes (4 horizontal, 4 vertical, 1 red margin) as CSS custom properties on each `.ob-ruled`. */
+/** A hand-ruled line: a curve through points about every 60px, nudged sideways, with a light second pass. */
+function pencil(rc, x1, y1, x2, y2, color, seed, width = 1) {
+    const rnd = prng(seed);
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    const steps = Math.max(1, Math.round(len / 60));
+    const nx = (y2 - y1) / len; // unit normal
+    const ny = -(x2 - x1) / len;
+    const points = [];
+    let drift = 0;
+    for (let i = 0; i <= steps; i++) {
+        drift += rnd() * 1.2;
+        drift *= 0.7;
+        const off = drift + rnd() * 1.6;
+        points.push([x1 + ((x2 - x1) * i) / steps + nx * off, y1 + ((y2 - y1) * i) / steps + ny * off]);
+    }
+    const g = document.createElementNS(NS, 'g');
+    [width, width * 0.6].forEach((w, k) => {
+        const path = rc.curve(points, { stroke: color, strokeWidth: w, roughness: 0.9 + k * 0.4, bowing: 1, seed: seed + k * 7, disableMultiStroke: true });
+        path.setAttribute('stroke-opacity', k ? '0.35' : '0.6');
+        g.appendChild(path);
+    });
+    return g;
+}
+
+function layer(cls, w, h) {
+    const el = document.createElementNS(NS, 'svg');
+    el.setAttribute('class', `ob-rules ${cls}`);
+    el.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    el.setAttribute('width', w);
+    el.setAttribute('height', h);
+    el.setAttribute('aria-hidden', 'true');
+    return el;
+}
+
+/**
+ * One stroke per row across the whole table and one per day column (drawn once, redrawn when the
+ * table changes size), plus a red margin strip that stays in view when the sheet slides.
+ * Rows go above the sticky names column (a straight line looks the same whatever the scroll),
+ * columns go under it.
+ */
+function ruleTable(host) {
+    const table = host.querySelector('.ob-sp-table');
+    if (!table) return;
+    const ink = token('--ob-sheet-ink');
+    const red = token('--ob-red-ink', '#c0392b');
+    const draw = () => {
+        host.querySelectorAll(':scope > .ob-rules, :scope > .ob-margin').forEach((n) => n.remove());
+        const w = table.offsetWidth;
+        const h = table.offsetHeight;
+        const rows = layer('ob-rules-h', w, h);
+        const cols = layer('ob-rules-v', w, h);
+        const rch = rough.svg(rows);
+        const rcv = rough.svg(cols);
+        let seed = 20;
+        table.querySelectorAll('tr').forEach((tr) => {
+            if (tr.offsetParent === null) return;
+            const y = tr.offsetTop + tr.offsetHeight - 1;
+            rows.appendChild(pencil(rch, 0, y, w, y, ink, seed++));
+        });
+        const head = table.querySelector('thead tr');
+        Array.from(head ? head.children : []).slice(1).forEach((th) => {
+            cols.appendChild(pencil(rcv, th.offsetLeft, 0, th.offsetLeft, h, ink, seed++));
+        });
+        const margin = document.createElement('div');
+        margin.className = 'ob-margin';
+        const m = layer('ob-rules-m', 6, h);
+        m.appendChild(pencil(rough.svg(m), 3, 0, 3, h, red, 60, 1.6));
+        margin.appendChild(m);
+        host.prepend(margin, cols, rows);
+    };
+    draw();
+    new ResizeObserver(draw).observe(table);
+}
+
+/** Pencil rules for every `.ob-ruled` sheet on the page. */
 export function ruledPaper(root = document) {
-    const hosts = root.querySelectorAll('.ob-ruled');
-    if (!hosts.length) return;
-    const pencil = token('--ob-sheet-ink');
-    const margin = token('--ob-red-ink', '#c0392b');
-    // Drawn at about the size they are shown, so the wobble is never stretched into loops.
-    const stroke = (w, h, x1, y1, x2, y2, color, seed, width = 1) => {
+    root.querySelectorAll('.ob-ruled').forEach((host) => {
+        if (host.classList.contains('ob-sp-wrap')) ruleTable(host);
+    });
+    const ink = token('--ob-sheet-ink');
+    // The roster's rows: one long stroke each, as a background (the list scrolls on its own).
+    const line = (seed) => {
         const el = document.createElementNS(NS, 'svg');
         el.setAttribute('xmlns', NS);
-        el.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        el.setAttribute('viewBox', '0 0 240 6');
         el.setAttribute('preserveAspectRatio', 'none');
-        const path = rough.svg(el).line(x1, y1, x2, y2, { stroke: color, strokeWidth: width, roughness: 0.7, bowing: 0.6, disableMultiStroke: true, seed });
-        path.querySelectorAll('path').forEach((p) => {
-            p.setAttribute('vector-effect', 'non-scaling-stroke');
-            p.setAttribute('stroke-opacity', '0.5');
-        });
-        el.appendChild(path);
-        return dataUri(el);
+        el.appendChild(pencil(rough.svg(el), 1, 3, 239, 3, ink, seed));
+        el.querySelectorAll('path').forEach((p) => p.setAttribute('vector-effect', 'non-scaling-stroke'));
+        return `url("data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(el))}")`;
     };
-    hosts.forEach((host) => {
-        for (let i = 1; i <= 4; i++) {
-            host.style.setProperty(`--ob-pencil-h${i}`, stroke(140, 6, 1, 3, 139, 3, pencil, 20 + i));
-            host.style.setProperty(`--ob-pencil-v${i}`, stroke(6, 34, 3, 1, 3, 33, pencil, 40 + i));
-        }
-        host.style.setProperty('--ob-pencil-margin', stroke(8, 600, 4, 1, 4, 599, margin, 60, 1.5));
+    root.querySelectorAll('.ob-roster').forEach((host) => {
+        host.style.setProperty('--ob-pencil-h2', line(22));
+        host.style.setProperty('--ob-pencil-h3', line(23));
     });
 }

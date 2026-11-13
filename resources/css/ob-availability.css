@@ -141,14 +141,11 @@
 }
 
 /* ── Ruled sheets (Disponibilités, Repos) ──────────────────────────────────────
-   Paper, pencil rules, red margin line, period icons. The rules are rough.js strokes drawn by
-   ob-sketch.js (ruledPaper) into the --ob-pencil-* custom properties of each .ob-ruled. */
+   Paper, pencil rules, red margin line, period icons. The rules are complete rough.js strokes
+   drawn by ob-sketch.js (ruledPaper): rows above the names column, day columns under it. */
 .ob-ruled {
-    background-color: var(--ob-sheet-bg);
-    background-image: var(--ob-pencil-margin, none);
-    background-repeat: no-repeat;
-    background-size: 8px 100%;
-    background-position: 2.2rem 0;
+    position: relative;
+    background: var(--ob-sheet-bg);
     border-radius: 0;
     color: var(--ob-sheet-text);
 }
@@ -164,30 +161,38 @@
 .ob-ruled td {
     border: 0;
     background-color: transparent;
-    background-image: var(--ob-pencil-h1, none), var(--ob-pencil-v1, none);
-    background-repeat: no-repeat;
-    background-size: 100% 6px, 6px 100%;
-    background-position: 0 100%, 0 0;
+    background-image: none;
 }
 
-.ob-ruled th:nth-child(4n + 2),
-.ob-ruled td:nth-child(4n + 2) {
-    background-image: var(--ob-pencil-h2, none), var(--ob-pencil-v2, none);
+.ob-rules {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
 }
 
-.ob-ruled th:nth-child(4n + 3),
-.ob-ruled td:nth-child(4n + 3) {
-    background-image: var(--ob-pencil-h3, none), var(--ob-pencil-v3, none);
+.ob-rules-v {
+    z-index: 1;
 }
 
-.ob-ruled th:nth-child(4n),
-.ob-ruled td:nth-child(4n) {
-    background-image: var(--ob-pencil-h4, none), var(--ob-pencil-v4, none);
+.ob-rules-h {
+    z-index: 4;
 }
 
-.ob-ruled th:first-child,
-.ob-ruled td:first-child {
-    background-size: 100% 6px, 0 0;
+/* Red margin strip: sticky, so it stays in view while the days slide. */
+.ob-margin {
+    position: sticky;
+    left: 2.2rem;
+    z-index: 5;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+.ob-rules-m {
+    position: absolute;
+    top: 0;
+    left: 0;
 }
 
 .ob-ruled thead th {
@@ -218,10 +223,7 @@
 .ob-ruled thead .ob-sp-name {
     z-index: 3;
     background-color: var(--ob-sheet-bg);
-    background-image: var(--ob-pencil-h1, none);
-    background-repeat: no-repeat;
-    background-size: 100% 6px;
-    background-position: 0 100%;
+    background-image: none;
     color: var(--ob-sheet-ink);
 }
 
