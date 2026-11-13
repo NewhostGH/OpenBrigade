@@ -50,12 +50,12 @@
 
 /* Sections: rows tinted by nesting depth */
 .ob-section-row > td {
-    background-color: color-mix(in srgb, var(--ob-manila-edge) calc(var(--depth, 0) * 16%), transparent);
+    background-color: color-mix(in srgb, var(--ob-manila-edge) calc(var(--depth, 0) * 28%), var(--ob-sheet-bg));
 }
 
 .ob-section-name {
     padding-left: calc(var(--depth, 0) * 1.5rem + 0.75rem);
-    border-left: 4px solid color-mix(in srgb, var(--ob-manila-edge) calc(30% + var(--depth, 0) * 20%), transparent);
+    border-left: 4px solid var(--ob-manila-edge);
     font-weight: 600;
 }
 }
