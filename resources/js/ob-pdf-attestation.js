@@ -180,7 +180,7 @@ async function download(url, button) {
     try {
         const resp = await fetch(url, { headers: { Accept: 'application/json' } });
         const d = await resp.json();
-        if (resp.status === 409 && d.blocked) { window.alert(d.blocked); return; }
+        if (resp.status === 409 && d.blocked) { window.obDialog.alert(d.blocked); return; }
         if (!resp.ok || !d.pages?.length) throw new Error(String(resp.status));
         button.textContent = d.labels.generating;
 
@@ -209,7 +209,7 @@ async function download(url, button) {
         URL.revokeObjectURL(a.href);
     } catch (e) {
         console.error(e);
-        window.alert(button.dataset.error);
+        window.obDialog.alert(button.dataset.error);
     } finally {
         button.disabled = false;
         button.innerHTML = original;

@@ -600,7 +600,7 @@ export async function downloadLivretPdf(personnelId) {
         triggerDownload(bytes, `livret-${(data.nom || personnelId).toLowerCase()}.pdf`);
     } catch (e) {
         console.error(e);
-        alert(L.erreurPdf);
+        window.obDialog.alert(L.erreurPdf);
     } finally {
         if (btn) {
             btn.disabled = false;
@@ -619,7 +619,7 @@ export async function downloadCartePdf(personnelId) {
         triggerDownload(bytes, `carte-${(data.nom || personnelId).toLowerCase()}.pdf`);
     } catch (e) {
         console.error(e);
-        alert(L.erreurPdf);
+        window.obDialog.alert(L.erreurPdf);
     } finally {
         if (btn) {
             btn.disabled = false;
@@ -640,13 +640,13 @@ export async function downloadBadgesPdf(ids, layout, button) {
         });
         if (!resp.ok) throw new Error(L.erreurHttp + resp.status);
         const data = await resp.json();
-        if (!data.cards.length) { alert(data.empty); return; }
+        if (!data.cards.length) { window.obDialog.alert(data.empty); return; }
         const doc = await PDFDocument.create();
         const bytes = await buildBadgesPdf(doc, data.cards, layout);
         triggerDownload(bytes, data.filename);
     } catch (e) {
         console.error(e);
-        alert(L.erreurPdf);
+        window.obDialog.alert(L.erreurPdf);
     } finally {
         if (button) { button.disabled = false; button.innerHTML = original; }
     }

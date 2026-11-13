@@ -277,7 +277,12 @@
         body.addEventListener('input', recompute);
         body.addEventListener('change', recompute);
         form.querySelectorAll('[data-confirm-click]').forEach(function (btn) {
-            btn.addEventListener('click', function (e) { if (!window.confirm(btn.dataset.confirmClick)) e.preventDefault(); });
+            var ok = false;
+            btn.addEventListener('click', function (e) {
+                if (ok) { ok = false; return; }
+                e.preventDefault();
+                window.obDialog.confirm(btn.dataset.confirmClick).then(function (yes) { if (yes) { ok = true; btn.click(); } });
+            });
         });
         recompute();
     })();

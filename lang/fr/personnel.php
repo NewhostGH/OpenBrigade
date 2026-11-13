@@ -2,6 +2,9 @@
 
 return [
 
+    'select_one' => 'Veuillez sélectionner au moins une personne.',
+    'select_one_email' => 'Veuillez sélectionner au moins un destinataire avec un email.',
+
     /*
     |--------------------------------------------------------------------------
     | Chaînes de l'interface Personnel

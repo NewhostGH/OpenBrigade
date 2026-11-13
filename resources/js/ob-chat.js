@@ -32,7 +32,7 @@ if (root) {
             del.setAttribute('aria-label', root.dataset.confirm);
             del.innerHTML = '<i class="fas fa-trash"></i>';
             del.addEventListener('click', async () => {
-                if (!window.confirm(root.dataset.confirm)) return;
+                if (!(await window.obDialog.confirm(root.dataset.confirm, { danger: true }))) return;
                 const r = await fetch(root.dataset.delete.replace(/\/0$/, '/' + m.id), {
                     method: 'DELETE', headers: { 'X-CSRF-TOKEN': token, Accept: 'application/json' },
                 });
@@ -84,7 +84,7 @@ if (root) {
             input.value = '';
             await poll();
         } catch {
-            window.alert(root.dataset.error);
+            window.obDialog.alert(root.dataset.error);
         } finally {
             input.disabled = false;
             input.focus();

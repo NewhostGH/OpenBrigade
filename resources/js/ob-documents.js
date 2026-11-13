@@ -153,7 +153,7 @@ document.querySelectorAll('[data-ob-cab]').forEach((cab) => {
         });
         if (!res.ok) {
             const msg = (await res.json().catch(() => ({}))).message;
-            window.alert(msg || res.statusText);
+            window.obDialog.alert(msg || res.statusText);
             return;
         }
         toggle(target, true);

@@ -38,15 +38,22 @@ if (form) {
         count();
     }
 
+    let confirmed = false;
     form.addEventListener('submit', (event) => {
         const n = Number(badge.dataset.value);
         if (n === 0) {
-            window.alert(d.empty);
+            window.obDialog.alert(d.empty);
             event.preventDefault();
             return;
         }
         const message = (mode() === 'sms' ? d.confirmSms : d.confirmMail).replace(':count', n);
-        if (!window.confirm(message)) event.preventDefault();
+        if (confirmed) { confirmed = false; return; }
+        event.preventDefault();
+        window.obDialog.confirm(message).then((yes) => {
+            if (!yes) return;
+            confirmed = true;
+            form.requestSubmit(event.submitter ?? undefined);
+        });
     });
 
     applyMode();

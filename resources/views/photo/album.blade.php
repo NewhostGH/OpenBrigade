@@ -512,11 +512,16 @@ document.addEventListener('DOMContentLoaded', function () {
         bulkCancel.addEventListener('click', exitSelectMode);
     }
     if (bulkForm) {
+        var bulkConfirmed = false;
         bulkForm.addEventListener('submit', function (e) {
             if (selectedPhotoIds.size === 0) { e.preventDefault(); return; }
-            if (!window.confirm(bulkForm.dataset.confirm || 'Supprimer les photos sélectionnées ?')) {
-                e.preventDefault();
-            }
+            if (bulkConfirmed) { bulkConfirmed = false; return; }
+            e.preventDefault();
+            window.obDialog.confirm(bulkForm.dataset.confirm || 'Supprimer les photos sélectionnées ?', { danger: true }).then(function (yes) {
+                if (!yes) return;
+                bulkConfirmed = true;
+                bulkForm.requestSubmit(e.submitter || undefined);
+            });
         });
     }
 

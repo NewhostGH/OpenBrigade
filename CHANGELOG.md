@@ -28,6 +28,7 @@ _Changes landing after 6.0.0 are listed here._
 ### Changed
 - Sections: rows are tinted by nesting depth and indented, actions are in the page bar.
 - Administration ▸ Fonctionnalités and Options: on/off settings are rocker switches; features sit on screwed metal plates (S6).
+- Confirmations, alerts and text prompts in scripts use the app's own dialog instead of the browser one (S7).
 
 - Lists: the pagination summary is in French (« Affichage de 1 à 48 sur 66 résultats »).
 - Trombinoscope: members are photo ID badges (punched slot, photo, name, section, role) on a grid.
