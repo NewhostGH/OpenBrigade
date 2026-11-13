@@ -9,55 +9,56 @@
 ]"/>
 
 @php
-    $badge = ['CRE' => 'ob-badge-archive', 'ATTV' => 'ob-badge-int', 'VAL' => 'ob-badge-int', 'VAL1' => 'ob-badge-int', 'VAL2' => 'ob-badge-int', 'REMB' => 'ob-badge-actif', 'REJ' => 'ob-badge-bloqued', 'ANN' => 'ob-badge-archive'];
     $v = fn (string $k, $default = null) => old($k, $note->{$k} ?? $default);
     $prices = $types->mapWithKeys(fn ($t) => [$t->TF_CODE => (float) $t->TF_PRIX_UNITAIRE])->all();
     $rows = old('lines', array_map(fn ($l) => ['date' => $l->NFD_DATE_FRAIS, 'type' => $l->TF_CODE, 'qty' => $l->QUANTITE,
         'amount' => $l->AMOUNT, 'place' => $l->LIEU, 'description' => $l->NFD_DESCRIPTION], $lines));
 @endphp
 
-<div class="mx-3 mt-3">
-    <x-ob-card icon="file-invoice">
-        <x-slot:title>
-            {{ $number ? __('expense.note').' '.$number : __('expense.new') }}
-            · {{ __('expense.for', ['name' => $person->P_PRENOM.' '.mb_strtoupper($person->P_NOM)]) }}
-            @if ($note)
-                <span class="ob-badge {{ $badge[$note->FS_CODE] ?? 'ob-badge-int' }} ms-2">{{ __('expense.status.'.$note->FS_CODE) }}</span>
-            @endif
-        </x-slot:title>
-        <x-slot:actions>
-            <div class="d-flex gap-2 flex-wrap">
-                @foreach ($actions as $action)
-                    @if ($action === 'reject')
-                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#rejectModal">
-                            <i class="fas fa-times me-1"></i>{{ __('expense.action.reject') }}
-                        </button>
-                    @elseif ($action !== 'submit' || ! $editable)
-                        @php
-                            $label = in_array($action, ['validate', 'validate1'], true) && in_array($note->FS_CODE, ['VAL', 'VAL1'], true) ? 'validate_second' : $action;
-                        @endphp
-                        <form method="POST" action="{{ route('expense.action', [$note->NF_ID, $action]) }}" data-confirm="{{ __('expense.action_confirm.'.$label) }}">
-                            @csrf
-                            <button type="submit" class="btn btn-sm {{ in_array($action, ['validate', 'validate1', 'reimburse'], true) ? 'btn-success' : 'btn-outline-secondary' }}">
-                                {{ __('expense.action.'.$label) }}
-                            </button>
-                        </form>
-                    @endif
-                @endforeach
-                @if ($note !== null)
-                    <button type="button" class="btn btn-sm btn-outline-secondary" data-expense-pdf="{{ route('expense.pdf', $note->NF_ID) }}" data-error="{{ __('expense.pdf.error') }}">
-                        <i class="fas fa-file-pdf me-1"></i>{{ __('expense.pdf.download') }}
+<div class="mx-3 mt-3 ob-ticket-wrap">
+        <div class="ob-ticket-actions d-flex gap-2 flex-wrap noprint">
+            @foreach ($actions as $action)
+                @if ($action === 'reject')
+                    <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#rejectModal">
+                        <i class="fas fa-times me-1"></i>{{ __('expense.action.reject') }}
                     </button>
-                @endif
-                @if ($canDelete ?? false)
-                    <form method="POST" action="{{ route('expense.destroy', $note->NF_ID) }}" data-confirm="{{ __('expense.delete_confirm') }}">
-                        @csrf @method('DELETE')
-                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash me-1"></i>{{ __('expense.delete') }}</button>
+                @elseif ($action !== 'submit' || ! $editable)
+                    @php
+                        $label = in_array($action, ['validate', 'validate1'], true) && in_array($note->FS_CODE, ['VAL', 'VAL1'], true) ? 'validate_second' : $action;
+                    @endphp
+                    <form method="POST" action="{{ route('expense.action', [$note->NF_ID, $action]) }}" data-confirm="{{ __('expense.action_confirm.'.$label) }}">
+                        @csrf
+                        <button type="submit" class="btn btn-sm {{ in_array($action, ['validate', 'validate1', 'reimburse'], true) ? 'btn-success' : 'btn-outline-secondary' }}">
+                            {{ __('expense.action.'.$label) }}
+                        </button>
                     </form>
                 @endif
-                <a href="{{ route('expense.index') }}" class="btn btn-sm btn-light"><i class="fas fa-arrow-left me-1"></i>{{ __('common.back') }}</a>
+            @endforeach
+            @if ($note !== null)
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-expense-pdf="{{ route('expense.pdf', $note->NF_ID) }}" data-error="{{ __('expense.pdf.error') }}">
+                    <i class="fas fa-file-pdf me-1"></i>{{ __('expense.pdf.download') }}
+                </button>
+            @endif
+            @if ($canDelete ?? false)
+                <form method="POST" action="{{ route('expense.destroy', $note->NF_ID) }}" data-confirm="{{ __('expense.delete_confirm') }}">
+                    @csrf @method('DELETE')
+                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash me-1"></i>{{ __('expense.delete') }}</button>
+                </form>
+            @endif
+            <a href="{{ route('expense.index') }}" class="btn btn-sm btn-light"><i class="fas fa-arrow-left me-1"></i>{{ __('common.back') }}</a>
+        </div>
+
+    <div class="ob-ticket">
+        <header class="ob-ticket-head">
+            <div class="ob-ticket-who">
+                <span class="ob-ticket-kicker">{{ __('expense.col_person') }}</span>
+                <strong>{{ $person->P_PRENOM }} {{ mb_strtoupper($person->P_NOM) }}</strong>
+                @if ($note)<span class="ob-ticket-date">{{ \Carbon\Carbon::parse($note->NF_CREATE_DATE)->format('d/m/Y') }}</span>@endif
             </div>
-        </x-slot:actions>
+            @if ($note)
+                <x-ob-stamp :tone="['REMB' => 'ok', 'REJ' => 'red', 'ANN' => 'red'][$note->FS_CODE] ?? 'ink'">{{ __('expense.status.'.$note->FS_CODE) }}</x-ob-stamp>
+            @endif
+        </header>
 
         <x-ob-form-errors />
 
@@ -104,9 +105,9 @@
                     </div>
                 </div>
 
-                <h6>{{ __('expense.lines') }}</h6>
+                <h6 class="ob-ticket-kicker">{{ __('expense.lines') }}</h6>
                 <div class="table-responsive">
-                    <table class="table table-sm align-middle" style="font-size:var(--font-size-sm);" data-prices='@json($prices)'>
+                    <table class="table table-sm align-middle ob-ticket-table" style="font-size:var(--font-size-sm);" data-prices='@json($prices)'>
                         <thead>
                             <tr>
                                 <th style="width:9rem;">{{ __('expense.col_line_date') }}</th>
@@ -156,10 +157,10 @@
                 </div>
             @endif
         </form>
-    </x-ob-card>
+    </div>
 
     @if ($note)
-        <div class="row g-3">
+        <div class="row g-3 mt-2">
             <div class="col-lg-6">
                 <x-ob-card :title="__('expense.receipts')" icon="paperclip">
                     @forelse ($receipts as $r)

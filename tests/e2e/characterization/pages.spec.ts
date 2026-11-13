@@ -56,6 +56,8 @@ export const MIGRATED: [string, string, string][] = [
     ['replacement-create-member', '/replacements/create?event=960008', personas.membre],
     ['replacement-create-manager', '/replacements/create?event=960008&replaced=9003', personas.superadmin],
     ['expenses', '/expenses', personas.superadmin],
+    ['expense-create', '/expenses/create', personas.superadmin],
+    ['expense-show', '/expenses/first', personas.superadmin],
     ['vehicles', '/vehicles', personas.logisticien],
     ['equipment', '/equipment', personas.logisticien],
     ['consumables', '/consumables', personas.logisticien],
@@ -93,11 +95,17 @@ export const MIGRATED: [string, string, string][] = [
     ['admin-plugins', '/admin/plugins', personas.superadmin],
 ];
 
-for (const [slug, url, login] of MIGRATED) {
+for (const [slug, firstUrl, login] of MIGRATED) {
     test(`page ${slug}`, async ({ browser }, info) => {
+        let url = firstUrl;
         const { context, page } = await as(browser, login);
         const errors: string[] = [];
         page.on('pageerror', (e) => errors.push(e.message));
+        if (url === '/expenses/first') {
+            // Note ids change at every reseed: open the first note of the list.
+            await page.goto('/expenses');
+            url = (await page.locator("table a[href*=\"/expenses/\"]").first().getAttribute("href")) ?? url;
+        }
         const response = await page.goto(url);
         expect(response?.status(), `${url} status`).toBeLessThan(400);
         await page.waitForLoadState('networkidle');

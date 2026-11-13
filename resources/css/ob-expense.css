@@ -1,0 +1,143 @@
+/*
+ * Note de frais as a restaurant ticket (S15b): a narrow paper strip with torn
+ * edges, typewriter type, dotted rules, the lines as ticket rows and a big
+ * total. Form fields are kept, drawn as writing on a dotted line.
+ */
+@layer pages {
+    .ob-ticket-wrap {
+        max-width: 62rem;
+        margin-inline: auto;
+    }
+
+    .ob-ticket-actions {
+        margin-bottom: 1rem;
+    }
+
+    .ob-ticket {
+        --ob-ticket-edge: 0.7rem;
+
+        position: relative;
+        margin-block: var(--ob-ticket-edge);
+        padding: 1.5rem 1.75rem 1.75rem;
+        background: var(--ob-sheet-bg);
+        color: var(--ob-sheet-text);
+        filter: drop-shadow(0 3px 5px var(--ob-drop));
+        font-family: ui-monospace, "Courier New", monospace;
+    }
+
+    /* Torn edges: a saw-tooth strip above and below the paper. */
+    .ob-ticket::before,
+    .ob-ticket::after {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        height: var(--ob-ticket-edge);
+        background: var(--ob-sheet-bg);
+    }
+
+    .ob-ticket::before {
+        top: calc(var(--ob-ticket-edge) * -1 + 1px);
+        mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 90deg, #0000 91deg) 50% / var(--ob-ticket-edge) 100%;
+    }
+
+    .ob-ticket::after {
+        bottom: calc(var(--ob-ticket-edge) * -1 + 1px);
+        mask: conic-gradient(from 135deg at top, #0000, #000 1deg 90deg, #0000 91deg) 50% / var(--ob-ticket-edge) 100%;
+    }
+
+    .ob-ticket-head {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 1.25rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px dashed var(--ob-sheet-margin);
+    }
+
+    .ob-ticket-who {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+    }
+
+    .ob-ticket-who strong {
+        font-size: 1.25rem;
+        letter-spacing: 0.04em;
+    }
+
+    .ob-ticket-kicker {
+        color: var(--ob-sheet-ink);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+    }
+
+    .ob-ticket-date {
+        font-size: 0.8rem;
+        opacity: 0.7;
+    }
+
+    /* Fields: handwriting on a dotted line. */
+    .ob-ticket :where(.form-control, .form-select) {
+        padding-inline: 0.1rem;
+        border: 0;
+        border-bottom: 1px dotted var(--ob-sheet-ink);
+        border-radius: 0;
+        background-color: transparent;
+        box-shadow: none;
+        color: inherit;
+        font-family: inherit;
+    }
+
+    .ob-ticket :where(.form-control, .form-select):focus {
+        border-bottom-style: solid;
+        background-color: rgb(0 0 0 / 4%);
+    }
+
+    .ob-ticket .form-label {
+        color: var(--ob-sheet-ink);
+        font-size: 0.7rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+    }
+
+    .ob-ticket-table {
+        --bs-table-bg: transparent;
+        --bs-table-hover-bg: transparent;
+
+        margin-bottom: 0;
+        font-family: inherit;
+        color: inherit;
+    }
+
+    .ob-ticket-table :where(th, td) {
+        border-bottom: 1px dotted var(--ob-sheet-margin);
+        background: transparent;
+        color: inherit;
+    }
+
+    .ob-ticket-table thead th {
+        border-bottom: 2px dashed var(--ob-sheet-margin);
+        color: var(--ob-sheet-ink);
+        font-size: 0.7rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+    }
+
+    .ob-ticket-table tfoot td {
+        padding-top: 0.9rem;
+        border-top: 2px dashed var(--ob-sheet-margin);
+        border-bottom: 0;
+        font-size: 1.35rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    @media (width < 768px) {
+        .ob-ticket {
+            padding-inline: 1rem;
+        }
+    }
+}
