@@ -12,7 +12,8 @@
 
 @include('personnel._qualifications-tabs', ['active' => 'bulk', 'canBulk' => true])
 
-<form method="GET" action="{{ route('personnel.qualifications.bulk') }}" class="d-flex flex-wrap gap-2 mx-3 my-3 noprint">
+<div class="ob-sheet ob-binder">
+<form method="GET" action="{{ route('personnel.qualifications.bulk') }}" class="d-flex flex-wrap gap-2 mb-3 noprint">
     <select name="competence" class="form-select form-select-sm" style="max-width:360px;" onchange="this.form.submit()" aria-label="{{ __('personnel.bulk_choose') }}">
         <option value="">{{ __('personnel.bulk_choose') }}</option>
         @foreach ($postes as $p)
@@ -30,17 +31,17 @@
 </form>
 
 @if ($poste === null)
-    <p class="text-muted mx-3">{{ __('personnel.bulk_help') }}</p>
+    <p class="text-muted mb-0">{{ __('personnel.bulk_help') }}</p>
 @elseif ($rows === [])
-    <p class="text-muted mx-3">{{ __('personnel.bulk_empty') }}</p>
+    <p class="text-muted mb-0">{{ __('personnel.bulk_empty') }}</p>
 @else
-    <form method="POST" action="{{ route('personnel.qualifications.bulk.update') }}" class="mx-3" data-qualif-bulk>
+    <form method="POST" action="{{ route('personnel.qualifications.bulk.update') }}" data-qualif-bulk>
         @csrf
         <input type="hidden" name="competence" value="{{ $poste->PS_ID }}">
         @if ($sectionId !== null)<input type="hidden" name="section" value="{{ $sectionId }}">@endif
         <div class="table-responsive">
-            <table class="table table-sm table-hover align-middle" style="font-size:var(--font-size-sm);">
-                <thead style="background:var(--ob-header-solid);color:var(--ob-header-text);">
+            <table class="table table-sm table-hover align-middle ob-binder-table" style="font-size:var(--font-size-sm);">
+                <thead>
                     <tr>
                         <th>{{ __('personnel.bulk_col_member') }}</th>
                         <th>{{ __('personnel.bulk_col_section') }}</th>
@@ -69,11 +70,12 @@
                 </tbody>
             </table>
         </div>
-        <div class="d-flex justify-content-end mb-3">
+        <div class="d-flex justify-content-end mt-2">
             <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-save me-1"></i>{{ __('common.save') }}</button>
         </div>
     </form>
 @endif
+</div>
 
 @endsection
 

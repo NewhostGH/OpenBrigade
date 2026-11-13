@@ -120,6 +120,8 @@
         --ob-sheet-rule: rgb(70 110 190 / 22%);
         --ob-sheet-margin: rgb(220 70 70 / 45%);
         --ob-sheet-hole: rgb(15 23 42 / 14%);
+        --ob-binder-ring: #aab1b9;
+        --ob-binder-ring-hi: #eef0f3;
         --ob-sheet-under-1: #f5f4ef;
         --ob-sheet-under-2: #ebe9e2;
         --ob-sheet-mark: rgb(255 222 60 / 45%);
@@ -353,6 +355,8 @@
         --ob-sheet-rule: rgb(170 200 255 / 20%);
         --ob-sheet-margin: rgb(255 140 140 / 45%);
         --ob-sheet-hole: rgb(0 0 0 / 40%);
+        --ob-binder-ring: #6b727a;
+        --ob-binder-ring-hi: #b9bfc6;
         --ob-sheet-under-1: #183152;
         --ob-sheet-under-2: #132844;
         --ob-sheet-mark: rgb(120 190 255 / 20%);

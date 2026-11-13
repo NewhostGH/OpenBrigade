@@ -833,22 +833,43 @@
         translate: 0 -3px;
     }
 
-    /* S14: the list as a sheet in a ring binder, three holes down the left edge. */
-    .ob-binder .ob-commandbar-wrap {
-        padding-left: 2.6rem;
-        background-image:
-            radial-gradient(circle, var(--ob-surface-bg) 0 .42rem, transparent .45rem),
-            radial-gradient(circle, var(--ob-surface-bg) 0 .42rem, transparent .45rem),
-            radial-gradient(circle, var(--ob-surface-bg) 0 .42rem, transparent .45rem);
-        background-size: 1rem 1rem;
-        background-repeat: no-repeat;
-        background-position: 1.1rem 15%, 1.1rem 50%, 1.1rem 85%;
+    /* S14: the list as a sheet in a ring binder: three punched holes with a steel ring through each. */
+    .ob-binder .ob-commandbar-wrap,
+    .ob-binder.ob-sheet {
+        --ob-sheet-mx: 3.4rem;
+
+        background:
+            linear-gradient(180deg, transparent 0 1.1rem, var(--ob-binder-ring-hi) 1.1rem, var(--ob-binder-ring) 1.3rem, var(--ob-binder-ring-hi) 1.5rem, transparent 1.5rem) left 0.3rem top 0 / 2.2rem 14rem repeat-y,
+            radial-gradient(circle at 50% 1.3rem, var(--ob-sheet-hole) 0 0.5rem, transparent 0.54rem) left 0.9rem top 0 / 1.1rem 14rem repeat-y,
+            linear-gradient(90deg, transparent calc(var(--ob-sheet-mx) - 2px), var(--ob-sheet-margin) calc(var(--ob-sheet-mx) - 2px) calc(var(--ob-sheet-mx) - 1px), transparent 0),
+            var(--ob-sheet-grid),
+            var(--ob-sheet-bg);
     }
 
-    @media (width < 768px) {
-        .ob-binder .ob-commandbar-wrap {
-            padding-left: 0;
-            background-image: none;
+    .ob-binder.ob-sheet {
+        margin: 0.5rem 0.75rem 1rem;
+        padding: 0.75rem 0.75rem 0.75rem var(--ob-sheet-mx);
+    }
+
+    .ob-binder-table {
+        --bs-table-bg: transparent;
+        --bs-table-hover-bg: rgb(0 0 0 / 4%);
+
+        margin-bottom: 0;
+        color: inherit;
+    }
+
+    .ob-binder-table thead th {
+        border-bottom: 2px solid var(--ob-sheet-margin);
+        background: transparent;
+        color: var(--ob-sheet-ink);
+        font-variant: small-caps;
+    }
+
+    @container main (width < 768px) {
+        .ob-binder .ob-commandbar-wrap,
+        .ob-binder.ob-sheet {
+            --ob-sheet-mx: 2.8rem;
         }
     }
 }

@@ -24,6 +24,7 @@ export const MIGRATED: [string, string, string][] = [
     ['prefs-notifications', '/personnel/9006/preferences?tab=notifications', personas.membre],
     ['prefs-security', '/personnel/9006/preferences?tab=security', personas.membre],
     ['personnel-skills', '/qualifications', personas.chefCentre],
+    ['personnel-skills-bulk', '/qualifications/bulk', personas.chefCentre],
     ['events-list', '/events', personas.chefCentre],
     ['event-show', '/events/960006', personas.chefCentre],
     ...['inscrits', 'equipage', 'moyens', 'renforts', 'options', 'log'].map((tab): [string, string, string] =>
