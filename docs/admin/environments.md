@@ -46,7 +46,7 @@ UAT needs realistic data, but a production copy holds personal data (RGPD):
   the core team.
 - After restoring a production backup, re-check `MAIL_MAILER` and `SMS_DRIVER`
   in staging's `.env`, and turn off automatic backups and the off-site mirror
-  in Configuration ▸ Sauvegarde so staging never overwrites production's archives.
+  in Administration ▸ Maintenance ▸ Sauvegarde so staging never overwrites production's archives.
 
 ## Secrets
 

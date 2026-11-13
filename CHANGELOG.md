@@ -26,6 +26,7 @@ _Changes landing after 6.0.0 are listed here._
 - Cotisations ▸ « Enregistrer les prélèvements »: one payment by direct debit for every active member paying by debit who has not paid the period, at the section tariff share (own section, else the parent's) plus any pending regularisation, on the chosen debit day (#127).
 
 ### Changed
+- « Types de garde » is now a tile of Paramétrage and « Sauvegarde » a tab of Maintenance, instead of menu entries of their own.
 - Sections: rows are tinted by nesting depth and indented, actions are in the page bar.
 - Administration ▸ Fonctionnalités and Options: on/off settings are rocker switches; features sit on screwed metal plates (S6).
 - Confirmations, alerts and text prompts in scripts use the app's own dialog instead of the browser one (S7).

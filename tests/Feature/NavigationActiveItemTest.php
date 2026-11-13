@@ -26,7 +26,8 @@ test('each duty page lights its own entry', function () {
     expect(navActiveKey('duty.today'))->toBe('duty.today')
         ->and(navActiveKey('duty.index'))->toBe('duty.board')
         ->and(navActiveKey('duty.roster'))->toBe('duty.board')
-        ->and(navActiveKey('duty.types.index'))->toBe('duty.types');
+        ->and(navActiveKey('duty.types.index'))->toBe('admin.references')
+        ->and(navActiveKey('admin.backup'))->toBe('admin.maintenance');
 });
 
 test('pages under an entry keep it lit', function () {
