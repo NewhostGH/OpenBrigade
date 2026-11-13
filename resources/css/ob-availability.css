@@ -160,6 +160,7 @@
 }
 
 .ob-ruled th,
+.ob-ruled thead th,
 .ob-ruled td {
     border: 0;
     background-color: transparent;
@@ -210,11 +211,16 @@
     width: 12rem;
     min-width: 12rem;
     padding-left: 2.8rem;
+    text-align: left;
     background-color: var(--ob-sheet-bg);
 }
 
 .ob-ruled thead .ob-sp-name {
     z-index: 3;
+    background-color: var(--ob-sheet-bg);
+    background-image: var(--ob-pencil-h1, none);
+    background-size: 100% 6px;
+    color: var(--ob-sheet-ink);
 }
 
 .ob-ruled thead th:not(.ob-sp-name),

@@ -206,21 +206,25 @@ export function ruledPaper(root = document) {
     if (!hosts.length) return;
     const pencil = token('--ob-sheet-ink');
     const margin = token('--ob-red-ink', '#c0392b');
-    const stroke = (w, h, x1, y1, x2, y2, color, seed, width = 1.1) => {
+    // Drawn at about the size they are shown, so the wobble is never stretched into loops.
+    const stroke = (w, h, x1, y1, x2, y2, color, seed, width = 1) => {
         const el = document.createElementNS(NS, 'svg');
         el.setAttribute('xmlns', NS);
         el.setAttribute('viewBox', `0 0 ${w} ${h}`);
         el.setAttribute('preserveAspectRatio', 'none');
-        const path = rough.svg(el).line(x1, y1, x2, y2, { stroke: color, strokeWidth: width, roughness: 1.4, bowing: 1.5, seed });
-        path.querySelectorAll('path').forEach((p) => p.setAttribute('vector-effect', 'non-scaling-stroke'));
+        const path = rough.svg(el).line(x1, y1, x2, y2, { stroke: color, strokeWidth: width, roughness: 0.7, bowing: 0.6, disableMultiStroke: true, seed });
+        path.querySelectorAll('path').forEach((p) => {
+            p.setAttribute('vector-effect', 'non-scaling-stroke');
+            p.setAttribute('stroke-opacity', '0.5');
+        });
         el.appendChild(path);
         return dataUri(el);
     };
     hosts.forEach((host) => {
         for (let i = 1; i <= 4; i++) {
-            host.style.setProperty(`--ob-pencil-h${i}`, stroke(100, 6, 0, 3, 100, 3, pencil, 20 + i));
-            host.style.setProperty(`--ob-pencil-v${i}`, stroke(6, 100, 3, 0, 3, 100, pencil, 40 + i));
+            host.style.setProperty(`--ob-pencil-h${i}`, stroke(140, 6, 1, 3, 139, 3, pencil, 20 + i));
+            host.style.setProperty(`--ob-pencil-v${i}`, stroke(6, 34, 3, 1, 3, 33, pencil, 40 + i));
         }
-        host.style.setProperty('--ob-pencil-margin', stroke(8, 100, 4, 0, 4, 100, margin, 60, 1.5));
+        host.style.setProperty('--ob-pencil-margin', stroke(8, 600, 4, 1, 4, 599, margin, 60, 1.5));
     });
 }
