@@ -219,7 +219,9 @@
     z-index: 3;
     background-color: var(--ob-sheet-bg);
     background-image: var(--ob-pencil-h1, none);
+    background-repeat: no-repeat;
     background-size: 100% 6px;
+    background-position: 0 100%;
     color: var(--ob-sheet-ink);
 }
 
