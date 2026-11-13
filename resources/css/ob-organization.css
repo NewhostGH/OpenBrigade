@@ -51,34 +51,79 @@
 /* Sections as hanging folders */
 .ob-hang {
     position: relative;
-    padding-top: 0.75rem;
+    padding-top: 0.6rem;
 }
 
 .ob-hang::before {
     position: absolute;
     inset: 0 0 auto;
-    height: 2px;
+    height: 4px;
+    border-radius: 2px;
     background: var(--ob-clip-metal);
+    box-shadow: 0 2px 3px var(--ob-drop);
     content: "";
 }
 
-.ob-hang .ob-table tbody tr {
+.ob-hang .ob-table {
+    border-collapse: separate;
+    border-spacing: 0 1.6rem;
+    background: transparent;
+}
+
+.ob-hang .ob-table thead th {
+    background: transparent;
+}
+
+:where(.ob-hang .ob-table tbody td) {
+    border-block: 1px solid var(--ob-manila-edge);
     background: var(--ob-manila);
+    border-inline: 0;
     color: var(--ob-manila-ink);
 }
 
+:where(.ob-hang .ob-table tbody tr) {
+    filter: drop-shadow(0 2px 2px var(--ob-drop));
+}
+
+:where(.ob-hang .ob-table tbody td):first-child::before {
+    display: none;
+}
+
+:where(.ob-hang .ob-table tbody td):first-child {
+    position: relative;
+    min-width: 7rem;
+    padding-block: 0.1rem;
+    border-left: 1px solid var(--ob-manila-edge);
+    border-radius: 0 0 0 6px;
+}
+
+:where(.ob-hang .ob-table tbody td):last-child {
+    border-right: 1px solid var(--ob-manila-edge);
+    border-radius: 0 0 6px;
+}
+
+:where(.ob-hang .ob-table tbody tr):hover > :where(td) {
+    background: var(--ob-manila);
+    filter: brightness(1.06);
+}
+
 .ob-hang-tab {
-    display: inline-block;
-    padding: 0.15rem 0.6rem;
+    position: absolute;
+    top: -1.35rem;
+    left: 0.75rem;
+    padding: 0.25rem 0.8rem;
     border: 1px solid var(--ob-manila-edge);
-    border-radius: 4px 4px 0 0;
+    border-bottom: 0;
+    border-radius: 6px 6px 0 0;
     background: var(--ob-manila);
     font-size: 0.7rem;
-    font-weight: 600;
+    font-weight: 700;
     text-transform: uppercase;
+    white-space: nowrap;
 }
 
 .ob-hang-name {
-    padding-left: calc(var(--depth, 0) * 1.2rem + 0.75rem);
+    padding-left: calc(var(--depth, 0) * 1.5rem + 0.75rem);
+    font-weight: 600;
 }
 }
