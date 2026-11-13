@@ -70,9 +70,15 @@ test('S1b2 phone: the open section and role menu grows the panel instead of floa
     await page.goto('/dashboard');
     await page.locator('button[data-bs-target="#navbarMain"]').click();
     await expect(page.locator('#navbarMain')).toHaveClass(/show/);
-    await page.locator('.ob-ctx-btn').click();
+    await page.locator('[data-ctx-focus="role"]').click();
     const menu = page.locator('.ob-ctx-menu');
     await expect(menu).toBeVisible();
+    // Two menus: the role part opens only the roles, the section part switches to the sections.
+    await expect(menu.locator('[data-col="role"]')).toBeVisible();
+    await expect(menu.locator('[data-col="section"]')).toBeHidden();
+    await page.locator('[data-ctx-focus="section"]').click();
+    await expect(menu.locator('[data-col="section"]')).toBeVisible();
+    await expect(menu.locator('[data-col="role"]')).toBeHidden();
     expect(await menu.evaluate((el) => getComputedStyle(el).position)).toBe('static');
     const panel = await page.locator('#navbarMain').boundingBox();
     const open = await menu.boundingBox();

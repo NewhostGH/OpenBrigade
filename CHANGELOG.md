@@ -67,7 +67,7 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Fixed
 
-- Phone and tablet: the section and role menu now opens inside the top panel, which grows with it, instead of floating over the page.
+- Phone and tablet: « Section » and « Rôle » are two separate menus (each half of the pill opens its own), opening inside the top panel, which grows with it, instead of floating over the page.
 - Activité ▸ Victimes ▸ an intervention: the page failed (« Undefined property … engaged ») when a team listed before an engaged one was not engaged itself.
 - Remplacements ▸ « Demander un remplacement »: an activity already under way (its first part yesterday, others still to come) was missing from the list, so it was not preselected from the activity.
 - Activité ▸ Bilan ▸ Dimensionnement DPS: the choices of P2, E1 and E2 showed their translation key (« dps.p2_options.0.25 ») instead of their text.

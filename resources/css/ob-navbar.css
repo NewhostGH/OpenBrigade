@@ -359,6 +359,15 @@
 
         /* The open section and role menu is part of the panel flow (Popper would
            float it over the page and leave the panel at its folded height). */
+        .ob-ctx-menu.show[data-only="section"] > [data-col="role"],
+        .ob-ctx-menu.show[data-only="role"] > [data-col="section"] {
+            display: none;
+        }
+
+        .ob-ctx-menu.show[data-only] {
+            grid-template-columns: 1fr;
+        }
+
         .ob-ctx-menu.show {
             position: static !important;
             inset: auto !important;
