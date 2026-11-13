@@ -28,10 +28,11 @@
 
     {{-- ── Personnel filter (managers only) ─────────────────────────────── --}}
     <div class="col-lg-3 {{ $showFilter ? '' : 'd-none' }}">
-        <x-ob-card icon="users" body-class="ob-widget-card-body p-2">
-            <x-slot:title>{{ __('planning.people_title') }}
-                    <span class="ob-badge ob-badge-archive ms-1">{{ $personnel->count() }}</span></x-slot:title>
-            <div class="d-flex gap-2 mb-2">
+        <div class="ob-roster ob-ruled">
+            <i class="fas fa-thumbtack ob-note-pin" aria-hidden="true"></i>
+            <div class="ob-roster-title"><i class="fas fa-users me-1" aria-hidden="true"></i>{{ __('planning.people_title') }}
+                <span class="ob-roster-count">{{ $personnel->count() }}</span></div>
+            <div class="ob-roster-tools">
                 <button type="button" class="btn btn-xs btn-light" data-sp-toggle="all">{{ __('planning.select_all') }}</button>
                 <button type="button" class="btn btn-xs btn-light" data-sp-toggle="none">{{ __('planning.select_none') }}</button>
             </div>
@@ -44,15 +45,13 @@
                     </label>
                 @endforeach
             </div>
-
-            <hr class="my-2">
-            <div class="ob-sp-legend">
-                <div class="text-muted mb-1" style="font-size:var(--font-size-xs)">{{ __('planning.legend_note') }}</div>
-                <div class="ob-sp-legend-row"><span class="ob-sp-legend-swatch"></span> {{ __('planning.legend_event') }}</div>
-                <div class="ob-sp-legend-row"><span class="ob-sp-legend-swatch ob-sp-legend-swatch--abs"></span> {{ __('planning.legend_abs_ok') }}</div>
-                <div class="ob-sp-legend-row"><span class="ob-sp-legend-swatch ob-sp-legend-swatch--pending"></span> {{ __('planning.legend_abs_pending') }}</div>
-            </div>
-        </x-ob-card>
+        </div>
+        <x-ob-note class="mt-3">
+            <div>{{ __('planning.legend_note') }}</div>
+            <div class="ob-sp-legend-row"><span class="ob-sp-legend-swatch"></span> {{ __('planning.legend_event') }}</div>
+            <div class="ob-sp-legend-row"><span class="ob-sp-legend-swatch ob-sp-legend-swatch--abs"></span> {{ __('planning.legend_abs_ok') }}</div>
+            <div class="ob-sp-legend-row"><span class="ob-sp-legend-swatch ob-sp-legend-swatch--pending"></span> {{ __('planning.legend_abs_pending') }}</div>
+        </x-ob-note>
     </div>
 
     {{-- Hidden single-person filter for solo members (feeds the calendar JS) --}}
@@ -88,5 +87,5 @@
 @endsection
 
 @push('scripts')
-    @vite('resources/js/ob-section-planning.js')
+    @vite(['resources/js/ob-section-planning.js', 'resources/js/ob-ruled.js'])
 @endpush
