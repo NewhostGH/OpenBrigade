@@ -419,6 +419,19 @@ test('W2d print views: timesheet, calendar, on-call and event report are served 
     await pdf(personas.admin, ['/duty/monthly/print', '/events/960006/report']);
 });
 
+test('W36 calendar legend: an item type is switched off and on from the legend', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.chefCentre);
+    await page.goto('/calendar?vue=equipe');
+    await page.locator('[data-sp-toggle="all"]').click();
+    const events = page.locator('.fc-sp-ev');
+    await expect(events.first()).toBeVisible();
+    await page.locator('[data-sp-kind="activity"]').uncheck();
+    await expect(events).toHaveCount(0);
+    await page.locator('[data-sp-kind="activity"]').check();
+    await expect(events.first()).toBeVisible();
+    await context.close();
+});
+
 test('W16 documents: a file uploaded to the library is listed', async ({ browser }) => {
     const { context, page } = await as(browser, personas.secretariat);
     await page.goto('/documents');

@@ -48,9 +48,9 @@
         </div>
         <x-ob-note class="mt-3">
             <div>{{ __('planning.legend_note') }}</div>
-            <div class="ob-sp-legend-row"><span class="ob-sp-legend-swatch"></span> {{ __('planning.legend_event') }}</div>
-            <div class="ob-sp-legend-row"><span class="ob-sp-legend-swatch ob-sp-legend-swatch--abs"></span> {{ __('planning.legend_abs_ok') }}</div>
-            <div class="ob-sp-legend-row"><span class="ob-sp-legend-swatch ob-sp-legend-swatch--pending"></span> {{ __('planning.legend_abs_pending') }}</div>
+            <label class="ob-sp-legend-row"><input type="checkbox" data-sp-kind="activity" checked><span class="ob-sp-legend-swatch"></span> {{ __('planning.legend_event') }}</label>
+            <label class="ob-sp-legend-row"><input type="checkbox" data-sp-kind="absence" checked><span class="ob-sp-legend-swatch ob-sp-legend-swatch--abs"></span> {{ __('planning.legend_abs_ok') }}</label>
+            <label class="ob-sp-legend-row"><input type="checkbox" data-sp-kind="pending" checked><span class="ob-sp-legend-swatch ob-sp-legend-swatch--pending"></span> {{ __('planning.legend_abs_pending') }}</label>
         </x-ob-note>
     </div>
 
@@ -75,9 +75,9 @@
 
         @unless($showFilter)
             <div class="ob-cal-legend mt-2">
-                <span><span class="ob-cal-legend-dot ob-cal-legend-dot--activity"></span> {{ __('planning.legend_event') }}</span>
-                <span><span class="ob-cal-legend-dot ob-cal-legend-dot--abs-ok"></span> {{ __('planning.legend_abs_ok') }}</span>
-                <span><span class="ob-cal-legend-dot ob-cal-legend-dot--abs-pending"></span> {{ __('planning.legend_abs_pending') }}</span>
+                <label class="ob-sp-legend-row"><input type="checkbox" data-sp-kind="activity" checked><span class="ob-cal-legend-dot ob-cal-legend-dot--activity"></span> {{ __('planning.legend_event') }}</label>
+                <label class="ob-sp-legend-row"><input type="checkbox" data-sp-kind="absence" checked><span class="ob-cal-legend-dot ob-cal-legend-dot--abs-ok"></span> {{ __('planning.legend_abs_ok') }}</label>
+                <label class="ob-sp-legend-row"><input type="checkbox" data-sp-kind="pending" checked><span class="ob-cal-legend-dot ob-cal-legend-dot--abs-pending"></span> {{ __('planning.legend_abs_pending') }}</label>
             </div>
         @endunless
     </div>

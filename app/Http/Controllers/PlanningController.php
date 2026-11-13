@@ -122,6 +122,7 @@ class PlanningController extends Controller
                     'start' => $hasStart ? $e->event_date.'T'.$e->event_time : $e->event_date,
                     'end' => $hasStart && $hasEnd ? $e->event_date.'T'.$e->event_end : null,
                     'url' => route('event.show', $e->E_CODE),
+                    'extendedProps' => ['kind' => 'activity'],
                     'color' => $multi ? $meta[(int) $e->P_ID]['color'] : null,
                     'classNames' => $multi ? ['fc-sp-ev'] : ($e->E_CLOSED ? ['fc-ev-activity', 'fc-ev-closed'] : ['fc-ev-activity']),
                 ];
@@ -152,6 +153,7 @@ class PlanningController extends Controller
                     // FullCalendar treats all-day `end` as exclusive.
                     'end' => Carbon::parse($a->I_FIN ?: $a->I_DEBUT)->addDay()->toDateString(),
                     'allDay' => true,
+                    'extendedProps' => ['kind' => $a->I_ACCEPT ? 'absence' : 'pending'],
                     'color' => $multi ? $meta[(int) $a->P_ID]['color'] : null,
                     'classNames' => $multi
                         ? ($a->I_ACCEPT ? ['fc-sp-abs'] : ['fc-sp-abs-pending'])
