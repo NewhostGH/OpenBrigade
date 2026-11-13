@@ -114,6 +114,8 @@ app/
   | `StatisticsDashboardService` | Napkin figures of a section and year (statistics page and home widget `napkin`); top participants follow the dashboard « number of items » choice |
   | `StatisticsHealthService` | Dashboard napkin indicators of a section (team, participation, fill rate, skills, fleet, stock, dues, what waits for a decision) |
   | `PdfService`             | Server PDF engine (tc-lib-pdf): HTML or ruled table → PDF bytes, download response; `TableExportService::toPdf()` for lists |
+  | `PlanningSheetPdfService` | Disponibilités (week) and Repos (month) as ruled PDF tables with period codes |
+  | `PrintPdfService`        | Printable documents as PDFs: Horaires week, calendar, monthly on-call report, event report |
   | `TableExportService`     | Universal XLSX / CSV / PDF export                                                                                                                |
   | `ICalExportService`      | iCal export                                                                                                                                |
   | `PersonnelExportService` | vCard / PDF data (livret, carte adhérent: rendered client-side with pdf-lib + section letterhead)                                         |

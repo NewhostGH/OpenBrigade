@@ -30,9 +30,6 @@
     {{-- The period the sheet records (not a filter): year and period, the search is kept. --}}
     <x-ob-timepicker :year="$year" :years="range($currentYear + 1, $currentYear - 2)" :action="route('dues.index')"
         :periods="$periodes->mapWithKeys(fn ($p) => [$p->P_CODE => ucfirst($p->P_DESCRIPTION)])->all()" :period="$periodeCode" />
-    <button type="button" class="btn btn-sm btn-light" onclick="window.print()" title="{{ __('common.print') }}" aria-label="{{ __('common.print') }}">
-        <i class="fas fa-print" aria-hidden="true"></i>
-    </button>
     <a class="btn btn-sm btn-light"
        href="{{ route('dues.sepa', request()->only(['year', 'periode', 'section', 'subsections'])) }}"
        title="{{ __('dues.sepa_title') }}">

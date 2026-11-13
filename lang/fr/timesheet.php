@@ -24,11 +24,14 @@ return [
     'all_sections' => 'Toutes mes sections',
     'no_staff' => 'Aucun salarié à afficher.',
     'export_pdf_title' => 'Version imprimable / PDF',
-    'print_btn' => 'Imprimer / PDF',
     'print_heading' => 'Feuille de temps',
 
     // Colonnes du tableau
     'col_day' => 'Jour',
+    'pdf_morning' => 'M.',
+    'pdf_afternoon' => 'AM',
+    'pdf_overtime' => 'H. sup.',
+    'pdf_legend' => 'M. matin · AM après-midi',
     'col_morning' => 'Matin',
     'col_afternoon' => 'Après-midi',
     'col_start' => 'Début',

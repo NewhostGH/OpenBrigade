@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\PdfService;
+use App\Services\PrintPdfService;
 use App\Services\SectionScopeService;
 use App\Services\WorkAvailabilityService;
 use App\Support\TeamView;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -48,9 +51,12 @@ class TimesheetController extends Controller
     }
 
     /** Print-optimised weekly timesheet (browser print → PDF). */
-    public function print(Request $request): View
+    public function print(Request $request, PrintPdfService $print, PdfService $pdf): Response
     {
-        return view('timesheet.print', $this->board($request));
+        $board = $this->board($request);
+        abort_if(! $board['person'], 404);
+
+        return $pdf->download($print->timesheet($board), 'horaires-'.$board['first']->format('Y-m-d'), inline: true);
     }
 
     /**

@@ -28,6 +28,7 @@ _Changes landing after 6.0.0 are listed here._
 ### Changed
 - Disponibilités and Repos: same page bar as the redone pages, a ruled personnel roster, hand-ruled grid lines and one icon per part of the day on both pages (dawn, day, dusk, night); Disponibilités icons are coloured per period. Repos saves each ticked half-day at once, no « Enregistrer » button (S11).
 - Horaires: the week is a manila punch card with a cut corner (S12). « Moi » is the own card; « Mon équipe », only with permission 13, lists every salaried member with the week total and status (pending first) and opens their card, with a hand-drawn back arrow on the card to return to the list.
+- Printing: the calendar, Horaires, monthly on-call (permanence) and event reports are real PDFs drawn on the server (selectable text, hand-ruled tables), no longer browser prints of the page; the directory and dues lists drop their print button, their PDF export stays (S8).
 - Disponibilités ▸ PDF and Repos ▸ PDF: the week or month as a real PDF drawn server-side (selectable text, hand-ruled grid, period codes with a legend), replacing the browser print page.
 - « Types de garde » is now a tile of Paramétrage and « Sauvegarde » a tab of Maintenance, instead of menu entries of their own.
 - Administration ▸ Paramétrage ▸ Types de document now lives at `/admin/references/document-type` like the other panels; `/documents/types` redirects there.

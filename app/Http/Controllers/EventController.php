@@ -23,6 +23,8 @@ use App\Services\ICalExportService;
 use App\Services\ListSearch\Lists\EventList;
 use App\Services\ListSearch\ListSearchService;
 use App\Services\MainCouranteService;
+use App\Services\PdfService;
+use App\Services\PrintPdfService;
 use App\Services\ReinforcementTransmissionService;
 use App\Services\SectionScopeService;
 use App\Services\SelfRegistrationService;
@@ -1770,7 +1772,7 @@ class EventController extends Controller
      * Intervention/victim statistics and the "centres d'accueil" section are
      * intentionally omitted: that data model (DPS) is not yet migrated.
      */
-    public function report(string $code): View
+    public function report(Request $request, string $code, PrintPdfService $print, PdfService $pdf): Response
     {
         $event = Event::with(['type', 'chef', 'horaires'])->findOrFail($code);
 
@@ -1819,7 +1821,9 @@ class EventController extends Controller
             'interventions' => $eventLog->where('TEL_CODE', 'I')->count(),
         ];
 
-        return view('event.report', compact('event', 'vehicules', 'materiels', 'eventLog', 'figures'));
+        $hide = array_values(array_filter(array_map('trim', explode(',', (string) $request->query('hide', '')))));
+
+        return $pdf->download($print->eventReport($event, $vehicules, $materiels, $eventLog, $figures, $hide), 'rapport-'.$event->E_CODE, inline: true);
     }
 
     /** Add a required position to an event (or set global count if ps_id=0). */

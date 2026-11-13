@@ -7,9 +7,6 @@
 <x-ob-breadcrumb :items="[
     ['label' => __('personnel.title')],
 ]">
-    <button type="button" class="btn btn-sm btn-light" onclick="window.print()" title="{{ __('common.print') }}" aria-label="{{ __('common.print') }}">
-        <i class="fas fa-print" aria-hidden="true"></i>
-    </button>
     <a class="btn btn-sm btn-success" href="{{ route('personnel.create') }}" title="{{ __('personnel.add_title') }}">
         <i class="fas fa-user-plus" aria-hidden="true"></i>
         <span class="d-none d-sm-inline ms-1">{{ __('common.add') }}</span>

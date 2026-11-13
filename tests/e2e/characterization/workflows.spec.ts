@@ -404,6 +404,21 @@ test('W31b timesheet: Moi is the own card, Mon équipe (with the right) lists ev
     await member.context.close();
 });
 
+test('W2d print views: timesheet, calendar, on-call and event report are served as real PDFs', async ({ browser }) => {
+    const pdf = async (login: string, urls: string[]) => {
+        const { context, page } = await as(browser, login);
+        for (const url of urls) {
+            const res = await page.request.get(url);
+            expect(res.status(), url).toBe(200);
+            expect(res.headers()['content-type'], url).toContain('application/pdf');
+            expect((await res.body()).subarray(0, 4).toString(), url).toBe('%PDF');
+        }
+        await context.close();
+    };
+    await pdf(personas.salarie, ['/timesheet/print', '/calendar/print']);
+    await pdf(personas.admin, ['/duty/monthly/print', '/events/960006/report']);
+});
+
 test('W16 documents: a file uploaded to the library is listed', async ({ browser }) => {
     const { context, page } = await as(browser, personas.secretariat);
     await page.goto('/documents');

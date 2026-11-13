@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\PdfService;
+use App\Services\PrintPdfService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
 use App\Support\TeamView;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -194,7 +197,7 @@ class PlanningController extends Controller
      * Selection follows the calendar's people[] filter, intersected with scope;
      * with none selected it defaults to the signed-in user.
      */
-    public function print(Request $request): View
+    public function print(Request $request, PrintPdfService $print, PdfService $pdf): Response
     {
         $self = (int) auth()->user()->P_ID;
 
@@ -268,7 +271,7 @@ class PlanningController extends Controller
             'absences' => $absencesByPid->get($pid, collect()),
         ]);
 
-        return view('planning.print', compact('people', 'first', 'year', 'month'));
+        return $pdf->download($print->calendar($people, $first), 'calendrier-'.$first->format('Y-m'), inline: true);
     }
 
     /** Monthly planning matrix (personnel × days) as an XLSX download. */

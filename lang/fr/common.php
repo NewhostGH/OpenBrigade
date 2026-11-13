@@ -29,7 +29,6 @@ return [
     'reset' => 'Réinitialiser',
     'export' => 'Exporter',
     'import' => 'Importer',
-    'print' => 'Imprimer',
     'download' => 'Télécharger',
     'view' => 'Voir',
     'year' => 'Année',
