@@ -357,9 +357,17 @@
             max-width: none;
         }
 
+        /* The open section and role menu is part of the panel flow (Popper would
+           float it over the page and leave the panel at its folded height). */
         .ob-ctx-menu.show {
+            position: static !important;
+            inset: auto !important;
             width: 100%;
-            max-width: 560px;
+            max-width: none;
+            max-height: none;
+            margin: 0.35rem 0 0 !important;
+            transform: none !important;
+            overflow: visible;
         }
 
         /* An open menu takes its own line in the panel, so the panel grows

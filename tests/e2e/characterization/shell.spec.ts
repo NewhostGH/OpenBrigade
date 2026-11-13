@@ -64,6 +64,23 @@ test('S1b phone: the open account menu grows the panel, Déconnexion is on scree
     await context.close();
 });
 
+test('S1b2 phone: the open section and role menu grows the panel instead of floating over it', async ({ browser }, info) => {
+    test.skip(!info.project.name.endsWith('phone'), 'the folded panel is a phone and tablet state');
+    const { context, page } = await as(browser, personas.chefCentre);
+    await page.goto('/dashboard');
+    await page.locator('button[data-bs-target="#navbarMain"]').click();
+    await expect(page.locator('#navbarMain')).toHaveClass(/show/);
+    await page.locator('.ob-ctx-btn').click();
+    const menu = page.locator('.ob-ctx-menu');
+    await expect(menu).toBeVisible();
+    expect(await menu.evaluate((el) => getComputedStyle(el).position)).toBe('static');
+    const panel = await page.locator('#navbarMain').boundingBox();
+    const open = await menu.boundingBox();
+    expect(open!.y + open!.height).toBeLessThanOrEqual(panel!.y + panel!.height + 1);
+    await page.screenshot({ path: info.outputPath('context-menu.png') });
+    await context.close();
+});
+
 test('S1c account menu: links only, no name block, the theme slider at the bottom', async ({ browser }) => {
     const { context, page } = await as(browser, personas.membre);
     await page.goto('/dashboard');
