@@ -12,6 +12,13 @@ return [
     'breadcrumb' => 'Horaires',
 
     'person' => 'Salarié',
+    'team_title' => 'Équipe',
+    'team_person' => 'Salarié',
+    'team_week' => 'Semaine',
+    'team_status' => 'Statut',
+    'team_open' => 'Ouvrir',
+    'team_pending' => ':n à valider',
+    'back_to_team' => 'Équipe',
     'choose_person' => 'Choisir un salarié',
     'this_week' => 'Cette semaine',
     'all_sections' => 'Toutes mes sections',

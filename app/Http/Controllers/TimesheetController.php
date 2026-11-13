@@ -85,6 +85,23 @@ class TimesheetController extends Controller
             }
         }
 
+        // Manager view without a chosen person: everyone's week at a glance, pending first.
+        $overview = null;
+        if ($team && ! $request->filled('person')) {
+            $overview = $personnel->map(function ($p) use ($monday, $sunday): object {
+                $status = $this->statusFor((int) $p->P_ID, $monday);
+
+                return (object) [
+                    'P_ID' => (int) $p->P_ID,
+                    'name' => strtoupper($p->P_NOM).' '.$p->P_PRENOM,
+                    'total' => $this->fmtDuration($this->sumMinutes((int) $p->P_ID, $monday, $sunday)),
+                    'pending' => $status === self::STATUS_PENDING,
+                    'statusLabel' => $this->statusLabel($status),
+                    'statusClass' => $this->statusClass($status),
+                ];
+            })->sortBy([['pending', 'desc'], ['name', 'asc']])->values();
+        }
+
         $absences = $this->absencesByDate($personId, $monday, $sunday);
 
         $days = [];
@@ -138,6 +155,7 @@ class TimesheetController extends Controller
             'canDecide' => $canManage && ! $isSelf && $status === self::STATUS_PENDING,
             'canSeeOthers' => $canSee,
             'team' => $team,
+            'overview' => $overview,
             'hasOwn' => $mine->isNotEmpty(),
             'sectionId' => $this->scope->sectionFilter($request),
         ];

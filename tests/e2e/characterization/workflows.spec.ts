@@ -378,6 +378,27 @@ test('W31 timesheet: the week is a punch card, and the entry sits under Membres'
     await context.close();
 });
 
+test('W31b timesheet: Moi is the own card, Mon équipe (with the right) lists everyone and opens a card', async ({ browser }) => {
+    const manager = await as(browser, personas.salarie);
+    await manager.page.goto('/timesheet?vue=moi');
+    await expect(manager.page.locator('.ob-punchcard #ts-grid')).toBeVisible();
+    await manager.page.goto('/timesheet?vue=equipe');
+    await expect(manager.page.locator('.ob-punchcard #ts-grid')).toHaveCount(0);
+    const open = manager.page.locator('.ob-punchcard').getByRole('link', { name: 'Ouvrir' }).first();
+    await expect(open).toBeVisible();
+    await open.click();
+    await expect(manager.page.locator('.ob-punchcard #ts-grid')).toBeVisible();
+    await manager.page.goto('/timesheet?vue=moi');
+    await manager.context.close();
+
+    // Without the right (permission 13): no switch, no team list.
+    const member = await as(browser, personas.auditeur);
+    await member.page.goto('/timesheet?vue=equipe');
+    await expect(member.page.getByRole('link', { name: 'Mon équipe' })).toHaveCount(0);
+    await expect(member.page.locator('.ob-punchcard').getByRole('link', { name: 'Ouvrir' })).toHaveCount(0);
+    await member.context.close();
+});
+
 test('W16 documents: a file uploaded to the library is listed', async ({ browser }) => {
     const { context, page } = await as(browser, personas.secretariat);
     await page.goto('/documents');

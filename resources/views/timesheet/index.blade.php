@@ -14,18 +14,13 @@
         <a href="{{ route('timesheet.index', ['person' => $personId, 'week' => $nextWeek]) }}"
            class="btn btn-light" title="{{ __('common.next') }}" aria-label="{{ __('common.next') }}"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
     </div>
-    @if($canSeeOthers && $personnel->count() > 1)
-        <form method="GET" action="{{ route('timesheet.index') }}" class="d-inline-flex align-items-center gap-2">
-            <input type="hidden" name="week" value="{{ $week }}">
-            <select name="person" class="form-select form-select-sm" style="width:auto" aria-label="{{ __('timesheet.person') }}" onchange="this.form.submit()">
-                @foreach($personnel as $p)
-                    <option value="{{ $p->P_ID }}" @selected((int) $p->P_ID === $personId)>{{ strtoupper($p->P_NOM) }} {{ $p->P_PRENOM }}</option>
-                @endforeach
-            </select>
-        </form>
+    @if($team && $overview === null)
+        <a href="{{ route('timesheet.index', ['week' => $week]) }}" class="btn btn-sm btn-light">
+            <i class="fas fa-users me-1" aria-hidden="true"></i> {{ __('timesheet.back_to_team') }}
+        </a>
     @endif
     @if ($canSeeOthers && $hasOwn)<x-ob-team-switch :team="$team" />@endif
-    @if($personId)
+    @if($personId && $overview === null)
         <a href="{{ route('timesheet.print', ['person' => $personId, 'week' => $week]) }}" target="_blank"
            class="btn btn-sm btn-light" title="{{ __('timesheet.export_pdf_title') }}">
             <i class="fas fa-file-pdf me-1" aria-hidden="true"></i> PDF
@@ -34,7 +29,45 @@
 </x-ob-pagebar>
 </div>
 
-@if(! $personId)
+@if($overview !== null)
+<div class="mx-2 mx-sm-3 mt-3">
+    <div class="ob-punchcard">
+        <div class="ob-punchcard-head">
+            <span>{{ __('timesheet.team_title') }}</span>
+            <span>{{ ucfirst($first->locale('fr')->isoFormat('D MMM')) }} - {{ ucfirst($end->locale('fr')->isoFormat('D MMM YYYY')) }}</span>
+            @if($overview->where('pending')->count())
+                <span class="ob-ts-badge ob-ts-badge--pending ms-auto">{{ __('timesheet.team_pending', ['n' => $overview->where('pending')->count()]) }}</span>
+            @endif
+        </div>
+        <div class="ob-punchcard-body">
+            @if($overview->isEmpty())
+                <p class="mb-0">{{ __('timesheet.no_staff') }}</p>
+            @else
+                <table class="ob-ts-table">
+                    <thead>
+                        <tr>
+                            <th class="ob-ts-day">{{ __('timesheet.team_person') }}</th>
+                            <th>{{ __('timesheet.team_week') }}</th>
+                            <th>{{ __('timesheet.team_status') }}</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($overview as $row)
+                            <tr>
+                                <td class="ob-ts-day">{{ $row->name }}</td>
+                                <td class="ob-ts-total">{{ $row->total }}</td>
+                                <td><span class="ob-ts-badge {{ $row->statusClass }}">{{ $row->statusLabel }}</span></td>
+                                <td><a href="{{ route('timesheet.index', ['person' => $row->P_ID, 'week' => $week]) }}" class="btn btn-sm btn-light">{{ __('timesheet.team_open') }}</a></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            @endif
+        </div>
+    </div>
+</div>
+@elseif(! $personId)
     <div class="mx-2 mx-sm-3 mt-3"><p class="ob-widget-empty p-3">{{ __('timesheet.no_staff') }}</p></div>
 @else
 <div class="mx-2 mx-sm-3 mt-3">
