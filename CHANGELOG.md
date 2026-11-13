@@ -26,7 +26,7 @@ _Changes landing after 6.0.0 are listed here._
 - Cotisations ▸ « Enregistrer les prélèvements »: one payment by direct debit for every active member paying by debit who has not paid the period, at the section tariff share (own section, else the parent's) plus any pending regularisation, on the chosen debit day (#127).
 
 ### Changed
-- Sections are now hanging folders: a plastic tab per section code, children indented by depth, actions in the page bar.
+- Sections: rows are tinted by nesting depth and indented, actions are in the page bar.
 
 - Lists: the pagination summary is in French (« Affichage de 1 à 48 sur 66 résultats »).
 - Trombinoscope: members are photo ID badges (punched slot, photo, name, section, role) on a grid.

@@ -48,82 +48,14 @@
     opacity: 0.75;
 }
 
-/* Sections as hanging folders */
-.ob-hang {
-    position: relative;
-    padding-top: 0.6rem;
+/* Sections: rows tinted by nesting depth */
+.ob-section-row > td {
+    background-color: color-mix(in srgb, var(--ob-manila-edge) calc(var(--depth, 0) * 16%), transparent);
 }
 
-.ob-hang::before {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 4px;
-    border-radius: 2px;
-    background: var(--ob-clip-metal);
-    box-shadow: 0 2px 3px var(--ob-drop);
-    content: "";
-}
-
-.ob-hang .ob-table {
-    border-collapse: separate;
-    border-spacing: 0 1.6rem;
-    background: transparent;
-}
-
-.ob-hang .ob-table thead th {
-    background: transparent;
-}
-
-:where(.ob-hang .ob-table tbody td) {
-    border-block: 1px solid var(--ob-manila-edge);
-    background: var(--ob-manila);
-    border-inline: 0;
-    color: var(--ob-manila-ink);
-}
-
-:where(.ob-hang .ob-table tbody tr) {
-    filter: drop-shadow(0 2px 2px var(--ob-drop));
-}
-
-:where(.ob-hang .ob-table tbody td):first-child::before {
-    display: none;
-}
-
-:where(.ob-hang .ob-table tbody td):first-child {
-    position: relative;
-    min-width: 7rem;
-    padding-block: 0.1rem;
-    border-left: 1px solid var(--ob-manila-edge);
-    border-radius: 0 0 0 6px;
-}
-
-:where(.ob-hang .ob-table tbody td):last-child {
-    border-right: 1px solid var(--ob-manila-edge);
-    border-radius: 0 0 6px;
-}
-
-:where(.ob-hang .ob-table tbody tr):hover > :where(td) {
-    background: var(--ob-manila);
-    filter: brightness(1.06);
-}
-
-.ob-hang-tab {
-    position: absolute;
-    top: -1.35rem;
-    left: 0.75rem;
-    padding: 0.25rem 0.8rem;
-    border: 1px solid var(--ob-manila-edge);
-    border-bottom: 0;
-    border-radius: 6px 6px 0 0;
-    background: var(--ob-manila);
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    white-space: nowrap;
-}
-
-.ob-hang-name {
+.ob-section-name {
     padding-left: calc(var(--depth, 0) * 1.5rem + 0.75rem);
+    border-left: 4px solid color-mix(in srgb, var(--ob-manila-edge) calc(30% + var(--depth, 0) * 20%), transparent);
     font-weight: 600;
 }
 }

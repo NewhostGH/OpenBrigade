@@ -17,7 +17,7 @@
 </x-ob-breadcrumb>
 
 <div class="mx-3 mt-3">
-    <div class="ob-hang">
+    <div>
         <div class="table-responsive">
             <table class="ob-table">
                 <thead>
@@ -34,9 +34,9 @@
                 </thead>
                 <tbody>
                 @forelse ($sections as $s)
-                    <tr data-href="{{ route('organization.sections.show', $s->S_ID) }}" style="cursor:pointer;">
-                        <td class="ob-hang-cell"><span class="ob-hang-tab">{{ $s->S_CODE }}</span></td>
-                        <td class="ob-hang-name" style="--depth: {{ $s->depth }};">{{ $s->S_DESCRIPTION }}</td>
+                    <tr class="ob-section-row" style="--depth: {{ $s->depth }}; cursor:pointer;" data-href="{{ route('organization.sections.show', $s->S_ID) }}">
+                        <td class="font-monospace fw-semibold">{{ $s->S_CODE }}</td>
+                        <td class="ob-section-name">{{ $s->S_DESCRIPTION }}</td>
                         <td class="text-muted" style="font-size:var(--font-size-xs);">
                             {{ $s->parent_name ? ($s->parent_code . ' - ' . $s->parent_name) : __('common.empty_value') }}
                         </td>
