@@ -130,6 +130,15 @@ class OrganizationController extends Controller
             ])
             ->each(fn ($s) => $s->S_DESCRIPTION = $s->S_DESCRIPTION ?: 'Section '.$s->S_ID);
 
+        $parents = $sections->pluck('S_PARENT', 'S_ID');
+        $sections->each(function ($s) use ($parents): void {
+            $depth = 0;
+            for ($id = $s->S_PARENT; $id && isset($parents[$id]) && $depth < 8; $id = $parents[$id]) {
+                $depth++;
+            }
+            $s->depth = $depth;
+        });
+
         $counts = $this->memberCounts();
 
         return view('organization.sections', compact('sections', 'counts'));

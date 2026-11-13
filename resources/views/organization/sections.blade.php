@@ -7,20 +7,17 @@
 <x-ob-breadcrumb :items="[
     ['label' => __('organization.bc_organisation')],
     ['label' => __('organization.bc_sections')],
-]"/>
+]">
+    <a href="{{ route('organization.org-chart') }}" class="btn btn-sm btn-outline-secondary">
+        <i class="fas fa-project-diagram me-1" aria-hidden="true"></i>{{ __('organization.bc_org_chart') }}
+    </a>
+    <a href="{{ route('organization.sections.create') }}" class="btn btn-sm btn-primary">
+        <i class="fas fa-plus me-1" aria-hidden="true"></i>{{ __('organization.new_section') }}
+    </a>
+</x-ob-breadcrumb>
 
 <div class="mx-3 mt-3">
-    <x-ob-card :title="__('organization.page_sections')" icon="layer-group" body-class="ob-widget-card-body p-0">
-        <x-slot:actions>
-            <div class="ob-widget-card-actions">
-                <a href="{{ route('organization.org-chart') }}" class="btn btn-sm btn-outline-secondary me-1">
-                    <i class="fas fa-project-diagram me-1"></i>{{ __('organization.bc_org_chart') }}
-                </a>
-                <a href="{{ route('organization.sections.create') }}" class="btn btn-sm btn-primary">
-                    <i class="fas fa-plus me-1"></i>{{ __('organization.new_section') }}
-                </a>
-            </div>
-        </x-slot:actions>
+    <div class="ob-hang">
         <div class="table-responsive">
             <table class="ob-table">
                 <thead>
@@ -38,8 +35,8 @@
                 <tbody>
                 @forelse ($sections as $s)
                     <tr data-href="{{ route('organization.sections.show', $s->S_ID) }}" style="cursor:pointer;">
-                        <td class="font-monospace fw-semibold">{{ $s->S_CODE }}</td>
-                        <td>{{ $s->S_DESCRIPTION }}</td>
+                        <td class="ob-hang-cell"><span class="ob-hang-tab">{{ $s->S_CODE }}</span></td>
+                        <td class="ob-hang-name" style="--depth: {{ $s->depth }};">{{ $s->S_DESCRIPTION }}</td>
                         <td class="text-muted" style="font-size:var(--font-size-xs);">
                             {{ $s->parent_name ? ($s->parent_code . ' - ' . $s->parent_name) : __('common.empty_value') }}
                         </td>
@@ -69,7 +66,7 @@
                 </tbody>
             </table>
         </div>
-    </x-ob-card>
+    </div>
 </div>
 
 @push('scripts')

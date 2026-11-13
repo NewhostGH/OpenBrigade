@@ -47,4 +47,38 @@
     color: var(--ob-sheet-text);
     opacity: 0.75;
 }
+
+/* Sections as hanging folders */
+.ob-hang {
+    position: relative;
+    padding-top: 0.75rem;
+}
+
+.ob-hang::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: var(--ob-clip-metal);
+    content: "";
+}
+
+.ob-hang .ob-table tbody tr {
+    background: var(--ob-manila);
+    color: var(--ob-manila-ink);
+}
+
+.ob-hang-tab {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    border: 1px solid var(--ob-manila-edge);
+    border-radius: 4px 4px 0 0;
+    background: var(--ob-manila);
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.ob-hang-name {
+    padding-left: calc(var(--depth, 0) * 1.2rem + 0.75rem);
+}
 }
