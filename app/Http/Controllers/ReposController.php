@@ -8,6 +8,7 @@ use App\Services\WorkAvailabilityService;
 use App\Support\Audit;
 use App\Support\TeamView;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -44,7 +45,7 @@ class ReposController extends Controller
     }
 
     /** Replace the RT rest rows of every editable person for the month. */
-    public function save(Request $request): RedirectResponse
+    public function save(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'month' => ['required', 'integer'],
@@ -95,6 +96,10 @@ class ReposController extends Controller
             }
         });
         Audit::activity('repos.saved', ['month' => $first->format('Y-m'), 'persons' => count($validated['persons'])]);
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true]);
+        }
 
         return redirect()
             ->route('repos.index', ['month' => (int) $validated['month']])

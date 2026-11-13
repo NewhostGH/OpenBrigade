@@ -45,6 +45,7 @@ export default defineConfig({
                 'resources/js/ob-section-planning.js',
                 'resources/js/ob-availability.js',
                 'resources/js/ob-ruled.js',
+                'resources/js/ob-repos.js',
                 'resources/js/ob-timesheet.js',
             ],
             refresh: true,

@@ -51,7 +51,7 @@ test('authenticated users see the availability grid', function () {
     app()->bind(AvailabilityController::class, function () use ($now) {
         $ctrl = Mockery::mock(AvailabilityController::class)->makePartial();
         $person = (object) ['P_ID' => 7, 'P_NOM' => 'Martin', 'P_PRENOM' => 'Lea', 'P_SECTION' => 1];
-        $periods = collect([(object) ['DP_ID' => 1, 'DP_NAME' => 'Matin']]);
+        $periods = collect([(object) ['DP_ID' => 1, 'DP_CODE' => 'M', 'DP_NAME' => 'Matin']]);
         $key = $now->toDateString();
         $ctrl->shouldReceive('index')->andReturn(
             view('availability.index', [

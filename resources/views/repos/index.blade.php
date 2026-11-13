@@ -41,7 +41,7 @@
         <div class="alert alert-info py-2"><i class="fas fa-wand-magic-sparkles me-1"></i> {{ __('repos.suggest_banner') }}</div>
     @endif
 
-    <form method="POST" action="{{ route('repos.save') }}">
+    <form method="POST" action="{{ route('repos.save') }}" @unless($suggesting) data-repos-autosave data-error="{{ __('repos.save_failed') }}" @endunless>
         @csrf
         <input type="hidden" name="month" value="{{ $month }}">
 
@@ -91,16 +91,11 @@
             </table>
         </div>
 
-        <div class="d-flex align-items-center gap-3 mt-3 flex-wrap">
-            @if($canEditAny)
-                <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-save me-1"></i> {{ __('repos.save') }}</button>
-            @endif
-            <span class="text-muted" style="font-size:var(--font-size-xs)">
-                <span class="ob-repos-badge"><x-ob-period-icon code="J" /></span> {{ __('repos.col_day_rest') }}
-                <span class="ob-repos-badge ob-repos-badge--night ms-2"><x-ob-period-icon code="N" /></span> {{ __('repos.col_night_rest') }}
-                - {{ __('repos.hint') }}
-            </span>
-        </div>
+        @if($suggesting && $canEditAny)
+            <div class="mt-3">
+                <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-save me-1" aria-hidden="true"></i> {{ __('repos.save') }}</button>
+            </div>
+        @endif
     </form>
 </div>
 @endif
@@ -108,5 +103,5 @@
 @endsection
 
 @push('scripts')
-    @vite('resources/js/ob-ruled.js')
+    @vite(['resources/js/ob-ruled.js', 'resources/js/ob-repos.js'])
 @endpush

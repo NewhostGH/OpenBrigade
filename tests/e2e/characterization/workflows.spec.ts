@@ -340,6 +340,23 @@ test('W2 availability: a member declares a slot next week, it stays after reload
     await context.close();
 });
 
+test('W2b repos: a ticked half-day is saved at once, without a save button', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.membre);
+    await page.goto('/rest');
+    await expect(page.getByRole('button', { name: 'Enregistrer' })).toHaveCount(0);
+    const box = page.locator('input[name^="jour["]').first();
+    const name = await box.getAttribute('name');
+    const value = await box.getAttribute('value');
+    const same = () => page.locator(`input[name="${name}"][value="${value}"]`);
+    const before = await same().isChecked();
+    await Promise.all([page.waitForResponse((r) => r.url().endsWith('/rest') && r.request().method() === 'POST'), same().evaluate((el: HTMLInputElement) => el.click())]);
+    await page.reload();
+    expect(await same().isChecked()).toBe(!before);
+    // Put it back.
+    await Promise.all([page.waitForResponse((r) => r.url().endsWith('/rest') && r.request().method() === 'POST'), same().evaluate((el: HTMLInputElement) => el.click())]);
+    await context.close();
+});
+
 test('W16 documents: a file uploaded to the library is listed', async ({ browser }) => {
     const { context, page } = await as(browser, personas.secretariat);
     await page.goto('/documents');

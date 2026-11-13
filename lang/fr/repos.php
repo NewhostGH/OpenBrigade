@@ -24,6 +24,7 @@ return [
     'col_night_rest' => 'Repos Nuit',
 
     'save' => 'Enregistrer',
+    'save_failed' => 'L\'enregistrement a échoué, votre choix a été annulé.',
     'saved' => 'Repos enregistrés.',
 
     // Suggestion automatique

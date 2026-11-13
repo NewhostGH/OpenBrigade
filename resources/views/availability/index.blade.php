@@ -69,7 +69,7 @@
         <x-ob-note class="mt-3">
             <div>{{ __('availability.legend_note') }}</div>
             @foreach($periods as $per)
-                <div class="ob-sp-legend-row"><x-ob-period-icon :code="$per->DP_CODE" /> {{ $per->DP_NAME }}</div>
+                <div class="ob-sp-legend-row" style="--slot-color:{{ $periodColor[$per->DP_ID] ?? '#64748b' }}"><x-ob-period-icon :code="$per->DP_CODE" /> {{ $per->DP_NAME }}</div>
             @endforeach
         </x-ob-note>
     </div>
@@ -120,7 +120,7 @@
                                         @endforeach
                                     @else
                                         @foreach($slots as $periodId)
-                                            <span class="ob-av-badge" title="{{ optional($periodMap[$periodId] ?? null)->DP_NAME }}"><x-ob-period-icon :code="optional($periodMap[$periodId] ?? null)->DP_CODE ?? '·'" /></span>
+                                            <span class="ob-av-badge" style="--slot-color:{{ $periodColor[$periodId] ?? '#64748b' }}" title="{{ optional($periodMap[$periodId] ?? null)->DP_NAME }}"><x-ob-period-icon :code="optional($periodMap[$periodId] ?? null)->DP_CODE ?? '·'" /></span>
                                         @endforeach
                                     @endif
                                     </div>

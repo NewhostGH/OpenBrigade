@@ -26,7 +26,7 @@ _Changes landing after 6.0.0 are listed here._
 - Cotisations ▸ « Enregistrer les prélèvements »: one payment by direct debit for every active member paying by debit who has not paid the period, at the section tariff share (own section, else the parent's) plus any pending regularisation, on the chosen debit day (#127).
 
 ### Changed
-- Disponibilités and Repos: same page bar as the redone pages (week or month arrows, section, PDF), a ruled personnel roster, and one icon per part of the day on both pages (dawn, day, dusk, night) instead of letters; chosen cells are ticked in pencil (S11).
+- Disponibilités and Repos: same page bar as the redone pages, a ruled personnel roster, hand-ruled grid lines and one icon per part of the day on both pages (dawn, day, dusk, night); Disponibilités icons are coloured per period. Repos saves each ticked half-day at once, no « Enregistrer » button (S11).
 - « Types de garde » is now a tile of Paramétrage and « Sauvegarde » a tab of Maintenance, instead of menu entries of their own.
 - Administration ▸ Paramétrage ▸ Types de document now lives at `/admin/references/document-type` like the other panels; `/documents/types` redirects there.
 - Sections: rows are tinted by nesting depth and indented, actions are in the page bar.

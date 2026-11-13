@@ -237,7 +237,7 @@
     padding: 4px;
 }
 
-/* Period icons: faint when off, ink and ticked in pencil when on. */
+/* Period icons: faint when off, in the period's colour when on. */
 .ob-ruled .ob-av-slot:not(.is-blocked),
 .ob-ruled .ob-av-badge,
 .ob-ruled .ob-repos-toggle span,
@@ -266,24 +266,25 @@
     opacity: 1;
 }
 
-.ob-av-slot.is-on::after,
-.ob-av-badge::after,
-.ob-repos-toggle input:checked + span::after,
-.ob-repos-badge::after {
-    content: "\2713";
-    position: absolute;
-    right: -3px;
-    bottom: -5px;
-    color: var(--ob-muted);
-    font-family: var(--ob-font-hand);
-    font-size: 1rem;
-    line-height: 1;
-    rotate: -8deg;
-}
-
 .ob-period-icon {
     font-style: normal;
     font-weight: 700;
+}
+
+.ob-repos-toggle input:checked + span,
+.ob-ruled .ob-repos-badge {
+    color: var(--ob-note-text);
+}
+
+.ob-repos-toggle--night input:checked + span,
+.ob-ruled .ob-repos-badge--night {
+    color: var(--ob-ink);
+}
+
+.ob-ruled .ob-av-slot.is-on,
+.ob-ruled .ob-av-badge,
+.ob-sp-legend-row .ob-period-icon {
+    color: var(--slot-color, var(--ob-sheet-ink));
 }
 
 /* Slots sit in a small grid inside the cell: two per row from three up, never overflowing. */
