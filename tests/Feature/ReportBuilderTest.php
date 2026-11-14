@@ -4,6 +4,7 @@ use App\Models\User;
 use App\Services\FeatureService;
 use App\Services\ReportBuilderService;
 use App\Services\SectionScopeService;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -200,7 +201,10 @@ test('every operator narrows the rows as its name says', function () {
         'filters' => [['col' => 'date', 'op' => $op, 'value' => $v, 'value2' => $v2]]])['rows']);
     expect($dates('eq', '2026-10-04'))->toBe(2)->and($dates('gt', '2026-10-04'))->toBe(1)->and($dates('lt', '2026-11-14'))->toBe(2)
         ->and($dates('between', '2026-10-01', '2026-10-31'))->toBe(2)->and($dates('empty'))->toBe(0)->and($dates('filled'))->toBe(3)
-        ->and($dates('last_days', '30'))->toBe(0)->and($dates('eq', '2026-02-31'))->toBe(3);                  // 31 February is not a date: dropped
+        ->and($dates('eq', '2026-02-31'))->toBe(3);
+    Carbon::setTestNow('2026-12-31');                                                              // fixtures are fixed dates: pin today
+    expect($dates('last_days', '30'))->toBe(0)->and($dates('last_days', '60'))->toBe(1);
+    Carbon::setTestNow();                  // 31 February is not a date: dropped
 });
 
 test('a filter on a calculation keeps the groups that reach it (HAVING), a date can be grouped by month', function () {

@@ -75,11 +75,11 @@
                                     <div class="ob-repos-cell">
                                         @if($row->editable)
                                             <label class="ob-repos-toggle {{ $c['jourSuggested'] ? 'is-suggested' : '' }}" title="{{ __('repos.col_day_rest') }}">
-                                                <input type="checkbox" name="jour[{{ $row->P_ID }}][]" value="{{ $day['key'] }}" @checked($c['jour'])>
+                                                <input type="checkbox" name="jour[{{ $row->P_ID }}][]" value="{{ $day['key'] }}" aria-label="{{ __('repos.col_day_rest') }} · {{ $row->name }} · {{ $day['key'] }}" @checked($c['jour'])>
                                                 <span><x-ob-period-icon code="J" /></span>
                                             </label>
                                             <label class="ob-repos-toggle ob-repos-toggle--night {{ $c['nuitSuggested'] ? 'is-suggested' : '' }}" title="{{ __('repos.col_night_rest') }}">
-                                                <input type="checkbox" name="nuit[{{ $row->P_ID }}][]" value="{{ $day['key'] }}" @checked($c['nuit'])>
+                                                <input type="checkbox" name="nuit[{{ $row->P_ID }}][]" value="{{ $day['key'] }}" aria-label="{{ __('repos.col_night_rest') }} · {{ $row->name }} · {{ $day['key'] }}" @checked($c['nuit'])>
                                                 <span><x-ob-period-icon code="N" /></span>
                                             </label>
                                         @else

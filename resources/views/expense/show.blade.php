@@ -105,9 +105,12 @@
                         </div>
                     </div>
                 </div>
+            </fieldset>
 
                 <h6 class="ob-ticket-kicker">{{ __('expense.lines') }}</h6>
-                <div class="table-responsive">
+                {{-- The scroller sits outside any disabled fieldset, or it is not keyboard-focusable. --}}
+                <div class="table-responsive" tabindex="0" role="region" aria-label="{{ __('expense.lines') }}">
+                <fieldset @disabled(! $editable)>
                     <table class="table table-sm align-middle ob-ticket-table" style="font-size:var(--font-size-sm);" data-prices='@json($prices)'>
                         <thead>
                             <tr>
@@ -141,8 +144,8 @@
                         </tbody>
                         <tfoot><tr class="fw-semibold"><td colspan="3" class="text-end">{{ __('expense.total') }}</td><td data-total class="text-nowrap"></td><td colspan="3"></td></tr></tfoot>
                     </table>
+                </fieldset>
                 </div>
-            </fieldset>
 
             @if ($editable)
                 <div class="d-flex justify-content-between">

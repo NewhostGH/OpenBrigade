@@ -7,6 +7,7 @@
 @layer objects {
     .ob-fiche {
         --fiche-pad: clamp(1rem, 3vw, 2.6rem);
+
         position: relative;
         max-width: 1200px;
         margin-inline: auto;
@@ -166,9 +167,14 @@
     }
 
     /* Shifts: boxes printed on the sheet. */
+    .ob-horaire-fieldset {
+        border: 1px solid var(--bs-border-color);
+        border-radius: var(--bs-border-radius);
+    }
+
     .ob-fiche .ob-horaire-fieldset {
-        border: 1.5px solid var(--ob-file-type) !important;
-        border-radius: 0 !important;
+        border: 1.5px solid var(--ob-file-type);
+        border-radius: 0;
         background: none;
     }
 

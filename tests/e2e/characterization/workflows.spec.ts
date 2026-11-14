@@ -275,8 +275,8 @@ test('W20 module off: the menu entry disappears and the route refuses, then back
 test('W14 vehicle: the inspection date is saved', async ({ browser }) => {
     const { context, page } = await as(browser, personas.logisticien);
     await page.goto('/vehicles');
-    const first = page.locator('table tbody tr a[href*="/vehicles/"]').first();
-    const href = (await first.getAttribute('href')) ?? '';
+    const first = page.locator('table tbody tr[data-href*="/vehicles/"]').first();
+    const href = (await first.getAttribute('data-href')) ?? '';
     await page.goto(href.replace(/\/?$/, '/edit'));
     await page.fill('input[name="V_CT_DATE"]', day(200));
     await page.locator('input[name="V_CT_DATE"]').evaluate((i) => (i as HTMLInputElement).form?.requestSubmit());

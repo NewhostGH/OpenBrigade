@@ -16,7 +16,6 @@ return [
     'breadcrumb_new' => 'Nouveau véhicule',
 
     // Index filters
-    'row_action_view' => 'Voir le détail',
     'item_label' => 'véhicule',
     'col_type' => 'Type',
     'col_indicatif' => 'Indicatif',
@@ -60,6 +59,12 @@ return [
     'choose' => '- Choisir -',
 
     // Expiry date field labels (used in form $dateFields array and show.blade)
+    'logbook_kicker' => 'Carnet de bord',
+    'card_kicker' => 'Carte du véhicule',
+    'flags_label' => 'Équipements',
+    'stamp_expired' => 'Expiré',
+    'stamp_renew' => 'À renouveler',
+    'logbook_open' => 'Ouvrir',
     'exp_insurance' => 'Assurance',
     'exp_ct' => 'Contrôle tech.',
     'exp_revision' => 'Révision',

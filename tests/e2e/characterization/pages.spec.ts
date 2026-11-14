@@ -59,6 +59,8 @@ export const MIGRATED: [string, string, string][] = [
     ['expense-create', '/expenses/create', personas.superadmin],
     ['expense-show', '/expenses/first', personas.superadmin],
     ['vehicles', '/vehicles', personas.logisticien],
+    ['vehicle-show', '/vehicles/9001', personas.logisticien],
+    ['vehicle-edit', '/vehicles/9001/edit', personas.logisticien],
     ['equipment', '/equipment', personas.logisticien],
     ['consumables', '/consumables', personas.logisticien],
     ['compose', '/communication/compose', personas.superadmin],
@@ -125,6 +127,9 @@ for (const [slug, firstUrl, login] of MIGRATED) {
                 return r.right > width + 1 && r.width > 0 && getComputedStyle(el).position !== 'fixed' && !clipped(el);
             }).slice(0, 5).map((el) => `${el.tagName.toLowerCase()}.${[...el.classList].join('.')} (${Math.round(el.getBoundingClientRect().right)}px)`);
         });
+        if (slug === 'vehicle-show') {
+            await expect(page.locator('#section-info .ob-plate').first(), 'registration on a plate').toBeVisible();
+        }
         expect(overflow, `${url} sideways overflow`).toEqual([]);
         const axe = await new AxeBuilder({ page }).analyze();
         const serious = axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')

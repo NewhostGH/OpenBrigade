@@ -55,7 +55,7 @@ class PrintPdfService
     }
 
     /**
-     * @param  Collection<int, array<string,mixed>>  $people  name, events, absences
+     * @param  Collection<int, mixed>  $people  arrays of name, events, absences
      */
     public function calendar(Collection $people, Carbon $first): string
     {
@@ -104,7 +104,7 @@ class PrintPdfService
     }
 
     /**
-     * @param  Collection<int, object>  $slots  monthly on-call (permanence) slots
+     * @param  Collection<int, mixed>  $slots  monthly on-call (permanence) slots
      */
     public function onCall(Collection $slots, Carbon $first): string
     {
@@ -138,7 +138,7 @@ class PrintPdfService
         $show = fn (string $section): bool => ! in_array($section, $hide, true);
 
         $html = $this->head($name);
-        $html .= '<p>'.e(($type?->TE_LIBELLE ?? $event->TE_CODE).($event->E_LIEU ? ' · '.$event->E_LIEU : '')).'</p>';
+        $html .= '<p>'.e(($type->TE_LIBELLE ?? $event->TE_CODE).($event->E_LIEU ? ' · '.$event->E_LIEU : '')).'</p>';
         foreach ($event->horaires->sortBy('EH_DATE_DEBUT') as $h) {
             $line = Carbon::parse($h->EH_DATE_DEBUT)->locale('fr')->isoFormat('ddd D MMM YYYY');
             if ($h->EH_DATE_FIN && $h->EH_DATE_FIN->toDateString() !== $h->EH_DATE_DEBUT->toDateString()) {
@@ -164,14 +164,14 @@ class PrintPdfService
             $html .= $this->htmlTable(array_values($labels), [array_map(fn ($k) => (string) $figures[$k], array_keys($labels))]);
         }
 
-        if ($show('vehicules') && (($type?->TE_VEHICULES ?? true) || $vehicules->isNotEmpty())) {
+        if ($show('vehicules') && (($type->TE_VEHICULES ?? true) || $vehicules->isNotEmpty())) {
             $html .= $this->heading(__('event.report_section_vehicules'));
             $html .= $vehicules->isEmpty()
                 ? '<p>'.e(__('event.vehicules_empty')).'</p>'
                 : $this->htmlTable([__('event.th_indicatif'), __('event.th_immat'), __('event.th_km')], $vehicules->map(fn ($v) => [$v->V_INDICATIF ?: $dash, $v->V_IMMATRICULATION ?: $dash, (string) ($v->EV_KM ?? $dash)])->all());
         }
 
-        if ($show('materiels') && (($type?->TE_MATERIEL ?? true) || $materiels->isNotEmpty())) {
+        if ($show('materiels') && (($type->TE_MATERIEL ?? true) || $materiels->isNotEmpty())) {
             $html .= $this->heading(__('event.report_section_materiels'));
             $html .= $materiels->isEmpty()
                 ? '<p>'.e(__('event.materiels_empty')).'</p>'

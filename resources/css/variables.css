@@ -197,8 +197,21 @@
         --ob-file-label: #4f5868;
         --ob-file-rule: #d9d6cc;
         --ob-file-accent: #8a2f28;
+
+        /* Vehicle card (ob-vehicle.css): security-print ground. */
+        --ob-cg-ink: #2b2347;
+        --ob-cg-red: #9b1c1c;
+        --ob-cg-label: #4a4166;
+        --ob-cg-line: rgb(120 90 150 / 38%);
+        --ob-cg-cells: rgb(255 255 255 / 35%);
+        --ob-cg-tab: #cfe0f3;
+        --ob-cg-tab-ink: #1f2a44;
+        --ob-cg-bg: linear-gradient(135deg, #f9e9ee, #efe7f6 55%, #e6eef8);
+        --ob-cg-guilloche-1: rgb(150 110 190 / 14%);
+        --ob-cg-guilloche-2: rgb(220 120 150 / 15%);
         --ob-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
         --ob-typewriter-font: "Courier Prime", "Courier New", courier, monospace;
+
         /* Activity desk (ob-desk.css): oak planks, the documents' own materials. */
         --ob-desk-wood: url("/images/desk/oak.svg") 0 0 / 100% 100% no-repeat, #b47d47;
         --ob-desk-wood-edge: #5e3a17;
@@ -416,6 +429,17 @@
         --ob-file-label: #b5bfce;
         --ob-file-rule: rgb(236 239 244 / 18%);
         --ob-file-accent: #f0978b;
+
+        --ob-cg-ink: #e8e4f7;
+        --ob-cg-red: #f0978b;
+        --ob-cg-label: #b9b3d4;
+        --ob-cg-line: rgb(190 170 235 / 28%);
+        --ob-cg-cells: rgb(255 255 255 / 4%);
+        --ob-cg-tab: #34456b;
+        --ob-cg-tab-ink: #dfe8fb;
+        --ob-cg-bg: linear-gradient(135deg, #2a2038, #232338 55%, #1f2c40);
+        --ob-cg-guilloche-1: rgb(170 140 230 / 12%);
+        --ob-cg-guilloche-2: rgb(240 140 170 / 10%);
         --ob-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
         --ob-typewriter-font: "Courier Prime", "Courier New", courier, monospace;
         --ob-pressboard: linear-gradient(#30353e, #282c34);

@@ -362,7 +362,7 @@
 
                     <div id="horairesContainer" data-remove-label="{{ __('common.remove') }}">
                         @foreach($horaireRows as $i => $h)
-                        <fieldset class="border rounded p-3 mb-2 ob-horaire-fieldset">
+                        <fieldset class="p-3 mb-2 ob-horaire-fieldset">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <legend class="float-none w-auto mb-0 px-1"
                                         style="font-size:var(--font-size-xs); font-weight:600;

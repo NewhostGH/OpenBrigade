@@ -127,12 +127,14 @@ test('the key board shows which keys are out: on a running activity, or taken by
     DB::table('vehicule')->insert(['V_ID' => 3, 'V_INDICATIF' => 'VTU 3', 'V_IMMATRICULATION' => 'CC-333-CC', 'TV_CODE' => 'VL', 'VP_ID' => 'OP']);
     DB::table('vehicule_position')->insert(['VP_ID' => 'HS', 'VP_LIBELLE' => 'hors service', 'VP_OPERATIONNEL' => 0]);
     DB::table('vehicule')->where('V_ID', 2)->update(['VP_ID' => 'HS']);
-    app(SectionScopeService::class)->shouldReceive('allows')->andReturn(true); // the member sees the vehicles' section
+    /** @var MockInterface $scope */
+    $scope = app(SectionScopeService::class);
+    $scope->shouldReceive('allows')->andReturn(true); // the member sees the vehicles' section
 
     // Everything hangs on the board but the broken one (out of service); plates in the list.
     $html = $this->get('/vehicles')->assertOk()->getContent();
     expect($rail($html, 'in'))->toContain('VSAV 1')->toContain('VTU 3')
-        ->and($html)->not->toContain('data-rail="off"')->not->toContain('>VL 2<') // out of service: no key
+        ->and(str_contains($html, 'data-rail="off"'))->toBeFalse()->and($html)->not->toContain('>VL 2<') // out of service: no key
         ->and($rail($html, 'out'))->not->toContain('data-key=')
         ->and($html)->toContain('<span class="ob-plate">AA-111-AA</span>');
 

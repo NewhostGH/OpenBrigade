@@ -41,6 +41,7 @@
     /* ── A document lying on the desk ────────────────────────────────── */
     .ob-desk-doc {
         --tilt: 0deg;
+
         position: relative;
         padding: 0.9em 1em 1em;
         border-radius: 2px;
@@ -234,14 +235,46 @@
         aspect-ratio: 5 / 3;
     }
 
-    .ob-map-river { fill: none; stroke: var(--ob-print); stroke-width: 9; opacity: 0.7; }
-    .ob-map-road { fill: none; stroke: var(--ob-desk-paper-ink); stroke-width: 2; opacity: 0.35; }
-    .ob-map-zone { fill: var(--ob-string); fill-opacity: 0.12; stroke: var(--ob-string); stroke-width: 2.5; stroke-dasharray: 8 5; }
-    .ob-map-means { fill: var(--ob-desk-paper); stroke: var(--ob-string); stroke-width: 2.5; }
-    .ob-map-action { stroke: var(--ob-string); stroke-width: 3; }
+    .ob-map-river {
+        fill: none;
+        stroke: var(--ob-print);
+        stroke-width: 9;
+        opacity: 0.7;
+    }
+
+    .ob-map-road {
+        fill: none;
+        stroke: var(--ob-desk-paper-ink);
+        stroke-width: 2;
+        opacity: 0.35;
+    }
+
+    .ob-map-zone {
+        fill: var(--ob-string);
+        fill-opacity: 0.12;
+        stroke: var(--ob-string);
+        stroke-width: 2.5;
+        stroke-dasharray: 8 5;
+    }
+
+    .ob-map-means {
+        fill: var(--ob-desk-paper);
+        stroke: var(--ob-string);
+        stroke-width: 2.5;
+    }
+
+    .ob-map-action {
+        stroke: var(--ob-string);
+        stroke-width: 3;
+    }
     .ob-map-action-head { fill: var(--ob-string); }
     .ob-map-pc { fill: var(--ob-print-ink); }
-    .ob-map-water { fill: var(--ob-print); stroke: var(--ob-print-ink); stroke-width: 2; }
+
+    .ob-map-water {
+        fill: var(--ob-print);
+        stroke: var(--ob-print-ink);
+        stroke-width: 2;
+    }
 
     .ob-face-cartouche {
         position: absolute;
@@ -729,7 +762,7 @@
        paper, tables are ruled lines. */
     .ob-desk-pane .ob-widget-card,
     .ob-desk-pane .card {
-        margin-bottom: 1.4rem !important;
+        margin-bottom: 1.4rem;
         overflow: visible;
         border: 0;
         border-radius: 0;
@@ -756,7 +789,7 @@
 
     .ob-desk-pane .ob-widget-card-body,
     .ob-desk-pane .card-body {
-        padding-inline: 0 !important;
+        padding-inline: 0;
         background: none;
     }
 
@@ -765,6 +798,7 @@
         --bs-table-striped-bg: transparent;
         --bs-table-hover-bg: rgb(0 0 0 / 4%);
         --bs-table-color: currentcolor;
+
         margin-bottom: 0;
     }
 
@@ -813,6 +847,7 @@
 
     .ob-desk-pane-equipage {
         --pane-paper: var(--ob-board-cell);
+
         border: 0.9rem solid transparent;
         border-radius: 6px;
         background: linear-gradient(var(--ob-board-cell), var(--ob-board-cell)) padding-box, var(--ob-board-frame) border-box;
@@ -828,6 +863,7 @@
     .ob-desk-pane-moyens,
     .ob-desk-pane-victimes {
         --pane-paper: var(--ob-manila);
+
         background: var(--ob-grain), var(--ob-manila);
         background-attachment: local;
         color: var(--ob-manila-ink);
@@ -873,6 +909,7 @@
 
     .ob-desk-pane-sitac {
         --pane-paper: var(--ob-desk-map);
+
         border: 0.7rem solid var(--ob-desk-map);
         background: var(--ob-desk-map);
     }
@@ -890,8 +927,15 @@
     }
 
     @keyframes ob-desk-lift {
-        from { opacity: 0.4; transform: translateY(12px) scale(0.97); }
-        to { opacity: 1; transform: none; }
+        from {
+            opacity: 0.4;
+            transform: translateY(12px) scale(0.97);
+        }
+
+        to {
+            opacity: 1;
+            transform: none;
+        }
     }
 
     /* The heading stays at the top of the lifted document while it scrolls. */
@@ -960,19 +1004,96 @@
             margin: 0;
         }
 
-        .ob-desk-doc-programme { --x: 2.5%; --y: 4%; --w: 21%; --tilt: -3.5deg; }
-        .ob-desk-doc-inscrits { --x: 4%; --y: 34%; --w: 19%; --tilt: 4deg; }
-        .ob-desk-doc-equipage { --x: 2%; --y: 68%; --w: 21%; --tilt: -2deg; }
-        .ob-desk-doc-sitac { --x: 27%; --y: 4%; --w: 40%; --tilt: 0.8deg; }
-        .ob-desk-doc-log { --x: 26%; --y: 63%; --w: 24%; --tilt: -4deg; }
-        .ob-desk-doc-victimes { --x: 52%; --y: 62%; --w: 15%; --tilt: 5deg; }
-        .ob-desk-doc-remplacement { --x: 52%; --y: 76%; --w: 15%; --tilt: -3deg; }
-        .ob-desk-doc-moyens { --x: 70%; --y: 6%; --w: 16%; --tilt: 3deg; }
-        .ob-desk-doc-facturation { --x: 87%; --y: 6%; --w: 11.5%; --tilt: -5deg; }
-        .ob-desk-doc-renforts { --x: 71%; --y: 34%; --w: 16%; --tilt: -4.5deg; }
-        .ob-desk-doc-bilan { --x: 87%; --y: 34%; --w: 12%; --tilt: 3.5deg; }
-        .ob-desk-doc-options { --x: 70%; --y: 66%; --w: 12.5%; --tilt: 6deg; }
-        .ob-desk-doc-documents { --x: 84%; --y: 64%; --w: 14%; --tilt: -2deg; }
+        .ob-desk-doc-programme {
+            --x: 2.5%;
+            --y: 4%;
+            --w: 21%;
+            --tilt: -3.5deg;
+        }
+
+        .ob-desk-doc-inscrits {
+            --x: 4%;
+            --y: 34%;
+            --w: 19%;
+            --tilt: 4deg;
+        }
+
+        .ob-desk-doc-equipage {
+            --x: 2%;
+            --y: 68%;
+            --w: 21%;
+            --tilt: -2deg;
+        }
+
+        .ob-desk-doc-sitac {
+            --x: 27%;
+            --y: 4%;
+            --w: 40%;
+            --tilt: 0.8deg;
+        }
+
+        .ob-desk-doc-log {
+            --x: 26%;
+            --y: 63%;
+            --w: 24%;
+            --tilt: -4deg;
+        }
+
+        .ob-desk-doc-victimes {
+            --x: 52%;
+            --y: 62%;
+            --w: 15%;
+            --tilt: 5deg;
+        }
+
+        .ob-desk-doc-remplacement {
+            --x: 52%;
+            --y: 76%;
+            --w: 15%;
+            --tilt: -3deg;
+        }
+
+        .ob-desk-doc-moyens {
+            --x: 70%;
+            --y: 6%;
+            --w: 16%;
+            --tilt: 3deg;
+        }
+
+        .ob-desk-doc-facturation {
+            --x: 87%;
+            --y: 6%;
+            --w: 11.5%;
+            --tilt: -5deg;
+        }
+
+        .ob-desk-doc-renforts {
+            --x: 71%;
+            --y: 34%;
+            --w: 16%;
+            --tilt: -4.5deg;
+        }
+
+        .ob-desk-doc-bilan {
+            --x: 87%;
+            --y: 34%;
+            --w: 12%;
+            --tilt: 3.5deg;
+        }
+
+        .ob-desk-doc-options {
+            --x: 70%;
+            --y: 66%;
+            --w: 12.5%;
+            --tilt: 6deg;
+        }
+
+        .ob-desk-doc-documents {
+            --x: 84%;
+            --y: 64%;
+            --w: 14%;
+            --tilt: -2deg;
+        }
 
         .ob-desk-props {
             display: block;
@@ -1095,6 +1216,7 @@
 
         .ob-desk-doc {
             --tilt: 0deg;
+
             min-width: 0;
             overflow: hidden;
         }

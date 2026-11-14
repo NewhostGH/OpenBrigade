@@ -192,7 +192,7 @@ class VehicleController extends Controller
                 'value' => fn ($v) => $v->V_FLAG1
                     ? '<i class="fas fa-snowflake text-info" title="'.e(__('vehicle.flag_snow')).'"></i>'
                     : __('common.empty_value'),
-                'default' => false,
+                'default' => true,
                 'exportValue' => fn ($v) => $v->V_FLAG1 ? __('list_search.yes') : '',
             ],
             [
@@ -200,7 +200,7 @@ class VehicleController extends Controller
                 'value' => fn ($v) => $v->V_FLAG2
                     ? '<i class="fas fa-wind text-primary" title="'.e(__('vehicle.flag_ac')).'"></i>'
                     : __('common.empty_value'),
-                'default' => false,
+                'default' => true,
                 'exportValue' => fn ($v) => $v->V_FLAG2 ? __('list_search.yes') : '',
             ],
             [
@@ -208,7 +208,7 @@ class VehicleController extends Controller
                 'value' => fn ($v) => $v->V_FLAG3
                     ? '<i class="fas fa-bullhorn text-warning" title="'.e(__('vehicle.flag_pa')).'"></i>'
                     : __('common.empty_value'),
-                'default' => false,
+                'default' => true,
                 'exportValue' => fn ($v) => $v->V_FLAG3 ? __('list_search.yes') : '',
             ],
             [
@@ -216,7 +216,7 @@ class VehicleController extends Controller
                 'value' => fn ($v) => $v->V_FLAG4
                     ? '<i class="fas fa-link text-secondary" title="'.e(__('vehicle.flag_hitch')).'"></i>'
                     : __('common.empty_value'),
-                'default' => false,
+                'default' => true,
                 'exportValue' => fn ($v) => $v->V_FLAG4 ? __('list_search.yes') : '',
             ],
         ];
@@ -413,6 +413,14 @@ class VehicleController extends Controller
             ->paginate(20)
             ->withQueryString();
 
+        // Logbook entries (carnet de bord), newest first, same rows as the paginator.
+        $logbook = $eventHistory->getCollection()->map(fn ($ev) => [
+            'time' => $ev->EH_DATE_DEBUT ? Carbon::parse($ev->EH_DATE_DEBUT)->format('d/m/Y') : '',
+            'title' => $ev->E_LIBELLE ?? $ev->E_CODE,
+            'text' => trim(($ev->TFV_NAME ?? '').($ev->EV_KM ? ($ev->TFV_NAME ? ' · ' : '').number_format((int) $ev->EV_KM, 0, ',', "\u{202f}").' km' : '')),
+            'link' => ['url' => route('event.show', $ev->E_CODE), 'label' => __('vehicle.logbook_open')],
+        ])->all();
+
         // Total stats across all time
         $vehicleStats = DB::table('evenement_vehicule as ev')
             ->join('evenement_horaire as eh', function ($j) {
@@ -468,7 +476,7 @@ class VehicleController extends Controller
         return view('vehicle.show', compact(
             'vehicule', 'position', 'vehicleType',
             'eventHistory', 'vehicleStats', 'eventYears', 'year',
-            'materiels', 'availableEquipment', 'attachments'
+            'materiels', 'availableEquipment', 'attachments', 'logbook'
         ));
     }
 

@@ -53,7 +53,7 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     line-clamp: 2;
-    color: var(--ob-sheet-bg);
+    color: var(--ob-on-color);
     font-family: "Segoe Script", "Bradley Hand", "Lucida Handwriting", "Comic Sans MS", cursive;
     font-size: .8rem;
     font-style: italic;
