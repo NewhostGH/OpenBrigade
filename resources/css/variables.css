@@ -192,6 +192,12 @@
         --ob-file-tab-5: #e1d7f1;
         --ob-file-tab-ink: #3a3f4a;
         --ob-file-paper: #fdfcf7;
+        --ob-yp-paper: #ebe2bf; /* yellow pages: muted cream-yellow paper */
+        --ob-yp-ink: #2e2a1c;
+        --ob-yp-rule: #b3a574;
+        --ob-yp-band: #4a4228;
+        --ob-yp-band-ink: #f1e8c6;
+        --ob-yp-accent: #8a3a2b;
         --ob-file-paper-under: #efece4;
         --ob-file-type: #1f2329;
         --ob-file-label: #4f5868;
@@ -446,6 +452,12 @@
         --ob-file-tab-5: #44395c;
         --ob-file-tab-ink: #d9dee6;
         --ob-file-paper: #262a31;
+        --ob-yp-paper: #34301f;
+        --ob-yp-ink: #d6ceb0;
+        --ob-yp-rule: #5a5030;
+        --ob-yp-band: #28251a;
+        --ob-yp-band-ink: #d6cc9c;
+        --ob-yp-accent: #cf9a86;
         --ob-file-paper-under: #1f2329;
         --ob-file-type: #eceff4;
         --ob-file-label: #b5bfce;

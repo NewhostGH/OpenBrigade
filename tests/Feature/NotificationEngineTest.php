@@ -19,6 +19,10 @@ use Illuminate\Support\Facades\Schema;
  */
 
 beforeEach(function () {
+    Schema::create('section', function ($t): void {
+        $t->integer('S_ID')->primary();
+        $t->string('S_CODE')->nullable();
+    });
     Schema::create('pompier', function ($t): void {
         $t->integer('P_ID')->primary();
         $t->string('P_NOM');
@@ -66,7 +70,7 @@ beforeEach(function () {
 
 afterEach(function () {
     (require database_path('migrations/2026_10_31_000300_create_notification_engine_tables.php'))->down();
-    foreach (['pompier', 'ob_personnel_group', 'ob_user_assignment', 'notification_block'] as $table) {
+    foreach (['section', 'pompier', 'ob_personnel_group', 'ob_user_assignment', 'notification_block'] as $table) {
         Schema::dropIfExists($table);
     }
 });
@@ -144,4 +148,17 @@ test('the factory notifications cover every catalogue event', function () {
 
     expect(DB::table('ob_notification')->pluck('event_key')->sort()->values()->all())
         ->toBe(collect(array_keys(NotificationCatalogue::events()))->sort()->values()->all());
+});
+
+test('the recipient tags give the first name, surname, section and e-mail', function () {
+    $mail = app(NotificationEngine::class)->render(
+        'Pour ##destinataire.section##',
+        '<p>##destinataire.prenom## ##destinataire.nom## ##destinataire.section## ##destinataire.email##</p>',
+        null,
+        new NotificationContext,
+        ['person_id' => 1, 'email' => 'a@b.test', 'first_name' => 'Léa', 'last_name' => 'FAURE', 'section' => 'D26'],
+    );
+
+    expect($mail['subject'])->toBe('Pour D26')
+        ->and($mail['text'])->toContain('Léa FAURE D26 a@b.test');
 });

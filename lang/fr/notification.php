@@ -56,6 +56,8 @@ return [
         'organisation.nom' => 'Nom de l\'organisation',
         'destinataire.prenom' => 'Prénom du destinataire',
         'destinataire.nom' => 'Nom du destinataire',
+        'destinataire.section' => 'Section du destinataire',
+        'destinataire.email' => 'E-mail du destinataire',
         'emetteur.nom' => 'Personne à l\'origine du message',
         'date.jour' => 'Date du jour',
         'activite.type' => 'Type d\'activité',

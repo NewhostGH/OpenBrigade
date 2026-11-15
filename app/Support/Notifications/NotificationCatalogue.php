@@ -13,7 +13,7 @@ namespace App\Support\Notifications;
 final class NotificationCatalogue
 {
     /** Tags available in every template. */
-    public const COMMON_TAGS = ['organisation.nom', 'destinataire.prenom', 'destinataire.nom', 'emetteur.nom', 'date.jour'];
+    public const COMMON_TAGS = ['organisation.nom', 'destinataire.prenom', 'destinataire.nom', 'destinataire.section', 'destinataire.email', 'emetteur.nom', 'date.jour'];
 
     private const ACTIVITY_TAGS = [
         'activite.type', 'activite.libelle', 'activite.section', 'activite.lieu', 'activite.principale',
@@ -160,6 +160,7 @@ final class NotificationCatalogue
             'tags' => [
                 'organisation.nom' => 'Brigade régionale Vallée-Rhône',
                 'destinataire.prenom' => 'Thomas', 'destinataire.nom' => 'GIRARD',
+                'destinataire.section' => 'D26-VAL', 'destinataire.email' => 'thomas.girard@example.org',
                 'emetteur.nom' => 'Julien ROUX', 'date.jour' => now()->format('d/m/Y'),
                 'activite.type' => 'Renfort', 'activite.libelle' => 'Crue de la Drôme : dispositif régional',
                 'activite.section' => 'D26 - Délégation de la Drôme', 'activite.lieu' => 'Livron-sur-Drôme',

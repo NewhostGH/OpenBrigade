@@ -36,6 +36,7 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Changed
 - Consommables: the quantity column shows a bin gauge (green, red at or under the alert threshold) next to the stock (S17).
+- Message is a spread of the yellow pages (cream paper, the dashboard paper fold as spine, chapter headings and boxed listings); Alerte an enamel warning sign with a red frame and hazard band; both full width, with clickable tags for the first name, surname, section, e-mail, sender, organisation and date (new tags `##destinataire.section##` and `##destinataire.email##`, also in Notifications) (S18). Notifications ▸ tag picker now shows the tag labels instead of their keys.
 - Disponibilités and Repos: same page bar as the redone pages, a ruled personnel roster, hand-ruled grid lines and one icon per part of the day on both pages (dawn, day, dusk, night); Disponibilités icons are coloured per period. Repos saves each ticked half-day at once, no « Enregistrer » button (S11).
 - Horaires: the week is a manila punch card with a cut corner (S12). « Moi » is the own card; « Mon équipe », only with permission 13, lists every salaried member with the week total and status (pending first) and opens their card, with a hand-drawn back arrow on the card to return to the list.
 - Calendar: the personnel list is the same ruled sheet as in Disponibilités, the legend a sticky note whose lines switch the activities, accepted absences and pending absences on or off.

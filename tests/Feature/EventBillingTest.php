@@ -80,6 +80,7 @@ beforeEach(function () {
     Schema::create('section', function ($t): void {
         $t->integer('S_ID')->primary();
         $t->integer('S_PARENT')->default(0);
+        $t->string('S_CODE')->nullable();
     });
     Schema::create('type_evenement', function ($t): void {
         $t->string('TE_CODE')->primary();

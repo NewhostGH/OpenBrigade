@@ -4,7 +4,7 @@
     <div class="d-flex flex-wrap gap-1 mb-2" style="max-height:220px; overflow:auto;">
         @foreach ($tags as $tag)
             <button type="button" class="btn btn-sm btn-outline-secondary py-0" data-ob-tag="##{{ $tag }}##" title="##{{ $tag }}##"
-                    style="font-size:var(--font-size-xs);">{{ __('notification.tag.'.$tag) }}</button>
+                    style="font-size:var(--font-size-xs);">{{ (__('notification.tag')[$tag] ?? $tag) }}</button>
         @endforeach
     </div>
     @if (! empty($lists))
@@ -14,7 +14,7 @@
                 @php($rowTags = \App\Support\Notifications\NotificationCatalogue::LISTS[$list] ?? [])
                 <button type="button" class="btn btn-sm btn-outline-primary py-0" style="font-size:var(--font-size-xs);"
                         data-ob-tag="##FOREACH {{ $list }}## {{ collect($rowTags)->map(fn ($t) => '##'.$t.'##')->implode(' ') }} ##ENDFOREACH {{ $list }}##"
-                        title="{{ collect($rowTags)->map(fn ($t) => __('notification.tag.'.$t))->implode(', ') }}">
+                        title="{{ collect($rowTags)->map(fn ($t) => (__('notification.tag')[$t] ?? $t))->implode(', ') }}">
                     <i class="fas fa-redo-alt me-1"></i>{{ __('notification.list.'.$list) }}
                 </button>
             @endforeach

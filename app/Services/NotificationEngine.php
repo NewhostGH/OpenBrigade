@@ -94,8 +94,9 @@ class NotificationEngine
         $template = (object) ['id' => null, 'subject' => $subject, 'body_html' => $bodyHtml, 'body_text' => null];
         $queued = 0;
         $seen = [];
-        $people = DB::table('pompier')->whereIn('P_ID', $personIds)->whereNotNull('P_EMAIL')->where('P_EMAIL', '<>', '')
-            ->orderBy('P_NOM')->get(['P_ID', 'P_EMAIL', 'P_PRENOM', 'P_NOM']);
+        $people = DB::table('pompier as p')->leftJoin('section as s', 's.S_ID', '=', 'p.P_SECTION')
+            ->whereIn('p.P_ID', $personIds)->whereNotNull('p.P_EMAIL')->where('p.P_EMAIL', '<>', '')
+            ->orderBy('p.P_NOM')->get(['p.P_ID', 'p.P_EMAIL', 'p.P_PRENOM', 'p.P_NOM', 's.S_CODE']);
         foreach ($people as $p) {
             $email = strtolower(trim((string) $p->P_EMAIL));
             if (isset($seen[$email])) {
@@ -103,7 +104,7 @@ class NotificationEngine
             }
             $seen[$email] = true;
             $this->queue($event, $template, $context, ['person_id' => (int) $p->P_ID, 'email' => trim((string) $p->P_EMAIL),
-                'first_name' => (string) $p->P_PRENOM, 'last_name' => mb_strtoupper((string) $p->P_NOM)]);
+                'first_name' => (string) $p->P_PRENOM, 'last_name' => mb_strtoupper((string) $p->P_NOM), 'section' => (string) $p->S_CODE]);
             $queued++;
         }
 
@@ -113,7 +114,7 @@ class NotificationEngine
     /**
      * Render a template with sample or real data, wrapped in the layout.
      *
-     * @param  array{person_id: ?int, email: string, first_name: string, last_name: string}|null  $recipient
+     * @param  array{person_id: ?int, email: string, first_name: string, last_name: string, section?: string}|null  $recipient
      * @return array{subject: string, html: string, text: string}
      */
     public function render(string $subject, string $bodyHtml, ?string $bodyText, NotificationContext $context, ?array $recipient = null, ?stdClass $layout = null): array
@@ -121,6 +122,8 @@ class NotificationEngine
         $tags = array_merge($this->commonTags($context), $context->tags, [
             'destinataire.prenom' => $recipient['first_name'] ?? '',
             'destinataire.nom' => $recipient['last_name'] ?? '',
+            'destinataire.section' => $recipient['section'] ?? '',
+            'destinataire.email' => $recipient['email'] ?? '',
         ]);
 
         $body = TemplateRenderer::render($bodyHtml, $tags, $context->lists, html: true);
@@ -159,7 +162,7 @@ class NotificationEngine
     // ── Recipients ────────────────────────────────────────────────────────────
 
     /**
-     * @return list<array{person_id: ?int, email: string, first_name: string, last_name: string}>
+     * @return list<array{person_id: ?int, email: string, first_name: string, last_name: string, section?: string}>
      */
     public function recipients(int $notificationId, NotificationContext $context): array
     {
@@ -215,9 +218,10 @@ class NotificationEngine
 
         $out = [];
         $seen = [];
-        $rows = DB::table('pompier')->whereIn('P_ID', array_keys($people))
-            ->whereNotNull('P_EMAIL')->where('P_EMAIL', '<>', '')
-            ->get(['P_ID', 'P_EMAIL', 'P_PRENOM', 'P_NOM']);
+        $rows = DB::table('pompier as p')->leftJoin('section as s', 's.S_ID', '=', 'p.P_SECTION')
+            ->whereIn('p.P_ID', array_keys($people))
+            ->whereNotNull('p.P_EMAIL')->where('p.P_EMAIL', '<>', '')
+            ->get(['p.P_ID', 'p.P_EMAIL', 'p.P_PRENOM', 'p.P_NOM', 's.S_CODE']);
         foreach ($rows as $p) {
             $optOut = $people[(int) $p->P_ID] ?? null;
             $email = strtolower(trim((string) $p->P_EMAIL));
@@ -226,7 +230,7 @@ class NotificationEngine
             }
             $seen[$email] = true;
             $out[] = ['person_id' => (int) $p->P_ID, 'email' => trim((string) $p->P_EMAIL),
-                'first_name' => (string) $p->P_PRENOM, 'last_name' => mb_strtoupper((string) $p->P_NOM)];
+                'first_name' => (string) $p->P_PRENOM, 'last_name' => mb_strtoupper((string) $p->P_NOM), 'section' => (string) $p->S_CODE];
         }
         foreach ($addresses as $address) {
             $email = strtolower(trim($address));
@@ -270,7 +274,7 @@ class NotificationEngine
 
     // ── Queue ─────────────────────────────────────────────────────────────────
 
-    /** @param  array{person_id: ?int, email: string, first_name: string, last_name: string}  $recipient */
+    /** @param  array{person_id: ?int, email: string, first_name: string, last_name: string, section?: string}  $recipient */
     private function queue(string $event, stdClass $notification, NotificationContext $context, array $recipient): void
     {
         $mail = $this->render((string) $notification->subject, (string) $notification->body_html, $notification->body_text, $context, $recipient);

@@ -1,0 +1,376 @@
+@layer pages {
+/* ── Message: a page of the phone book. Alerte: an enamel warning sign. ── */
+
+/* ── Yellow pages: a spread, one chapter per page ──────────────────────── */
+
+.ob-book {
+    position:              relative;
+    display:               grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    color:                 var(--ob-yp-ink);
+    background:            var(--ob-grain), var(--ob-yp-paper);
+    border-radius:         2px;
+    box-shadow:
+        0 1px 0 var(--ob-yp-rule),
+        0 14px 22px -14px var(--ob-drop);
+    font-family:           "Arial Narrow", "Liberation Sans Narrow", arial, sans-serif;
+}
+
+/* The spine is the dashboard's paper fold (shade side, lit side). */
+.ob-book::after {
+    content:        "";
+    position:       absolute;
+    inset:          0 calc(50% - 3rem);
+    pointer-events: none;
+    background:     linear-gradient(90deg, transparent 40%, var(--ob-fold-shade) 49%, var(--ob-fold-light) 51%, transparent 60%);
+}
+
+.ob-book-page {
+    display:        flex;
+    flex-direction: column;
+    min-width:      0;
+    padding:        1.4rem 2rem 1rem;
+}
+
+.ob-book-page:first-child {
+    padding-right: 2.6rem;
+}
+
+.ob-book-page:last-child {
+    padding-left: 2.6rem;
+}
+
+/* Chapter heading, like « 04 - Alpes de Haute-Provence ». */
+.ob-book-chapter {
+    margin:         0 0 1.2rem;
+    color:          var(--ob-yp-accent);
+    font-size:      1.7rem;
+    font-weight:    800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.ob-book-chapter span {
+    margin-right: .3rem;
+    color:        var(--ob-yp-band);
+}
+
+/* A listing: bordered, a name cell beside a banded cell, the body below. */
+.ob-book-entry {
+    margin-bottom: 1rem;
+    border:        1px solid var(--ob-yp-band);
+}
+
+.ob-book-card-head {
+    display:               grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.ob-book-label {
+    display:        flex;
+    align-items:    center;
+    margin:         0;
+    padding:        .35rem .6rem;
+    background:     color-mix(in srgb, var(--ob-yp-paper) 82%, var(--ob-yp-band));
+    font-size:      .95rem;
+    font-weight:    800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.ob-book-card-tag {
+    display:     flex;
+    align-items: center;
+    gap:         .5rem;
+    padding:     .35rem .6rem;
+    color:       var(--ob-yp-band-ink);
+    background:  var(--ob-yp-band);
+    font-weight: 700;
+}
+
+.ob-book-card-body {
+    padding: .6rem .6rem .7rem;
+}
+
+.ob-book-note {
+    margin:     .3rem 0 0;
+    color:      var(--ob-yp-ink);
+    font-size:  .85rem;
+    font-style: italic;
+}
+
+.ob-book-pagefoot {
+    display:         flex;
+    flex-direction:  column;
+    align-items:     center;
+    margin-top:      auto;
+    padding-top:     1rem;
+    font-size:       .7rem;
+    letter-spacing:  .04em;
+}
+
+.ob-book-folio {
+    color:       var(--ob-yp-accent);
+    font-size:   .85rem;
+    font-weight: 800;
+}
+
+/* Recipients read as listing lines. */
+.ob-book [data-recipient] {
+    display:       flex;
+    gap:           .4rem;
+    padding:       .1rem 0;
+    color:         var(--ob-yp-ink);
+    background:    transparent;
+    border:        0;
+    border-radius: 0;
+    font-size:     1rem;
+    font-weight:   700;
+}
+
+.ob-book :where([data-recipient-box] input) {
+    color:      var(--ob-yp-ink);
+    background: transparent;
+}
+
+.ob-book :where([data-recipient-box]) {
+    padding:       0;
+    border:        0;
+    border-radius: 0;
+    background:    transparent;
+}
+
+.ob-book :where(.form-control, textarea) {
+    border:        0;
+    border-radius: 0;
+    background:    transparent;
+    box-shadow:    inset 0 2px 4px -1px var(--ob-drop);
+    color:         var(--ob-yp-ink);
+}
+
+.ob-book :where(.form-control:focus) {
+    box-shadow: inset 0 2px 5px 0 var(--ob-drop);
+}
+
+.ob-book :where(.form-control::placeholder) {
+    color: var(--ob-yp-ink);
+}
+
+.ob-book :where(a, .btn-link) {
+    color: inherit;
+}
+
+.ob-book-card-tag :where(.btn-link) {
+    margin-left: auto;
+    color:       var(--ob-yp-band-ink);
+}
+
+/* The editor is printed on the page: flat tools, no web chrome. */
+.ob-book :where(.ob-mail-editor) {
+    border:     0;
+    background: transparent;
+}
+
+.ob-book :where(.ob-mail-editor-toolbar) {
+    border-bottom: 0;
+}
+
+.ob-book :where(.ob-mail-editor-toolbar .btn, .ob-mail-editor-toolbar .form-control-color) {
+    color:         var(--ob-yp-ink);
+    background:    transparent;
+    border-color:  transparent;
+    border-radius: 0;
+    box-shadow:    none;
+}
+
+.ob-book :where(.ob-mail-editor-content) {
+    box-shadow: inset 0 2px 4px -1px var(--ob-drop);
+}
+
+.ob-book-tags,
+.ob-sign-tags {
+    display:     flex;
+    flex-wrap:   wrap;
+    gap:         .35rem;
+    align-items: center;
+    margin-top:  .6rem;
+}
+
+.ob-book-tags-title,
+.ob-sign-tags-title {
+    font-size:      .75rem;
+    font-weight:    800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+/* A tag is a die-cut label. */
+.ob-book-tag {
+    padding:       .1rem .55rem .1rem .8rem;
+    color:         var(--ob-yp-band-ink);
+    background:    var(--ob-yp-band);
+    border:        0;
+    border-radius: 0 3px 3px 0;
+    clip-path:     polygon(.5rem 0, 100% 0, 100% 100%, .5rem 100%, 0 50%);
+    font-size:     .8rem;
+    font-weight:   700;
+}
+
+.ob-sign-tag {
+    padding:       .1rem .6rem;
+    color:         var(--ob-red-ink);
+    background:    transparent;
+    border:        1px solid var(--ob-red-ink);
+    border-radius: 3px;
+    font-size:     .8rem;
+    font-weight:   700;
+}
+
+.ob-book-tag:hover,
+.ob-book-tag:focus-visible,
+.ob-sign-tag:hover,
+.ob-sign-tag:focus-visible {
+    opacity: .8;
+}
+
+.ob-book-foot {
+    margin-top: .2rem;
+    text-align: right;
+}
+
+.ob-book-send {
+    padding:        .35rem 1.4rem;
+    color:          var(--ob-yp-band-ink);
+    background:     var(--ob-yp-band);
+    border-radius:  0;
+    font-weight:    700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+@container main (width < 900px) {
+    .ob-book {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ob-book::after {
+        display: none;
+    }
+
+    .ob-book-page:first-child,
+    .ob-book-page:last-child {
+        padding-inline: 1rem;
+    }
+
+    .ob-book-card-head {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ── Enamel warning sign ───────────────────────────────────────────────── */
+
+.ob-sign {
+    position:      relative;
+    padding:       .9rem;
+    background:    var(--ob-enamel);
+    border:        .45rem solid var(--ob-red-ink);
+    border-radius: 6px;
+    box-shadow:    0 10px 18px -12px var(--ob-drop), inset 0 0 0 2px var(--ob-clip-metal);
+}
+
+/* Four screw heads in the corners. */
+.ob-sign::before {
+    content:        "";
+    position:       absolute;
+    inset:          .3rem;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 0 0, var(--ob-clip-metal) 0 .28rem, transparent .3rem),
+        radial-gradient(circle at 100% 0, var(--ob-clip-metal) 0 .28rem, transparent .3rem),
+        radial-gradient(circle at 0 100%, var(--ob-clip-metal) 0 .28rem, transparent .3rem),
+        radial-gradient(circle at 100% 100%, var(--ob-clip-metal) 0 .28rem, transparent .3rem);
+}
+
+.ob-sign-head {
+    display:     flex;
+    align-items: center;
+    gap:         1rem;
+    padding:     .2rem .5rem .6rem;
+}
+
+.ob-sign-icon {
+    display:       inline-grid;
+    place-items:   center;
+    width:         3rem;
+    height:        3rem;
+    color:         var(--ob-red-ink);
+    border:        .22rem solid var(--ob-red-ink);
+    border-radius: 50%;
+    font-size:     1.4rem;
+}
+
+.ob-sign-title {
+    flex:           1;
+    color:          var(--ob-red-ink);
+    font-size:      1.25rem;
+    font-weight:    800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.ob-sign-link {
+    color: inherit;
+}
+
+/* Hazard band in a muted red, not a bright yellow. */
+.ob-sign-stripe {
+    height:     .6rem;
+    margin:     0 .5rem;
+    background: repeating-linear-gradient(135deg, var(--ob-red-ink) 0 .7rem, transparent .7rem 1.4rem);
+    opacity:    .55;
+}
+
+.ob-sign-body {
+    padding: 1rem .5rem .5rem;
+}
+
+.ob-sign-entry {
+    margin-bottom:  .9rem;
+    padding-bottom: .8rem;
+    border-bottom:  1px solid var(--ob-clip-metal);
+}
+
+.ob-sign-label {
+    display:        block;
+    margin-bottom:  .25rem;
+    font-size:      .75rem;
+    font-weight:    800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.ob-sign-note {
+    margin-bottom: .8rem;
+    font-size:     .85rem;
+}
+
+.ob-sign-foot {
+    text-align: right;
+}
+
+.ob-sign-send {
+    padding:        .4rem 1.6rem;
+    color:          var(--ob-on-ink);
+    background:     var(--ob-red-ink);
+    border-radius:  3px;
+    font-weight:    800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+@container main (width < 600px) {
+    .ob-book-body {
+        padding-inline: 1rem;
+    }
+}
+}

@@ -130,6 +130,12 @@ for (const [slug, firstUrl, login] of MIGRATED) {
         if (slug === 'vehicle-show') {
             await expect(page.locator('#section-info .ob-plate').first(), 'registration on a plate').toBeVisible();
         }
+        if (slug === 'compose') {
+            await expect(page.locator('.ob-book .ob-book-entry').first(), 'yellow pages listing').toBeVisible();
+        }
+        if (slug === 'alert') {
+            await expect(page.locator('.ob-sign .ob-sign-entry').first(), 'warning sign').toBeVisible();
+        }
         if (slug === 'consumables') {
             await expect(page.locator('.ob-level').first(), 'stock level gauge').toBeAttached();
         }

@@ -52,6 +52,10 @@ return [
     'board_no_section' => 'Vous ne pouvez écrire ce type de message dans aucune section.',
 
     // ── Écrire un message (legacy mail_create.php) ─────────────────────────
+    'compose_chapter_to' => 'Destinataires et canal',
+    'compose_chapter_content' => 'Rédaction',
+    'compose_tags' => 'Balises',
+    'alert_kicker' => 'Diffusion d\'urgence',
     'compose_title' => 'Écrire un message',
     'compose_recipients' => 'Destinataires',
     'compose_search' => 'Tapez les premières lettres d\'un nom…',
@@ -71,7 +75,6 @@ return [
     'compose_sms_history' => 'Historique SMS',
     'compose_send' => 'Envoyer',
     'compose_signature' => 'Envoyé par :name.',
-    'compose_tags_hint' => '##destinataire.prenom## est remplacé par le prénom de chaque destinataire.',
     'compose_mail_disabled' => 'L\'envoi d\'e-mails est désactivé dans Administration ▸ Notifications.',
     'compose_limits' => 'Au plus :mail destinataires par e-mail et :sms par SMS.',
     'compose_confirm_mail' => 'Vous allez envoyer un e-mail à :count personnes. Continuer ?',
