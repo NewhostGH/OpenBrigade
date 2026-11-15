@@ -35,6 +35,7 @@ _Changes landing after 6.0.0 are listed here._
 - Cotisations ▸ « Enregistrer les prélèvements »: one payment by direct debit for every active member paying by debit who has not paid the period, at the section tariff share (own section, else the parent's) plus any pending regularisation, on the chosen debit day (#127).
 
 ### Changed
+- Consommables: the quantity column shows a bin gauge (green, red at or under the alert threshold) next to the stock (S17).
 - Disponibilités and Repos: same page bar as the redone pages, a ruled personnel roster, hand-ruled grid lines and one icon per part of the day on both pages (dawn, day, dusk, night); Disponibilités icons are coloured per period. Repos saves each ticked half-day at once, no « Enregistrer » button (S11).
 - Horaires: the week is a manila punch card with a cut corner (S12). « Moi » is the own card; « Mon équipe », only with permission 13, lists every salaried member with the week total and status (pending first) and opens their card, with a hand-drawn back arrow on the card to return to the list.
 - Calendar: the personnel list is the same ruled sheet as in Disponibilités, the legend a sticky note whose lines switch the activities, accepted absences and pending absences on or off.

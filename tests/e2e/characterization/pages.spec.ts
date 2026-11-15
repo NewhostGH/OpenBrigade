@@ -130,6 +130,9 @@ for (const [slug, firstUrl, login] of MIGRATED) {
         if (slug === 'vehicle-show') {
             await expect(page.locator('#section-info .ob-plate').first(), 'registration on a plate').toBeVisible();
         }
+        if (slug === 'consumables') {
+            await expect(page.locator('.ob-level').first(), 'stock level gauge').toBeAttached();
+        }
         expect(overflow, `${url} sideways overflow`).toEqual([]);
         const axe = await new AxeBuilder({ page }).analyze();
         const serious = axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')

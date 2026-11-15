@@ -161,4 +161,26 @@
     --bs-dropdown-link-active-bg:    var(--ob-side-active-bg);
     --bs-dropdown-link-active-color: var(--ob-side-active-text);
 }
+
+/* ── Stock level gauge (consumables list) ──────────────────────────────── */
+
+.ob-level {
+    display:        inline-block;
+    width:          3.2rem;
+    height:         .5rem;
+    margin-left:    .4rem;
+    border:         1px solid var(--ob-clip-metal);
+    vertical-align: middle;
+}
+
+.ob-level > span {
+    display:    block;
+    width:      var(--level);
+    height:     100%;
+    background: var(--ob-ok-ink);
+}
+
+.ob-level.is-low > span {
+    background: var(--ob-red-ink);
+}
 }

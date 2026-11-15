@@ -81,6 +81,13 @@ test('the list shows the list search, every item and its status', function () {
         ->assertSee(__('consumable.status_low'));
 });
 
+test('the quantity column draws a level gauge, low when the stock is at or under the threshold', function () {
+    $html = $this->get('/consumables')->assertOk()->getContent();
+
+    expect($html)->toContain('class="ob-level is-low" style="--level: 10%"')
+        ->toContain('class="ob-level" style="--level: 100%"');
+});
+
 test('criteria narrow the list, « En alerte » included', function () {
     $this->get('/consumables?'.http_build_query(['c' => [['f' => 'type', 'o' => 'is', 'v' => '2']]]))
         ->assertOk()->assertSee('Gants nitrile')->assertDontSee('Compresses stériles');
