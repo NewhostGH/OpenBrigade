@@ -4,16 +4,20 @@
 // element to change its text, family colour, planned / active state, level, code, rotation, size;
 // drag it to move it; undo with Ctrl+Z. Teams, interventions and victim centres stay live.
 // Panels fold away (kept in localStorage). The board is polled every 15 s (ETag).
+// Frozen situations replay one by one on a timeline (read-only); « Imprimer en A3 » prints the
+// map as shown, live or replayed (js/ob-sitac-print.js).
 // Texts are inserted with textContent only.
 import maplibregl from 'maplibre-gl';
 import { initTacmap } from './ob-tacmap';
+import { captureSitac } from './ob-sitac-print';
 import { ACTION_CODES, CATALOG, FAMILIES, HIT_LAYERS, INFRA_CODES, ITEMS, addSymbolImages, displayData, pointSvg, symbolLayers } from './ob-sitac-symbols';
 
 const root = document.querySelector('[data-sitac]');
 const mapEl = document.getElementById('sitacMap');
 if (root && mapEl) {
     const t = JSON.parse(root.dataset.i18n);
-    const edit = root.dataset.edit === '1';
+    const editable = root.dataset.edit === '1';
+    let edit = editable; // false while a frozen situation is replayed
     const code = root.dataset.code;
     const token = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
     const tac = initTacmap(mapEl);
@@ -34,6 +38,8 @@ if (root && mapEl) {
     let selected = null; // feature id
     let base = null; // geometry of the selection when rotation started
     let busy = 0; // drags and requests in flight: no polling meanwhile
+    let replay = null; // {list, index, timer}: frozen situations being replayed
+    let liveBoard = null; // the live board, kept while replaying
     let positioned = false; // start-up moves of the map are not a view to remember
     // Mode « carte » (pan, select) or « objets » (drag elements); drawing works in both.
     let mode = localStorage.getItem('sitac.mode') === 'objects' ? 'objects' : 'map';
@@ -249,6 +255,7 @@ if (root && mapEl) {
         render();
     };
     const undoLast = async () => {
+        if (replay) return;
         const last = undo.pop();
         setUndo();
         if (!last) { hint.textContent = t.undo_empty; return; }
@@ -725,13 +732,133 @@ if (root && mapEl) {
         });
     };
     const timeFmt = new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const snapName = (s) => `${timeFmt.format(new Date(s.taken_at))} · ${s.label ?? (s.reason === 'log' ? t.snapshot_log : t.snapshot_manual)}`;
+    let snapshotList = []; // oldest first
     const loadSnapshots = async () => {
         const r = await fetch(root.dataset.snapshots, { headers: { Accept: 'application/json' } });
         if (!r.ok) return;
         const list = await r.json();
-        fill('snapshots', list, t.snapshots_empty, (s) => node('li', 'mb-1',
-            `${timeFmt.format(new Date(s.taken_at))} · ${s.label ?? (s.reason === 'log' ? t.snapshot_log : t.snapshot_manual)}`));
+        snapshotList = [...list].reverse();
+        fill('snapshots', list, t.snapshots_empty, (s) => {
+            const li = node('li', 'mb-1 d-flex align-items-center gap-1');
+            li.append(node('span', 'flex-grow-1', snapName(s)));
+            const b = node('button', 'btn btn-link btn-sm p-0', t.replay);
+            b.type = 'button';
+            b.setAttribute('aria-label', `${t.replay} ${snapName(s)}`);
+            b.addEventListener('click', () => showSnapshot(snapshotList.findIndex((x) => x.id === s.id)));
+            li.append(b);
+            return li;
+        });
+        if (timeline) {
+            timeline.hidden = snapshotList.length === 0;
+            range.max = String(Math.max(0, snapshotList.length - 1));
+        }
     };
+
+    // ── Timeline replay: a frozen situation shown read-only on the map ──────────
+    const timeline = root.querySelector('[data-replay]');
+    const range = root.querySelector('[data-replay-range]');
+    const playBtn = root.querySelector('[data-replay-play]');
+    const liveBtn = root.querySelector('[data-replay-live]');
+    const fromSnapshot = (geo) => {
+        const out = { ...liveBoard, features: [], teams: [], interventions: [], cavs: [] };
+        (geo.features ?? []).forEach(({ geometry, properties: p }) => {
+            const at = geometry?.type === 'Point' ? [geometry.coordinates[1], geometry.coordinates[0]] : null;
+            if (p.live === 'team') out.teams.push({ id: p.id, name: p.label, status_label: p.status, at });
+            else if (p.live === 'intervention') out.interventions.push({ id: p.id, title: p.label, closed: !!p.closed, at });
+            else if (p.live === 'cav') out.cavs.push({ id: p.id, name: p.label, open: true, at });
+            else out.features.push({ id: p.id, kind: p.kind, symbol: p.symbol, label: p.label, style: p.style ?? {}, geometry });
+        });
+        return out;
+    };
+    const stopPlay = () => {
+        if (replay?.timer) clearInterval(replay.timer);
+        if (replay) replay.timer = null;
+        playBtn?.setAttribute('aria-pressed', 'false');
+        playBtn?.querySelector('i')?.classList.replace('fa-pause', 'fa-play');
+    };
+    async function showSnapshot(index) {
+        const s = snapshotList[index];
+        if (!s) return;
+        const r = await fetch(`${root.dataset.snapshots}/${s.id}`, { headers: { Accept: 'application/geo+json' } });
+        if (!r.ok) { window.obDialog.alert(t.error); return; }
+        const geo = await r.json();
+        if (!replay) {
+            setTool('select');
+            liveBoard = board;
+            replay = { index, timer: null };
+            edit = false;
+            selected = null;
+            root.classList.add('is-replay');
+            if (liveBtn) liveBtn.hidden = false;
+        }
+        replay.index = index;
+        replay.snapshot = s;
+        if (range) { range.value = String(index); range.setAttribute('aria-valuetext', snapName(s)); }
+        board = fromSnapshot(geo);
+        render();
+        hint.textContent = t.replay_banner.replace(':time', snapName(s));
+    }
+    const leaveReplay = () => {
+        if (!replay) return;
+        stopPlay();
+        replay = null;
+        edit = editable;
+        board = liveBoard ?? board;
+        liveBoard = null;
+        root.classList.remove('is-replay');
+        if (liveBtn) liveBtn.hidden = true;
+        hint.textContent = defaultHint;
+        etag = null;
+        render();
+        load();
+    };
+    range?.addEventListener('input', () => { stopPlay(); showSnapshot(Number(range.value)); });
+    liveBtn?.addEventListener('click', leaveReplay);
+    playBtn?.addEventListener('click', async () => {
+        if (replay?.timer) { stopPlay(); return; }
+        const start = replay && replay.index < snapshotList.length - 1 ? replay.index : 0;
+        await showSnapshot(start);
+        playBtn.setAttribute('aria-pressed', 'true');
+        playBtn.querySelector('i')?.classList.replace('fa-play', 'fa-pause');
+        replay.timer = setInterval(() => {
+            if (replay.index >= snapshotList.length - 1) stopPlay();
+            else showSnapshot(replay.index + 1);
+        }, 1800);
+    });
+
+    // ── A3 print of the map as shown (live or replayed) ─────────────────────────
+    root.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', async () => {
+        if (!board || b.disabled) return;
+        const win = window.open('', '_blank');
+        b.disabled = true;
+        const before = hint.textContent;
+        hint.textContent = t.print_busy;
+        const keep = selected;
+        selected = null;
+        render();
+        try {
+            const body = await captureSitac(tac, mapEl, board, t, colorOf);
+            if (replay?.snapshot) body.snapshot = replay.snapshot.id;
+            const r = await fetch(root.dataset.printUrl, {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': token, Accept: 'application/pdf', 'Content-Type': 'application/json' },
+                body: JSON.stringify(body),
+            });
+            if (!r.ok) throw new Error('print');
+            const url = URL.createObjectURL(await r.blob());
+            if (win) win.location.href = url;
+            else Object.assign(document.createElement('a'), { href: url, download: `sitac-${code}.pdf` }).click();
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+        } catch {
+            win?.close();
+            window.obDialog.alert(t.print_failed);
+        } finally {
+            b.disabled = false;
+            hint.textContent = before;
+            if (!replay) { selected = keep; render(); }
+        }
+    }));
     root.querySelector('[data-snapshot]')?.addEventListener('click', async () => {
         const label = await window.obDialog.prompt(t.snapshot_label, '');
         if (label === null) return;
@@ -775,7 +902,7 @@ if (root && mapEl) {
         loadSnapshots();
     });
     setInterval(() => {
-        if (busy || draft.length || live || document.hidden || selForm?.contains(document.activeElement)) return;
+        if (replay || busy || draft.length || live || document.hidden || selForm?.contains(document.activeElement)) return;
         load().then((changed) => { if (changed) loadSnapshots(); });
     }, 15000);
 }

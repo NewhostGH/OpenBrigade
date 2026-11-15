@@ -23,12 +23,13 @@
 <div class="ob-sitac-board" data-sitac
      data-board="{{ route('event.sitac.board', $event->E_CODE) }}" data-action="{{ route('event.sitac.action', $event->E_CODE) }}"
      data-features="{{ route('event.sitac.features.store', $event->E_CODE) }}"
-     data-snapshots="{{ route('event.sitac.snapshots', $event->E_CODE) }}"
+     data-snapshots="{{ route('event.sitac.snapshots', $event->E_CODE) }}" data-print-url="{{ route('event.sitac.print', $event->E_CODE) }}"
      data-edit="{{ $canEdit ? 1 : 0 }}" data-code="{{ $event->E_CODE }}"
      data-i18n="{{ json_encode(__('sitac')) }}">
     <x-ob-tacmap id="sitacMap" class="ob-sitac-map" :label="__('sitac.title')" :center="config('brigade.geo.center', [46.6, 2.4])" :zoom="(int) config('brigade.geo.zoom', 6)">
         <x-slot:bar>
-            <button type="button" class="ob-tacmap-base ob-tacmap-full ms-auto" data-fullscreen aria-pressed="false" title="{{ __('sitac.fullscreen') }}" aria-label="{{ __('sitac.fullscreen') }}"><i class="fas fa-expand" aria-hidden="true"></i></button>
+            <button type="button" class="ob-tacmap-base ob-tacmap-full ms-auto" data-print title="{{ __('sitac.print') }}" aria-label="{{ __('sitac.print') }}"><i class="fas fa-print" aria-hidden="true"></i></button>
+            <button type="button" class="ob-tacmap-base ob-tacmap-full" data-fullscreen aria-pressed="false" title="{{ __('sitac.fullscreen') }}" aria-label="{{ __('sitac.fullscreen') }}"><i class="fas fa-expand" aria-hidden="true"></i></button>
         </x-slot:bar>
     </x-ob-tacmap>
 
@@ -104,6 +105,12 @@
                 @if ($canEdit)
                     <button type="button" class="btn btn-sm ob-sitac-tool w-100 mb-2" data-snapshot><i class="fas fa-camera me-1" aria-hidden="true"></i>{{ __('sitac.snapshot_take') }}</button>
                 @endif
+                {{-- Timeline (H13): step through the frozen situations, read-only. --}}
+                <div class="ob-sitac-replay" data-replay hidden>
+                    <input type="range" class="form-range" min="0" max="0" step="1" value="0" data-replay-range aria-label="{{ __('sitac.replay_step') }}">
+                    <button type="button" class="btn btn-sm ob-sitac-tool" data-replay-play aria-pressed="false"><i class="fas fa-play me-1" aria-hidden="true"></i>{{ __('sitac.replay_play') }}</button>
+                    <button type="button" class="btn btn-sm ob-sitac-tool" data-replay-live hidden><i class="fas fa-satellite-dish me-1" aria-hidden="true"></i>{{ __('sitac.replay_live') }}</button>
+                </div>
                 <ul class="list-unstyled mb-0 small" data-list="snapshots"></ul>
             </div>
         </section>

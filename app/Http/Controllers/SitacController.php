@@ -18,7 +18,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\SitacSnapshot;
+use App\Services\PdfService;
 use App\Services\SitacDrawingService;
+use App\Services\SitacPrintService;
 use App\Services\SitacService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -107,6 +109,30 @@ class SitacController extends Controller
         $s = SitacSnapshot::query()->where('e_code', $code)->findOrFail($snapshot);
 
         return response($s->geojson, 200, ['Content-Type' => 'application/geo+json']);
+    }
+
+    /**
+     * A3 print (H13) of the map the page captured: live situation, or a frozen one (its time
+     * then comes from the snapshot, not from the page).
+     */
+    public function print(Request $request, int $code, SitacPrintService $print, PdfService $pdf): Response
+    {
+        $event = $this->event($request, $code, false);
+        $v = $request->validate([
+            'map' => ['required', 'string'],
+            'legend' => ['nullable', 'array', 'max:40'],
+            'legend.*.label' => ['required', 'string', 'max:80'],
+            'legend.*.image' => ['required', 'string'],
+            'mpp' => ['nullable', 'numeric', 'min:0.001', 'max:100000'],
+            'base' => ['nullable', 'string', 'max:60'],
+            'attribution' => ['nullable', 'string', 'max:300'],
+            'snapshot' => ['nullable', 'integer'],
+        ]);
+        $snapshot = isset($v['snapshot']) ? SitacSnapshot::query()->where('e_code', $code)->findOrFail((int) $v['snapshot']) : null;
+        $at = $snapshot !== null ? $snapshot->taken_at : now();
+        $bytes = $print->render($event, $v, $at, (string) $request->user()->full_name, $snapshot !== null);
+
+        return $pdf->download($bytes, 'sitac-'.$code.'-'.$at->format('Ymd-Hi'), inline: true);
     }
 
     public function action(Request $request, int $code): JsonResponse

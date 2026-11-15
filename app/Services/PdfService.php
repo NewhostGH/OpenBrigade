@@ -132,6 +132,21 @@ class PdfService
         return $this->close($pdf, $margin, $options, $overlay);
     }
 
+    /**
+     * Free drawing on one sheet: $draw gets the engine, the page, the font and the margin, and
+     * returns the page content to add (lines, images through `$pdf->image`). Default A4.
+     *
+     * @param  callable(Tcpdf, array<string, mixed>, array<string, mixed>, float): string  $draw
+     * @param  array{title?: string, author?: string, landscape?: bool, margin?: float, font_size?: float, paper?: bool, format?: string}  $options
+     */
+    public function compose(callable $draw, array $options = []): string
+    {
+        [$pdf, $page, $font, $margin] = $this->open($options);
+        $pdf->page->addContent($draw($pdf, $page, $font, $margin));
+
+        return $this->close($pdf, $margin, $options);
+    }
+
     public function download(string $bytes, string $filename, bool $inline = false): Response
     {
         return response($bytes, 200, [
@@ -242,7 +257,7 @@ class PdfService
         $pdf->setTitle((string) ($options['title'] ?? ''));
 
         $font = $pdf->font->insert($pdf->pon, (string) config('pdf.font'), '', (float) ($options['font_size'] ?? config('pdf.font_size')));
-        $page = $pdf->addPage(['format' => 'A4', 'orientation' => ($options['landscape'] ?? false) ? 'L' : 'P']);
+        $page = $pdf->addPage(['format' => (string) ($options['format'] ?? 'A4'), 'orientation' => ($options['landscape'] ?? false) ? 'L' : 'P']);
         $pdf->page->addContent($font['out']);
         $this->current = $pdf;
 

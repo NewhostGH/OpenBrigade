@@ -1,6 +1,7 @@
 // Characterization workflows on the current UI (migration plan §1 gate, §6).
 // They pin today's behaviour so the redesign keeps it; selectors use field
 // names and visible French labels, which the new design keeps.
+import fs from 'node:fs';
 import { test, expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { personas, stateFile, PASSWORD } from '../support/personas';
 
@@ -1014,6 +1015,34 @@ test('W37 SITAC: the army map loads the drawing; a chief draws chart symbols, la
     await page.locator('dialog.ob-dialog[open] input').fill('Test e2e');
     await page.locator('dialog.ob-dialog[open] [data-dialog-ok]').click();
     await expect(page.locator('[data-list="snapshots"]')).toContainText('Test e2e');
+
+    // Replay (H13): the seeded timeline starts with only the PC and the PRV, read-only.
+    await expect(page.locator('[data-replay]')).toBeVisible();
+    await page.locator('[data-replay-range]').fill('0');
+    await expect(page.locator('[data-sitac]')).toHaveClass(/is-replay/);
+    await expect(page.locator('.ob-sitac-hint')).toContainText('Relecture');
+    await expect(page.locator('.ob-sitac-sym:not(.ob-sitac-live)')).toHaveCount(2);
+    await map.screenshot({ path: `storage/e2e/sitac-replay-${info.project.name}.png` });
+
+    // A3 print of the replayed situation: a PDF built from the captured map.
+    const printed = page.waitForResponse((r) => r.url().endsWith('/sitac/print'));
+    await page.locator('[data-print]').click();
+    const pdf = await printed;
+    expect(pdf.status()).toBe(200);
+    expect(pdf.headers()['content-type']).toContain('application/pdf');
+    // The page read the body itself: post the captured request again to keep the sheet.
+    const sent = pdf.request().postDataJSON() as { map: string; legend: { label: string }[]; snapshot?: number };
+    expect(sent.map.length).toBeGreaterThan(50000); // the captured map image
+    expect(sent.legend.map((l) => l.label)).toContain('Poste de commandement');
+    expect(sent.snapshot).toBeGreaterThan(0);
+    const again = await page.request.post('/events/960008/sitac/print', { data: sent, headers: { 'X-CSRF-TOKEN': token ?? '', Accept: 'application/pdf' } });
+    const bytes = await again.body();
+    expect(bytes.subarray(0, 4).toString()).toBe('%PDF');
+    fs.writeFileSync(`storage/e2e/sitac-a3-${info.project.name}.pdf`, bytes);
+    for (const p of context.pages().slice(1)) await p.close();
+
+    await page.locator('[data-replay-live]').click();
+    await expect(page.locator('[data-sitac]')).not.toHaveClass(/is-replay/);
 
     // Clean up for the next project.
     await drop((await board()).features.slice(before).map((f) => f.id));

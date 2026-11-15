@@ -159,3 +159,41 @@ test('the drawing service keeps only known style keys', function () {
         ->toThrow(ValidationException::class);
     expect(fn () => app(SitacDrawingService::class)->validated(['kind' => 'text'], true))->toThrow(ValidationException::class);
 });
+
+/*
+ * H13 A3 print: the page sends the captured map and the legend icons; the sheet is a PDF. A frozen
+ * situation prints with its own time; images are checked by their content.
+ */
+function tinyPng(): string
+{
+    return 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+}
+
+test('a viewer prints the map on A3, live or as a frozen situation', function () {
+    $this->actingAs(drawingChief());
+    $snapshot = $this->postJson('/events/1/sitac/snapshots', ['label' => 'H0'])->json('id');
+
+    $this->actingAs(drawingViewer());
+    $body = ['map' => tinyPng(), 'legend' => [['label' => 'Poste de commandement', 'image' => tinyPng()]], 'mpp' => 1.2, 'base' => 'Plan IGN', 'attribution' => '© IGN'];
+    $live = $this->postJson('/events/1/sitac/print', $body)->assertOk()->assertHeader('Content-Type', 'application/pdf');
+    expect($live->getContent())->toStartWith('%PDF')
+        ->and($live->headers->get('Content-Disposition'))->toContain('inline')->toContain('sitac-1-');
+
+    $frozen = $this->postJson('/events/1/sitac/print', $body + ['snapshot' => $snapshot])->assertOk();
+    $at = SitacSnapshot::query()->findOrFail($snapshot)->taken_at->format('Ymd-Hi');
+    expect($frozen->headers->get('Content-Disposition'))->toContain("sitac-1-{$at}");
+
+    $this->postJson('/events/1/sitac/print', $body + ['snapshot' => 999])->assertNotFound();
+});
+
+test('the print refuses what is not a PNG or JPEG image', function () {
+    $this->actingAs(drawingViewer());
+    foreach ([
+        ['map' => 'data:image/svg+xml;base64,'.base64_encode('<svg/>')],
+        ['map' => 'data:image/png;base64,'.base64_encode('not an image')],
+        ['map' => tinyPng(), 'legend' => [['label' => 'x', 'image' => 'javascript:alert(1)']]],
+        [],
+    ] as $bad) {
+        $this->postJson('/events/1/sitac/print', $bad)->assertUnprocessable();
+    }
+});

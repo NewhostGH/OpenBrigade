@@ -189,6 +189,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/snapshots', 'snapshots')->name('snapshots');
         Route::post('/snapshots', 'snapshotStore')->name('snapshots.store');
         Route::get('/snapshots/{snapshot}', 'snapshotShow')->whereNumber('snapshot')->name('snapshots.show');
+        Route::post('/print', 'print')->name('print');
     });
     // DPS sizing (#54): rights checked in the controller.
     Route::post('/events/{code}/dps/preview', [EventDpsController::class, 'preview'])->whereNumber('code')->name('event.dps.preview')->middleware('permission:0');

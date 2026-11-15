@@ -11,5 +11,6 @@
         <button type="button" class="ob-tacmap-base" aria-pressed="true" data-remote-toggle="labels"><i class="fas fa-font" aria-hidden="true"></i> {{ __('components.tacmap_labels') }}</button>
         <button type="button" class="ob-tacmap-base" aria-pressed="true" data-remote-toggle="icons"><i class="fas fa-icons" aria-hidden="true"></i> {{ __('components.tacmap_icons') }}</button>
     </div>
+    <button type="button" class="ob-tacmap-base ob-tacmap-full" data-remote-print title="{{ __('sitac.print') }}" aria-label="{{ __('sitac.print') }}"><i class="fas fa-print" aria-hidden="true"></i></button>
     <button type="button" class="ob-tacmap-base ob-tacmap-full" data-remote-fullscreen aria-pressed="false" title="{{ __('sitac.fullscreen') }}" aria-label="{{ __('sitac.fullscreen') }}"><i class="fas fa-expand" aria-hidden="true"></i></button>
 </div>

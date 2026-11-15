@@ -49,6 +49,9 @@ document.querySelectorAll('[data-ob-desk]').forEach((desk) => {
                 doc.querySelector(`[data-tacmap-base][value="${CSS.escape(b.dataset.remoteBase)}"]`)?.click();
             } else if (b.dataset.remoteToggle) {
                 doc?.querySelector(`[data-tacmap-toggle="${CSS.escape(b.dataset.remoteToggle)}"]`)?.click();
+            } else if (b.hasAttribute('data-remote-print')) {
+                doc?.querySelector('[data-print]')?.click();
+                return;
             } else if (b.hasAttribute('data-remote-fullscreen')) {
                 if (document.fullscreenElement) document.exitFullscreen(); else p.requestFullscreen?.();
                 return;

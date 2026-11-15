@@ -520,4 +520,26 @@
             top: 2.6rem;
         }
     }
+
+    /* Replay (H13): the tape turns to the manoeuvre colour and the stencil is put aside. */
+    .ob-sitac-board.is-replay .ob-sitac-hint {
+        background: var(--ob-tape-manoeuvre);
+    }
+
+    .ob-sitac-board.is-replay .ob-sitac-stencil {
+        opacity: 0.45;
+        pointer-events: none;
+    }
+
+    .ob-sitac-replay {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.35rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .ob-sitac-replay input[type="range"] {
+        flex: 1 1 100%;
+    }
 }

@@ -81,6 +81,7 @@ app/
   | `EventDeletionService`    | Deleting an activity removes every row keyed by its number (training records and expense notes detached); `nextCode()` skips numbers still used by orphan rows |
   | `SitacService`            | SITAC board of an activity (live positions in `geolocalisation`: Q teams + `evenement_equipe.IS_ID` status, I interventions, C victim centres; E = activity position, zoom only; legacy F flags / 1-4 traces not shown), view 76, edit 15/chiefs, types flagged `TE_MAP`; `logged()` freezes the SITAC at each main courante entry |
   | `SitacDrawingService`     | SITAC drawing (`ob_sitac_feature`: point, line, area, text; `symbol` = code of the graphic chart, style keys color / width / rotation / size / planned / level / code / position / time; GeoJSON in [lng, lat], soft delete for undo) and frozen situations (`ob_sitac_snapshot`, GeoJSON FeatureCollection with the live positions) |
+  | `SitacPrintService`       | SITAC A3 print: the map image captured by the page (`js/ob-sitac-print.js`: base canvas + markers, north up) laid out by `PdfService::compose()` with title block, north arrow, scale bar and legend |
   | `DpsSizingService`        | DPS sizing (RNMSC-DPS grid, port of CalcRIS): RIS, DPS type, first-aiders, sectors/posts/teams/pairs, saved in `evenement_facturation` (dim*) and `evenement.E_NB_DPS`; types flagged `TE_DPS` |
   | `ChatService`             | Communication ▸ Chat (`chat`, one room, permission 51): polling, last 200 kept, presence in the cache, unread counter (`ob_chat_read`), `chat.message` e-mail (62), delete with 14 |
   | `AttachmentService`       | Files attached to members (2), vehicles (17), equipment (70), activities (15/47/chief): `document` rows, security levels (`document_security`), `storage/app/private/attachments/{kind}/{id}`, eBrigade `user-data/files_*` read as fallback |
@@ -114,7 +115,7 @@ app/
   | `PreferenceService`      | Member preferences (`personnel_preferences`, `P_FAVORITE_SECTION`): section order, dashboard (set from Personnaliser), favorite section, theme (17) and sidebar rail (18) saved by `UiPreferenceController` (`POST /preferences/ui`) |
   | `StatisticsDashboardService` | Napkin figures of a section and year (statistics page and home widget `napkin`); top participants follow the dashboard « number of items » choice |
   | `StatisticsHealthService` | Dashboard napkin indicators of a section (team, participation, fill rate, skills, fleet, stock, dues, what waits for a decision) |
-  | `PdfService`             | Server PDF engine (tc-lib-pdf): HTML or ruled table → PDF bytes, download response; `TableExportService::toPdf()` for lists |
+  | `PdfService`             | Server PDF engine (tc-lib-pdf): HTML or ruled table → PDF bytes, `compose()` for free drawing (any format, e.g. A3), download response; `TableExportService::toPdf()` for lists |
   | `PlanningSheetPdfService` | Disponibilités (week) and Repos (month) as ruled PDF tables with period codes |
   | `PrintPdfService`        | Printable documents as PDFs: Horaires week, calendar, monthly on-call report, event report |
   | `TableExportService`     | Universal XLSX / CSV / PDF export                                                                                                                |

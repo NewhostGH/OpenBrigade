@@ -8,6 +8,8 @@ use App\Services\DutyAutoFillService;
 use App\Services\DutyRosterService;
 use App\Services\FeatureService;
 use App\Services\OrganisationSetupService;
+use App\Services\SitacDrawingService;
+use App\Services\SitacService;
 use App\Support\Habilitations\BaseHabilitations;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
@@ -801,6 +803,19 @@ class DemoScenarioSeeder extends Seeder
             $geo('I', $el, $at($a, $b));
         }
         $geo('C', $cav, $at(0.0002, -0.0003));
+
+        // Timeline (H13): three frozen situations as the post was set up, for the replay.
+        $sitac = app(SitacService::class);
+        $event = $sitac->event($code);
+        if ($event !== null && Schema::hasTable('ob_sitac_snapshot')) {
+            $full = $sitac->board($event);
+            $drawing = app(SitacDrawingService::class);
+            foreach ([[180, 2, false, 'manual', 'Mise en place du dispositif'], [120, 5, true, 'manual', 'Ouverture au public'], [40, 99, true, 'log', null]] as [$minutes, $count, $live, $reason, $label]) {
+                $board = ['features' => array_slice($full['features'], 0, $count)] + ($live ? $full : []);
+                $s = $drawing->snapshot($code, $board, $reason, null, $label);
+                $s->forceFill(['taken_at' => now()->subMinutes($minutes)])->save();
+            }
+        }
 
         // Files of the activity.
         $dir = storage_path('app/private/attachments/evenement/'.$code);
