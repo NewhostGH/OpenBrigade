@@ -421,6 +421,86 @@ test('S8 gallery: every component and object renders without errors or overflow'
     await context.close();
 });
 
+test('S8c tactical map: bases, names and icons toggles, feature data on click, next source abroad, tiles through the proxy', async ({ browser }, info) => {
+    test.setTimeout(180000); // a cold map cache fetches every tile upstream once
+    const { context, page } = await as(browser, personas.superadmin);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('/dev/gallery');
+    const outside: string[] = [];
+    page.on('request', (r) => { const u = new URL(r.url()); if (u.origin !== new URL(page.url()).origin && !u.protocol.startsWith('blob') && !u.protocol.startsWith('data')) outside.push(u.host); });
+    const map = page.locator('#galleryTacmap');
+    await map.scrollIntoViewIfNeeded();
+    await expect(map.locator('canvas.maplibregl-canvas')).toBeVisible();
+    type Tac = HTMLElement & { obTacmap: { base: string; sources: Record<string, string>; map: { loaded(): boolean; areTilesLoaded(): boolean; getPitch(): number; jumpTo(o: object): void; getStyle(): { layers: { id: string; type: string; layout?: Record<string, unknown> }[] }; getPaintProperty(id: string, p: string): unknown } } };
+    const idle = () => expect.poll(() => map.evaluate((el) => (el as Tac).obTacmap.map.loaded() && (el as Tac).obTacmap.map.areTilesLoaded()), { timeout: 45000 }).toBe(true);
+    await idle();
+    expect(await map.evaluate((el) => (el as Tac).obTacmap.sources.plan)).toBe('Plan IGN');
+    await map.screenshot({ path: `storage/e2e/tacmap-plan-${info.project.name}.png` });
+
+    // Names off: every symbol layer with a text has a zero text opacity; back on afterwards.
+    await page.locator('[data-tacmap-toggle="labels"]').click();
+    await expect(page.locator('[data-tacmap-toggle="labels"]')).toHaveAttribute('aria-pressed', 'false');
+    expect(await map.evaluate((el) => { const m = (el as Tac).obTacmap.map; return m.getStyle().layers.filter((l) => l.type === 'symbol' && l.layout?.['text-field'] !== undefined).every((l) => m.getPaintProperty(l.id, 'text-opacity') === 0); })).toBe(true);
+    await page.locator('[data-tacmap-toggle="labels"]').click();
+
+    // Click in the middle: a popup with the IGN data of what is there.
+    await map.click();
+    const card = page.locator('.ob-tacmap-popup');
+    await expect(card).toContainText('Source : Plan IGN');
+    await expect(card.locator('.ob-tacmap-data-title')).not.toBeEmpty();
+    await expect(card.locator('.ob-tacmap-coords')).toContainText(/44\.9\d{4}, 4\.8\d{4}/);
+    await expect(card.locator('.ob-tacmap-raw')).not.toHaveAttribute('open');
+    await card.screenshot({ path: `storage/e2e/tacmap-popup-${info.project.name}.png` });
+    // Night theme: the popup follows it (dark card, light text), not MapLibre's white.
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'nuit'));
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'nuit');
+    // The theme change fades colours in: wait for the final ones.
+    const content = page.locator('.ob-tacmap-popup .maplibregl-popup-content');
+    await expect.poll(() => content.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(40, 44, 53)');
+    await expect.poll(() => content.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(230, 232, 238)');
+    await page.locator('.ob-tacmap-popup').screenshot({ path: `storage/e2e/tacmap-popup-nuit-${info.project.name}.png` });
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'transition'));
+    await page.keyboard.press('Escape');
+
+    await page.locator('.ob-tacmap-base-satellite').click();
+    expect(await map.evaluate((el) => (el as Tac).obTacmap.base)).toBe('satellite');
+    await page.locator('.ob-tacmap-base-relief').click();
+    await expect.poll(() => map.evaluate((el) => (el as Tac).obTacmap.map.getPitch()), { timeout: 15000 }).toBeGreaterThan(30);
+    await idle();
+    await map.screenshot({ path: `storage/e2e/tacmap-relief-${info.project.name}.png` });
+
+    // Abroad (Berlin): the next sources take over, names stay on the imagery.
+    await map.evaluate((el) => (el as Tac).obTacmap.map.jumpTo({ center: [13.405, 52.52], zoom: 16 }));
+    await expect.poll(() => map.evaluate((el) => (el as Tac).obTacmap.sources.plan)).toBe('OpenFreeMap Liberty');
+    expect(await map.evaluate((el) => (el as Tac).obTacmap.sources.satellite)).toBe('Sentinel-2 cloudless (EOX)');
+    await idle();
+    expect(await map.evaluate((el) => (el as Tac).obTacmap.map.getStyle().layers.some((l) => l.type === 'symbol'))).toBe(true);
+    await map.screenshot({ path: `storage/e2e/tacmap-abroad-${info.project.name}.png` });
+    // Every map request went through the server's proxy.
+    expect([...new Set(outside)]).toEqual([]);
+    expect(errors).toEqual([]);
+    await context.close();
+});
+
+test('S8d map sources: Localisation lists main and fallback sources per map type', async ({ browser }, info) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    await page.goto('/admin/settings');
+    await page.locator('#tab-6-btn').click();
+    const plan = page.locator('[data-map-type="plan"]');
+    await expect(page.getByRole('heading', { name: 'Fonds de carte' })).toBeVisible();
+    await expect(plan.locator('[data-map-source]').first()).toContainText('Principale');
+    await expect(plan.locator('[data-map-source]').nth(1)).toContainText('Secours 1');
+    await expect(page.locator('[data-map-type="buildings"] [data-map-source]')).toHaveCount(2);
+    await page.locator('#tab-6').screenshot({ path: `storage/e2e/map-sources-${info.project.name}.png` });
+    await plan.locator('[data-map-source]').first().getByRole('button', { name: /^Modifier/ }).click();
+    await expect(plan.locator('[data-map-form]').nth(1)).toBeVisible();
+    await page.locator('.ob-map-sources').screenshot({ path: `storage/e2e/map-sources-edit-${info.project.name}.png` });
+    await context.close();
+});
+
 test('S8b message box: alert, confirm and prompt are the app\'s own dialog; a switch is a real checkbox', async ({ browser }) => {
     const { context, page } = await as(browser, personas.superadmin);
     await page.goto('/dev/gallery');

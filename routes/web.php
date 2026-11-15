@@ -50,6 +50,8 @@ use App\Http\Controllers\ListSearchController;
 use App\Http\Controllers\LoginBannerController;
 use App\Http\Controllers\MainCouranteController;
 use App\Http\Controllers\MaintenanceController;
+use App\Http\Controllers\MapController;
+use App\Http\Controllers\MapSourceController;
 use App\Http\Controllers\MessageComposeController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\MyPermissionsController;
@@ -172,10 +174,22 @@ Route::middleware('auth')->group(function () {
     Route::put('/victims/{victim}', [VictimController::class, 'update'])->whereNumber('victim')->name('victim.update')->middleware('permission:0');
     Route::put('/victims/{victim}/assessment/{page}', [VictimController::class, 'saveAssessment'])->whereNumber('victim')->whereIn('page', ['pse', 'pssp'])->name('victim.assessment')->middleware('permission:0');
     Route::delete('/victims/{victim}', [VictimController::class, 'destroy'])->whereNumber('victim')->name('victim.destroy')->middleware('permission:0');
+    // Maps: caching tile proxy and OpenStreetMap lookup (MapSourceService).
+    Route::get('/maps/proxy/{source}/{rest}', [MapController::class, 'proxy'])->whereNumber('source')->where('rest', '.*')->name('maps.proxy')->middleware('permission:0');
+    Route::get('/maps/lookup', [MapController::class, 'lookup'])->name('maps.lookup')->middleware(['permission:0', 'throttle:60,1']);
     // SITAC tactical board (#55): view 76 or managers; edit 15 / chiefs (checked in SitacService).
     Route::get('/events/{code}/sitac', [SitacController::class, 'show'])->whereNumber('code')->name('event.sitac')->middleware('permission:0');
     Route::get('/events/{code}/sitac/board', [SitacController::class, 'board'])->whereNumber('code')->name('event.sitac.board')->middleware('permission:0');
     Route::post('/events/{code}/sitac', [SitacController::class, 'action'])->whereNumber('code')->name('event.sitac.action')->middleware(['permission:0', 'throttle:120,1']);
+    Route::middleware(['permission:0', 'throttle:240,1'])->prefix('/events/{code}/sitac')->whereNumber('code')->name('event.sitac.')->controller(SitacController::class)->group(function (): void {
+        Route::post('/features', 'featureStore')->name('features.store');
+        Route::patch('/features/{feature}', 'featureUpdate')->whereNumber('feature')->name('features.update');
+        Route::delete('/features/{feature}', 'featureDestroy')->whereNumber('feature')->name('features.destroy');
+        Route::post('/features/{feature}/restore', 'featureRestore')->whereNumber('feature')->name('features.restore');
+        Route::get('/snapshots', 'snapshots')->name('snapshots');
+        Route::post('/snapshots', 'snapshotStore')->name('snapshots.store');
+        Route::get('/snapshots/{snapshot}', 'snapshotShow')->whereNumber('snapshot')->name('snapshots.show');
+    });
     // DPS sizing (#54): rights checked in the controller.
     Route::post('/events/{code}/dps/preview', [EventDpsController::class, 'preview'])->whereNumber('code')->name('event.dps.preview')->middleware('permission:0');
     Route::put('/events/{code}/dps', [EventDpsController::class, 'save'])->whereNumber('code')->name('event.dps.save')->middleware('permission:0');
@@ -359,6 +373,14 @@ Route::middleware('auth')->group(function () {
     // Toggle/value rows save via the generic admin.settings.save endpoint (per-row,
     // keyed by configuration ID), exactly like the other security tabs.
     Route::post('/admin/security/hardening/test-clamav', [AdminController::class, 'testClamav'])->name('admin.security.test-clamav')->middleware('permission:14');
+    // Map sources (Configuration ▸ Localisation).
+    Route::middleware('permission:14')->prefix('/admin/maps')->name('admin.maps.')->controller(MapSourceController::class)->group(function (): void {
+        Route::post('/sources', 'store')->name('store');
+        Route::patch('/sources/{source}', 'update')->whereNumber('source')->name('update');
+        Route::delete('/sources/{source}', 'destroy')->whereNumber('source')->name('destroy');
+        Route::post('/sources/{source}/move', 'move')->whereNumber('source')->name('move');
+        Route::delete('/cache', 'clearCache')->name('cache');
+    });
     Route::get('/admin/settings', [AdminController::class, 'settings'])->name('admin.settings')->middleware('permission:14');
     // Modèles de documents: conventions (permission 14) and diplomas (54), checked in the controllers.
     Route::get('/admin/document-templates', [DocumentTemplateController::class, 'index'])->name('admin.document-templates.index')->middleware('permission:0');

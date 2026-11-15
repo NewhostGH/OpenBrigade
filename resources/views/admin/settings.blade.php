@@ -37,7 +37,7 @@
         {{-- Tab nav --}}
         <ul class="nav nav-tabs px-3 pt-2" role="tablist">
             @foreach($tabs as $tabId => $tab)
-                @if($grouped->has($tabId))
+                @if($grouped->has($tabId) || $tabId === 6)
                     <li class="nav-item" role="presentation">
                         <button class="nav-link @if($loop->first) active @endif"
                                 id="tab-{{ $tabId }}-btn"
@@ -53,7 +53,7 @@
 
         <div class="tab-content p-3">
             @foreach($tabs as $tabId => $tab)
-                @if($grouped->has($tabId))
+                @if($grouped->has($tabId) || $tabId === 6)
                     <div class="tab-pane fade @if($loop->first) show active @endif"
                          id="tab-{{ $tabId }}" role="tabpanel">
 
@@ -92,7 +92,7 @@
 
                         <table class="table table-sm table-hover mb-0">
                             <tbody>
-                                @foreach($grouped->get($tabId) as $row)
+                                @foreach($grouped->get($tabId, collect()) as $row)
                                     @php($label = strip_tags($row->DISPLAY_NAME ?: $row->NAME))
                                     <tr>
                                         <td style="width:40%;vertical-align:middle;font-size:var(--font-size-sm);">
@@ -281,6 +281,10 @@
                                 @endforeach
                             </tbody>
                         </table>
+
+                        @if($tabId === 6)
+                            @include('admin.partials.map-sources')
+                        @endif
                     </div>
                 @endif
             @endforeach

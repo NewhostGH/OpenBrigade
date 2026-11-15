@@ -17,6 +17,7 @@ use App\Services\ListSearch\Lists\MonitoringLogList;
 use App\Services\LoggingSettingService;
 use App\Services\LoginBannerService;
 use App\Services\MailSettingService;
+use App\Services\MapSourceService;
 use App\Services\OrganisationSetupService;
 use App\Services\SecuritySettingService;
 use App\Services\SmsSettingService;
@@ -504,7 +505,11 @@ class AdminController extends Controller
 
         $orgTypeLabel = app(OrganisationSetupService::class)->typeLabel();
 
-        return view('admin.settings', compact('grouped', 'tabs', 'activeTab', 'annotations', 'orgTypeLabel'));
+        $maps = app(MapSourceService::class);
+        $mapSources = $maps->sources(null, false)->groupBy('type');
+        $mapCache = $maps->cacheSize();
+
+        return view('admin.settings', compact('grouped', 'tabs', 'activeTab', 'annotations', 'orgTypeLabel', 'mapSources', 'mapCache'));
     }
 
     /**

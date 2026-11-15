@@ -921,6 +921,127 @@ test('W35 activity desk: a document is lifted on top, Esc puts it back, the hash
     await context.close();
 });
 
+test('W37 SITAC: the army map loads the drawing; a chief draws chart symbols, labels, deletes, undoes, traces an action and freezes the situation', async ({ browser }, info) => {
+    test.setTimeout(150000);
+    const { context, page } = await as(browser, personas.superadmin);
+    await page.goto('/events/960008/sitac');
+    const map = page.locator('#sitacMap');
+    await expect(map.locator('canvas.maplibregl-canvas')).toBeVisible();
+    const board = async () => (await (await page.request.get('/events/960008/sitac/board')).json()) as { features: { id: number; kind: string; symbol: string | null; label: string | null; style: Record<string, unknown> }[] };
+    const token = await page.locator('meta[name="csrf-token"]').getAttribute('content');
+    const drop = async (ids: number[]) => { for (const id of ids) await page.request.delete(`/events/960008/sitac/features/${id}`, { headers: { 'X-CSRF-TOKEN': token ?? '' } }); };
+    // What an earlier, failed run left behind.
+    const seeded = ['means.pc', 'means.infra', 'danger.target', 'action.defense_perimeter', 'route.penetrante', 'free.text', 'context.north'];
+    const leftovers = (await board()).features.filter((f) => !seeded.includes(f.symbol ?? '')).map((f) => f.id);
+    if (leftovers.length) { await drop(leftovers); await page.reload(); }
+    // Seeded drawing (graphic chart): PC, PRV, sensitive point, north; a text; teams placed live.
+    await expect(page.locator('.ob-sitac-sym:not(.ob-sitac-live)')).toHaveCount(4);
+    await expect(page.locator('.ob-sitac-txt')).toHaveText('Secteur Ouest');
+    await expect(page.locator('.ob-sitac-live').first()).toBeVisible();
+    // Opened without a saved view, the map frames the drawing (Crest), not France.
+    await expect.poll(() => map.evaluate((el) => (el as HTMLElement & { obTacmap: { map: { getZoom(): number } } }).obTacmap.map.getZoom())).toBeGreaterThan(14);
+    await page.locator('[data-sitac]').screenshot({ path: `storage/e2e/sitac-board-${info.project.name}.png` });
+    const before = (await board()).features.length;
+    // Desktop: unfold the panel; phone: open its sheet from the tab bar.
+    const unfold = async (name: string) => {
+        const tab = page.locator(`[data-sheet="${name}"]`);
+        if (await tab.isVisible()) {
+            if ((await tab.getAttribute('aria-pressed')) !== 'true') await tab.click();
+            return;
+        }
+        const toggle = page.locator(`[data-panel="${name}"] [data-panel-toggle]`);
+        if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
+    };
+
+    // Panels fold (phones start folded): open the stencil.
+    await unfold('stencil');
+    await page.locator('[data-panel="stencil"]').screenshot({ path: `storage/e2e/sitac-stencil-${info.project.name}.png` });
+
+    // Clicks land in the middle band of the map, between the floating panels.
+    const box = (await map.boundingBox())!;
+    // Mouse clicks where the map itself is under the pointer (not a panel or a marker).
+    const free = async (count: number) => page.evaluate(({ x, y, w, h, count }) => {
+        const out: [number, number][] = [];
+        for (let fy = 0.1; fy < 0.9 && out.length < count; fy += 0.04) {
+            const row: [number, number][] = [];
+            for (let fx = 0.3; fx < 0.8; fx += 0.04) {
+                const px = x + w * fx;
+                const py = y + h * fy;
+                const el = document.elementFromPoint(px, py);
+                if (el?.classList.contains('maplibregl-canvas')) row.push([px, py]); else row.length = 0;
+                if (row.length === count * 2) { out.push(...row.filter((_, i) => i % 2 === 0)); break; }
+            }
+        }
+        return out;
+    }, { x: box.x, y: box.y, w: box.width, h: box.height, count });
+
+    // A sinister star from the stencil, then its text from the selection card.
+    await page.locator('[data-tool="incident.star"]').click();
+    const [spot] = await free(1);
+    await page.mouse.click(spot[0], spot[1]);
+    await expect(page.locator('.ob-sitac-sym:not(.ob-sitac-live)')).toHaveCount(5);
+    const label = page.locator('[data-selection] [data-field="label"]');
+    await expect(label).toBeVisible();
+    await label.fill('Feu de stand');
+    await label.press('Tab');
+    await expect(page.locator('.ob-sitac-sym:not(.ob-sitac-live)', { hasText: 'Feu de stand' })).toBeVisible();
+
+    // Delete, then undo brings it back.
+    await page.locator('[data-selection] [data-delete]').click();
+    await page.locator('dialog.ob-dialog[open] [data-dialog-ok]').click();
+    await expect(page.locator('.ob-sitac-sym:not(.ob-sitac-live)')).toHaveCount(4);
+    await unfold('stencil');
+    await page.locator('[data-undo]').click();
+    await expect(page.locator('.ob-sitac-sym:not(.ob-sitac-live)', { hasText: 'Feu de stand' })).toBeVisible();
+
+    // An offensive action (arrow) of three vertices, planned, with its code.
+    await page.locator('[data-stencil-search]').fill('offensive');
+    await page.locator('[data-tool="action.offensive"]').click();
+    for (const [px, py] of await free(3)) await page.mouse.click(px, py);
+    await page.locator('[data-finish]').click();
+    await expect.poll(async () => (await board()).features.length).toBe(before + 2);
+    await page.locator('[data-selection] [data-field="planned"]').check();
+    await page.locator('[data-selection] [data-field="code"]').selectOption('EMUL');
+    await expect.poll(async () => (await board()).features.at(-1)?.style.code).toBe('EMUL');
+    const last = (await board()).features.at(-1);
+    expect(last?.symbol).toBe('action.offensive');
+    expect(last?.style.planned).toBe(true);
+    await map.screenshot({ path: `storage/e2e/sitac-${info.project.name}.png` });
+
+    // Freeze the situation.
+    await unfold('snapshots');
+    await page.locator('[data-snapshot]').click();
+    await page.locator('dialog.ob-dialog[open] input').fill('Test e2e');
+    await page.locator('dialog.ob-dialog[open] [data-dialog-ok]').click();
+    await expect(page.locator('[data-list="snapshots"]')).toContainText('Test e2e');
+
+    // Clean up for the next project.
+    await drop((await board()).features.slice(before).map((f) => f.id));
+    await context.close();
+});
+
+test('W38 SITAC on the desk: the map base, names and full screen sit in the window title bar', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    await page.goto('/events/960008#sitac');
+    const pane = page.locator('[data-desk-pane="sitac"]');
+    await expect(pane).toBeVisible();
+    const frame = page.frameLocator('[data-desk-pane="sitac"] iframe');
+    await expect(frame.locator('canvas.maplibregl-canvas')).toBeVisible();
+    // The map's own rail is hidden in the window; the title bar drives it.
+    await expect(frame.locator('.ob-tacmap-bar')).toBeHidden();
+    // No page bar, no padding: the map case starts at the top of the frame.
+    await expect(frame.locator('.ob-pagebar')).toHaveCount(0);
+    expect(await frame.locator('[data-sitac]').evaluate((el) => el.getBoundingClientRect().top)).toBeLessThanOrEqual(1);
+    await pane.locator('[data-remote-base="satellite"]').click();
+    await expect(pane.locator('[data-remote-base="satellite"]')).toHaveAttribute('aria-checked', 'true');
+    await expect.poll(() => frame.locator('#sitacMap').evaluate((el) => (el as HTMLElement & { obTacmap: { base: string } }).obTacmap.base)).toBe('satellite');
+    await pane.locator('[data-remote-toggle="labels"]').click();
+    await expect(pane.locator('[data-remote-toggle="labels"]')).toHaveAttribute('aria-pressed', 'false');
+    await pane.locator('[data-remote-toggle="labels"]').click();
+    await pane.locator('[data-remote-base="plan"]').click();
+    await context.close();
+});
+
 test('W25 org chart: a card folds its children and opens its section', async ({ browser }) => {
     const { context, page } = await as(browser, personas.superadmin);
     await page.goto('/organization/org-chart');

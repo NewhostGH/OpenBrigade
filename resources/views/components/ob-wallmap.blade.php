@@ -19,6 +19,7 @@
     $pins = ['activity' => 'fa-calendar-alt', 'home' => 'fa-home', 'section' => 'fa-flag', 'shared' => 'fa-chess-pawn'];
 @endphp
 
+<x-ob-map-sources />
 <section {{ $attributes->class(['ob-wallmap']) }} aria-label="{{ $label }}">
     @isset($bar)<div class="ob-wallmap-bar noprint">{{ $bar }}</div>@endisset
     <div class="ob-wallmap-paper">

@@ -171,6 +171,7 @@ class VictimService
             if ($current === null) {
                 $id = (int) DB::table('evenement_log')->insertGetId($values + ['E_CODE' => $code, 'TEL_CODE' => 'I', 'EL_DATE_ADD' => now(), 'EL_AUTHOR' => (int) $by->P_ID], 'EL_ID');
                 $before = [];
+                DB::afterCommit(fn () => app(SitacService::class)->logged($code, $by));
             } else {
                 $id = (int) $current->EL_ID;
                 DB::table('evenement_log')->where('EL_ID', $id)->update($values + ['EL_DATE_UPDATE' => now(), 'EL_UPDATED_BY' => (int) $by->P_ID]);

@@ -20,6 +20,7 @@ export default defineConfig({
                 'resources/js/ob-chat.js',
                 'resources/js/ob-dps.js',
                 'resources/js/ob-sitac.js',
+                'resources/js/ob-tacmap.js',
                 'resources/js/ob-victim-scan.js',
                 'resources/js/ob-qualif-bulk.js',
                 'resources/js/ob-postal-code.js',

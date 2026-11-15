@@ -5,6 +5,7 @@
     with `embed`, the slot (if any) comes above the page.
 
     Props: key, label, icon, embed (URL, optional).
+    head (slot, optional): controls in the title bar, between the title and « back ».
 --}}
 @props(['key', 'label', 'icon' => 'fa-file', 'embed' => null])
 
@@ -12,6 +13,7 @@
          role="dialog" aria-labelledby="desk-title-{{ $key }}" hidden>
     <header class="ob-desk-pane-head">
         <h2 class="ob-desk-pane-title" id="desk-title-{{ $key }}"><i class="fas {{ $icon }} me-2" aria-hidden="true"></i>{{ $label }}</h2>
+        @isset($head)<div class="ob-desk-pane-tools">{{ $head }}</div>@endisset
         <button type="button" class="ob-desk-back" data-desk-close><i class="fas fa-times me-1" aria-hidden="true"></i>{{ __('common.desk_back') }}</button>
     </header>
     {{ $slot }}

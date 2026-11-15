@@ -2092,6 +2092,7 @@ class EventController extends Controller
             'EL_AUTHOR' => auth()->id(),
             'EL_DATE_ADD' => now(),
         ]);
+        app(SitacService::class)->logged((int) $event->E_CODE, $request->user());
 
         return back()->with('success', __('event.flash_log_entry_added'));
     }

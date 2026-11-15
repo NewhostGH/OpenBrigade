@@ -14,6 +14,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -122,6 +123,10 @@ class DemoScenarioSeeder extends Seeder
         }
         DB::table('geolocalisation')->where(fn ($q) => $q->whereBetween('CODE', [self::EVENT_FIRST, self::EVENT_LAST]))
             ->whereIn('TYPE', ['E', 'F', '1', '2', '3', '4', 'Q', 'I', 'C'])->delete();
+        if (Schema::hasTable('ob_sitac_feature')) {
+            DB::table('ob_sitac_snapshot')->whereBetween('e_code', [self::EVENT_FIRST, self::EVENT_LAST])->delete();
+            DB::table('ob_sitac_feature')->whereBetween('e_code', [self::EVENT_FIRST, self::EVENT_LAST])->delete();
+        }
         foreach (DB::table('document')->where($events)->get(['D_ID', 'E_CODE', 'D_NAME']) as $doc) {
             File::delete(storage_path('app/private/attachments/evenement/'.$doc->E_CODE.'/'.$doc->D_NAME));
         }
@@ -768,16 +773,26 @@ class DemoScenarioSeeder extends Seeder
             DB::table('bilan_evenement')->insert(['E_CODE' => $code, 'TB_NUM' => $field->TB_NUM, 'BE_VALUE' => [3, 2, 1][$i] ?? 1]);
         }
 
-        // SITAC: the activity, flags, a perimeter trace, teams, interventions and the centre.
+        // SITAC: the activity, a drawing (PC, gathering point, access, perimeter, sector label), teams,
+        // interventions and the centre.
         $at = fn (float $dLat, float $dLng) => ['LAT' => 44.7285 + $dLat, 'LNG' => 5.0225 + $dLng];
         $geo = fn (string $type, int $id, array $pos, ?string $comment = null, ?int $zoom = null) => DB::table('geolocalisation')->insert(
             ['TYPE' => $type, 'CODE' => $code, 'CODE2' => $id, 'ZOOMLEVEL' => $zoom, 'MAPTYPEID' => null, 'COMMENT' => $comment] + $pos);
         $geo('E', 0, $at(0, 0), null, 17);
-        $geo('F', 1, $at(0.0006, -0.0012), 'PC du dispositif');
-        $geo('F', 2, $at(-0.0011, 0.0016), 'Point de rassemblement des victimes');
-        $geo('F', 3, $at(0.0014, 0.0009), 'Accès secours, entrée nord');
-        foreach ([[0.0018, -0.0021], [0.0019, 0.0022], [-0.0016, 0.0024], [-0.0017, -0.0019], [0.0018, -0.0021]] as $i => [$a, $b]) {
-            $geo('1', $i + 1, $at($a, $b));
+        $lngLat = fn (float $dLat, float $dLng) => [5.0225 + $dLng, 44.7285 + $dLat];
+        $feature = fn (string $kind, string $symbol, array $geometry, ?string $label, array $style) => DB::table('ob_sitac_feature')->insert([
+            'e_code' => $code, 'kind' => $kind, 'symbol' => $symbol, 'geometry' => json_encode($geometry), 'label' => $label, 'style' => json_encode($style),
+            'created_by' => $chief, 'updated_by' => $chief, 'created_at' => now(), 'updated_at' => now()]);
+        if (Schema::hasTable('ob_sitac_feature')) {
+            // Drawn with the graphic chart: PC, PRV, access, security perimeter, sensitive point, sector label, north.
+            $feature('point', 'means.pc', ['type' => 'Point', 'coordinates' => $lngLat(0.0006, -0.0012)], 'PC', ['color' => 'magenta', 'level' => 3]);
+            $feature('point', 'means.infra', ['type' => 'Point', 'coordinates' => $lngLat(-0.0011, 0.0016)], 'Point de rassemblement des victimes', ['color' => 'green', 'code' => 'PRV']);
+            $feature('point', 'danger.target', ['type' => 'Point', 'coordinates' => $lngLat(0.0004, 0.0004)], 'Public de la foire', ['color' => 'green']);
+            $feature('area', 'action.defense_perimeter', ['type' => 'Polygon', 'coordinates' => [array_map(fn ($p) => $lngLat($p[0], $p[1]),
+                [[0.0018, -0.0021], [0.0019, 0.0022], [-0.0016, 0.0024], [-0.0017, -0.0019], [0.0018, -0.0021]])]], 'Périmètre de la foire', ['color' => 'green']);
+            $feature('line', 'route.penetrante', ['type' => 'LineString', 'coordinates' => [$lngLat(0.0030, 0.0009), $lngLat(0.0014, 0.0009)]], 'Accès secours, entrée nord', ['color' => 'black']);
+            $feature('text', 'free.text', ['type' => 'Point', 'coordinates' => $lngLat(-0.0002, -0.0016)], 'Secteur Ouest', ['color' => 'magenta', 'rotation' => 0]);
+            $feature('point', 'context.north', ['type' => 'Point', 'coordinates' => $lngLat(0.0016, -0.0030)], null, ['color' => 'black']);
         }
         foreach ([[1, 0, 0], [2, -0.0007, -0.0010], [3, 0.0012, 0.0011], [4, 0.0015, 0.0006]] as [$ee, $a, $b]) {
             $geo('Q', $ee, $at($a, $b));

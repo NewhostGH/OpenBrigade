@@ -477,9 +477,9 @@ module names only; `images/` mapped at folder granularity.
 | `dps.php`               | `EventDpsController` + `DpsSizingService` + `event/_dps` (section Dimensionnement DPS of the activity page) |
 | `dps_calc.php`          | `EventDpsController::preview` (`DpsSizingService::calculate`, port of CalcRIS) |
 | `dps_save.php`          | `EventDpsController::save` |
-| `sitac.php`             | `SitacController` + `SitacService` + `event/sitac` + `resources/js/ob-sitac.js` (Leaflet/OSM) |
-| `sitac_options.php`     | `event/sitac` toolbar (flags, traces, teams, interventions) |
-| `sitac_save.php`        | `SitacController::action` (JSON) |
+| `sitac.php`             | `SitacController` + `SitacService` + `SitacDrawingService` + `event/sitac` + `resources/js/ob-sitac.js` (tactical map, MapLibre) |
+| `sitac_options.php`     | `event/sitac` toolbar (drawing tools: point, line, area, text; teams, interventions, centres); legacy flags and traces not carried over |
+| `sitac_save.php`        | `SitacController::action` (live positions) and `featureStore` / `featureUpdate` / `featureDestroy` / `featureRestore` (drawing), `snapshotStore` (JSON) |
 | `victimes.php`          | `VictimController` (`edit`, `saveAssessment`) + `VictimService` + `victim/form`, `victim/_assessment` (PSE / PSSP) |
 | `liste_victimes.php`    | `VictimController::index` + `victim/index` (filters, centres, interventions) |
 | `scan_victime.php`      | `VictimController::scan` + `resources/js/ob-victim-scan.js` (BarcodeDetector, typed fallback) |

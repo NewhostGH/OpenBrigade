@@ -186,6 +186,9 @@
     <x-slot:panes>
         @foreach ($docs as $key => $doc)
             <x-ob-desk-pane :key="$key" :label="$doc['label']" :icon="$doc['icon']" :embed="$doc['embed'] ?? null">
+                @if ($key === 'sitac')
+                    <x-slot:head>@include('event.desk._sitac-head')</x-slot:head>
+                @endif
                 @if (! isset($doc['embed']) || view()->exists('event.desk.'.$key))
                     @include('event.desk.'.$key)
                 @endif

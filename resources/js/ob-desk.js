@@ -27,6 +27,44 @@ document.querySelectorAll('[data-ob-desk]').forEach((desk) => {
         opener = null;
     };
 
+    // A map shown in a frame (SITAC) is driven from the window's title bar: base, names, icons,
+    // full screen. The frame is the same origin, its map API is el.obTacmap (js/ob-tacmap.js).
+    const tacmapIn = (frame) => frame?.contentDocument?.querySelector('[data-tacmap]') ?? null;
+    const syncRemote = (p, frame) => {
+        const remote = p.querySelector('[data-tacmap-remote]');
+        const el = tacmapIn(frame);
+        if (!remote || !el?.obTacmap) return;
+        remote.querySelectorAll('[data-remote-base]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.remoteBase === el.obTacmap.base)));
+        remote.querySelectorAll('[data-remote-toggle]').forEach((b) => b.setAttribute('aria-pressed', String(el.obTacmap.show[b.dataset.remoteToggle] !== false)));
+    };
+    desk.querySelectorAll('[data-tacmap-remote]').forEach((remote) => {
+        const p = remote.closest('[data-desk-pane]');
+        const frame = () => p.querySelector('iframe');
+        remote.addEventListener('click', (e) => {
+            const b = e.target.closest('button');
+            if (!b) return;
+            const el = tacmapIn(frame());
+            const doc = frame()?.contentDocument;
+            if (b.dataset.remoteBase && el?.obTacmap) {
+                doc.querySelector(`[data-tacmap-base][value="${CSS.escape(b.dataset.remoteBase)}"]`)?.click();
+            } else if (b.dataset.remoteToggle) {
+                doc?.querySelector(`[data-tacmap-toggle="${CSS.escape(b.dataset.remoteToggle)}"]`)?.click();
+            } else if (b.hasAttribute('data-remote-fullscreen')) {
+                if (document.fullscreenElement) document.exitFullscreen(); else p.requestFullscreen?.();
+                return;
+            }
+            syncRemote(p, frame());
+        });
+        document.addEventListener('fullscreenchange', () => {
+            const on = document.fullscreenElement === p;
+            const fs = remote.querySelector('[data-remote-fullscreen]');
+            fs?.setAttribute('aria-pressed', String(on));
+            fs?.querySelector('i')?.classList.toggle('fa-compress', on);
+            fs?.querySelector('i')?.classList.toggle('fa-expand', !on);
+            p.classList.toggle('ob-desk-pane-full', on);
+        });
+    });
+
     const open = (key, animate) => {
         const p = pane(key);
         if (!p) return false;
@@ -37,7 +75,10 @@ document.querySelectorAll('[data-ob-desk]').forEach((desk) => {
         const frame = p.querySelector('iframe[data-src]');
         if (frame && !frame.src) {
             // Each page loaded in the frame is marked, so it drops its breadcrumb.
-            frame.addEventListener('load', () => frame.contentDocument?.documentElement.classList.add('ob-in-desk'));
+            frame.addEventListener('load', () => {
+                frame.contentDocument?.documentElement.classList.add('ob-in-desk');
+                syncRemote(p, frame);
+            });
             frame.src = frame.dataset.src;
         }
         // Maps and charts drawn while hidden measure again.

@@ -82,6 +82,7 @@
             </dl>
             @php $position = app(\App\Services\GeocodingService::class)->position('E', (int) $event->E_CODE); @endphp
             @if ($position)
+                <x-ob-map-sources />
                 <div class="ob-mini-map mt-3 border rounded" style="height:200px;" data-mini-map data-lat="{{ $position[0] }}" data-lng="{{ $position[1] }}"
                      role="img" aria-label="{{ __('event.map_label', ['place' => $event->E_ADDRESS ?: $event->E_LIEU]) }}"></div>
             @endif

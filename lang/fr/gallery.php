@@ -70,6 +70,7 @@ return [
     'field_phone' => 'Téléphone',
     'field_since' => 'Membre depuis',
     'field_active' => 'Actif',
+    'tacmap' => 'Carte tactique',
     'wallmap' => 'Carte murale',
     'map_section' => 'Antenne de Valence',
     'map_activity' => 'Poste de secours',

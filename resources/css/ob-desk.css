@@ -966,6 +966,48 @@
         outline: none;
     }
 
+    /* Controls in the title bar (SITAC: map base, full screen). */
+    .ob-desk-pane-tools {
+        display: flex;
+        flex: 1;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.4rem;
+    }
+
+    .ob-tacmap-remote {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .ob-tacmap-remote .ob-tacmap-base[aria-checked="true"] {
+        background: var(--ob-steel-interior);
+        box-shadow: inset 0 2px 4px var(--ob-drop);
+    }
+
+    button.ob-tacmap-base[role="radio"] {
+        border: 0;
+        background: none;
+    }
+
+    /* Full screen: the SITAC window takes the screen, the frame below its title bar. */
+    .ob-desk-pane-full {
+        padding: 0.6rem;
+        background: var(--ob-desk-paper);
+    }
+
+    .ob-desk-pane-full > .ob-desk-frame {
+        height: calc(100vh - 4rem);
+    }
+
+    /* In full screen there is no desk to go back to: Esc leaves full screen. */
+    .ob-desk-pane-full .ob-desk-back {
+        display: none;
+    }
+
     .ob-desk-back {
         padding: 0.25rem 0.6rem;
         border: 1px solid currentcolor;

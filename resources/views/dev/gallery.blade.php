@@ -165,6 +165,11 @@
     </section>
 
     <section>
+        <h2 class="h6">{{ __('gallery.tacmap') }}</h2>
+        <x-ob-tacmap id="galleryTacmap" :label="__('gallery.tacmap')" :center="[44.9334, 4.8924]" :zoom="15" />
+    </section>
+
+    <section>
         <h2 class="h6">{{ __('gallery.cabinet') }}</h2>
         <x-ob-cabinet :steel="true" store="obGalleryCab" :open="['a']" :label="__('gallery.cabinet')">
             @foreach (['a', 'b'] as $unit)
@@ -239,5 +244,5 @@
 @endsection
 
 @push('scripts')
-@vite(['resources/js/ob-geolocation.js', 'resources/js/ob-pdf-attestation.js'])
+@vite(['resources/js/ob-geolocation.js', 'resources/js/ob-tacmap.js', 'resources/js/ob-pdf-attestation.js'])
 @endpush

@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /*
- * #55 SITAC: flags, traces, teams, interventions on eBrigade's
- * geolocalisation table; the activity's own position is never moved.
+ * #55 SITAC: teams, interventions and centres on eBrigade's geolocalisation
+ * table; the activity's own position is never moved. The drawing: SitacDrawingTest.
  */
 
 beforeEach(function () {
@@ -103,24 +103,6 @@ test('the board applies to map types; managers edit, permission 76 views', funct
         ->and($sitac->canView(sitacUser(5, []), $event))->toBeFalse();
 });
 
-test('flags and trace points are numbered, moved, renamed and removed', function () {
-    $sitac = app(SitacService::class);
-    expect($sitac->add(1, 'F', 44.1, 4.1, 'PC "avancé"'))->toBe(1)
-        ->and($sitac->add(1, 'F', 44.2, 4.2))->toBe(2)
-        ->and($sitac->add(1, '1', 44.3, 4.3))->toBe(1)
-        ->and($sitac->add(1, '3', 44.4, 4.4))->toBe(2); // traces share one numbering
-
-    $sitac->move(1, 'F', 1, 45.0, 5.0);
-    $sitac->rename(1, 2, 'PMA');
-    $sitac->remove(1, '1', 1);
-    $board = $sitac->board($sitac->event(1));
-
-    expect($board['flags'])->toBe([['id' => 1, 'at' => [45.0, 5.0], 'text' => 'PC avancé'], ['id' => 2, 'at' => [44.2, 4.2], 'text' => 'PMA']])
-        ->and($board['traces'][0]['points'])->toBe([])
-        ->and($board['traces'][2]['points'][0]['id'])->toBe(2)
-        ->and($board['view'])->toBe(['center' => [44.9, 4.9], 'zoom' => 14]);
-});
-
 test('teams of the activity and its reinforcements are placed and change status; others are refused', function () {
     $sitac = app(SitacService::class);
     $sitac->move(1, 'Q', 2, 44.5, 4.5, '1 rue de la Gare');
@@ -141,7 +123,7 @@ test('teams of the activity and its reinforcements are placed and change status;
 });
 
 test('SITAC routes exist and need a login', function () {
-    foreach (['event.sitac', 'event.sitac.board', 'event.sitac.action'] as $name) {
+    foreach (['event.sitac', 'event.sitac.board', 'event.sitac.action', 'event.sitac.features.store', 'event.sitac.features.update', 'event.sitac.features.destroy', 'event.sitac.features.restore', 'event.sitac.snapshots', 'event.sitac.snapshots.store', 'event.sitac.snapshots.show'] as $name) {
         expect(Route::has($name))->toBeTrue("missing route {$name}");
     }
     $this->get('/events/1/sitac')->assertRedirect('/login');

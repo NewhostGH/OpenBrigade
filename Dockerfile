@@ -90,6 +90,10 @@ RUN apt-get update \
 # PHP config
 COPY docker/php.ini /usr/local/etc/php/conf.d/openbrigade.ini
 
+# PHP-FPM pool size (map proxy: one worker per tile in flight)
+ENV PHP_FPM_MAX_CHILDREN=20
+COPY docker/php-fpm-pool.conf /usr/local/etc/php-fpm.d/zz-openbrigade.conf
+
 # Nginx config
 COPY docker/nginx.conf /etc/nginx/nginx.conf
 
