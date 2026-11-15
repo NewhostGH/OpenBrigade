@@ -151,6 +151,7 @@ export const initTacmap = (el) => {
     const api = {
         map,
         inspect: true, // pages turn it off while a drawing tool owns the clicks
+        popups: true, // false: a click on the map never opens the data card (SITAC on phones)
         get base() { return base; },
         /** Names of the sources in use, per type. */
         get sources() { return Object.fromEntries(Object.entries(chosen).filter(([, s]) => s).map(([k, s]) => [k, s.name])); },
@@ -332,7 +333,7 @@ export const initTacmap = (el) => {
     const sourceName = (f) => Object.values(sources).flat().find((x) => x.id === owners[f.source])?.name ?? f.source;
 
     map.on('click', (e) => {
-        if (!api.inspect) return;
+        if (!api.inspect || !api.popups) return;
         const seen = new Set();
         const features = map.queryRenderedFeatures(e.point)
             .filter((f) => f.properties && Object.keys(f.properties).length)

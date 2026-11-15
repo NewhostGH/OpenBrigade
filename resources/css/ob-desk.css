@@ -1302,5 +1302,28 @@
         .ob-desk-folded .ob-desk-doc-face {
             display: block;
         }
+
+        /* S35: on a phone the SITAC window is the map alone, full screen, no title bar
+           (the map's back arrow puts it back on the desk). */
+        .ob-desk-pane-sitac {
+            position: fixed;
+            inset: 0;
+            z-index: 1060;
+            height: 100dvh;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .ob-desk-pane-sitac > .ob-desk-pane-head {
+            display: none;
+        }
+
+        .ob-desk-pane-sitac > .ob-desk-frame {
+            height: 100dvh;
+            min-height: 0;
+            flex: 1 1 auto;
+        }
     }
 }

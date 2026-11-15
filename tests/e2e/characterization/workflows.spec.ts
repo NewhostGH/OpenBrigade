@@ -922,7 +922,7 @@ test('W35 activity desk: a document is lifted on top, Esc puts it back, the hash
     await context.close();
 });
 
-test('W37 SITAC: the army map loads the drawing; a chief draws chart symbols, labels, deletes, undoes, traces an action and freezes the situation', async ({ browser }, info) => {
+test('W37 SITAC: the army map loads the drawing (read-only, full screen on a phone); a chief draws chart symbols, labels, deletes, undoes, traces an action and freezes the situation', async ({ browser }, info) => {
     test.setTimeout(150000);
     const { context, page } = await as(browser, personas.superadmin);
     await page.goto('/events/960008/sitac');
@@ -953,6 +953,49 @@ test('W37 SITAC: the army map loads the drawing; a chief draws chart symbols, la
         const toggle = page.locator(`[data-panel="${name}"] [data-panel-toggle]`);
         if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
     };
+
+    if (info.project.name.endsWith('-phone')) {
+        // S35: on a phone the map covers the screen, read-only, and a click opens no data card.
+        const vp = page.viewportSize();
+        const box = await page.locator('#sitacMap').boundingBox();
+        expect(Math.round(box?.width ?? 0)).toBe(vp?.width);
+        expect(Math.round(box?.height ?? 0)).toBe(vp?.height);
+        await expect(page.locator('[data-panel="stencil"], [data-panel="selection"], [data-snapshot]')).toHaveCount(0);
+        // On the map: base switch, back arrow (top right), « Résumé »; no zoom, print or full screen.
+        await expect(page.locator('[data-tacmap-base]').first()).toBeAttached();
+        const back = await page.locator('.ob-sitac-back').boundingBox();
+        expect((back?.x ?? 0) + (back?.width ?? 0)).toBeGreaterThan((vp?.width ?? 0) - 20);
+        await expect(page.locator('.maplibregl-ctrl-zoom-in')).toBeHidden();
+        // Recentre: away from the drawing, then back on it.
+        const zoomOf = () => map.evaluate((el) => (el as HTMLElement & { obTacmap: { map: { getZoom(): number } } }).obTacmap.map.getZoom());
+        await map.evaluate((el) => (el as HTMLElement & { obTacmap: { map: { jumpTo(o: object): void } } }).obTacmap.map.jumpTo({ zoom: 8 }));
+        await page.locator('.ob-sitac-recenter').click();
+        await expect.poll(zoomOf).toBeGreaterThan(14);
+        await expect(page.locator('[data-print]')).toBeHidden();
+        await expect(page.locator('[data-panel="live"]')).toBeHidden();
+        await page.locator('[data-sitac]').screenshot({ path: `storage/e2e/sitac-phone-map-${info.project.name}.png` });
+        const mb = await map.boundingBox();
+        await page.mouse.click((mb?.x ?? 0) + (mb?.width ?? 0) / 2, (mb?.y ?? 0) + (mb?.height ?? 0) / 3);
+        await page.waitForTimeout(800);
+        await expect(page.locator('.maplibregl-popup')).toHaveCount(0);
+        expect((await board()).features.length).toBe(before);
+        // « Résumé »: names and icons switches, engaged means, frozen situations (replay).
+        await page.locator('[data-summary]').click();
+        await expect(page.locator('[data-panel="live"]')).toBeVisible();
+        await page.locator('[data-summary-toggle="labels"]').click();
+        await expect(page.locator('[data-summary-toggle="labels"]')).toHaveAttribute('aria-pressed', 'false');
+        await expect.poll(() => map.evaluate((el) => (el as HTMLElement & { obTacmap: { show: { labels: boolean } } }).obTacmap.show.labels)).toBe(false);
+        await page.locator('[data-summary-toggle="labels"]').click();
+        await page.locator('[data-replay-range]').fill('0');
+        await expect(page.locator('[data-sitac]')).toHaveClass(/is-replay/);
+        await expect(page.locator('.ob-sitac-sym:not(.ob-sitac-live)')).toHaveCount(2);
+        await page.locator('[data-replay-live]').click();
+        await page.locator('[data-sitac]').screenshot({ path: `storage/e2e/sitac-phone-${info.project.name}.png` });
+        await page.locator('.ob-sitac-back').click();
+        await expect(page).toHaveURL(/\/events\/960008$/);
+        await context.close();
+        return;
+    }
 
     // Panels fold (phones start folded): open the stencil.
     await unfold('stencil');
@@ -1049,13 +1092,31 @@ test('W37 SITAC: the army map loads the drawing; a chief draws chart symbols, la
     await context.close();
 });
 
-test('W38 SITAC on the desk: the map base, names and full screen sit in the window title bar', async ({ browser }) => {
+test('W38 SITAC on the desk: the map base, names and full screen sit in the window title bar (phone: the map alone)', async ({ browser }, info) => {
     const { context, page } = await as(browser, personas.superadmin);
     await page.goto('/events/960008#sitac');
     const pane = page.locator('[data-desk-pane="sitac"]');
     await expect(pane).toBeVisible();
     const frame = page.frameLocator('[data-desk-pane="sitac"] iframe');
     await expect(frame.locator('canvas.maplibregl-canvas')).toBeVisible();
+    if (info.project.name.endsWith('-phone')) {
+        // S35: no title bar, the frame covers the screen; base switch and « Résumé » at the bottom.
+        await expect(pane.locator('.ob-desk-pane-head')).toBeHidden();
+        const vp = page.viewportSize();
+        const fb = await pane.locator('iframe').boundingBox();
+        expect(Math.round(fb?.y ?? -1)).toBe(0);
+        expect(Math.round(fb?.height ?? 0)).toBe(vp?.height);
+        const bar = await frame.locator('.ob-tacmap-bar').boundingBox();
+        expect(bar?.y ?? 0).toBeGreaterThan((vp?.height ?? 0) / 2);
+        await expect(frame.locator('[data-print], [data-fullscreen], [data-tacmap-toggle="labels"]:visible')).toHaveCount(0);
+        await frame.locator('[data-summary]').click();
+        await expect(frame.locator('#sitacSummary')).toBeVisible();
+        await page.screenshot({ path: `storage/e2e/sitac-desk-phone-${info.project.name}.png` });
+        await frame.locator('.ob-sitac-back').click();
+        await expect(pane).toBeHidden();
+        await context.close();
+        return;
+    }
     // The map's own rail is hidden in the window; the title bar drives it.
     await expect(frame.locator('.ob-tacmap-bar')).toBeHidden();
     // No page bar, no padding: the map case starts at the top of the frame.

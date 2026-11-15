@@ -16,12 +16,25 @@ const root = document.querySelector('[data-sitac]');
 const mapEl = document.getElementById('sitacMap');
 if (root && mapEl) {
     const t = JSON.parse(root.dataset.i18n);
-    const editable = root.dataset.edit === '1';
+    // Phones (S35): full screen and read-only, no data card on a map click.
+    const small = window.matchMedia('(max-width: 575.98px)').matches;
+    const editable = root.dataset.edit === '1' && !small;
     let edit = editable; // false while a frozen situation is replayed
     const code = root.dataset.code;
     const token = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
     const tac = initTacmap(mapEl);
     const map = tac.map;
+    if (small) {
+        tac.popups = false;
+        root.classList.add('is-readonly');
+        // No editing, no print and no full screen (the page is full screen already).
+        root.querySelectorAll('[data-panel="stencil"], [data-panel="selection"], .ob-sitac-drawbar, [data-snapshot], [data-print], [data-fullscreen]').forEach((el) => el.remove());
+        // In the desk's frame, the back arrow puts the window back on the desk.
+        root.querySelector('[data-back]')?.addEventListener('click', (e) => {
+            const close = window.frameElement?.closest('[data-desk-pane]')?.querySelector('[data-desk-close]');
+            if (close) { e.preventDefault(); close.click(); }
+        });
+    }
     const hint = root.querySelector('[data-hint]');
     const defaultHint = hint.textContent;
     const centerKey = `sitac.view.${code}`;
@@ -233,7 +246,6 @@ if (root && mapEl) {
         remember({ op: 'create', id: f.id });
         selected = f.id;
         render();
-        if (phone()) openSheet('selection', true);
     };
     const patch = async (f, changes, record = true) => {
         if (record) remember({ op: 'update', id: f.id, before: { geometry: f.geometry, label: f.label ?? '', style: f.style } });
@@ -280,7 +292,6 @@ if (root && mapEl) {
         selected = id;
         base = null;
         render();
-        if (phone() && id !== null) openSheet('selection', true);
     };
     const field = (labelText, input) => {
         const wrap = node('label', 'ob-sitac-field');
@@ -291,9 +302,6 @@ if (root && mapEl) {
         if (!selPanel) return;
         const f = find(selected);
         selPanel.hidden = !f;
-        const selTab = root.querySelector('[data-sheet="selection"]');
-        if (selTab) selTab.hidden = !f;
-        if (!f && sheet === 'selection') openSheet(null);
         if (!f || selForm.contains(document.activeElement)) return;
         const item = itemOf(f);
         root.querySelector('[data-selection-kind]').textContent = t.symbols[item.code] ?? t[`kind_${f.kind}`];
@@ -483,8 +491,6 @@ if (root && mapEl) {
                     b.append(preview(item), node('span', 'ob-sitac-symname', t.symbols[item.code]));
                     b.addEventListener('click', () => {
                         setTool(tool === item.code ? 'select' : item.code);
-                        // On a phone the stencil covers the map: close it once a symbol is picked.
-                        if (phone() && tool !== 'select') openSheet(null);
                     });
                     grid.append(b);
                 });
@@ -635,41 +641,25 @@ if (root && mapEl) {
         });
     });
 
-    // ── Phones: a tab per panel, one bottom sheet open at a time ─────────────────
-    const tabs = root.querySelector('[data-sheet-tabs]');
-    const TAB_ICONS = { stencil: 'fa-ruler-combined', selection: 'fa-tag', live: 'fa-users', snapshots: 'fa-camera' };
-    let sheet = null;
-    // A tab toggles its sheet; the app opens one (force) when it selects an element.
-    function openSheet(name, force = false) {
-        if (!phone()) return;
-        sheet = force ? name : (sheet === name ? null : name);
-        root.querySelectorAll('[data-panel]').forEach((p) => {
-            p.classList.toggle('is-sheet-open', p.dataset.panel === sheet);
-            if (p.dataset.panel === sheet) p.obFold?.(true);
-        });
-        tabs?.querySelectorAll('[data-sheet]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sheet === sheet)));
-    }
-    const layoutPhone = () => {
-        const on = phone();
-        root.classList.toggle('is-phone', on);
-        if (!tabs) return;
-        tabs.hidden = !on;
-        if (!on) { root.querySelectorAll('[data-panel]').forEach((p) => p.classList.remove('is-sheet-open')); sheet = null; return; }
-        tabs.replaceChildren();
-        root.querySelectorAll('[data-panel]').forEach((p) => {
-            const name = p.dataset.panel;
-            const b = node('button', 'ob-sitac-tab');
-            b.type = 'button';
-            b.dataset.sheet = name;
-            b.setAttribute('aria-pressed', String(sheet === name));
-            b.append(Object.assign(node('i', `fas ${TAB_ICONS[name]}`), { ariaHidden: 'true' }), node('span', '', t[`tab_${name}`]));
-            if (name === 'selection') b.hidden = selected === null;
-            b.addEventListener('click', () => openSheet(name));
-            tabs.append(b);
-        });
+    // ── Phones (S35): the map only; « Résumé » opens a sheet with the names / icons switches,
+    // the engaged means and the frozen situations. A tap on the map closes it.
+    const summaryBtn = root.querySelector('[data-summary]');
+    const showSummary = (open) => {
+        root.classList.toggle('is-summary-open', open);
+        summaryBtn?.setAttribute('aria-expanded', String(open));
+        if (open) root.querySelectorAll('[data-panel]').forEach((p) => p.obFold?.(true));
     };
-    layoutPhone();
-    window.matchMedia('(max-width: 575.98px)').addEventListener('change', layoutPhone);
+    summaryBtn?.addEventListener('click', () => showSummary(!root.classList.contains('is-summary-open')));
+    const syncShow = () => root.querySelectorAll('[data-summary-toggle]').forEach((b) => b.setAttribute('aria-pressed', String(tac.show[b.dataset.summaryToggle] !== false)));
+    root.querySelectorAll('[data-summary-toggle]').forEach((b) => b.addEventListener('click', () => {
+        root.querySelector(`[data-tacmap-toggle="${CSS.escape(b.dataset.summaryToggle)}"]`)?.click();
+        syncShow();
+    }));
+    syncShow();
+    if (small) {
+        root.classList.add('is-phone');
+        map.on('click', () => showSummary(false));
+    }
 
     // ── Full screen (this page; on the desk the window's title bar does it) ─────
     const fsBtn = root.querySelector('[data-fullscreen]');
@@ -880,7 +870,7 @@ if (root && mapEl) {
             map.jumpTo({ center: [board.view.center[1], board.view.center[0]], zoom: board.view.zoom });
         }
     };
-    root.querySelector('[data-center]')?.addEventListener('click', () => { localStorage.removeItem(centerKey); fit(); });
+    root.querySelectorAll('[data-center]').forEach((b) => b.addEventListener('click', () => { localStorage.removeItem(centerKey); fit(); }));
     map.on('moveend', () => {
         if (!positioned) return;
         const c = map.getCenter();

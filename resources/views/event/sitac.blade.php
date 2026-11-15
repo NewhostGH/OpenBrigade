@@ -40,10 +40,14 @@
             <button type="button" class="btn btn-sm ob-sitac-tool" data-tool-cancel hidden><i class="fas fa-times me-1" aria-hidden="true"></i>{{ __('sitac.cancel') }}</button>
         </div>
     @endif
+    {{-- Phones: recentre on the drawing, under the back arrow (the stencil's own button is not there). --}}
+    <button type="button" class="ob-sitac-recenter" data-center title="{{ __('sitac.center') }}"><i class="fas fa-crosshairs" aria-hidden="true"></i><span class="visually-hidden">{{ __('sitac.center') }}</span></button>
+    {{-- Phones: the map covers the screen, this arrow goes back to the activity (on the desk: puts the window back). --}}
+    <a class="ob-sitac-back" href="{{ route('event.show', $event->E_CODE) }}" target="_top" data-back title="{{ __('sitac.back') }}"><i class="fas fa-arrow-left" aria-hidden="true"></i><span class="visually-hidden">{{ __('sitac.back') }}</span></a>
     <p class="ob-sitac-hint" data-hint role="status">{{ $canEdit ? __('sitac.help_edit') : __('sitac.help_view') }}</p>
 
-    {{-- Phones: one tab per panel, each opens as a bottom sheet (js/ob-sitac.js). --}}
-    <nav class="ob-sitac-tabs" aria-label="{{ __('sitac.title') }}" data-sheet-tabs hidden></nav>
+    {{-- Phones (S35): one button opens the summary sheet (the right-hand dock). --}}
+    <button type="button" class="ob-sitac-summary-btn" data-summary aria-expanded="false" aria-controls="sitacSummary"><i class="fas fa-list-ul me-1" aria-hidden="true"></i>{{ __('sitac.summary') }}</button>
 
     <div class="ob-sitac-dock ob-sitac-dock-left">
         @if ($canEdit)
@@ -69,7 +73,17 @@
         @endif
     </div>
 
-    <div class="ob-sitac-dock ob-sitac-dock-right">
+    <div class="ob-sitac-dock ob-sitac-dock-right" id="sitacSummary">
+        {{-- Phones: the map's names and icons switches sit at the top of the summary. --}}
+        <section class="ob-sitac-panel ob-sitac-summary-show" aria-labelledby="sitacShowTitle">
+            <div class="ob-sitac-panel-body">
+                <div class="small fw-bold mb-1" id="sitacShowTitle">{{ __('sitac.summary_show') }}</div>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-sm ob-sitac-tool flex-fill" data-summary-toggle="labels" aria-pressed="true"><i class="fas fa-font me-1" aria-hidden="true"></i>{{ __('components.tacmap_labels') }}</button>
+                    <button type="button" class="btn btn-sm ob-sitac-tool flex-fill" data-summary-toggle="icons" aria-pressed="true"><i class="fas fa-icons me-1" aria-hidden="true"></i>{{ __('components.tacmap_icons') }}</button>
+                </div>
+            </div>
+        </section>
         @if ($canEdit)
             <section class="ob-sitac-panel ob-sitac-selection" data-panel="selection" aria-labelledby="sitacSelTitle" hidden data-selection-panel>
                 <header class="ob-sitac-panel-head">

@@ -407,117 +407,165 @@
         }
     }
 
-    /* ── Phones: the map first; a tab bar at the bottom, one sheet at a time ── */
-    .ob-sitac-tabs {
-        position: absolute;
-        right: 0.5rem;
-        bottom: 0.5rem;
-        left: 0.5rem;
-        z-index: 7;
-        display: flex;
-        gap: 0.3rem;
-    }
-
-    .ob-sitac-tabs[hidden] {
+    /* ── Phones (S35): the map alone on the screen ── */
+    .ob-sitac-back,
+    .ob-sitac-recenter,
+    .ob-sitac-summary-btn,
+    .ob-sitac-summary-show {
         display: none;
-    }
-
-    .ob-sitac-tab {
-        display: flex;
-        min-height: 2.9rem;
-        flex: 1;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 0.1rem;
-        padding: 0.2rem;
-        border: 1px solid var(--ob-mapcase-edge);
-        border-radius: 6px;
-        background: var(--ob-fieldcard-head);
-        box-shadow: 0 2px 6px var(--ob-drop);
-        color: var(--ob-fieldcard-head-ink);
-        font-size: 0.68rem;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-    }
-
-    .ob-sitac-tab[hidden] {
-        display: none;
-    }
-
-    .ob-sitac-tab[aria-pressed="true"] {
-        background: var(--ob-fieldcard);
-        color: var(--ob-fieldcard-ink);
     }
 
     @media (width < 576px) {
+        /* The map covers the whole screen, above the app's bars; no case around it. */
         .ob-sitac-board {
-            height: calc(100dvh - 5.5rem);
-            margin: 0.25rem;
-            padding: 0.35rem;
-        }
-
-        .ob-in-desk .ob-sitac-board {
+            position: fixed;
+            inset: 0;
+            z-index: 1050;
+            height: 100dvh;
+            min-height: 0;
             margin: 0;
+            padding: 0;
+            border-radius: 0;
+            box-shadow: none;
         }
 
-        /* Base switch: icons only, top centre. */
+        .ob-sitac-board .ob-tacmap-table,
+        .ob-sitac-board .ob-tacmap-canvas {
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .ob-sitac-board::before,
+        .ob-sitac-board .ob-tacmap-table::before {
+            display: none;
+        }
+
+        /* On the map: the back arrow top right; at the bottom the base switch and « Résumé ». */
+        .ob-sitac-board .ob-tacmap-bar,
+        .ob-in-desk .ob-sitac-board .ob-tacmap-bar {
+            top: auto;
+            bottom: 2.4rem;
+            left: 0.6rem;
+            display: flex;
+            translate: none;
+        }
+
+        .ob-sitac-board .ob-tacmap-bar > :not(:first-child),
+        .ob-sitac-board .maplibregl-ctrl-top-right {
+            display: none;
+        }
+
         .ob-sitac-board .ob-tacmap-base-text {
             display: none;
         }
 
-        .ob-sitac-board .ob-tacmap-bar {
-            top: 0.6rem;
-        }
-
         .ob-sitac-board .ob-tacmap-base {
-            padding: 0.3rem 0.55rem;
+            padding: 0.4rem 0.7rem;
         }
 
-        /* Panels become bottom sheets above the tab bar, opened one at a time. */
-        .ob-sitac-dock {
-            display: contents;
-        }
-
-        .ob-sitac-panel {
+        .ob-sitac-back,
+        .ob-sitac-recenter {
             position: absolute;
-            right: 0.5rem;
-            bottom: 3.9rem;
-            left: 0.5rem;
+            top: 0.6rem;
+            right: 0.6rem;
+            z-index: 6;
+            display: flex;
+            width: 2.6rem;
+            height: 2.6rem;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--ob-steel-edge);
+            border-radius: var(--ob-radius-sm);
+            background: var(--ob-steel-front);
+            box-shadow: 0 2px 6px var(--ob-drop);
+            color: var(--ob-steel-ink);
+        }
+
+        .ob-sitac-recenter {
+            top: 3.8rem;
+        }
+
+        /* « Résumé » at the bottom opens the right-hand dock as one sheet. */
+        .ob-sitac-summary-btn {
+            position: absolute;
+            right: 0.6rem;
+            bottom: 2.4rem;
+            z-index: 7;
+            display: block;
+            min-height: 2.6rem;
+            padding: 0.3rem 1rem;
+            border: 1px solid var(--ob-mapcase-edge);
+            border-radius: 6px;
+            background: var(--ob-fieldcard-head);
+            box-shadow: 0 2px 6px var(--ob-drop);
+            color: var(--ob-fieldcard-head-ink);
+            font-size: var(--font-size-sm);
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .ob-sitac-dock-left {
+            display: none;
+        }
+
+        /* The summary is one field card: its parts are sections of it, not cards of their own. */
+        .ob-sitac-dock-right {
+            position: absolute;
+            inset: auto 0.5rem 5.6rem;
             z-index: 6;
             display: none;
-            max-height: 58%;
+            width: auto;
+            max-height: 65%;
+            flex-direction: column;
+            gap: 0;
+            overflow-y: auto;
+            border: 1px solid var(--ob-mapcase-edge);
+            border-radius: 6px;
+            background: var(--ob-fieldcard);
+            box-shadow: 0 4px 10px var(--ob-drop);
+            pointer-events: auto;
         }
 
-        .ob-sitac-panel.is-sheet-open:not([hidden]) {
+        .ob-sitac-dock-right .ob-sitac-panel {
+            flex: none;
+            border: 0;
+            border-radius: 0;
+            background: none;
+            box-shadow: none;
+        }
+
+        .ob-sitac-dock-right .ob-sitac-panel + .ob-sitac-panel {
+            border-top: 1px solid var(--ob-mapcase-edge);
+        }
+
+        .ob-sitac-dock-right .ob-sitac-panel-toggle {
+            padding: 0.5rem 0.6rem 0;
+            border-radius: 0;
+            background: none;
+            color: var(--ob-fieldcard-ink);
+            pointer-events: none;
+        }
+
+        .ob-sitac-dock-right .ob-sitac-panel-toggle::after {
+            content: none;
+        }
+
+        .ob-sitac-dock-right .ob-sitac-panel-body {
+            display: block;
+            overflow: visible;
+        }
+
+        .is-summary-open .ob-sitac-dock-right {
             display: flex;
         }
 
-        .ob-sitac-panel-head {
-            display: none;
-        }
-
-        .ob-sitac-panel-body {
-            flex: 1;
-        }
-
-        .ob-sitac-grid {
-            grid-template-columns: repeat(3, 1fr);
+        .ob-sitac-summary-show {
+            display: flex;
         }
 
         .ob-sitac-hint {
             display: none;
-        }
-
-        .ob-sitac-drawbar {
-            top: 3.6rem;
-            bottom: auto;
-        }
-
-        /* Map controls (zoom) clear the base switch. */
-        .ob-sitac-board .maplibregl-ctrl-top-right {
-            top: 2.6rem;
         }
     }
 
