@@ -114,6 +114,8 @@ app/
   | `SectionRoleService`     | Section responsables: holders of organigramme roles (`ob_user_assignment`) per section, candidates, assign/revoke                           |
   | `PreferenceService`      | Member preferences (`personnel_preferences`, `P_FAVORITE_SECTION`): section order, dashboard (set from Personnaliser), favorite section, theme (17) and sidebar rail (18) saved by `UiPreferenceController` (`POST /preferences/ui`) |
   | `StatisticsDashboardService` | Napkin figures of a section and year (statistics page and home widget `napkin`); top participants follow the dashboard « number of items » choice |
+  | `AnnualReportService` | Bilan annuel: the three worksheets of a section set and a year as blocks (`heading`, `kpis`, `chart`, `table`); labels in `lang/fr/bilan.php` |
+  | `AnnualReportPdfService` | The same blocks as a real PDF through `PdfService::html()` (route `statistics.annual-report.pdf`) |
   | `StatisticsHealthService` | Dashboard napkin indicators of a section (team, participation, fill rate, skills, fleet, stock, dues, what waits for a decision) |
   | `PdfService`             | Server PDF engine (tc-lib-pdf): HTML or ruled table → PDF bytes, `compose()` for free drawing (any format, e.g. A3), download response; `TableExportService::toPdf()` for lists |
   | `PlanningSheetPdfService` | Disponibilités (week) and Repos (month) as ruled PDF tables with period codes |
