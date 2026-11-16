@@ -230,6 +230,25 @@
         font-weight: 600;
     }
 
+    /* Consignes / actualités: the cork board is the widget, edge to edge under the title strip. */
+    .ob-dash-cork {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .ob-dash-cork-body {
+        flex: 1;
+        padding: 0;
+    }
+
+    .ob-dash-cork .ob-noticeboard {
+        height: 100%;
+        margin: 0;
+        border-width: 0.6rem;
+        border-radius: 0;
+        box-shadow: inset 0 0 12px var(--ob-drop);
+    }
+
     .ob-dash-info-body {
         color: var(--ob-muted);
         font-size: var(--font-size-xs);

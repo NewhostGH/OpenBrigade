@@ -1045,5 +1045,27 @@ class DemoScenarioSeeder extends Seeder
                 'M_DUREE' => $days, 'M_TYPE' => 'consigne', 'TM_ID' => $kind,
             ]);
         }
+
+        // General chat: a short exchange between several members, so the diary has answers to show.
+        $talk = [
+            ['chef.drome', 'Bonjour à tous, la maraude de ce soir est maintenue, départ 19 h au centre.'],
+            ['log.drome', 'Le véhicule VPSP est prêt, plein fait et sacs vérifiés.'],
+            ['chef.valence', 'Parfait. Les stagiaires PSE1 arrivent à 18 h 30, qui les accueille ?'],
+            ['secretariat.vr', 'Je m\'en charge, les convocations sont parties ce matin.'],
+            ['chef.drome', 'Merci. Pensez à signaler toute absence avant 17 h.'],
+            ['log.drome', 'Il nous manque deux couvertures de survie, je commande demain.'],
+            ['chef.valence', 'Noté, je passe en prendre une boîte au dépôt en venant.'],
+        ];
+        DB::table('chat')->whereIn('P_ID', array_values($this->accounts))->delete();
+        $at = now()->subHours(2);
+        foreach ($talk as $i => [$author, $text]) {
+            if (! isset($this->accounts[$author])) {
+                continue;
+            }
+            DB::table('chat')->insert([
+                'P_ID' => $this->accounts[$author], 'C_MSG' => $text, 'C_DATE' => $at->copy()->addMinutes($i * 9),
+                'C_COLOR' => '#000000', 'C_ROOM' => 'all',
+            ]);
+        }
     }
 }

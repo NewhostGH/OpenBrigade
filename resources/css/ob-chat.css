@@ -1,0 +1,472 @@
+/*
+ * Chat: a diary lying on its leather cover. Summary spread (contents / new conversation) and
+ * conversation spread (my words left, the answers right), handwritten on ruled pages.
+ * Rules are every 1.9rem: everything on a page has that line height so the lines stay aligned.
+ */
+@layer pages {
+    .ob-tome {
+        --ob-line: 1.9rem;
+        --ob-margin-x: 2.6rem;
+
+        display: flex;
+        flex-direction: column;
+        height: calc(100dvh - 9.5rem);
+        min-height: 28rem;
+        container-type: size;
+        padding: 0 0 2rem;
+    }
+
+    /* The cover: stitched leather around the paper block. */
+    .ob-tome-cover {
+        position: relative;
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+        padding: 0.5rem 1.6rem 0.7rem;
+        border-radius: 4px;
+        background: var(--ob-leather-red);
+        box-shadow:
+            inset 0 0 0 1px var(--ob-drop),
+            inset 0 0 28px var(--ob-drop),
+            0 18px 28px -14px var(--ob-drop);
+    }
+
+    /* The paper block: stacked page edges below and on both sides give it thickness. */
+    .ob-tome-block {
+        position: relative;
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+        border-radius: 3px;
+        background: var(--ob-sheet-bg);
+        box-shadow:
+            2px 1px 0 var(--ob-sheet-under-1),
+            -2px 1px 0 var(--ob-sheet-under-1),
+            4px 2px 0 var(--ob-sheet-under-2),
+            -4px 2px 0 var(--ob-sheet-under-2),
+            6px 3px 0 var(--ob-sheet-under-1),
+            -6px 3px 0 var(--ob-sheet-under-1),
+            8px 4px 0 var(--ob-sheet-under-2),
+            -8px 4px 0 var(--ob-sheet-under-2),
+            10px 5px 0 var(--ob-sheet-under-1),
+            -10px 5px 0 var(--ob-sheet-under-1),
+            0 8px 12px -4px var(--ob-drop);
+        color: var(--ob-sheet-text);
+        font-family: var(--ob-font-hand);
+        font-size: 1.3rem;
+        line-height: var(--ob-line);
+    }
+
+    /* Top bar: back to the summary, and who is on the page. */
+    .ob-tome-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 2.4rem;
+        padding: 0 1rem;
+        border-bottom: 2px double var(--ob-sheet-ink);
+        color: var(--ob-sheet-ink);
+    }
+
+    .ob-tome-bar[hidden] {
+        display: none;
+    }
+
+    .ob-tome-back {
+        padding: 0 0.6rem;
+        border: 1px solid var(--ob-sheet-ink);
+        border-radius: 3px;
+        background: transparent;
+        color: var(--ob-sheet-ink);
+        font: inherit;
+        line-height: 1.6rem;
+    }
+
+    .ob-tome-back:hover {
+        background: var(--ob-sheet-rule);
+    }
+
+    .ob-tome-online {
+        font-size: 1.05rem;
+    }
+
+    /* A spread: two pages side by side, the crease shaded down the middle. */
+    .ob-tome-spread {
+        position: relative;
+        display: grid;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden auto;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    /* Crease shading with the thread stitched down the middle. */
+    .ob-tome-spread::after {
+        position: absolute;
+        inset: 0;
+        background:
+            repeating-linear-gradient(
+                180deg,
+                var(--ob-sheet-ink) 0 0.6rem,
+                transparent 0.6rem 1.1rem
+            ),
+            linear-gradient(
+                90deg,
+                transparent calc(50% - 2rem),
+                color-mix(in srgb, var(--ob-drop) 70%, transparent) 50%,
+                transparent calc(50% + 2rem)
+            );
+        background-position: 50% 0, 0 0;
+        background-repeat: no-repeat;
+        background-size: 2px 100%, 100% 100%;
+        content: "";
+        pointer-events: none;
+    }
+
+    .ob-tome-spread[hidden] {
+        display: none;
+    }
+
+    .ob-tome-page {
+        padding: 0 1.2rem 0 var(--ob-margin-x);
+        background:
+            linear-gradient(
+                90deg,
+                transparent calc(var(--ob-margin-x) - 0.5rem),
+                var(--ob-red-ink) calc(var(--ob-margin-x) - 0.5rem) calc(var(--ob-margin-x) - 0.5rem + 1px),
+                transparent calc(var(--ob-margin-x) - 0.5rem + 1px)
+            ),
+            repeating-linear-gradient(
+                var(--ob-sheet-bg) 0 calc(var(--ob-line) - 1px),
+                var(--ob-sheet-rule) calc(var(--ob-line) - 1px) var(--ob-line)
+            );
+    }
+
+    .ob-tome-heading {
+        margin: 0;
+        color: var(--ob-sheet-ink);
+        font: inherit;
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: var(--ob-line);
+    }
+
+    /* Contents: label, dotted leader, unread count like a page number. */
+    .ob-toc-title {
+        margin: 0;
+        color: var(--ob-sheet-ink);
+        font: inherit;
+        font-size: 1.1rem;
+        font-variant: small-caps;
+        line-height: var(--ob-line);
+    }
+
+    .ob-toc-row {
+        display: flex;
+        align-items: baseline;
+        gap: 0.4rem;
+        width: 100%;
+        height: var(--ob-line);
+        padding: 0;
+        overflow: hidden;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        line-height: var(--ob-line);
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .ob-toc-row:hover .ob-toc-label {
+        text-decoration: underline;
+    }
+
+    .ob-toc-row:focus-visible {
+        outline: 2px solid var(--ob-sheet-ink);
+        outline-offset: -2px;
+    }
+
+    .ob-toc-label {
+        padding-right: 0.25rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .ob-toc-dots {
+        flex: 1;
+        min-width: 1rem;
+        border-bottom: 2px dotted var(--ob-sheet-ink);
+        opacity: 0.5;
+    }
+
+    .ob-toc-n {
+        min-width: 1.6rem;
+        padding: 0 0.3rem;
+        border: 2px solid var(--ob-red-ink);
+        border-radius: 50%;
+        color: var(--ob-red-ink);
+        font-weight: 700;
+        line-height: 1.4rem;
+        text-align: center;
+    }
+
+    .ob-toc-empty {
+        margin: 0;
+        color: var(--ob-sheet-ink);
+        font-style: italic;
+        line-height: var(--ob-line);
+    }
+
+    /* Conversation: heads on the first line, the log under it, the writing line at the bottom. */
+    .ob-tome-room {
+        grid-template-rows: auto minmax(0, 1fr) auto auto;
+        overflow: hidden;
+    }
+
+    .ob-tome-heads {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: 1fr 1fr;
+        background: var(--ob-sheet-bg);
+    }
+
+    .ob-tome-heads > * {
+        padding: 0 1.2rem 0 var(--ob-margin-x);
+    }
+
+    .ob-diary {
+        grid-column: 1 / -1;
+        min-height: 0;
+        overflow: hidden auto;
+        background:
+            linear-gradient(
+                90deg,
+                transparent calc(var(--ob-margin-x) - 0.5rem),
+                var(--ob-red-ink) calc(var(--ob-margin-x) - 0.5rem) calc(var(--ob-margin-x) - 0.5rem + 1px),
+                transparent calc(var(--ob-margin-x) - 0.5rem + 1px) calc(50% + var(--ob-margin-x) - 0.5rem),
+                var(--ob-red-ink) calc(50% + var(--ob-margin-x) - 0.5rem) calc(50% + var(--ob-margin-x) - 0.5rem + 1px),
+                transparent calc(50% + var(--ob-margin-x) - 0.5rem + 1px)
+            ),
+            repeating-linear-gradient(
+                var(--ob-sheet-bg) 0 calc(var(--ob-line) - 1px),
+                var(--ob-sheet-rule) calc(var(--ob-line) - 1px) var(--ob-line)
+            );
+        background-attachment: local;
+        line-height: var(--ob-line);
+    }
+
+    /* Mine on the left page, the answers on the right page, one entry per row. */
+    .ob-diary-entry {
+        width: 50%;
+        padding: 0 1.2rem 0 var(--ob-margin-x);
+        overflow-wrap: anywhere;
+    }
+
+    .ob-diary-entry:not(.is-mine) {
+        margin-left: 50%;
+    }
+
+    .ob-diary-head {
+        color: var(--ob-sheet-ink);
+        font-size: 1.05rem;
+        font-variant: small-caps;
+    }
+
+    .ob-diary-text {
+        white-space: pre-wrap;
+    }
+
+    .ob-diary-empty {
+        margin: 0;
+        padding-left: var(--ob-margin-x);
+        color: var(--ob-sheet-ink);
+        font-style: italic;
+    }
+
+    .ob-diary-del {
+        margin-left: 0.5rem;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--ob-red-ink);
+        font-size: 0.9rem;
+    }
+
+    .ob-diary-form {
+        display: flex;
+        padding: 0.5rem 1.2rem 0.6rem var(--ob-margin-x);
+        border-top: 2px solid var(--ob-sheet-ink);
+        background: var(--ob-sheet-bg);
+    }
+
+    /* Under the right page: the send button level with the help tip, apart from the input. */
+    .ob-diary-foot {
+        display: flex;
+        grid-column: 2;
+        grid-row: 4;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.5rem 1.2rem 0.6rem var(--ob-margin-x);
+        border-top: 2px solid var(--ob-sheet-ink);
+        background: var(--ob-sheet-bg);
+    }
+
+    .ob-diary-send-row {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    .ob-diary-count {
+        color: var(--ob-sheet-ink);
+        font-size: 1.05rem;
+    }
+
+    .ob-diary-compose {
+        resize: none;
+        min-height: 3.2rem;
+        padding: 0.3rem 0.7rem;
+        border: 1px solid var(--ob-clip-metal);
+        border-radius: 3px;
+        background: var(--ob-sheet-under-1);
+        font-size: 1.5rem;
+    }
+
+    .ob-diary-input {
+        flex: 1;
+        width: 100%;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        border-bottom: 1px dashed var(--ob-sheet-ink);
+        background: transparent;
+        color: var(--ob-sheet-text);
+        font: inherit;
+        line-height: var(--ob-line);
+    }
+
+    .ob-diary-input:focus-visible {
+        outline: 2px solid var(--ob-sheet-ink);
+        outline-offset: 2px;
+    }
+
+    .ob-diary-send {
+        padding: 0 0.9rem;
+        border: 0;
+        border-radius: 3px;
+        background: var(--ob-sheet-ink);
+        color: var(--ob-sheet-bg);
+        font: inherit;
+        font-weight: 700;
+        line-height: 1.6rem;
+    }
+
+    .ob-diary-help {
+        margin: 0;
+        color: var(--ob-sheet-ink);
+        font-size: 1rem;
+        line-height: 1.4rem;
+    }
+
+    .ob-tome-room > .ob-diary-form {
+        grid-column: 1;
+        grid-row: 4;
+    }
+
+    /* A phone shows one page: summary pages stack, entries use the full width. */
+    @container (width < 700px) {
+        .ob-tome-cover {
+            padding: 1.5rem 0.8rem 0.7rem;
+        }
+
+        /* A clip holding the sheets to the board: its jaws bite into the paper below the cover edge. */
+        .ob-tome-cover::before {
+            position: absolute;
+            top: -0.7rem;
+            left: 50%;
+            z-index: 2;
+            width: 5rem;
+            height: 3.4rem;
+            border-radius: 6px 6px 4px 4px;
+            background:
+                linear-gradient(var(--ob-drop) 0 0) 0 2.45rem / 100% 2px no-repeat,
+                linear-gradient(var(--ob-sheet-bg), var(--ob-clip-metal) 30%, var(--ob-clip-metal));
+            box-shadow: 0 2px 3px var(--ob-drop), 0 6px 6px -2px var(--ob-drop);
+            content: "";
+            translate: -50% 0;
+        }
+
+        .ob-tome-spread,
+        .ob-tome-heads {
+            grid-template-columns: 1fr;
+        }
+
+        .ob-tome-heads > :last-child {
+            display: none;
+        }
+
+        .ob-tome-spread::after {
+            display: none;
+        }
+
+        /* One page: the button above the input, the tip below it. */
+        .ob-diary-foot {
+            display: contents;
+        }
+
+        .ob-diary-send-row {
+            grid-column: 1;
+            grid-row: auto;
+            order: 3;
+            padding: 0.5rem 1.2rem 0 var(--ob-margin-x);
+            border-top: 2px solid var(--ob-sheet-ink);
+            background: var(--ob-sheet-bg);
+            justify-content: flex-end;
+        }
+
+        .ob-tome-room > .ob-diary-form {
+            grid-column: 1;
+            grid-row: auto;
+            order: 4;
+            border-top: 0;
+        }
+
+        .ob-diary-help {
+            grid-column: 1;
+            order: 5;
+            padding: 0 1.2rem 0.5rem var(--ob-margin-x);
+            background: var(--ob-sheet-bg);
+        }
+
+        .ob-diary {
+            background:
+                linear-gradient(
+                    90deg,
+                    transparent calc(var(--ob-margin-x) - 0.5rem),
+                    var(--ob-red-ink) calc(var(--ob-margin-x) - 0.5rem) calc(var(--ob-margin-x) - 0.5rem + 1px),
+                    transparent calc(var(--ob-margin-x) - 0.5rem + 1px)
+                ),
+                repeating-linear-gradient(
+                    var(--ob-sheet-bg) 0 calc(var(--ob-line) - 1px),
+                    var(--ob-sheet-rule) calc(var(--ob-line) - 1px) var(--ob-line)
+                );
+            background-attachment: local;
+        }
+
+        .ob-diary-entry {
+            width: auto;
+        }
+
+        .ob-diary-entry:not(.is-mine) {
+            margin-left: 0;
+        }
+
+        .ob-diary-entry.is-mine {
+            padding-left: calc(var(--ob-margin-x) + 1.5rem);
+        }
+    }
+}

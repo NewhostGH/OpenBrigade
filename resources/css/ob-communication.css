@@ -373,4 +373,64 @@
         padding-inline: 1rem;
     }
 }
+
+    /* ── Actualités: notes pinned on the cork ─────────────────────────── */
+    .ob-news-note {
+        max-width: none;
+    }
+
+    .ob-news-note.is-expired {
+        opacity: .75;
+    }
+
+    .ob-news-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .35rem;
+        font-size: var(--font-size-xs);
+    }
+
+    .ob-news-body {
+        margin-top: .4rem;
+        font-size: var(--font-size-sm);
+    }
+
+    .ob-news-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: .4rem;
+        margin-top: .4rem;
+    }
+
+    .ob-news-actions form {
+        display: flex;
+        margin: 0;
+    }
+
+    /* Edit and delete: the same small paper tab with a metal edge. */
+    .ob-news-btn {
+        display: inline-grid;
+        place-items: center;
+        width: 1.9rem;
+        height: 1.9rem;
+        padding: 0;
+        border: 1px solid var(--ob-clip-metal);
+        border-radius: 3px;
+        background: var(--ob-sheet-bg);
+        box-shadow: 0 1px 1px var(--ob-drop);
+        color: var(--ob-sheet-ink);
+        font-size: var(--font-size-sm);
+        line-height: 1;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .ob-news-btn.is-danger {
+        color: var(--ob-red-ink);
+    }
+
+    .ob-news-btn:hover {
+        border-color: var(--ob-sheet-ink);
+    }
 }

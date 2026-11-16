@@ -45,43 +45,41 @@
     @if($items->isEmpty())
         <div class="text-muted fst-italic p-3">{{ __('message.empty') }}</div>
     @else
+        <div class="ob-noticeboard ob-noticeboard-stack">
         @foreach($items as $msg)
-            <div class="ob-widget-card mb-3" @if(! $msg->current) style="opacity:.6" @endif>
-                <div class="ob-widget-card-header">
-                    <div class="ob-widget-card-title">
-                        <i class="fas fa-{{ $msg->TM_ICON ?: ($msg->M_TYPE === 'consigne' ? 'clipboard-list' : 'newspaper') }} fa-sm" @if($msg->TM_COLOR) style="color:{{ $msg->TM_COLOR }}" @endif></i>
-                        {{ $msg->M_OBJET ?: __('message.no_subject') }}
-                        @if(! $msg->current)<span class="ob-badge ob-badge-archive ms-1">{{ __('message.board_expired') }}</span>@endif
-                    </div>
-                    <div class="d-flex align-items-center gap-2" style="font-size:var(--font-size-xs);color:var(--ob-muted)">
-                        <span>
-                            {{ $msg->author ?? __('common.empty_value') }}
-                            @if($msg->S_CODE) · {{ $msg->S_CODE }} @endif
-                            &mdash;
-                            {{ $msg->M_DATE ? \Carbon\Carbon::parse($msg->M_DATE)->locale('fr')->isoFormat('D MMM YYYY') : '' }}
-                            @if((int) $msg->M_DUREE > 0)
-                                ({{ __('message.board_until', ['date' => \Carbon\Carbon::parse($msg->M_DATE)->addDays((int) $msg->M_DUREE)->format('d/m/Y')]) }})
-                            @endif
-                        </span>
-                        @if($msg->editable)
-                            <a href="{{ route('message.edit', $msg->M_ID) }}" class="btn btn-xs btn-light py-0 px-1" aria-label="{{ __('message.board_edit') }}"><i class="fas fa-edit"></i></a>
-                            <form method="POST" action="{{ route('message.destroy', $msg->M_ID) }}" data-confirm="{{ __('message.board_delete_confirm', ['title' => $msg->M_OBJET]) }}">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger" aria-label="{{ __('common.delete') }}"><i class="fas fa-trash"></i></button>
-                            </form>
-                        @endif
-                    </div>
+            <x-ob-note :title="$msg->M_OBJET ?: __('message.no_subject')" @class(['ob-news-note', 'is-expired' => ! $msg->current])>
+                <div class="ob-news-meta">
+                    <i class="fas fa-{{ $msg->TM_ICON ?: ($msg->M_TYPE === 'consigne' ? 'clipboard-list' : 'newspaper') }} fa-sm" aria-hidden="true"></i>
+                    {{ $msg->author ?? __('common.empty_value') }}
+                    @if($msg->S_CODE) · {{ $msg->S_CODE }} @endif
+                    &mdash;
+                    {{ $msg->M_DATE ? \Carbon\Carbon::parse($msg->M_DATE)->locale('fr')->isoFormat('D MMM YYYY') : '' }}
+                    @if((int) $msg->M_DUREE > 0)
+                        ({{ __('message.board_until', ['date' => \Carbon\Carbon::parse($msg->M_DATE)->addDays((int) $msg->M_DUREE)->format('d/m/Y')]) }})
+                    @endif
+                    @if((int) $msg->TM_ID === 2)<x-ob-stamp>{{ __('message.board_urgent') }}</x-ob-stamp>@endif
+                    @if(! $msg->current)<span class="ob-badge ob-badge-archive ms-1">{{ __('message.board_expired') }}</span>@endif
                 </div>
                 @if($msg->M_TEXTE || $msg->M_FILE)
-                    <div class="ob-widget-card-body" style="font-size:var(--font-size-sm)">
+                    <div class="ob-news-body">
                         {!! \App\Support\Notifications\EmailHtmlSanitizer::clean($msg->M_TEXTE) !!}
                         @if($msg->M_FILE)
-                            <div class="mt-2"><a href="{{ route('message.file', $msg->M_ID) }}"><i class="fas fa-paperclip me-1"></i>{{ __('message.board_attachment') }} : {{ $msg->M_FILE }}</a></div>
+                            <div class="mt-2"><a href="{{ route('message.file', $msg->M_ID) }}"><i class="fas fa-paperclip me-1" aria-hidden="true"></i>{{ __('message.board_attachment') }} : {{ $msg->M_FILE }}</a></div>
                         @endif
                     </div>
                 @endif
-            </div>
+                @if($msg->editable)
+                    <div class="ob-news-actions">
+                        <a href="{{ route('message.edit', $msg->M_ID) }}" class="ob-news-btn" title="{{ __('message.board_edit') }}" aria-label="{{ __('message.board_edit') }}"><i class="fas fa-edit" aria-hidden="true"></i></a>
+                        <form method="POST" action="{{ route('message.destroy', $msg->M_ID) }}" data-confirm="{{ __('message.board_delete_confirm', ['title' => $msg->M_OBJET]) }}">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="ob-news-btn is-danger" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}"><i class="fas fa-trash" aria-hidden="true"></i></button>
+                        </form>
+                    </div>
+                @endif
+            </x-ob-note>
         @endforeach
+        </div>
 
         <div class="mt-2">{{ $items->links() }}</div>
     @endif

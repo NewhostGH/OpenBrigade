@@ -25,17 +25,21 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Chat (#121, legacy chat.php / chat_message.php): one room for the whole
- * organisation (permission 51), kept in eBrigade's `chat` table.
+ * Chat (#121, legacy chat.php / chat_message.php): the general room, one room per section of the
+ * member and direct rooms between two members (permission 51), kept in eBrigade's `chat` table
+ * (`C_ROOM`).
  *
  * The page polls for new messages; who has the page open is kept in the cache
  * for a minute. Only the last KEEP messages are kept. Each member's last read
- * message (ob_chat_read) gives the unread counter of the navbar. Holders of
+ * message per room (ob_chat_room_read) gives the unread counter of the navbar. Holders of
  * permission 62 can be told of each message by e-mail (event chat.message).
  */
 class ChatService
 {
     public const KEEP = 200;
+
+    /** Longest message, in characters (line breaks allowed). */
+    public const MAX = 140;
 
     private const PRESENCE_KEY = 'chat.presence';
 
@@ -46,14 +50,47 @@ class ChatService
     public function __construct(private readonly NotificationEngine $engine) {}
 
     /**
-     * Messages after $afterId (the last KEEP when 0), oldest first.
+     * Resolve a room key sent by the page (`all`, `s<section>`, `d<member>`) into the stored room,
+     * or null when the member may not use it: sections need membership, a direct room needs an
+     * existing other member. A direct room is stored as `d<low>-<high>` so both sides share it.
+     */
+    public function room(User $user, string $key): ?string
+    {
+        $me = (int) $user->P_ID;
+        if ($key === 'all') {
+            return 'all';
+        }
+        if (preg_match('/^s(\d+)$/', $key, $m) === 1) {
+            return in_array((int) $m[1], $this->sectionIds($user), true) ? 's'.(int) $m[1] : null;
+        }
+        if (preg_match('/^d(\d+)$/', $key, $m) === 1 && (int) $m[1] !== $me && DB::table('pompier')->where('P_ID', (int) $m[1])->exists()) {
+            return 'd'.min($me, (int) $m[1]).'-'.max($me, (int) $m[1]);
+        }
+
+        return null;
+    }
+
+    /** Sections the member belongs to (home section and memberships). @return list<int> */
+    public function sectionIds(User $user): array
+    {
+        $ids = DB::table('ob_personnel_section')->where('person_id', (int) $user->P_ID)->pluck('section_id')->all();
+        if ($user->P_SECTION !== null) {
+            $ids[] = $user->P_SECTION;
+        }
+
+        return array_values(array_unique(array_map('intval', $ids)));
+    }
+
+    /**
+     * Messages of a room after $afterId (the last KEEP when 0), oldest first.
      *
      * @return list<array{id: int, author: string, mine: bool, own_id: int, text: string, color: string, at: string}>
      */
-    public function messages(User $user, int $afterId = 0): array
+    public function messages(User $user, int $afterId = 0, string $room = 'all'): array
     {
+        $room = $this->room($user, $room) ?? abort(403);
         $rows = DB::table('chat as c')->leftJoin('pompier as p', 'p.P_ID', '=', 'c.P_ID')
-            ->where('c.C_ID', '>', $afterId)->orderByDesc('c.C_ID')->limit(self::KEEP)
+            ->where('c.C_ROOM', $room)->where('c.C_ID', '>', $afterId)->orderByDesc('c.C_ID')->limit(self::KEEP)
             ->get(['c.C_ID', 'c.P_ID', 'c.C_MSG', 'c.C_DATE', 'c.C_COLOR', 'p.P_NOM', 'p.P_PRENOM'])->reverse();
 
         return $rows->map(fn ($r) => [
@@ -67,28 +104,32 @@ class ChatService
         ])->values()->all();
     }
 
-    public function post(User $user, string $text): int
+    public function post(User $user, string $text, string $room = 'all'): int
     {
-        $text = mb_substr(trim(strip_tags($text)), 0, 500);
+        $stored = $this->room($user, $room) ?? abort(403);
+        $text = mb_substr(trim(strip_tags($text)), 0, self::MAX);
         if ($text === '') {
             return 0;
         }
         $id = (int) DB::table('chat')->insertGetId([
-            'P_ID' => (int) $user->P_ID, 'C_MSG' => $text, 'C_DATE' => now(),
+            'P_ID' => (int) $user->P_ID, 'C_MSG' => $text, 'C_DATE' => now(), 'C_ROOM' => $stored,
             'C_COLOR' => self::COLORS[((int) $user->P_ID + (int) date('d')) % count(self::COLORS)],
         ], 'C_ID');
-        // Keep the last KEEP messages only (legacy: maxchatmessages).
-        $floor = DB::table('chat')->orderByDesc('C_ID')->skip(self::KEEP)->value('C_ID');
+        // Keep the last KEEP messages of the room only (legacy: maxchatmessages).
+        $floor = DB::table('chat')->where('C_ROOM', $stored)->orderByDesc('C_ID')->skip(self::KEEP)->value('C_ID');
         if ($floor !== null) {
-            DB::table('chat')->where('C_ID', '<=', $floor)->delete();
+            DB::table('chat')->where('C_ROOM', $stored)->where('C_ID', '<=', $floor)->delete();
         }
-        $this->markRead($user, $id);
+        $this->markRead($user, $id, $room);
 
-        $this->engine->raise('chat.message', (new NotificationContext($user, 'chat', $id))->tags([
-            'chat.auteur' => trim($user->P_PRENOM.' '.mb_strtoupper((string) $user->P_NOM)),
-            'chat.message' => $text,
-            'chat.lien' => route('chat.index'),
-        ])->scope('racine', [0], 0));
+        // E-mail only for the room of the whole organisation: sections and direct rooms stay private.
+        if ($stored === 'all') {
+            $this->engine->raise('chat.message', (new NotificationContext($user, 'chat', $id))->tags([
+                'chat.auteur' => trim($user->P_PRENOM.' '.mb_strtoupper((string) $user->P_NOM)),
+                'chat.message' => $text,
+                'chat.lien' => route('chat.index'),
+            ])->scope('racine', [0], 0));
+        }
 
         return $id;
     }
@@ -100,19 +141,101 @@ class ChatService
         Audit::activity('chat.deleted', ['message' => $id]);
     }
 
-    public function markRead(User $user, int $lastId): void
+    public function markRead(User $user, int $lastId, string $room = 'all'): void
     {
-        $current = (int) DB::table('ob_chat_read')->where('person_id', $user->P_ID)->value('last_id');
+        $stored = $this->room($user, $room) ?? abort(403);
+        $current = (int) DB::table('ob_chat_room_read')->where('person_id', $user->P_ID)->where('room', $stored)->value('last_id');
         if ($lastId > $current) {
-            DB::table('ob_chat_read')->updateOrInsert(['person_id' => (int) $user->P_ID], ['last_id' => $lastId, 'updated_at' => now()]);
+            DB::table('ob_chat_room_read')->updateOrInsert(
+                ['person_id' => (int) $user->P_ID, 'room' => $stored],
+                ['last_id' => $lastId, 'updated_at' => now()],
+            );
         }
+    }
+
+    /** Unread messages per stored room, over every room the member can read. @return array<string, int> */
+    private function unreadByRoom(User $user): array
+    {
+        $me = (int) $user->P_ID;
+        $sections = array_map(fn (int $id) => 's'.$id, $this->sectionIds($user));
+
+        return DB::table('chat as c')
+            ->leftJoin('ob_chat_room_read as r', fn ($j) => $j->on('r.room', '=', 'c.C_ROOM')->where('r.person_id', $me))
+            ->where('c.P_ID', '<>', $me)
+            ->whereRaw('c.C_ID > COALESCE(r.last_id, 0)')
+            ->where(fn ($q) => $q->where('c.C_ROOM', 'all')
+                ->orWhereIn('c.C_ROOM', $sections)
+                ->orWhere('c.C_ROOM', 'like', 'd'.$me.'-%')
+                ->orWhere('c.C_ROOM', 'like', 'd%-'.$me))
+            ->groupBy('c.C_ROOM')->selectRaw('c.C_ROOM as room, COUNT(*) as n')->pluck('n', 'room')
+            ->map(fn ($n) => (int) $n)->all();
     }
 
     public function unread(User $user): int
     {
-        $last = (int) DB::table('ob_chat_read')->where('person_id', $user->P_ID)->value('last_id');
+        return array_sum($this->unreadByRoom($user));
+    }
 
-        return DB::table('chat')->where('C_ID', '>', $last)->where('P_ID', '<>', $user->P_ID)->count();
+    /**
+     * The summary page: the general room, the member's sections and the direct rooms with someone,
+     * each with its unread count and last line.
+     *
+     * @return array{all: array<string, mixed>, sections: list<array<string, mixed>>, direct: list<array<string, mixed>>}
+     */
+    public function rooms(User $user): array
+    {
+        $me = (int) $user->P_ID;
+        $unread = $this->unreadByRoom($user);
+        $last = function (string $room): array {
+            $row = DB::table('chat')->where('C_ROOM', $room)->orderByDesc('C_ID')->first(['C_MSG', 'C_DATE']);
+
+            return ['last' => $row ? mb_substr((string) $row->C_MSG, 0, 60) : '', 'at' => $row ? Carbon::parse($row->C_DATE)->format('d/m H:i') : ''];
+        };
+
+        $sections = DB::table('section')->whereIn('S_ID', $this->sectionIds($user))->orderBy('S_CODE')->get(['S_ID', 'S_CODE', 'S_DESCRIPTION'])
+            ->map(fn ($s) => ['key' => 's'.$s->S_ID, 'label' => trim($s->S_CODE.' '.$s->S_DESCRIPTION), 'unread' => $unread['s'.$s->S_ID] ?? 0] + $last('s'.$s->S_ID))->all();
+
+        $pairs = DB::table('chat')->where(fn ($q) => $q->where('C_ROOM', 'like', 'd'.$me.'-%')->orWhere('C_ROOM', 'like', 'd%-'.$me))
+            ->distinct()->pluck('C_ROOM');
+        $peers = [];
+        foreach ($pairs as $room) {
+            [$low, $high] = array_map('intval', explode('-', substr((string) $room, 1)));
+            $peers[$low === $me ? $high : $low] = (string) $room;
+        }
+        $names = DB::table('pompier')->whereIn('P_ID', array_keys($peers))->get(['P_ID', 'P_NOM', 'P_PRENOM'])->keyBy('P_ID');
+        $direct = [];
+        foreach ($peers as $pid => $room) {
+            $p = $names->get($pid);
+            $direct[] = ['key' => 'd'.$pid, 'label' => $p ? trim($p->P_PRENOM.' '.mb_strtoupper((string) $p->P_NOM)) : '?', 'unread' => $unread[$room] ?? 0] + $last($room);
+        }
+        usort($direct, fn ($a, $b) => strcmp($b['at'], $a['at']) ?: strcmp($a['label'], $b['label']));
+
+        return ['all' => ['key' => 'all', 'unread' => $unread['all'] ?? 0] + $last('all'), 'sections' => $sections, 'direct' => $direct];
+    }
+
+    /**
+     * Who or which section to write to: members by name (not the caller), the caller's sections by code.
+     *
+     * @return list<array{key: string, label: string, kind: string}>
+     */
+    public function search(User $user, string $q): array
+    {
+        $q = trim($q);
+        if (mb_strlen($q) < 2) {
+            return [];
+        }
+        $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $q).'%';
+        $out = DB::table('section')->whereIn('S_ID', $this->sectionIds($user))
+            ->where(fn ($w) => $w->where('S_CODE', 'like', $like)->orWhere('S_DESCRIPTION', 'like', $like))
+            ->orderBy('S_CODE')->limit(5)->get(['S_ID', 'S_CODE', 'S_DESCRIPTION'])
+            ->map(fn ($s) => ['key' => 's'.$s->S_ID, 'label' => trim($s->S_CODE.' '.$s->S_DESCRIPTION), 'kind' => 'section'])->all();
+        $people = DB::table('pompier')->where('P_ID', '<>', (int) $user->P_ID)->where('P_OLD_MEMBER', 0)
+            ->where(fn ($w) => $w->where('P_NOM', 'like', $like)->orWhere('P_PRENOM', 'like', $like)
+                ->orWhereRaw("CONCAT(P_PRENOM, ' ', P_NOM) like ?", [$like]))
+            ->orderBy('P_NOM')->limit(8)->get(['P_ID', 'P_NOM', 'P_PRENOM'])
+            ->map(fn ($p) => ['key' => 'd'.$p->P_ID, 'label' => trim($p->P_PRENOM.' '.mb_strtoupper((string) $p->P_NOM)), 'kind' => 'person'])->all();
+
+        return [...$out, ...$people];
     }
 
     /** Record that the member has the page open; returns who else has it open (last minute). @return list<string> */

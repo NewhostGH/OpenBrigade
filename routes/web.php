@@ -642,6 +642,8 @@ Route::middleware('auth')->group(function () {
     // Chat (#121): one room, permission 51; deleting a message needs 14.
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index')->middleware(['permission:51', 'feature:chat']);
     Route::get('/chat/messages', [ChatController::class, 'messages'])->name('chat.messages')->middleware(['permission:51', 'feature:chat', 'throttle:60,1']);
+    Route::get('/chat/rooms', [ChatController::class, 'rooms'])->name('chat.rooms')->middleware(['permission:51', 'feature:chat', 'throttle:60,1']);
+    Route::get('/chat/search', [ChatController::class, 'search'])->name('chat.search')->middleware(['permission:51', 'feature:chat', 'throttle:60,1']);
     Route::post('/chat/messages', [ChatController::class, 'store'])->name('chat.store')->middleware(['permission:51', 'feature:chat', 'throttle:30,1']);
     Route::delete('/chat/messages/{id}', [ChatController::class, 'destroy'])->whereNumber('id')->name('chat.destroy')->middleware(['permission:51', 'feature:chat']);
     // Files attached to members, vehicles, equipment, activities (#125): rights checked in AttachmentService.

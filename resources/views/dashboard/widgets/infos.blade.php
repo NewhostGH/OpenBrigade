@@ -1,7 +1,7 @@
 {{-- Instructions and news pinned on the board (consignes, actualités). --}}
 @foreach (['consignes' => ['duty.index', 'bullhorn'], 'actualites' => ['news.index', 'newspaper']] as $kind => [$route, $icon])
     @if (! empty($infos[$kind]))
-        <x-ob-card :title="__('dashboard.infos.'.$kind.'_title')" :icon="$icon" body-class="p-2">
+        <x-ob-card :title="__('dashboard.infos.'.$kind.'_title')" :icon="$icon" class="ob-dash-cork" body-class="ob-dash-cork-body">
             <x-slot:actions>
                 <a class="ob-widget-card-link" href="{{ route($route) }}" title="{{ __('dashboard.infos.'.$kind.'_title') }}" aria-label="{{ __('dashboard.infos.'.$kind.'_title') }}">
                     <i class="fas fa-external-link-alt" aria-hidden="true"></i>

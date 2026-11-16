@@ -153,6 +153,10 @@ test('W24 board: news written by a writer reaches the board', async ({ browser }
     await page.fill('textarea[name="text"]', 'Texte de test');
     await page.locator('form[action$="/messages"] button[type="submit"]').click();
     await expect(page.getByText('e2e-actualite').first()).toBeVisible();
+    await page.goto('/news?category=all');
+    await expect(page.locator('.ob-noticeboard .ob-note').first()).toBeVisible();
+    await page.goto('/chat');
+    await expect(page.locator('.ob-tome [data-view="summary"]')).toBeVisible();
     await context.close();
 });
 

@@ -46,6 +46,7 @@ return [
     'board_deleted' => 'Message supprimé.',
     'board_delete_confirm' => 'Supprimer le message « :title » ?',
     'board_expired' => 'Expiré',
+    'board_urgent' => 'Urgent',
     'board_show_expired' => 'Afficher les messages expirés',
     'board_until' => "jusqu'au :date",
     'board_attachment' => 'Pièce jointe',
