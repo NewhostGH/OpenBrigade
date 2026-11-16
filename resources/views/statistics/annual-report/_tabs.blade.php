@@ -1,41 +1,36 @@
 {{--
-Shared tab navigation + year selector + print button for bilan pages.
-Required variables: $year, $years, $activeTab ('generalites' | 'activites' | 'formations')
+Title block + sheet tabs of the bilan worksheet.
+Required variables: $year, $years, $section, $activeTab ('generalites' | 'activites' | 'formations')
 --}}
-<div class="ob-toolbar mx-3 mt-3">
-    <div class="ob-toolbar-title">
+@php
+    $sheets = [
+        'generalites' => ['route' => 'statistics.annual-report.overview', 'icon' => 'users', 'label' => __('statistics.tab_generalites')],
+        'activites' => ['route' => 'statistics.annual-report.activities', 'icon' => 'fire', 'label' => __('statistics.tab_activites')],
+        'formations' => ['route' => 'statistics.annual-report.training', 'icon' => 'graduation-cap', 'label' => __('statistics.tab_formations')],
+    ];
+@endphp
+<div class="ob-sheet-title">
+    <div class="ob-sheet-title-main">
+        <span class="ob-sheet-kicker">{{ __('statistics.sheet_kicker') }}</span>
         <h1>{{ __('statistics.annual_report_title') }} {{ $year }}</h1>
-        <form method="GET" action="{{ url()->current() }}" class="ob-stats-year-form">
-            <label class="text-muted" style="font-size:var(--font-size-sm)">{{ __('statistics.year_label') }}</label>
-            <select name="year" aria-label="{{ __('common.year') }}" class="form-select form-select-sm" style="width:auto" onchange="this.form.submit()">
-                @foreach($years as $y)
-                    <option value="{{ $y }}" @selected($y === $year)>{{ $y }}</option>
-                @endforeach
-            </select>
-        </form>
     </div>
-    <div class="ob-toolbar-actions">
-        <a href="{{ route('statistics.dashboard') }}?year={{ $year }}"
-            class="btn btn-sm btn-outline-secondary btn-print-hide">
-            <i class="fas fa-chart-line me-1"></i>{{ __('statistics.btn_dashboard') }}
+    <dl class="ob-sheet-cartouche">
+        <div><dt>{{ __('statistics.sheet_section') }}</dt><dd>{{ $section->S_DESCRIPTION ?? $section->S_CODE ?? __('common.empty_value') }}</dd></div>
+        <div><dt>{{ __('statistics.sheet_year') }}</dt><dd>{{ $year }}</dd></div>
+        <div><dt>{{ __('statistics.sheet_drawn') }}</dt><dd>{{ now()->format('d/m/Y') }}</dd></div>
+    </dl>
+    <div class="ob-sheet-actions btn-print-hide">
+        <a href="{{ route('statistics.annual-report.pdf', ['sheet' => $activeTab, 'year' => $year, 'section' => $sectionId ?? '']) }}" class="btn btn-sm btn-primary">
+            <i class="fas fa-file-pdf me-1" aria-hidden="true"></i>{{ __('statistics.btn_download_pdf') }}
         </a>
-        <button type="button" id="btn-download-pdf" class="btn btn-sm btn-primary btn-print-hide">
-            <i class="fas fa-file-pdf me-1"></i>{{ __('statistics.btn_download_pdf') }}
-        </button>
     </div>
 </div>
 
-<div class="mx-3 mt-2 ob-bilan-tabs btn-print-hide">
-    <a href="{{ route('statistics.annual-report.overview', ['year' => $year]) }}"
-        class="ob-bilan-tab {{ $activeTab === 'generalites' ? 'ob-bilan-tab--active' : '' }}">
-        <i class="fas fa-users me-1"></i>{{ __('statistics.tab_generalites') }}
-    </a>
-    <a href="{{ route('statistics.annual-report.activities', ['year' => $year]) }}"
-        class="ob-bilan-tab {{ $activeTab === 'activites' ? 'ob-bilan-tab--active' : '' }}">
-        <i class="fas fa-fire me-1"></i>{{ __('statistics.tab_activites') }}
-    </a>
-    <a href="{{ route('statistics.annual-report.training', ['year' => $year]) }}"
-        class="ob-bilan-tab {{ $activeTab === 'formations' ? 'ob-bilan-tab--active' : '' }}">
-        <i class="fas fa-graduation-cap me-1"></i>{{ __('statistics.tab_formations') }}
-    </a>
-</div>
+<nav class="ob-sheet-tabs btn-print-hide" aria-label="{{ __('statistics.sheet_tabs') }}">
+    @foreach ($sheets as $key => $sheet)
+        <a href="{{ route($sheet['route'], ['year' => $year, 'section' => $sectionId ?? '']) }}" @class(['ob-sheet-tab', 'is-active' => $activeTab === $key]) @if($activeTab === $key) aria-current="page" @endif>
+            <span class="ob-sheet-tab-n">{{ $loop->iteration }}</span>
+            <i class="fas fa-{{ $sheet['icon'] }}" aria-hidden="true"></i>{{ $sheet['label'] }}
+        </a>
+    @endforeach
+</nav>

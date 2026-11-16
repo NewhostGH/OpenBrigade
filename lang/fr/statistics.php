@@ -38,6 +38,13 @@ return [
 
     // ── annual report shared (_tabs) ──────────────────────────────────────
     'annual_report_title' => 'Bilan annuel',
+    'sheet_kicker' => 'Feuille de calcul',
+    'sheet_section' => 'Section',
+    'sheet_year' => 'Année',
+    'sheet_drawn' => 'Établi le',
+    'sheet_tabs' => 'Feuilles du bilan',
+    'sheet_fig' => 'Fig. :n',
+    'sheet_no_data' => 'Aucune donnée sur la période.',
     'btn_dashboard' => 'Tableau de bord',
     'btn_download_pdf' => 'Télécharger PDF',
     'tab_generalites' => 'Généralités',

@@ -720,6 +720,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/statistics/annual-report', fn () => redirect()->route('statistics.annual-report.overview'))->name('statistics.annual-report');
     Route::get('/statistics/annual-report/overview', [StatisticsController::class, 'reportOverview'])->name('statistics.annual-report.overview')->middleware('permission:27');
     Route::get('/statistics/annual-report/activities', [StatisticsController::class, 'reportActivities'])->name('statistics.annual-report.activities')->middleware('permission:27');
+    Route::get('/statistics/annual-report/pdf/{sheet}', [StatisticsController::class, 'reportPdf'])->whereIn('sheet', ['generalites', 'activites', 'formations'])->name('statistics.annual-report.pdf')->middleware('permission:27');
     Route::get('/statistics/annual-report/training', [StatisticsController::class, 'reportTraining'])->name('statistics.annual-report.training')->middleware('permission:27');
     // Financial report: "Cotisations par section" (replaces report_cotisations.php)
     Route::get('/statistics/financial-report', [FinancialReportController::class, 'index'])->name('statistics.financial-report')->middleware('permission:0');

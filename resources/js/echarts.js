@@ -2,7 +2,7 @@
 // statistics, report, and org-chart screens actually use, instead of pulling in
 // the full ~1 MB library via `import * as echarts from 'echarts'`.
 import * as echarts from 'echarts/core';
-import { BarChart, PieChart, TreeChart } from 'echarts/charts';
+import { BarChart, LineChart, PieChart, TreeChart } from 'echarts/charts';
 import {
     TitleComponent,
     TooltipComponent,
@@ -13,6 +13,7 @@ import { CanvasRenderer } from 'echarts/renderers';
 
 echarts.use([
     BarChart,
+    LineChart,
     PieChart,
     TreeChart,
     TitleComponent,
