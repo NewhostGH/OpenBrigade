@@ -1,25 +1,24 @@
 {{-- Section deny-list editor. Vars: $sections, $sectionId, $selected, $featuresByCategory,
      $ownDenied, $parentDenied, $obsolete --}}
 @php $obsolete = $obsolete ?? []; @endphp
-<div class="row g-3">
+<div class="ob-hab-sketch ob-hab-ceiling">
 
-    {{-- Section tree --}}
-    <div class="col-12 col-md-4 col-lg-3">
-        <x-ob-card :title="__('admin.permissions.ceiling_sections')" icon="sitemap" body-class="p-2">
-            @foreach ($sections as $s)
-                <a href="{{ route('admin.permissions', ['tab' => 'ceiling', 'section' => $s->S_ID]) }}"
-                   class="d-block px-2 py-1 rounded text-decoration-none {{ (int) $s->S_ID === (int) $sectionId ? 'bg-primary text-white' : 'text-body' }}"
-                   style="font-size:var(--font-size-sm);{{ (int) $s->S_PARENT > 0 ? 'padding-left:1.4rem!important;' : '' }}">
-                    <i class="fas fa-{{ (int) $s->S_PARENT < 0 ? 'sitemap' : ((int) $s->S_PARENT === 0 ? 'building' : 'angle-right') }} fa-fw me-1"></i>{{ $s->S_DESCRIPTION }}
-                </a>
-            @endforeach
-        </x-ob-card>
-    </div>
+    {{-- Section tree: a handwritten list, the chosen section circled --}}
+    <nav class="ob-hab-tree" aria-label="{{ __('admin.permissions.ceiling_sections') }}">
+        <h2 class="ob-hab-h"><i class="fas fa-sitemap" aria-hidden="true"></i>{{ __('admin.permissions.ceiling_sections') }}</h2>
+        @foreach ($sections as $s)
+            <a href="{{ route('admin.permissions', ['tab' => 'ceiling', 'section' => $s->S_ID]) }}"
+               @class(['ob-hab-tree-item', 'is-current' => (int) $s->S_ID === (int) $sectionId, 'is-child' => (int) $s->S_PARENT > 0])>
+                <i class="fas fa-{{ (int) $s->S_PARENT < 0 ? 'sitemap' : ((int) $s->S_PARENT === 0 ? 'building' : 'angle-right') }} fa-fw" aria-hidden="true"></i>{{ $s->S_DESCRIPTION }}
+            </a>
+        @endforeach
+    </nav>
 
     {{-- Ceiling editor for the selected section --}}
-    <div class="col-12 col-md-8 col-lg-9">
-        <x-ob-card :title="__('admin.permissions.ceiling_title', ['section' => $selected->S_DESCRIPTION ?? __('common.empty_value')])" icon="layer-group" body-class="p-3">
-            <p class="text-muted mb-3" style="font-size:var(--font-size-xs);">
+    <div class="ob-hab-ceiling-main">
+        <div>
+            <h2 class="ob-hab-h"><i class="fas fa-layer-group" aria-hidden="true"></i>{{ __('admin.permissions.ceiling_title', ['section' => $selected->S_DESCRIPTION ?? __('common.empty_value')]) }}</h2>
+            <p class="ob-hab-hint mb-3">
                 {!! __('admin.permissions.ceiling_hint') !!}
             </p>
 
@@ -76,6 +75,6 @@
                     </table>
                 </div>
             @endif
-        </x-ob-card>
+        </div>
     </div>
 </div>

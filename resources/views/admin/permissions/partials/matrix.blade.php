@@ -7,14 +7,14 @@
     {{-- Toolbar: title + section preview + create form on top --}}
     <div class="ob-hab-toolbar">
         <span class="fw-semibold"><i class="fas fa-{{ $kind === 'role' ? 'user-tie' : 'key' }} me-1 text-secondary"></i>{{ $title }}</span>
-        <span class="text-muted" style="font-size:var(--font-size-xs);">{{ $hint }}</span>
+        <span class="text-muted">{{ $hint }}</span>
 
         @feature('multi_site')
         <span class="ms-auto d-flex align-items-center gap-2">
-            <span class="text-muted" style="font-size:var(--font-size-xs);">{{ $kind === 'role' ? __('admin.permissions.section_label') : __('admin.permissions.ceiling_preview') }}</span>
+            <span class="text-muted">{{ $kind === 'role' ? __('admin.permissions.section_label') : __('admin.permissions.ceiling_preview') }}</span>
             <form method="GET" action="{{ route('admin.permissions') }}" style="margin:0;">
                 <input type="hidden" name="tab" value="{{ $tab }}">
-                <select name="section" class="form-select form-select-sm ob-hab-auto" style="width:auto;">
+                <select name="section" class="form-select form-select-sm ob-hab-auto" style="width:auto;" aria-label="{{ __('admin.permissions.section_label') }}">
                     @foreach ($sections as $s)
                         <option value="{{ $s->S_ID }}" {{ (int) $s->S_ID === (int) $sectionId ? 'selected' : '' }}>{{ $s->S_DESCRIPTION }}</option>
                     @endforeach
@@ -30,7 +30,7 @@
         <input type="hidden" name="kind" value="{{ $kind }}">
         <input type="text" name="name" placeholder="{{ __('admin.permissions.new_group_ph', ['kind' => $kind === 'role' ? __('admin.permissions.kind_role') : __('admin.permissions.kind_group')]) }}"
                class="form-control form-control-sm" style="width:200px;" maxlength="60" required>
-        <select name="usage" class="form-select form-select-sm" style="width:120px;">
+        <select name="usage" class="form-select form-select-sm" style="width:120px;" aria-label="{{ __('admin.permissions.usage_aria') }}">
             <option value="internes">{{ __('admin.permissions.usage_internal') }}</option>
             <option value="externes">{{ __('admin.permissions.usage_external') }}</option>
             <option value="all">{{ __('admin.permissions.usage_all') }}</option>
@@ -40,20 +40,20 @@
     <x-ob-form-errors inline class="mb-2"/>
 
     @if ($columns->isEmpty())
-        <div class="text-muted mb-2" style="font-size:var(--font-size-sm);">{{ __('admin.permissions.no_column', ['kind' => $kind === 'role' ? __('admin.permissions.kind_role') : __('admin.permissions.kind_group')]) }}</div>
+        <div class="text-muted mb-2">{{ __('admin.permissions.no_column', ['kind' => $kind === 'role' ? __('admin.permissions.kind_role') : __('admin.permissions.kind_group')]) }}</div>
     @else
-        <div class="ob-hab-legend">
-            <span><i class="fas fa-check text-success"></i> {{ __('admin.permissions.legend_allow') }}</span>
-            <span><i class="fas fa-ban text-danger"></i> {{ __('admin.permissions.legend_deny') }}</span>
-            <span><span class="text-muted">·</span> {{ __('admin.permissions.legend_neutral') }}</span>
-        </div>
+        <div class="ob-hab-sketch">
+        <p class="ob-hab-legend">
+            <span class="ob-hab-key ob-hab-key-allow">{{ __('admin.permissions.legend_allow') }}</span>
+            <span class="ob-hab-key ob-hab-key-deny">{{ __('admin.permissions.legend_deny') }}</span>
+            <span class="ob-hab-key ob-hab-key-none">{{ __('admin.permissions.legend_neutral') }}</span>
+            <span class="ob-hab-hint">{{ __('admin.permissions.matrix_hint') }}</span>
+        </p>
 
-        {{-- Column show/hide pills --}}
-        <div class="ob-hab-pills">
-            <span class="ob-hab-pills-label">{{ $kind === 'role' ? __('admin.permissions.kind_roles') : __('admin.permissions.kind_groups') }} :</span>
+        <div class="ob-hab-pills" role="group" aria-label="{{ $kind === 'role' ? __('admin.permissions.kind_roles') : __('admin.permissions.kind_groups') }}">
             <button type="button" class="ob-hab-pill ob-hab-pill-all active" data-col="all">{{ __('admin.permissions.usage_all') }}</button>
             @foreach ($columns as $c)
-                <button type="button" class="ob-hab-pill active" data-col="{{ $c->id }}">{{ $c->name }}</button>
+                <button type="button" class="ob-hab-pill active" data-col="{{ $c->id }}" aria-pressed="true">{{ $c->name }}</button>
             @endforeach
         </div>
 
@@ -118,6 +118,7 @@
                     </tbody>
                 @endforeach
             </table>
+        </div>
         </div>
     @endif
 </div>

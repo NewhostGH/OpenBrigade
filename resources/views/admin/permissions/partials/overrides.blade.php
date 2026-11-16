@@ -1,11 +1,11 @@
 {{-- Per-person ACL overrides. Vars: $featuresByCategory, $sections, $scopeId,
      $people, $person, $userGrants (feature_id => 'allow'|'deny'), $obsolete --}}
 @php $obsolete = $obsolete ?? []; @endphp
-<div class="ob-hab-matrix" data-hab-matrix>
+<div class="ob-hab-matrix ob-hab-sketch" data-hab-matrix>
 
     <div class="ob-hab-toolbar">
-        <span class="fw-semibold"><i class="fas fa-user-shield me-1 text-secondary"></i>{{ __('admin.permissions.overrides_title') }}</span>
-        <span class="text-muted" style="font-size:var(--font-size-xs);">
+        <span class="fw-semibold"><i class="fas fa-user-shield" aria-hidden="true"></i>{{ __('admin.permissions.overrides_title') }}</span>
+        <span class="text-muted">
             {!! __('admin.permissions.overrides_hint') !!}
         </span>
     </div>
@@ -38,18 +38,18 @@
             @endforeach
         </div>
     @elseif (request('q'))
-        <div class="text-muted mb-3" style="font-size:var(--font-size-sm);">{{ __('admin.permissions.no_person') }}</div>
+        <div class="text-muted mb-3">{{ __('admin.permissions.no_person') }}</div>
     @endif
 
     @if (! $person)
-        <div class="ob-widget-empty">{{ __('admin.permissions.select_person') }}</div>
+        <div class="ob-hab-empty">{{ __('admin.permissions.select_person') }}</div>
     @else
         @php
             $scopeLabel = (int) $scopeId === -1
                 ? __('admin.permissions.all_sections')
                 : ($sections->firstWhere('S_ID', $scopeId)->S_DESCRIPTION ?? __('admin.permissions.section_n', ['id' => $scopeId]));
         @endphp
-        <p class="text-muted mb-2" style="font-size:var(--font-size-xs);">
+        <p class="text-muted mb-2">
             <i class="fas fa-circle-info me-1"></i>
             {!! __('admin.permissions.overrides_scope', ['name' => e($person->P_NOM.' '.$person->P_PRENOM), 'scope' => e($scopeLabel)]) !!}
         </p>

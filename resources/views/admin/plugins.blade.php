@@ -95,7 +95,8 @@
             <div class="row g-3 p-3">
                 @foreach ($plugins as $plugin)
                     <div class="col-md-6 col-xl-4">
-                        <div class="card h-100">
+                        <div class="card h-100 ob-plugin">
+                            <span class="ob-plugin-screw" aria-hidden="true"></span>
                             <div class="card-body">
                                 <div class="d-flex gap-3">
                                     @if (! empty($plugin['icon']))
@@ -167,20 +168,15 @@
                                             </button>
                                         </form>
                                     @endif
-                                    @if ($plugin['enabled'])
-                                        <form method="POST" action="{{ route('admin.plugins.disable', $plugin['slug']) }}">
-                                            @csrf
-                                            <button type="submit" class="btn btn-sm btn-outline-secondary">
-                                                <i class="fas fa-toggle-off me-1"></i> {{ __('admin.plugins.btn_disable') }}
-                                            </button>
-                                        </form>
-                                    @else
-                                        <form method="POST" action="{{ route('admin.plugins.enable', $plugin['slug']) }}">
-                                            @csrf
-                                            <button type="submit" class="btn btn-sm btn-success">
-                                                <i class="fas fa-toggle-on me-1"></i> {{ __('admin.plugins.btn_enable') }}
-                                            </button>
-                                        </form>
+                                    <form method="POST" class="ob-plugin-power"
+                                          action="{{ route($plugin['enabled'] ? 'admin.plugins.disable' : 'admin.plugins.enable', $plugin['slug']) }}">
+                                        @csrf
+                                        <x-ob-switch name="enabled" value="1" :id="'pluginPower-'.$plugin['slug']"
+                                                     :label="$plugin['enabled'] ? __('admin.plugins.btn_disable') : __('admin.plugins.btn_enable')"
+                                                     :checked="$plugin['enabled']"
+                                                     onchange="this.form.requestSubmit()"/>
+                                    </form>
+                                    @unless ($plugin['enabled'])
                                         <form method="POST" action="{{ route('admin.plugins.uninstall', $plugin['slug']) }}"
                                               data-confirm="{{ __('admin.plugins.confirm_uninstall') }}">
                                             @csrf @method('DELETE')
@@ -188,7 +184,7 @@
                                                 <i class="fas fa-trash me-1"></i> {{ __('admin.plugins.btn_uninstall') }}
                                             </button>
                                         </form>
-                                    @endif
+                                    @endunless
                                 @endif
                                 @if (! empty($plugin['registry']))
                                     {{-- Source registry: one colour per dépôt so origins read at a glance --}}

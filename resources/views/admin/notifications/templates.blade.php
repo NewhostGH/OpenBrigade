@@ -19,7 +19,7 @@
             </a>
         </x-slot:actions>
         <div class="table-responsive">
-            <table class="table table-sm align-middle">
+            <table class="table table-sm align-middle ob-tray">
                 <thead>
                     <tr>
                         <th>{{ __('notification.field_name') }}</th>
@@ -31,7 +31,7 @@
                 <tbody>
                     @foreach ($templates as $t)
                         <tr>
-                            <td><a href="{{ route('admin.notifications.templates.edit', $t->id) }}">{{ $t->name }}</a></td>
+                            <td class="ob-tray-name"><a href="{{ route('admin.notifications.templates.edit', $t->id) }}">{{ $t->name }}</a></td>
                             <td class="text-muted" style="font-size:var(--font-size-sm);">{{ $t->subject }}</td>
                             <td style="font-size:var(--font-size-sm);">{{ ($usedBy[$t->id] ?? collect())->pluck('name')->implode(', ') ?: __('notification.unused') }}</td>
                             <td class="text-end text-nowrap">
