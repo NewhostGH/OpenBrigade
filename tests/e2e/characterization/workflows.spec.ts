@@ -1172,3 +1172,142 @@ test('W26 photo directory: a badge opens the member', async ({ browser }) => {
     await Promise.all([page.waitForURL(/\/personnel\/\d+/), badge.click()]);
     await context.close();
 });
+
+test('W39 organisation types: the type changes the menu words and the seeded type is restored', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    const sidebarText = async () => (await page.locator('#obSidebar').textContent()) ?? '';
+    const setType = async (value: string) => {
+        await page.goto('/admin/organisation-type');
+        await page.locator('#type_organisation').selectOption(value);
+        await page.getByRole('button', { name: /Enregistrer le type/ }).click();
+        await expect(page.locator('#type_organisation')).toHaveValue(value);
+    };
+    await page.goto('/admin/organisation-type');
+    const seeded = await page.locator('#type_organisation').inputValue();
+    try {
+        // Association (1) names its people « Membres »; the others read the SDIS wording.
+        await setType('1');
+        await page.goto('/');
+        const asAssociation = await sidebarText();
+        expect(asAssociation).toContain('Membres');
+        await setType('4');
+        await page.goto('/');
+        const asArmy = await sidebarText();
+        expect(asArmy).toContain('Effectifs');
+        expect(asArmy).not.toBe(asAssociation);
+    } finally {
+        await setType(seeded);
+        await context.close();
+    }
+});
+
+test('W40 reference table: a type is added from the « + » modal, edited from its row, filtered and deleted', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    const name = `Zz test ${Date.now()}`;
+    await page.goto('/admin/references/team');
+    await page.getByRole('button', { name: /Nouveau/ }).first().click();
+    const create = page.locator('#teamTableCreate');
+    await expect(create).toBeVisible();
+    await create.locator('[name="EQ_NOM"]').fill(name);
+    await create.getByRole('button', { name: 'Ajouter' }).click();
+    const row = page.locator('#teamTable tbody tr', { hasText: name });
+    await expect(row).toBeVisible();
+    try {
+        await row.locator('[data-ob-ref-edit]').click();
+        const edit = page.locator('#teamTableEdit');
+        await expect(edit.locator('[name="EQ_NOM"]')).toHaveValue(name);
+        await edit.locator('[name="EQ_NOM"]').fill(`${name} bis`);
+        await edit.getByRole('button', { name: 'Enregistrer' }).click();
+        await expect(page.locator('#teamTable tbody tr', { hasText: `${name} bis` })).toBeVisible();
+        await page.locator('[data-ob-ref-filter]').fill('introuvable-xyz');
+        await expect(page.locator('#teamTable tbody tr', { hasText: `${name} bis` })).toBeHidden();
+        await page.locator('[data-ob-ref-filter]').fill('');
+    } finally {
+        await acceptDialogs(page);
+        await page.goto('/admin/references/team');
+        const last = page.locator('#teamTable tbody tr', { hasText: 'Zz test' });
+        for (let i = 0; i < 6 && (await last.count()); i++) {
+            await last.first().locator('form[data-confirm] button').click({ noWaitAfter: true });
+            await page.waitForLoadState('networkidle');
+            await page.goto('/admin/references/team');
+        }
+        await context.close();
+    }
+});
+
+test('W41 billable elements: added from the modal, edited, found by the search bar and deleted', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    const name = `Zz tarif ${Date.now()}`;
+    await page.goto('/billable-elements');
+    await page.getByRole('button', { name: /Nouvel élément/ }).click();
+    const modal = page.locator('#beCreateModal');
+    await modal.locator('[name="EF_NAME"]').fill(name);
+    await modal.locator('[name="EF_PRICE"]').fill('12,5');
+    await modal.getByRole('button', { name: 'Ajouter' }).click();
+    const row = page.locator('#beTable tbody tr', { hasText: name });
+    await expect(row).toBeVisible();
+    if ((page.viewportSize()?.width ?? 0) >= 768) {
+        await expect(page.locator('#beTable thead input[type="checkbox"]').first()).toBeVisible();
+    }
+    try {
+        await row.locator('[data-be-edit]').click();
+        await page.locator('#beEditModal [name="EF_PRICE"]').fill('20');
+        await page.locator('#beEditModal').getByRole('button', { name: 'Enregistrer' }).click();
+        await expect(page.locator('#beTable tbody tr', { hasText: name })).toContainText('20,00');
+    } finally {
+        await acceptDialogs(page);
+        await page.locator('#beTable tbody tr', { hasText: name }).locator('form[data-confirm] button').click();
+        await expect(page.locator('#beTable tbody tr', { hasText: name })).toHaveCount(0);
+        await context.close();
+    }
+});
+
+test('W42 permissions sheet: a click on a cell cycles the right and three clicks restore it', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    await page.goto('/admin/permissions?tab=groups');
+    const sheet = page.locator('.ob-hab-sheet');
+    await expect(sheet.locator('.nav-tabs')).toBeVisible();
+    const cell = () => page.locator('.ob-hab-cell:has(select.ob-hab-effect)').last();
+    const state = async () => cell().locator('select').inputValue();
+    const initial = await state();
+    const seen = [initial];
+    for (let i = 0; i < 3; i++) {
+        await Promise.all([page.waitForLoadState('load'), cell().click()]);
+        await page.waitForLoadState('networkidle');
+        seen.push(await state());
+    }
+    expect(new Set(seen).size).toBe(3);
+    expect(seen[3]).toBe(initial);
+    await context.close();
+});
+
+test('W43 bilan annuel: every section can be chosen, the sheet shows its figures and the PDF downloads', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    await page.goto('/statistics/annual-report/overview?section=');
+    await expect(page.locator('.ob-sheet-kpi').first()).toBeVisible();
+    await expect(page.locator('select[name="section"] option', { hasText: 'Toutes les sections' })).toHaveCount(1);
+    await expect(page.locator('[data-bilan-chart]').first()).toBeAttached();
+    const pdf = await page.request.get('/statistics/annual-report/pdf/activites?section=');
+    expect(pdf.status()).toBe(200);
+    expect(pdf.headers()['content-type']).toContain('application/pdf');
+    expect((await pdf.body()).subarray(0, 5).toString()).toBe('%PDF-');
+    await context.close();
+});
+
+test('W44 event options: an option is added to an activity that has no group', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    await page.goto('/events/960016#options');
+    await page.waitForLoadState('networkidle');
+    const title = `Zz option ${Date.now()}`;
+    await page.locator('[data-desk-pane="options"] button', { hasText: /^\s*Option\s*$/ }).first().click();
+    const form = page.locator('form[action$="/events/960016/options"]');
+    await form.locator('[name="EO_TITLE"]').fill(title);
+    await form.getByRole('button', { name: /Ajouter|Enregistrer/ }).click();
+    await page.waitForLoadState('networkidle');
+    await expect(page.locator('body')).not.toContainText('Undefined array key');
+    await expect(page.locator('body')).toContainText(title);
+    // clean up
+    await acceptDialogs(page);
+    await page.locator('tr', { hasText: title }).locator('form[data-confirm] button').click();
+    await context.close();
+});

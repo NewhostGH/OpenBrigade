@@ -31,6 +31,11 @@ export const MIGRATED: [string, string, string][] = [
     ['event-show-member', '/events/960006', personas.membre],
     // The fully stocked activity (DemoScenarioSeeder::fullActivity): every desk object filled.
     ['event-show-full', '/events/960008', personas.superadmin],
+    ...['programme', 'inscrits', 'log', 'renforts', 'options', 'documents', 'bilan'].map((tab): [string, string, string] =>
+        [`event-show-full-${tab}`, `/events/960008#${tab}`, personas.superadmin]),
+    ['event-show-renfort', '/events/960016', personas.superadmin],
+    ['event-sitac', '/events/960008/sitac', personas.superadmin],
+    ['event-show-full-sitac', '/events/960008#sitac', personas.superadmin],
     ['event-show-full-victimes', '/events/960008#victimes', personas.superadmin],
     ['event-show-full-remplacement', '/events/960008#remplacement', personas.superadmin],
     ['event-edit-full', '/events/960008/edit', personas.superadmin],
@@ -84,11 +89,31 @@ export const MIGRATED: [string, string, string][] = [
     ['admin-settings', '/admin/settings', personas.superadmin],
     ['admin-features', '/admin/features', personas.superadmin],
     ['admin-references', '/admin/references', personas.superadmin],
+    ['ref-event-type', '/admin/references/event-type', personas.superadmin],
+    ['ref-vehicle-type', '/admin/references/vehicle-type', personas.superadmin],
+    ['ref-custom-field', '/admin/references/custom-field', personas.superadmin],
+    ['ref-position', '/admin/references/position', personas.superadmin],
+    ['ref-participation-type', '/admin/references/participation-type', personas.superadmin],
+    ['ref-equipment-category', '/admin/references/equipment-category', personas.superadmin],
+    ['ref-consumable-category', '/admin/references/consumable-category', personas.superadmin],
+    ['ref-grade', '/admin/references/grade', personas.superadmin],
+    ['ref-competence-hierarchy', '/admin/references/competence-hierarchy', personas.superadmin],
+    ['ref-duty-types', '/garde/types', personas.superadmin],
+    ['ref-team', '/admin/references/team', personas.superadmin],
+    ['ref-vehicle-function', '/admin/references/vehicle-function', personas.superadmin],
+    ['ref-contact-type', '/admin/references/contact-type', personas.superadmin],
+    ['ref-expense-type', '/admin/references/expense-type', personas.superadmin],
+    ['ref-grade-category', '/admin/references/grade-category', personas.superadmin],
+    ['ref-equipment-type', '/admin/references/equipment-type', personas.superadmin],
+    ['ref-consumable-type', '/admin/references/consumable-type', personas.superadmin],
     ['duty-types', '/garde/types', personas.superadmin],
     ['admin-templates', '/admin/document-templates', personas.superadmin],
     ['admin-notifications', '/admin/notifications', personas.superadmin],
     ['admin-security', '/admin/security', personas.superadmin],
     ['admin-permissions', '/admin/permissions', personas.superadmin],
+    ['admin-permissions-roles', '/admin/permissions?tab=roles', personas.superadmin],
+    ['admin-permissions-overrides', '/admin/permissions?tab=overrides&q=garnier', personas.superadmin],
+    ['admin-permissions-groups', '/admin/permissions?tab=groups', personas.superadmin],
     ['admin-monitoring', '/admin/monitoring', personas.superadmin],
     ['connected-users', '/admin/connected-users', personas.superadmin],
     ['admin-backup', '/admin/backup', personas.superadmin],
@@ -110,6 +135,8 @@ for (const [slug, firstUrl, login] of MIGRATED) {
         const response = await page.goto(url);
         expect(response?.status(), `${url} status`).toBeLessThan(400);
         await page.waitForLoadState('networkidle');
+        // A desk document opened by the URL hash is still lifting (opacity animation): let it settle.
+        if (url.includes('#')) await page.waitForTimeout(500);
         const overflow = await page.evaluate(() => {
             const width = document.documentElement.clientWidth;
             const over = document.documentElement.scrollWidth - width;
@@ -137,6 +164,30 @@ for (const [slug, firstUrl, login] of MIGRATED) {
         }
         if (slug === 'consumables') {
             await expect(page.locator('.ob-level').first(), 'stock level gauge').toBeAttached();
+        }
+        if (slug === 'billable') {
+            await expect(page.locator('#beTable'), 'standard table').toBeVisible();
+        }
+        if (slug === 'annual-report') {
+            await expect(page.locator('.ob-bilan-content .ob-sheet-kpi').first(), 'worksheet key figures').toBeVisible();
+        }
+        if (slug.startsWith('ref-')) {
+            await expect(page.locator('[data-ob-ref] table, #cfTable, #dutyTypes'), 'reference table').toBeVisible();
+        }
+        if (slug === 'admin-references') {
+            await expect(page.locator('.ob-catalogue a.ob-catdrawer').first(), 'catalogue drawer').toBeVisible();
+        }
+        if (slug === 'admin-permissions') {
+            await expect(page.locator('.ob-hab-cell').first(), 'key cabinet hook').toBeAttached();
+        }
+        if (slug === 'admin-monitoring') {
+            await expect(page.locator('.ob-logroll'), 'log roll').toBeVisible();
+        }
+        if (slug === 'admin-maintenance') {
+            await expect(page.locator('.ob-fusebox .ob-fuse').first(), 'fuse').toBeVisible();
+        }
+        if (slug === 'admin-plugins') {
+            await expect(page.locator('.ob-plugin').first(), 'rack module').toBeAttached();
         }
         expect(overflow, `${url} sideways overflow`).toEqual([]);
         const axe = await new AxeBuilder({ page }).analyze();

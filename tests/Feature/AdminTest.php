@@ -192,6 +192,11 @@ test('parametrage index renders the admin.references.index view', function () {
             'contact_type' => 0,
             'note_de_frais_type_frais' => 0,
             'poste_hierarchie' => 0,
+            'type_vehicule' => 0,
+            'type_fonction_vehicule' => 0,
+            'type_garde' => 0,
+            'custom_field' => 0,
+            'type_document' => 0,
         ],
     ]);
 
