@@ -13,6 +13,9 @@ return [
 
     // Formulaire d'ajout
     'new_title' => 'Nouvel élément facturable',
+    'edit_title' => 'Modifier l\'élément facturable',
+    'btn_new' => 'Nouvel élément',
+    'item_label' => 'élément',
     'col_type' => 'Type',
     'col_name' => 'Libellé',
     'col_price' => 'Prix unitaire',

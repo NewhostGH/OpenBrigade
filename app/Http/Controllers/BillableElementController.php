@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Http\Requests\SaveBillableElementRequest;
 use App\Models\BillableElement;
 use App\Models\BillableElementType;
+use App\Services\ListSearch\Lists\BillableElementList;
 use App\Services\SectionScopeService;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
@@ -18,33 +20,50 @@ use Illuminate\View\View;
  */
 class BillableElementController extends Controller
 {
+    use UsesListSearch;
+
     public function __construct(private readonly SectionScopeService $scope) {}
 
-    public function index(Request $request): View
+    public function index(Request $request, BillableElementList $list): View
     {
-        // First visit: the user's section, like legacy. An explicit empty filter means all sections.
-        $sectionId = $request->has('section')
-            ? $this->scope->sectionFilter($request)
-            : $this->scope->defaultSectionId();
-        $type = (string) $request->string('type', 'ALL');
+        $sectionId = null;
 
-        $query = BillableElement::query()
-            ->with(['type', 'section'])
-            ->orderBy('TEF_CODE')
-            ->orderBy('EF_NAME');
+        $query = BillableElement::query()->with(['type', 'section']);
         $this->scope->apply($query, 'S_ID', $sectionId, subsections: false);
-        if ($type !== 'ALL') {
-            $query->where('TEF_CODE', $type);
-        }
+        $this->listSearch($query, $list, $request, fn ($q) => $q->orderBy('TEF_CODE')->orderBy('EF_NAME'));
+        $types = BillableElementType::query()->orderBy('TEF_NAME')->get();
+        $currency = Money::symbol();
 
         return view('billable-element.index', [
             'items' => $query->get(),
-            'types' => BillableElementType::query()->orderBy('TEF_NAME')->get(),
+            'types' => $types,
             'sectionId' => $sectionId,
-            'type' => $type,
             'defaultSectionId' => $this->scope->defaultSectionId(),
-            'currency' => Money::symbol(),
+            'currency' => $currency,
+            'searchList' => $list,
+            'columns' => $this->columns($list, $currency),
         ]);
+    }
+
+    /** @return list<array<string,mixed>> */
+    private function columns(BillableElementList $list, string $currency): array
+    {
+        $all = [
+            ['key' => 'type', 'sortField' => 'type', 'label' => __('billable_element.col_type'), 'type' => 'text',
+                'value' => fn ($e) => data_get($e, 'type.TEF_NAME', $e->TEF_CODE)],
+            ['key' => 'name', 'sortField' => 'name', 'label' => __('billable_element.col_name'), 'type' => 'text',
+                'value' => fn ($e) => $e->EF_NAME],
+            ['key' => 'price', 'sortField' => 'price', 'label' => __('billable_element.col_price'), 'type' => 'html',
+                'value' => fn ($e) => '<span class="ob-price">'.e(number_format($e->EF_PRICE, 2, ',', ' ').' '.$currency).'</span>',
+                'exportValue' => fn ($e) => number_format($e->EF_PRICE, 2, ',', '')],
+        ];
+        $actions = ['key' => 'actions', 'label' => '', 'type' => 'html', 'alwaysVisible' => true, 'exportable' => false,
+            'value' => fn ($e) => view('billable-element._row-actions', ['e' => $e])->render()];
+
+        array_unshift($all, ['key' => 'section', 'sortField' => 'section', 'label' => __('billable_element.col_section'), 'type' => 'text',
+            'value' => fn ($e) => data_get($e, 'section.S_CODE', __('common.empty_value'))]);
+
+        return [...$this->shownColumns($list, $all), $actions];
     }
 
     public function store(SaveBillableElementRequest $request): RedirectResponse
@@ -95,6 +114,6 @@ class BillableElementController extends Controller
 
     private function backToList(int $sectionId): RedirectResponse
     {
-        return redirect()->route('billable-element.index', ['section' => $sectionId]);
+        return redirect()->route('billable-element.index');
     }
 }

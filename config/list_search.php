@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\ListSearch\Lists\BillableElementList;
 use App\Services\ListSearch\Lists\CompanyList;
 use App\Services\ListSearch\Lists\ConsumableList;
 use App\Services\ListSearch\Lists\DocumentList;
@@ -23,6 +24,7 @@ use App\Services\ListSearch\Lists\VehicleList;
 return [
     'lists' => [
         'company' => CompanyList::class,
+        'billable_element' => BillableElementList::class,
         'consumable' => ConsumableList::class,
         'document' => DocumentList::class,
         'document_type' => DocumentTypeList::class,
