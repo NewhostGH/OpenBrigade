@@ -1954,7 +1954,7 @@ class EventController extends Controller
             'EO_TYPE' => $data['EO_TYPE'],
             'EO_COMMENT' => $data['EO_COMMENT'] ?? '',
             'EO_ORDER' => $data['EO_ORDER'] ?? 1,
-            'EOG_ID' => $data['EOG_ID'] ?: null,
+            'EOG_ID' => ($data['EOG_ID'] ?? null) ?: null,
         ]);
 
         // Seed a default "Choisir…" entry for dropdown options.
@@ -1986,7 +1986,7 @@ class EventController extends Controller
                 'EO_TYPE' => $data['EO_TYPE'],
                 'EO_COMMENT' => $data['EO_COMMENT'] ?? '',
                 'EO_ORDER' => $data['EO_ORDER'] ?? 1,
-                'EOG_ID' => $data['EOG_ID'] ?: null,
+                'EOG_ID' => ($data['EOG_ID'] ?? null) ?: null,
             ]);
 
         return back()->with('success', __('event.flash_option_updated'));

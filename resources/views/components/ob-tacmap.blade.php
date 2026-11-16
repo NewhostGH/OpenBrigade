@@ -44,7 +44,7 @@
         <div class="ob-tacmap-bases" role="radiogroup" aria-label="{{ __('components.tacmap_base') }}">
             @foreach ($bases as $name => $icon)
                 <label @class(['ob-tacmap-base', 'ob-tacmap-base-'.$name])>
-                    <input type="radio" name="{{ $id }}Base" value="{{ $name }}" data-tacmap-base @checked($name === $base)>
+                    <input type="radio" name="{{ $id }}Base" value="{{ $name }}" data-tacmap-base aria-label="{{ __('components.tacmap_'.$name) }}" @checked($name === $base)>
                     <i class="fas {{ $icon }}" aria-hidden="true"></i> <span class="ob-tacmap-base-text">{{ __('components.tacmap_'.$name) }}</span>
                 </label>
             @endforeach

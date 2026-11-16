@@ -151,8 +151,12 @@ if (root && mapEl) {
         el.addEventListener('click', (e) => { e.stopPropagation(); fn?.(); setTimeout(() => { tac.inspect = true; }, 0); });
     };
     const putMarker = (key, lngLat, el, opts = {}) => {
+        const preset = el.getAttribute('aria-label');
         const m = new maplibregl.Marker({ element: el, draggable: !!opts.drag, anchor: opts.anchor ?? 'center', rotation: opts.rotation ?? 0, rotationAlignment: 'map' })
             .setLngLat(lngLat).addTo(map);
+        const spoken = preset ?? (el.textContent.replace(/\s+/g, ' ').trim() || el.title);
+        if (spoken) el.setAttribute('aria-label', spoken);
+        else el.setAttribute('aria-hidden', 'true');
         if (opts.drag) {
             m.on('dragstart', () => { busy++; });
             m.on('dragend', async () => { busy--; await opts.drag(m.getLngLat()); });
@@ -173,6 +177,8 @@ if (root && mapEl) {
             if (caption) el.append(node('span', 'ob-sitac-caption', caption));
             el.classList.toggle('is-selected', f.id === selected);
             el.title = t.symbols[f.symbol] ?? '';
+            const visible = el.textContent.replace(/\s+/g, ' ').trim();
+            el.setAttribute('aria-label', visible ? `${el.title} ${visible}` : el.title);
             quiet(el, () => select(f.id));
             putMarker(`f${f.id}`, f.geometry.coordinates, el, { rotation: ['terrain.slope', 'context.wind', 'means.transit'].includes(f.symbol) ? (f.style?.rotation ?? 0) : 0, drag });
         } else if (f.kind === 'text') {
@@ -675,7 +681,7 @@ if (root && mapEl) {
 
     // ── Lists (teams, interventions, centres, snapshots) ────────────────────────
     const placeButton = (type, id, name) => {
-        const b = node('button', 'btn btn-link btn-sm p-0 ms-1', t.place);
+        const b = node('button', 'btn btn-link btn-sm p-0 ms-1 ob-sitac-place', t.place);
         b.type = 'button';
         b.addEventListener('click', () => {
             setTool('select');
@@ -732,7 +738,7 @@ if (root && mapEl) {
         fill('snapshots', list, t.snapshots_empty, (s) => {
             const li = node('li', 'mb-1 d-flex align-items-center gap-1');
             li.append(node('span', 'flex-grow-1', snapName(s)));
-            const b = node('button', 'btn btn-link btn-sm p-0', t.replay);
+            const b = node('button', 'btn btn-link btn-sm p-0 ob-sitac-place', t.replay);
             b.type = 'button';
             b.setAttribute('aria-label', `${t.replay} ${snapName(s)}`);
             b.addEventListener('click', () => showSnapshot(snapshotList.findIndex((x) => x.id === s.id)));

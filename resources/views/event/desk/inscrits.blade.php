@@ -44,7 +44,7 @@
                 </thead>
                 <tbody>
                     @foreach($participants as $p)
-                        <tr @if($p->EP_ABSENT) style="opacity:.6;" @endif>
+                        <tr @class(['ob-roster-absent' => $p->EP_ABSENT])>
                             <td>
                                 <img src="{{ route('personnel.photo', $p->P_ID) }}" alt=""
                                      width="28" height="28"
@@ -246,7 +246,7 @@
                         </div>
                         @foreach($teamMembers as $tm)
                             <div class="d-flex align-items-center gap-1 mb-1">
-                                <img src="{{ route('personnel.photo', $tm->P_ID) }}"
+                                <img src="{{ route('personnel.photo', $tm->P_ID) }}" alt=""
                                      width="20" height="20"
                                      style="border-radius:4px;object-fit:cover;flex-shrink:0;"
                                      onerror="this.src='{{ asset('images/autre.png') }}'">
@@ -322,7 +322,7 @@
                                   action="{{ route('event.team.equipment.add', [$event->E_CODE, $eq->EE_ID]) }}"
                                   class="d-flex gap-1 mt-1">
                                 @csrf
-                                <select name="MA_ID" class="form-select form-select-sm"
+                                <select name="MA_ID" class="form-select form-select-sm" aria-label="{{ __('event.team_add_placeholder') }}"
                                         style="font-size:var(--font-size-xs);flex:1;">
                                     <option value="">{{ __('event.team_add_placeholder') }}</option>
                                     @foreach($allMateriels as $am)
@@ -331,7 +331,7 @@
                                         </option>
                                     @endforeach
                                 </select>
-                                <input type="number" name="EM_NB" value="1" min="1" max="9999"
+                                <input type="number" name="EM_NB" value="1" min="1" max="9999" aria-label="{{ __('event.team_add_quantity') }}"
                                        class="form-control form-control-sm flex-shrink-0"
                                        style="width:50px;font-size:var(--font-size-xs);">
                                 <button type="submit" class="btn btn-xs btn-success flex-shrink-0" title="{{ __('common.add') }}" aria-label="{{ __('common.add') }}">
