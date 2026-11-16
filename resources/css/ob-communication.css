@@ -434,3 +434,93 @@
         border-color: var(--ob-sheet-ink);
     }
 }
+
+@layer pages {
+/*
+ * Notification templates: letter templates lying in a wire tray. Each row is a sheet with the
+ * next one peeking out underneath; the name is typed at the top, the rest follows below.
+ */
+.ob-tray {
+    --bs-table-bg: transparent;
+
+    display:       block;
+    padding:       .8rem .8rem .5rem;
+    border:        2px solid var(--ob-steel-edge);
+    border-radius: 4px;
+    background:    var(--ob-steel-interior);
+    box-shadow:    inset 0 2px 8px var(--ob-drop);
+}
+
+.ob-tray thead {
+    display: none;
+}
+
+.ob-tray tbody {
+    display:               grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap:                   .9rem 1.1rem;
+}
+
+.ob-tray tbody tr {
+    position:       relative;
+    display:        grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap:            .15rem .6rem;
+    align-content:  start;
+    padding:        .6rem .8rem .7rem;
+    border:         1px solid var(--ob-sheet-rule);
+    border-radius:  1px;
+    background:     var(--ob-grain), var(--ob-sheet-bg);
+    box-shadow:
+        3px 3px 0 -1px var(--ob-sheet-under-1),
+        4px 4px 0 -1px var(--ob-sheet-rule),
+        0 8px 10px -8px var(--ob-drop);
+    color:          var(--ob-sheet-text);
+}
+
+.ob-tray tbody td {
+    min-width:  0;
+    padding:    0;
+    border:     0;
+    background: transparent;
+    color:      inherit;
+    overflow-wrap: anywhere;
+}
+
+.ob-tray .ob-tray-name {
+    grid-column: 1;
+    font-family: var(--ob-typewriter-font);
+    font-weight: 700;
+}
+
+.ob-tray tbody td:nth-child(2),
+.ob-tray tbody td:nth-child(3) {
+    grid-column: 1 / -1;
+    padding-top: .25rem;
+    border-top:  1px dotted var(--ob-sheet-rule);
+}
+
+.ob-tray tbody td:nth-child(3)::before {
+    content: "\f0e0";
+    margin-right: .4rem;
+    font-family: "Font Awesome 6 Free", sans-serif;
+    font-size: .8rem;
+    font-weight: 900;
+    color: var(--ob-sheet-ink);
+}
+
+.ob-tray tbody td:last-child {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.ob-tray a {
+    color: var(--ob-sheet-ink);
+}
+
+@container main (width < 768px) {
+    .ob-tray tbody {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+}

@@ -224,3 +224,463 @@ tbody.ob-hab-collapsed .ob-hab-chevron {
     color: var(--ob-on-color);
 }
 }
+
+@layer pages {
+/*
+ * The permissions page is one sheet of paper written by hand: ruled and squared like an exercise
+ * book, ink-blue handwriting, index tabs drawn in pencil sticking out of its top edge, columns and
+ * rows ruled with wobbly strokes (SVG strokes used as masks, three variants so no two lines
+ * repeat), ticks and crosses scribbled in the cells, controls outlined with an uneven hand-drawn
+ * border. The select (or the ceiling checkbox) stays in the cell, invisible, for the keyboard and
+ * screen readers; a click anywhere in the cell cycles the right (see the page script).
+ */
+.ob-hab-sheet {
+    --pencil-1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M0 3.2 C14 1.6 26 4.6 41 3 S72 1.8 100 3.4' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    --pencil-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M0 2.6 C18 4.4 33 1.4 52 3.1 S84 4.2 100 2.8' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    --pencil-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M0 3.5 C22 2.2 30 4.4 48 3.4 S80 2.2 100 3.1' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    --scribble-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.5 13.2 C6 15 7.6 17.2 9.4 20 C12.4 12.6 16.6 7 21.4 3.6' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --scribble-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.4 4.8 C9 9.4 14 15.6 19.8 20 M19.2 4.2 C14.6 9.8 9.2 15 4.6 19.6' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+    --scribble-dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 8.4 C14 8.2 15.8 10 15.6 12.2 C15.4 14.2 13.6 15.8 11.6 15.5 C9.6 15.2 8.4 13.4 8.6 11.6 C8.8 9.8 10.4 8.5 12 8.4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+    --pencil-v1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 100' preserveAspectRatio='none'%3E%3Cpath d='M3.2 0 C1.6 18 4.6 34 3 52 S1.8 82 3.4 100' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    --pencil-v2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 100' preserveAspectRatio='none'%3E%3Cpath d='M2.8 0 C4.4 20 1.4 40 3.2 58 S4.2 84 2.8 100' fill='none' stroke='black' stroke-width='1.3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+}
+
+.ob-hab-sheet:where(*) {
+    --sheet-grid: color-mix(in srgb, var(--ob-sheet-rule) 40%, transparent);
+    --hand: 255px 14px 225px 14px / 14px 225px 14px 255px;
+
+    position: relative;
+    margin: 1rem 1rem 2rem;
+    font-family: "Caveat Variable", cursive;
+    font-size: 1.2rem;
+    color: var(--ob-print-ink);
+}
+
+/* The page tabs are the shared tab bar, not handwriting. */
+.ob-hab-sheet > .nav-tabs {
+    margin-bottom: 1rem;
+    font-family: var(--font-family-base, system-ui, sans-serif);
+    font-size: var(--font-size-base, 1rem);
+}
+
+/* The sheet: grain, a faint grid, a red margin line. */
+.ob-hab-page {
+    padding: 1.2rem 1.6rem 2rem 3.2rem;
+    border: 1.5px solid var(--ob-sheet-ink);
+    border-radius: 3px 3px 10px 10px / 3px 3px 14px 8px;
+    background:
+        linear-gradient(90deg, transparent 2.4rem, var(--ob-sheet-margin) 2.4rem calc(2.4rem + 1.5px), transparent calc(2.4rem + 1.5px)),
+        linear-gradient(var(--sheet-grid) 1px, transparent 1px) 0 0 / 1.4rem 1.4rem,
+        linear-gradient(90deg, var(--sheet-grid) 1px, transparent 1px) 0 0 / 1.4rem 1.4rem,
+        var(--ob-grain),
+        var(--ob-sheet-bg);
+    box-shadow: 0 16px 26px -18px var(--ob-drop);
+}
+
+.ob-hab-sketch {
+    padding: .3rem 0;
+}
+
+/* Headings written on the page. */
+.ob-hab-h,
+.ob-hab-toolbar .fw-semibold {
+    display: flex;
+    align-items: baseline;
+    gap: .5rem;
+    margin: 0 0 .3rem;
+    color: var(--ob-sheet-ink);
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+.ob-hab-sheet :is(h1, h2, h3, .ob-hab-h, .ob-hab-toolbar) {
+    font-family: inherit;
+}
+
+.ob-hab-h .fas {
+    font-size: 1rem;
+}
+
+.ob-hab-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .2rem 1rem;
+    margin-bottom: .6rem;
+}
+
+.ob-hab-toolbar .text-muted,
+.ob-hab-hint,
+.ob-hab-sheet .text-muted {
+    color: var(--ob-muted);
+    font-size: 1.1rem;
+}
+
+/* Controls: borrowed from a pen, not from a UI kit. */
+.ob-hab-sheet :where(.btn, .form-control, .form-select) {
+    padding: .1rem .7rem;
+    border: 1.5px solid var(--ob-sheet-ink);
+    border-radius: var(--hand);
+    background-color: transparent;
+    box-shadow: none;
+    color: var(--ob-print-ink);
+    font-family: inherit;
+    font-size: 1.15rem;
+    line-height: 1.5;
+}
+
+.ob-hab-sheet .btn-primary {
+    background: var(--ob-sheet-mark);
+    color: var(--ob-sheet-ink);
+    font-weight: 700;
+}
+
+.ob-hab-sheet :where(.btn, .form-control, .form-select):hover,
+.ob-hab-sheet :where(.form-control, .form-select):focus {
+    background-color: var(--ob-sheet-mark);
+    box-shadow: none;
+    color: var(--ob-sheet-ink);
+}
+
+.ob-hab-sheet .form-control::placeholder {
+    color: var(--ob-muted);
+}
+
+.ob-hab-create,
+.ob-hab-sheet form.ob-hab-create {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+/* Legend line, chips. */
+.ob-hab-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .3rem 1.4rem;
+    margin: .4rem 0 .5rem;
+    font-size: 1.25rem;
+}
+
+.ob-hab-key::before {
+    content: "";
+    display: inline-block;
+    width: 1.05rem;
+    height: 1.05rem;
+    margin-right: .3rem;
+    background: currentcolor;
+    mask: var(--scribble-dot) center / contain no-repeat;
+    vertical-align: -.2rem;
+}
+
+.ob-hab-key-allow {
+    color: var(--ob-ok-ink);
+}
+
+.ob-hab-key-allow::before {
+    mask-image: var(--scribble-check);
+}
+
+.ob-hab-key-deny {
+    color: var(--ob-red-ink);
+}
+
+.ob-hab-key-deny::before {
+    mask-image: var(--scribble-cross);
+}
+
+.ob-hab-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .15rem .9rem;
+    margin-bottom: .8rem;
+}
+
+.ob-hab-pill {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ob-print-ink);
+    font: inherit;
+    font-size: 1.2rem;
+    text-decoration: underline wavy;
+    text-decoration-color: transparent;
+    text-underline-offset: .2rem;
+}
+
+.ob-hab-pill.active {
+    background: none;
+    color: var(--ob-print-ink);
+    text-decoration-color: currentcolor;
+}
+
+.ob-hab-pill:not(.active) {
+    color: var(--ob-muted);
+    text-decoration: line-through;
+}
+
+.ob-hab-pill:hover {
+    background: none;
+}
+
+/* People found by the search, and the section tree: written lists. */
+.ob-hab-people {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .2rem 1rem;
+}
+
+.ob-hab-person,
+.ob-hab-tree-item {
+    padding: .05rem .7rem;
+    border: 1.5px solid transparent;
+    border-radius: var(--hand);
+    background: none;
+    color: var(--ob-print-ink);
+    text-decoration: none;
+}
+
+.ob-hab-person {
+    font-size: 1.2rem;
+}
+
+.ob-hab-person:hover,
+.ob-hab-tree-item:hover {
+    background: var(--ob-sheet-mark);
+}
+
+.ob-hab-person.active,
+.ob-hab-tree-item.is-current {
+    border-color: var(--ob-sheet-ink);
+    background: none;
+    color: var(--ob-sheet-ink);
+    font-weight: 700;
+}
+
+.ob-hab-ceiling {
+    display: grid;
+    grid-template-columns: minmax(13rem, 16rem) minmax(0, 1fr);
+    gap: 1rem 2.2rem;
+    align-items: start;
+}
+
+@container main (width < 900px) {
+    .ob-hab-ceiling {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.ob-hab-tree {
+    display: flex;
+    flex-direction: column;
+    gap: .1rem;
+}
+
+.ob-hab-tree-item {
+    font-size: 1.2rem;
+}
+
+.ob-hab-tree-item.is-child {
+    margin-left: 1.1rem;
+}
+
+.ob-hab-empty,
+.ob-hab-sheet .ob-widget-empty {
+    padding: 1rem 0;
+    color: var(--ob-muted);
+    font-size: 1.3rem;
+}
+
+/* The grid itself. */
+.ob-hab-matrix-scroll {
+    overflow: auto;
+    max-height: 78vh;
+}
+
+.ob-hab-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: none;
+    box-shadow: none;
+}
+
+.ob-hab-table th,
+.ob-hab-table td {
+    position: relative;
+    border: 0;
+    background: none;
+}
+
+.ob-hab-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background:
+        linear-gradient(var(--sheet-grid) 1px, transparent 1px) 0 0 / 1.4rem 1.4rem,
+        linear-gradient(90deg, var(--sheet-grid) 1px, transparent 1px) 0 0 / 1.4rem 1.4rem,
+        var(--ob-sheet-bg);
+    color: var(--ob-print-ink);
+    font-weight: 700;
+}
+
+.ob-hab-colhead {
+    min-width: 2.8rem;
+    padding: .5rem .2rem;
+    font-size: 1.2rem;
+}
+
+.ob-hab-colhead a {
+    color: inherit;
+    font-size: .8rem;
+}
+
+.ob-hab-feat-head {
+    color: var(--ob-sheet-ink);
+    font-size: 1.2rem;
+}
+
+/* Pencil strokes: the rule under each row and the rule right of each column, one element. */
+.ob-hab-table thead th::after,
+.ob-hab-feat-cell::after,
+.ob-hab-cell::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--ob-sheet-ink);
+    mask:
+        var(--pencil-1) bottom / 100% 6px no-repeat,
+        var(--pencil-v1) right / 6px 100% no-repeat;
+    opacity: .5;
+    pointer-events: none;
+}
+
+:where(.ob-hab-feat:nth-child(3n + 2) :is(.ob-hab-feat-cell, .ob-hab-cell))::after {
+    mask-image: var(--pencil-2), var(--pencil-v2);
+}
+
+:where(.ob-hab-feat:nth-child(3n) :is(.ob-hab-feat-cell, .ob-hab-cell))::after {
+    mask-image: var(--pencil-3), var(--pencil-v1);
+}
+
+.ob-hab-table thead th::after {
+    opacity: .85;
+}
+
+.ob-hab-cat-row td {
+    position: sticky;
+    left: 0;
+    padding: .9rem .2rem .1rem;
+    color: var(--ob-sheet-ink);
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.ob-hab-cat-row td::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 8px;
+    background: var(--ob-sheet-ink);
+    mask: var(--pencil-3) center / 100% 100% no-repeat;
+}
+
+.ob-hab-feat-cell {
+    min-width: 15rem;
+    padding: .2rem .6rem .35rem .2rem;
+    color: var(--ob-print-ink);
+    font-size: 1.25rem;
+    line-height: 1.15;
+}
+
+.ob-hab-feat-cell .text-muted,
+.ob-hab-feat-cell .ob-badge {
+    font-family: var(--font-family-base, system-ui, sans-serif);
+    font-size: .65rem;
+}
+
+.ob-hab-feat:hover .ob-hab-feat-cell {
+    text-decoration: underline wavy;
+    text-decoration-color: var(--ob-sheet-rule);
+    text-underline-offset: .25rem;
+}
+
+.ob-hab-cell {
+    min-width: 2.8rem;
+    height: 2.2rem;
+    padding: 0;
+    cursor: pointer;
+    text-align: center;
+}
+
+.ob-hab-cell form {
+    display: contents;
+}
+
+.ob-hab-cell :where(select.ob-hab-effect, input[type="checkbox"]) {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ob-hab-cell::before {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    translate: -50% -58%;
+    width: 1.3rem;
+    height: 1.3rem;
+    background: var(--ob-sheet-rule);
+    mask: var(--scribble-dot) center / contain no-repeat;
+    pointer-events: none;
+}
+
+.ob-hab-cell:has(.ob-hab-effect-allow, input:checked)::before {
+    background: var(--ob-ok-ink);
+    mask-image: var(--scribble-check);
+    rotate: -4deg;
+}
+
+.ob-hab-cell:has(.ob-hab-effect-deny)::before {
+    background: var(--ob-red-ink);
+    mask-image: var(--scribble-cross);
+    rotate: 5deg;
+}
+
+.ob-hab-cell:hover::before {
+    background: var(--ob-sheet-ink);
+}
+
+:where(.ob-hab-cell:has(.ob-hab-effect-allow, input:checked)):hover::before {
+    background: var(--ob-ok-ink);
+}
+
+:where(.ob-hab-cell:has(.ob-hab-effect-deny)):hover::before {
+    background: var(--ob-red-ink);
+}
+
+.ob-hab-cell:has(:focus-visible) {
+    outline: 2px solid var(--ob-focus-ring, currentcolor);
+    outline-offset: -2px;
+}
+
+@container main (width < 768px) {
+    .ob-hab-page {
+        padding-inline: 2.8rem .8rem;
+    }
+}
+
+.ob-hab-cat-row .ob-hab-chevron {
+    width: auto;
+    padding-right: .7rem;
+}
+}

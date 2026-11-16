@@ -290,6 +290,14 @@
         --ob-rocker-low: #17191d;
         --ob-backdrop: rgb(20 24 34 / 45%);
         --ob-wood-ink: #2a2927;
+        --ob-cat-people-front: linear-gradient(#e3edf8, #bccfe6);
+        --ob-cat-people-edge: #7f9abc;
+        --ob-cat-activity-front: linear-gradient(#e2f1e2, #b8d6b8);
+        --ob-cat-activity-edge: #7aa57a;
+        --ob-cat-logistics-front: linear-gradient(#f7ebcd, #dcc38b);
+        --ob-cat-logistics-edge: #b39650;
+        --ob-cat-admin-front: linear-gradient(#ece1f2, #c9b5d8);
+        --ob-cat-admin-edge: #9a7fb0;
         --ob-pink: #be185d;
         --ob-pink-soft: #fce7f3;
 
@@ -535,6 +543,14 @@
         --ob-rocker-low: #0b0c0e;
         --ob-backdrop: rgb(0 0 0 / 60%);
         --ob-wood-ink: #e6e6ea;
+        --ob-cat-people-front: linear-gradient(#3c5a86, #2f4768);
+        --ob-cat-people-edge: #4a6c9e;
+        --ob-cat-activity-front: linear-gradient(#3b7048, #2e5738);
+        --ob-cat-activity-edge: #4b8a5a;
+        --ob-cat-logistics-front: linear-gradient(#85702f, #685726);
+        --ob-cat-logistics-edge: #a08a40;
+        --ob-cat-admin-front: linear-gradient(#6b4a8a, #543870);
+        --ob-cat-admin-edge: #8660a8;
         --ob-pink: #f9a8d4;
         --ob-pink-soft: #4a1d33;
 
