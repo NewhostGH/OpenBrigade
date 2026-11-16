@@ -398,4 +398,17 @@
         border-radius: 3px;
         font-weight: 700;
     }
+
+    /* Narrow screens: the wide tables slide sideways inside their sheet instead of being cut. */
+    @container main (width < 768px) {
+        .ob-desk-pane-log,
+        .ob-desk-pane-inscrits {
+            overflow-x: auto;
+        }
+
+        .ob-desk-pane-log .table,
+        .ob-desk-pane-inscrits .table {
+            min-width: 36rem;
+        }
+    }
 }
