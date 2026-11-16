@@ -675,7 +675,27 @@ tbody.ob-hab-collapsed .ob-hab-chevron {
 
 @container main (width < 768px) {
     .ob-hab-page {
-        padding-inline: 2.8rem .8rem;
+        padding-inline: 2.4rem .5rem;
+    }
+
+    .ob-hab-sheet > .nav-tabs .nav-link {
+        padding-inline: .5rem;
+        font-size: .85rem;
+    }
+
+    .ob-hab-feat-cell,
+    .ob-hab-feat-head {
+        min-width: 8.5rem;
+        font-size: 1.05rem;
+    }
+
+    .ob-hab-feat-cell .text-muted {
+        display: none;
+    }
+
+    .ob-hab-colhead,
+    .ob-hab-cell {
+        min-width: 2.4rem;
     }
 }
 
