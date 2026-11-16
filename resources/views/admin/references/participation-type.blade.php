@@ -4,215 +4,37 @@
 
 @section('content')
 
-<x-ob-breadcrumb :items="[
-    ['label' => __('admin.administration')], {{-- i18n-ignore --}}
-    ['label' => __('admin.references.title'), 'url' => route('admin.references')],
-    ['label' => __('admin.references.participation_type.title')],
-]"/>
+@php
+    $skills = ['' => __('admin.references.none_option')] + $postes->mapWithKeys(fn ($p) => [$p->PS_ID => $p->TYPE.' - '.$p->DESCRIPTION])->all();
+    $events = ['' => __('admin.references.choose')] + $eventTypes->pluck('TE_LIBELLE', 'TE_CODE')->all();
+@endphp
 
-<div class="mx-3 mt-3">
-
-    {{-- Add form --}}
-    <x-ob-card class="mb-3" :title="__('admin.references.participation_type.new_title')" icon="plus" body-class="p-3">
-        <form method="POST" action="{{ route('admin.references.participation-type.store') }}">
-            @csrf
-            <x-ob-form-errors class="mb-3"/>
-            <div class="row g-2 align-items-end mb-2">
-                <div class="col-auto">
-                    <label class="form-label form-label-sm">{{ __('admin.references.participation_type.event_type_label') }} <span class="text-danger">*</span></label>
-                    <select name="TE_CODE" class="form-select form-select-sm" required style="min-width:180px;">
-                        <option value="">{{ __('admin.references.choose') }}</option>
-                        @foreach($eventTypes as $et)
-                            <option value="{{ $et->TE_CODE }}" @selected(old('TE_CODE') == $et->TE_CODE)>
-                                {{ $et->TE_LIBELLE }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-auto">
-                    <label class="form-label form-label-sm">{{ __('admin.references.participation_type.num_label') }} <span class="text-danger">*</span></label>
-                    <input type="number" name="TP_NUM" value="{{ old('TP_NUM', 1) }}"
-                           class="form-control form-control-sm" style="width:70px;" min="1" max="99" required>
-                </div>
-                <div class="col">
-                    <label class="form-label form-label-sm">{{ __('admin.references.participation_type.label_label') }} <span class="text-danger">*</span></label>
-                    <input type="text" name="TP_LIBELLE" value="{{ old('TP_LIBELLE') }}"
-                           class="form-control form-control-sm" maxlength="40" required>
-                </div>
-                <div class="col-auto">
-                    <div class="form-check mt-3">
-                        <input class="form-check-input" type="checkbox" name="INSTRUCTOR" id="new_instructor" value="1" @checked(old('INSTRUCTOR'))>
-                        <label class="form-check-label" for="new_instructor" style="font-size:var(--font-size-xs);">{{ __('admin.references.participation_type.instructor_label') }}</label>
-                    </div>
-                </div>
-            </div>
-            <div class="row g-2 align-items-end">
-                <div class="col">
-                    <label class="form-label form-label-sm">{{ __('admin.references.participation_type.skill_label') }}</label>
-                    <select name="PS_ID" class="form-select form-select-sm">
-                        <option value="">{{ __('admin.references.none_option') }}</option>
-                        @php($prevTeam = '')
-                        @foreach($postes as $p)
-                            @if($prevTeam !== $p->EQ_NOM)
-                                <optgroup label="{{ $p->EQ_NOM }}">
-                                @php($prevTeam = $p->EQ_NOM)
-                            @endif
-                            <option value="{{ $p->PS_ID }}" @selected(old('PS_ID') == $p->PS_ID)>
-                                {{ $p->TYPE }} - {{ $p->DESCRIPTION }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col">
-                    <label class="form-label form-label-sm">{{ __('admin.references.participation_type.skill_alt_label') }}</label>
-                    <select name="PS_ID2" class="form-select form-select-sm">
-                        <option value="">{{ __('admin.references.none_option') }}</option>
-                        @php($prevTeam = '')
-                        @foreach($postes as $p)
-                            @if($prevTeam !== $p->EQ_NOM)
-                                <optgroup label="{{ $p->EQ_NOM }}">
-                                @php($prevTeam = $p->EQ_NOM)
-                            @endif
-                            <option value="{{ $p->PS_ID }}" @selected(old('PS_ID2') == $p->PS_ID)>
-                                {{ $p->TYPE }} - {{ $p->DESCRIPTION }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-auto">
-                    <button type="submit" class="btn btn-sm btn-primary">
-                        <i class="fas fa-plus me-1"></i>{{ __('common.add') }}
-                    </button>
-                </div>
-            </div>
-        </form>
-    </x-ob-card>
-
-    {{-- List --}}
-    <x-ob-card :title="__('admin.references.participation_type.list_title', ['count' => $items->count()])" icon="users" body-class="table-responsive">
-        <table class="table table-sm table-hover mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th style="width:50px;">{{ __('admin.references.participation_type.col_num') }}</th>
-                    <th>{{ __('admin.references.participation_type.col_label') }}</th>
-                    <th style="width:180px;">{{ __('admin.references.participation_type.col_event_type') }}</th>
-                    <th style="width:160px;">{{ __('admin.references.participation_type.col_skill') }}</th>
-                    <th style="width:160px;">{{ __('admin.references.participation_type.col_skill_alt') }}</th>
-                    <th class="text-center" style="width:80px;">{{ __('admin.references.participation_type.col_instructor') }}</th>
-                    <th style="width:80px;"></th>
-                </tr>
-            </thead>
-            <tbody>
-            @forelse($items as $item)
-                <tr>
-                    <td class="align-middle text-center font-monospace" style="font-size:var(--font-size-sm);">{{ $item->TP_NUM }}</td>
-                    <td class="align-middle" style="font-size:var(--font-size-sm);">{{ $item->TP_LIBELLE }}</td>
-                    <td class="align-middle text-muted" style="font-size:var(--font-size-xs);">{{ $item->te_label }}</td>
-                    <td class="align-middle" style="font-size:var(--font-size-xs);">
-                        @if($item->PS_ID)
-                            <span class="font-monospace fw-semibold">{{ $item->ps1_type }}</span>
-                            <span class="text-muted">{{ $item->ps1_desc }}</span>
-                        @endif
-                    </td>
-                    <td class="align-middle" style="font-size:var(--font-size-xs);">
-                        @if($item->PS_ID2)
-                            <span class="font-monospace fw-semibold">{{ $item->ps2_type }}</span>
-                            <span class="text-muted">{{ $item->ps2_desc }}</span>
-                        @endif
-                    </td>
-                    <td class="text-center align-middle">
-                        @if($item->INSTRUCTOR)<i class="fas fa-check text-success"></i>@endif
-                    </td>
-                    <td class="align-middle text-end">
-                        <button type="button" class="btn btn-sm btn-outline-secondary"
-                                data-bs-toggle="modal" data-bs-target="#editTp{{ $item->TP_ID }}" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}">
-                            <i class="fas fa-pen"></i>
-                        </button>
-                        <x-ob-delete-button :action="route('admin.references.participation-type.destroy', $item->TP_ID)" :confirm="__('admin.references.participation_type.delete_confirm', ['label' => $item->TP_LIBELLE])"/>
-                    </td>
-                </tr>
-
-                {{-- Edit modal --}}
-                <div class="modal fade" id="editTp{{ $item->TP_ID }}" tabindex="-1">
-                    <div class="modal-dialog modal-lg">
-                        <div class="modal-content">
-                            <form method="POST" action="{{ route('admin.references.participation-type.update', $item->TP_ID) }}">
-                                @csrf @method('PATCH')
-                                <div class="modal-header">
-                                    <h6 class="modal-title">{{ __('admin.references.participation_type.modal_edit_title', ['label' => $item->TP_LIBELLE]) }}</h6>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="row g-2 mb-3">
-                                        <div class="col-auto">
-                                            <label class="form-label form-label-sm">{{ __('admin.references.participation_type.num_label') }} <span class="text-danger">*</span></label>
-                                            <input type="number" name="TP_NUM" value="{{ $item->TP_NUM }}"
-                                                   class="form-control form-control-sm" style="width:70px;" min="1" max="99" required>
-                                        </div>
-                                        <div class="col">
-                                            <label class="form-label form-label-sm">{{ __('admin.references.participation_type.label_label') }} <span class="text-danger">*</span></label>
-                                            <input type="text" name="TP_LIBELLE" value="{{ $item->TP_LIBELLE }}"
-                                                   class="form-control form-control-sm" maxlength="40" required>
-                                        </div>
-                                        <div class="col-auto d-flex align-items-end pb-1">
-                                            <div class="form-check">
-                                                <input class="form-check-input" type="checkbox"
-                                                       name="INSTRUCTOR" id="edit_ins_{{ $item->TP_ID }}"
-                                                       value="1" @checked($item->INSTRUCTOR)>
-                                                <label class="form-check-label" for="edit_ins_{{ $item->TP_ID }}"
-                                                       style="font-size:var(--font-size-sm);">{{ __('admin.references.participation_type.instructor_label') }}</label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="row g-2">
-                                        <div class="col-12 col-md-6">
-                                            <label class="form-label form-label-sm">{{ __('admin.references.participation_type.skill_label') }}</label>
-                                            <select name="PS_ID" class="form-select form-select-sm">
-                                                <option value="">{{ __('admin.references.none_option') }}</option>
-                                                @php($prevTeam = '')
-                                                @foreach($postes as $p)
-                                                    @if($prevTeam !== $p->EQ_NOM)
-                                                        <optgroup label="{{ $p->EQ_NOM }}">
-                                                        @php($prevTeam = $p->EQ_NOM)
-                                                    @endif
-                                                    <option value="{{ $p->PS_ID }}" @selected($item->PS_ID == $p->PS_ID)>
-                                                        {{ $p->TYPE }} - {{ $p->DESCRIPTION }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                        <div class="col-12 col-md-6">
-                                            <label class="form-label form-label-sm">{{ __('admin.references.participation_type.skill_alt_label') }}</label>
-                                            <select name="PS_ID2" class="form-select form-select-sm">
-                                                <option value="">{{ __('admin.references.none_option') }}</option>
-                                                @php($prevTeam = '')
-                                                @foreach($postes as $p)
-                                                    @if($prevTeam !== $p->EQ_NOM)
-                                                        <optgroup label="{{ $p->EQ_NOM }}">
-                                                        @php($prevTeam = $p->EQ_NOM)
-                                                    @endif
-                                                    <option value="{{ $p->PS_ID }}" @selected($item->PS_ID2 == $p->PS_ID)>
-                                                        {{ $p->TYPE }} - {{ $p->DESCRIPTION }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">{{ __('common.cancel') }}</button>
-                                    <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-save me-1"></i>{{ __('common.save') }}</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            @empty
-                <tr><td colspan="7" class="text-center text-muted py-4">{{ __('admin.references.participation_type.empty') }}</td></tr>
-            @endforelse
-            </tbody>
-        </table>
-    </x-ob-card>
-</div>
+<x-ob-ref-crud id="ptTable"
+    :title="__('admin.references.participation_type.title')"
+    :parent="[['label' => __('admin.administration')], ['label' => __('admin.references.title'), 'url' => route('admin.references')]]"
+    :rows="$items"
+    :columns="[
+        ['key' => 'num', 'label' => __('admin.references.participation_type.col_num'), 'type' => 'text', 'value' => fn ($i) => $i->TP_NUM],
+        ['key' => 'label', 'label' => __('admin.references.participation_type.col_label'), 'type' => 'text', 'value' => fn ($i) => $i->TP_LIBELLE],
+        ['key' => 'event', 'label' => __('admin.references.participation_type.col_event_type'), 'type' => 'text', 'value' => fn ($i) => $i->te_label],
+        ['key' => 'skill', 'label' => __('admin.references.participation_type.col_skill'), 'type' => 'text', 'value' => fn ($i) => $i->PS_ID ? $i->ps1_type.' '.$i->ps1_desc : ''],
+        ['key' => 'skill2', 'label' => __('admin.references.participation_type.col_skill_alt'), 'type' => 'text', 'value' => fn ($i) => $i->PS_ID2 ? $i->ps2_type.' '.$i->ps2_desc : ''],
+        ['key' => 'instructor', 'label' => __('admin.references.participation_type.col_instructor'), 'type' => 'badge', 'value' => fn ($i) => $i->INSTRUCTOR ? 'oui' : 'non',
+            'badgeMap' => ['oui' => [__('list_search.yes'), 'ob-badge-pres'], 'non' => [__('list_search.no'), 'ob-badge-archive']]],
+    ]"
+    :fields="[
+        ['name' => 'TE_CODE', 'label' => __('admin.references.participation_type.event_type_label'), 'type' => 'select', 'options' => $events, 'required' => true],
+        ['name' => 'TP_NUM', 'label' => __('admin.references.participation_type.num_label'), 'type' => 'number', 'min' => 0, 'required' => true, 'default' => 1],
+        ['name' => 'TP_LIBELLE', 'label' => __('admin.references.participation_type.label_label'), 'maxlength' => 40, 'required' => true],
+        ['name' => 'INSTRUCTOR', 'label' => __('admin.references.participation_type.instructor_label'), 'type' => 'checkbox'],
+        ['name' => 'PS_ID', 'label' => __('admin.references.participation_type.skill_label'), 'type' => 'select', 'options' => $skills],
+        ['name' => 'PS_ID2', 'label' => __('admin.references.participation_type.skill_alt_label'), 'type' => 'select', 'options' => $skills],
+    ]"
+    :store-url="route('admin.references.participation-type.store')"
+    :update-url="fn ($i) => route('admin.references.participation-type.update', $i->TP_ID)"
+    :destroy-url="fn ($i) => route('admin.references.participation-type.destroy', $i->TP_ID)"
+    :values="fn ($i) => ['TE_CODE' => $i->TE_CODE, 'TP_NUM' => $i->TP_NUM, 'TP_LIBELLE' => $i->TP_LIBELLE, 'INSTRUCTOR' => (int) $i->INSTRUCTOR, 'PS_ID' => $i->PS_ID, 'PS_ID2' => $i->PS_ID2]"
+    :confirm="fn ($i) => __('admin.references.participation_type.delete_confirm', ['label' => $i->TP_LIBELLE])"
+    :labels="['new' => __('admin.references.participation_type.new_title'), 'empty' => __('admin.references.participation_type.empty')]"/>
 
 @endsection

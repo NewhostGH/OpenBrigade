@@ -35,6 +35,9 @@ class ReferenceController extends Controller
             'custom_field' => DB::table('custom_field')->count(),
             'poste_hierarchie' => DB::table('poste_hierarchie')->count(),
             'type_document' => DB::table('type_document')->count(),
+            'type_vehicule' => DB::table('type_vehicule')->count(),
+            'type_fonction_vehicule' => DB::table('type_fonction_vehicule')->count(),
+            'type_garde' => DB::table('type_garde')->count(),
         ];
 
         return view('admin.references.index', compact('counts'));

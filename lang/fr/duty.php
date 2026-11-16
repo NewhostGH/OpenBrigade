@@ -25,6 +25,7 @@ return [
     'staffing_section' => 'Section',
     'staffing_empty' => 'Aucun membre actif ou aucun créneau pour cette garde.',
     'staffing_saved' => 'Garde enregistrée : :added inscription(s) ajoutée(s), :removed retirée(s).',
+    'type_label' => 'type de garde',
     'title_types' => 'Types de garde',
 
     // Magnetic boards (Garde du jour, Journée, Semaine, Mois)
