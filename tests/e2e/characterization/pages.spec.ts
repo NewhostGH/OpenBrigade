@@ -23,7 +23,7 @@ export const MIGRATED: [string, string, string][] = [
     ['prefs-notifications', '/personnel/9006/preferences?tab=notifications', personas.membre],
     ['prefs-security', '/personnel/9006/preferences?tab=security', personas.membre],
     ['personnel-skills', '/qualifications', personas.chefCentre],
-    ['personnel-skills-bulk', '/qualifications/bulk', personas.chefCentre],
+    ['personnel-skills-bulk', '/qualifications/bulk?competence=20', personas.chefCentre],
     ['events-list', '/events', personas.chefCentre],
     ['event-show', '/events/960006', personas.chefCentre],
     ...['inscrits', 'equipage', 'moyens', 'renforts', 'options', 'log'].map((tab): [string, string, string] =>
@@ -153,6 +153,9 @@ for (const [slug, firstUrl, login] of MIGRATED) {
                 return r.right > width + 1 && r.width > 0 && getComputedStyle(el).position !== 'fixed' && !clipped(el);
             }).slice(0, 5).map((el) => `${el.tagName.toLowerCase()}.${[...el.classList].join('.')} (${Math.round(el.getBoundingClientRect().right)}px)`);
         });
+        if (slug === 'personnel-skills-bulk') {
+            await expect(page.locator('.ob-binder-table tbody tr').first(), 'filled list').toBeVisible();
+        }
         if (slug === 'vehicle-show') {
             await expect(page.locator('#section-info .ob-plate').first(), 'registration on a plate').toBeVisible();
         }
