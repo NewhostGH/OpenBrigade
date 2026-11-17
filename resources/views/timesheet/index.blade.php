@@ -38,7 +38,7 @@
             @if($overview->isEmpty())
                 <p class="mb-0">{{ __('timesheet.no_staff') }}</p>
             @else
-                <table class="ob-ts-table">
+                <table class="ob-ts-table ob-ts-team">
                     <thead>
                         <tr>
                             <th class="ob-ts-day">{{ __('timesheet.team_person') }}</th>
@@ -53,7 +53,7 @@
                                 <td class="ob-ts-day">{{ $row->name }}</td>
                                 <td class="ob-ts-total">{{ $row->total }}</td>
                                 <td><span class="ob-ts-badge {{ $row->statusClass }}">{{ $row->statusLabel }}</span></td>
-                                <td><a href="{{ route('timesheet.index', ['person' => $row->P_ID, 'week' => $week]) }}" class="btn btn-sm btn-light">{{ __('timesheet.team_open') }}</a></td>
+                                <td class="ob-ts-open"><a href="{{ route('timesheet.index', ['person' => $row->P_ID, 'week' => $week]) }}" class="btn btn-sm btn-light">{{ __('timesheet.team_open') }}</a></td>
                             </tr>
                         @endforeach
                     </tbody>

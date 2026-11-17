@@ -675,7 +675,7 @@ tbody.ob-hab-collapsed .ob-hab-chevron {
 
 @container main (width < 768px) {
     .ob-hab-page {
-        padding-inline: 2.4rem .5rem;
+        padding-inline: 3rem .5rem;
     }
 
     .ob-hab-sheet > .nav-tabs .nav-link {

@@ -5,6 +5,7 @@
 import { test, expect, type Browser } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { personas, stateFile } from '../support/personas';
+import { capture, claimUrl } from '../support/shots';
 
 const as = async (browser: Browser, login: string) => {
     const context = await browser.newContext({ storageState: stateFile(login) });
@@ -53,7 +54,8 @@ export const MIGRATED: [string, string, string][] = [
     ['availability', '/availability?vue=moi', personas.chefCentre],
     ['availability-team', '/availability?vue=equipe', personas.chefCentre],
     ['absences', '/unavailability', personas.salarie],
-    ['rest', '/rest', personas.chefCentre],
+    ['rest', '/rest?vue=moi', personas.chefCentre],
+    ['rest-team', '/rest?vue=equipe', personas.chefCentre],
     ['timesheet', '/timesheet', personas.salarie],
     ['replacements', '/replacements', personas.chefCentre],
     // Request slip: a participant asking for themselves, a manager choosing who (activity under way).
@@ -106,7 +108,6 @@ export const MIGRATED: [string, string, string][] = [
     ['ref-grade-category', '/admin/references/grade-category', personas.superadmin],
     ['ref-equipment-type', '/admin/references/equipment-type', personas.superadmin],
     ['ref-consumable-type', '/admin/references/consumable-type', personas.superadmin],
-    ['duty-types', '/garde/types', personas.superadmin],
     ['admin-templates', '/admin/document-templates', personas.superadmin],
     ['admin-notifications', '/admin/notifications', personas.superadmin],
     ['admin-security', '/admin/security', personas.superadmin],
@@ -196,7 +197,8 @@ for (const [slug, firstUrl, login] of MIGRATED) {
         const axe = await new AxeBuilder({ page }).analyze();
         const serious = axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
             .map((v) => `${v.id} (${v.nodes.length}): ${v.nodes.slice(0, 2).map((n) => `${n.target.join(' ')} ${(n.failureSummary ?? '').split('\n').slice(1, 2).join('')}`).join(' | ')}`);
-        await page.screenshot({ path: `storage/e2e/pages/${info.project.name}/${slug}.png`, fullPage: true });
+        claimUrl(info.project.name, url);
+        await capture(page, info.project.name, { slug, url, persona: login, kind: 'page' }, { force: true });
         expect(serious, `${url} axe`).toEqual([]);
         expect(errors, `${url} script errors`).toEqual([]);
         await context.close();

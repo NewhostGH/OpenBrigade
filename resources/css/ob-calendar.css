@@ -275,13 +275,18 @@
 
 /* FullCalendar declares its variables on .fc, unlayered: set here (not on the container, in the
    pages layer) so its buttons use a solid token instead of the gradient --ob-primary-bg. */
-[data-ob-calendar].fc,
+
+/* The .fc element can itself carry the data attribute (section planning), hence both forms. */
+.fc:is([data-ob-calendar], [data-ob-section-planning]),
 :is([data-ob-calendar], [data-ob-section-planning]) .fc {
     --fc-button-bg-color: var(--ob-ink);
     --fc-button-border-color: var(--ob-ink);
     --fc-button-hover-bg-color: var(--ob-ink);
     --fc-button-hover-border-color: var(--ob-ink);
     --fc-button-text-color: var(--ob-on-ink);
+    --fc-event-bg-color: var(--ob-ink);
+    --fc-event-border-color: var(--ob-ink);
+    --fc-event-text-color: var(--ob-on-ink);
 }
 
 :where([data-ob-calendar][data-compact]) a {

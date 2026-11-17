@@ -242,7 +242,13 @@
         width: 2.6em;
         height: 1.4em;
         margin-top: 0;
+        margin-left: -3.4em;
         box-shadow: inset 0 1px 3px rgb(0 0 0 / 30%);
+    }
+
+    /* The track is wider than Bootstrap's: leave a gap before the label. */
+    .form-switch {
+        padding-left: 3.4em;
     }
 
     .form-switch .form-check-input:checked {

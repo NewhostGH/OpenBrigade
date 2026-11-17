@@ -7,11 +7,13 @@
     $cellView  string  Blade view drawn in each day; it receives $day
     $id        string  Optional id of the grid
     $data      array   Extra variables for the cell view
+    The month title is printed above the grid; wrap the include in an .ob-wallcal for the spiral sheet.
 --}}
 @php
     $lead = $first->dayOfWeekIso - 1;
     $heads = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 @endphp
+<div class="ob-selfmonth-title">{{ $first->translatedFormat('F Y') }}</div>
 <div class="ob-selfmonth" @isset($id) id="{{ $id }}" @endisset @isset($attrs) {!! $attrs !!} @endisset>
     @foreach ($heads as $h)
         <div class="ob-selfmonth-head" aria-hidden="true">{{ $h }}</div>

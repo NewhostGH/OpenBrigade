@@ -160,6 +160,7 @@
         --ob-board-frame: linear-gradient(#f1f3f5, #a9afb7 45%, #d6d9de 55%, #9aa0a8);
         --ob-board-frame-edge: #7d838b;
         --ob-tray: linear-gradient(#cfd3d8, #9aa0a8);
+        --ob-eraser-body: #2a2d33; /* the sponge: dark in Transition, white in Nuit */
         --ob-print: #8fa9d6;
         --ob-print-ink: #1e3f7a;
         --ob-board-cell: #f7f8fa;
@@ -432,6 +433,7 @@
         --ob-board-frame: linear-gradient(#5a6069, #33373d 45%, #474c54 55%, #2b2e33);
         --ob-board-frame-edge: #111;
         --ob-tray: linear-gradient(#4a4f57, #2e3136);
+        --ob-eraser-body: #f4f5f7;
         --ob-print: #4a5261;
         --ob-print-ink: #c9d1de;
         --ob-board-cell: #1d2025;

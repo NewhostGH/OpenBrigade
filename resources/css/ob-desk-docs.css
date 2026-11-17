@@ -226,13 +226,23 @@
         line-height: 1.2;
     }
 
-    .ob-desk-pane-log :where(.table tbody tr.table-warning > *) {
+    /* Bootstrap colours a flagged row black through the row itself: set it there, not only on the cells. */
+    .ob-desk-pane-log tr.table-warning {
         --bs-table-bg: transparent;
         --bs-table-color: var(--ob-desk-paper-ink);
+        --bs-table-hover-color: var(--ob-desk-paper-ink);
 
+        color: var(--ob-desk-paper-ink);
+    }
+
+    .ob-desk-pane-log tr.table-warning > * {
         color: var(--ob-desk-paper-ink);
         background: var(--ob-sheet-mark);
         box-shadow: none;
+    }
+
+    .ob-desk-pane-log .table .btn-link {
+        color: var(--ob-ink);
     }
 
     /* ── S30 Tally (bilan): the count sheet, figures boxed and written by hand ── */

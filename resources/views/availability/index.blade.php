@@ -88,7 +88,7 @@
     {{-- Availability grid --}}
     <div class="{{ $showFilter ? 'col-lg-9' : 'col-12' }}">
         @if ($monthMode)
-            <div class="ob-widget-card p-0" id="av-grid" data-toggle-url="{{ route('availability.toggle') }}">
+            <div class="ob-wallcal" id="av-grid" data-toggle-url="{{ route('availability.toggle') }}">
                 @include('components.partials.ob-self-month', ['days' => $days, 'first' => $first, 'cellView' => 'availability._self-cell',
                     'data' => ['pid' => (int) $personnel->first()->P_ID, 'periods' => $periods, 'byPersonDate' => $byPersonDate, 'blocked' => $blocked, 'periodColor' => $periodColor]])
             </div>

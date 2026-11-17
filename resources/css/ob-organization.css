@@ -59,22 +59,67 @@
     font-weight: 600;
 }
 
-/* Phone and tablet: the nesting shows by the tint only (an indent would shift the stacked name),
-   and the eye button sits in the row's corner instead of taking a line. */
+/* Phone and tablet: one card per section (name and status, then code, city and members, then the
+   parent). The nesting shows by the tint only: an indent would shift the stacked name. */
 @container main (width < 992px) {
     .ob-section-name {
-        padding-left: 0.75rem;
+        padding-left: 0;
+        border-left: 0;
     }
 
-    .ob-section-row > td:first-child {
-        padding-right: 2.6rem;
+    .ob-table:has(.ob-section-row) thead {
+        display: none;
     }
 
-    .ob-section-row > td:last-child {
-        position: absolute;
-        inset: 0.4rem 0.5rem auto auto;
-        width: auto;
+    .ob-section-row {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-areas: "name name status" "code city count" "parent parent parent";
+        align-items: center;
+        gap: 0.25rem 0.75rem;
+        padding: 0.6rem 0.75rem;
+        border-bottom: 1px solid var(--ob-sheet-rule);
+        border-left: 4px solid var(--ob-manila-edge);
+        background-color: color-mix(in srgb, var(--ob-manila-edge) calc(var(--depth, 0) * 28%), var(--ob-sheet-bg));
+    }
+
+    .ob-section-row > td {
         padding: 0;
+        border: 0;
+        background: transparent;
+        text-align: left;
     }
+
+    .ob-section-row > td::before {
+        content: none;
+    }
+
+    .ob-section-row > .ob-section-parent::before {
+        content: attr(data-label) " : ";
+        color: var(--ob-muted);
+    }
+
+    .ob-section-row > .ob-section-name {
+        grid-area: name;
+    }
+
+    .ob-section-row > .ob-section-status {
+        grid-area: status;
+        text-align: right;
+    }
+
+    .ob-section-row > .ob-section-code { grid-area: code; }
+    .ob-section-row > .ob-section-city { grid-area: city; }
+
+    .ob-section-row > .ob-section-count {
+        grid-area: count;
+        text-align: right;
+    }
+
+    .ob-section-row > .ob-section-parent {
+        grid-area: parent;
+        color: var(--ob-sheet-text);
+    }
+    .ob-section-row > .ob-section-order { display: none; }
 }
 }

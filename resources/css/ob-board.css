@@ -358,6 +358,15 @@
         font-weight: 700;
     }
 
+    .ob-wb-kind {
+        align-self: flex-start;
+        color: var(--ob-print-ink);
+        font-size: 0.62rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
     .ob-wb-chip.ob-short {
         color: var(--ob-red-ink);
     }

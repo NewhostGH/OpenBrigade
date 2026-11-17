@@ -19,7 +19,7 @@
 
 @include('duty._tabs')
 
-<x-ob-board :title="$monthLabel" :hint="$canOnCall ? __('duty.board_hint_month') : null" :eraser="$canOnCall"
+<x-ob-board :title="$monthLabel" :hint="$canOnCall ? __('duty.board_hint_month') : null"
             class="ob-wb" data-ob-board="{{ route('duty.board.move') }}" data-failed="{{ __('duty.board_failed') }}">
     @if ($canOnCall && $roles->isNotEmpty())
         <x-slot:actions>
@@ -45,9 +45,10 @@
                         @foreach ($d['shifts'] as $s)
                             @php($short = $s['required'] > 0 && $s['filled'] < $s['required'])
                             <a class="ob-wb-chip {{ $short ? 'ob-short' : '' }}" href="{{ route('duty.day', ['date' => $d['date']->toDateString()]) }}" title="{{ $s['type'] }}@unless ($s['published']) ({{ __('duty.board_hidden') }})@endunless">
-                                <i class="fas fa-{{ $s['shift'] === 2 ? 'moon' : 'sun' }}" aria-hidden="true"></i>{{ __('duty.roster_staffing', ['filled' => $s['filled'], 'required' => $s['required'] ?: '-']) }}
+                                <i class="fas fa-{{ $s['shift'] === 2 ? 'moon' : 'sun' }}" aria-hidden="true"></i>{{ __('duty.guard_short', ['shift' => __($s['shift'] === 2 ? 'duty.roster_night' : 'duty.roster_day')]) }} {{ __('duty.roster_staffing', ['filled' => $s['filled'], 'required' => $s['required'] ?: '-']) }}
                             </a>
                         @endforeach
+                        @if (count($d['onCall']))<span class="ob-wb-kind">{{ __('duty.board_on_call') }}</span>@endif
                         @foreach ($d['onCall'] as $a)
                             @include('duty.partials.magnet', ['person' => $a['person'], 'from' => ['kind' => 'oncall', 'id' => $a['id']], 'can' => $canOnCall, 'role' => $a['role']])
                         @endforeach

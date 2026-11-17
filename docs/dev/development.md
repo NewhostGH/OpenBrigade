@@ -306,6 +306,7 @@ host) or `npx playwright test` against a disposable stack: the workflows write d
 - `tests/e2e/characterization/crawl.spec.ts` visits every menu page per persona and viewport:
   status, JavaScript errors, overflow; screenshots and axe reports in
   `storage/e2e/reference/{variant}/{viewport}/{login}`.
+- Screenshot review: `.remote/review.sh` runs the page gate then `review.spec.ts` (navigation menus, every sidebar page, its tabs, « new » forms, modals and dashboard widgets) on the four Transition / Nuit × desktop / phone projects with four workers. Each screen is captured once (`support/shots.ts` claims it by URL or slug): `storage/e2e/shots/<project>/<slug>.png` + `.json`. Plugins are not captured.
 - `tests/e2e/characterization/workflows.spec.ts`: the §6 workflows of the UI migration plan.
 - `tests/e2e/reference/mockups`: frozen copy of the Transition mockups (`SHA256SUMS`).
 

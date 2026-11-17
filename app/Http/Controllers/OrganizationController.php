@@ -665,43 +665,44 @@ class OrganizationController extends Controller
 
     // ── Cartographie ──────────────────────────────────────────────────────────
 
+    /** Choropleth of the departments: the more sections a department holds, the darker it is. */
     public function map(): View
     {
-        $rows = DB::table('gps as g')
-            ->join('pompier as p', 'g.P_ID', '=', 'p.P_ID')
-            ->leftJoin('section as s', 'p.P_SECTION', '=', 's.S_ID')
-            ->where('p.P_OLD_MEMBER', 0)
-            ->where('p.GP_ID', '<>', -1)
-            ->whereNotNull('g.LAT')->whereNotNull('g.LNG')
-            ->where('g.LAT', '<>', 0)->where('g.LNG', '<>', 0)
-            ->groupBy('p.P_SECTION', 's.S_CODE', 's.S_DESCRIPTION')
-            ->select(
-                'p.P_SECTION',
-                's.S_CODE',
-                's.S_DESCRIPTION',
-                DB::raw('AVG(g.LAT) as lat'),
-                DB::raw('AVG(g.LNG) as lng'),
-                DB::raw('COUNT(*) as cnt')
-            )
-            ->get();
+        $names = collect(json_decode((string) file_get_contents(public_path('data/fr-departements.json')), true)['features'])
+            ->mapWithKeys(fn ($f) => [$f['properties']['code'] => $f['properties']['name']]);
 
-        $markers = $rows->map(function ($r) {
-            $label = ($r->S_CODE ? $r->S_CODE.' - ' : '').($r->S_DESCRIPTION ?: 'Section '.$r->P_SECTION);
+        $departments = [];
+        $outside = 0;
+        foreach (DB::table('section')->where('S_INACTIVE', 0)->where('S_ID', '>', 0)->get(['S_CODE', 'S_DESCRIPTION', 'S_ZIP_CODE']) as $s) {
+            $code = $this->departmentOf((string) $s->S_ZIP_CODE);
+            if ($code === null || ! $names->has($code)) {
+                $outside++;
 
-            return [
-                'kind' => 'section',
-                'lat' => (float) $r->lat,
-                'lng' => (float) $r->lng,
-                'title' => $label,
-                'lines' => [trans_choice('organization.geolocated_members', (int) $r->cnt, ['count' => (int) $r->cnt])],
-                'url' => route('geolocation.index', ['section' => $r->P_SECTION]),
-            ];
-        })->values()->toArray();
+                continue;
+            }
+            $departments[$code]['name'] = $names[$code];
+            $departments[$code]['sections'][] = trim(($s->S_CODE ? $s->S_CODE.' - ' : '').$s->S_DESCRIPTION);
+        }
 
         return view('organization.map', [
-            'markers' => $markers,
-            'count' => count($markers),
+            'departments' => collect($departments)->map(fn ($d, $code) => ['code' => (string) $code, 'name' => $d['name'], 'count' => count($d['sections']), 'sections' => $d['sections']])->values()->all(),
+            'outside' => $outside,
         ]);
+    }
+
+    /** Metropolitan department code of a French postcode (2A / 2B for Corsica), null when unknown. */
+    private function departmentOf(string $zip): ?string
+    {
+        $zip = trim($zip);
+        if (! preg_match('/^\d{5}$/', $zip)) {
+            return null;
+        }
+        $dep = substr($zip, 0, 2);
+        if ($dep === '20') {
+            return (int) substr($zip, 0, 3) <= 201 ? '2A' : '2B';
+        }
+
+        return $dep;
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────

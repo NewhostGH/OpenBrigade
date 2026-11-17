@@ -357,12 +357,24 @@
 }
 
 /* ── Own month as a sheet calendar (components/partials/ob-self-month) ──────────── */
+
+/* Dressed like the wall calendar of Mon planning: spiral sheet, ink day names, day number at the
+   right, today circled in red marker. */
+.ob-selfmonth-title {
+    margin-bottom: 0.7rem;
+    color: var(--ob-ink);
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
 .ob-selfmonth {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     border-top: 1px solid var(--ob-sheet-rule);
     border-left: 1px solid var(--ob-sheet-rule);
-    background: var(--ob-sheet-bg);
     color: var(--ob-sheet-text);
 }
 
@@ -374,10 +386,12 @@
 }
 
 .ob-selfmonth-head {
-    padding: 0.3rem 0.5rem;
-    font-size: 0.7rem;
+    padding: 0.35rem 0.25rem;
+    color: var(--ob-ink);
+    font-size: 0.72rem;
     font-weight: 800;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.06em;
+    text-align: center;
     text-transform: uppercase;
     box-shadow: inset 0 -2px 0 var(--ob-ink);
 }
@@ -387,15 +401,18 @@
     flex-direction: column;
     gap: 0.35rem;
     min-height: 6.5rem;
-    padding: 0.35rem 0.5rem;
+    padding: 0.3rem 0.45rem 0.45rem;
 }
 
-.ob-selfmonth-day.ob-weekend {
+.ob-selfmonth-day.ob-weekend,
+.ob-selfmonth-blank {
     background: color-mix(in srgb, var(--ob-sheet-rule) 25%, transparent);
 }
 
 .ob-selfmonth-num {
-    font-weight: 700;
+    align-self: flex-end;
+    padding: 0 0.3rem;
+    font-weight: 600;
 }
 
 .ob-selfmonth-wd {
@@ -406,7 +423,10 @@
 }
 
 .ob-selfmonth-day.ob-today .ob-selfmonth-num {
-    color: var(--ob-pink);
+    border: 2px solid var(--ob-red-ink);
+    border-radius: 48% 52% 45% 55% / 55% 45%;
+    color: var(--ob-ink);
+    transform: rotate(-8deg);
 }
 
 .ob-selfmonth-cell {
@@ -458,6 +478,10 @@
     .ob-selfmonth-wd {
         display: inline-block;
         min-width: 2.2rem;
+    }
+
+    .ob-selfmonth-num {
+        align-self: auto;
     }
 }
 }

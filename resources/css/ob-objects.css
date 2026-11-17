@@ -381,7 +381,7 @@
         height: 0.85rem;
         margin-left: auto;
         border-radius: 2px;
-        background: linear-gradient(var(--ob-binding) 0 55%, var(--ob-drawer-label-bg) 55%);
+        background: linear-gradient(var(--ob-eraser-body) 0 55%, var(--ob-drawer-label-bg) 55%);
         box-shadow: 0 1px 1px var(--ob-drop);
     }
 
@@ -1159,12 +1159,6 @@
     }
 
     /* Controls sit above the sheet, on the wall, not on the paper. */
-
-    /* Quiet backdrop (organisation map): the tiles lose their colour and detail, the pins carry the page. */
-    .ob-wallmap-simple .leaflet-tile-pane {
-        filter: grayscale(1) contrast(0.55) brightness(1.12);
-        opacity: 0.85;
-    }
 
     .ob-wallmap-bar {
         display: flex;

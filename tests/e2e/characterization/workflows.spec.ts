@@ -625,7 +625,11 @@ test('W11 member: the secretariat edits a member and the change shows on the pro
 
 test('W30 wall maps: the map hangs in its frame, points are pins and figurines', async ({ browser }) => {
     const { context, page } = await as(browser, personas.superadmin);
-    for (const url of ['/organization/map', '/geolocation/members', '/geolocation/activities']) {
+    // The organisation map is a choropleth of the departments, not pins.
+    await page.goto('/organization/map');
+    await expect(page.locator('#deptMap canvas')).toBeVisible();
+    expect(JSON.parse((await page.locator('#deptMap').getAttribute('data-departments')) ?? '[]').length, 'covered departments').toBeGreaterThan(0);
+    for (const url of ['/geolocation/members', '/geolocation/activities']) {
         const response = await page.goto(url);
         if (response?.status() === 404 || response?.status() === 403) continue; // geolocation module off
         await expect(page.locator('.ob-wallmap .leaflet-container')).toBeVisible();

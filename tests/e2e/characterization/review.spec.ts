@@ -1,24 +1,62 @@
-// Review crawl: every sidebar page each persona can reach, its tabs and the modals its buttons
-// open, captured in the project's theme and width for the screenshot review site.
-// Output: storage/e2e/review/<project>/<slug>.png and index.json (slug, url, persona, kind).
-// Run on demand only (grep « review crawl »); it never writes data (modals are closed, not sent).
+// Review crawl: the screens of the app, each captured once, for the screenshot review site.
+//   Navigation   sidebar, section selector, quick-add and user menus
+//   per page     every sidebar page, its tabs, its « new » forms, every modal it holds, the dashboard widgets
+// A screen already captured (by pages.spec or another persona) is skipped before any navigation;
+// plugins are not captured. Output: storage/e2e/shots/<project>/ (see support/shots.ts).
+// Run on demand only: E2E_REVIEW=1 .remote/e2e.sh --workers=4 --project='*-desktop' --project='*-phone' review.spec
 import { test, type Page } from '@playwright/test';
 import { personas, stateFile } from '../support/personas';
+import { capture, claimUrl, slugOf } from '../support/shots';
 import * as fs from 'node:fs';
 
 const logins = [...new Set(Object.values(personas))];
 const MAX_TABS = 6;
-const MAX_MODALS = 4;
+const MAX_FORMS = 2;
+const MAX_MODALS = 8;
+const SKIP_URL = /logout|\/plugins\/|\/admin\/plugins\//;
 
-const slugOf = (path: string) => path.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '').toLowerCase() || 'root';
+type Link = { href: string; group: string };
 
-async function menuLinks(page: Page): Promise<string[]> {
+/** Pages of the page gate this persona owns (desk documents, reference tables…): explored too, they are not all in the menu. */
+function gateLinks(login: string): Link[] {
+    const src = fs.readFileSync('tests/e2e/characterization/pages.spec.ts', 'utf8');
+    const out: Link[] = [];
+    for (const [, url, key] of src.matchAll(/\['[^']+', ['`]([^'`]+)['`], personas\.(\w+)\]/g)) {
+        if (personas[key as keyof typeof personas] === login && !url.includes('#') && !url.includes('${') && !url.includes('first')) out.push({ href: url, group: '' });
+    }
+    return out;
+}
+
+async function menuLinks(page: Page): Promise<Link[]> {
     await page.goto('/dashboard');
-    const hrefs = await page.locator('#obSidebar a[data-nav-key]').evaluateAll(
-        (links) => links.map((a) => (a as HTMLAnchorElement).getAttribute('href') ?? ''),
-    );
-    return [...new Set(hrefs.filter((h) => h && !h.startsWith('#') && !h.includes('logout')))]
-        .map((h) => new URL(h, page.url()).pathname + new URL(h, page.url()).search);
+    const links = await page.locator('#obSidebar a[data-nav-key]').evaluateAll((as) => as.map((a) => ({
+        href: (a as HTMLAnchorElement).getAttribute('href') ?? '',
+        group: (a.closest('.ob-navgroup')?.querySelector('.ob-side-label')?.textContent ?? '').trim(),
+    })));
+    const out: Link[] = [];
+    for (const l of links) {
+        if (!l.href || l.href.startsWith('#') || SKIP_URL.test(l.href)) continue;
+        const u = new URL(l.href, page.url());
+        out.push({ href: u.pathname + u.search, group: l.group || 'Autres' });
+    }
+    return out;
+}
+
+/** Every modal of the page and of its desk frames, one per family (editModal12 and editModal13 are one). */
+async function modalIds(page: Page): Promise<{ frame: number; id: string }[]> {
+    const found: { frame: number; id: string }[] = [];
+    const seen = new Set<string>();
+    const frames = page.frames();
+    for (let i = 0; i < frames.length; i++) {
+        const ids = await frames[i].evaluate(() => [...document.querySelectorAll('.modal[id]')].map((m) => m.id)).catch(() => [] as string[]);
+        for (const id of ids) {
+            const family = id.replace(/[-_]?[0-9a-f-]{1,36}$/i, '') || id;
+            if (seen.has(family) || /^plugin|modal-plugin/i.test(id)) continue;
+            seen.add(family);
+            found.push({ frame: i, id });
+        }
+    }
+    return found.slice(0, MAX_MODALS);
 }
 
 for (const login of logins) {
@@ -26,63 +64,117 @@ for (const login of logins) {
         test.skip(!process.env.E2E_REVIEW, 'on demand: E2E_REVIEW=1');
         test.use({ storageState: stateFile(login) });
 
-        test('every menu page, its tabs and modals', async ({ page }, info) => {
-            test.setTimeout(40 * 60_000);
-            const dir = `storage/e2e/review/${info.project.name}`;
-            fs.mkdirSync(dir, { recursive: true });
-            const indexFile = `${dir}/index.json`;
-            const index: Record<string, unknown>[] = fs.existsSync(indexFile) ? JSON.parse(fs.readFileSync(indexFile, 'utf8')) : [];
-            const seen = new Set(index.map((e) => e.slug as string));
-            const record = async (slug: string, url: string, kind: string, parent = '') => {
-                if (seen.has(slug)) return;
-                seen.add(slug);
-                await page.screenshot({ path: `${dir}/${slug}.png`, fullPage: true }).catch(() => {});
-                index.push({ slug, url, persona: login, kind, parent });
-            };
+        test('every screen once', async ({ page }, info) => {
+            test.setTimeout(30 * 60_000);
+            const project = info.project.name;
+            const phone = info.project.metadata.size === 'phone';
+            const shot = (meta: Parameters<typeof capture>[2], opts?: Parameters<typeof capture>[3]) =>
+                capture(page, project, { persona: login, ...meta }, opts);
 
-            const links = ['/dashboard', ...(await menuLinks(page))];
-            for (const path of links) {
-                const slug = `menu-${slugOf(path)}`;
-                if (seen.has(slug)) continue;
+            // Navigation: one persona (the first to claim it) records the shell.
+            if (claimUrl(project, '@navigation')) {
+                await page.goto('/dashboard');
+                await page.waitForLoadState('networkidle').catch(() => {});
+                const open = async (sel: string, slug: string, label: string) => {
+                    const btn = page.locator(sel).first();
+                    if (!(await btn.isVisible().catch(() => false))) return;
+                    await btn.click({ timeout: 3000 }).catch(() => {});
+                    await page.waitForTimeout(400);
+                    await shot({ slug, url: '/dashboard', kind: 'nav', component: 'Navigation', label }, { fullPage: false });
+                    await page.keyboard.press('Escape');
+                    await page.waitForTimeout(250);
+                };
+                if (phone) {
+                    await page.locator('button[data-bs-target="#obSidebar"]').first().click({ timeout: 3000 }).catch(() => {});
+                    await page.waitForTimeout(500);
+                    await shot({ slug: 'nav-sidebar', url: '/dashboard', kind: 'nav', component: 'Navigation', label: 'Menu latéral' }, { fullPage: false });
+                    await page.keyboard.press('Escape');
+                    await page.waitForTimeout(300);
+                    await page.locator('button[data-bs-target="#navbarMain"]').first().click({ timeout: 3000 }).catch(() => {});
+                    await page.waitForTimeout(400);
+                } else {
+                    await shot({ slug: 'nav-sidebar', url: '/dashboard', kind: 'nav', component: 'Navigation', label: 'Menu latéral' }, { target: page.locator('#obSidebar') });
+                }
+                await open('.ob-ctx-btn', 'nav-section-selector', 'Sélecteur de section et de rôle');
+                await open('.ob-round[data-bs-toggle="dropdown"]', 'nav-quick-add', 'Ajout rapide');
+                await open('.ob-user[data-bs-toggle="dropdown"]', 'nav-user-menu', 'Menu du compte');
+            }
+
+            const links = [...(await menuLinks(page)), ...gateLinks(login)];
+            for (const { href: path, group } of links) {
+                // Explored once (tabs, forms, modals); the page itself only when the gate did not capture it.
+                if (!claimUrl(project, `@explore${path}`)) continue;
+                const slug = `p-${slugOf(path)}`;
+                const gated = !claimUrl(project, path);
                 const response = await page.goto(path).catch(() => null);
                 if (!response || response.status() >= 400) continue;
-                await page.waitForLoadState('networkidle').catch(() => {});
-                await record(slug, path, 'page');
+                await page.waitForLoadState('load').catch(() => {});
+                await page.waitForTimeout(250);
+                if (!gated) await shot({ slug, url: path, kind: 'page', ...(group ? { component: group } : {}) });
 
-                // Tabs: same-page links of a tab bar, opened one by one.
+                // Dashboard: every widget on its own.
+                if (path === '/dashboard') {
+                    const widgets = page.locator('.ob-widget-wrapper:not(.ob-widget-hidden)[data-widget]');
+                    for (let i = 0; i < Math.min(await widgets.count(), 12); i++) {
+                        const w = widgets.nth(i);
+                        const key = (await w.getAttribute('data-widget')) ?? `w${i}`;
+                        await shot({ slug: `${slug}--widget-${key}`, url: path, kind: 'widget', parent: slug, ...(group ? { component: group } : {}), label: (await w.getAttribute('data-label')) ?? key }, { target: w });
+                    }
+                }
+
+                // Tabs: same-page links of a tab bar, one by one.
                 const tabs = await page.locator('ul.nav-tabs a.nav-link:not(.active):not(.disabled)').evaluateAll(
                     (as) => as.map((a) => (a as HTMLAnchorElement).getAttribute('href') ?? '').filter((h) => h && !h.startsWith('#') && !h.startsWith('javascript')),
                 ).catch(() => [] as string[]);
                 for (const href of [...new Set(tabs)].slice(0, MAX_TABS)) {
-                    const url = new URL(href, page.url());
-                    const tabPath = url.pathname + url.search;
-                    const tabSlug = `${slug}--${slugOf(tabPath)}`;
-                    if (seen.has(tabSlug)) continue;
+                    const u = new URL(href, page.url());
+                    const tabPath = u.pathname + u.search;
+                    if (!claimUrl(project, tabPath)) continue;
                     const r = await page.goto(tabPath).catch(() => null);
                     if (!r || r.status() >= 400) continue;
-                    await page.waitForLoadState('networkidle').catch(() => {});
-                    await record(tabSlug, tabPath, 'tab', slug);
+                    await page.waitForLoadState('load').catch(() => {});
+                    await shot({ slug: `${slug}--${slugOf(tabPath)}`, url: tabPath, kind: 'tab', parent: slug, ...(group ? { component: group } : {}) });
                 }
 
-                // Modals: the visible buttons that open one; closed again without sending.
+                // « New » forms: the creation links of the page.
                 await page.goto(path).catch(() => null);
-                const openers = page.locator('[data-bs-toggle="modal"]:visible');
-                const count = Math.min(await openers.count().catch(() => 0), MAX_MODALS);
-                for (let i = 0; i < count; i++) {
-                    const opener = openers.nth(i);
-                    const target = (await opener.getAttribute('data-bs-target').catch(() => null)) ?? `m${i}`;
-                    const modalSlug = `${slug}--modal-${slugOf(target)}`;
-                    if (seen.has(modalSlug)) continue;
-                    await opener.click({ timeout: 3000 }).catch(() => {});
-                    await page.waitForTimeout(500);
-                    if (await page.locator('.modal.show').count()) {
-                        await record(modalSlug, path, 'modal', slug);
-                        await page.keyboard.press('Escape');
-                        await page.waitForTimeout(300);
-                    }
+                const forms = await page.locator('main a[href$="/create"], main a[href*="/create?"], main a[href$="/new"]').evaluateAll(
+                    (as) => as.map((a) => (a as HTMLAnchorElement).getAttribute('href') ?? ''),
+                ).catch(() => [] as string[]);
+                for (const href of [...new Set(forms)].slice(0, MAX_FORMS)) {
+                    const u = new URL(href, page.url());
+                    const formPath = u.pathname + u.search;
+                    if (!claimUrl(project, formPath)) continue;
+                    const r = await page.goto(formPath).catch(() => null);
+                    if (!r || r.status() >= 400) continue;
+                    await page.waitForLoadState('load').catch(() => {});
+                    await shot({ slug: `${slug}--${slugOf(formPath)}`, url: formPath, kind: 'form', parent: slug, ...(group ? { component: group } : {}) });
+                }
+
+                // Modals: every one the page holds, shown by script (no opener to find), closed unsent.
+                await page.goto(path).catch(() => null);
+                await page.waitForLoadState('load').catch(() => {});
+                for (const { frame, id } of await modalIds(page)) {
+                    const f = page.frames()[frame];
+                    if (!f) continue;
+                    const shown = await f.evaluate((mid) => {
+                        const el = document.getElementById(mid);
+                        const b = (window as unknown as { bootstrap?: { Modal: { getOrCreateInstance: (e: Element) => { show: () => void } } } }).bootstrap;
+                        if (!el || !b) return false;
+                        b.Modal.getOrCreateInstance(el).show();
+                        return true;
+                    }, id).catch(() => false);
+                    if (!shown) continue;
+                    await page.waitForTimeout(450);
+                    await shot({ slug: `${slug}--modal-${slugOf(id)}`, url: path, kind: 'modal', parent: slug, ...(group ? { component: group } : {}), label: id }, { fullPage: false });
+                    await f.evaluate((mid) => {
+                        const b = (window as unknown as { bootstrap?: { Modal: { getInstance: (e: Element) => { hide: () => void } | null } } }).bootstrap;
+                        const el = document.getElementById(mid);
+                        if (el) b?.Modal.getInstance(el)?.hide();
+                    }, id).catch(() => {});
+                    await page.waitForTimeout(250);
                 }
             }
-            fs.writeFileSync(indexFile, JSON.stringify(index, null, 1));
         });
     });
 }

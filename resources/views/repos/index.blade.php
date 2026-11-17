@@ -52,7 +52,7 @@
         @unless ($team)
             @php $row = $rows->first(); @endphp
             @if ($row->editable)<input type="hidden" name="persons[]" value="{{ $row->P_ID }}">@endif
-            <div class="ob-widget-card p-0">
+            <div class="ob-wallcal">
                 @include('components.partials.ob-self-month', ['days' => $days, 'first' => $first, 'cellView' => 'repos._self-cell', 'data' => ['row' => $row]])
             </div>
         @else
