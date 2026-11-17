@@ -66,28 +66,25 @@
         <div class="ob-widget-card-header">
             <div class="ob-widget-card-title"><i class="fas fa-bolt me-2"></i>{{ __('admin.maintenance.actions_section') }}</div>
         </div>
-        <div class="ob-fusebox">
-            <form method="POST" action="{{ route('admin.maintenance.clear-caches') }}" class="ob-fuse">
+        <div class="d-flex flex-wrap gap-2 p-3">
+            <form method="POST" action="{{ route('admin.maintenance.clear-caches') }}">
                 @csrf
-                <span class="ob-rocker-lamp ob-fuse-lamp" aria-hidden="true"></span>
-                <button type="submit" class="btn btn-sm btn-outline-secondary ob-fuse-lever">
-                    <i class="fas fa-broom me-1"></i> {{ __('admin.maintenance.btn_clear_caches') }}
+                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-broom me-1" aria-hidden="true"></i> {{ __('admin.maintenance.btn_clear_caches') }}
                 </button>
             </form>
-            <form method="POST" action="{{ route('admin.maintenance.optimize-db') }}" class="ob-fuse"
+            <form method="POST" action="{{ route('admin.maintenance.optimize-db') }}"
                   data-confirm="{{ __('admin.maintenance.confirm_optimize') }}">
                 @csrf
-                <span class="ob-rocker-lamp ob-fuse-lamp" aria-hidden="true"></span>
-                <button type="submit" class="btn btn-sm btn-outline-secondary ob-fuse-lever">
-                    <i class="fas fa-database me-1"></i> {{ __('admin.maintenance.btn_optimize') }}
+                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-database me-1" aria-hidden="true"></i> {{ __('admin.maintenance.btn_optimize') }}
                 </button>
             </form>
-            <form method="POST" action="{{ route('admin.maintenance.prune-logs') }}" class="ob-fuse"
+            <form method="POST" action="{{ route('admin.maintenance.prune-logs') }}"
                   data-confirm="{{ __('admin.maintenance.confirm_prune') }}">
                 @csrf
-                <span class="ob-rocker-lamp ob-fuse-lamp" aria-hidden="true"></span>
-                <button type="submit" class="btn btn-sm btn-outline-secondary ob-fuse-lever">
-                    <i class="fas fa-scissors me-1"></i> {{ __('admin.maintenance.btn_prune_logs') }}
+                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-scissors me-1" aria-hidden="true"></i> {{ __('admin.maintenance.btn_prune_logs') }}
                 </button>
             </form>
         </div>

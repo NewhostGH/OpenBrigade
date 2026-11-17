@@ -184,7 +184,7 @@ for (const [slug, firstUrl, login] of MIGRATED) {
             await expect(page.locator('.ob-logroll'), 'log roll').toBeVisible();
         }
         if (slug === 'admin-maintenance') {
-            await expect(page.locator('.ob-fusebox .ob-fuse').first(), 'fuse').toBeVisible();
+            await expect(page.locator('form[action$="/admin/maintenance/clear-caches"] button'), 'action button').toBeVisible();
         }
         if (slug === 'admin-plugins') {
             await expect(page.locator('.ob-plugin').first(), 'rack module').toBeAttached();

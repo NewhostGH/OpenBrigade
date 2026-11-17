@@ -94,7 +94,6 @@ return [
     // ── Fonctionnalités ──────────────────────────────────────────────────────
     'features' => [
         'title' => 'Fonctionnalités',
-        'wip_title' => 'Pas encore disponible dans l\'application native (en cours de migration).',
     ],
 
     // ── LDAP ─────────────────────────────────────────────────────────────────

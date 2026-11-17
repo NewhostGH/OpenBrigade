@@ -1,8 +1,7 @@
 @layer pages {
 /*
- * Administration objects: the monitoring log roll (a printer's perforated paper roll), the
- * maintenance fuse box (each action is a fuse with a lamp and a lever) and the folded-away
- * remainder of long lists.
+ * Administration objects: the monitoring log roll (a printer's perforated paper roll) and the
+ * folded-away remainder of long lists.
  */
 
 /* ── Log roll ──────────────────────────────────────────────────────────── */
@@ -49,58 +48,6 @@
     margin-inline: 1.2rem;
 }
 
-/* ── Fuse box ──────────────────────────────────────────────────────────── */
-.ob-fusebox {
-    display:               grid;
-    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-    gap:                   .5rem;
-    padding:               .8rem;
-    border:                2px solid var(--ob-clip-metal);
-    border-radius:         4px;
-    background:            var(--ob-drawer-front);
-    box-shadow:            inset 0 1px 0 var(--ob-highlight), inset 0 -3px 8px var(--ob-drop);
-}
-
-.ob-fuse {
-    position:      relative;
-    display:       flex;
-    align-items:   center;
-    justify-content: space-between;
-    gap:           .75rem;
-    margin:        0;
-    padding:       .55rem .7rem;
-    border:        1px solid var(--ob-clip-metal);
-    border-radius: 3px;
-    background:    var(--ob-pressboard);
-    box-shadow:    inset 0 0 0 3px var(--ob-drawer-front), 0 1px 2px var(--ob-drop);
-    color:         var(--ob-pressboard-ink);
-}
-
-.ob-fuse-lamp {
-    order:      -1;
-    background: var(--ob-dot-on);
-    border-color: var(--ob-dot-on);
-    box-shadow: 0 0 5px 1px color-mix(in srgb, var(--ob-dot-on) 70%, transparent);
-}
-
-/* The lever: the action button, a short metal toggle at the right. */
-.ob-fuse-lever {
-    flex:          1;
-    border:        1px solid var(--ob-clip-metal);
-    border-radius: 3px;
-    background:    var(--ob-drawer-front);
-    box-shadow:    inset 0 1px 0 var(--ob-highlight), 0 2px 0 var(--ob-drop);
-    color:         var(--ob-pressboard-ink);
-    font-size:     var(--font-size-xs);
-    font-weight:   700;
-    transition:    translate 150ms ease-out;
-}
-
-.ob-fuse-lever:hover:not(:disabled),
-.ob-fuse-lever:focus-visible {
-    translate: 0 .15rem;
-}
-
 /* ── The folded remainder of a long list ───────────────────────────────── */
 .ob-more > summary {
     padding:    .5rem .75rem;
@@ -109,11 +56,5 @@
     cursor:     pointer;
     font-size:  var(--font-size-sm);
     font-weight: 600;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .ob-fuse-lever {
-        transition: none;
-    }
 }
 }

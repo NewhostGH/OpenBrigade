@@ -29,27 +29,27 @@
 ]"/>
 
 <div class="mx-3 mt-3">
+    {{-- Tab nav --}}
+    <ul class="nav nav-tabs mb-3" role="tablist">
+        @foreach($tabs as $tabId => $tab)
+            @if($grouped->has($tabId) || $tabId === 6)
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link @if($loop->first) active @endif"
+                            id="tab-{{ $tabId }}-btn"
+                            data-bs-toggle="tab"
+                            data-bs-target="#tab-{{ $tabId }}"
+                            type="button" role="tab">
+                        <i class="fas fa-{{ $tab['icon'] }} me-1"></i>{{ $tab['label'] }}
+                    </button>
+                </li>
+            @endif
+        @endforeach
+    </ul>
+
     <div class="ob-widget-card mb-3">
         <div class="ob-widget-card-header">
             <div class="ob-widget-card-title"><i class="fas fa-cog me-2"></i>{{ __('admin.settings.app_config') }}</div>
         </div>
-
-        {{-- Tab nav --}}
-        <ul class="nav nav-tabs px-3 pt-2" role="tablist">
-            @foreach($tabs as $tabId => $tab)
-                @if($grouped->has($tabId) || $tabId === 6)
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link @if($loop->first) active @endif"
-                                id="tab-{{ $tabId }}-btn"
-                                data-bs-toggle="tab"
-                                data-bs-target="#tab-{{ $tabId }}"
-                                type="button" role="tab">
-                            <i class="fas fa-{{ $tab['icon'] }} me-1"></i>{{ $tab['label'] }}
-                        </button>
-                    </li>
-                @endif
-            @endforeach
-        </ul>
 
         <div class="tab-content p-3">
             @foreach($tabs as $tabId => $tab)
