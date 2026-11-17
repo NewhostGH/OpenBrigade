@@ -88,10 +88,19 @@
             ['key' => 'victims', 'label' => __('victim.cav_col_victims'), 'cardShow' => true, 'type' => 'html',
                 'value' => fn ($c) => '<a href="' . e(route('victim.index', [$event->E_CODE, 'scope' => $c->CAV_ID])) . '">' . e(trans_choice('victim.cav_victims', $c->victim_count, ['count' => $c->victim_count])) . '</a>'],
         ];
+        $interventionUrl = str_replace('/0', '/{EL_ID}', route('victim.intervention.edit', [$event->E_CODE, 0]));
+        $interventionColumns = [
+            ['key' => 'title', 'label' => __('victim.intervention_col_title'), 'alwaysVisible' => true, 'cardShow' => true,
+                'value' => fn ($i) => $i->EL_TITLE ?: '#' . $i->EL_ID],
+            ['key' => 'start', 'label' => __('victim.intervention_col_start'), 'cardShow' => true,
+                'value' => fn ($i) => $dash($i->EL_DEBUT)],
+        ];
     @endphp
 
-    <x-ob-table :columns="$columns" :items="$victims" table-id="victimTable" storage-key="victimColsV1"
-        :current-order="$filters['order']" row-url-pattern="/victims/{VI_ID}" :empty-text="__('victim.empty')"/>
+    <x-ob-commandbar table-id="victimTable" :total="$victims->count()" :total-label="__('victim.title')" :show-sel-count="false">
+        <x-ob-table :columns="$columns" :items="$victims" table-id="victimTable" storage-key="victimColsV1"
+            :current-order="$filters['order']" row-url-pattern="/victims/{VI_ID}" :empty-text="__('victim.empty')"/>
+    </x-ob-commandbar>
 
     {{-- Centres --}}
     <section class="mt-3">
@@ -101,28 +110,25 @@
                 <a href="{{ route('victim.cav.create', $event->E_CODE) }}" class="btn btn-sm btn-success ms-auto"><i class="fas fa-plus me-1"></i>{{ __('victim.cav_new') }}</a>
             @endif
         </div>
-        <x-ob-table :columns="$cavColumns" :items="$cavRows" table-id="cavTable" storage-key="cavColsV1"
-            :row-url-pattern="$cavUrl" :empty-text="__('victim.empty')"/>
+        <x-ob-commandbar table-id="cavTable" :total="$cavRows->count()" :total-label="__('victim.cavs')" :show-sel-count="false">
+            <x-ob-table :columns="$cavColumns" :items="$cavRows" table-id="cavTable" storage-key="cavColsV1"
+                :row-url-pattern="$cavUrl" :empty-text="__('victim.empty')"/>
+        </x-ob-commandbar>
     </section>
 
     {{-- Interventions --}}
-    <x-ob-card class="mt-3 mb-3" :title="__('victim.interventions')" icon="ambulance" body-class="p-0">
-        @if ($canManage)
-            <x-slot:actions>
-                <a href="{{ route('victim.intervention.create', $event->E_CODE) }}" class="btn btn-sm btn-success"><i class="fas fa-plus me-1"></i>{{ __('victim.intervention_new') }}</a>
-            </x-slot:actions>
-        @endif
-        <ul class="list-group list-group-flush" style="font-size:var(--font-size-sm);">
-            @forelse ($interventions as $i)
-                <li class="list-group-item d-flex justify-content-between">
-                    <a href="{{ route('victim.intervention.edit', [$event->E_CODE, $i->EL_ID]) }}">{{ $i->EL_TITLE ?: '#' . $i->EL_ID }}</a>
-                    <span class="text-muted">{{ \Carbon\Carbon::parse($i->EL_DEBUT)->format('d/m H:i') }}</span>
-                </li>
-            @empty
-                <li class="list-group-item text-muted">{{ __('victim.empty') }}</li>
-            @endforelse
-        </ul>
-    </x-ob-card>
+    <section class="mt-3 mb-3">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <h2 class="h6 mb-0"><i class="fas fa-ambulance me-1" aria-hidden="true"></i>{{ __('victim.interventions') }}</h2>
+            @if ($canManage)
+                <a href="{{ route('victim.intervention.create', $event->E_CODE) }}" class="btn btn-sm btn-success ms-auto"><i class="fas fa-plus me-1"></i>{{ __('victim.intervention_new') }}</a>
+            @endif
+        </div>
+        <x-ob-commandbar table-id="interventionTable" :total="$interventions->count()" :total-label="__('victim.interventions')" :show-sel-count="false">
+            <x-ob-table :columns="$interventionColumns" :items="$interventions" table-id="interventionTable" storage-key="interventionColsV1"
+                :row-url-pattern="$interventionUrl" :empty-text="__('victim.empty')"/>
+        </x-ob-commandbar>
+    </section>
 </div>
 
 @endsection

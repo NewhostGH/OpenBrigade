@@ -90,6 +90,8 @@ return [
     'cav_edit' => 'Centre d’accueil',
     'cav_col_name' => 'Centre',
     'cav_col_victims' => 'Victimes',
+    'intervention_col_title' => 'Intervention',
+    'intervention_col_start' => 'Début',
     'cav_default' => 'Centre n°:num',
     'cav_name' => 'Nom',
     'cav_address' => 'Adresse',
