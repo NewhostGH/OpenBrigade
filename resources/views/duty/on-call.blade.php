@@ -14,7 +14,7 @@
     @if (auth()->user()->hasPermission(26))
         <a href="{{ route('duty.on-call.create') }}" class="btn btn-sm btn-primary"><i class="fas fa-plus me-1" aria-hidden="true"></i>{{ __('duty.new_on_call') }}</a>
     @endif
-    <a class="btn btn-sm btn-light" target="_blank" href="{{ route('duty.on-call.print', ['month' => $month, 'year' => $year] + request()->only('section')) }}">title="{{ __('duty.export_pdf_title') }}"><i class="fas fa-file-pdf me-1" aria-hidden="true"></i>{{ __('duty.export_pdf') }}</a>
+    <a class="btn btn-sm btn-light" target="_blank" href="{{ route('duty.on-call.print', ['month' => $month, 'year' => $year] + request()->only('section')) }}" title="{{ __('duty.export_pdf_title') }}"><i class="fas fa-file-pdf me-1" aria-hidden="true"></i>{{ __('duty.export_pdf') }}</a>
 </x-ob-pagebar>
 
 @include('duty._tabs')

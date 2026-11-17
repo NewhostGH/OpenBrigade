@@ -421,6 +421,23 @@
     margin: 0;
 }
 
+.ob-selfmonth :where(.ob-repos-toggle span, .ob-repos-badge) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--ob-sheet-rule);
+    border-radius: 4px;
+    color: var(--ob-sheet-ink);
+    cursor: pointer;
+}
+
+.ob-selfmonth :where(.ob-repos-toggle input:checked + span) {
+    border-color: currentcolor;
+    background: color-mix(in srgb, currentcolor 14%, transparent);
+}
+
 @container main (width < 768px) {
     .ob-selfmonth {
         grid-template-columns: minmax(0, 1fr);
