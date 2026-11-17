@@ -15,9 +15,6 @@
         <a href="{{ route('duty.index') }}" class="btn btn-light ob-pagebar-date" title="{{ __('duty.current_week') }}">{{ __('duty.week_label', ['from' => $monday->translatedFormat('j M'), 'to' => $sunday->translatedFormat('j M Y')]) }}</a>
         <a href="{{ route('duty.index', ['week' => $weekOffset + 1]) }}" class="btn btn-light" title="{{ __('duty.next_week') }}" aria-label="{{ __('duty.next_week') }}"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
     </div>
-    @if (auth()->user()->hasPermission(5))
-        <a href="{{ route('duty.types.index') }}" class="btn btn-sm btn-light"><i class="fas fa-cog me-1" aria-hidden="true"></i>{{ __('duty.guard_types_btn') }}</a>
-    @endif
 </x-ob-pagebar>
 
 @include('duty._tabs')

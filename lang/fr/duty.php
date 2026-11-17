@@ -68,7 +68,7 @@ return [
 
     // Actions
     'new_on_call' => 'Nouvelle astreinte',
-    'guard_types_btn' => 'Types de garde',
+    'export_pdf' => 'PDF',
     'new_type' => 'Nouveau type',
     'export_xls_title' => 'Exporter le mois en XLS',
     'export_csv_title' => 'Exporter le mois en CSV',

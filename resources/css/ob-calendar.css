@@ -275,7 +275,8 @@
 
 /* FullCalendar declares its variables on .fc, unlayered: set here (not on the container, in the
    pages layer) so its buttons use a solid token instead of the gradient --ob-primary-bg. */
-[data-ob-calendar].fc {
+[data-ob-calendar].fc,
+:is([data-ob-calendar], [data-ob-section-planning]) .fc {
     --fc-button-bg-color: var(--ob-ink);
     --fc-button-border-color: var(--ob-ink);
     --fc-button-hover-bg-color: var(--ob-ink);

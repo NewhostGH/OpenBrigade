@@ -14,7 +14,7 @@
     @if (auth()->user()->hasPermission(26))
         <a href="{{ route('duty.on-call.create') }}" class="btn btn-sm btn-primary"><i class="fas fa-plus me-1" aria-hidden="true"></i>{{ __('duty.new_on_call') }}</a>
     @endif
-    <a class="btn btn-sm btn-light" target="_blank" href="{{ route('duty.on-call.print', ['month' => $month, 'year' => $year] + request()->only('section')) }}"><i class="fas fa-file-pdf me-1" aria-hidden="true"></i>{{ __('duty.export_pdf_title') }}</a>
+    <a class="btn btn-sm btn-light" target="_blank" href="{{ route('duty.on-call.print', ['month' => $month, 'year' => $year] + request()->only('section')) }}">title="{{ __('duty.export_pdf_title') }}"><i class="fas fa-file-pdf me-1" aria-hidden="true"></i>{{ __('duty.export_pdf') }}</a>
 </x-ob-pagebar>
 
 @include('duty._tabs')
@@ -61,27 +61,6 @@
     </div>
 </x-ob-board>
 
-<div class="mt-3">
-<x-ob-list-search :list="$searchList" :action="route('duty.on-call')" :keep="['month', 'year', 'section']"
-    :export-xls-url="route('duty.on-call.export.xls')" :export-csv-url="route('duty.on-call.export.csv')" :export-pdf-url="route('duty.on-call.export.pdf')">
-<x-ob-commandbar table-id="astreintesTable" :per-page="$perPage" :total="$slots->total()" :total-label="__('duty.on_call_item_label')">
-    <x-ob-table
-        :columns="$columns"
-        :items="$slots"
-        storage-key="astreintesColsV3"
-        :current-order="request('sort')"
-        :row-actions="[
-            ['url' => '/duty/monthly/{AS_ID}/edit', 'icon' => 'fas fa-edit', 'title' => __('duty.on_call_edit')],
-        ]"
-        :show-select="true"
-        select-id-field="AS_ID"
-        table-id="astreintesTable"
-    />
-    <x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'astreintesTable'])</x-slot:actions>
-    <x-slot:pagination>{{ $slots->links() }}</x-slot:pagination>
-</x-ob-commandbar>
-</x-ob-list-search>
-</div>
 </div>
 @vite('resources/js/ob-board.js')
 @endsection
