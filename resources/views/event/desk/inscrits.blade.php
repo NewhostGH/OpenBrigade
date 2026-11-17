@@ -54,7 +54,7 @@
                             <td style="font-size:var(--font-size-sm)">
                                 <a href="{{ route('personnel.show', $p->P_ID) }}"
                                    class="text-decoration-none fw-semibold">
-                                    {{ $p->P_PRENOM }} {{ strtoupper($p->P_NOM) }}
+                                    {{ $p->P_PRENOM }} {{ mb_strtoupper($p->P_NOM) }}
                                 </a>
                                 {{-- Answers to the registration options, as written on the roster. --}}
                                 @php $answers = ($optionAnswers ?? collect())->get($p->P_ID, collect()); @endphp
@@ -149,7 +149,7 @@
                                     <form method="POST"
                                           action="{{ route('event.participant.destroy', [$event->E_CODE, $p->P_ID]) }}"
                                           class="d-inline"
-                                          data-confirm="{{ __('event.confirm_unsubscribe', ['name' => $p->P_PRENOM . ' ' . strtoupper($p->P_NOM)]) }}">
+                                          data-confirm="{{ __('event.confirm_unsubscribe', ['name' => $p->P_PRENOM . ' ' . mb_strtoupper($p->P_NOM)]) }}">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger" title="{{ __('common.remove') }}" aria-label="{{ __('common.remove') }}">
                                             <i class="fas fa-user-minus"></i>
@@ -252,7 +252,7 @@
                                      onerror="this.src='{{ asset('images/autre.png') }}'">
                                 <span style="font-size:var(--font-size-xs);flex:1;min-width:0;">
                                     <a href="{{ route('personnel.show', $tm->P_ID) }}" class="text-decoration-none">
-                                        {{ $tm->P_PRENOM }} {{ strtoupper($tm->P_NOM) }}
+                                        {{ $tm->P_PRENOM }} {{ mb_strtoupper($tm->P_NOM) }}
                                     </a>
                                     @if($tm->TP_LIBELLE)
                                         <span class="text-muted">- {{ $tm->TP_LIBELLE }}</span>
@@ -282,7 +282,7 @@
                                     <option value="">{{ __('event.team_add_placeholder') }}</option>
                                     @foreach($unassignedP as $up)
                                         <option value="{{ $up->P_ID }}">
-                                            {{ strtoupper($up->P_NOM) }} {{ $up->P_PRENOM }}
+                                            {{ mb_strtoupper($up->P_NOM) }} {{ $up->P_PRENOM }}
                                         </option>
                                     @endforeach
                                 </select>

@@ -12,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
@@ -365,8 +366,8 @@ class PermissionController extends Controller
         $members = $query->get();
 
         $columns = [
-            ['Nom',     fn ($r) => strtoupper($r->P_NOM ?? '')],
-            ['Prénom',  fn ($r) => ucfirst(mb_strtolower($r->P_PRENOM ?? ''))],
+            ['Nom',     fn ($r) => mb_strtoupper($r->P_NOM ?? '')],
+            ['Prénom',  fn ($r) => Str::ucfirst(mb_strtolower($r->P_PRENOM ?? ''))],
             ['Statut',  fn ($r) => $r->P_STATUT ?? ''],
             ['Email',   fn ($r) => $r->P_EMAIL ?? ''],
             ['Téléphone', fn ($r) => $r->P_PHONE ?? ''],

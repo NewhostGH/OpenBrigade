@@ -99,7 +99,7 @@ class SepaExportService
             $op = [
                 'pc_id' => (int) $r->PC_ID,
                 'p_id' => (int) $r->P_ID,
-                'name' => trim(strtoupper((string) $r->P_NOM).' '.ucfirst(mb_strtolower((string) $r->P_PRENOM))),
+                'name' => trim(mb_strtoupper((string) $r->P_NOM).' '.Str::ucfirst(mb_strtolower((string) $r->P_PRENOM))),
                 'amount' => round((float) $r->MONTANT, 2),
                 'iban' => $iban,
                 'bic' => strtoupper(trim((string) ($r->PC_BIC ?: $r->CB_BIC))),

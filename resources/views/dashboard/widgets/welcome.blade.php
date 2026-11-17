@@ -1,3 +1,4 @@
+@use('Illuminate\Support\Str')
 <x-ob-card :title="__('dashboard.welcome.title')" icon="user">
     <x-slot:actions>
         <a class="ob-widget-card-link" href="{{ route('personnel.show', $welcome['user']->P_ID) }}" aria-label="{{ __('dashboard.open_page') }}">
@@ -13,8 +14,8 @@
         <div class="ob-dash-welcome-info">
             <p class="ob-dash-welcome-name">
                 <a href="{{ route('personnel.show', $welcome['user']->P_ID) }}" style="color:inherit;text-decoration:none;">
-                    {{ ucfirst(strtolower($welcome['user']->P_PRENOM ?? '')) }}
-                    {{ strtoupper($welcome['user']->P_NOM ?? '') }}
+                    {{ Str::ucfirst(mb_strtolower($welcome['user']->P_PRENOM ?? '')) }}
+                    {{ mb_strtoupper($welcome['user']->P_NOM ?? '') }}
                 </a>
             </p>
             <p class="ob-dash-welcome-meta">{{ __('dashboard.welcome.number_prefix', ['id' => $welcome['user']->P_ID]) }}</p>

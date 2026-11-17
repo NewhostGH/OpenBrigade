@@ -83,7 +83,7 @@ class QualificationService
 
         return $query->get()->map(fn ($r) => [
             'id' => (int) $r->P_ID,
-            'name' => strtoupper((string) $r->P_NOM).' '.$r->P_PRENOM,
+            'name' => mb_strtoupper((string) $r->P_NOM).' '.$r->P_PRENOM,
             'section' => (string) $r->S_CODE,
             'val' => in_array((int) $r->Q_VAL, [self::MAIN, self::SECONDARY], true) ? (int) $r->Q_VAL : 0,
             'expiration' => $r->Q_EXPIRATION ? substr((string) $r->Q_EXPIRATION, 0, 10) : null,

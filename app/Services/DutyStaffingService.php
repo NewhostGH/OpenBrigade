@@ -107,7 +107,7 @@ class DutyStaffingService
                 ];
             }
 
-            return ['id' => $pid, 'name' => strtoupper((string) $m->P_NOM).' '.$m->P_PRENOM, 'section' => (string) $m->S_CODE, 'statut' => (string) $m->P_STATUT, 'shifts' => $cells];
+            return ['id' => $pid, 'name' => mb_strtoupper((string) $m->P_NOM).' '.$m->P_PRENOM, 'section' => (string) $m->S_CODE, 'statut' => (string) $m->P_STATUT, 'shifts' => $cells];
         })->all();
 
         $rank = fn (array $r) => collect($r['shifts'])->contains(fn ($c) => $c['registered']) ? 0 : (collect($r['shifts'])->contains(fn ($c) => $c['available'] && ! $c['absent']) ? 1 : 2);

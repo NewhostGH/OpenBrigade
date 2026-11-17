@@ -1,12 +1,13 @@
+@use('Illuminate\Support\Str')
 @extends('layout.app')
 
-@section('title', 'Fusion homonymes | ' . strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM . ' | ' . config('app.name'))
+@section('title', 'Fusion homonymes | ' . mb_strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM . ' | ' . config('app.name'))
 
 @section('content')
 
 <x-ob-breadcrumb :items="[
     ['label' => __('personnel.title'), 'url' => route('personnel.index')],
-    ['label' => strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM, 'url' => route('personnel.show', $personnel)],
+    ['label' => mb_strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM, 'url' => route('personnel.show', $personnel)],
     ['label' => __('personnel.merge_title')],
 ]"/>
 
@@ -57,7 +58,7 @@
                     <table class="table table-sm table-borderless mb-0">
                         <tr>
                             <td class="text-muted" style="width:140px;font-size:var(--font-size-sm);">{{ __('personnel.merge_col_nom') }}</td>
-                            <td><strong>{{ ucfirst(mb_strtolower($personnel->P_PRENOM)) }} {{ strtoupper($personnel->P_NOM) }}</strong></td>
+                            <td><strong>{{ Str::ucfirst(mb_strtolower($personnel->P_PRENOM)) }} {{ mb_strtoupper($personnel->P_NOM) }}</strong></td>
                         </tr>
                         <tr>
                             <td class="text-muted" style="font-size:var(--font-size-sm);">{{ __('personnel.merge_col_date_naiss') }}</td>
@@ -96,7 +97,7 @@
                     <table class="table table-sm table-borderless mb-0">
                         <tr>
                             <td class="text-muted" style="width:140px;font-size:var(--font-size-sm);">{{ __('personnel.merge_col_nom') }}</td>
-                            <td><strong>{{ ucfirst(mb_strtolower($doublon->P_PRENOM)) }} {{ strtoupper($doublon->P_NOM) }}</strong></td>
+                            <td><strong>{{ Str::ucfirst(mb_strtolower($doublon->P_PRENOM)) }} {{ mb_strtoupper($doublon->P_NOM) }}</strong></td>
                         </tr>
                         <tr>
                             <td class="text-muted" style="font-size:var(--font-size-sm);">{{ __('personnel.merge_col_date_naiss') }}</td>

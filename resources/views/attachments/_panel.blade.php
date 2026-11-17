@@ -51,7 +51,7 @@
                         </td>
                         <td style="font-size:var(--font-size-xs);color:var(--ob-muted)">
                             {{ $f->D_CREATED_DATE ? \Carbon\Carbon::parse($f->D_CREATED_DATE)->format('d/m/Y') : '' }}
-                            @if ($f->P_NOM) · {{ $f->P_PRENOM }} {{ strtoupper($f->P_NOM) }} @endif
+                            @if ($f->P_NOM) · {{ $f->P_PRENOM }} {{ mb_strtoupper($f->P_NOM) }} @endif
                         </td>
                         @if ($attachments['canManage'])
                             <td class="text-end pe-2">

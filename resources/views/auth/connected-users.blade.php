@@ -84,7 +84,7 @@
                                         <td class="align-middle">
                                             <a href="{{ route('personnel.show', $row->P_ID) }}"
                                                 class="text-decoration-none fw-semibold">
-                                                {{ strtoupper($row->P_NOM) }} {{ $row->P_PRENOM }}
+                                                {{ mb_strtoupper($row->P_NOM) }} {{ $row->P_PRENOM }}
                                             </a>
                                         </td>
                                         <td class="align-middle">

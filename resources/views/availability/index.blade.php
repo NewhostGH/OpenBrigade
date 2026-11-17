@@ -61,7 +61,7 @@
                 @foreach($personnel as $p)
                     <label class="ob-sp-person">
                         <input type="checkbox" data-av-person value="{{ $p->P_ID }}" checked>
-                        <span class="ob-sp-person-name">{{ strtoupper($p->P_NOM) }} {{ $p->P_PRENOM }}</span>
+                        <span class="ob-sp-person-name">{{ mb_strtoupper($p->P_NOM) }} {{ $p->P_PRENOM }}</span>
                     </label>
                 @endforeach
             </div>
@@ -93,7 +93,7 @@
                         @php $isSelf = (int) $p->P_ID === auth()->id(); @endphp
                         <tr data-av-row="{{ $p->P_ID }}">
                             <td class="ob-sp-name">
-                                {{ strtoupper($p->P_NOM) }} {{ $p->P_PRENOM }}
+                                {{ mb_strtoupper($p->P_NOM) }} {{ $p->P_PRENOM }}
                                 @if($isSelf)<i class="fas fa-pen fa-xs text-muted ms-1" title="{{ __('availability.editable_hint') }}"></i>@endif
                             </td>
                             @foreach($days as $day)

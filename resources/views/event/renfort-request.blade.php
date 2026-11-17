@@ -156,7 +156,7 @@
                                                     <i class="fas fa-exclamation-triangle me-1 text-warning"></i>{{ __('event.renfort_tx_no_recipient') }}
                                                 @else
                                                     <i class="fas fa-user me-1"></i>
-                                                    {{ $t->recipients->map(fn ($r) => strtoupper($r->P_NOM).' '.$r->P_PRENOM)->implode(', ') }}
+                                                    {{ $t->recipients->map(fn ($r) => mb_strtoupper($r->P_NOM).' '.$r->P_PRENOM)->implode(', ') }}
                                                 @endif
                                             </span>
                                         </span>
@@ -194,7 +194,7 @@
                     <span>
                         {{ __('event.renfort_tx_history_line', [
                             'section' => $h->S_CODE ?? __('common.empty_value'),
-                            'sender' => trim(strtoupper((string) $h->P_NOM).' '.$h->P_PRENOM) ?: __('common.empty_value'),
+                            'sender' => trim(mb_strtoupper((string) $h->P_NOM).' '.$h->P_PRENOM) ?: __('common.empty_value'),
                             'count' => $h->recipients,
                         ]) }}
                         @if($h->message)<div class="text-muted fst-italic">« {{ $h->message }} »</div>@endif

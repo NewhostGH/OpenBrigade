@@ -87,7 +87,7 @@ class PlanningController extends Controller
         foreach ($visible as $i => $p) {
             $meta[(int) $p->P_ID] = [
                 'color' => self::PALETTE[$i % count(self::PALETTE)],
-                'name' => strtoupper($p->P_NOM).' '.$p->P_PRENOM,
+                'name' => mb_strtoupper($p->P_NOM).' '.$p->P_PRENOM,
             ];
         }
         $multi = count($pids) > 1;
@@ -267,7 +267,7 @@ class PlanningController extends Controller
 
         $people = collect($pids)->map(fn ($pid) => [
             'name' => $visible->has($pid)
-                ? strtoupper($visible[$pid]->P_NOM).' '.$visible[$pid]->P_PRENOM
+                ? mb_strtoupper($visible[$pid]->P_NOM).' '.$visible[$pid]->P_PRENOM
                 : '#'.$pid,
             'events' => $eventsByPid->get($pid, collect()),
             'absences' => $absencesByPid->get($pid, collect()),
@@ -390,7 +390,7 @@ class PlanningController extends Controller
         });
 
         $columns = [
-            [__('planning.export_col_lastname'), fn ($p) => strtoupper((string) $p->P_NOM)],
+            [__('planning.export_col_lastname'), fn ($p) => mb_strtoupper((string) $p->P_NOM)],
             [__('planning.export_col_firstname'), fn ($p) => $p->P_PRENOM],
             [__('planning.export_col_section'), fn ($p) => $p->S_CODE],
         ];

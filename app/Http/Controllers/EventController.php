@@ -41,6 +41,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class EventController extends Controller
@@ -1380,8 +1381,8 @@ class EventController extends Controller
             ->get();
 
         $columns = [
-            ['Nom',         fn ($p) => strtoupper($p->P_NOM)],
-            ['Prénom',      fn ($p) => ucfirst(mb_strtolower($p->P_PRENOM))],
+            ['Nom',         fn ($p) => mb_strtoupper($p->P_NOM)],
+            ['Prénom',      fn ($p) => Str::ucfirst(mb_strtolower($p->P_PRENOM))],
             ['Grade',       fn ($p) => $p->P_GRADE ?? ''],
             ['Fonction',    fn ($p) => $p->TP_LIBELLE ?? ''],
             ['Équipe',      fn ($p) => $p->EE_NAME ?? ''],

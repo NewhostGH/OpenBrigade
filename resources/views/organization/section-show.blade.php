@@ -255,7 +255,7 @@
                                             <span class="flex-grow-1">
                                                 <a href="{{ route('personnel.show', $m->P_ID) }}" class="text-decoration-none">
                                                     <i class="fas fa-user me-1 text-muted"></i>
-                                                    {{ strtoupper($m->P_NOM) }} {{ $m->P_PRENOM }}
+                                                    {{ mb_strtoupper($m->P_NOM) }} {{ $m->P_PRENOM }}
                                                 </a>
                                                 @if ($m->S_CODE)
                                                     <span class="text-muted" style="font-size:var(--font-size-xs);">({{ $m->S_CODE }})</span>
@@ -264,7 +264,7 @@
                                             @if ($canManageRoles)
                                                 <x-ob-delete-button class="py-0 px-1"
                                                     :action="route('organization.sections.roles.destroy', [$section->S_ID, $role->id, $m->P_ID])"
-                                                    :confirm="__('organization.role_revoke_confirm', ['name' => strtoupper($m->P_NOM).' '.$m->P_PRENOM, 'role' => $role->name])" />
+                                                    :confirm="__('organization.role_revoke_confirm', ['name' => mb_strtoupper($m->P_NOM).' '.$m->P_PRENOM, 'role' => $role->name])" />
                                             @endif
                                         </li>
                                     @empty
@@ -293,7 +293,7 @@
                                    placeholder="{{ __('organization.role_person_filter') }}" autocomplete="off">
                             <select name="person_id" id="rolePersonId" class="form-select" size="10" required>
                                 @foreach ($roleCandidates as $c)
-                                    <option value="{{ $c->P_ID }}">{{ strtoupper($c->P_NOM) }} {{ $c->P_PRENOM }} ({{ $c->S_CODE }})</option>
+                                    <option value="{{ $c->P_ID }}">{{ mb_strtoupper($c->P_NOM) }} {{ $c->P_PRENOM }} ({{ $c->S_CODE }})</option>
                                 @endforeach
                             </select>
                             <div class="form-text">{{ __('organization.role_candidates_hint') }}</div>

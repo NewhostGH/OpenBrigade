@@ -14,6 +14,7 @@ use App\Services\PasswordPolicyService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
@@ -79,7 +80,7 @@ class PasswordResetController extends Controller
 
         $appName = config('app.name');
         $resetUrl = route('password.reset', ['token' => $secret]);
-        $body = 'Bonjour '.ucfirst((string) $person->P_PRENOM).",\n\n"
+        $body = 'Bonjour '.Str::ucfirst((string) $person->P_PRENOM).",\n\n"
             ."Vous avez demandé un renouvellement de votre mot de passe {$appName}.\n"
             ."Confirmez cette demande en cliquant sur le lien suivant :\n\n"
             ."{$resetUrl}\n\n"
@@ -121,7 +122,7 @@ class PasswordResetController extends Controller
 
         if (! empty($row->P_EMAIL)) {
             $appName = config('app.name');
-            $body = 'Bonjour '.ucfirst((string) $row->P_PRENOM).",\n\n"
+            $body = 'Bonjour '.Str::ucfirst((string) $row->P_PRENOM).",\n\n"
                 ."Votre nouveau mot de passe temporaire est :\n\n"
                 ."    {$newPass}\n\n"
                 .'Connectez-vous et changez-le dès votre prochaine connexion.';

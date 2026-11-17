@@ -26,7 +26,7 @@
                     <dd>
                         <a href="{{ route('personnel.show', $event->chef->P_ID) }}"
                            class="text-decoration-none">
-                            {{ $event->chef->P_PRENOM }} {{ strtoupper($event->chef->P_NOM) }}
+                            {{ $event->chef->P_PRENOM }} {{ mb_strtoupper($event->chef->P_NOM) }}
                         </a>
                         @if($event->E_TEL)
                             <span class="text-muted ms-1">- {{ $event->E_TEL }}</span>

@@ -1,3 +1,4 @@
+@use('Illuminate\Support\Str')
 @if ($cp['count'] > 0)
 <x-ob-card :title="__('dashboard.cp.title')" icon="umbrella-beach">
     <x-slot:actions>
@@ -10,7 +11,7 @@
            href="{{ route('unavailability.index', ['tab' => 'section', 'status' => 'pending']) }}">
             <div class="ob-dash-alert-item-info">
                 <div class="ob-dash-alert-item-label">
-                    {{ ucfirst(strtolower($item->P_PRENOM)) }} {{ strtoupper($item->P_NOM) }}
+                    {{ Str::ucfirst(mb_strtolower($item->P_PRENOM)) }} {{ mb_strtoupper($item->P_NOM) }}
                 </div>
                 <div class="ob-dash-alert-item-sub">
                     {{ $item->TI_LIBELLE }} {{ __('dashboard.cp.date_range', ['debut' => $item->I_DEBUT, 'fin' => $item->I_FIN]) }}

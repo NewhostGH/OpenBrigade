@@ -80,6 +80,7 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Fixed
 
+- Names: surnames with accented letters (é, è, ç…) are now fully upper-cased in lists, calendars, exports and mails (R2).
 - Plugins: an error raised by a plugin (its page, view or controller) now shows a « Ce module a rencontré une erreur » page (status 424) in the app shell instead of a 500; it is still logged.
 - Plugins: activating a plugin whose menu entry gives a `url` instead of a route name no longer breaks every page (« Undefined array key "route" »).
 - Phone and tablet: « Section » and « Rôle » are two separate menus (each half of the pill opens its own), opening inside the top panel, which grows with it, instead of floating over the page.

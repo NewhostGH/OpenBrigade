@@ -8,6 +8,7 @@ use App\Services\SectionScopeService;
 use App\Services\SmsHistoryService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
@@ -52,7 +53,7 @@ class SmsHistoryController extends Controller
         return [
             ['key' => 'name', 'sortField' => 'name', 'label' => __('communication.sms_col_name'), 'type' => 'html', 'alwaysVisible' => true,
                 'value' => fn ($r) => '<a href="'.route('personnel.show', $r->P_ID).'" class="text-decoration-none fw-semibold">'
-                    .e(strtoupper($r->P_NOM ?? '').' '.ucfirst(mb_strtolower($r->P_PRENOM ?? ''))).'</a>'],
+                    .e(mb_strtoupper($r->P_NOM ?? '').' '.Str::ucfirst(mb_strtolower($r->P_PRENOM ?? ''))).'</a>'],
             ['key' => 'section', 'sortField' => 'section', 'label' => __('communication.sms_col_section'), 'type' => 'text',
                 'value' => fn ($r) => $r->recipient_section ?: __('common.empty_value')],
             ['key' => 'date', 'sortField' => 'date', 'label' => __('communication.sms_col_date'), 'type' => 'text',

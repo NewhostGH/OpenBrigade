@@ -1,3 +1,4 @@
+@use('Illuminate\Support\Str')
 @extends('layout.app')
 
 @section('title', ($event ? __('event.btn_edit') : __('event.form_title_new')) . ' | ' . config('app.name'))
@@ -195,7 +196,7 @@
                                 @foreach ($chefs as $chef)
                                     <option value="{{ $chef->P_ID }}"
                                             {{ (int) $val('E_CHEF') === (int) $chef->P_ID ? 'selected' : '' }}>
-                                        {{ strtoupper($chef->P_NOM) }} {{ ucfirst(mb_strtolower($chef->P_PRENOM)) }}
+                                        {{ mb_strtoupper($chef->P_NOM) }} {{ Str::ucfirst(mb_strtolower($chef->P_PRENOM)) }}
                                     </option>
                                 @endforeach
                             </select>

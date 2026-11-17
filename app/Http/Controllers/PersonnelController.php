@@ -161,21 +161,21 @@ class PersonnelController extends Controller
                 'label' => __('personnel.col_name'),
                 'type' => 'html',
                 'value' => fn ($p) => '<strong>'
-                                          .e(strtoupper($p->P_NOM)).' '
-                                          .e(ucfirst(mb_strtolower($p->P_PRENOM)))
+                                          .e(mb_strtoupper($p->P_NOM)).' '
+                                          .e(Str::ucfirst(mb_strtolower($p->P_PRENOM)))
                                           .'</strong>',
                 'cardShow' => true,
 
                 'alwaysVisible' => true,
                 'exportable' => true,
-                'exportValue' => fn ($p) => strtoupper($p->P_NOM).' '.ucfirst(mb_strtolower($p->P_PRENOM)),
+                'exportValue' => fn ($p) => mb_strtoupper($p->P_NOM).' '.Str::ucfirst(mb_strtolower($p->P_PRENOM)),
             ],
             [
                 'key' => 'prenom',
                 'sortField' => 'prenom',
                 'label' => __('personnel.col_first_name'),
                 'type' => 'text',
-                'value' => fn ($p) => ucfirst(mb_strtolower($p->P_PRENOM)),
+                'value' => fn ($p) => Str::ucfirst(mb_strtolower($p->P_PRENOM)),
 
                 'default' => false,
                 'exportable' => true,
@@ -539,7 +539,7 @@ class PersonnelController extends Controller
 
         return [
             ['key' => 'personnel', 'sortField' => 'personnel', 'label' => __('personnel.qual_col_member'), 'type' => 'html',
-                'value' => fn ($q) => '<a href="'.route('personnel.show', $q->P_ID).'" class="text-decoration-none">'.e($q->P_PRENOM.' '.strtoupper($q->P_NOM)).'</a>',
+                'value' => fn ($q) => '<a href="'.route('personnel.show', $q->P_ID).'" class="text-decoration-none">'.e($q->P_PRENOM.' '.mb_strtoupper($q->P_NOM)).'</a>',
                 'exportValue' => fn ($q) => $q->P_PRENOM.' '.$q->P_NOM],
             ['key' => 'type', 'sortField' => 'type', 'label' => __('personnel.qual_col_type'), 'type' => 'text',
                 'value' => fn ($q) => $q->PS_TYPE ?? __('common.empty_value'), 'exportValue' => fn ($q) => $q->PS_TYPE ?? ''],
@@ -1301,7 +1301,7 @@ class PersonnelController extends Controller
             ['Commentaire',     fn ($r) => $r->PF_COMMENT ?? ''],
         ];
 
-        $name = 'Formations_'.strtoupper($personnel->P_NOM).'_'.$personnel->P_PRENOM.'_'.date('Ymd');
+        $name = 'Formations_'.mb_strtoupper($personnel->P_NOM).'_'.$personnel->P_PRENOM.'_'.date('Ymd');
 
         return (new TableExportService)->toXlsx($columns, $rows, $name, [
             'sheetTitle' => 'Formations',
@@ -1355,7 +1355,7 @@ class PersonnelController extends Controller
             ->select('P_NOM', 'P_PRENOM', 'P_EMAIL')
             ->get();
 
-        $lines = $people->map(fn ($p) => '"'.ucfirst(mb_strtolower($p->P_PRENOM)).' '.strtoupper($p->P_NOM).'" <'.$p->P_EMAIL.'>')->implode("\r\n");
+        $lines = $people->map(fn ($p) => '"'.Str::ucfirst(mb_strtolower($p->P_PRENOM)).' '.mb_strtoupper($p->P_NOM).'" <'.$p->P_EMAIL.'>')->implode("\r\n");
 
         return response($lines, 200, [
             'Content-Type' => 'text/plain; charset=UTF-8',
@@ -1380,7 +1380,7 @@ class PersonnelController extends Controller
 
         $csv = "Prénom,Nom,Adresse de messagerie\r\n";
         foreach ($people as $p) {
-            $csv .= ucfirst(mb_strtolower($p->P_PRENOM)).','.strtoupper($p->P_NOM).','.$p->P_EMAIL."\r\n";
+            $csv .= Str::ucfirst(mb_strtolower($p->P_PRENOM)).','.mb_strtoupper($p->P_NOM).','.$p->P_EMAIL."\r\n";
         }
 
         return response($csv, 200, [
@@ -1442,8 +1442,8 @@ class PersonnelController extends Controller
             ORDER BY eh.EH_DATE_DEBUT DESC, eh.EH_DEBUT DESC
         ", [$personnel->P_ID]);
 
-        $nom = strtoupper($personnel->P_NOM);
-        $prenom = ucfirst(mb_strtolower($personnel->P_PRENOM));
+        $nom = mb_strtoupper($personnel->P_NOM);
+        $prenom = Str::ucfirst(mb_strtolower($personnel->P_PRENOM));
         $city = $personnel->P_CITY ?? '';
 
         $totKmAller = 0.0;
@@ -1533,7 +1533,7 @@ class PersonnelController extends Controller
         $service = new PersonnelExportService;
         $vcf = $service->buildVcard($personnel);
 
-        $filename = Str::ascii(strtoupper($personnel->P_NOM).'_'.$personnel->P_PRENOM).'.vcf';
+        $filename = Str::ascii(mb_strtoupper($personnel->P_NOM).'_'.$personnel->P_PRENOM).'.vcf';
 
         return response($vcf, 200, [
             'Content-Type' => 'text/vcard; charset=UTF-8',

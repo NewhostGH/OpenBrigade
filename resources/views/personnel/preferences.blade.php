@@ -1,12 +1,12 @@
 @extends('layout.app')
 
-@section('title', __('personnel.prefs_title') . ' | ' . $personnel->P_PRENOM . ' ' . strtoupper($personnel->P_NOM) . ' | ' . config('app.name'))
+@section('title', __('personnel.prefs_title') . ' | ' . $personnel->P_PRENOM . ' ' . mb_strtoupper($personnel->P_NOM) . ' | ' . config('app.name'))
 
 @section('content')
 
 <x-ob-breadcrumb :items="[
     ['label' => __('personnel.title'), 'url' => route('personnel.index')],
-    ['label' => strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM, 'url' => route('personnel.show', $personnel)],
+    ['label' => mb_strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM, 'url' => route('personnel.show', $personnel)],
     ['label' => __('personnel.prefs_title')],
 ]"/>
 
@@ -33,7 +33,7 @@
 
         <x-ob-card :title="auth()->id() === $personnel->P_ID
                 ? __('personnel.prefs_title')
-                : __('personnel.prefs_title_other', ['name' => $personnel->P_PRENOM . ' ' . strtoupper($personnel->P_NOM)])"
+                : __('personnel.prefs_title_other', ['name' => $personnel->P_PRENOM . ' ' . mb_strtoupper($personnel->P_NOM)])"
                    icon="sliders-h">
             <x-slot:actions>
                 <a href="{{ route('personnel.show', $personnel) }}" class="btn btn-sm btn-light">

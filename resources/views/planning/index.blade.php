@@ -41,7 +41,7 @@
                     <label class="ob-sp-person">
                         <input type="checkbox" data-sp-person value="{{ $p->P_ID }}" @checked((int) $p->P_ID === auth()->id())>
                         <span class="ob-sp-swatch" style="background:{{ $p->color }}"></span>
-                        <span class="ob-sp-person-name">{{ strtoupper($p->P_NOM) }} {{ $p->P_PRENOM }}</span>
+                        <span class="ob-sp-person-name">{{ mb_strtoupper($p->P_NOM) }} {{ $p->P_PRENOM }}</span>
                     </label>
                 @endforeach
             </div>

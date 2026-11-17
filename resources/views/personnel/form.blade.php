@@ -310,7 +310,7 @@
                                             data-phone="{{ $p->P_PHONE }}"
                                             data-email="{{ $p->P_EMAIL }}"
                                             @selected((string)$val('P_URGENCE_PERSON_ID')===(string)$p->P_ID)>
-                                        {{ strtoupper($p->P_NOM) }} {{ $p->P_PRENOM }}
+                                        {{ mb_strtoupper($p->P_NOM) }} {{ $p->P_PRENOM }}
                                     </option>
                                 @endforeach
                             </select>

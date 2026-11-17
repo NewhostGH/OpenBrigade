@@ -177,7 +177,7 @@ class ReposController extends Controller
 
             return (object) [
                 'P_ID' => $pid,
-                'name' => strtoupper($p->P_NOM).' '.$p->P_PRENOM,
+                'name' => mb_strtoupper($p->P_NOM).' '.$p->P_PRENOM,
                 'editable' => $editable,
                 'cells' => $cells,
             ];

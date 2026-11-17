@@ -25,7 +25,7 @@
                             <option value="">{{ __('unavailability.field_person_self') }}</option>
                             @foreach($personnel as $p)
                                 <option value="{{ $p->P_ID }}" @selected(old('person') == $p->P_ID)>
-                                    {{ strtoupper($p->P_NOM) }} {{ $p->P_PRENOM }}
+                                    {{ mb_strtoupper($p->P_NOM) }} {{ $p->P_PRENOM }}
                                 </option>
                             @endforeach
                         </select>

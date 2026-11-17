@@ -1,3 +1,4 @@
+@use('Illuminate\Support\Str')
 @extends('layout.app')
 
 @section('title', $personnel->P_NOM . ' ' . $personnel->P_PRENOM . ' | Personnel | ' . config('app.name'))
@@ -1091,7 +1092,7 @@
                                 <td>
                                     <a href="{{ route('personnel.show', $h->P_ID) }}">{{ $h->P_ID }}</a>
                                 </td>
-                                <td>{{ ucfirst(mb_strtolower($h->P_PRENOM)) }} {{ strtoupper($h->P_NOM) }}
+                                <td>{{ Str::ucfirst(mb_strtolower($h->P_PRENOM)) }} {{ mb_strtoupper($h->P_NOM) }}
                                     @if ($h->P_OLD_MEMBER) <span class="badge bg-secondary ms-1">{{ __('personnel.badge_ancien') }}</span> @endif
                                 </td>
                                 <td>

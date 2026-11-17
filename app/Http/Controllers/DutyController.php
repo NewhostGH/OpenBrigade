@@ -259,7 +259,7 @@ class DutyController extends Controller
 
     private function onCallColumns(): array
     {
-        $name = fn ($s) => $s->P_PRENOM.' '.strtoupper((string) $s->P_NOM);
+        $name = fn ($s) => $s->P_PRENOM.' '.mb_strtoupper((string) $s->P_NOM);
 
         return [
             ['key' => 'debut', 'sortField' => 'debut', 'label' => __('duty.on_call_col_start'), 'type' => 'text',

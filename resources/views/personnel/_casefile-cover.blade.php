@@ -37,7 +37,7 @@
     @else
         <h1 class="ob-casefile-name">
             @if ($personnel->civiliteLabel())<span class="ob-casefile-civ">{{ $personnel->civiliteLabel() }}</span>@endif
-            <span class="ob-casefile-surname">{{ strtoupper($personnel->P_NOM) }}</span>
+            <span class="ob-casefile-surname">{{ mb_strtoupper($personnel->P_NOM) }}</span>
             {{ $personnel->P_PRENOM }}
         </h1>
         @if ($personnel->P_ABBREGE)<div class="ob-casefile-alias">« {{ $personnel->P_ABBREGE }} »</div>@endif

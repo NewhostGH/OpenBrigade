@@ -1,3 +1,4 @@
+@use('Illuminate\Support\Str')
 @extends('layout.app')
 
 @section('title', ($event->E_LIBELLE ?? $event->E_CODE) . ' | Trombinoscope | ' . config('app.name'))
@@ -51,10 +52,10 @@
                                  loading="lazy"
                                  onerror="this.src='{{ asset('images/default-avatar.png') }}'">
                             <div class="fw-semibold" style="font-size:var(--font-size-sm);line-height:1.2;">
-                                {{ strtoupper($p->P_NOM) }}
+                                {{ mb_strtoupper($p->P_NOM) }}
                             </div>
                             <div class="text-muted" style="font-size:var(--font-size-xs);">
-                                {{ ucfirst(mb_strtolower($p->P_PRENOM)) }}
+                                {{ Str::ucfirst(mb_strtolower($p->P_PRENOM)) }}
                             </div>
                             @feature('grades')
                                 @if($p->P_GRADE)
