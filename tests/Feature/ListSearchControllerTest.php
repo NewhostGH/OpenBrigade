@@ -43,7 +43,7 @@ test('the component renders criteria cards, column tabs and markers', function (
     app(ListPreferenceService::class)->saveSearch(new GalleryList, 7, ['name' => 'Villes en V', 'criteria' => []]);
     request()->merge(['c' => [['f' => 'city', 'o' => 'contains', 'v' => 'Val']]]);
 
-    $html = Blade::render('<x-ob-list-search :list="$l" action="/dev/gallery" />', ['l' => new GalleryList]);
+    $html = Blade::render('<x-ob-list-search :list="$l" action="/personnel" />', ['l' => new GalleryList]);
 
     expect($html)->toContain('data-ob-ls="gallery"')
         ->toContain('name="c[0][v]" value="Val"')
@@ -71,11 +71,11 @@ test('export tabs carry the current search and sort', function () {
 
 test('columns are saved in order, then reset', function () {
     $this->actingAs(lsUser())
-        ->post(route('list-search.columns', 'gallery'), ['order' => ['count', 'name', 'city'], 'show' => ['name', 'count'], 'back' => '/dev/gallery'])
-        ->assertRedirect('/dev/gallery');
+        ->post(route('list-search.columns', 'gallery'), ['order' => ['count', 'name', 'city'], 'show' => ['name', 'count'], 'back' => '/personnel'])
+        ->assertRedirect('/personnel');
     expect(app(ListPreferenceService::class)->columns(new GalleryList, 7))->toBe(['count', 'name']);
 
-    $this->post(route('list-search.columns', 'gallery'), ['reset' => 1, 'back' => '/dev/gallery']);
+    $this->post(route('list-search.columns', 'gallery'), ['reset' => 1, 'back' => '/personnel']);
     expect(app(ListPreferenceService::class)->columns(new GalleryList, 7))->toBe(['name', 'city', 'state']);
 });
 
@@ -83,22 +83,22 @@ test('a search is saved, applied with its columns, and deleted by its owner only
     $this->actingAs(lsUser())
         ->post(route('list-search.store', 'gallery'), [
             'name' => 'Récent', 'share' => 'section', 'with_columns' => 1, 'sort' => 'since', 'dir' => 'desc',
-            'c' => [['f' => 'since', 'o' => 'after', 'v' => '2026-01-01']], 'back' => '/dev/gallery?x=1',
-        ])->assertRedirect('/dev/gallery?x=1');
+            'c' => [['f' => 'since', 'o' => 'after', 'v' => '2026-01-01']], 'back' => '/personnel?x=1',
+        ])->assertRedirect('/personnel?x=1');
     $row = DB::table('ob_saved_search')->first();
     expect($row->S_ID)->toBe(1)->and($row->share)->toBe('section');
 
-    $this->get(route('list-search.apply', ['gallery', $row->id, 'back' => '/dev/gallery?x=1']))
-        ->assertRedirect('/dev/gallery?'.http_build_query(['cs' => 1, 'c' => [['f' => 'since', 'o' => 'after', 'v' => '2026-01-01', 'l' => 'and']], 'sort' => 'since', 'dir' => 'desc']));
+    $this->get(route('list-search.apply', ['gallery', $row->id, 'back' => '/personnel?x=1']))
+        ->assertRedirect('/personnel?'.http_build_query(['cs' => 1, 'c' => [['f' => 'since', 'o' => 'after', 'v' => '2026-01-01', 'l' => 'and']], 'sort' => 'since', 'dir' => 'desc']));
 
     $this->actingAs(lsUser(8))->post(route('list-search.star', ['gallery', $row->id]))->assertNotFound();
-    $this->actingAs(lsUser(7))->post(route('list-search.star', ['gallery', $row->id]), ['back' => '/dev/gallery'])->assertRedirect('/dev/gallery');
+    $this->actingAs(lsUser(7))->post(route('list-search.star', ['gallery', $row->id]), ['back' => '/personnel'])->assertRedirect('/personnel');
     expect(app(ListPreferenceService::class)->defaultSearch(new GalleryList, 7)?->name)->toBe('Récent');
     $this->post(route('list-search.star', ['gallery', $row->id]));
     expect(app(ListPreferenceService::class)->defaultSearch(new GalleryList, 7))->toBeNull();
 
     $this->actingAs(lsUser(8))->delete(route('list-search.destroy', ['gallery', $row->id]))->assertNotFound();
-    $this->actingAs(lsUser(7))->delete(route('list-search.destroy', ['gallery', $row->id]), ['back' => '/dev/gallery'])->assertRedirect('/dev/gallery');
+    $this->actingAs(lsUser(7))->delete(route('list-search.destroy', ['gallery', $row->id]), ['back' => '/personnel'])->assertRedirect('/personnel');
     expect(DB::table('ob_saved_search')->count())->toBe(0);
 });
 

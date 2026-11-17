@@ -81,7 +81,6 @@ download `fa-download`, print `fa-print`.
 ## 7b. Objects and motion (Transition design)
 
 Things on screen are drawn as the real object they replace; pick the object, not a decoration.
-Gallery of all of them: `/dev/gallery` (debug mode or super-admin).
 
 | Object | Use for | Component |
 |--------|---------|-----------|

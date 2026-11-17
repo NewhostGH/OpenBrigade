@@ -30,7 +30,7 @@ test('the tactical map renders the bases, the toggles and the map sources once',
         ->and(substr_count($html, 'data-tacmap-base'))->toBe(3)
         ->and(substr_count($html, 'data-tacmap-toggle'))->toBe(2)
         ->and(substr_count($html, 'data-ob-map-sources'))->toBe(1)
-        ->and(preg_match('/value="plan"\s+data-tacmap-base\s+checked/', $html))->toBe(1)
+        ->and(preg_match('/value="plan"\s+data-tacmap-base[^>]*\schecked/', $html))->toBe(1)
         ->and($config['center'])->toBe([44.93, 4.89])
         ->and($config['zoom'])->toBe(14)
         ->and($config['lookup_url'])->toBe(route('maps.lookup'))
