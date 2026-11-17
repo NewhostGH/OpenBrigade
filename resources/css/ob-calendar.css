@@ -252,3 +252,37 @@
     }
 }
 }
+
+/* Compact month (dashboard agenda): a small title, bare dots instead of event titles. FullCalendar's
+   own rules are unlayered, so the title is scaled through its parent's font size. */
+[data-ob-calendar][data-compact] .fc-toolbar-chunk {
+    font-size: 0.6em;
+}
+
+[data-ob-calendar][data-compact] :is(.fc-event-title, .fc-event-time) {
+    display: none;
+}
+
+[data-ob-calendar][data-compact] .fc-daygrid-event-harness {
+    display: inline-block;
+}
+
+[data-ob-calendar][data-compact] .fc-daygrid-day-events {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+/* FullCalendar declares its variables on .fc, unlayered: set here (not on the container, in the
+   pages layer) so its buttons use a solid token instead of the gradient --ob-primary-bg. */
+[data-ob-calendar].fc {
+    --fc-button-bg-color: var(--ob-ink);
+    --fc-button-border-color: var(--ob-ink);
+    --fc-button-hover-bg-color: var(--ob-ink);
+    --fc-button-hover-border-color: var(--ob-ink);
+    --fc-button-text-color: var(--ob-on-ink);
+}
+
+:where([data-ob-calendar][data-compact]) a {
+    text-decoration: none;
+}

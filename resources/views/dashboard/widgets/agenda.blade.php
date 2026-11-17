@@ -7,8 +7,7 @@
     </x-slot:actions>
     <div data-ob-calendar data-compact
          data-events-url="{{ route('planning.events') }}"
-         data-initial-view="listMonth"
-         data-height="360"
+         data-initial-view="dayGridMonth"
          data-empty-text="{{ __('dashboard.agenda.empty') }}"></div>
 </x-ob-card>
 

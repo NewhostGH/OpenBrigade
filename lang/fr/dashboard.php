@@ -171,15 +171,10 @@ return [
     // ── Widget : Stats KPI bar ───────────────────────────────────────────────
 
     'stats' => [
-        'participations_title' => 'Mes participations',
-        'total' => 'Total',
-        'upcoming' => 'À venir',
-        'activities_title' => 'Activités',
-        'this_month' => 'Ce mois',
-        'quarter' => 'Trimestre',
-        'new_members_title' => 'Nouveaux membres',
-        'tasks_title' => 'Tâches',
-        'my_alarms' => 'Mes alarmes',
+        'label' => 'Ma situation',
+        'upcoming_participations' => 'participations à venir',
+        'section_this_month' => 'activités ce mois à :section',
+        'my_alarms' => 'alarmes',
     ],
 
     // ── Widget : Formations ──────────────────────────────────────────────────
