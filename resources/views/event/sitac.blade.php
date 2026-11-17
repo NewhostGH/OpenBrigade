@@ -60,8 +60,8 @@
                 <div class="ob-sitac-panel-body" id="sitacStencilBody">
                     <div class="d-flex flex-wrap gap-1 mb-2" role="toolbar" aria-label="{{ __('sitac.tools') }}">
                         <div class="btn-group btn-group-sm" role="radiogroup" aria-label="{{ __('sitac.mode') }}">
-                            <button type="button" class="btn ob-sitac-tool" role="radio" aria-checked="true" data-mode="map" title="{{ __('sitac.mode_map_hint') }}"><i class="fas fa-hand-paper me-1" aria-hidden="true"></i>{{ __('sitac.mode_map') }}</button>
-                            <button type="button" class="btn ob-sitac-tool" role="radio" aria-checked="false" data-mode="objects" title="{{ __('sitac.mode_objects_hint') }}"><i class="fas fa-arrows-alt me-1" aria-hidden="true"></i>{{ __('sitac.mode_objects') }}</button>
+                            <button type="button" class="btn ob-sitac-tool" role="radio" aria-checked="true" data-mode="map" title="{{ __('sitac.mode_map_hint') }}"><i class="fas fa-hand-paper" aria-hidden="true"></i><span class="visually-hidden">{{ __('sitac.mode_map') }}</span></button>
+                            <button type="button" class="btn ob-sitac-tool" role="radio" aria-checked="false" data-mode="objects" title="{{ __('sitac.mode_objects_hint') }}"><i class="fas fa-arrows-alt" aria-hidden="true"></i><span class="visually-hidden">{{ __('sitac.mode_objects') }}</span></button>
                         </div>
                         <button type="button" class="btn btn-sm ob-sitac-tool" data-undo disabled title="{{ __('sitac.undo') }} (Ctrl+Z)"><i class="fas fa-undo" aria-hidden="true"></i><span class="visually-hidden">{{ __('sitac.undo') }}</span></button>
                         <button type="button" class="btn btn-sm ob-sitac-tool ms-auto" data-center title="{{ __('sitac.center') }}"><i class="fas fa-crosshairs" aria-hidden="true"></i><span class="visually-hidden">{{ __('sitac.center') }}</span></button>
