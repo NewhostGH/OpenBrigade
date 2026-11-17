@@ -200,14 +200,14 @@ test('national diplomas are printed with permission 48 at national level', funct
     expect($service->canPrint(diplomaUser(), DB::table('evenement')->where('E_CODE', 70)->first()))->toBeFalse();
 });
 
-test('diplomas live under Modèles de documents, whose menu entry shows with permission 14 or 54', function () {
+test('diplomas live under Paramétrage, whose menu entry shows with permission 5, 14 or 54', function () {
     expect(route('admin.diplomas'))->toEndWith('/admin/document-templates/diplomas');
 
     $find = function (mixed $node) use (&$find): ?array {
         if (! is_array($node)) {
             return null;
         }
-        if (($node['key'] ?? null) === 'admin.document-templates') {
+        if (($node['key'] ?? null) === 'admin.references') {
             return $node;
         }
         foreach ($node as $child) {
@@ -218,7 +218,7 @@ test('diplomas live under Modèles de documents, whose menu entry shows with per
 
         return null;
     };
-    expect($find(config('navigation'))['permission'] ?? null)->toBe([14, 54]);
+    expect($find(config('navigation'))['permission'] ?? null)->toBe([5, 14, 54]);
 
     /** @var User&MockInterface $user */
     $user = Mockery::mock(User::class)->makePartial();

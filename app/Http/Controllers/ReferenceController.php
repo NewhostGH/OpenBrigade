@@ -16,8 +16,16 @@ class ReferenceController extends Controller
 {
     // ── Overview ──────────────────────────────────────────────────────────────
 
-    public function index(): View
+    public function index(Request $request): View|RedirectResponse
     {
+        // Menu entry shared with the document-template tabs: permission 5 is checked here.
+        $user = $request->user();
+        if (! $user->hasPermission(5)) {
+            abort_unless($user->hasPermission(14) || $user->hasPermission(54), 403);
+
+            return redirect()->route($user->hasPermission(14) ? 'admin.document-templates.index' : 'admin.diplomas');
+        }
+
         $counts = [
             'type_evenement' => DB::table('type_evenement')->count(),
             'type_participation' => DB::table('type_participation')->count(),

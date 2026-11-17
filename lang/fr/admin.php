@@ -273,6 +273,7 @@ return [
         'tab_logs' => 'Journaux',
         'tab_health' => 'Santé',
         'tab_settings' => 'Paramètres',
+        'tab_connections' => 'Connexions',
 
         // Colonnes du tableau des journaux
         'col_date' => 'Date',

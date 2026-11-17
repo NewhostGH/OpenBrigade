@@ -6,10 +6,11 @@
 
     <x-ob-breadcrumb :items="[
             ['label' => __('auth_views.connected_breadcrumb_admin')],
-            ['label' => __('auth_views.connected_breadcrumb_connexions')],
+            ['label' => __('admin.monitoring.title')],
         ]" />
 
     <div class="mx-3 mt-3">
+        @include('admin.partials.monitoring-tabs', ['active' => 'connections'])
         <div class="ob-widget-card">
             <div class="ob-widget-card-header">
                 <div class="ob-widget-card-title">

@@ -375,3 +375,20 @@ afterEach(function () {
     Schema::dropIfExists('ob_list_columns');
     Schema::dropIfExists('ob_saved_search');
 });
+
+// ── Shared menu entries (Paramétrage, Monitoring) ───────────────────────────
+
+test('Paramétrage and Monitoring send a user without their main permission to the first tab they may open', function () {
+    $only = function (int $fid): User {
+        /** @var User&MockInterface $user */
+        $user = Mockery::mock(User::class)->makePartial();
+        $user->forceFill(['P_ID' => 1, 'P_SECTION' => 1, 'P_ACTIF' => 1, 'GP_ID' => 2]);
+        $user->shouldReceive('hasPermission')->andReturnUsing(fn (int $f) => $f === $fid);
+
+        return $user;
+    };
+
+    $this->actingAs($only(54))->get('/admin/references')->assertRedirect(route('admin.diplomas'));
+    $this->actingAs($only(14))->get('/admin/references')->assertRedirect(route('admin.document-templates.index'));
+    $this->actingAs($only(20))->get('/admin/monitoring')->assertRedirect(route('account.connected-users'));
+});

@@ -273,8 +273,8 @@
     padding: .3rem .4rem;
     border: 2px solid var(--ob-brass-edge);
     border-radius: 2px;
-    background: var(--ob-drawer-label-bg);
-    color: var(--ob-drawer-label-text);
+    background: var(--ob-cat-label-bg);
+    color: var(--ob-cat-label-text);
     font-size: var(--font-size-sm);
     font-weight: 700;
     line-height: 1.2;
@@ -299,8 +299,8 @@
 .ob-catdrawer-count {
     padding: 0 .45rem;
     border-radius: 999px;
-    background: var(--ob-drawer-label-text);
-    color: var(--ob-drawer-label-bg);
+    background: var(--ob-cat-label-text);
+    color: var(--ob-cat-label-bg);
     font-size: .7rem;
 }
 

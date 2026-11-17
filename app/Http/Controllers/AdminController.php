@@ -39,8 +39,15 @@ class AdminController extends Controller
 
     private const MONITORING_TABS = ['logs', 'health', 'settings'];
 
-    public function monitoring(Request $request, LoggingSettingService $obs, HealthCheckService $health): View
+    public function monitoring(Request $request, LoggingSettingService $obs, HealthCheckService $health): View|RedirectResponse
     {
+        // Menu entry shared with the « Connexions » tab (permission 20): permission 49 is checked here.
+        if (! $request->user()->hasPermission(49)) {
+            abort_unless($request->user()->hasPermission(20), 403);
+
+            return redirect()->route('account.connected-users');
+        }
+
         $tab = (string) $request->string('tab', 'logs');
         if (! in_array($tab, self::MONITORING_TABS, true)) {
             $tab = 'logs';

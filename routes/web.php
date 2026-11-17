@@ -333,7 +333,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/timesheet/submit', [TimesheetController::class, 'submit'])->name('timesheet.submit')->middleware(['permission:0', 'feature:horaires']);
     Route::post('/timesheet/decide', [TimesheetController::class, 'decide'])->name('timesheet.decide')->middleware(['permission:13', 'feature:horaires']);
     Route::get('/timesheet/print', [TimesheetController::class, 'print'])->name('timesheet.print')->middleware(['permission:0', 'feature:horaires']);
-    Route::get('/admin/monitoring', [AdminController::class, 'monitoring'])->name('admin.monitoring')->middleware('permission:49');
+    Route::get('/admin/monitoring', [AdminController::class, 'monitoring'])->name('admin.monitoring')->middleware('permission:0');
     // Diagnostics: deliberately trigger an issue to verify the observability
     // pipeline (error tracking, error/performance canaux) end to end.
     Route::post('/admin/monitoring/simulate', [AdminController::class, 'simulateIssue'])->name('admin.monitoring.simulate')->middleware('permission:49');
@@ -451,7 +451,7 @@ Route::middleware('auth')->group(function () {
     });
 
     // ── Paramétrage : reference table CRUD ────────────────────────────────────
-    Route::get('/admin/references', [ReferenceController::class, 'index'])->name('admin.references')->middleware('permission:5');
+    Route::get('/admin/references', [ReferenceController::class, 'index'])->name('admin.references')->middleware('permission:0');
     // Type événement
     Route::get('/admin/references/event-type', [ReferenceController::class, 'eventTypeIndex'])->name('admin.references.event-type')->middleware('permission:5');
     Route::post('/admin/references/event-type', [ReferenceController::class, 'eventTypeStore'])->name('admin.references.event-type.store')->middleware('permission:5');

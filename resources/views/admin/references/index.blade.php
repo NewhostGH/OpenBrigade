@@ -36,6 +36,8 @@
     ['label' => __('admin.references.title')],
 ]"/>
 
+@include('admin.document-templates._tabs', ['active' => 'lists'])
+
 <div class="mx-3 mt-3">
     @foreach(['people', 'activity', 'logistics', 'admin'] as $group)
         @continue(! isset($visible[$group]))

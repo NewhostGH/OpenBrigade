@@ -21,26 +21,7 @@ document.addEventListener('DOMContentLoaded', function () {
 ]"/>
 
 <div class="mx-3 mt-3">
-    <ul class="nav nav-tabs">
-        <li class="nav-item">
-            <a class="nav-link {{ $tab === 'logs' ? 'active' : '' }}"
-               href="{{ route('admin.monitoring', ['tab' => 'logs']) }}">
-                <i class="fas fa-stream me-1"></i> {{ __('admin.monitoring.tab_logs') }}
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link {{ $tab === 'health' ? 'active' : '' }}"
-               href="{{ route('admin.monitoring', ['tab' => 'health']) }}">
-                <i class="fas fa-heart-pulse me-1"></i> {{ __('admin.monitoring.tab_health') }}
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link {{ $tab === 'settings' ? 'active' : '' }}"
-               href="{{ route('admin.monitoring', ['tab' => 'settings']) }}">
-                <i class="fas fa-sliders me-1"></i> {{ __('admin.monitoring.tab_settings') }}
-            </a>
-        </li>
-    </ul>
+    @include('admin.partials.monitoring-tabs', ['active' => $tab])
 </div>
 
 {{-- ── Journaux (ob_log_entry): unified structured log + activity ─────── --}}
