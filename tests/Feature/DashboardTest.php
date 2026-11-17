@@ -93,7 +93,7 @@ function dashboardPayloads(User $user): array
         'getTraining' => ['asTrainee' => [], 'asTrainer' => [], 'year' => date('Y')],
         'getMcEvents' => ['events' => []],
         'getSectionLinks' => ['links' => [], 'whatsappBase' => ''],
-        'getAbout' => ['version' => '1.0.0', 'supportEmail' => '', 'canAdmin' => false],
+        'getAbout' => ['version' => '1.0.0', 'supportEmail' => ''],
         'getWidgetLayout' => ['columns' => [1 => [], 2 => [], 3 => []], 'hidden' => []],
     ];
 }

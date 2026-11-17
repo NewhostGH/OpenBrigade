@@ -1016,7 +1016,6 @@ class DashboardService
         return [
             'version' => $version,
             'supportEmail' => $webmaster ?: null,
-            'canAdmin' => $user->hasPermission(14),
         ];
     }
 }

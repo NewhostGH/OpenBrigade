@@ -30,7 +30,7 @@
     </a>
     @endif
 
-    <a class="ob-dash-about-row" href="{{ $about['canAdmin'] ? route('admin.settings') : route('about') }}">
+    <a class="ob-dash-about-row" href="{{ route('about') }}">
         <div class="ob-dash-about-icon ob-dash-stat-icon-orange">
             <i class="fas fa-info"></i>
         </div>
