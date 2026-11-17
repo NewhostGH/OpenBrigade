@@ -35,6 +35,7 @@ _Changes landing after 6.0.0 are listed here._
 - Cotisations ▸ « Enregistrer les prélèvements »: one payment by direct debit for every active member paying by debit who has not paid the period, at the section tariff share (own section, else the parent's) plus any pending regularisation, on the chosen debit day (#127).
 
 ### Changed
+- Victimes: the victim, centre and intervention forms take the full width and end with « Retour » instead of « Annuler »; a victim row opened from the activity desk stays in its window (R13).
 - Victimes: the victims list, the centres d'accueil and the interventions use the standard table on its paper background (sortable headers, cards on a phone) (R13).
 - Sitac: the « Carte » and « Objets » mode buttons show only their icon, leaving room for the recenter button (R12).
 - Qualifications en masse: the content keeps a space from the red margin line (R11).

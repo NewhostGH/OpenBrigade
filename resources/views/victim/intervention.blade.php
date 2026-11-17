@@ -14,7 +14,7 @@
     $dt = fn ($v) => $v ? \Carbon\Carbon::parse($v)->format('Y-m-d\TH:i') : '';
 @endphp
 <div class="row g-3 mx-2 mt-2">
-    <div class="col-lg-7">
+    <div class="{{ $intervention ? 'col-lg-7' : 'col-12' }}">
         <x-ob-card :title="$intervention ? __('victim.intervention') : __('victim.intervention_new')" icon="ambulance" body-class="p-3">
             <form method="POST" action="{{ $intervention ? route('victim.intervention.update', [$event->E_CODE, $intervention->EL_ID]) : route('victim.intervention.store', $event->E_CODE) }}">
                 @csrf
@@ -86,11 +86,12 @@
                         </div>
                     </div>
                 </fieldset>
-                @if ($canManage)
-                    <div class="d-flex justify-content-end gap-2 mt-3">
+                <div class="d-flex justify-content-end gap-2 mt-3">
+                    <a href="{{ route('victim.index', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-arrow-left me-1" aria-hidden="true"></i>{{ __('common.back') }}</a>
+                    @if ($canManage)
                         <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-save me-1"></i>{{ __('common.save') }}</button>
-                    </div>
-                @endif
+                    @endif
+                </div>
             </form>
             @if ($intervention && $canManage)
                 <form method="POST" action="{{ route('victim.intervention.destroy', [$event->E_CODE, $intervention->EL_ID]) }}" class="mt-2" data-confirm="{{ __('victim.intervention_delete_confirm') }}">

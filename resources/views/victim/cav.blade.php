@@ -10,7 +10,7 @@
     ['label' => $cav ? $cav->CAV_NAME : __('victim.cav_new')],
 ]"/>
 
-<div class="mx-3 mt-3" style="max-width:720px;">
+<div class="mx-3 mt-3">
     <x-ob-card :title="$cav ? __('victim.cav_edit') : __('victim.cav_new')" icon="hospital" body-class="p-3">
         <form method="POST" action="{{ $cav ? route('victim.cav.update', [$event->E_CODE, $cav->CAV_ID]) : route('victim.cav.store', $event->E_CODE) }}">
             @csrf
@@ -47,7 +47,7 @@
                 </div>
             </div>
             <div class="d-flex justify-content-end gap-2 mt-3">
-                <a href="{{ route('victim.index', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary">{{ __('common.cancel') }}</a>
+                <a href="{{ route('victim.index', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-arrow-left me-1" aria-hidden="true"></i>{{ __('common.back') }}</a>
                 <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-save me-1"></i>{{ __('common.save') }}</button>
             </div>
         </form>

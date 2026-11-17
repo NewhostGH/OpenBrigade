@@ -28,7 +28,7 @@
     @endforeach
 </ul>
 
-<div class="mx-3 mt-3 mb-3" style="max-width:1000px;">
+<div class="mx-3 mt-3 mb-3">
     @if ($tab === 'pse' || $tab === 'pssp')
         <x-ob-card :title="__('victim.tab_' . $tab)" icon="notes-medical" body-class="p-0">
             @include('victim._assessment', ['page' => $tab, 'sections' => $tab === 'pse' ? $pse : $pssp])
@@ -182,7 +182,7 @@
             </fieldset>
             @if ($canManage)
                 <div class="d-flex justify-content-end gap-2 mt-3">
-                    <a href="{{ route('victim.index', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary">{{ __('common.cancel') }}</a>
+                    <a href="{{ route('victim.index', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-arrow-left me-1" aria-hidden="true"></i>{{ __('common.back') }}</a>
                     <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-save me-1"></i>{{ __('common.save') }}</button>
                 </div>
             @endif

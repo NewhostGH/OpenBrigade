@@ -1312,3 +1312,15 @@ test('W44 event options: an option is added to an activity that has no group', a
     await page.locator('tr', { hasText: title }).locator('form[data-confirm] button').click();
     await context.close();
 });
+
+test('W39 victims on the desk: a row opens the victim sheet inside the window, the form takes the full width with a back button', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    await page.goto('/events/960008#victimes');
+    const pane = page.locator('[data-desk-pane="victimes"]');
+    await expect(pane).toBeVisible();
+    const frame = page.frameLocator('[data-desk-pane="victimes"] iframe');
+    await frame.locator('#victimTable tbody tr[data-href]').first().click();
+    await expect(frame.locator('html.ob-embed')).toHaveCount(1);
+    await expect(frame.locator('a:has-text("Retour")').first()).toBeVisible();
+    await context.close();
+});
