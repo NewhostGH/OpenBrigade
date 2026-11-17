@@ -4,47 +4,38 @@
 
 @section('content')
 
-<x-ob-breadcrumb :items="[
-    ['label' => __('message.breadcrumb')],
-]"/>
+<div class="mx-2 mx-sm-3 mt-3">
+<x-ob-pagebar :items="[['label' => __('message.breadcrumb')]]">
+    @foreach($kinds as $k)
+        <a href="{{ route('message.create', ['kind' => $k]) }}" class="btn btn-sm btn-success">
+            <i class="fas fa-plus me-1" aria-hidden="true"></i> {{ __('message.board_new_' . $k) }}
+        </a>
+    @endforeach
+    @if($writer)
+        <a href="{{ route('message.index', ['category' => $category, 'expired' => $showExpired ? null : 1]) }}"
+           class="btn btn-sm {{ $showExpired ? 'btn-secondary' : 'btn-light' }}">
+            <i class="fas fa-history me-1" aria-hidden="true"></i> {{ __('message.board_show_expired') }}
+        </a>
+    @endif
+</x-ob-pagebar>
 
-<div class="ob-toolbar mx-3 mt-3">
-    <div class="ob-toolbar-title">
-        <h1>{{ __('message.page_title') }}</h1>
-    </div>
-
-    {{-- Category tabs --}}
-    <div class="d-flex flex-wrap gap-2 mt-2">
-        <a href="{{ route('message.index', ['category' => 'consigne']) }}"
-           class="btn btn-sm {{ $category === 'consigne' ? 'btn-primary' : 'btn-outline-secondary' }}">
-            <i class="fas fa-clipboard-list me-1"></i> {{ __('message.tab_consigne') }}
-        </a>
-        <a href="{{ route('message.index', ['category' => 'amicale']) }}"
-           class="btn btn-sm {{ $category === 'amicale' ? 'btn-primary' : 'btn-outline-secondary' }}">
-            <i class="fas fa-newspaper me-1"></i> {{ __('message.tab_amicale') }}
-        </a>
-        <a href="{{ route('message.index', ['category' => 'all']) }}"
-           class="btn btn-sm {{ $category === 'all' ? 'btn-primary' : 'btn-outline-secondary' }}">
-            {{ __('message.tab_all') }}
-        </a>
-        @foreach($kinds as $k)
-            <a href="{{ route('message.create', ['kind' => $k]) }}" class="btn btn-sm btn-success">
-                <i class="fas fa-plus me-1"></i> {{ __('message.board_new_' . $k) }}
-            </a>
-        @endforeach
-        @if($writer)
-            <a href="{{ route('message.index', ['category' => $category, 'expired' => $showExpired ? null : 1]) }}"
-               class="btn btn-sm {{ $showExpired ? 'btn-secondary' : 'btn-outline-secondary' }}">
-                <i class="fas fa-history me-1"></i> {{ __('message.board_show_expired') }}
-            </a>
-        @endif
-    </div>
+<ul class="nav nav-tabs mb-3">
+    @foreach (['consigne' => ['clipboard-list', 'tab_consigne'], 'amicale' => ['newspaper', 'tab_amicale'], 'all' => ['th-list', 'tab_all']] as $key => [$icon, $label])
+        <li class="nav-item">
+            <a class="nav-link {{ $category === $key ? 'active' : '' }}" @if ($category === $key) aria-current="page" @endif
+               href="{{ route('message.index', ['category' => $key]) }}"><i class="fas fa-{{ $icon }} me-1" aria-hidden="true"></i>{{ __('message.'.$label) }}</a>
+        </li>
+    @endforeach
+</ul>
 </div>
 
 <div class="mx-3 mt-3">
     @if($items->isEmpty())
-        <div class="text-muted fst-italic p-3">{{ __('message.empty') }}</div>
+        <x-ob-card :title="__('message.' . ($category === 'consigne' ? 'tab_consigne' : ($category === 'amicale' ? 'tab_amicale' : 'tab_all')))" icon="thumbtack" class="ob-dash-cork" body-class="ob-dash-cork-body">
+            <p class="ob-widget-empty mb-0">{{ __('message.empty') }}</p>
+        </x-ob-card>
     @else
+        <x-ob-card :title="__('message.' . ($category === 'consigne' ? 'tab_consigne' : ($category === 'amicale' ? 'tab_amicale' : 'tab_all')))" icon="thumbtack" class="ob-dash-cork" body-class="ob-dash-cork-body">
         <div class="ob-noticeboard ob-noticeboard-stack">
         @foreach($items as $msg)
             <x-ob-note :title="$msg->M_OBJET ?: __('message.no_subject')" @class(['ob-news-note', 'is-expired' => ! $msg->current])>
@@ -80,6 +71,7 @@
             </x-ob-note>
         @endforeach
         </div>
+        </x-ob-card>
 
         <div class="mt-2">{{ $items->links() }}</div>
     @endif

@@ -58,4 +58,23 @@
     border-left: 4px solid var(--ob-manila-edge);
     font-weight: 600;
 }
+
+/* Phone and tablet: the nesting shows by the tint only (an indent would shift the stacked name),
+   and the eye button sits in the row's corner instead of taking a line. */
+@container main (width < 992px) {
+    .ob-section-name {
+        padding-left: 0.75rem;
+    }
+
+    .ob-section-row > td:first-child {
+        padding-right: 2.6rem;
+    }
+
+    .ob-section-row > td:last-child {
+        position: absolute;
+        inset: 0.4rem 0.5rem auto auto;
+        width: auto;
+        padding: 0;
+    }
+}
 }

@@ -15,7 +15,7 @@
     </div>
 @endif
 
-<x-ob-wallmap class="mx-3 mt-3" :markers="$markers" :label="__('organization.bc_map')">
+<x-ob-wallmap class="mx-3 mt-3" :simple="true" :markers="$markers" :label="__('organization.bc_map')">
     <x-slot:bar>
         <a href="{{ route('organization.sections') }}" class="btn btn-sm btn-outline-secondary">
             <i class="fas fa-layer-group me-1" aria-hidden="true"></i>{{ __('organization.page_sections') }}

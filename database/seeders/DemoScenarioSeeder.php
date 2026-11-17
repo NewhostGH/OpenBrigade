@@ -1036,13 +1036,18 @@ class DemoScenarioSeeder extends Seeder
                 'Le centre d\'hébergement de Livron recherche des bénévoles pour les nuits de 19 h à 8 h. Inscription sur l\'activité.', 5, 1],
             [911, 'chef.valence', 1, 'Recyclage PSE1 : pensez à vous inscrire',
                 'Session de recyclage dans 9 jours à l\'antenne. Obligatoire pour les secouristes dont le PSE1 expire avant la fin de l\'année.', 30, 3],
+            [910, 'chef.drome', 0, 'Repas de fin d\'année de la délégation',
+                'Le repas de l\'association aura lieu le 12 décembre à Livron. Inscriptions auprès du secrétariat jusqu\'au 30 novembre.', 30, 2, 'amicale'],
+            [911, 'secretariat.vr', 0, 'Nouveaux maillots de l\'antenne',
+                'Les maillots aux couleurs de l\'antenne sont arrivés : à retirer au local pendant la permanence du mercredi.', 20, 5, 'amicale'],
         ];
         $id = self::ID_FIRST;
-        foreach ($rows as [$section, $author, $kind, $subject, $text, $days, $ageDays]) {
+        foreach ($rows as $row) {
+            [$section, $author, $kind, $subject, $text, $days, $ageDays, $type] = array_pad($row, 8, 'consigne');
             DB::table('message')->insert([
                 'M_ID' => $id++, 'S_ID' => $section, 'P_ID' => $this->accounts[$author],
                 'M_DATE' => now()->subDays($ageDays), 'M_OBJET' => Str::limit($subject, 50, ''), 'M_TEXTE' => $text,
-                'M_DUREE' => $days, 'M_TYPE' => 'consigne', 'TM_ID' => $kind,
+                'M_DUREE' => $days, 'M_TYPE' => $type, 'TM_ID' => $kind,
             ]);
         }
 

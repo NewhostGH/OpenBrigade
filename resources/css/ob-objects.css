@@ -1159,6 +1159,13 @@
     }
 
     /* Controls sit above the sheet, on the wall, not on the paper. */
+
+    /* Quiet backdrop (organisation map): the tiles lose their colour and detail, the pins carry the page. */
+    .ob-wallmap-simple .leaflet-tile-pane {
+        filter: grayscale(1) contrast(0.55) brightness(1.12);
+        opacity: 0.85;
+    }
+
     .ob-wallmap-bar {
         display: flex;
         flex-wrap: wrap;
