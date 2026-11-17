@@ -172,9 +172,17 @@ return [
 
     'stats' => [
         'label' => 'Ma situation',
-        'upcoming_participations' => 'participations à venir',
-        'section_this_month' => 'activités ce mois à :section',
-        'my_alarms' => 'alarmes',
+        'participations_title' => 'Mes participations',
+        'done' => 'Effectuées',
+        'upcoming' => 'À venir',
+        'activities_title' => 'Activités',
+        'this_month' => 'Ce mois',
+        'quarter' => 'Trimestre',
+        'new_members_title' => 'Nouveaux membres',
+        'tasks_title' => 'Alarmes',
+        'my_alarms' => 'Mes alarmes',
+        'to_handle' => 'À traiter',
+        'all_clear' => 'Rien à signaler',
     ],
 
     // ── Widget : Formations ──────────────────────────────────────────────────
