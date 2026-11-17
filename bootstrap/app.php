@@ -18,9 +18,11 @@ use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\TrackPerformance;
 use App\Http\Middleware\TrackSession;
 use App\Support\Audit;
+use App\Support\PluginFailure;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 use Sentry\Laravel\Integration;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -93,5 +95,19 @@ return Application::configure(basePath: dirname(__DIR__))
             ], 'warning');
 
             throw $e->toValidationException();
+        });
+
+        // A plugin must never take a page down with a 500: an error raised by plugin code (its
+        // route, controller or views) shows a 424 page in the app shell instead. The exception
+        // is still reported (log, error tracking) as usual.
+        $exceptions->render(function (Throwable $e, Request $request) {
+            if (! PluginFailure::causedBy($e, $request)) {
+                return null;
+            }
+            if ($request->expectsJson()) {
+                return response()->json(['message' => __('errors.424.title')], 424);
+            }
+
+            return response()->view('errors.424', ['exception' => $e], 424);
         });
     })->create();
