@@ -63,9 +63,10 @@ test('authenticated users see the availability grid', function () {
                     'key' => $key, 'day' => (int) $now->day, 'weekday' => 'Lu',
                     'isWeekend' => false, 'isToday' => true, 'isPast' => false,
                 ]],
-                'first' => $now->copy()->startOfWeek(),
-                'end' => $now->copy()->endOfWeek(),
+                'first' => $now->copy()->startOfMonth(),
+                'end' => $now->copy()->endOfMonth(),
                 'week' => 0, 'prevWeek' => -1, 'nextWeek' => 1,
+                'monthMode' => true, 'month' => 0, 'prevMonth' => -1, 'nextMonth' => 1,
                 'canSeeOthers' => false, 'team' => false,
                 'sectionId' => null,
             ])
@@ -77,7 +78,7 @@ test('authenticated users see the availability grid', function () {
     $this->actingAs(avFakeUser())->get('/availability')
         ->assertStatus(200)
         ->assertViewIs('availability.index')
-        ->assertSee('MARTIN Lea')
+        ->assertSee('ob-selfmonth', false)
         ->assertSee('Matin');
 });
 

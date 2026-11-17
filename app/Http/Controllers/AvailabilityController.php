@@ -52,13 +52,22 @@ class AvailabilityController extends Controller
      */
     private function board(Request $request): array
     {
-        // One navigable week (Monday-Sunday).
-        $week = (int) $request->integer('week', 0);
-        $first = now()->startOfWeek(Carbon::MONDAY)->addWeeks($week);
-        $end = $first->copy()->endOfWeek(Carbon::SUNDAY);
-
         $canSee = (bool) auth()->user()->hasPermission(56);
         $team = TeamView::team($request, $canSee);
+
+        // The team sees one navigable week (Monday-Sunday); one's own view is the whole month.
+        $week = 0;
+        $month = 0;
+        if ($team) {
+            $week = (int) $request->integer('week', 0);
+            $first = now()->startOfWeek(Carbon::MONDAY)->addWeeks($week);
+            $end = $first->copy()->endOfWeek(Carbon::SUNDAY);
+        } else {
+            $month = (int) $request->integer('month', 0);
+            $first = now()->startOfMonth()->addMonths($month);
+            $end = $first->copy()->endOfMonth();
+        }
+
         $personnel = ($team ? $this->visiblePersonnel($request) : TeamView::self($request))->values();
         $pids = $personnel->pluck('P_ID')->map(fn ($id) => (int) $id)->all();
 
@@ -121,6 +130,10 @@ class AvailabilityController extends Controller
             'week' => $week,
             'prevWeek' => $week - 1,
             'nextWeek' => $week + 1,
+            'monthMode' => ! $team,
+            'month' => $month,
+            'prevMonth' => $month - 1,
+            'nextMonth' => $month + 1,
             'canSeeOthers' => $canSee,
             'team' => $team,
             'sectionId' => $this->scope->sectionFilter($request),

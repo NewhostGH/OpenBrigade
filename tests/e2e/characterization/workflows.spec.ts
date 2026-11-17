@@ -329,12 +329,12 @@ test('W17 section switch: choosing a section narrows the personnel list', async 
     await context.close();
 });
 
-test('W2 availability: a member declares a slot next week, it stays after reload', async ({ browser }) => {
+test('W2 availability: a member declares a slot next month, it stays after reload', async ({ browser }) => {
     const { context, page } = await as(browser, personas.membre);
-    await page.goto('/availability?week=1');
+    await page.goto('/availability?month=1');
     const first = page.locator('[data-av-slot]').first();
     await expect(first).toBeVisible();
-    await expect(page.locator('#av-grid').locator('xpath=ancestor::div[contains(@class,"ob-ruled")]')).toBeVisible();
+    await expect(page.locator('#av-grid .ob-selfmonth-day').first()).toBeVisible();
     const date = await first.getAttribute('data-date');
     const period = await first.getAttribute('data-period');
     const slot = () => page.locator(`[data-av-slot][data-date="${date}"][data-period="${period}"]`);
@@ -1268,7 +1268,8 @@ test('W42 permissions sheet: a click on a cell cycles the right and three clicks
     await page.goto('/admin/permissions?tab=groups');
     const sheet = page.locator('.ob-hab-sheet');
     await expect(sheet.locator('.nav-tabs')).toBeVisible();
-    const cell = () => page.locator('.ob-hab-cell:has(select.ob-hab-effect)').last();
+    // The « accès interdit » group (-1) is reserved: pick a column that can be edited.
+    const cell = () => page.locator('.ob-hab-cell:not([data-col="-1"]):has(select.ob-hab-effect)').last();
     const state = async () => cell().locator('select').inputValue();
     const initial = await state();
     const seen = [initial];

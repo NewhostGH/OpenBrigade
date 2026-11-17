@@ -49,6 +49,13 @@
         @csrf
         <input type="hidden" name="month" value="{{ $month }}">
 
+        @unless ($team)
+            @php $row = $rows->first(); @endphp
+            @if ($row->editable)<input type="hidden" name="persons[]" value="{{ $row->P_ID }}">@endif
+            <div class="ob-widget-card p-0">
+                @include('components.partials.ob-self-month', ['days' => $days, 'first' => $first, 'cellView' => 'repos._self-cell', 'data' => ['row' => $row]])
+            </div>
+        @else
         <div class="ob-sp-wrap ob-widget-card ob-ruled">
             <table class="ob-sp-table mb-0">
                 <thead>
@@ -94,6 +101,7 @@
                 </tbody>
             </table>
         </div>
+        @endunless
 
         @if($suggesting && $canEditAny)
             <div class="mt-3">

@@ -16,6 +16,7 @@ return [
     'grid_title' => 'Planning 4 semaines',
     'col_personnel' => 'Personnel',
     'this_week' => 'Cette semaine',
+    'this_month' => 'Ce mois',
     'people_title' => 'Personnel',
     'select_all' => 'Tout cocher',
     'select_none' => 'Tout décocher',
