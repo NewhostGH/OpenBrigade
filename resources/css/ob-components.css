@@ -220,16 +220,14 @@
 .ob-catalogue-title {
     display: inline-block;
     margin: 0 0 .5rem;
-    padding: .1rem .8rem;
+    padding: .2rem .9rem;
     border: 1px solid var(--ob-brass-edge);
     border-radius: 2px;
-    background: var(--ob-brass);
-    color: var(--ob-brass-edge);
-    font-size: .72rem;
-    font-weight: 800;
-    letter-spacing: .12em;
-    text-shadow: 0 1px 0 var(--ob-brass-glow);
-    text-transform: uppercase;
+    background: var(--ob-cat-title-bg);
+    color: var(--ob-cat-title-ink);
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: .02em;
 }
 
 .ob-catalogue-grid {
@@ -273,8 +271,8 @@
     padding: .3rem .4rem;
     border: 2px solid var(--ob-brass-edge);
     border-radius: 2px;
-    background: var(--ob-cat-label-bg);
-    color: var(--ob-cat-label-text);
+    background: var(--ob-drawer-label-bg);
+    color: var(--ob-drawer-label-text);
     font-size: var(--font-size-sm);
     font-weight: 700;
     line-height: 1.2;
@@ -299,8 +297,8 @@
 .ob-catdrawer-count {
     padding: 0 .45rem;
     border-radius: 999px;
-    background: var(--ob-cat-label-text);
-    color: var(--ob-cat-label-bg);
+    background: var(--ob-drawer-label-text);
+    color: var(--ob-drawer-label-bg);
     font-size: .7rem;
 }
 

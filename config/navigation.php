@@ -169,7 +169,7 @@ return [
                 ['key' => 'admin.notifications',      'label' => 'items.notifications',      'route' => 'admin.notifications',            'active' => ['admin.notifications*'],                'icon' => 'bell',           'permission' => 14],
                 ['key' => 'admin.security',           'label' => 'items.security',           'route' => 'admin.security',                 'active' => ['admin.security*'],                     'icon' => 'shield-alt',     'permission' => 14],
                 ['key' => 'admin.permissions',        'label' => 'items.permissions',        'route' => 'admin.permissions',              'active' => ['admin.permissions*'],                  'icon' => 'id-badge',       'permission' => 9],
-                ['key' => 'admin.monitoring',         'label' => 'items.monitoring',         'route' => 'admin.monitoring',               'active' => ['admin.monitoring*', 'account.connected-users*'], 'icon' => 'heartbeat', 'permission' => [49, 20]],
+                ['key' => 'admin.monitoring',         'label' => 'items.monitoring',         'route' => 'admin.monitoring',               'active' => ['admin.monitoring*'], 'icon' => 'heartbeat', 'permission' => [49, 20]],
                 ['key' => 'admin.maintenance',        'label' => 'items.maintenance',        'route' => 'admin.maintenance',              'active' => ['admin.maintenance*', 'admin.backup*'],                  'icon' => 'tools',          'permission' => 14],
                 ['key' => 'admin.plugins',            'label' => 'items.plugins',            'route' => 'admin.plugins',                  'active' => ['admin.plugins*'],                      'icon' => 'plug',           'permission' => 14],
             ],

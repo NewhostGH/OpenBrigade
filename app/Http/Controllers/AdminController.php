@@ -27,6 +27,7 @@ use App\Support\ClamavScanner;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -37,25 +38,22 @@ class AdminController extends Controller
 {
     use UsesListSearch;
 
-    private const MONITORING_TABS = ['logs', 'health', 'settings'];
+    private const MONITORING_TABS = ['logs', 'health', 'settings', 'connected-users'];
 
-    public function monitoring(Request $request, LoggingSettingService $obs, HealthCheckService $health): View|RedirectResponse
+    public function monitoring(Request $request, LoggingSettingService $obs, HealthCheckService $health): View
     {
-        // Menu entry shared with the « Connexions » tab (permission 20): permission 49 is checked here.
-        if (! $request->user()->hasPermission(49)) {
-            abort_unless($request->user()->hasPermission(20), 403);
-
-            return redirect()->route('account.connected-users');
-        }
-
-        $tab = (string) $request->string('tab', 'logs');
+        // The menu entry is shared by the log tabs (permission 49) and « Connexions » (permission 20).
+        $user = $request->user();
+        $tab = (string) $request->string('tab', $user->hasPermission(49) ? 'logs' : 'connected-users');
         if (! in_array($tab, self::MONITORING_TABS, true)) {
             $tab = 'logs';
         }
+        abort_unless($user->hasPermission($tab === 'connected-users' ? 20 : 49), 403);
 
         $data = ['tab' => $tab] + match ($tab) {
             'health' => $this->monitoringHealthTab($health),
             'settings' => $this->monitoringSettingsTab($obs),
+            'connected-users' => ['connected' => $this->connectedUsers()],
             default => $this->monitoringLogsTab($request),
         };
 
@@ -99,6 +97,31 @@ class AdminController extends Controller
     }
 
     /** Unified structured log / activity viewer (ob_log_entry). */
+    /** @return Collection<int, \stdClass> Sessions seen in the last minutes (table `audit`). */
+    private function connectedUsers(): Collection
+    {
+        $daysAudit = (int) (DB::table('configuration')->where('NAME', 'days_audit')->value('VALUE') ?? 100);
+
+        $connected = DB::table('audit as a')
+            ->join('pompier as p', 'p.P_ID', '=', 'a.P_ID')
+            ->join('section as s', 's.S_ID', '=', 'p.P_SECTION')
+            ->select([
+                'p.P_ID', 'p.P_NOM', 'p.P_PRENOM', 'p.P_PHOTO', 'p.P_SEXE',
+                's.S_CODE', 's.S_ID as sect_id',
+                'a.A_DEBUT', 'a.A_FIN', 'a.A_OS', 'a.A_BROWSER', 'a.A_IP',
+            ])
+            ->where(function ($q) {
+                $q->where('a.A_DEBUT', '>', now()->subMinutes(10))
+                    ->orWhere('a.A_FIN', '>', now()->subMinutes(3));
+            })
+            ->whereNotNull('a.A_FIN')
+            ->whereRaw('TIME_TO_SEC(TIMEDIFF(NOW(), a.A_DEBUT)) < ?', [24 * 3600 * $daysAudit])
+            ->orderByDesc('a.A_DEBUT')
+            ->get();
+
+        return $connected;
+    }
+
     private function monitoringLogsTab(Request $request): array
     {
         $list = app(MonitoringLogList::class);

@@ -216,28 +216,9 @@ class AccountController extends Controller
 
     // ── Connected users ────────────────────────────────────────────────────────
 
-    public function connectedUsers(): View
+    public function connectedUsers(): RedirectResponse
     {
-        $daysAudit = (int) (DB::table('configuration')->where('NAME', 'days_audit')->value('VALUE') ?? 100);
-
-        $connected = DB::table('audit as a')
-            ->join('pompier as p', 'p.P_ID', '=', 'a.P_ID')
-            ->join('section as s', 's.S_ID', '=', 'p.P_SECTION')
-            ->select([
-                'p.P_ID', 'p.P_NOM', 'p.P_PRENOM', 'p.P_PHOTO', 'p.P_SEXE',
-                's.S_CODE', 's.S_ID as sect_id',
-                'a.A_DEBUT', 'a.A_FIN', 'a.A_OS', 'a.A_BROWSER', 'a.A_IP',
-            ])
-            ->where(function ($q) {
-                $q->where('a.A_DEBUT', '>', now()->subMinutes(10))
-                    ->orWhere('a.A_FIN', '>', now()->subMinutes(3));
-            })
-            ->whereNotNull('a.A_FIN')
-            ->whereRaw('TIME_TO_SEC(TIMEDIFF(NOW(), a.A_DEBUT)) < ?', [24 * 3600 * $daysAudit])
-            ->orderByDesc('a.A_DEBUT')
-            ->get();
-
-        return view('auth.connected-users', compact('connected'));
+        return redirect()->route('admin.monitoring', ['tab' => 'connected-users']);
     }
 
     // ── Helpers ────────────────────────────────────────────────────────────────

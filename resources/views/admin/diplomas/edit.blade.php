@@ -56,7 +56,7 @@
                         </p>
                     @endif
                     <div class="ob-diploma-sheet border position-relative w-100 overflow-hidden" data-sheet
-                         style="aspect-ratio: 297 / 210; background:#fff center / 100% 100% no-repeat; {{ $background ? 'background-image:url('.$background.');' : '' }} touch-action:none;">
+                         style="aspect-ratio: 297 / 210; background:#fff center / 100% 100% no-repeat; color:#222; {{ $background ? 'background-image:url('.$background.');' : '' }} touch-action:none;">
                         @foreach ($layout as $i => $f)
                             <div class="position-absolute text-nowrap px-1 rounded" data-label="{{ $i }}"
                                  style="cursor:grab; user-select:none; line-height:1; border:1px dashed var(--ob-primary-bg); background:rgba(255,255,255,.55);"

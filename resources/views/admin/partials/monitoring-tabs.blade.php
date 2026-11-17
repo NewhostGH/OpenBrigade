@@ -11,7 +11,7 @@
     @endif
     @if (auth()->user()->hasPermission(20))
         <li class="nav-item">
-            <a class="nav-link {{ $active === 'connections' ? 'active' : '' }}" href="{{ route('account.connected-users') }}">
+            <a class="nav-link {{ $active === 'connected-users' ? 'active' : '' }}" href="{{ route('admin.monitoring', ['tab' => 'connected-users']) }}">
                 <i class="fas fa-user-clock me-1" aria-hidden="true"></i> {{ __('admin.monitoring.tab_connections') }}
             </a>
         </li>

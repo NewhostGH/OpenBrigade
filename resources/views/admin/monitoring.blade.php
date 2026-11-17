@@ -243,4 +243,8 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
 @endif
 
+@if ($tab === 'connected-users')
+    @include('admin.partials.connected-users')
+@endif
+
 @endsection

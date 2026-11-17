@@ -390,5 +390,7 @@ test('Paramétrage and Monitoring send a user without their main permission to t
 
     $this->actingAs($only(54))->get('/admin/references')->assertRedirect(route('admin.diplomas'));
     $this->actingAs($only(14))->get('/admin/references')->assertRedirect(route('admin.document-templates.index'));
-    $this->actingAs($only(20))->get('/admin/monitoring')->assertRedirect(route('account.connected-users'));
+    $this->actingAs($only(20))->get('/admin/monitoring?tab=logs')->assertForbidden();
+    $this->actingAs($only(49))->get('/admin/monitoring?tab=connected-users')->assertForbidden();
+    $this->actingAs($only(20))->get('/admin/connected-users')->assertRedirect(route('admin.monitoring', ['tab' => 'connected-users']));
 });

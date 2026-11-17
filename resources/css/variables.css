@@ -233,8 +233,6 @@
         --ob-drawer-front: linear-gradient(#d4d8dd, #aeb3ba);
         --ob-drawer-label-bg: #fffef8;
         --ob-drawer-label-text: #2b2620;
-        --ob-cat-label-bg: #fffef8;
-        --ob-cat-label-text: #2b2620;
         --ob-handle: linear-gradient(#f4f5f7, #9da2aa);
         --ob-clip-metal: #8d939b;
         --ob-panel-base: linear-gradient(#d4d8dd, #aeb3ba);
@@ -252,6 +250,8 @@
         --ob-brass: linear-gradient(#f3dc8f, #b18f3d);
         --ob-brass-edge: #7a5f22;
         --ob-brass-glow: #f3dc8f;
+        --ob-cat-title-bg: var(--ob-brass);
+        --ob-cat-title-ink: var(--ob-brass-edge);
         --ob-leather-red: linear-gradient(90deg, #6e2a26, #8a3630 60%, #632722);
         --ob-leather-green: linear-gradient(90deg, #1f4a33, #2a5f43 60%, #1b422e);
         --ob-wood-interior: #c4c2bb;
@@ -505,6 +505,8 @@
         --ob-brass: linear-gradient(#d9bf78, #8a6c28);
         --ob-brass-edge: #4a3912;
         --ob-brass-glow: #f3dc8f;
+        --ob-cat-title-bg: #3a2f14;
+        --ob-cat-title-ink: #f6e3a1;
         --ob-leather-red: linear-gradient(90deg, #4a1c19, #5e2622 60%, #43191a);
         --ob-leather-green: linear-gradient(90deg, #12301f, #1b3f2c 60%, #102b1c);
         --ob-wood-interior: #09090b;
@@ -545,8 +547,6 @@
         --ob-rocker-low: #0b0c0e;
         --ob-backdrop: rgb(0 0 0 / 60%);
         --ob-wood-ink: #e6e6ea;
-        --ob-cat-label-bg: #20242c;
-        --ob-cat-label-text: #f1efe8;
         --ob-cat-people-front: linear-gradient(#3c5a86, #2f4768);
         --ob-cat-people-edge: #4a6c9e;
         --ob-cat-activity-front: linear-gradient(#3b7048, #2e5738);

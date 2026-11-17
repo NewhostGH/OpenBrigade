@@ -115,7 +115,7 @@ export const MIGRATED: [string, string, string][] = [
     ['admin-permissions-overrides', '/admin/permissions?tab=overrides&q=garnier', personas.superadmin],
     ['admin-permissions-groups', '/admin/permissions?tab=groups', personas.superadmin],
     ['admin-monitoring', '/admin/monitoring', personas.superadmin],
-    ['connected-users', '/admin/connected-users', personas.superadmin],
+    ['connected-users', '/admin/monitoring?tab=connected-users', personas.superadmin],
     ['admin-backup', '/admin/backup', personas.superadmin],
     ['admin-maintenance', '/admin/maintenance', personas.superadmin],
     ['admin-plugins', '/admin/plugins', personas.superadmin],
