@@ -1,4 +1,5 @@
 @php
+    $fmt = fn (float $h): string => rtrim(rtrim(number_format($h, 1, ',', ' '), '0'), ',');
     $pastParti = max(0, $stats['partiDone'] - $stats['partiIncoming']);
     $tiles = [
         [
@@ -32,14 +33,14 @@
             'legend' => [[__('dashboard.stats.this_month'), $stats['newMonth']], [__('dashboard.stats.quarter'), $stats['newQuarter']]],
         ],
         [
-            'href' => null,
-            'icon' => 'bell',
-            'title' => __('dashboard.stats.tasks_title'),
-            'sub' => __('dashboard.stats.my_alarms'),
-            'value' => $stats['alerts'],
-            'ring' => $stats['alerts'] > 0 ? 100 : 0,
-            'tone' => $stats['alerts'] > 0 ? 'red' : 'ok',
-            'legend' => [[$stats['alerts'] > 0 ? __('dashboard.stats.to_handle') : __('dashboard.stats.all_clear'), null]],
+            'href' => route('personnel.show', $stats['pid']),
+            'icon' => 'clock',
+            'title' => __('dashboard.stats.hours_title'),
+            'sub' => (string) $stats['year'],
+            'value' => $fmt($stats['hoursYear']),
+            'ring' => $stats['hoursYear'] > 0 ? round($stats['hoursMonth'] / $stats['hoursYear'] * 100) : 0,
+            'tone' => 'ok',
+            'legend' => [[__('dashboard.stats.this_month'), $fmt($stats['hoursMonth']).' h'], [__('dashboard.stats.this_year'), $fmt($stats['hoursYear']).' h']],
         ],
     ];
 @endphp

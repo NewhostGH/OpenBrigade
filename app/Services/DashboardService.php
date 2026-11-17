@@ -214,7 +214,28 @@ class DashboardService
         }
 
         // Total alerts count (run sub-queries cheaply)
-        $alerts = $this->countAlerts($user);
+
+        // Hours served this year and this month (recorded duration, else the shift's)
+        $hoursYear = 0.0;
+        $hoursMonth = 0.0;
+        $hourRows = DB::select(
+            "SELECT eh.EH_DATE_DEBUT, eh.EH_DUREE, ep.EP_DUREE
+             FROM evenement_participation ep
+             JOIN evenement_horaire eh ON ep.E_CODE=eh.E_CODE AND ep.EH_ID=eh.EH_ID
+             JOIN evenement e ON e.E_CODE=ep.E_CODE
+             WHERE ep.P_ID=? AND eh.EH_DATE_DEBUT BETWEEN ? AND ?
+               AND e.TE_CODE<>'MC' AND ep.EP_ABSENT=0 AND e.E_CANCELED=0",
+            [$pid, "$year-01-01", $today]
+        );
+        foreach ($hourRows as $r) {
+            $h = (float) ($r->EP_DUREE ?: $r->EH_DUREE);
+            $hoursYear += $h;
+            if (substr($r->EH_DATE_DEBUT, 5, 2) === $currentMonth) {
+                $hoursMonth += $h;
+            }
+        }
+        $hoursYear = round($hoursYear, 1);
+        $hoursMonth = round($hoursMonth, 1);
 
         // Section name
         $section = DB::table('section')->where('S_ID', $sectionId)->first();
@@ -224,56 +245,8 @@ class DashboardService
             'partiDone', 'partiIncoming',
             'actMonth', 'actQuarter',
             'newMonth', 'newQuarter',
-            'alerts', 'sectionName', 'year', 'pid'
+            'hoursYear', 'hoursMonth', 'sectionName', 'year', 'pid'
         );
-    }
-
-    private function countAlerts(User $user): int
-    {
-        $count = 0;
-        $pid = (int) $user->P_ID;
-
-        // Expiring qualifications
-        $count += DB::table('qualification as q')
-            ->join('poste as p', 'q.PS_ID', '=', 'p.PS_ID')
-            ->where('q.P_ID', $pid)
-            ->whereRaw('DATEDIFF(q.Q_EXPIRATION,NOW()) < p.DAYS_WARNING')
-            ->whereRaw('DATEDIFF(q.Q_EXPIRATION,NOW()) >= 0')
-            ->count();
-
-        // Vehicles
-        if ($user->hasPermission(42)) {
-            $sectionId = (int) $user->P_SECTION;
-            $family = $this->getSectionFamily($sectionId);
-            $count += DB::table('vehicule as v')
-                ->join('vehicule_position as vp', 'vp.VP_ID', '=', 'v.VP_ID')
-                ->whereIn('v.S_ID', $family)
-                ->where('vp.VP_OPERATIONNEL', '<', 2)
-                ->where('vp.VP_OPERATIONNEL', '>=', 0)
-                ->count();
-            $count += DB::table('vehicule as v')
-                ->join('vehicule_position as vp', 'vp.VP_ID', '=', 'v.VP_ID')
-                ->whereIn('v.S_ID', $family)
-                ->whereRaw("DATEDIFF(v.V_ASS_DATE,'".date('Y-m-d')."') <= 30")
-                ->where('vp.VP_OPERATIONNEL', '>=', 0)
-                ->count();
-        }
-
-        // Consumables
-        if ($user->hasPermission(71)) {
-            $sectionId = (int) $user->P_SECTION;
-            $family = $this->getSectionFamily($sectionId);
-            $count += DB::table('consommable')
-                ->whereIn('S_ID', $family)
-                ->whereRaw("DATEDIFF(C_DATE_PEREMPTION,'".date('Y-m-d')."') <= 30")
-                ->count();
-            $count += DB::table('consommable')
-                ->whereIn('S_ID', $family)
-                ->whereRaw('C_NOMBRE < C_MINIMUM')
-                ->count();
-        }
-
-        return $count;
     }
 
     // ── Password expiry ─────────────────────────────────────────────────────

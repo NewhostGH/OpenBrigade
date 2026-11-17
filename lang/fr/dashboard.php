@@ -179,10 +179,8 @@ return [
         'this_month' => 'Ce mois',
         'quarter' => 'Trimestre',
         'new_members_title' => 'Nouveaux membres',
-        'tasks_title' => 'Alarmes',
-        'my_alarms' => 'Mes alarmes',
-        'to_handle' => 'À traiter',
-        'all_clear' => 'Rien à signaler',
+        'hours_title' => 'Mes heures',
+        'this_year' => 'Année',
     ],
 
     // ── Widget : Formations ──────────────────────────────────────────────────
