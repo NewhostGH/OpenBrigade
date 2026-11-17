@@ -4,13 +4,13 @@ use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\MessageController;
 use App\Models\User;
 use App\Services\FeatureService;
-use App\Services\ListSearch\Lists\GalleryList;
 use App\Services\NavigationService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
+use Tests\Support\SampleList;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -78,7 +78,7 @@ function docStubIndex(): void
                 'types' => Collection::make([]),
                 'folders' => Collection::make([]),
                 'sectionId' => 1,
-                'searchList' => new GalleryList,
+                'searchList' => new SampleList,
                 'canManage' => false,
                 'folderRights' => [],
                 'canEditAny' => false,

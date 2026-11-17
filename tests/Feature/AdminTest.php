@@ -7,7 +7,6 @@ use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ReferenceController;
 use App\Models\BackupSetting;
 use App\Models\User;
-use App\Services\ListSearch\Lists\GalleryList;
 use App\Services\NavigationService;
 use App\Services\TelemetryService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -15,6 +14,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
+use Tests\Support\SampleList;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -163,7 +163,7 @@ test('monitoring page renders the admin.monitoring view', function () {
     adminStubView(AdminController::class, 'monitoring', 'admin.monitoring', [
         'tab' => 'logs',
         'items' => new LengthAwarePaginator([], 0, 50),
-        'searchList' => new GalleryList,
+        'searchList' => new SampleList,
         'perPage' => 25,
         'columns' => [],
     ]);

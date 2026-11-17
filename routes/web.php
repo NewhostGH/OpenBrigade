@@ -85,7 +85,6 @@ use App\Http\Controllers\VehicleController;
 use App\Http\Controllers\VehicleKeyController;
 use App\Http\Controllers\VictimController;
 use Illuminate\Support\Facades\Route;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /*
 |--------------------------------------------------------------------------
@@ -956,29 +955,6 @@ Route::middleware('auth')->group(function () {
 
 if (file_exists(__DIR__.'/web_legacy_bridge.php')) {
     require __DIR__.'/web_legacy_bridge.php';
-}
-
-/*
-|--------------------------------------------------------------------------
-| Error-page preview (local only)
-|--------------------------------------------------------------------------
-|
-| Renders the custom error/status views directly so they can be inspected
-| during development without forcing a real failure. Guarded to the local
-| non-production environments so it never ships to production.
-|
-| Visit /_preview/error/404, /403, /401, /419, /429, /500, /503.
-|
-*/
-if (! app()->isProduction()) {
-    Route::get('/_preview/error/{code}', function (string $code) {
-        abort_unless(view()->exists("errors.$code"), 404);
-
-        return response()->view("errors.$code", [
-            // 503 reads $exception->getMessage(); supply a dummy for the others too.
-            'exception' => new HttpException((int) $code),
-        ], (int) $code);
-    })->whereNumber('code')->name('preview.error');
 }
 
 /*

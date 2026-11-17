@@ -4,12 +4,12 @@ use App\Http\Controllers\ConsumableController;
 use App\Http\Controllers\EquipmentController;
 use App\Http\Middleware\RequireFeature;
 use App\Models\User;
-use App\Services\ListSearch\Lists\GalleryList;
 use App\Services\NavigationService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
+use Tests\Support\SampleList;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -58,7 +58,7 @@ function materielStubIndex(): void
             view('equipment.index', [
                 'items' => $page,
                 'columns' => [],
-                'searchList' => new GalleryList,
+                'searchList' => new SampleList,
                 'perPage' => 25,
             ])
         );
@@ -84,7 +84,7 @@ function consommableStubIndex(): void
             view('consumable.index', [
                 'items' => $page,
                 'columns' => [],
-                'searchList' => new GalleryList,
+                'searchList' => new SampleList,
                 'perPage' => 25,
                 'alert' => false,
             ])

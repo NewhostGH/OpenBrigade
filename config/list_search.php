@@ -9,7 +9,6 @@ use App\Services\ListSearch\Lists\DuesList;
 use App\Services\ListSearch\Lists\EquipmentList;
 use App\Services\ListSearch\Lists\EventList;
 use App\Services\ListSearch\Lists\ExpenseNoteList;
-use App\Services\ListSearch\Lists\GalleryList;
 use App\Services\ListSearch\Lists\MonitoringLogList;
 use App\Services\ListSearch\Lists\OnCallList;
 use App\Services\ListSearch\Lists\PersonnelList;
@@ -32,7 +31,6 @@ return [
         'equipment' => EquipmentList::class,
         'event' => EventList::class,
         'expense' => ExpenseNoteList::class,
-        'gallery' => GalleryList::class,
         'monitoring_log' => MonitoringLogList::class,
         'on_call' => OnCallList::class,
         'personnel' => PersonnelList::class,

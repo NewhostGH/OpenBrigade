@@ -3,13 +3,13 @@
 use App\Http\Controllers\EventController;
 use App\Models\Event;
 use App\Models\User;
-use App\Services\ListSearch\Lists\GalleryList;
 use App\Services\NavigationService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
+use Tests\Support\SampleList;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -62,7 +62,7 @@ function eventStubIndex(): void
             view('event.index', [
                 'items' => $page,
                 'columns' => [],
-                'searchList' => new GalleryList,
+                'searchList' => new SampleList,
                 'period' => 'upcoming',
                 'perPage' => 50,
             ])

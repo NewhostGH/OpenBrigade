@@ -2,12 +2,12 @@
 
 use App\Http\Controllers\PersonnelController;
 use App\Models\User;
-use App\Services\ListSearch\Lists\GalleryList;
 use App\Services\NavigationService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
+use Tests\Support\SampleList;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -60,7 +60,7 @@ function personnelStubIndex(): void
             view('personnel.index', [
                 'items' => $page,
                 'columns' => [],
-                'searchList' => new GalleryList,
+                'searchList' => new SampleList,
                 'position' => 'actif',
                 'category' => 'INT',
                 'perPage' => 100,
