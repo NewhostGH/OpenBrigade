@@ -36,6 +36,7 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Changed
 - Consommables: the quantity column shows a bin gauge (green, red at or under the alert threshold) next to the stock (S17).
+- Replacements: the « no substitute yet » choice is written without em dashes (R5).
 - Dashboard: « Documentation » and « Communauté » open the GitHub project, the « À propos » card no longer shows the no-reply sender address as support contact (only a webmaster's address), and the widgets use « · » instead of em dashes (R4).
 - Dashboard: the KPI tiles become four paper slips with a ring and a big number (participations done vs upcoming, activities and new members this month vs quarter, hours served this month vs year); the Agenda is a compact month with event dots and working previous/next buttons (R3).
 - Message is a spread of the yellow pages (cream paper, the dashboard paper fold as spine, chapter headings and boxed listings); Alerte an enamel warning sign with a red frame and hazard band; both full width, with clickable tags for the first name, surname, section, e-mail, sender, organisation and date (new tags `##destinataire.section##` and `##destinataire.email##`, also in Notifications) (S18). Notifications ▸ tag picker now shows the tag labels instead of their keys.

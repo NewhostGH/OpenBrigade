@@ -42,7 +42,7 @@ return [
     'no_activity' => 'Aucune activité à venir.',
     'replaced' => 'Personne à remplacer',
     'substitute' => 'Remplaçant proposé',
-    'substitute_none' => '— Pas encore de remplaçant —',
+    'substitute_none' => 'Pas encore de remplaçant',
     'substitute_hint' => 'Membres de la section organisatrice qui ne participent pas déjà à cette période.',
     'period' => 'Période',
     'period_whole' => 'Toute l\'activité',
