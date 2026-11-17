@@ -90,6 +90,8 @@ class HelloWorldServiceProvider extends ServiceProvider
 }
 ```
 
+A sidebar item takes either a `route` (preferred) or a plain `url` (lit on that path and below).
+
 Views are referenced namespaced (`view('hello-world::index')`), translations
 too (`__('hello-world::messages.title')`).
 

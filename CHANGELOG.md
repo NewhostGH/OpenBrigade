@@ -80,6 +80,7 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Fixed
 
+- Plugins: activating a plugin whose menu entry gives a `url` instead of a route name no longer breaks every page (« Undefined array key "route" »).
 - Phone and tablet: « Section » and « Rôle » are two separate menus (each half of the pill opens its own), opening inside the top panel, which grows with it, instead of floating over the page.
 - Activité ▸ Victimes ▸ an intervention: the page failed (« Undefined property … engaged ») when a team listed before an engaged one was not engaged itself.
 - Remplacements ▸ « Demander un remplacement »: an activity already under way (its first part yesterday, others still to come) was missing from the list, so it was not preselected from the activity.

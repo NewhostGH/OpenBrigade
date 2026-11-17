@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Services\FeatureService;
 use App\Services\NavigationService;
+use Illuminate\Http\Request;
 use Mockery\MockInterface;
 
 /**
@@ -47,4 +48,15 @@ test('the two maps never light up together', function () {
 
 test('an unknown route lights nothing', function () {
     expect(navActiveKey('login'))->toBeNull();
+});
+
+test('a plugin item with a plain url instead of a route neither crashes nor lights wrongly', function () {
+    $groups = config('navigation.top');
+    $groups[1]['items'][] = ['key' => 'plugin.animal', 'label' => 'Animaux', 'url' => '/plugins/animal', 'icon' => 'paw'];
+    config(['navigation.top' => $groups]);
+
+    expect(navActiveKey('login'))->toBeNull();
+
+    app()->instance('request', Request::create('/plugins/animal/3'));
+    expect(navActiveKey('plugin.animal.show'))->toBe('plugin.animal');
 });
