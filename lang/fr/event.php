@@ -31,7 +31,6 @@ return [
     'status_closed' => 'Clôturée',
     'per_page_label' => 'Lignes par page',
     'per_page_suffix' => '/ page',
-    'row_action_view' => 'Voir le détail',
 
     // ── show: statuses ────────────────────────────────────────────────────
     'status_canceled' => 'Annulé',

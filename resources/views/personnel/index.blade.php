@@ -24,9 +24,6 @@
         storage-key="personnelColsV3"
         :current-order="request('sort')"
         row-url-pattern="/personnel/{P_ID}"
-        :row-actions="[
-            ['url' => '/personnel/{P_ID}/edit', 'icon' => 'fas fa-edit', 'title' => __('personnel.row_edit_title')],
-        ]"
         :show-select="true"
         select-id-field="P_ID"
         select-email-field="P_EMAIL"

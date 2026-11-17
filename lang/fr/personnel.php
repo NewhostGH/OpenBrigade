@@ -35,7 +35,6 @@ return [
     'pos_archive' => 'Archivé',
     'pos_bloqued' => 'Bloqué',
     'per_page_suffix' => '/ page',
-    'row_edit_title' => 'Modifier',
     'bulk_archive' => 'Archiver la sélection',
     'bulk_archive_done' => '{0} Aucun membre archivé (droits).|{1} 1 membre archivé.|[2,*] :count membres archivés.',
     'bulk_archive_confirm' => 'Archiver les membres cochés ? Ils quittent les listes actives, leur historique est gardé.',
