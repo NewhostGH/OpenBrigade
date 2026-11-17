@@ -88,6 +88,8 @@ return [
     'cavs' => 'Centres d’accueil des victimes',
     'cav_new' => 'Nouveau centre d’accueil',
     'cav_edit' => 'Centre d’accueil',
+    'cav_col_name' => 'Centre',
+    'cav_col_victims' => 'Victimes',
     'cav_default' => 'Centre n°:num',
     'cav_name' => 'Nom',
     'cav_address' => 'Adresse',
