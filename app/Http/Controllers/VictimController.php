@@ -32,8 +32,11 @@ class VictimController extends Controller
 {
     public function __construct(private readonly VictimService $victims) {}
 
-    public function index(Request $request, int $code): View
+    public function index(Request $request, int $code): View|RedirectResponse
     {
+        if ($out = $this->outsideDesk($request, $code)) {
+            return $out;
+        }
         $event = $this->event($request, $code, false);
         $filters = [
             'scope' => (string) $request->string('scope', 'all'),
@@ -53,8 +56,11 @@ class VictimController extends Controller
 
     // ── Centres ─────────────────────────────────────────────────────────────
 
-    public function cavForm(Request $request, int $code, ?int $cav = null): View
+    public function cavForm(Request $request, int $code, ?int $cav = null): View|RedirectResponse
     {
+        if ($out = $this->outsideDesk($request, $code)) {
+            return $out;
+        }
         $event = $this->event($request, $code, true);
         $current = $cav ? $this->victims->cav($code, $cav) : null;
         abort_if($cav && $current === null, 404);
@@ -90,8 +96,11 @@ class VictimController extends Controller
 
     // ── Interventions ───────────────────────────────────────────────────────
 
-    public function interventionForm(Request $request, int $code, ?int $intervention = null): View
+    public function interventionForm(Request $request, int $code, ?int $intervention = null): View|RedirectResponse
     {
+        if ($out = $this->outsideDesk($request, $code)) {
+            return $out;
+        }
         $event = $this->event($request, $code, false);
         $current = $intervention ? $this->victims->intervention($code, $intervention) : null;
         abort_if($intervention && $current === null, 404);
@@ -130,13 +139,16 @@ class VictimController extends Controller
         abort_if($current === null, 404);
         $this->victims->deleteIntervention($current);
 
-        return redirect()->to(route('event.show', $code).'#section-log')->with('success', __('victim.intervention_deleted'));
+        return redirect()->route('victim.index', $code)->with('success', __('victim.intervention_deleted'));
     }
 
     // ── Victims ─────────────────────────────────────────────────────────────
 
     public function create(Request $request, int $code): View|RedirectResponse
     {
+        if ($out = $this->outsideDesk($request, $code)) {
+            return $out;
+        }
         $event = $this->event($request, $code, true);
         $identification = trim((string) $request->query('identification', ''));
         if ($identification !== '' && ($existing = $this->victims->identificationTaken($identification))) {
@@ -160,9 +172,12 @@ class VictimController extends Controller
         return redirect()->route('victim.edit', $id)->with('success', __('victim.saved'));
     }
 
-    public function edit(Request $request, int $victim): View
+    public function edit(Request $request, int $victim): View|RedirectResponse
     {
         [$event, $row] = $this->victim($request, $victim, false);
+        if ($out = $this->outsideDesk($request, (int) $event->E_CODE)) {
+            return $out;
+        }
 
         return view('victim.form', $this->formData($request, $event, $row) + ['preset' => []]);
     }
@@ -195,8 +210,12 @@ class VictimController extends Controller
         return redirect()->route('victim.index', $event->E_CODE)->with('success', __('victim.deleted'));
     }
 
-    public function scan(Request $request, int $code): View
+    public function scan(Request $request, int $code): View|RedirectResponse
     {
+        if ($out = $this->outsideDesk($request, $code)) {
+            return $out;
+        }
+
         return view('victim.scan', ['event' => $this->event($request, $code, true), 'cav' => (int) $request->integer('cav')]);
     }
 
@@ -238,6 +257,15 @@ class VictimController extends Controller
         $d['flags'] = array_intersect_key((array) ($d['flags'] ?? []), array_flip(VictimService::FLAGS));
 
         return $d;
+    }
+
+    /**
+     * Victims, centres and interventions are documents of the activity desk, not pages of their
+     * own: opened without ?embed=1 (typed address, bookmark), they send the visitor to the desk.
+     */
+    private function outsideDesk(Request $request, int $code): ?RedirectResponse
+    {
+        return $request->query('embed') === '1' ? null : redirect()->to(route('event.show', $code).'#victimes');
     }
 
     private function event(Request $request, int $code, bool $manage): stdClass

@@ -2,7 +2,7 @@
 @if (! $victim)
     <p class="text-muted p-3 mb-0">{{ __('victim.save_first') }}</p>
 @else
-    <form method="POST" action="{{ route('victim.assessment', [$victim->VI_ID, $page]) }}" class="p-3">
+    <form id="victimAssessForm" method="POST" action="{{ route('victim.assessment', [$victim->VI_ID, $page]) }}" class="p-3">
         @csrf @method('PUT')
         <p class="text-muted" style="font-size:var(--font-size-xs);">{{ __('victim.assessment_hint') }}</p>
         <fieldset @disabled(! $canManage)>
@@ -47,8 +47,5 @@
                 </div>
             @endforeach
         </fieldset>
-        @if ($canManage)
-            <div class="text-end mt-3"><button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-save me-1"></i>{{ __('common.save') }}</button></div>
-        @endif
     </form>
 @endif

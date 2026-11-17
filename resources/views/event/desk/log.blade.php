@@ -45,7 +45,12 @@
                     </td>
                     <td style="font-size:var(--font-size-sm)">
                         @if($log->TEL_CODE === 'I')
-                            <a href="{{ route('victim.intervention.edit', [$event->E_CODE, $log->EL_ID]) }}" class="fw-semibold">{{ $log->EL_TITLE ?: __('victim.intervention') }}</a>
+                            @if ($victimsAllowed ?? false)
+                                <button type="button" class="btn btn-link p-0 fw-semibold align-baseline" data-desk-open="victimes"
+                                        data-desk-src="{{ route('victim.intervention.edit', [$event->E_CODE, $log->EL_ID]) }}">{{ $log->EL_TITLE ?: __('victim.intervention') }}</button>
+                            @else
+                                <span class="fw-semibold">{{ $log->EL_TITLE ?: __('victim.intervention') }}</span>
+                            @endif
                         @elseif($log->EL_TITLE)
                             <span class="fw-semibold">{{ $log->EL_TITLE }}</span>
                         @endif

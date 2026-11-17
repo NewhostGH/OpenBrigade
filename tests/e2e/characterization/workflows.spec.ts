@@ -1322,5 +1322,10 @@ test('W39 victims on the desk: a row opens the victim sheet inside the window, t
     await frame.locator('#victimTable tbody tr[data-href]').first().click();
     await expect(frame.locator('html.ob-embed')).toHaveCount(1);
     await expect(frame.locator('a:has-text("Retour")').first()).toBeVisible();
+    await expect(frame.locator('.ob-widget-card-header a:has-text("Retour")')).toBeVisible();
+    await expect(frame.locator('button[form="victimDelete"] ~ button[form="victimForm"]')).toBeVisible();
+    // No page of its own: the address of a victims page lands on the desk.
+    await page.goto('/events/960008/victims');
+    await expect(page).toHaveURL(/\/events\/960008#victimes$/);
     await context.close();
 });

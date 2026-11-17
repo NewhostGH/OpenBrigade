@@ -19,7 +19,9 @@
     $timePart = fn ($dt) => $dt ? substr((string) $dt, 11, 5) : '';
 @endphp
 
-<ul class="nav nav-tabs mx-3 mt-3 noprint">
+@include('victim._bar', ['title' => $v ? __('victim.title_victim', ['num' => $v->VI_NUMEROTATION]) . ($v->VI_NOM ? ' · ' . mb_strtoupper((string) $v->VI_NOM) . ' ' . ucfirst((string) $v->VI_PRENOM) : '') : __('victim.new'), 'icon' => 'user-injured', 'url' => route('victim.index', $event->E_CODE)])
+
+<ul class="nav nav-tabs mx-3 mt-2 noprint">
     @foreach (['fiche' => __('victim.sheet'), 'pse' => __('victim.tab_pse'), 'pssp' => __('victim.tab_pssp'), 'documents' => __('victim.tab_documents')] as $key => $label)
         <li class="nav-item">
             <a class="nav-link {{ $tab === $key ? 'active' : '' }} {{ ! $v && $key !== 'fiche' ? 'disabled' : '' }}"
@@ -37,7 +39,7 @@
         <div id="documents">@include('attachments._panel', ['attachments' => $attachments])</div>
     @else
         <div class="alert alert-info py-2" style="font-size:var(--font-size-sm);"><i class="fas fa-user-shield me-1"></i>{{ __('victim.cnil') }}</div>
-        <form method="POST" action="{{ $v ? route('victim.update', $v->VI_ID) : route('victim.store', $event->E_CODE) }}">
+        <form id="victimForm" method="POST" action="{{ $v ? route('victim.update', $v->VI_ID) : route('victim.store', $event->E_CODE) }}">
             @csrf
             @if ($v) @method('PUT') @endif
             <x-ob-form-errors class="mb-3"/>
@@ -180,19 +182,18 @@
                     </div>
                 </x-ob-card>
             </fieldset>
-            @if ($canManage)
-                <div class="d-flex justify-content-end gap-2 mt-3">
-                    <a href="{{ route('victim.index', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-arrow-left me-1" aria-hidden="true"></i>{{ __('common.back') }}</a>
-                    <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-save me-1"></i>{{ __('common.save') }}</button>
-                </div>
-            @endif
         </form>
-        @if ($v && $canManage)
-            <form method="POST" action="{{ route('victim.destroy', $v->VI_ID) }}" class="mt-2" data-confirm="{{ __('victim.delete_confirm', ['num' => $v->VI_NUMEROTATION]) }}">
-                @csrf @method('DELETE')
-                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash me-1"></i>{{ __('common.delete') }}</button>
-            </form>
-        @endif
+    @endif
+    @if ($v && $canManage)
+        <form id="victimDelete" method="POST" action="{{ route('victim.destroy', $v->VI_ID) }}" hidden data-confirm="{{ __('victim.delete_confirm', ['num' => $v->VI_NUMEROTATION]) }}">
+            @csrf @method('DELETE')
+        </form>
+    @endif
+    @if ($canManage)
+        @include('victim._foot', [
+            'save' => $tab === 'pse' || $tab === 'pssp' ? ($v ? 'victimAssessForm' : null) : ($tab === 'documents' && $attachments ? null : 'victimForm'),
+            'delete' => $v ? 'victimDelete' : null,
+        ])
     @endif
 </div>
 

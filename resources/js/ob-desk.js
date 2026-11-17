@@ -109,6 +109,16 @@ document.querySelectorAll('[data-ob-desk]').forEach((desk) => {
         const btn = e.target.closest('[data-desk-open]');
         if (btn) {
             opener = btn;
+            // A link into a page of the pane (e.g. an intervention of the log): point its frame there.
+            if (btn.dataset.deskSrc) {
+                const frame = pane(btn.dataset.deskOpen)?.querySelector('iframe[data-src]');
+                if (frame) {
+                    const target = new URL(btn.dataset.deskSrc, location.href);
+                    target.searchParams.set('embed', '1');
+                    frame.dataset.src = target.toString();
+                    if (frame.src) frame.src = frame.dataset.src;
+                }
+            }
             if (open(btn.dataset.deskOpen, true)) history.replaceState(null, '', `#${btn.dataset.deskOpen}`);
             return;
         }

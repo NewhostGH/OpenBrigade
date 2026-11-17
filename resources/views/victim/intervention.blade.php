@@ -10,13 +10,15 @@
     ['label' => $intervention ? ($intervention->EL_TITLE ?: __('victim.intervention')) : __('victim.intervention_new')],
 ]"/>
 
+@include('victim._bar', ['title' => $intervention ? ($intervention->EL_TITLE ?: __('victim.intervention')) : __('victim.intervention_new'), 'icon' => 'ambulance', 'url' => route('victim.index', $event->E_CODE)])
+
 @php
     $dt = fn ($v) => $v ? \Carbon\Carbon::parse($v)->format('Y-m-d\TH:i') : '';
 @endphp
 <div class="row g-3 mx-2 mt-2">
     <div class="{{ $intervention ? 'col-lg-7' : 'col-12' }}">
-        <x-ob-card :title="$intervention ? __('victim.intervention') : __('victim.intervention_new')" icon="ambulance" body-class="p-3">
-            <form method="POST" action="{{ $intervention ? route('victim.intervention.update', [$event->E_CODE, $intervention->EL_ID]) : route('victim.intervention.store', $event->E_CODE) }}">
+        <x-ob-card body-class="p-3">
+            <form id="interventionForm" method="POST" action="{{ $intervention ? route('victim.intervention.update', [$event->E_CODE, $intervention->EL_ID]) : route('victim.intervention.store', $event->E_CODE) }}">
                 @csrf
                 @if ($intervention) @method('PUT') @endif
                 <x-ob-form-errors class="mb-3"/>
@@ -86,18 +88,14 @@
                         </div>
                     </div>
                 </fieldset>
-                <div class="d-flex justify-content-end gap-2 mt-3">
-                    <a href="{{ route('victim.index', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-arrow-left me-1" aria-hidden="true"></i>{{ __('common.back') }}</a>
-                    @if ($canManage)
-                        <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-save me-1"></i>{{ __('common.save') }}</button>
-                    @endif
-                </div>
             </form>
             @if ($intervention && $canManage)
-                <form method="POST" action="{{ route('victim.intervention.destroy', [$event->E_CODE, $intervention->EL_ID]) }}" class="mt-2" data-confirm="{{ __('victim.intervention_delete_confirm') }}">
+                <form id="interventionDelete" method="POST" action="{{ route('victim.intervention.destroy', [$event->E_CODE, $intervention->EL_ID]) }}" hidden data-confirm="{{ __('victim.intervention_delete_confirm') }}">
                     @csrf @method('DELETE')
-                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash me-1"></i>{{ __('common.delete') }}</button>
                 </form>
+            @endif
+            @if ($canManage)
+                @include('victim._foot', ['save' => 'interventionForm', 'delete' => $intervention ? 'interventionDelete' : null])
             @endif
         </x-ob-card>
     </div>
