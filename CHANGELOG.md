@@ -35,6 +35,8 @@ _Changes landing after 6.0.0 are listed here._
 - Cotisations ▸ « Enregistrer les prélèvements »: one payment by direct debit for every active member paying by debit who has not paid the period, at the section tariff share (own section, else the parent's) plus any pending regularisation, on the chosen debit day (#127).
 
 ### Changed
+- Activity desk and forms: the replacement slip takes the full width (R14); the roster keeps one line between participants (R15); the main courante is readable in Nuit (R16); « Ajouter une partie » is a stamp in the form's theme (R17).
+- Planning permanences: no « Types de garde » button on the week (R18); the month drops the list table and has a single « PDF » button (R19). Calendar: the toolbar buttons show in the day theme (R20); the team roster marks your own row « (Moi) » (R21).
 - Victimes: victim, centre and intervention pages open only inside the activity desk (a typed address lands on the desk), start with a header bar holding « Retour », and end with « Supprimer » then « Enregistrer » on every tab; an intervention in the main courante opens in the Victimes window (R13).
 - Victimes: the victim, centre and intervention forms take the full width and end with « Retour » instead of « Annuler »; a victim row opened from the activity desk stays in its window (R13).
 - Victimes: the victims list, the centres d'accueil and the interventions use the standard table on its paper background (sortable headers, cards on a phone) (R13).
