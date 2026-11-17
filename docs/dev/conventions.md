@@ -89,7 +89,7 @@ service method called from both paths.
 
   | Scope                | Prefix        | Example             |
   | -------------------- | ------------- | ------------------- |
-  | Dashboard-specific   | `ob-dash-*`   | `ob-dash-stat-tile` |
+  | Dashboard-specific   | `ob-dash-*`   | `ob-dash-stat` |
   | Reusable widget card | `ob-widget-*` | `ob-widget-card`    |
   | Sidebar / navbar     | `ob-*`        | `ob-side-item`      |
   | Login page           | `ob-login-*`  | `ob-login-card`     |
@@ -289,6 +289,9 @@ Pages lay out by their own width, not the screen's: `main` is a size container (
 components switch with `@container main (width < …)` at Bootstrap's widths and work the same on a
 phone and in a 560 px window. Bulk selection shows from 768 px of page width; narrower pages use
 row actions.
+
+A row opens its record (`row-url-pattern`): do not add a per-row « edit » or « view » button for
+what the row click already does; keep `row-actions` for a different action only.
 
 Accessibility (axe clean, checked by `tests/e2e/characterization/pages.spec.ts`): every field has
 a `<label for>` or `aria-label`, icon-only buttons have `title` and `aria-label` (same text,
@@ -588,6 +591,9 @@ strictly the legacy *data* layer: immutable, not a style choice.
 All identifiers are English: controller/model/service/Form Request class
 names, route names, URL path segments, Blade view folders/files, CSS/JS file
 names, CSS classes/ids, JS variables, `config/navigation.php` `code`/`key`.
+
+Text transforms on names use the multibyte functions (`mb_strtoupper`, `mb_strtolower`,
+`Str::ucfirst`), never `strtoupper` / `ucfirst`, which leave `é` and `É` untouched.
 
 ### French stays only in the data layer
 

@@ -90,7 +90,7 @@ Things on screen are drawn as the real object they replace; pick the object, not
 | Washi tape | Events on a calendar | `.ob-tape .ob-tape-{garde,formation,dps,manoeuvre}` |
 | Split-flap counter | Key totals | `<x-ob-flap :value :label>` in `.ob-flapboard` (`.ob-flapboard-compact`: side by side, label under) |
 | Dial | A rate (0-100) | `<x-ob-gauge :value text label>` |
-| Wall calendar | Month views | `.ob-wallcal` + `.ob-cal-grid`, or FullCalendar inside `.ob-wallcal` (overrides in `ob-calendar.css`) |
+| Wall calendar | Month views | `.ob-wallcal` + `.ob-cal-grid`, or FullCalendar inside `.ob-wallcal` (overrides in `ob-calendar.css`). The `data-ob-calendar` element is the `.fc` root itself: FullCalendar's variables are set with `[data-ob-calendar].fc` (unlayered, solid colour tokens only, a gradient token leaves the buttons transparent). `data-compact` = dashboard month with event dots |
 | Magnetic board | Duty planning, drag or tap-then-tap | `<x-ob-board>` (`eraser`, `actions` slot) + `.ob-magnet`; duty grids `ob-board.css`, moves `ob-board.js` → `POST /duty/board/move` (one move saved at once, 409 when the board changed) |
 | Corkboard + index cards | Org charts | `<x-ob-cork>`, `<x-ob-index>`, `ul.ob-org` |
 | Logbook | Main courante, history | `<x-ob-logbook :entries>` (entry: time, title, text, link, stamp, author, important; `head` slot for the first line, default slot for the entry form) |
