@@ -140,6 +140,77 @@
         text-transform: uppercase;
     }
 
+    .ob-ticket-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        justify-content: space-between;
+    }
+
+    .ob-ticket-actions-main {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    /* Narrow page: a line is a small card (label above each field), the actions stack. */
+    @container main (width < 768px) {
+        .ob-ticket-table thead {
+            display: none;
+        }
+
+        .ob-ticket-table :where(tbody, tr, tfoot) {
+            display: block;
+        }
+
+        .ob-ticket-table tbody tr[data-line] {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.4rem 0.75rem;
+            padding-block: 0.6rem;
+            border-bottom: 1px dotted var(--ob-sheet-margin);
+        }
+
+        .ob-ticket-table tbody td {
+            padding: 0;
+            border: 0;
+        }
+
+        .ob-ticket-table td[data-label]::before {
+            display: block;
+            content: attr(data-label);
+            color: var(--ob-sheet-ink);
+            font-size: 0.65rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .ob-ticket-table :where(td.ob-ticket-wide) {
+            grid-column: 1 / -1;
+        }
+
+        .ob-ticket-table :where(td.ob-ticket-x) {
+            position: absolute;
+            inset: 0.3rem 0 auto auto;
+        }
+
+        .ob-ticket-table tfoot tr {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .ob-ticket-table :where(td.ob-ticket-pad) {
+            display: none;
+        }
+
+        .ob-ticket-actions,
+        .ob-ticket-actions-main {
+            flex-direction: column;
+            align-items: stretch;
+        }
+    }
+
     @media (width < 768px) {
         .ob-ticket {
             padding-inline: 1rem;

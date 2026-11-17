@@ -52,6 +52,19 @@ class ExpenseNoteController extends Controller
 
     public function index(Request $request, ExpenseNoteList $list): View
     {
+        return $this->listView($request, $list, false);
+    }
+
+    /** Reporting: the same list under Statistiques ▸ Financier (period, section and status criteria). */
+    public function report(Request $request, ExpenseNoteList $list): View
+    {
+        abort_unless($this->seesOthers($request->user()), 403);
+
+        return $this->listView($request, $list, true);
+    }
+
+    private function listView(Request $request, ExpenseNoteList $list, bool $report): View
+    {
         $user = $request->user();
         abort_unless($this->mayUse($user), 403);
         $perPage = $this->perPage($request);
@@ -61,8 +74,9 @@ class ExpenseNoteController extends Controller
             'searchList' => $list,
             'perPage' => $perPage,
             'columns' => $this->shownColumns($list, $this->listColumns()),
-            'canCreate' => $user->hasPermission(77),
-            'reportUrl' => $this->seesOthers($user) ? route('statistics.financial-report.expenses') : null,
+            'canCreate' => ! $report && $user->hasPermission(77),
+            'report' => $report,
+            'reportUrl' => ! $report && $this->seesOthers($user) ? route('statistics.financial-report.expenses') : null,
         ]);
     }
 
@@ -134,36 +148,6 @@ class ExpenseNoteController extends Controller
     }
 
     /** Statistiques ▸ Bilan financier ▸ Notes de frais: the legacy 1note_* reports (period, section, national, exports). */
-    public function report(Request $request): View
-    {
-        abort_unless($this->seesOthers($request->user()), 403);
-
-        return $this->listing($request, true);
-    }
-
-    private function listing(Request $request, bool $report): View
-    {
-        $user = $request->user();
-        abort_unless($this->mayUse($user), 403);
-        $filters = $this->filters($request);
-        if (! $report) {
-            // The list only filters by status; period, section and national notes are reporting filters.
-            $filters = array_merge($filters, ['from' => null, 'to' => null, 'section' => 0, 'sections' => $this->scope->visibleSectionIds(), 'national' => false]);
-        }
-        $notes = $this->notes->list($user, $filters);
-
-        return view('expense.index', [
-            'notes' => $notes,
-            'total' => round((float) $notes->sum('TOTAL_AMOUNT'), 2),
-            'statuses' => DB::table('note_de_frais_type_statut')->where('FS_CODE', '<>', 'VAL1')->orderBy('FS_ORDER')->pluck('FS_CODE'),
-            'filters' => $filters,
-            'sectionOptions' => $this->seesOthers($user) ? $this->scope->options(ignoreChosen: true) : [],
-            'canCreate' => $user->hasPermission(77),
-            'report' => $report,
-            'reportUrl' => $this->seesOthers($user) ? route('statistics.financial-report.expenses') : null,
-        ]);
-    }
-
     /** Legacy 1note_* / 1notN_* reports: the filtered list as XLS or CSV. */
     public function export(Request $request, string $format): StreamedResponse
     {

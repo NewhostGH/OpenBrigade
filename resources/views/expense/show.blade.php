@@ -126,31 +126,31 @@
                         <tbody data-lines>
                             @foreach (array_merge(array_values($rows), [null]) as $i => $r)
                                 <tr data-line @if ($r === null) data-template class="d-none" @endif>
-                                    <td><input type="date" class="form-control form-control-sm" data-name="date" value="{{ $r['date'] ?? '' }}" aria-label="{{ __('expense.col_line_date') }}" @if ($r !== null) name="lines[{{ $i }}][date]" @endif></td>
-                                    <td>
+                                    <td data-label="{{ __('expense.col_line_date') }}"><input type="date" class="form-control form-control-sm" data-name="date" value="{{ $r['date'] ?? '' }}" aria-label="{{ __('expense.col_line_date') }}" @if ($r !== null) name="lines[{{ $i }}][date]" @endif></td>
+                                    <td data-label="{{ __('expense.col_line_type') }}">
                                         <select class="form-select form-select-sm" data-name="type" aria-label="{{ __('expense.col_line_type') }}" @if ($r !== null) name="lines[{{ $i }}][type]" @endif>
                                             @foreach ($types as $t)
                                                 <option value="{{ $t->TF_CODE }}" @selected(($r['type'] ?? '') === $t->TF_CODE)>{{ $t->TF_DESCRIPTION }}</option>
                                             @endforeach
                                         </select>
                                     </td>
-                                    <td><input type="number" min="0" class="form-control form-control-sm" data-name="qty" value="{{ $r['qty'] ?? '' }}" aria-label="{{ __('expense.col_line_qty') }}" @if ($r !== null) name="lines[{{ $i }}][qty]" @endif></td>
-                                    <td><input type="number" min="0" step="0.01" class="form-control form-control-sm" data-name="amount" value="{{ $r['amount'] ?? '' }}" aria-label="{{ __('expense.col_line_amount') }}" @if ($r !== null) name="lines[{{ $i }}][amount]" @endif></td>
-                                    <td><input type="text" maxlength="100" class="form-control form-control-sm" data-name="place" value="{{ $r['place'] ?? '' }}" aria-label="{{ __('expense.col_line_place') }}" @if ($r !== null) name="lines[{{ $i }}][place]" @endif></td>
-                                    <td><input type="text" maxlength="200" class="form-control form-control-sm" data-name="description" value="{{ $r['description'] ?? '' }}" aria-label="{{ __('expense.col_line_description') }}" @if ($r !== null) name="lines[{{ $i }}][description]" @endif></td>
-                                    <td>@if ($editable)<button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" data-remove title="{{ __('expense.remove_line') }}" aria-label="{{ __('expense.remove_line') }}"><i class="fas fa-times"></i></button>@endif</td>
+                                    <td data-label="{{ __('expense.col_line_qty') }}"><input type="number" min="0" class="form-control form-control-sm" data-name="qty" value="{{ $r['qty'] ?? '' }}" aria-label="{{ __('expense.col_line_qty') }}" @if ($r !== null) name="lines[{{ $i }}][qty]" @endif></td>
+                                    <td data-label="{{ __('expense.col_line_amount') }}"><input type="number" min="0" step="0.01" class="form-control form-control-sm" data-name="amount" value="{{ $r['amount'] ?? '' }}" aria-label="{{ __('expense.col_line_amount') }}" @if ($r !== null) name="lines[{{ $i }}][amount]" @endif></td>
+                                    <td class="ob-ticket-wide" data-label="{{ __('expense.col_line_place') }}"><input type="text" maxlength="100" class="form-control form-control-sm" data-name="place" value="{{ $r['place'] ?? '' }}" aria-label="{{ __('expense.col_line_place') }}" @if ($r !== null) name="lines[{{ $i }}][place]" @endif></td>
+                                    <td class="ob-ticket-wide" data-label="{{ __('expense.col_line_description') }}"><input type="text" maxlength="200" class="form-control form-control-sm" data-name="description" value="{{ $r['description'] ?? '' }}" aria-label="{{ __('expense.col_line_description') }}" @if ($r !== null) name="lines[{{ $i }}][description]" @endif></td>
+                                    <td class="ob-ticket-x">@if ($editable)<button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" data-remove title="{{ __('expense.remove_line') }}" aria-label="{{ __('expense.remove_line') }}"><i class="fas fa-times"></i></button>@endif</td>
                                 </tr>
                             @endforeach
                         </tbody>
-                        <tfoot><tr class="fw-semibold"><td colspan="3" class="text-end">{{ __('expense.total') }}</td><td data-total class="text-nowrap"></td><td colspan="3"></td></tr></tfoot>
+                        <tfoot><tr class="fw-semibold"><td colspan="3" class="text-end">{{ __('expense.total') }}</td><td data-total class="text-nowrap"></td><td colspan="3" class="ob-ticket-pad"></td></tr></tfoot>
                     </table>
                 </fieldset>
                 </div>
 
             @if ($editable)
-                <div class="d-flex justify-content-between">
+                <div class="ob-ticket-actions">
                     <button type="button" class="btn btn-sm btn-outline-secondary" data-add><i class="fas fa-plus me-1"></i>{{ __('expense.add_line') }}</button>
-                    <div class="d-flex gap-2">
+                    <div class="ob-ticket-actions-main">
                         <button type="submit" class="btn btn-sm btn-success"><i class="fas fa-save me-1"></i>{{ __('expense.save') }}</button>
                         <button type="submit" name="then" value="submit" class="btn btn-sm btn-primary" data-confirm-click="{{ __('expense.action_confirm.submit') }}"><i class="fas fa-paper-plane me-1"></i>{{ __('expense.save_submit') }}</button>
                     </div>
