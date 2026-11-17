@@ -16,8 +16,6 @@
 
 @php
     $yesIcon = fn ($on, $icon, $tone) => $on ? '<i class=\'fas fa-'.$icon.' text-'.$tone.'\' aria-hidden=\'true\'></i>' : '<i class=\'fas fa-minus text-muted\' aria-hidden=\'true\'></i>';
-    $rowActions = fn ($i) => '<button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1" data-bs-toggle="modal" data-bs-target="#editModal'.(int) $i->EQ_ID.'" title="'.e(__('common.edit')).'" aria-label="'.e(__('common.edit')).'"><i class="fas fa-pen fa-xs" aria-hidden="true"></i></button> '
-        .view('components.partials.ob-ref-delete', ['url' => route('duty.types.destroy', $i->EQ_ID), 'confirm' => __('duty.confirm_delete_type', ['name' => $i->EQ_NOM])])->render();
 @endphp
 
 <x-ob-commandbar table-id="dutyTypes" :total="$items->count()" :total-label="__('duty.type_label')">
@@ -29,10 +27,8 @@
         ['key' => 'persons', 'label' => __('duty.col_persons_jn'), 'type' => 'text', 'value' => fn ($i) => ($i->EQ_PERSONNEL1 ?? 0).' / '.($i->EQ_PERSONNEL2 ?? 0)],
         ['key' => 'vehicles', 'label' => __('duty.col_vehicles'), 'type' => 'html', 'value' => fn ($i) => $yesIcon($i->EQ_VEHICULES, 'check', 'success'), 'exportValue' => fn ($i) => $i->EQ_VEHICULES ? 1 : 0],
         ['key' => 'default', 'label' => __('duty.col_default'), 'type' => 'html', 'value' => fn ($i) => $i->EQ_DEFAULT ? '<i class=\'fas fa-star text-warning\' title=\''.e(__('duty.default_type')).'\' aria-hidden=\'true\'></i>' : '', 'exportValue' => fn ($i) => $i->EQ_DEFAULT ? 1 : 0],
-        ['key' => 'actions', 'label' => '', 'type' => 'html', 'alwaysVisible' => true, 'exportable' => false, 'value' => $rowActions],
-    ]"/>
+    ]" :row-modal="fn ($i) => ['target' => '#editModal'.(int) $i->EQ_ID]"/>
 </x-ob-commandbar>
-</div>
 
 {{-- ── Create modal ──────────────────────────────────────────────────────────── --}}
 <div class="modal fade" id="createModal" tabindex="-1" aria-labelledby="createModalLabel" aria-hidden="true">
@@ -77,11 +73,18 @@
                     @include('duty.partials.type-form', ['item' => $item, 'nextOrder' => $nextOrder])
                 </div>
                 <div class="modal-footer py-2">
+                    <button type="submit" form="deleteType{{ $item->EQ_ID }}" class="btn btn-sm btn-outline-danger me-auto">
+                        <i class="fas fa-trash me-1" aria-hidden="true"></i> {{ __('common.delete') }}
+                    </button>
                     <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">{{ __('common.cancel') }}</button>
                     <button type="submit" class="btn btn-sm btn-primary">
                         <i class="fas fa-save me-1"></i> {{ __('common.save') }}
                     </button>
                 </div>
+            </form>
+            <form id="deleteType{{ $item->EQ_ID }}" method="POST" action="{{ route('duty.types.destroy', $item->EQ_ID) }}" data-confirm="{{ __('duty.confirm_delete_type', ['name' => $item->EQ_NOM]) }}">
+                @csrf
+                @method('DELETE')
             </form>
         </div>
     </div>

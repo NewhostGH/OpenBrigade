@@ -37,6 +37,7 @@ _Changes landing after 6.0.0 are listed here._
 ### Changed
 - Consommables: the quantity column shows a bin gauge (green, red at or under the alert threshold) next to the stock (S17).
 - Lists: the personnel list no longer has a row edit button and the activities list no longer has a row show icon: the row itself opens the record (R6).
+- Reference lists (Paramétrage, document types, duty types): the row opens the edit window, which holds « Supprimer »; no more edit or delete buttons per row. Vehicle types and competence hierarchies reach their roles / competences from that window, and vehicle types show the roles in a read-only column (R7).
 - Replacements: the « no substitute yet » choice is written without em dashes (R5).
 - Dashboard: « Documentation » and « Communauté » open the GitHub project, the « À propos » card no longer shows the no-reply sender address as support contact (only a webmaster's address), and the widgets use « · » instead of em dashes (R4).
 - Dashboard: the KPI tiles become four paper slips with a ring and a big number (participations done vs upcoming, activities and new members this month vs quarter, hours served this month vs year); the Agenda is a compact month with event dots and working previous/next buttons (R3).

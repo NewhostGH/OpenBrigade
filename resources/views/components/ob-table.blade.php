@@ -21,6 +21,7 @@
     selectEmailField string   Model field for data-email on checkbox
     tableId          string   HTML id for <table>              (default: obTable)
     emptyText        string   Empty-state message
+    rowModal         Closure  fn($row) → ['target' => '#modalId', 'data-x' => …]: a click on the row opens that modal (fires `ob:row-modal` on the row first, so the page can fill it); extra keys become attributes of the row
     reorder          array    Drag-to-reorder rows: ['url' => POST url, 'id' => fn($row), 'group' => fn($row) (rows move inside their group), 'field' => key sent for the group (default category)]
 
     Column definition keys
@@ -64,6 +65,7 @@
     'tableId'          => 'obTable',
     'emptyText'        => null,
     'reorder'          => null,
+    'rowModal'         => null,
 ])
 
 @php
@@ -136,7 +138,10 @@
                     );
                 }
             @endphp
-            <tr @if ($rowUrl) data-href="{{ $rowUrl }}" @endif @if ($reorder) draggable="true" data-reorder-id="{{ ($reorder['id'])($item) }}" data-reorder-group="{{ ($reorder['group'])($item) }}" @endif>
+            @php
+                $modalAttrs = $rowModal ? ($rowModal)($item) : [];
+            @endphp
+            <tr @if ($rowUrl) data-href="{{ $rowUrl }}" @endif @if ($modalAttrs) data-row-modal="{{ $modalAttrs['target'] }}" @foreach (array_diff_key($modalAttrs, ['target' => 1]) as $attr => $val) {{ $attr }}="{{ is_array($val) ? json_encode($val, JSON_UNESCAPED_UNICODE) : $val }}" @endforeach @endif @if ($reorder) draggable="true" data-reorder-id="{{ ($reorder['id'])($item) }}" data-reorder-group="{{ ($reorder['group'])($item) }}" @endif>
 
                 @if ($showSelect)
                 <td class="ob-select-col" onclick="event.stopPropagation()">

@@ -17,6 +17,7 @@
 <x-ob-list-search :list="$searchList" :action="route('admin.references.document-type')">
     <x-ob-commandbar table-id="docTypeTable" :total="$types->count()" :total-label="__('document.types_item_label')">
         <x-ob-table :columns="$columns" :items="$types" table-id="docTypeTable" storage-key="docTypeColsV3" :show-select="true" select-id-field="TD_CODE" :current-order="request('sort')"
+            :row-modal="fn ($t) => ['target' => '#typeEditModal', 'data-code' => $t->TD_CODE, 'data-libelle' => $t->TD_LIBELLE, 'data-security' => (int) $t->TD_SECURITY, 'data-syndicate' => (int) $t->TD_SYNDICATE]"
             empty-text="{{ __('document.types_empty') }}"/>
         <x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'docTypeTable'])</x-slot:actions>
     </x-ob-commandbar>
@@ -92,9 +93,16 @@
                 </div>
             </div>
             <div class="modal-footer">
+                <button type="submit" form="typeDeleteForm" class="btn btn-sm btn-outline-danger me-auto">
+                    <i class="fas fa-trash me-1" aria-hidden="true"></i>{{ __('common.delete') }}
+                </button>
                 <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">{{ __('common.cancel') }}</button>
                 <button type="submit" class="btn btn-sm btn-primary">{{ __('common.save') }}</button>
             </div>
+        </form>
+        <form method="POST" id="typeDeleteForm" data-confirm="{{ __('document.confirm_delete_type') }}">
+            @csrf
+            @method('DELETE')
         </form>
     </div>
 </div>
@@ -104,19 +112,17 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    var modalEl = document.getElementById('typeEditModal');
     var form = document.getElementById('typeEditForm');
     var base = "{{ url('/admin/references/document-type') }}";
 
-    document.querySelectorAll('[data-type-edit]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            form.setAttribute('action', base + '/' + encodeURIComponent(btn.dataset.code));
-            document.getElementById('typeEditCode').textContent = btn.dataset.code;
-            document.getElementById('typeEditLibelle').value = btn.dataset.libelle || '';
-            document.getElementById('typeEditSecurity').value = btn.dataset.security || '0';
-            document.getElementById('typeEditSyndicate').checked = btn.dataset.syndicate === '1';
-            bootstrap.Modal.getOrCreateInstance(modalEl).show();
-        });
+    document.addEventListener('ob:row-modal', function (e) {
+        var d = e.target.closest('tr[data-row-modal]').dataset;
+        form.setAttribute('action', base + '/' + encodeURIComponent(d.code));
+        document.getElementById('typeDeleteForm').setAttribute('action', base + '/' + encodeURIComponent(d.code));
+        document.getElementById('typeEditCode').textContent = d.code;
+        document.getElementById('typeEditLibelle').value = d.libelle || '';
+        document.getElementById('typeEditSecurity').value = d.security || '0';
+        document.getElementById('typeEditSyndicate').checked = d.syndicate === '1';
     });
 });
 </script>

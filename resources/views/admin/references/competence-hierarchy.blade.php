@@ -34,7 +34,7 @@
     :update-url="fn ($h) => route('admin.references.competence-hierarchy.update', $h->PH_CODE)"
     :destroy-url="fn ($h) => route('admin.references.competence-hierarchy.destroy', $h->PH_CODE)"
     :values="fn ($h) => ['PH_NAME' => $h->PH_NAME, 'PH_HIDE_LOWER' => (int) $h->PH_HIDE_LOWER, 'PH_UPDATE_LOWER_EXPIRY' => (int) $h->PH_UPDATE_LOWER_EXPIRY, 'PH_UPDATE_MANDATORY' => (int) $h->PH_UPDATE_MANDATORY]"
-    :extra-actions="fn ($h) => '<button type=\'button\' class=\'btn btn-sm btn-outline-secondary py-0 px-1\' data-bs-toggle=\'modal\' data-bs-target=\'#members-'.e($h->PH_CODE).'\' title=\''.e(__($ct.'col_competences')).'\' aria-label=\''.(($members[$h->PH_CODE] ?? collect())->count()).' '.e(__($ct.'col_competences')).'\'><i class=\'fas fa-id-badge fa-xs\' aria-hidden=\'true\'></i> '.(($members[$h->PH_CODE] ?? collect())->count()).'</button> '"
+    :edit-link="['label' => __($ct.'col_competences'), 'icon' => 'id-badge', 'target' => fn ($h) => '#members-'.$h->PH_CODE]"
     :confirm="fn ($h) => __($ct.'delete_confirm', ['code' => $h->PH_CODE])"
     :labels="['new' => __($ct.'new_title'), 'empty' => __($ct.'empty')]"/>
 

@@ -1213,7 +1213,7 @@ test('W40 reference table: a type is added from the « + » modal, edited from i
     const row = page.locator('#teamTable tbody tr', { hasText: name });
     await expect(row).toBeVisible();
     try {
-        await row.locator('[data-ob-ref-edit]').click();
+        await row.locator('td').first().click();
         const edit = page.locator('#teamTableEdit');
         await expect(edit.locator('[name="EQ_NOM"]')).toHaveValue(name);
         await edit.locator('[name="EQ_NOM"]').fill(`${name} bis`);
@@ -1227,7 +1227,8 @@ test('W40 reference table: a type is added from the « + » modal, edited from i
         await page.goto('/admin/references/team');
         const last = page.locator('#teamTable tbody tr', { hasText: 'Zz test' });
         for (let i = 0; i < 6 && (await last.count()); i++) {
-            await last.first().locator('form[data-confirm] button').click({ noWaitAfter: true });
+            await last.first().locator('td').first().click();
+            await page.locator('#teamTableEdit').getByRole('button', { name: 'Supprimer' }).click({ noWaitAfter: true });
             await page.waitForLoadState('networkidle');
             await page.goto('/admin/references/team');
         }

@@ -20,11 +20,6 @@
 
 <p class="text-muted small mx-3 mt-3 mb-2">{{ __('admin.references.custom_field.intro') }}</p>
 
-@php
-    $rowActions = fn ($i) => '<button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1" data-bs-toggle="modal" data-bs-target="#cfEdit'.(int) $i->CF_ID.'" title="'.e(__('admin.references.custom_field.edit')).'" aria-label="'.e(__('admin.references.custom_field.edit')).'"><i class="fas fa-pen fa-xs" aria-hidden="true"></i></button>'
-        .view('components.partials.ob-ref-delete', ['url' => route('admin.references.custom-field.destroy', $i->CF_ID), 'confirm' => __('admin.references.custom_field.delete_confirm', ['name' => $i->CF_TITLE, 'count' => $i->nb_used])])->render();
-@endphp
-
 <x-ob-commandbar table-id="cfTable" :total="$items->count()" :total-label="__('admin.references.item')">
     <x-ob-table table-id="cfTable" storage-key="cfColsV1" :items="$items" empty-text="{{ __('admin.references.custom_field.empty') }}" :columns="[
         ['key' => 'order', 'label' => __('admin.references.custom_field.col_order'), 'type' => 'text', 'value' => fn ($i) => $i->CF_ORDER],
@@ -33,8 +28,7 @@
         ['key' => 'type', 'label' => __('admin.references.custom_field.col_type'), 'type' => 'text', 'value' => fn ($i) => __('admin.references.custom_field.type_'.$i->CF_TYPE)],
         ['key' => 'options', 'label' => __('admin.references.custom_field.col_options'), 'type' => 'html', 'value' => fn ($i) => view('admin.references.partials.custom-field-badges', ['item' => $i])->render(), 'exportable' => false],
         ['key' => 'usage', 'label' => __('admin.references.custom_field.col_usage'), 'type' => 'text', 'value' => fn ($i) => __('admin.references.custom_field.usage', ['count' => $i->nb_used])],
-        ['key' => 'actions', 'label' => '', 'type' => 'html', 'alwaysVisible' => true, 'exportable' => false, 'value' => $rowActions],
-    ]"/>
+    ]" :row-modal="fn ($i) => ['target' => '#cfEdit'.(int) $i->CF_ID]"/>
 </x-ob-commandbar>
 
 <div class="modal fade" id="cfCreate" tabindex="-1" aria-hidden="true">
@@ -60,6 +54,10 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('common.close') }}"></button>
             </div>
             <div class="modal-body">@include('admin.references.partials.custom-field-form', ['field' => $item])</div>
+        </form>
+        <form id="cfDelete{{ $item->CF_ID }}" method="POST" action="{{ route('admin.references.custom-field.destroy', $item->CF_ID) }}" data-confirm="{{ __('admin.references.custom_field.delete_confirm', ['name' => $item->CF_TITLE, 'count' => $item->nb_used]) }}">
+            @csrf
+            @method('DELETE')
         </form>
     </div>
 </div>

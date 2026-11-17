@@ -31,6 +31,7 @@
  *   [data-col="KEY"]               th/td cells toggled by visibility state
  *   th.sortable[data-sort="FIELD"] clickable sort header
  *   tr[data-href="URL"]            clickable table row
+ *   tr[data-row-modal="#id"]       a click (or Enter) opens that modal, after firing `ob:row-modal` on the row
  *   [data-check-all]               master bulk-select checkbox
  *   .{tableId}-row-check           per-row bulk-select checkboxes
  */
@@ -188,7 +189,23 @@ class ObTable {
 
     _initRowClick () {
         if (!this.table) return;
+        const openModal = tr => {
+            const modal = document.querySelector(tr.dataset.rowModal);
+            if (!modal) return;
+            tr.dispatchEvent(new CustomEvent('ob:row-modal', { bubbles: true, detail: { modal } }));
+            window.bootstrap.Modal.getOrCreateInstance(modal).show();
+        };
+        this.table.querySelectorAll('tbody tr[data-row-modal]').forEach(tr => { tr.tabIndex = 0; });
+        this.table.addEventListener('keydown', e => {
+            const tr = e.target.closest?.('tbody tr[data-row-modal]');
+            if (tr && e.target === tr && e.key === 'Enter') openModal(tr);
+        });
         this.table.addEventListener('click', e => {
+            const modalRow = e.target.closest('tbody tr[data-row-modal]');
+            if (modalRow && !e.target.closest('a, button, input, label, select, [data-no-row-click]')) {
+                openModal(modalRow);
+                return;
+            }
             const tr = e.target.closest('tbody tr[data-href]');
             if (!tr) return;
             if (e.target.closest('a, button, input, label, select, [data-no-row-click]')) return;

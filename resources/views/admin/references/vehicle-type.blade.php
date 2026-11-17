@@ -12,6 +12,7 @@
         ['key' => 'code', 'label' => __('admin.references.col_code'), 'type' => 'text', 'value' => fn ($i) => $i->TV_CODE],
         ['key' => 'label', 'label' => __('admin.references.col_label'), 'type' => 'text', 'value' => fn ($i) => $i->TV_LIBELLE],
         ['key' => 'usage', 'label' => __('admin.references.vehicle_type.col_usage'), 'type' => 'text', 'value' => fn ($i) => $i->TV_USAGE ?: __('admin.references.vehicle_type.no_usage')],
+        ['key' => 'roles', 'label' => __('admin.references.vehicle_roles_title'), 'type' => 'text', 'value' => fn ($i) => ($roles[$i->TV_CODE] ?? collect())->pluck('ROLE_NAME')->implode(', ')],
         ['key' => 'default', 'label' => __('admin.references.vehicle_type.col_default'), 'type' => 'text', 'value' => fn ($i) => $i->TV_NB ?? 0],
     ]"
     :fields="[
@@ -24,7 +25,7 @@
     :update-url="fn ($i) => route('admin.references.vehicle-type.update', $i->TV_CODE)"
     :destroy-url="fn ($i) => route('admin.references.vehicle-type.destroy', $i->TV_CODE)"
     :values="fn ($i) => ['TV_LIBELLE' => $i->TV_LIBELLE, 'TV_USAGE' => $i->TV_USAGE, 'TV_NB' => $i->TV_NB ?? 0]"
-    :extra-actions="fn ($i) => '<button type=\'button\' class=\'btn btn-sm btn-outline-secondary py-0 px-1\' data-bs-toggle=\'modal\' data-bs-target=\'#roles-'.e($i->TV_CODE).'\' title=\''.e(__('admin.references.vehicle_roles_title')).'\' aria-label=\''.(($roles[$i->TV_CODE] ?? collect())->count()).' '.e(__('admin.references.vehicle_roles_title')).'\'><i class=\'fas fa-user-astronaut fa-xs\' aria-hidden=\'true\'></i> '.(($roles[$i->TV_CODE] ?? collect())->count()).'</button> '"
+    :edit-link="['label' => __('admin.references.vehicle_roles_title'), 'icon' => 'user-astronaut', 'target' => fn ($i) => '#roles-'.$i->TV_CODE]"
     :confirm="fn ($i) => __('admin.references.vehicle_type.delete_confirm', ['code' => $i->TV_CODE])"
     :labels="['new' => __('admin.references.vehicle_type.new_title'), 'empty' => __('admin.references.vehicle_type.empty')]"/>
 

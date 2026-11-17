@@ -63,7 +63,12 @@
             <label class="form-check-label small" for="{{ $uid }}-mod">{{ __('admin.references.custom_field.label_modifiable') }}</label>
         </div>
     </div>
-    <div class="col-12 col-md-2 text-md-end">
+    <div class="col-12 col-md-2 text-md-end d-flex flex-md-column gap-2">
+        @if ($f)
+            <button type="submit" form="cfDelete{{ $f->CF_ID }}" class="btn btn-sm btn-outline-danger">
+                <i class="fas fa-trash me-1" aria-hidden="true"></i>{{ __('common.delete') }}
+            </button>
+        @endif
         <button type="submit" class="btn btn-sm btn-primary">
             @if ($f)
                 <i class="fas fa-save me-1"></i>{{ __('common.save') }}

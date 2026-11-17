@@ -106,11 +106,12 @@ test('a reference list is a table with a modal to add and edit, a filter and a d
 
     expect($html)->toContain('id="demoTable"')
         ->toContain('demoTableCreate')->toContain('demoTableEdit')
-        ->toContain('data-ob-ref-edit')->toContain('data-url="/demo/7"')
-        ->toContain('data-ob-ref-filter')
+        ->toContain('data-row-modal="#demoTableEdit"')->toContain('data-url="/demo/7"')
+        ->toContain('data-destroy="/demo/8"')->toContain('data-deletable="0"')
+        ->toContain('data-ob-ref-filter')->toContain('id="demoTableDelete"')
         ->toContain('class=\'extra\'')
-        ->and(substr_count($html, 'disabled'))->toBeGreaterThanOrEqual(1)
-        ->and(substr_count($html, 'data-ob-ref-edit'))->toBe(2);
+        ->and(str_contains($html, 'data-ob-ref-edit'))->toBeFalse()
+        ->and(substr_count($html, 'data-row-modal'))->toBe(2);
 });
 
 test('the table can make rows draggable to reorder inside their group', function () {

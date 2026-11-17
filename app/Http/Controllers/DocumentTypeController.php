@@ -32,8 +32,7 @@ class DocumentTypeController extends Controller
                 fn ($q) => $this->listSearch($q, $list, $request, fn ($q) => $q->orderBy('TD_LIBELLE'))),
             'features' => $features,
             'searchList' => $list,
-            // The row actions are not a list field: always last.
-            'columns' => [...$this->shownColumns($list, $all), ...array_filter($all, fn ($c) => $c['key'] === 'actions')],
+            'columns' => $this->shownColumns($list, $all),
         ]);
     }
 
@@ -100,14 +99,6 @@ class DocumentTypeController extends Controller
             ['key' => 'syndicate', 'sortField' => 'syndicate', 'label' => __('document.types_col_syndicate'), 'type' => 'badge',
                 'value' => fn ($t) => (int) $t->TD_SYNDICATE === 1 ? 'oui' : 'non',
                 'badgeMap' => ['oui' => [__('list_search.yes'), 'ob-badge-pres'], 'non' => [__('list_search.no'), 'ob-badge-archive']]],
-            ['key' => 'actions', 'label' => '', 'type' => 'html', 'alwaysVisible' => true,
-                'value' => fn ($t) => '<button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1" title="Modifier"'
-                    .' data-type-edit data-code="'.e($t->TD_CODE).'" data-libelle="'.e($t->TD_LIBELLE).'"'
-                    .' data-security="'.(int) $t->TD_SECURITY.'" data-syndicate="'.(int) $t->TD_SYNDICATE.'">'
-                    .'<i class="fas fa-pen fa-xs"></i></button>'
-                    .'<form method="POST" action="'.e(route('admin.references.document-type.destroy', $t->TD_CODE)).'" class="d-inline ms-1" data-confirm="'.e(__('document.confirm_delete_type')).'">'
-                    .csrf_field().method_field('DELETE')
-                    .'<button type="submit" class="btn btn-sm btn-outline-danger py-0 px-1" title="Supprimer"><i class="fas fa-trash fa-xs"></i></button></form>'],
         ];
     }
 }

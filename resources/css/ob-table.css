@@ -70,8 +70,13 @@
         background-size: 100% 100%;
     }
 
-    .ob-table tbody tr[data-href] {
+    .ob-table tbody tr:where([data-href], [data-row-modal]) {
         cursor: pointer;
+    }
+
+    .ob-table tbody tr:where([data-row-modal]):focus-visible {
+        outline: 2px solid var(--ob-focus);
+        outline-offset: -2px;
     }
 
     .ob-row-actions {

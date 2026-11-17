@@ -1,6 +1,6 @@
 {{--
     ob-ref-crud: a reference list as the standard table with a « + » button (breadcrumb) opening a
-    modal to add, an edit button opening the same modal filled, a delete button, and a quick filter.
+    modal to add, a row click opening the same modal filled (its footer holds « Supprimer »), and a quick filter.
     The pattern of Paramétrage ▸ Types de documents, without a server-side search list.
 
     Props
@@ -16,7 +16,8 @@
     destroyUrl   Closure  fn($row) → DELETE url
     values       Closure  fn($row) → [field name => value] for the edit modal
     reorder      array    x-ob-table `reorder` (drag rows to reorder)
-    extraActions Closure  fn($row) → HTML added before the edit button (e.g. a button opening another modal)
+    extraActions Closure  fn($row) → HTML of a last column of buttons for another action (e.g. a button opening another modal)
+    editLink     array    [label, icon, target => Closure fn($row) → '#modalId']: a button of the edit modal that swaps it for another modal
     deletable    Closure  fn($row) → bool (default: always)
     confirm      Closure  fn($row) → string (delete confirmation)
     labels       array    new, edit, empty, item (singular), filter
@@ -24,20 +25,22 @@
 --}}
 @props([
     'title', 'parent' => [], 'rows', 'columns' => [], 'fields' => [], 'storeUrl', 'updateUrl', 'destroyUrl',
-    'values' => null, 'reorder' => null, 'extraActions' => null, 'deletable' => null, 'confirm' => null, 'labels' => [], 'id' => 'refTable',
+    'values' => null, 'reorder' => null, 'extraActions' => null, 'editLink' => null, 'deletable' => null, 'confirm' => null, 'labels' => [], 'id' => 'refTable',
 ])
 @php
     $labels = $labels + ['new' => __('admin.references.new'), 'edit' => __('admin.references.edit'), 'empty' => __('admin.references.empty_generic'), 'item' => __('admin.references.item'), 'filter' => __('admin.references.filter')];
     $rows = collect($rows);
     $values ??= fn ($r) => [];
-    $extraActions ??= fn ($r) => '';
     $deletable ??= fn ($r) => true;
     $confirm ??= fn ($r) => __('common.confirm');
-    $columns[] = ['key' => 'actions', 'label' => '', 'type' => 'html', 'alwaysVisible' => true, 'exportable' => false,
-        'value' => fn ($r) => view('components.partials.ob-ref-actions', [
-            'edit' => $updateUrl($r), 'values' => $values($r), 'destroy' => $destroyUrl($r),
-            'deletable' => $deletable($r), 'confirm' => $confirm($r), 'label' => $labels['edit'], 'extra' => $extraActions($r),
-        ])->render()];
+    if ($extraActions) {
+        $columns[] = ['key' => 'actions', 'label' => '', 'type' => 'html', 'alwaysVisible' => true, 'exportable' => false, 'value' => $extraActions];
+    }
+    $rowModal = fn ($r) => [
+        'target' => '#'.$id.'Edit', 'data-url' => $updateUrl($r), 'data-values' => $values($r),
+        'data-destroy' => $destroyUrl($r), 'data-confirm' => $confirm($r), 'data-deletable' => $deletable($r) ? '1' : '0',
+        'data-link' => $editLink ? ($editLink['target'])($r) : '',
+    ];
 @endphp
 
 <x-ob-breadcrumb :items="[...$parent, ['label' => $title]]">
@@ -59,7 +62,7 @@
                 <input type="search" data-ob-ref-filter placeholder="{{ $labels['filter'] }}" aria-label="{{ $labels['filter'] }}" autocomplete="off">
             </label>
         </x-slot:tools>
-        <x-ob-table :columns="$columns" :items="$rows" :table-id="$id" :storage-key="$id.'ColsV1'" :reorder="$reorder" empty-text="{{ $labels['empty'] }}"/>
+        <x-ob-table :columns="$columns" :items="$rows" :table-id="$id" :storage-key="$id.'ColsV1'" :reorder="$reorder" :row-modal="$rowModal" empty-text="{{ $labels['empty'] }}"/>
     </x-ob-commandbar>
 </div>
 
@@ -107,6 +110,16 @@
                 {{ $modalExtra ?? '' }}
             </div>
             <div class="modal-footer">
+                @if ($mode === 'edit')
+                    <button type="submit" form="{{ $id }}Delete" class="btn btn-sm btn-outline-danger me-auto" data-ob-ref-delete>
+                        <i class="fas fa-trash me-1" aria-hidden="true"></i>{{ __('common.delete') }}
+                    </button>
+                    @if ($editLink)
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-ob-ref-link>
+                            <i class="fas fa-{{ $editLink['icon'] ?? 'link' }} me-1" aria-hidden="true"></i>{{ $editLink['label'] }}
+                        </button>
+                    @endif
+                @endif
                 <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">{{ __('common.cancel') }}</button>
                 <button type="submit" class="btn btn-sm btn-primary">{{ $mode === 'create' ? __('common.add') : __('common.save') }}</button>
             </div>
@@ -115,23 +128,40 @@
 </div>
 @endforeach
 
+<form id="{{ $id }}Delete" method="POST" action="" data-confirm="">
+    @csrf
+    @method('DELETE')
+</form>
+
 @once
 @push('scripts')
 <script>
-document.addEventListener('click', function (e) {
-    var btn = e.target.closest('[data-ob-ref-edit]');
-    if (!btn) { return; }
-    var root = btn.closest('[data-ob-ref]');
-    var modal = document.getElementById(root.dataset.obRef + 'Edit');
-    var form = modal.querySelector('form');
-    form.setAttribute('action', btn.dataset.url);
-    var values = JSON.parse(btn.dataset.values || '{}');
+document.addEventListener('ob:row-modal', function (e) {
+    var tr = e.target.closest('[data-ob-ref] tr[data-row-modal]');
+    if (!tr) { return; }
+    var modal = e.detail.modal;
+    var form = modal.querySelector('form[data-ob-ref-form]');
+    form.setAttribute('action', tr.dataset.url);
+    var values = JSON.parse(tr.dataset.values || '{}');
     Object.keys(values).forEach(function (name) {
         var el = form.querySelector('[name="' + name + '"]:not([type="hidden"])');
         if (!el) { return; }
         if (el.type === 'checkbox') { el.checked = String(values[name]) === '1'; } else { el.value = values[name]; }
     });
-    bootstrap.Modal.getOrCreateInstance(modal).show();
+    var del = document.getElementById(tr.closest('[data-ob-ref]').dataset.obRef + 'Delete');
+    del.setAttribute('action', tr.dataset.destroy);
+    del.setAttribute('data-confirm', tr.dataset.confirm);
+    form.querySelector('[data-ob-ref-delete]').disabled = tr.dataset.deletable !== '1';
+    var link = form.querySelector('[data-ob-ref-link]');
+    if (link) { link.dataset.target = tr.dataset.link; }
+});
+document.addEventListener('click', function (e) {
+    var link = e.target.closest('[data-ob-ref-link]');
+    if (!link) { return; }
+    var from = link.closest('.modal');
+    var to = document.querySelector(link.dataset.target);
+    from.addEventListener('hidden.bs.modal', function () { bootstrap.Modal.getOrCreateInstance(to).show(); }, { once: true });
+    bootstrap.Modal.getInstance(from).hide();
 });
 document.addEventListener('input', function (e) {
     var input = e.target.closest('[data-ob-ref-filter]');
