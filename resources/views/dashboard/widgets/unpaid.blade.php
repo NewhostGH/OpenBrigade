@@ -26,7 +26,7 @@
                     <a href="{{ route('event.billing', $row->E_CODE) }}"
                        style="color:inherit">{{ $row->E_LIBELLE }}</a>
                 </div>
-                <div class="ob-dash-alert-item-sub">{{ $row->FORMDATE }} &mdash; {{ \App\Support\Money::format($montant) }}</div>
+                <div class="ob-dash-alert-item-sub">{{ $row->FORMDATE }} · {{ \App\Support\Money::format($montant) }}</div>
             </div>
             {!! $badge !!}
         </div>

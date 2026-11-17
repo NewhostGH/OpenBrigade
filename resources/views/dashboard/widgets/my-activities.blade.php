@@ -26,7 +26,7 @@
                     {{ $e->E_LIBELLE }}{{ $sess }}
                 </a>
                 <div class="ob-dash-event-meta">
-                    {{ $e->TE_LIBELLE }}@if($e->E_LIEU) &mdash; {{ $e->E_LIEU }}@endif
+                    {{ $e->TE_LIBELLE }}@if($e->E_LIEU) · {{ $e->E_LIEU }}@endif
                 </div>
             </div>
             <div class="ob-dash-event-date">

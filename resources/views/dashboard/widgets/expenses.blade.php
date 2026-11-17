@@ -29,12 +29,12 @@
                 <div class="ob-dash-alert-item-sub">
                                 <a href="{{ route('expense.show', $row->NF_ID) }}"
                        style="color:inherit">{{ __('dashboard.expenses.note_ref', ['id' => $row->NF_ID]) }}</a>
-                    &mdash;
+                    ·
                     @if(!empty($row->NF_CREATE_DATE))
                         {{ \Carbon\Carbon::parse($row->NF_CREATE_DATE)->format('d-m-Y') }}
                     @endif
                     @if(!empty($row->TOTAL_AMOUNT))
-                        &mdash; {{ \App\Support\Money::format($row->TOTAL_AMOUNT) }}
+                        · {{ \App\Support\Money::format($row->TOTAL_AMOUNT) }}
                     @endif
                 </div>
             </div>

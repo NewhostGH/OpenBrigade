@@ -52,7 +52,7 @@ return [
     'about' => [
         'title' => 'À propos',
         'doc_online' => 'Documentation en ligne',
-        'community' => 'Communauté eBrigade',
+        'community' => 'Communauté OpenBrigade',
         'support' => 'Support - :email',
         'version' => 'version',
     ],

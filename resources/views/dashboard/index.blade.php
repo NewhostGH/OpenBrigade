@@ -36,7 +36,7 @@
         <div class="ob-dash-alert ob-dash-alert-warning">
             <i class="fas fa-camera"></i>
             {{ __('dashboard.index.photo_required') }}
-            &mdash;
+            ·
             <a href="{{ route('personnel.edit', auth()->user()->P_ID) }}">
                 {{ __('dashboard.index.photo_add_now') }}
             </a>
@@ -51,7 +51,7 @@
                 <strong>{{ $c->TYPE }}</strong> {{ __('dashboard.index.competence_days', ['count' => $c->NB]) }}
                 ({{ $c->Q_EXPIRATION }})@if (!$loop->last), @endif
             @endforeach
-            &mdash;
+            ·
             <a href="{{ route('personnel.qualifications', auth()->user()->P_ID) }}">
                 {{ __('dashboard.index.competence_see') }}
             </a>

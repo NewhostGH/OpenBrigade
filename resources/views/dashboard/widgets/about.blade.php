@@ -4,7 +4,7 @@
             <i class="fas fa-external-link-alt" aria-hidden="true"></i>
         </a>
     </x-slot:actions>
-    <a class="ob-dash-about-row" href="{{ config('brigade.wiki_url', 'https://github.com/NewhostGH/OpenBrigade/tree/main/docs') }}" target="_blank" rel="noopener">
+    <a class="ob-dash-about-row" href="https://github.com/NewhostGH/OpenBrigade" target="_blank" rel="noopener">
         <div class="ob-dash-about-icon ob-dash-stat-icon-blue">
             <i class="fas fa-book"></i>
         </div>
@@ -12,7 +12,7 @@
         <i class="fas fa-arrow-right ob-dash-about-arrow"></i>
     </a>
 
-    <a class="ob-dash-about-row" href="{{ config('brigade.community_url', 'https://github.com/NewhostGH/OpenBrigade/issues') }}" target="_blank" rel="noopener">
+    <a class="ob-dash-about-row" href="https://github.com/NewhostGH/OpenBrigade" target="_blank" rel="noopener">
         <div class="ob-dash-about-icon" style="background:var(--ob-purple-bg);color:var(--ob-purple);">
             <i class="fas fa-hands-helping"></i>
         </div>
@@ -35,7 +35,7 @@
             <i class="fas fa-info"></i>
         </div>
         <span class="ob-dash-about-text">
-            {{ config('app.name') }} &mdash; {{ __('dashboard.about.version') }} <strong>{{ $about['version'] }}</strong>
+            {{ config('app.name') }} · {{ __('dashboard.about.version') }} <strong>{{ $about['version'] }}</strong>
         </span>
         <i class="fas fa-arrow-right ob-dash-about-arrow"></i>
     </a>

@@ -1004,7 +1004,7 @@ class DashboardService
     {
         $version = config('brigade.version');
 
-        // Webmaster email from section role
+        // Webmaster email from section role (no fallback: the sender address is a no-reply)
         $sectionId = (int) $user->P_SECTION;
         $webmaster = DB::table('pompier as p')
             ->join('ob_user_assignment as a', 'a.person_id', '=', 'p.P_ID')
@@ -1015,7 +1015,7 @@ class DashboardService
 
         return [
             'version' => $version,
-            'supportEmail' => $webmaster ?: config('mail.from.address'),
+            'supportEmail' => $webmaster ?: null,
             'canAdmin' => $user->hasPermission(14),
         ];
     }

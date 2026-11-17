@@ -24,7 +24,7 @@
             @endif
             <p class="ob-dash-welcome-date">
                 {{ ucfirst(\Carbon\Carbon::now()->locale('fr_FR')->isoFormat('dddd D MMMM YYYY')) }}
-                &mdash; {{ __('dashboard.welcome.week_prefix', ['week' => date('W')]) }}
+                · {{ __('dashboard.welcome.week_prefix', ['week' => date('W')]) }}
             </p>
         </div>
     </div>

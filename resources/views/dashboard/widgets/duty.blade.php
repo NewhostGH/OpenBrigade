@@ -13,7 +13,7 @@
                         {{ Str::ucfirst(mb_strtolower($p->P_PRENOM)) }} {{ mb_strtoupper($p->P_NOM) }}
                     </a>
                 </div>
-                <div class="ob-duty-role">{{ $p->GP_DESCRIPTION }} &mdash; {{ $p->S_DESCRIPTION }}</div>
+                <div class="ob-duty-role">{{ $p->GP_DESCRIPTION }} · {{ $p->S_DESCRIPTION }}</div>
             </div>
             @if (!empty($p->P_PHONE))
                 <a class="ob-duty-phone" href="tel:{{ preg_replace('/\s/', '', $p->P_PHONE) }}">
