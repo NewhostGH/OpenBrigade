@@ -51,9 +51,9 @@
                     <div class="form-text">{{ __('personnel.prefs_theme_hint') }}</div>
                 </div>
 
-                <div class="form-check form-switch mb-3">
-                    <input class="form-check-input" type="checkbox" role="switch" id="prefRail" data-rail-switch @checked($values[\App\Services\PreferenceService::SIDEBAR_RAIL] === '1')>
-                    <label class="form-check-label" for="prefRail">{{ __('personnel.prefs_rail') }}</label>
+                <div class="mb-3">
+                    <x-ob-switch name="sidebar_rail" id="prefRail" :label="__('personnel.prefs_rail')"
+                        :checked="$values[\App\Services\PreferenceService::SIDEBAR_RAIL] === '1'" data-rail-switch />
                 </div>
                 @endif
 
@@ -109,16 +109,11 @@
                     @if ($type['allowed'])
                         <input type="hidden" name="offered[]" value="{{ $type['id'] }}">
                     @endif
-                    <div class="form-check form-switch mb-2">
-                        <input class="form-check-input" type="checkbox" role="switch"
-                               id="notif{{ $type['id'] }}" name="subscribed[]" value="{{ $type['id'] }}"
-                               @checked($type['subscribed'] && $type['allowed']) @disabled(! $type['allowed'])>
-                        <label class="form-check-label" for="notif{{ $type['id'] }}" title="{{ $type['description'] }}">
-                            {{ $type['label'] }}
-                            @unless ($type['allowed'])
-                                <span class="text-muted" style="font-size:var(--font-size-xs);">({{ __('personnel.prefs_notification_no_right') }})</span>
-                            @endunless
-                        </label>
+                    <div class="mb-2">
+                        <x-ob-switch name="subscribed[]" :value="$type['id']" :id="'notif'.$type['id']"
+                            :label="$type['label'].($type['allowed'] ? '' : ' ('.__('personnel.prefs_notification_no_right').')')"
+                            :hint="$type['description'] ?: null"
+                            :checked="$type['subscribed'] && $type['allowed']" :disabled="! $type['allowed']" />
                     </div>
                 @empty
                     <p class="text-muted mb-0">{{ __('common.no_results') }}</p>

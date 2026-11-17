@@ -35,6 +35,7 @@ _Changes landing after 6.0.0 are listed here._
 - Cotisations ▸ « Enregistrer les prélèvements »: one payment by direct debit for every active member paying by debit who has not paid the period, at the section tariff share (own section, else the parent's) plus any pending regularisation, on the chosen debit day (#127).
 
 ### Changed
+- Mes préférences: the sidebar and notification switches use the rocker switch with room between switch and label (R10).
 - Paramétrage: the tab switcher sits above the card like on the other admin pages. Fonctionnalités: no more WIP badge, plain descriptions. Maintenance: the actions are plain buttons (R9).
 - Consommables: the quantity column shows a bin gauge (green, red at or under the alert threshold) next to the stock (S17).
 - Lists: the personnel list no longer has a row edit button and the activities list no longer has a row show icon: the row itself opens the record (R6).
