@@ -192,3 +192,6 @@ Artisan::command('legacy:migration:validate {--table=* : Validate only specific 
 
     return Command::SUCCESS;
 })->purpose('Validate migrated legacy tables against schema and optional legacy row counts');
+
+// Shared positions (#122): kept 24 hours, finished location requests expire.
+Schedule::command('geo:positions:purge')->hourly()->withoutOverlapping();

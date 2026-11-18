@@ -67,11 +67,41 @@ Administration ▸ Configuration ▸ Localisation ▸ **Fonds de carte** (permis
 
 | Screen | Who |
 | --- | --- |
-| Personnel ▸ Géolocalisation ▸ Activités en cours | permissions 76 and 41: activities in progress on a date, by section and type |
-| Personnel ▸ Géolocalisation ▸ Membres | permission 76: home (geocoded) or last shared position |
+| Opérations ▸ Carte des activités (`/operations/map`) | permission 41: activities overlapping a period (time picker, today by default), by section and type |
+| Membres ▸ Géolocalisation (`/personnel/map`) | permission 76: home (geocoded) or shared position (kept 24 hours) |
 | Activité page | small map when the activity has a position |
 
 The menu entry needs the geolocation feature (`geolocalize_enabled`).
+
+## Locate a member on request (OwnTracks)
+
+A manager asks a member to share their position for a time window; the member's phone sends it
+with the free OwnTracks app (iOS, Android). Needs the geolocation feature and SMS or e-mail.
+
+1. **Ask:** member file ▸ marker button (`?modal=add-location-request`), permission 41 in the member's section:
+   start, end (at most `OB_LOCATE_MAX_HOURS`, 72), reason, channel (SMS or e-mail, from the
+   member's contact data).
+2. **First message:** install OwnTracks (store links), then open the consent link
+   `/locate/{token}`: who asks, why, the window; « J’accepte » or « Je refuse ».
+3. **Second message** once accepted: the same link, which now shows the setup: an « Ouvrir dans
+   OwnTracks » button (`owntracks:///config?inline=…`), its QR code, and the values to type
+   (HTTP mode, URL `/api/owntracks`, login `ob-<id>`, password made for this request).
+4. **Positions:** OwnTracks posts to `POST /api/owntracks` (basic auth). Inside the accepted
+   window a position replaces the member's last one (`gps` table) and shows on the members map.
+5. **Stop:** the member withdraws from the link or from Mon compte ▸ Position. Once withdrawn,
+   refused or past the end, each post from the app is answered with the stop order
+   (`setConfiguration`, monitoring quiet); the setup turns remote configuration and commands on
+   for that.
+6. **Kept 24 hours:** `geo:positions:purge` (hourly) deletes positions older than 24 hours and
+   expires finished requests.
+
+Every step (`location.requested`, `accepted`, `refused`, `withdrawn`, `stop_sent`) is written to
+the activity log. Requests are stored in `ob_location_request`.
+
+| Env | Default | Effect |
+| --- | --- | --- |
+| `OB_LOCATE_MAX_HOURS` | 72 | Longest window a manager may ask for |
+| `OB_OWNTRACKS_IOS` / `OB_OWNTRACKS_ANDROID` | store pages | Install links in the first message |
 
 ## Postal codes
 

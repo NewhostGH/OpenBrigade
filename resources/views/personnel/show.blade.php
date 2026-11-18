@@ -42,6 +42,13 @@
             <i class="fas fa-paper-plane" aria-hidden="true"></i>
         </a>
         @endif
+        @if (auth()->id() !== $personnel->P_ID && auth()->user()->hasPermissionInSection(41, (int) $personnel->P_SECTION)
+            && app(\App\Services\FeatureService::class)->isEnabled('geolocalize_enabled') && ($personnel->P_EMAIL || $personnel->P_PHONE))
+        <button type="button" class="btn btn-sm btn-outline-secondary noprint" data-bs-toggle="modal" data-bs-target="#locateModal"
+                title="{{ __('locate.ask') }}" aria-label="{{ __('locate.ask') }}">
+            <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+        </button>
+        @endif
         @if(auth()->id() === $personnel->P_ID || auth()->user()->hasPermission(2))
         <a href="{{ route('personnel.preferences', $personnel) }}" class="btn btn-sm btn-outline-secondary noprint" title="{{ __('personnel.btn_preferences_title') }}" aria-label="{{ __('personnel.btn_preferences_title') }}">
             <i class="fas fa-sliders-h" aria-hidden="true"></i>
@@ -1144,6 +1151,54 @@
 </div>
 
 {{-- ── Qualification modal ─────────────────────────────────────────────────── --}}
+{{-- ── Locate on request (#122) ───────────────────────────────────────────── --}}
+@if (auth()->id() !== $personnel->P_ID && auth()->user()->hasPermissionInSection(41, (int) $personnel->P_SECTION)
+    && app(\App\Services\FeatureService::class)->isEnabled('geolocalize_enabled') && ($personnel->P_EMAIL || $personnel->P_PHONE))
+<div class="modal fade" id="locateModal" tabindex="-1" aria-hidden="true" aria-labelledby="locateModalLabel" data-ob-url="modal=add-location-request">
+    <div class="modal-dialog">
+        <form class="modal-content" method="POST" action="{{ route('personnel.location-requests.store', $personnel) }}">
+            @csrf
+            <div class="modal-header">
+                <h5 class="modal-title" id="locateModalLabel" style="font-size:var(--font-size-base);">{{ __('locate.ask_title', ['name' => $personnel->P_PRENOM.' '.mb_strtoupper($personnel->P_NOM)]) }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('common.close') }}"></button>
+            </div>
+            <div class="modal-body">
+                <x-ob-form-errors />
+                <p class="small text-muted">{{ __('locate.ask_help') }}</p>
+                <div class="row g-2 mb-2">
+                    <div class="col-sm-6">
+                        <label class="form-label" for="locateStart">{{ __('locate.starts_at') }}</label>
+                        <input type="datetime-local" id="locateStart" name="starts_at" class="form-control form-control-sm" required
+                               value="{{ old('starts_at', now()->format('Y-m-d\\TH:i')) }}">
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="locateEnd">{{ __('locate.ends_at') }}</label>
+                        <input type="datetime-local" id="locateEnd" name="ends_at" class="form-control form-control-sm" required
+                               value="{{ old('ends_at', now()->addHours(4)->format('Y-m-d\\TH:i')) }}">
+                    </div>
+                </div>
+                <fieldset class="mb-2">
+                    <legend class="form-label fs-6">{{ __('locate.channel') }}</legend>
+                    @foreach (array_filter(['sms' => $personnel->P_PHONE, 'email' => $personnel->P_EMAIL]) as $ch => $contact)
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="channel" id="locateCh{{ $ch }}" value="{{ $ch }}" @checked(old('channel', $personnel->P_PHONE ? 'sms' : 'email') === $ch)>
+                            <label class="form-check-label" for="locateCh{{ $ch }}">{{ __('locate.channel_'.$ch) }} ({{ $contact }})</label>
+                        </div>
+                    @endforeach
+                </fieldset>
+                <label class="form-label" for="locateReason">{{ __('locate.reason') }}</label>
+                <input type="text" id="locateReason" name="reason" maxlength="200" class="form-control form-control-sm"
+                       value="{{ old('reason') }}" placeholder="{{ __('locate.reason_placeholder') }}">
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">{{ __('common.cancel') }}</button>
+                <button type="submit" class="btn btn-sm btn-primary">{{ __('locate.send') }}</button>
+            </div>
+        </form>
+    </div>
+</div>
+@endif
+
 <div class="modal fade" id="qualModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=add-qualification">
     <div class="modal-dialog modal-sm">
         <div class="modal-content">

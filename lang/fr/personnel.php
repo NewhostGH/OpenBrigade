@@ -447,6 +447,7 @@ return [
     'prefs_saved' => 'Préférences enregistrées.',
     'prefs_tab_appearance' => 'Apparence',
     'prefs_tab_security' => 'Sécurité',
+    'prefs_tab_location' => 'Position',
     'prefs_theme' => 'Thème',
     'prefs_theme_hint' => 'Appliqué tout de suite. « Système » suit le réglage clair ou sombre de votre appareil.',
     'prefs_rail' => 'Menu latéral replié (icônes seules, sur ordinateur)',

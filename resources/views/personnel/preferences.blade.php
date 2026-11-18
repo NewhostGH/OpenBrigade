@@ -14,7 +14,7 @@
 
     {{-- One URL per tab (UI plan D1.3); Sécurité only on one's own preferences. --}}
     <ul class="nav nav-tabs mb-3">
-        @foreach (array_filter(['appearance' => 'palette', 'notifications' => 'bell', 'security' => $isSelf ? 'shield-alt' : null]) as $key => $icon)
+        @foreach (array_filter(['appearance' => 'palette', 'notifications' => 'bell', 'security' => $isSelf ? 'shield-alt' : null, 'location' => $isSelf && app(\App\Services\FeatureService::class)->isEnabled('geolocalize_enabled') ? 'map-marker-alt' : null]) as $key => $icon)
             <li class="nav-item">
                 <a class="nav-link {{ $tab === $key ? 'active' : '' }}" @if ($tab === $key) aria-current="page" @endif
                    href="{{ route('personnel.preferences', [$personnel, 'tab' => $key]) }}">
@@ -26,6 +26,8 @@
 
     @if ($tab === 'security')
         @include('account._security')
+    @elseif ($tab === 'location')
+        @include('locate._mine', ['shares' => $locationShares])
     @else
     <form method="POST" action="{{ route('personnel.preferences.update', $personnel) }}">
         @csrf @method('PATCH')

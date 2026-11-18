@@ -42,6 +42,7 @@ use App\Services\FeatureService;
 use App\Services\GeocodingService;
 use App\Services\ListSearch\Lists\PersonnelList;
 use App\Services\ListSearch\Lists\QualificationList;
+use App\Services\LocationShareService;
 use App\Services\NotificationSubscriptionService;
 use App\Services\PermissionResolver;
 use App\Services\PersonnelExportService;
@@ -2235,15 +2236,15 @@ class PersonnelController extends Controller
     // ── User preferences (legacy personnel_preferences.php) ──────────────────
 
     /** Mes préférences tabs (UI plan D1.3); « general » is the old name of « appearance ». */
-    private const PREFERENCE_TABS = ['appearance', 'notifications', 'security'];
+    private const PREFERENCE_TABS = ['appearance', 'notifications', 'security', 'location'];
 
     private function preferenceTab(mixed $tab, Personnel $personnel): string
     {
         $tab = $tab === 'general' ? 'appearance' : $tab;
         $tab = in_array($tab, self::PREFERENCE_TABS, true) ? $tab : 'appearance';
 
-        // Password and 2FA belong to the signed-in member only.
-        return $tab === 'security' && auth()->id() !== $personnel->P_ID ? 'appearance' : $tab;
+        // Password, 2FA and position sharing belong to the signed-in member only.
+        return in_array($tab, ['security', 'location'], true) && auth()->id() !== $personnel->P_ID ? 'appearance' : $tab;
     }
 
     public function preferences(
@@ -2273,8 +2274,10 @@ class PersonnelController extends Controller
             : [];
         $securityData = $tab === 'security' ? $security->data($viewer, $request->query('part'), $request->boolean('expired')) : [];
 
+        $locationShares = $tab === 'location' ? app(LocationShareService::class)->openFor($pid) : collect();
+
         return view('personnel.preferences', array_merge($securityData, compact(
-            'personnel', 'tab', 'isSelf', 'values', 'favorite', 'favoriteOptions', 'timezone', 'notificationTypes',
+            'personnel', 'tab', 'isSelf', 'values', 'favorite', 'favoriteOptions', 'timezone', 'notificationTypes', 'locationShares',
         )));
     }
 

@@ -47,6 +47,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Legacy\LegacyBridgeController;
 use App\Http\Controllers\ListBulkController;
 use App\Http\Controllers\ListSearchController;
+use App\Http\Controllers\LocationShareController;
 use App\Http\Controllers\LoginBannerController;
 use App\Http\Controllers\MainCouranteController;
 use App\Http\Controllers\MaintenanceController;
@@ -136,6 +137,11 @@ Route::middleware('guest')->group(function () {
     Route::post('/password/reset', [PasswordResetController::class, 'sendResetToken'])->name('password.email')->middleware('throttle:auth');
     Route::get('/password/reset/{token}', [PasswordResetController::class, 'confirmToken'])->name('password.reset');
 });
+
+// Locate a member on request (#122): the consent page of the message link, signed in or not
+// (the token is the key). docs/admin/geolocation.md.
+Route::get('/locate/{token}', [LocationShareController::class, 'show'])->where('token', '[A-Za-z0-9]{40}')->name('locate.show')->middleware('throttle:30,1');
+Route::post('/locate/{token}', [LocationShareController::class, 'answer'])->where('token', '[A-Za-z0-9]{40}')->name('locate.answer')->middleware('throttle:10,1');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -777,6 +783,10 @@ Route::middleware('auth')->group(function () {
         ->name('personnel.preferences')->middleware('permission:0');
     Route::patch('personnel/{personnel}/preferences', [PersonnelController::class, 'preferencesUpdate'])
         ->name('personnel.preferences.update')->middleware('permission:0');
+    Route::post('personnel/{personnel}/location-requests', [LocationShareController::class, 'store'])
+        ->name('personnel.location-requests.store')->middleware(['permission:41', 'feature:geolocalize_enabled']);
+    Route::post('personnel/{personnel}/location-requests/{share}/withdraw', [LocationShareController::class, 'withdraw'])
+        ->whereNumber('share')->name('personnel.location-requests.withdraw')->middleware('permission:0');
     // Géolocalisation
     Route::get('/postal-codes', PostalCodeController::class)->name('postal-codes')->middleware(['permission:0', 'throttle:120,1']);
     Route::get('/operations/map', [GeolocationController::class, 'activities'])

@@ -18,7 +18,7 @@ return [
         'fallback', 'features', 'feeds', 'field', 'fields', 'file', 'filename', 'financial', 'fiscal', 'folder', 'format',
         'function', 'general', 'geo', 'geolocation', 'grade', 'group', 'groups', 'hardening', 'health', 'hierarchy', 'history',
         'ical', 'id', 'identity', 'info', 'intervention', 'interventions', 'invoice', 'issued', 'items', 'key', 'kind', 'layout',
-        'ldap', 'ledger', 'letter', 'letterhead', 'list', 'lists', 'logbook', 'login', 'logistics', 'logout', 'logs', 'lookup',
+        'ldap', 'ledger', 'letter', 'letterhead', 'list', 'lists', 'locate', 'location', 'logbook', 'login', 'logistics', 'logout', 'logs', 'lookup',
         'maintenance', 'map', 'maps', 'me', 'meetings', 'membership', 'merge', 'messages', 'mode', 'monitoring', 'monthly',
         'name', 'namesakes', 'network', 'news', 'notice', 'notifications', 'operations', 'options', 'org', 'organization',
         'other', 'overrides', 'overview', 'participants', 'participation', 'password', 'passwords', 'path', 'payment', 'pdf',
