@@ -191,6 +191,52 @@ class DocumentModelService
         return $pdf->getOutPDFString();
     }
 
+    /**
+     * One page per record (a diploma per trainee): the model's background when $background, its
+     * placed items and body with the record's tags, ##signature## from $signature, and a large
+     * diagonal $watermark (DUPLICATA). No record: one page saying $empty.
+     *
+     * @param  list<array<string, scalar|null>>  $records
+     */
+    public function renderRecords(stdClass $model, array $records, string $title = '', bool $background = true, ?string $watermark = null, ?string $signature = null, string $empty = ''): string
+    {
+        [$w, $h] = $this->size($model->page);
+        $m = $model->page['margins'];
+        $pdf = $this->open($title, $model->page, $w, $h);
+        $image = $signature !== null && is_file($signature)
+            ? '<img src="data:'.(mime_content_type($signature) ?: 'image/png').';base64,'.base64_encode((string) file_get_contents($signature)).'" height="45">'
+            : '';
+        $template = $background ? $this->importedBackground($pdf, $model) : null;
+        if ($records === []) {
+            $pdf->addHTMLCell(html: '<p>'.e($empty).'</p>', posx: 20, posy: 20, width: $w - 40);
+
+            return $pdf->getOutPDFString();
+        }
+        foreach ($records as $i => $tags) {
+            if ($i > 0) {
+                $this->newPage($pdf, $model->page, $w, $h);
+            }
+            $pid = $pdf->page->getPageId();
+            $fill = fn (?string $html) => str_replace(['&apos;', '##signature##'], ['&#39;', $image], TemplateRenderer::render((string) $html, $tags, [], true));
+            if ($template !== null) {
+                $pdf->useImportedPage($template, 0, 0, $w, $h, ['keepAspectRatio' => false]);
+            }
+            $out = $background ? $this->background($pdf, $model, $w, $h) : '';
+            if (trim(strip_tags((string) $model->body_html)) !== '') {
+                $out .= $this->band($pdf, $fill($model->body_html), (float) $m['left'], (float) $m['top'], $w - $m['left'] - $m['right']);
+            }
+            foreach ($model->items as $item) {
+                $out .= $this->band($pdf, $fill((string) ($item['html'] ?? '')), (float) $item['x'], (float) $item['y'], (float) $item['w']);
+            }
+            if ($watermark !== null) {
+                $out .= $this->band($pdf, '<p style="font-size:60pt;color:#c8c8c8;text-align:center;">'.e($watermark).'</p>', 0, $h / 2 - 15, $w);
+            }
+            $pdf->page->addContent($out, $pid);
+        }
+
+        return $pdf->getOutPDFString();
+    }
+
     /** @return list<int> the section, its parents up to the root, then the organisation (0) */
     private function sectionChain(int $sectionId): array
     {

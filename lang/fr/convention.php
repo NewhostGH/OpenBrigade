@@ -27,8 +27,7 @@ return [
     'templates' => [
         'title' => 'Modèles de documents',
         'tab_lists' => 'Listes',
-        'tab_conventions' => 'Modèles de conventions',
-        'tab_diplomas' => 'Diplômes',
+        'tab_conventions' => 'Modèles de documents',
         'intro' => 'Textes des documents imprimés depuis les activités et les fiches des membres. Les balises ##…## sont remplacées par les informations de l\'activité ou du membre.',
         'col_name' => 'Modèle',
         'col_updated' => 'Modifié le',
@@ -75,6 +74,13 @@ return [
         'membre.date_adhesion' => 'Date d\'adhésion', 'cotisation.montant' => 'Cotisation annuelle', 'cotisation.mensualite' => 'Cotisation mensuelle',
         'cotisation.mode' => 'Mode de paiement', 'cotisation.prelevement' => 'Paie par prélèvement (pour ##IF##)',
         'organisation.nom' => 'Nom de l\'organisation', 'application.url' => 'Adresse de l\'application',
+        // Diplomas (#118): the fields of diplome_param as tags.
+        'stagiaire.prenom_nom' => 'Prénom NOM', 'stagiaire.prenom_nom_maj' => 'PRÉNOM NOM', 'stagiaire.prenom_nom_min' => 'Prénom Nom',
+        'stagiaire.civilite_nom' => 'Civilité Prénom NOM', 'stagiaire.date_naissance' => 'Date de naissance', 'stagiaire.lieu_naissance' => 'Lieu de naissance',
+        'diplome.date' => 'Date du diplôme', 'diplome.numero' => 'N° de diplôme', 'diplome.annee_numero' => 'Année et n° de diplôme',
+        'formation.debut' => 'Début des cours', 'formation.fin' => 'Fin des cours', 'formation.periode' => 'Période de formation',
+        'formation.lieu' => 'Lieu de la formation', 'formation.formateurs' => 'Formateurs', 'organisateur.nom' => 'Organisateur',
+        'organisateur.ville' => 'Ville de l\'organisateur', 'activite.numero' => 'Numéro de l\'activité', 'president.nom' => 'Président national',
     ],
     'list' => ['stagiaires' => 'Stagiaires', 'formateurs' => 'Formateurs'],
 ];

@@ -390,12 +390,10 @@
                                                 </button>
                                             @endif
                                             @if($pf->E_CODE && in_array((int) $pf->E_CODE, $duplicatas ?? [], true))
-                                                <button type="button" class="btn btn-xs btn-light py-0 px-1 ms-1 noprint"
-                                                        data-diploma-pdf="{{ route('personnel.diploma', [$personnel->P_ID, $pf->E_CODE]) }}"
-                                                        data-error="{{ __('diploma.error') }}" data-generating="{{ __('diploma.generating') }}"
-                                                        title="{{ __('diploma.duplicata_button') }}" aria-label="{{ __('diploma.duplicata_button') }}">
-                                                    <i class="fas fa-certificate text-primary"></i>
-                                                </button>
+                                                <a class="btn btn-xs btn-light py-0 px-1 ms-1 noprint" href="{{ route('personnel.diploma', [$personnel->P_ID, $pf->E_CODE]) }}"
+                                                   title="{{ __('diploma.duplicata_button') }}" aria-label="{{ __('diploma.duplicata_button') }}">
+                                                    <i class="fas fa-certificate text-primary" aria-hidden="true"></i>
+                                                </a>
                                             @endif
                                         </td>
                                         <td>{{ $pf->TF_LIBELLE }}</td>
@@ -1441,5 +1439,5 @@ function openEditTrainingModal(data) {
 
 @push('scripts')
 <script>window.PERS_SHOW_CONFIG = { cotisUrl: '{{ url('personnel/' . $personnel->P_ID . '/personnel/dues') }}', qualUrl: '{{ url('personnel/' . $personnel->P_ID . '/personnel/qualifications') }}' };</script>
-@vite(['resources/js/ob-personnel-show.js', 'resources/js/ob-pdf-personnel.js', 'resources/js/ob-pdf-attestation.js', 'resources/js/ob-pdf-diploma.js'])
+@vite(['resources/js/ob-personnel-show.js', 'resources/js/ob-pdf-personnel.js', 'resources/js/ob-pdf-attestation.js'])
 @endpush

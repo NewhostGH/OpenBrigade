@@ -19,8 +19,8 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Support\Audit;
+use App\Support\Documents\DocumentTypes;
 use Carbon\Carbon;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -30,7 +30,7 @@ use stdClass;
  * Diplomas (#8, legacy diplome_edit.php and pdf_diplome.php): per competence,
  * up to 12 fields placed on an A4 landscape page (diplome_param, legacy
  * encoding), an optional background image, and the diplomas of the trainees
- * who passed a training, drawn by ob-pdf-diploma.js.
+ * who passed a training, drawn on the server from the competence's document model (#118).
  */
 class DiplomaService
 {
@@ -48,16 +48,22 @@ class DiplomaService
 
     public const SIGNATURE = 12;
 
+    /** diplome_param.AFFICHAGE code → ##tag## of the unified editor (#118); 12 is ##signature##. */
+    public const TAGS = [
+        0 => 'stagiaire.prenom_nom', 1 => 'stagiaire.prenom_nom_maj', 2 => 'stagiaire.prenom_nom_min', 15 => 'stagiaire.civilite_nom',
+        6 => 'stagiaire.date_naissance', 5 => 'stagiaire.lieu_naissance', 3 => 'diplome.date', 7 => 'diplome.numero',
+        17 => 'diplome.annee_numero', 13 => 'formation.debut', 8 => 'formation.fin', 4 => 'formation.periode',
+        16 => 'formation.lieu', 14 => 'formation.formateurs', 10 => 'organisateur.nom', 11 => 'organisateur.ville',
+        18 => 'activite.numero', 19 => 'president.nom', 12 => 'signature',
+    ];
+
     public const CUSTOM = 9;
 
     /** Print modes (legacy pdf_diplome.php mode 1 to 4). */
     public const MODES = ['numbered' => 1, 'preprinted' => 2, 'full' => 3, 'preview' => 4];
 
-    private const BACKGROUND_EXTENSIONS = ['jpg', 'jpeg', 'png'];
-
     public function __construct(
         private readonly AttestationService $attestations,
-        private readonly UploadSecurityService $uploads,
     ) {}
 
     /** Competences that have a diploma. @return \Illuminate\Support\Collection<int, stdClass> */
@@ -65,73 +71,6 @@ class DiplomaService
     {
         return DB::table('poste')->where('PS_DIPLOMA', 1)->orderBy('TYPE')
             ->get(['PS_ID', 'TYPE', 'DESCRIPTION', 'PS_NATIONAL', 'PS_PRINTABLE', 'PS_PRINT_IMAGE', 'PS_NUMERO', 'PS_SECOURISME']);
-    }
-
-    /**
-     * The 12 fields of a competence at a level: the section's own layout, else
-     * the national one, else empty fields.
-     *
-     * @return list<array{field: int, active: bool, content: int, size: int, style: int, font: int, x: float, y: float, text: string}>
-     */
-    public function layout(int $psId, int $sectionId = 0): array
-    {
-        $rows = $this->rows($psId, $sectionId);
-        if ($rows->isEmpty() && $sectionId !== 0) {
-            $rows = $this->rows($psId, 0);
-        }
-        $out = [];
-        for ($i = 1; $i <= self::FIELDS; $i++) {
-            $r = $rows[$i] ?? null;
-            $out[] = [
-                'field' => $i,
-                'active' => $r !== null && (int) $r->ACTIF === 1,
-                'content' => $r !== null ? (int) $r->AFFICHAGE : 0,
-                'size' => $r !== null ? (int) $r->TAILLE : 4,
-                'style' => $r !== null ? (int) $r->STYLE : 0,
-                'font' => $r !== null ? (int) $r->POLICE : 1,
-                'x' => $r !== null ? (float) $r->POS_X : 20.0,
-                'y' => $r !== null ? (float) $r->POS_Y : 20.0 + 12 * $i,
-                'text' => (string) ($r->ANNEXE ?? ''),
-            ];
-        }
-
-        return $out;
-    }
-
-    /** Whether a level has its own layout (the national one, or a section override). */
-    public function hasLayout(int $psId, int $sectionId): bool
-    {
-        return DB::table('diplome_param')->where(['PS_ID' => $psId, 'S_ID' => $sectionId])->exists();
-    }
-
-    /** @param  list<array<string, mixed>>  $fields */
-    public function saveLayout(int $psId, int $sectionId, array $fields): void
-    {
-        DB::transaction(function () use ($psId, $sectionId, $fields): void {
-            DB::table('diplome_param')->where(['PS_ID' => $psId, 'S_ID' => $sectionId])->delete();
-            foreach ($fields as $i => $f) {
-                DB::table('diplome_param')->insert([
-                    'PS_ID' => $psId, 'S_ID' => $sectionId, 'FIELD' => $i + 1,
-                    'ACTIF' => ! empty($f['active']) ? 1 : 0,
-                    'AFFICHAGE' => in_array((int) $f['content'], self::CONTENTS, true) ? (int) $f['content'] : 0,
-                    'TAILLE' => max(0, min(count(self::SIZES) - 1, (int) $f['size'])),
-                    'STYLE' => max(0, min(count(self::STYLES) - 1, (int) $f['style'])),
-                    'POLICE' => max(0, min(count(self::FONTS) - 1, (int) $f['font'])),
-                    'POS_X' => round(max(0, min(297, (float) $f['x'])), 1),
-                    'POS_Y' => round(max(0, min(210, (float) $f['y'])), 1),
-                    'ANNEXE' => mb_substr((string) ($f['text'] ?? ''), 0, 50),
-                ]);
-            }
-        });
-        Audit::activity('diploma.layout_saved', ['competence' => $psId, 'section' => $sectionId]);
-    }
-
-    /** Drop a section's own layout: it follows the national one again. */
-    public function resetLayout(int $psId, int $sectionId): void
-    {
-        if ($sectionId !== 0) {
-            DB::table('diplome_param')->where(['PS_ID' => $psId, 'S_ID' => $sectionId])->delete();
-        }
     }
 
     /** @param  array{PS_PRINTABLE?: bool, PS_NUMERO?: bool, PS_PRINT_IMAGE?: bool}  $flags */
@@ -142,36 +81,6 @@ class DiplomaService
             'PS_NUMERO' => ! empty($flags['PS_NUMERO']) ? 1 : 0,
             'PS_PRINT_IMAGE' => ! empty($flags['PS_PRINT_IMAGE']) ? 1 : 0,
         ]);
-    }
-
-    // ── Background image ─────────────────────────────────────────────────────
-
-    public function backgroundPath(int $psId): ?string
-    {
-        foreach (self::BACKGROUND_EXTENSIONS as $ext) {
-            $path = "diplomes/{$psId}.{$ext}";
-            if (Storage::disk('local')->exists($path)) {
-                return Storage::disk('local')->path($path);
-            }
-        }
-
-        return null;
-    }
-
-    public function storeBackground(int $psId, UploadedFile $file): void
-    {
-        $this->uploads->assertSafe($file, self::BACKGROUND_EXTENSIONS, 5120, 'background');
-        $this->deleteBackground($psId);
-        $ext = strtolower($file->getClientOriginalExtension()) === 'png' ? 'png' : 'jpg';
-        Storage::disk('local')->putFileAs('diplomes', $file, "{$psId}.{$ext}");
-        Audit::activity('diploma.background_saved', ['competence' => $psId]);
-    }
-
-    public function deleteBackground(int $psId): void
-    {
-        foreach (self::BACKGROUND_EXTENSIONS as $ext) {
-            Storage::disk('local')->delete("diplomes/{$psId}.{$ext}");
-        }
     }
 
     // ── Printing ─────────────────────────────────────────────────────────────
@@ -212,16 +121,40 @@ class DiplomaService
     }
 
     /**
-     * Diploma pages of a training activity for ob-pdf-diploma.js: one page per
-     * trainee who passed (or only $personId), with the text of each field.
+     * The diplomas of a training as a server PDF (#118): the competence's model (section's own,
+     * its parent's or the national one) with one page per trainee who passed (or only $personId).
+     * The background is printed on white paper (full, preview); the preview says DUPLICATA.
      *
-     * @return array<string, mixed>
+     * @return array{bytes: string, filename: string, count: int}
      */
-    public function printData(stdClass $event, string $mode, ?int $personId, User $by): array
+    public function pdf(stdClass $event, string $mode, ?int $personId, User $by): array
+    {
+        $records = $this->records($event, $mode, $personId, $by);
+        $c = DB::table('poste')->where('PS_ID', $event->PS_ID)->first();
+        $models = app(DocumentModelService::class);
+        $model = $models->resolve(DocumentTypes::DIPLOMA.(int) $event->PS_ID, (int) $event->S_ID);
+        $bytes = $models->renderRecords($model, $records, (string) ($c->TYPE ?? ''),
+            background: in_array($mode, ['full', 'preview'], true),
+            watermark: $mode === 'preview' ? __('diploma.duplicata') : null,
+            signature: $this->signaturePath(), empty: __('diploma.empty'));
+
+        return [
+            'bytes' => $bytes,
+            'filename' => 'diplomes-'.str_replace(' ', '', (string) ($c->TYPE ?? '')).'-'.(int) $event->E_CODE.'.pdf',
+            'count' => count($records),
+        ];
+    }
+
+    /**
+     * The ##tags## of each trainee who passed (or only $personId); numbered competences need the
+     * diploma number except for a duplicata. Printing (not the preview) is recorded.
+     *
+     * @return list<array<string, string>>
+     */
+    public function records(stdClass $event, string $mode, ?int $personId, User $by): array
     {
         $code = (int) $event->E_CODE;
         $c = DB::table('poste')->where('PS_ID', $event->PS_ID)->first();
-        $layout = $this->layout((int) $event->PS_ID, $this->layoutSection((int) $event->PS_ID, (int) $event->S_ID));
         $shifts = DB::table('evenement_horaire')->where('E_CODE', $code)->orderBy('EH_ID')->get(['EH_DATE_DEBUT', 'EH_DATE_FIN']);
         $start = $shifts->first()?->EH_DATE_DEBUT;
         $end = $shifts->last()?->EH_DATE_FIN ?: $shifts->last()?->EH_DATE_DEBUT;
@@ -243,7 +176,7 @@ class DiplomaService
             ->orderBy('p.P_NOM')->orderBy('p.P_PRENOM')
             ->get(['p.P_ID', 'p.P_NOM', 'p.P_PRENOM', 'p.P_BIRTHDATE', 'p.P_BIRTHPLACE', 'p.P_BIRTH_DEP', 'tc.TC_LIBELLE', 'pf.PF_DIPLOME', 'pf.PF_DATE']);
 
-        $pages = [];
+        $records = [];
         foreach ($people as $p) {
             $values = [
                 0 => $this->first($p->P_PRENOM).' '.mb_strtoupper((string) $p->P_NOM),
@@ -265,69 +198,36 @@ class DiplomaService
                 18 => (string) $code,
                 19 => $president,
             ];
-            $texts = [];
-            foreach ($layout as $f) {
-                if ($f['active'] && $f['content'] !== self::SIGNATURE) {
-                    $texts[] = $f['content'] === self::CUSTOM ? $f['text'] : ($values[$f['content']] ?? '');
-                } else {
-                    $texts[] = '';
+            $tags = [];
+            foreach (self::TAGS as $content => $tag) {
+                if ($content !== self::SIGNATURE) {
+                    $tags[$tag] = $values[$content];
                 }
             }
-            $pages[] = ['texts' => $texts];
+            $records[] = $tags;
         }
 
-        if ($mode !== 'preview' && $pages !== []) {
+        if ($mode !== 'preview' && $records !== []) {
             DB::table('personnel_formation')->where('E_CODE', $code)->where('PF_ADMIS', 1)
                 ->when($personId !== null, fn ($q) => $q->where('P_ID', $personId))
                 ->update(['PF_PRINT_BY' => (int) $by->P_ID, 'PF_PRINT_DATE' => now()]);
-            Audit::activity('diploma.printed', ['event' => $code, 'mode' => $mode, 'count' => count($pages)]);
+            Audit::activity('diploma.printed', ['event' => $code, 'mode' => $mode, 'count' => count($records)]);
         }
 
-        return [
-            'fields' => array_map(fn ($f) => [
-                'active' => $f['active'], 'content' => $f['content'], 'x' => $f['x'], 'y' => $f['y'],
-                'size' => self::SIZES[$f['size']] ?? 11, 'bold' => str_contains(self::STYLES[$f['style']] ?? '', 'B'),
-                'italic' => str_contains(self::STYLES[$f['style']] ?? '', 'I'), 'font' => self::FONTS[$f['font']] ?? 'Helvetica',
-                'shrink' => in_array($f['content'], [0, 1, 2, 5, 16], true),
-            ], $layout),
-            'pages' => $pages,
-            'background' => in_array($mode, ['full', 'preview'], true) && $this->backgroundPath((int) $event->PS_ID) !== null
-                ? route('admin.diplomas.background', (int) $event->PS_ID) : null,
-            'signature' => $this->signatureUrl(),
-            'duplicata' => $mode === 'preview' ? __('diploma.duplicata') : null,
-            'filename' => 'diplomes-'.str_replace(' ', '', (string) ($c->TYPE ?? '')).'-'.$code.'.pdf',
-            'empty' => __('diploma.empty'),
-        ];
-    }
-
-    /** Legacy: an antenna uses its parent's layout; the section's own, else the national one. */
-    public function layoutSection(int $psId, int $sectionId): int
-    {
-        foreach ([$sectionId, (int) DB::table('section')->where('S_ID', $sectionId)->value('S_PARENT')] as $sid) {
-            if ($sid > 0 && $this->hasLayout($psId, $sid)) {
-                return $sid;
-            }
-        }
-
-        return 0;
+        return $records;
     }
 
     /** National signature image (legacy: section 0), when there is one. */
-    private function signatureUrl(): ?string
+    /** The national president's signature image (section 0), if any. */
+    private function signaturePath(): ?string
     {
         $file = basename(trim((string) DB::table('section')->where('S_ID', 0)->value('S_IMAGE_SIGNATURE')));
 
-        return $file !== '' && Storage::disk('local')->exists("sections/0/images/{$file}") ? route('organization.sections.signature', 0) : null;
+        return $file !== '' && Storage::disk('local')->exists("sections/0/images/{$file}") ? Storage::disk('local')->path("sections/0/images/{$file}") : null;
     }
 
     private function first(?string $name): string
     {
         return mb_convert_case(mb_strtolower((string) $name), MB_CASE_TITLE);
-    }
-
-    /** @return Collection<int, stdClass> */
-    private function rows(int $psId, int $sectionId): Collection
-    {
-        return DB::table('diplome_param')->where(['PS_ID' => $psId, 'S_ID' => $sectionId])->get()->keyBy('FIELD');
     }
 }

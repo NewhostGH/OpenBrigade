@@ -60,14 +60,15 @@ or the built-in one. « Modifier » opens the editor (`?modal=edit&item=<type>`)
 
 ## Diplomas
 
-The Diplômes tab of Paramétrage (tabs Listes / Modèles de conventions / Diplômes, each by its permission 5 / 14 / 54; the menu entry shows with any of them).
+Each competence with a diploma is a type of Modèles de documents, `diploma:<PS_ID>` (Paramétrage tabs Listes / Modèles de documents, by permission 5 / 14 or 54; the menu entry shows with any of them).
 
 | Screen | Who | What |
 | --- | --- | --- |
-| Paramétrage ▸ Diplômes (`/admin/document-templates/diplomas`) | permission 54 (national level: 54 at the root) | Per competence with a diploma: 12 fields dragged on an A4 landscape preview (content, font, size, style, x / y in mm, y = baseline); national level also sets the background image and the print settings (printable, numbered, print the image) |
+| Modèles de documents ▸ Diplôme … | permission 54 in the section (a national competence: at the organisation level only) | A4 landscape model: the fields are placed items holding diploma tags (trainee, dates, number, trainers, organiser, president, ##signature##), the background image; at the organisation level also the print settings (printable, numbered, print the image) |
 | Activité ▸ Résultats ▸ Diplômes | permission 48 in the section, at the root for a national competence | Diplomas of the trainees who passed: pre-printed numbered, pre-printed, white paper with the image, or preview (DUPLICATA) |
 | Fiche personnel ▸ Formations | the member, or permission 48 | Duplicata of a diploma |
 
-- A section (non-national competence) can have its own layout; an antenna uses its parent's, else the national one.
+- A section (non-national competence) can have its own model; an antenna uses its parent's, else the national one.
+- Drawn on the server, one page per trainee; the old `diplome_param` layouts and background images were converted into models (fonts become the document font).
 - Numbered competences print only trainees whose diploma number is entered (Activité ▸ Résultats).
 - Printing (not the preview) records who printed and when on the training record.

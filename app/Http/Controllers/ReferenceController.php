@@ -23,7 +23,7 @@ class ReferenceController extends Controller
         if (! $user->hasPermission(5)) {
             abort_unless($user->hasPermission(14) || $user->hasPermission(54), 403);
 
-            return redirect()->route($user->hasPermission(14) ? 'admin.document-templates.index' : 'admin.diplomas');
+            return redirect()->route('admin.document-templates.index');
         }
 
         $counts = [

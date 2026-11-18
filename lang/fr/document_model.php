@@ -3,6 +3,11 @@
 // Unified document editor (#118): Administration ▸ Modèles de documents.
 return [
     'type_letterhead' => 'Papier à en-tête',
+    'type_diploma' => 'Diplôme :name',
+    'diploma_print' => 'Impression du diplôme',
+    'diploma_printable' => 'Diplôme imprimable depuis l’activité',
+    'diploma_numbered' => 'Papier pré-imprimé numéroté (n° de diplôme obligatoire)',
+    'diploma_print_image' => 'Imprimer l’image de fond sur papier blanc',
     'intro' => 'Un modèle par document. Une section sans modèle propre utilise celui de sa section mère, puis celui de l’organisation, puis le modèle fourni. Les documents sont imprimés en PDF.',
     'section' => 'Section',
     'organisation' => 'Organisation',

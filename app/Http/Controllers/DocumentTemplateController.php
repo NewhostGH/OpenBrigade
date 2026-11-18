@@ -16,6 +16,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\FormModals;
+use App\Models\User;
+use App\Services\DiplomaService;
 use App\Services\DocumentModelService;
 use App\Services\PdfService;
 use App\Support\Documents\DocumentTypes;
@@ -24,6 +26,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use stdClass;
 
 /**
  * Administration ▸ Modèles de documents (#118): one editor for every printed document. A model per
@@ -40,16 +43,15 @@ class DocumentTemplateController extends Controller
     public function index(Request $request): View|RedirectResponse
     {
         $user = $request->user();
-        if (! $user->hasPermission(14)) {
-            abort_unless($user->hasPermission(54), 403);
-
-            return redirect()->route('admin.diplomas');
-        }
+        abort_unless($user->hasPermission(14) || $user->hasPermission(54), 403);
         $section = $this->section($request);
-        $this->formModal($request, edit: [fn (string $type) => $this->form($type, $section), ['permission:14']]);
+        $this->formModal($request, edit: [fn (string $type) => $this->form($type, $section), []]);
 
         $rows = [];
         foreach (DocumentTypes::all() as $type => $definition) {
+            if (! $this->may($user, $type, $definition, $section)) {
+                continue;
+            }
             $model = $this->models->resolve($type, $section);
             $rows[] = (object) [
                 'type' => $type, 'label' => $definition['label'], 'model' => $model,
@@ -68,20 +70,20 @@ class DocumentTemplateController extends Controller
     /** The editor of a type for a section (in the modal of the list). */
     public function form(string $type, int $section): View
     {
-        $definition = DocumentTypes::get($type);
-        abort_if($definition === null, 404);
+        $definition = $this->allowed(request()->user(), $type, $section);
         $model = $this->models->resolve($type, $section);
 
         return view('admin.document-templates.form', [
             'type' => $type, 'definition' => $definition, 'model' => $model, 'section' => $section,
             'own' => $model->id && (int) $model->section_id === $section,
+            'competence' => $this->competence($type),
         ]);
     }
 
     public function update(Request $request, string $type): RedirectResponse
     {
-        abort_if(DocumentTypes::get($type) === null, 404);
         $section = $this->section($request);
+        $this->allowed($request->user(), $type, $section);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'page.format' => ['required', 'in:A4,A5,ID1'],
@@ -104,6 +106,14 @@ class DocumentTemplateController extends Controller
             'items' => (array) json_decode((string) ($data['items'] ?? '[]'), true),
             'letterhead' => $request->boolean('letterhead'),
         ], (int) $request->user()->P_ID);
+        // A diploma's print settings belong to its competence, set at the national level.
+        $competence = $this->competence($type);
+        if ($competence !== null && $section === 0) {
+            app(DiplomaService::class)->saveFlags((int) $competence->PS_ID, [
+                'PS_PRINTABLE' => $request->boolean('PS_PRINTABLE'), 'PS_NUMERO' => $request->boolean('PS_NUMERO'),
+                'PS_PRINT_IMAGE' => $request->boolean('PS_PRINT_IMAGE'),
+            ]);
+        }
         if ($request->hasFile('background')) {
             $this->models->storeBackground($id, $request->file('background'));
         } elseif ($request->boolean('background_remove')) {
@@ -118,6 +128,7 @@ class DocumentTemplateController extends Controller
     public function reset(Request $request, string $type): RedirectResponse
     {
         $section = $this->section($request);
+        $this->allowed($request->user(), $type, $section);
         $model = $this->models->resolve($type, $section);
         if ($model->id && (int) $model->section_id === $section) {
             $this->models->delete((int) $model->id);
@@ -129,11 +140,45 @@ class DocumentTemplateController extends Controller
     /** The model as PDF, tags left as they are (the editor's preview). */
     public function preview(Request $request, string $type): Response
     {
-        abort_if(DocumentTypes::get($type) === null, 404);
         $section = $this->section($request);
+        $this->allowed($request->user(), $type, $section);
         $model = $this->models->resolve($type, $section);
 
         return app(PdfService::class)->download($this->models->render($model, $section, [], [], $model->name), $type.'.pdf', true);
+    }
+
+    /**
+     * A type's permission at a level (14, diplomas 54) in the section; a national competence's
+     * diploma is set at the organisation level only.
+     *
+     * @param  array{permission: int}  $definition
+     */
+    private function may(User $user, string $type, array $definition, int $section): bool
+    {
+        $competence = $this->competence($type);
+        if ($competence !== null && (int) $competence->PS_NATIONAL === 1 && $section !== 0) {
+            return false;
+        }
+
+        return $definition['permission'] === 14 ? $user->hasPermission(14) : $user->hasPermissionInSection($definition['permission'], $section);
+    }
+
+    /** @return array{label: string, page: array<string, mixed>, tags: list<string>, letterhead: bool, default: ?string, permission: int} */
+    private function allowed(User $user, string $type, int $section): array
+    {
+        $definition = DocumentTypes::get($type);
+        abort_if($definition === null, 404);
+        abort_unless($this->may($user, $type, $definition, $section), 403);
+
+        return $definition;
+    }
+
+    /** The competence of a diploma type, else null. */
+    private function competence(string $type): ?stdClass
+    {
+        return str_starts_with($type, DocumentTypes::DIPLOMA)
+            ? app(DiplomaService::class)->competences()->firstWhere('PS_ID', (int) substr($type, strlen(DocumentTypes::DIPLOMA)))
+            : null;
     }
 
     private function section(Request $request): int

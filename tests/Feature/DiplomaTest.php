@@ -3,7 +3,9 @@
 use App\Models\User;
 use App\Services\AttestationService;
 use App\Services\DiplomaService;
+use App\Services\DocumentModelService;
 use App\Services\NavigationService;
+use App\Support\Documents\DocumentTypes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
@@ -109,19 +111,6 @@ afterEach(function () {
     }
 });
 
-function diplomaFields(array $over = []): array
-{
-    $fields = [];
-    for ($i = 0; $i < DiplomaService::FIELDS; $i++) {
-        $fields[] = ['active' => false, 'content' => 0, 'size' => 4, 'style' => 0, 'font' => 1, 'x' => 10, 'y' => 10, 'text' => ''];
-    }
-    foreach ($over as $i => $f) {
-        $fields[$i] = array_merge($fields[$i], $f);
-    }
-
-    return $fields;
-}
-
 function diplomaUser(): User
 {
     /** @var User&MockInterface $user */
@@ -132,20 +121,23 @@ function diplomaUser(): User
     return $user;
 }
 
-test('a layout is saved per level, clamped to the page, and a section falls back to the national one', function () {
-    $service = app(DiplomaService::class);
-    $service->saveLayout(101, 0, diplomaFields([0 => ['active' => true, 'content' => 15, 'x' => 400, 'y' => 95.26, 'size' => 9]]));
+test('the old layouts become document models: a placed item per active field, by its top', function () {
+    DB::table('diplome_param')->insert([
+        ['PS_ID' => 101, 'S_ID' => 0, 'FIELD' => 1, 'ACTIF' => 1, 'AFFICHAGE' => 15, 'TAILLE' => 4, 'STYLE' => 1, 'POLICE' => 1, 'POS_X' => 40, 'POS_Y' => 95, 'ANNEXE' => ''],
+        ['PS_ID' => 101, 'S_ID' => 0, 'FIELD' => 2, 'ACTIF' => 1, 'AFFICHAGE' => 9, 'TAILLE' => 4, 'STYLE' => 0, 'POLICE' => 1, 'POS_X' => 40, 'POS_Y' => 120, 'ANNEXE' => 'Fait pour servir'],
+        ['PS_ID' => 101, 'S_ID' => 0, 'FIELD' => 3, 'ACTIF' => 0, 'AFFICHAGE' => 5, 'TAILLE' => 4, 'STYLE' => 0, 'POLICE' => 1, 'POS_X' => 40, 'POS_Y' => 140, 'ANNEXE' => ''],
+        ['PS_ID' => 101, 'S_ID' => 10, 'FIELD' => 1, 'ACTIF' => 1, 'AFFICHAGE' => 1, 'TAILLE' => 4, 'STYLE' => 0, 'POLICE' => 1, 'POS_X' => 10, 'POS_Y' => 10, 'ANNEXE' => ''],
+    ]);
+    (require database_path('migrations/2026_11_18_000500_copy_diplomas_to_models.php'))->up();
+    $models = app(DocumentModelService::class);
 
-    $layout = $service->layout(101, 0);
-    expect($layout)->toHaveCount(12)
-        ->and($layout[0])->toMatchArray(['active' => true, 'content' => 15, 'x' => 297.0, 'y' => 95.3, 'size' => 7])
-        ->and($service->layout(101, 10)[0]['content'])->toBe(15)   // no section layout: national
-        ->and($service->layoutSection(101, 11))->toBe(0);
-
-    $service->saveLayout(101, 10, diplomaFields([0 => ['active' => true, 'content' => 1]]));
-    expect($service->layoutSection(101, 11))->toBe(10);            // antenna uses its parent's layout
-    $service->resetLayout(101, 10);
-    expect($service->hasLayout(101, 10))->toBeFalse();
+    $national = $models->resolve('diploma:101', 0);
+    expect($national->page['orientation'])->toBe('L')
+        ->and($national->items)->toHaveCount(2)
+        ->and($national->items[0]['html'])->toContain('##stagiaire.civilite_nom##')->toContain('font-weight:bold')
+        ->and($national->items[0]['y'])->toBeLessThan(95.0)
+        ->and($national->items[1]['html'])->toContain('Fait pour servir')
+        ->and($models->resolve('diploma:101', 11)->items[0]['html'])->toContain('##stagiaire.prenom_nom_maj##'); // antenna: its parent's
 });
 
 test('print modes follow the competence settings and the training type', function () {
@@ -163,31 +155,24 @@ test('print modes follow the competence settings and the training type', functio
 
 test('diplomas carry the trainee data, numbered ones need a number, and printing is recorded', function () {
     $service = app(DiplomaService::class);
-    $service->saveLayout(101, 0, diplomaFields([
-        0 => ['active' => true, 'content' => 15],
-        1 => ['active' => true, 'content' => 7],
-        2 => ['active' => true, 'content' => 4],
-        3 => ['active' => true, 'content' => 14],
-        4 => ['active' => true, 'content' => 9, 'text' => 'Fait pour servir'],
-        5 => ['active' => true, 'content' => 19],
-        6 => ['active' => false, 'content' => 5],
-    ]));
     $event = DB::table('evenement')->where('E_CODE', 70)->first();
 
-    $data = $service->printData($event, 'preprinted', null, diplomaUser());
-    expect($data['pages'])->toHaveCount(1)                       // Léo has no diploma number yet
-        ->and($data['pages'][0]['texts'])->toBe(['Madame Camille DURAND', 'PSC1-42', 'du 10-11-2026 au 12-11-2026', 'Paul MARTIN', 'Fait pour servir', 'Hélène GARNIER', '', '', '', '', '', ''])
-        ->and($data['duplicata'])->toBeNull()
+    $records = $service->records($event, 'preprinted', null, diplomaUser());
+    expect($records)->toHaveCount(1)                            // Léo has no diploma number yet
+        ->and($records[0])->toMatchArray([
+            'stagiaire.civilite_nom' => 'Madame Camille DURAND', 'diplome.numero' => 'PSC1-42',
+            'formation.periode' => 'du 10-11-2026 au 12-11-2026', 'formation.formateurs' => 'Paul MARTIN', 'president.nom' => 'Hélène GARNIER',
+        ])
         ->and(DB::table('personnel_formation')->where('P_ID', 2)->value('PF_PRINT_BY'))->toBe(1);
 
-    $numbered = $service->printData($event, 'numbered', null, diplomaUser());
-    expect($numbered['pages'][0]['texts'][1])->toBe('');         // pre-numbered sheets: the number is not printed
+    expect($service->records($event, 'numbered', null, diplomaUser())[0]['diplome.numero'])->toBe(''); // pre-numbered sheets
 
     DB::table('personnel_formation')->update(['PF_PRINT_BY' => null]);
-    $preview = $service->printData($event, 'preview', 3, diplomaUser());
-    expect($preview['pages'])->toHaveCount(1)                    // a duplicata does not need the number
-        ->and($preview['duplicata'])->toBe('DUPLICATA')
+    expect($service->records($event, 'preview', 3, diplomaUser()))->toHaveCount(1)   // a duplicata does not need the number
         ->and(DB::table('personnel_formation')->whereNotNull('PF_PRINT_BY')->exists())->toBeFalse();
+
+    $pdf = $service->pdf($event, 'preview', 3, diplomaUser());
+    expect($pdf['bytes'])->toStartWith('%PDF')->and($pdf['count'])->toBe(1);
 });
 
 test('national diplomas are printed with permission 48 at national level', function () {
@@ -200,8 +185,8 @@ test('national diplomas are printed with permission 48 at national level', funct
     expect($service->canPrint(diplomaUser(), DB::table('evenement')->where('E_CODE', 70)->first()))->toBeFalse();
 });
 
-test('diplomas live under Paramétrage, whose menu entry shows with permission 5, 14 or 54', function () {
-    expect(route('admin.diplomas'))->toEndWith('/admin/document-templates/diplomas');
+test('diplomas live in Modèles de documents, whose menu entry shows with permission 5, 14 or 54', function () {
+    expect(DocumentTypes::get('diploma:101')['permission'] ?? null)->toBe(54);
 
     $find = function (mixed $node) use (&$find): ?array {
         if (! is_array($node)) {

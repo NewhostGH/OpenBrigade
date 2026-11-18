@@ -27,9 +27,8 @@
                             <ul class="dropdown-menu dropdown-menu-end">
                                 @foreach ($printModes as $mode)
                                     <li>
-                                        <button type="button" class="dropdown-item" title="{{ __('diploma.mode_hint.'.$mode) }}"
-                                                data-diploma-pdf="{{ route('event.diplomas', [$event->E_CODE, $mode]) }}"
-                                                data-error="{{ __('diploma.error') }}" data-generating="{{ __('diploma.generating') }}">{{ __('diploma.mode.'.$mode) }}</button>
+                                        <a class="dropdown-item" title="{{ __('diploma.mode_hint.'.$mode) }}"
+                                           href="{{ route('event.diplomas', [$event->E_CODE, $mode]) }}">{{ __('diploma.mode.'.$mode) }}</a>
                                     </li>
                                 @endforeach
                             </ul>
@@ -130,7 +129,6 @@
 @endsection
 
 @push('scripts')
-<script type="module" src="{{ Vite::asset('resources/js/ob-pdf-diploma.js') }}"></script>
 <script>
     // Legacy change_date_exp: a passed trainee gets 31/12 of the year as validity by default.
     (function () {

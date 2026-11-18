@@ -77,6 +77,19 @@
             <button type="button" class="btn btn-sm btn-outline-secondary mt-2" data-dm-add><i class="fas fa-plus me-1" aria-hidden="true"></i>{{ __('document_model.item_add') }}</button>
             <input type="hidden" name="items" value="{{ json_encode($model->items) }}" data-dm-items>
 
+            @if ($competence !== null && $section === 0)
+                <fieldset class="mt-4">
+                    <legend class="h6">{{ __('document_model.diploma_print') }}</legend>
+                    @foreach (['PS_PRINTABLE' => 'printable', 'PS_NUMERO' => 'numbered', 'PS_PRINT_IMAGE' => 'print_image'] as $field => $key)
+                        <div class="form-check">
+                            <input type="hidden" name="{{ $field }}" value="0">
+                            <input class="form-check-input" type="checkbox" id="dm{{ $field }}" name="{{ $field }}" value="1" @checked((int) ($competence->{$field} ?? 0) === 1)>
+                            <label class="form-check-label" for="dm{{ $field }}">{{ __('document_model.diploma_'.$key) }}</label>
+                        </div>
+                    @endforeach
+                </fieldset>
+            @endif
+
             <h3 class="h6 mt-4">{{ __('document_model.background') }}</h3>
             <p class="small text-muted mb-1">{{ __('document_model.background_help') }}</p>
             @if ($own && $model->background)

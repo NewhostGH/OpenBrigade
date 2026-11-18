@@ -370,18 +370,10 @@ Route::middleware('auth')->group(function () {
         Route::delete('/cache', 'clearCache')->name('cache');
     });
     Route::get('/admin/settings', [AdminController::class, 'settings'])->name('admin.settings')->middleware('permission:14');
-    // Modèles de documents: conventions (permission 14) and diplomas (54), checked in the controllers.
+    // Modèles de documents (#118): every printed document; each type's permission (14, diplomas 54) is checked in the controller.
     Route::get('/admin/document-templates', [DocumentTemplateController::class, 'index'])->name('admin.document-templates.index')->middleware('permission:0');
-    Route::middleware('permission:54')->prefix('/admin/document-templates/diplomas')->name('admin.diplomas')->controller(DiplomaController::class)->group(function (): void {
-        Route::get('/', 'edit');
-        Route::put('/{qualification}', 'update')->whereNumber('qualification')->name('.update');
-        Route::post('/{qualification}/reset', 'reset')->whereNumber('qualification')->name('.reset');
-        Route::post('/{qualification}/background', 'backgroundStore')->whereNumber('qualification')->name('.background.store');
-        Route::delete('/{qualification}/background', 'backgroundDestroy')->whereNumber('qualification')->name('.background.destroy');
-    });
-    Route::get('/admin/document-templates/diplomas/{qualification}/background', [DiplomaController::class, 'background'])->whereNumber('qualification')->name('admin.diplomas.background')->middleware('permission:0');
     // One editor for every printed document (#118): ?section=<id>&modal=edit&item=<type> on the list.
-    Route::middleware('permission:14')->prefix('/admin/document-templates')->name('admin.document-templates.')->controller(DocumentTemplateController::class)->group(function (): void {
+    Route::middleware('permission:0')->prefix('/admin/document-templates')->name('admin.document-templates.')->controller(DocumentTemplateController::class)->group(function (): void {
         Route::put('/{type}', 'update')->where('type', '[a-z0-9_:-]+')->name('update');
         Route::post('/{type}/reset', 'reset')->where('type', '[a-z0-9_:-]+')->name('reset');
         Route::get('/{type}/preview', 'preview')->where('type', '[a-z0-9_:-]+')->name('preview');
