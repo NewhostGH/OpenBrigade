@@ -53,7 +53,7 @@ function materielStubIndex(): void
     app()->bind(EquipmentController::class, function () {
         $ctrl = Mockery::mock(EquipmentController::class)->makePartial();
         $page = new LengthAwarePaginator([], 0, 50);
-        $page->setPath('/equipment');
+        $page->setPath('/logistics/equipment');
         $ctrl->shouldReceive('index')->andReturn(
             view('equipment.index', [
                 'items' => $page,
@@ -79,7 +79,7 @@ function consommableStubIndex(): void
     app()->bind(ConsumableController::class, function () {
         $ctrl = Mockery::mock(ConsumableController::class)->makePartial();
         $page = new LengthAwarePaginator([], 0, 50);
-        $page->setPath('/consumables');
+        $page->setPath('/logistics/consumables');
         $ctrl->shouldReceive('index')->andReturn(
             view('consumable.index', [
                 'items' => $page,
@@ -101,8 +101,8 @@ beforeEach(function () {
 
 // ── Matériels ────────────────────────────────────────────────────────────────
 
-test('unauthenticated users are redirected from /equipment to login', function () {
-    $this->get('/equipment')->assertRedirect('/login');
+test('unauthenticated users are redirected from /logistics/equipment to login', function () {
+    $this->get('/logistics/equipment')->assertRedirect('/login');
 });
 
 test('legacy materiel.php redirects to equipment.index', function () {
@@ -113,18 +113,18 @@ test('legacy materiel.php redirects to equipment.index', function () {
 
 test('authenticated users can access the materiel list', function () {
     materielStubIndex();
-    $this->actingAs(inventaireFakeUser())->get('/equipment')->assertStatus(200);
+    $this->actingAs(inventaireFakeUser())->get('/logistics/equipment')->assertStatus(200);
 });
 
 test('materiel list renders the equipment.index view', function () {
     materielStubIndex();
-    $this->actingAs(inventaireFakeUser())->get('/equipment')->assertViewIs('equipment.index');
+    $this->actingAs(inventaireFakeUser())->get('/logistics/equipment')->assertViewIs('equipment.index');
 });
 
 // ── Consumables ─────────────────────────────────────────────────────────────
 
-test('unauthenticated users are redirected from /consumables to login', function () {
-    $this->get('/consumables')->assertRedirect('/login');
+test('unauthenticated users are redirected from /logistics/consumables to login', function () {
+    $this->get('/logistics/consumables')->assertRedirect('/login');
 });
 
 test('legacy consommable.php redirects to consumable.index', function () {
@@ -135,12 +135,12 @@ test('legacy consommable.php redirects to consumable.index', function () {
 
 test('authenticated users can access the consommable list', function () {
     consommableStubIndex();
-    $this->actingAs(inventaireFakeUser())->get('/consumables')->assertStatus(200);
+    $this->actingAs(inventaireFakeUser())->get('/logistics/consumables')->assertStatus(200);
 });
 
 test('consommable list renders the consumable.index view', function () {
     consommableStubIndex();
-    $this->actingAs(inventaireFakeUser())->get('/consumables')->assertViewIs('consumable.index');
+    $this->actingAs(inventaireFakeUser())->get('/logistics/consumables')->assertViewIs('consumable.index');
 });
 
 afterEach(function () {

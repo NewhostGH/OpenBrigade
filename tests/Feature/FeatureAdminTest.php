@@ -126,14 +126,14 @@ test('the feature gate returns 404 when disabled and not 404 when enabled', func
         forgetFeatureService();
 
         $this->actingAs(featureFakeUser())
-            ->get('/vehicles')
+            ->get('/logistics/vehicles')
             ->assertNotFound();
 
         // Enabled → the gate lets the request through (any non-404 status).
         $feature->update(['enabled' => true]);
         forgetFeatureService();
 
-        $status = $this->actingAs(featureFakeUser())->get('/vehicles')->getStatusCode();
+        $status = $this->actingAs(featureFakeUser())->get('/logistics/vehicles')->getStatusCode();
         expect($status)->not->toBe(404);
     } finally {
         $feature->update(['enabled' => $original]);

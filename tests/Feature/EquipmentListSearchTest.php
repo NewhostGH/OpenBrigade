@@ -81,27 +81,27 @@ afterEach(function () {
 });
 
 test('the list shows the list search and every item', function () {
-    $this->get('/equipment')->assertOk()->assertViewIs('equipment.index')
+    $this->get('/logistics/equipment')->assertOk()->assertViewIs('equipment.index')
         ->assertSee('data-ob-ls="equipment"', false)
         ->assertSee('Petzl Duo')->assertSee('Stihl MS');
 });
 
 test('criteria narrow the list', function () {
-    $this->get('/equipment?'.http_build_query(['c' => [['f' => 'type', 'o' => 'is', 'v' => '2']]]))
+    $this->get('/logistics/equipment?'.http_build_query(['c' => [['f' => 'type', 'o' => 'is', 'v' => '2']]]))
         ->assertOk()->assertSee('Stihl MS')->assertDontSee('Petzl Duo');
-    $this->get('/equipment?'.http_build_query(['c' => [['f' => 'qte', 'o' => 'gt', 'v' => '2']]]))
+    $this->get('/logistics/equipment?'.http_build_query(['c' => [['f' => 'qte', 'o' => 'gt', 'v' => '2']]]))
         ->assertOk()->assertSee('Petzl Duo')->assertDontSee('Stihl MS');
 });
 
 test('the sort header order is the list search sort', function () {
-    $html = $this->get('/equipment?order=serie&dir=desc')->assertOk()->getContent();
+    $html = $this->get('/logistics/equipment?order=serie&dir=desc')->assertOk()->getContent();
     expect(strpos($html, 'SN-BBB'))->toBeLessThan(strpos($html, 'SN-AAA'));
 });
 
 test('the CSV export follows the search and the shown columns', function () {
-    $this->post(route('list-search.columns', 'equipment'), ['order' => ['modele', 'lieu'], 'show' => ['modele', 'lieu'], 'back' => '/equipment']);
+    $this->post(route('list-search.columns', 'equipment'), ['order' => ['modele', 'lieu'], 'show' => ['modele', 'lieu'], 'back' => '/logistics/equipment']);
 
-    $csv = $this->get('/equipment/export/csv?'.http_build_query(['c' => [['f' => 'lieu', 'o' => 'contains', 'v' => 'gar']]]))
+    $csv = $this->get('/logistics/equipment/export/csv?'.http_build_query(['c' => [['f' => 'lieu', 'o' => 'contains', 'v' => 'gar']]]))
         ->assertOk()->streamedContent();
 
     expect($csv)->toContain('Modèle')->toContain('Stihl MS')->toContain('Garage');
@@ -122,11 +122,11 @@ test('mass actions follow the item rules', function () {
         Schema::create($table, fn ($t) => $t->integer($col)->nullable());
     }
 
-    $this->post(route('list-search.bulk', 'equipment'), ['bulk' => 'update', 'ids' => [1, 2], 'field' => 'lieu', 'value' => ['lieu' => 'Remise'], 'back' => '/equipment'])
-        ->assertRedirect('/equipment');
+    $this->post(route('list-search.bulk', 'equipment'), ['bulk' => 'update', 'ids' => [1, 2], 'field' => 'lieu', 'value' => ['lieu' => 'Remise'], 'back' => '/logistics/equipment'])
+        ->assertRedirect('/logistics/equipment');
     expect(DB::table('materiel')->pluck('MA_LIEU_STOCKAGE')->unique()->all())->toBe(['Remise']);
 
-    $this->post(route('list-search.bulk', 'equipment'), ['bulk' => 'delete', 'ids' => [1], 'back' => '/equipment']);
+    $this->post(route('list-search.bulk', 'equipment'), ['bulk' => 'delete', 'ids' => [1], 'back' => '/logistics/equipment']);
     expect(DB::table('materiel')->pluck('MA_ID')->all())->toBe([2]);
 
     foreach (['evenement_materiel', 'document', 'consommable'] as $table) {

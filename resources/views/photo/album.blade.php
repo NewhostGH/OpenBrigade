@@ -278,7 +278,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var captionModalEl = document.getElementById('captionModal');
     var captionForm    = document.getElementById('captionForm');
     var captionInput   = document.getElementById('captionInput');
-    var photoBase      = '{{ url("/photo") }}';
+    var photoBase      = '{{ url("/documents/photo") }}';
 
     if (captionModalEl) {
         document.querySelectorAll('[data-caption-edit]').forEach(function (btn) {

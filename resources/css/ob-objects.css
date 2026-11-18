@@ -673,9 +673,13 @@
     }
 
     @container main (width < 576px) {
+        /* No red margin line on a phone: the rows run full width (R35). */
         .ob-logbook {
             padding-left: 2.6rem;
-            background-position: -3rem 0, 0 1rem, 0 0, 0 0;
+            background:
+                repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), var(--ob-sheet-rule) calc(var(--line) - 1px) var(--line)) 0 1rem / 100% 100%,
+                var(--ob-sheet-grid),
+                var(--ob-sheet-bg);
         }
 
         .ob-logbook::before {

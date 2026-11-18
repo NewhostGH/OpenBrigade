@@ -1204,12 +1204,12 @@
                 <span id="cotisMethodField"></span>
                 <div class="modal-body">
                     <div class="row g-2">
-                        <div class="col-3">
+                        <div class="col-6 col-sm-3">
                             <label class="form-label" style="font-size:var(--font-size-sm);">{{ __('personnel.modal_annee_label') }}</label>
                             <input name="ANNEE" id="cotisAnnee" type="number" class="form-control form-control-sm"
                                    min="1990" max="2100" value="{{ date('Y') }}" required>
                         </div>
-                        <div class="col-3">
+                        <div class="col-6 col-sm-3">
                             <label class="form-label" style="font-size:var(--font-size-sm);">{{ __('personnel.modal_periode_label') }}</label>
                             <select name="PERIODE_CODE" id="cotisPeriode" class="form-select form-select-sm">
                                 @foreach ($periodes as $p)
@@ -1219,16 +1219,16 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="col-3">
+                        <div class="col-6 col-sm-3">
                             <label class="form-label" style="font-size:var(--font-size-sm);">{{ __('personnel.modal_date_label') }}</label>
                             <input name="PC_DATE" id="cotisDate" type="date" class="form-control form-control-sm" required>
                         </div>
-                        <div class="col-3">
+                        <div class="col-6 col-sm-3">
                             <label class="form-label" style="font-size:var(--font-size-sm);">{{ __('personnel.modal_montant_label', ['symbol' => \App\Support\Money::symbol()]) }}</label>
                             <input name="MONTANT" id="cotisMontant" type="number" class="form-control form-control-sm"
                                    min="0" step="0.01" placeholder="0.00" required>
                         </div>
-                        <div class="col-6">
+                        <div class="col-12 col-sm-6">
                             <label class="form-label" style="font-size:var(--font-size-sm);">{{ __('personnel.modal_mode_paiement') }}</label>
                             <select name="TP_ID" id="cotisMode" class="form-select form-select-sm">
                                 <option value="">{{ __('common.empty_value') }}</option>
@@ -1237,7 +1237,7 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="col-6 d-flex align-items-end">
+                        <div class="col-12 col-sm-6 d-flex align-items-end">
                             <div class="form-check mb-1">
                                 <input type="checkbox" name="REMBOURSEMENT" id="cotisRemb" value="1" class="form-check-input">
                                 <label class="form-check-label" for="cotisRemb" style="font-size:var(--font-size-sm);">{{ __('personnel.modal_remboursement') }}</label>
@@ -1386,6 +1386,6 @@ function openEditTrainingModal(data) {
 @endsection
 
 @push('scripts')
-<script>window.PERS_SHOW_CONFIG = { cotisUrl: '{{ url('personnel/' . $personnel->P_ID . '/dues') }}', qualUrl: '{{ url('personnel/' . $personnel->P_ID . '/qualifications') }}' };</script>
+<script>window.PERS_SHOW_CONFIG = { cotisUrl: '{{ url('personnel/' . $personnel->P_ID . '/personnel/dues') }}', qualUrl: '{{ url('personnel/' . $personnel->P_ID . '/personnel/qualifications') }}' };</script>
 @vite(['resources/js/ob-personnel-show.js', 'resources/js/ob-pdf-personnel.js', 'resources/js/ob-pdf-attestation.js', 'resources/js/ob-pdf-convention.js', 'resources/js/ob-pdf-diploma.js'])
 @endpush

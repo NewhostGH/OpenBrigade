@@ -28,7 +28,7 @@ Required variables: $year, $years, $section, $activeTab ('generalites' | 'activi
 
 <nav class="ob-sheet-tabs btn-print-hide" aria-label="{{ __('statistics.sheet_tabs') }}">
     @foreach ($sheets as $key => $sheet)
-        <a href="{{ route($sheet['route'], ['year' => $year, 'section' => $sectionId ?? '']) }}" @class(['ob-sheet-tab', 'is-active' => $activeTab === $key]) @if($activeTab === $key) aria-current="page" @endif>
+        <a href="{{ route('statistics.annual-report', ['tab' => $key, 'year' => $year, 'section' => $sectionId ?? '']) }}" @class(['ob-sheet-tab', 'is-active' => $activeTab === $key]) @if($activeTab === $key) aria-current="page" @endif>
             <span class="ob-sheet-tab-n">{{ $loop->iteration }}</span>
             <i class="fas fa-{{ $sheet['icon'] }}" aria-hidden="true"></i>{{ $sheet['label'] }}
         </a>

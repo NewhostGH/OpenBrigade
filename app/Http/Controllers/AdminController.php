@@ -48,6 +48,7 @@ class AdminController extends Controller
         if (! in_array($tab, self::MONITORING_TABS, true)) {
             $tab = 'logs';
         }
+        $this->requireTab($request, $tab);
         abort_unless($user->hasPermission($tab === 'connected-users' ? 20 : 49), 403);
 
         $data = ['tab' => $tab] + match ($tab) {
@@ -193,6 +194,7 @@ class AdminController extends Controller
         if (! in_array($tab, self::SECURITY_TABS, true)) {
             $tab = 'passwords';
         }
+        $this->requireTab($request, $tab);
 
         if ($tab === 'hardening') {
             // Self-heal: make sure every hardening setting has a row (and thus an ID

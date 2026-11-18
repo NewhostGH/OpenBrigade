@@ -287,6 +287,14 @@
     --fc-event-bg-color: var(--ob-ink);
     --fc-event-border-color: var(--ob-ink);
     --fc-event-text-color: var(--ob-on-ink);
+    --fc-button-active-bg-color: var(--ob-surface-solid);
+    --fc-button-active-border-color: var(--ob-ink);
+}
+
+/* The chosen view (« Mois » / « Liste ») is the light key pressed in, the other one ink (R37). */
+.fc:is([data-ob-calendar], [data-ob-section-planning]) .fc-button-active,
+:is([data-ob-calendar], [data-ob-section-planning]) .fc .fc-button-active {
+    --fc-button-text-color: var(--ob-ink);
 }
 
 :where([data-ob-calendar][data-compact]) a {

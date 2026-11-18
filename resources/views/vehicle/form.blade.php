@@ -39,7 +39,13 @@
     };
 @endphp
 
-<x-ob-breadcrumb :items="$breadcrumb"/>
+<x-ob-breadcrumb :items="$breadcrumb">
+    @if($isEdit)
+        <a href="{{ route('vehicle.show', $vehicule->V_ID) }}" class="btn btn-sm btn-outline-secondary">
+            <i class="fas fa-book me-1" aria-hidden="true"></i><span>{{ __('vehicle.btn_view_sheet') }}</span>
+        </a>
+    @endif
+</x-ob-breadcrumb>
 
 <div class="mx-3 mt-3">
     <article class="ob-cg ob-cg-edit">
@@ -52,13 +58,6 @@
                 <h1 class="ob-cg-title">{{ $isEdit
                     ? __('vehicle.edit_title', ['name' => $vehicule->V_IMMATRICULATION ?: $vehicule->V_INDICATIF])
                     : __('vehicle.new_vehicle') }}</h1>
-            </div>
-            <div class="ob-cg-actions noprint">
-                @if($isEdit)
-                    <a href="{{ route('vehicle.show', $vehicule->V_ID) }}" class="btn btn-sm btn-outline-secondary">
-                        <i class="fas fa-book me-1"></i> {{ __('vehicle.btn_view_sheet') }}
-                    </a>
-                @endif
             </div>
         </header>
 

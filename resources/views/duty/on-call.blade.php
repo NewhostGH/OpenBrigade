@@ -11,9 +11,6 @@
         <span class="btn btn-light ob-pagebar-date">{{ $monthLabel }}</span>
         <a href="{{ route('duty.on-call', ['month' => $nextMonth, 'year' => $nextYear]) }}" class="btn btn-light" title="{{ __('duty.board_next_month') }}" aria-label="{{ __('duty.board_next_month') }}"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
     </div>
-    @if (auth()->user()->hasPermission(26))
-        <a href="{{ route('duty.on-call.create') }}" class="btn btn-sm btn-primary"><i class="fas fa-plus me-1" aria-hidden="true"></i>{{ __('duty.new_on_call') }}</a>
-    @endif
     <a class="btn btn-sm btn-light" target="_blank" href="{{ route('duty.on-call.print', ['month' => $month, 'year' => $year] + request()->only('section')) }}" title="{{ __('duty.export_pdf_title') }}"><i class="fas fa-file-pdf me-1" aria-hidden="true"></i>{{ __('duty.export_pdf') }}</a>
 </x-ob-pagebar>
 
@@ -44,9 +41,15 @@
                         <a class="ob-wb-daynum" href="{{ route('duty.day', ['date' => $d['date']->toDateString()]) }}" title="{{ __('duty.board_open_day', ['date' => $d['date']->translatedFormat('l j F')]) }}">{{ $d['date']->day }}</a>
                         @foreach ($d['shifts'] as $s)
                             @php($short = $s['required'] > 0 && $s['filled'] < $s['required'])
-                            <a class="ob-wb-chip {{ $short ? 'ob-short' : '' }}" href="{{ route('duty.day', ['date' => $d['date']->toDateString()]) }}" title="{{ $s['type'] }}@unless ($s['published']) ({{ __('duty.board_hidden') }})@endunless">
-                                <i class="fas fa-{{ $s['shift'] === 2 ? 'moon' : 'sun' }}" aria-hidden="true"></i>{{ __('duty.guard_short', ['shift' => __($s['shift'] === 2 ? 'duty.roster_night' : 'duty.roster_day')]) }} {{ __('duty.roster_staffing', ['filled' => $s['filled'], 'required' => $s['required'] ?: '-']) }}
-                            </a>
+                            @php($shiftName = __('duty.guard_short', ['shift' => __($s['shift'] === 2 ? 'duty.roster_night' : 'duty.roster_day')]))
+                            {{-- A name dropped here joins that garde (same move as the week board, R36). --}}
+                            <div class="ob-slot ob-wb-chipdrop" @if ($s['canStaff']) data-drop="{{ json_encode(['kind' => 'shift', 'code' => $s['code'], 'shift' => $s['shift']]) }}" @endif role="group"
+                                 aria-label="{{ $d['date']->translatedFormat('l j F') }} · {{ $shiftName }}">
+                                @if ($s['canStaff'])@include('duty.partials.drop-here', ['label' => $d['date']->translatedFormat('l j F') . ' · ' . $shiftName])@endif
+                                <a class="ob-wb-chip {{ $short ? 'ob-short' : '' }}" href="{{ route('duty.day', ['date' => $d['date']->toDateString()]) }}" title="{{ $s['type'] }}@unless ($s['published']) ({{ __('duty.board_hidden') }})@endunless">
+                                    <i class="fas fa-{{ $s['shift'] === 2 ? 'moon' : 'sun' }}" aria-hidden="true"></i>{{ $shiftName }} {{ __('duty.roster_staffing', ['filled' => $s['filled'], 'required' => $s['required'] ?: '-']) }}
+                                </a>
+                            </div>
                         @endforeach
                         @if (count($d['onCall']))<span class="ob-wb-kind">{{ __('duty.board_on_call') }}</span>@endif
                         @foreach ($d['onCall'] as $a)

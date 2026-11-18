@@ -666,43 +666,24 @@ class OrganizationController extends Controller
     // ── Cartographie ──────────────────────────────────────────────────────────
 
     /** Choropleth of the departments: the more sections a department holds, the darker it is. */
+    /** Organisation ▸ Carte: every geocoded section as a pin on the world map (OpenStreetMap tiles). */
     public function map(): View
     {
-        $names = collect(json_decode((string) file_get_contents(public_path('data/fr-departements.json')), true)['features'])
-            ->mapWithKeys(fn ($f) => [$f['properties']['code'] => $f['properties']['name']]);
-
-        $departments = [];
-        $outside = 0;
-        foreach (DB::table('section')->where('S_INACTIVE', 0)->where('S_ID', '>', 0)->get(['S_CODE', 'S_DESCRIPTION', 'S_ZIP_CODE']) as $s) {
-            $code = $this->departmentOf((string) $s->S_ZIP_CODE);
-            if ($code === null || ! $names->has($code)) {
-                $outside++;
-
-                continue;
-            }
-            $departments[$code]['name'] = $names[$code];
-            $departments[$code]['sections'][] = trim(($s->S_CODE ? $s->S_CODE.' - ' : '').$s->S_DESCRIPTION);
-        }
+        $sections = DB::table('section as s')
+            ->join('geolocalisation as g', fn ($j) => $j->on('g.CODE', '=', 's.S_ID')->where('g.TYPE', 'S')->where('g.CODE2', 0))
+            ->where('s.S_INACTIVE', 0)->where('s.S_ID', '>', 0)
+            ->get(['s.S_ID', 's.S_CODE', 's.S_DESCRIPTION', 's.S_CITY', 'g.LAT', 'g.LNG']);
+        $markers = $sections->filter(fn ($s) => (float) $s->LAT !== 0.0 || (float) $s->LNG !== 0.0)->map(fn ($s) => [
+            'kind' => 'section', 'lat' => (float) $s->LAT, 'lng' => (float) $s->LNG,
+            'title' => trim(($s->S_CODE ? $s->S_CODE.' - ' : '').$s->S_DESCRIPTION),
+            'lines' => $s->S_CITY ? [(string) $s->S_CITY] : [],
+            'url' => route('organization.sections.show', $s->S_ID),
+        ])->values()->all();
 
         return view('organization.map', [
-            'departments' => collect($departments)->map(fn ($d, $code) => ['code' => (string) $code, 'name' => $d['name'], 'count' => count($d['sections']), 'sections' => $d['sections']])->values()->all(),
-            'outside' => $outside,
+            'markers' => $markers,
+            'outside' => DB::table('section')->where('S_INACTIVE', 0)->where('S_ID', '>', 0)->count() - count($markers),
         ]);
-    }
-
-    /** Metropolitan department code of a French postcode (2A / 2B for Corsica), null when unknown. */
-    private function departmentOf(string $zip): ?string
-    {
-        $zip = trim($zip);
-        if (! preg_match('/^\d{5}$/', $zip)) {
-            return null;
-        }
-        $dep = substr($zip, 0, 2);
-        if ($dep === '20') {
-            return (int) substr($zip, 0, 3) <= 201 ? '2A' : '2B';
-        }
-
-        return $dep;
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────

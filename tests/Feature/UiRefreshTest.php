@@ -173,7 +173,7 @@ test('adding an event option without a group no longer fails', function () {
         $t->string('EO_TYPE');
         $t->string('EO_COMMENT')->default('');
         $t->integer('EO_ORDER')->default(1);
-        $t->integer('EOG_ID')->nullable();
+        $t->integer('EOG_ID')->default(0); // NOT NULL in the legacy schema
     });
     DB::table('evenement')->insert(['E_CODE' => '5', 'E_LIBELLE' => 'Test']);
 
@@ -181,11 +181,11 @@ test('adding an event option without a group no longer fails', function () {
     $user->shouldReceive('hasPermission')->andReturn(true);
     $this->actingAs($user);
 
-    $request = Request::create('/events/5/options', 'POST', ['EO_TITLE' => 'Repas', 'EO_TYPE' => 'checkbox', 'EO_ORDER' => 1]);
+    $request = Request::create('/operations/events/5/options', 'POST', ['EO_TITLE' => 'Repas', 'EO_TYPE' => 'checkbox', 'EO_ORDER' => 1]);
     $request->setLaravelSession(app('session.store'));
     app(EventController::class)->optionStore($request, '5');
 
-    expect(DB::table('evenement_option')->where('E_CODE', '5')->value('EOG_ID'))->toBeNull()
+    expect(DB::table('evenement_option')->where('E_CODE', '5')->value('EOG_ID'))->toBe(0)
         ->and(DB::table('evenement_option')->count())->toBe(1);
 });
 

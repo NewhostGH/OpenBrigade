@@ -11,7 +11,7 @@ template of the same screen.
 | Administration ▸ Paramétrage ▸ Modèles de conventions (`/admin/document-templates`) | permission 14 | Edit the templates; "Rétablir le texte d'origine" restores OpenBrigade's text |
 | Paramétrage ▸ Types d'activité ▸ Convention | permission 5 | Which activity types print a convention |
 | Activité ▸ Modifier ▸ Client, Convention | permission 15 | Client, convention number, date sent, representative, hours, vehicles, meals, transport, installation means, special clauses |
-| Activité ▸ Convention (`/events/{code}/convention`) | activity responsable, or permission 15 in its section | The activity's text, editable, then PDF / PDF signé |
+| Activité ▸ Convention (`/operations/events/{code}/convention`) | activity responsable, or permission 15 in its section | The activity's text, editable, then PDF / PDF signé |
 
 ## Templates
 

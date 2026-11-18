@@ -100,7 +100,7 @@ test('chat routes exist, need a login, and the legacy pages redirect', function 
     foreach (['chat.index', 'chat.messages', 'chat.store', 'chat.destroy', 'chat.rooms', 'chat.search'] as $name) {
         expect(Route::has($name))->toBeTrue("missing route {$name}");
     }
-    $this->get('/chat')->assertRedirect('/login');
+    $this->get('/communication/chat')->assertRedirect('/login');
     expect(collect(config('navigation'))->flatten()->contains('/legacy/chat.php'))->toBeFalse();
 });
 

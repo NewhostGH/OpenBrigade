@@ -206,7 +206,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Album edit modal: fill form from data-* attributes.
     var editModalEl = document.getElementById('albumEditModal');
     var editForm    = document.getElementById('albumEditForm');
-    var base        = '{{ url("/photos") }}';
+    var base        = '{{ url("/documents/photos") }}';
 
     document.querySelectorAll('[data-album-edit]').forEach(function (btn) {
         btn.addEventListener('click', function () {

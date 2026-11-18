@@ -48,7 +48,7 @@ beforeEach(function () {
 // ── Access control ───────────────────────────────────────────────────────────
 
 test('unauthenticated users are redirected from /planning to login', function () {
-    $this->get('/calendar')->assertRedirect('/login');
+    $this->get('/planning/calendar')->assertRedirect('/login');
 });
 
 // ── Legacy bridge redirects ──────────────────────────────────────────────────
@@ -83,12 +83,12 @@ function planningStubIndexView(): void
 
 test('authenticated users can access the planning', function () {
     planningStubIndexView();
-    $this->actingAs(planningFakeUser())->get('/calendar')->assertStatus(200);
+    $this->actingAs(planningFakeUser())->get('/planning/calendar')->assertStatus(200);
 });
 
 test('planning index renders the calendar container', function () {
     planningStubIndexView();
-    $this->actingAs(planningFakeUser())->get('/calendar')
+    $this->actingAs(planningFakeUser())->get('/planning/calendar')
         ->assertViewIs('planning.index')
         ->assertSee('data-ob-section-planning', false);
 });
@@ -96,11 +96,11 @@ test('planning index renders the calendar container', function () {
 // ── Planning events feed (JSON) ──────────────────────────────────────────────
 
 test('the planning events route is registered', function () {
-    expect(route('planning.events'))->toContain('/calendar/events');
+    expect(route('planning.events'))->toContain('/planning/calendar/events');
 });
 
 test('unauthenticated users are redirected from the planning events feed to login', function () {
-    $this->get('/calendar/events')->assertRedirect('/login');
+    $this->get('/planning/calendar/events')->assertRedirect('/login');
 });
 
 test('the events feed returns JSON', function () {
@@ -108,13 +108,13 @@ test('the events feed returns JSON', function () {
     app()->bind(PlanningController::class, function () {
         $ctrl = Mockery::mock(PlanningController::class)->makePartial();
         $ctrl->shouldReceive('events')->andReturn(response()->json([
-            ['title' => 'Formation PSC1', 'start' => '2026-08-10', 'url' => '/events/EVT1'],
+            ['title' => 'Formation PSC1', 'start' => '2026-08-10', 'url' => '/operations/events/EVT1'],
         ]));
 
         return $ctrl;
     });
 
-    $this->actingAs(planningFakeUser())->get('/calendar/events')
+    $this->actingAs(planningFakeUser())->get('/planning/calendar/events')
         ->assertStatus(200)
         ->assertJsonFragment(['title' => 'Formation PSC1']);
 });
@@ -122,9 +122,9 @@ test('the events feed returns JSON', function () {
 // ── Planning print/PDF export ────────────────────────────────────────────────
 
 test('the planning print route is registered', function () {
-    expect(route('planning.print'))->toContain('/calendar/print');
+    expect(route('planning.print'))->toContain('/planning/calendar/print');
 });
 
 test('unauthenticated users are redirected from the planning print to login', function () {
-    $this->get('/calendar/print')->assertRedirect('/login');
+    $this->get('/planning/calendar/print')->assertRedirect('/login');
 });

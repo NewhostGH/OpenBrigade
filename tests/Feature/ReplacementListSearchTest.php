@@ -93,23 +93,23 @@ afterEach(function () {
 });
 
 test('the list shows the list search and my replacements', function () {
-    $this->get('/replacements')->assertOk()->assertViewIs('replacement.index')
+    $this->get('/planning/replacements')->assertOk()->assertViewIs('replacement.index')
         ->assertSee('data-ob-ls="replacement"', false)
         ->assertSee('Garde du lundi')->assertSee('Garde du mardi')
         ->assertSee('Paul DURAND')->assertSee(__('replacement.status_approved'));
 });
 
 test('criteria narrow the list; « Concerne » mine by default', function () {
-    $this->get('/replacements?'.http_build_query(['c' => [['f' => 'remplace', 'o' => 'is', 'v' => 'MARTIN']]]))
+    $this->get('/planning/replacements?'.http_build_query(['c' => [['f' => 'remplace', 'o' => 'is', 'v' => 'MARTIN']]]))
         ->assertOk()->assertSee('Garde du mardi')->assertDontSee('Garde du lundi');
-    $this->get('/replacements?'.http_build_query(['c' => [['f' => 'concerne', 'o' => 'is', 'v' => 'mine'], ['f' => 'remplacant', 'o' => 'is', 'v' => 'DURAND']]]))
+    $this->get('/planning/replacements?'.http_build_query(['c' => [['f' => 'concerne', 'o' => 'is', 'v' => 'mine'], ['f' => 'remplacant', 'o' => 'is', 'v' => 'DURAND']]]))
         ->assertOk()->assertSee('Garde du lundi')->assertDontSee('Garde du mardi');
 });
 
 test('the CSV export follows the sort and the shown columns', function () {
-    $this->post(route('list-search.columns', 'replacement'), ['order' => ['activite', 'remplacant'], 'show' => ['activite', 'remplacant'], 'back' => '/replacements']);
+    $this->post(route('list-search.columns', 'replacement'), ['order' => ['activite', 'remplacant'], 'show' => ['activite', 'remplacant'], 'back' => '/planning/replacements']);
 
-    $csv = $this->get('/replacements/export/csv?sort=date&dir=asc')->assertOk()->streamedContent();
+    $csv = $this->get('/planning/replacements/export/csv?sort=date&dir=asc')->assertOk()->streamedContent();
 
     expect(strpos($csv, 'lundi'))->toBeLessThan(strpos($csv, 'mardi'));
     expect($csv)->toContain('Paul DURAND')->and(str_contains($csv, 'Statut'))->toBeFalse();
@@ -120,10 +120,10 @@ test('mass actions go through the request rules', function () {
     Schema::table('remplacement', fn ($t) => $t->integer('REQUEST_BY')->default(0));
 
     // R1 is already approved: no decision left on it.
-    $this->post(route('list-search.bulk', 'replacement'), ['bulk' => 'update', 'ids' => [1], 'field' => 'decision', 'value' => ['decision' => 'reject'], 'back' => '/replacements'])
+    $this->post(route('list-search.bulk', 'replacement'), ['bulk' => 'update', 'ids' => [1], 'field' => 'decision', 'value' => ['decision' => 'reject'], 'back' => '/planning/replacements'])
         ->assertSessionHas('success', trans_choice('components.bulk_updated', 0, ['count' => 0]));
 
-    $this->post(route('list-search.bulk', 'replacement'), ['bulk' => 'delete', 'ids' => [1, 2], 'back' => '/replacements'])->assertRedirect('/replacements');
+    $this->post(route('list-search.bulk', 'replacement'), ['bulk' => 'delete', 'ids' => [1, 2], 'back' => '/planning/replacements'])->assertRedirect('/planning/replacements');
     expect(DB::table('remplacement')->count())->toBe(0);
 });
 
@@ -142,6 +142,6 @@ test('managers start on « Ma section », others on « Mine »', function () {
 });
 
 test('the status column shows rubber stamps', function () {
-    $this->get('/replacements?'.http_build_query(['c' => [['f' => 'concerne', 'o' => 'is', 'v' => 'mine']]]))
+    $this->get('/planning/replacements?'.http_build_query(['c' => [['f' => 'concerne', 'o' => 'is', 'v' => 'mine']]]))
         ->assertOk()->assertSee('ob-stamp ob-stamp-ok', false)->assertSee('Validé');
 });

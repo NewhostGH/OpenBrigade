@@ -1,3 +1,4 @@
+import { hashParts, setTab, tabParam } from './ob-url-state.js';
 // Desk object behaviors (UI migration plan phase 4), driven by data-*:
 // split-flap digits flip when data-value changes, a local drawer brings the
 // chosen folder forward, an org-chart card folds its children.
@@ -54,7 +55,7 @@ document.querySelectorAll('[data-ob-drawer]').forEach((drawer) => {
         return true;
     };
     const fromHash = () => {
-        const id = decodeURIComponent(location.hash.slice(1));
+        const id = tabParam() || hashParts()[0];
         if (!id || open(id, false)) return;
         const target = document.getElementById(id);
         const pane = target?.closest('[data-folder-pane]');
@@ -64,7 +65,7 @@ document.querySelectorAll('[data-ob-drawer]').forEach((drawer) => {
         const tab = e.target.closest('[data-folder]');
         if (!tab) return;
         open(tab.dataset.folder, true);
-        if (drawer.hasAttribute('data-ob-drawer-hash')) history.replaceState(null, '', `#${tab.dataset.folder}`);
+        if (drawer.hasAttribute('data-ob-drawer-hash')) setTab(tab.dataset.folder);
     });
     drawer.querySelector('.ob-folder-tabs')?.addEventListener('keydown', (e) => {
         const tabs = [...drawer.querySelectorAll('.ob-folder-tabs [data-folder]')];
@@ -87,8 +88,10 @@ document.querySelectorAll('[data-ob-drawer]').forEach((drawer) => {
         });
         const kept = sessionStorage.getItem(memo);
         sessionStorage.removeItem(memo);
-        if (!location.hash && kept && open(kept, false)) history.replaceState(null, '', `#${kept}`);
+        if (!tabParam() && kept && open(kept, false)) setTab(kept);
         fromHash();
+        // The bare URL names its first tab.
+        if (!tabParam()) setTab(drawer.querySelector('[data-folder-pane]:not([hidden])')?.dataset.folderPane || drawer.querySelector('[data-folder]')?.dataset.folder);
         window.addEventListener('hashchange', fromHash);
     }
 });

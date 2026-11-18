@@ -26,7 +26,7 @@ class MessageController extends Controller
     /** Communication ▸ Actualités: the board, news first (one menu item = one page). */
     public function news(Request $request): View
     {
-        $request->query->set('category', $request->query('category', 'amicale'));
+        $this->requireTab($request, (string) $request->query('category', 'amicale'));
 
         return $this->index($request);
     }
@@ -34,7 +34,7 @@ class MessageController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
-        $category = (string) $request->string('category', 'consigne');
+        $category = (string) $request->query('tab', $request->query('category', 'consigne'));
         if (! in_array($category, ['consigne', 'amicale', 'all'], true)) {
             $category = 'consigne';
         }
@@ -93,7 +93,7 @@ class MessageController extends Controller
             return back()->withInput()->with('error', $e->getMessage());
         }
 
-        return redirect()->route('message.index', ['category' => $data['kind']])->with('success', __('message.board_saved'));
+        return redirect()->route('news.index', ['tab' => $data['kind']])->with('success', __('message.board_saved'));
     }
 
     public function edit(Request $request, int $id): View
@@ -114,7 +114,7 @@ class MessageController extends Controller
             return back()->withInput()->with('error', $e->getMessage());
         }
 
-        return redirect()->route('message.index', ['category' => $message->M_TYPE])->with('success', __('message.board_saved'));
+        return redirect()->route('news.index', ['tab' => $message->M_TYPE])->with('success', __('message.board_saved'));
     }
 
     public function destroy(Request $request, int $id): RedirectResponse
@@ -122,7 +122,7 @@ class MessageController extends Controller
         $message = $this->writable($request, $id);
         $this->board->delete($message);
 
-        return redirect()->route('message.index', ['category' => $message->M_TYPE])->with('success', __('message.board_deleted'));
+        return redirect()->route('news.index', ['tab' => $message->M_TYPE])->with('success', __('message.board_deleted'));
     }
 
     public function file(Request $request, int $id): BinaryFileResponse

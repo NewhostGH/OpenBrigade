@@ -28,7 +28,7 @@
         :current-order="request('sort')"
         :show-select="false"
         table-id="expenseTable"
-        row-url-pattern="/expenses/{NF_ID}"
+        row-url-pattern="/personnel/expenses/{NF_ID}"
     />
     <x-slot:pagination>{{ $items->links() }}</x-slot:pagination>
 </x-ob-commandbar>

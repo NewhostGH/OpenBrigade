@@ -35,7 +35,7 @@ _Changes landing after 6.0.0 are listed here._
 - Cotisations ▸ « Enregistrer les prélèvements »: one payment by direct debit for every active member paying by debit who has not paid the period, at the section tariff share (own section, else the parent's) plus any pending regularisation, on the chosen debit day (#127).
 
 ### Changed
-- Organisation map: a choropleth of the French departments, darker where more sections sit (postcode based), without the « Sections » button. Planning permanences month: gardes read « Garde de jour / de nuit », astreintes carry their own caption, and a member comes off by dropping it back on the list (the sponge is gone; the pen tray sponge is dark in Transition, white in Nuit). Calendar: the « Liste » button and uncoloured events show in the day theme. Sections: one card per section on a phone, no eye button. Horaires: team overview on two lines per person on a phone. Switches keep a gap before their label; the permissions sheet keeps its text off the margin line on a phone; the main courante flagged rows are readable in Nuit.
+- Organisation map: the whole world on OpenStreetMap with every country outlined, and the departments or regions of the countries that hold a section; one pin per section with a position, without the « Sections » button. Planning permanences month: gardes read « Garde de jour / de nuit », astreintes carry their own caption, and a member comes off by dropping it back on the list (the sponge is gone; the pen tray sponge is dark in Transition, white in Nuit). Calendar: the « Liste » button and uncoloured events show in the day theme. Sections: one card per section on a phone, no eye button. Horaires: team overview on two lines per person on a phone. Switches keep a gap before their label; the permissions sheet keeps its text off the margin line on a phone; the main courante flagged rows are readable in Nuit.
 - Disponibilités and Repos: your own view shows the whole month as a calendar (one list row per day on a phone), without the personnel column (R22). Notes de frais: the form stacks on a phone (R23); the report is the standard list with its criteria and exports (R24). Vehicle: the history is a plain list on a phone (R25). Tableau d'affichage: the cork board with tabs, like the dashboard (R26). Sections: cleaner phone rows (R27). Organisation map: a quiet grey backdrop (R28).
 - Activity desk and forms: the replacement slip takes the full width (R14); the roster keeps one line between participants (R15); the main courante is readable in Nuit (R16); « Ajouter une partie » is a stamp in the form's theme (R17).
 - Planning permanences: no « Types de garde » button on the week (R18); the month drops the list table and has a single « PDF » button (R19). Calendar: the toolbar buttons show in the day theme (R20); the team roster marks your own row « (Moi) » (R21).
@@ -549,6 +549,26 @@ migration tracker ([`.github/TODO.md`](.github/TODO.md)).
 
 ### Changed
 
+- Addresses: every page now sits under the menu group it is reached from (`/planning/…`, `/operations/…`, `/personnel/…`, `/logistics/…`, `/communication/…`, `/documents/…`, `/clients/…`, `/organization/…`, `/statistics/…`, `/admin/…`; the dashboard and « À propos » keep theirs).
+- Tabs: a page with tabs always shows the open tab in its address (`?tab=`); the page's bare address opens its first tab. This also applies to the tabs that used to be separate pages (Notifications, Maintenance and Sauvegarde, Compétences, Bilan financier, Bilan annuel) and to the documents of the activity desk.
+- Modals: an open modal has its own address (`#…?add=…`, `?edit=…`); reloading or sharing it opens the same modal again.
+- Mon planning ▸ Calendrier: the chosen view (« Mois » or « Liste ») shows as a light key, the other one in ink.
+- On a phone, page buttons with an icon (Nouvelle activité, Nouveau matériel, Nouvel élément, Ajouter…) show the icon only.
+- Personnel: « Ajouter » becomes « Nouveau personnel », in the accent colour.
+- Message and Alerte: the « Historique SMS » link is gone (the menu keeps it).
+- Actualités: « Afficher les messages expirés » becomes « Messages expirés »; « Nouvelle consigne » and « Nouvelle actualité » use the accent colour; writing a message opens under the Actualités address and uses the full width.
+- Éléments facturables: a row opens its edit window, which holds « Supprimer »; the row buttons (modifier, dupliquer, supprimer) are gone.
+- Sections: the « Organigramme » button is gone; Organigramme: the « Gérer les sections » button is gone.
+- Paramétrage: vehicle types show their icon; the help texts of custom fields and competence hierarchies and the « Voir les compétences » and « Icônes de grades » buttons are gone.
+- Véhicule: « Modifier », « Retour » and « Voir la fiche » sit in the page bar, top right.
+- Main courante: no red margin line on a phone; activity main courante: handwritten comments are readable in Nuit.
+- Tableau de bord: the agenda sits on the wall calendar sheet; « Véhicules » lists « Emprunts (clé sortie) »; « Mon profil » is tighter.
+- Mes préférences ▸ Double authentification: flat sections, no « À propos » card.
+- Activité ▸ Remplacement: « Demander un remplacement » opens the request slip in a window over the desk (no page inside the desk any more); once sent, the desk stays on Remplacement.
+- Planning des permanences ▸ Mois: a name dropped on « Garde de jour » or « Garde de nuit » joins that garde; the « Nouvelle astreinte » form is gone (drop a name on a day instead).
+- Absence form: full width; cotisation window: fields stacked on a phone.
+- Documents: the sharing window of a folder has its own address and opens filled.
+- Mes préférences ▸ Sécurité: the current password is always asked, first login included.
 - Installed version is now the single source of truth stored in the database
   (`configuration` row `version`, stamped by the baseline migration), overlaying
   `config('brigade.version')` at boot.

@@ -31,7 +31,7 @@ use Illuminate\Support\Facades\DB;
 class VehicleKeyController extends Controller
 {
     /**
-     * POST /vehicles/{vehicule}/key {out: bool}. Anyone who sees the vehicle
+     * POST /logistics/vehicles/{vehicule}/key {out: bool}. Anyone who sees the vehicle
      * list of the vehicle's section (route permission 42); the move is kept
      * with the member's name.
      */

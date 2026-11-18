@@ -49,12 +49,9 @@ class AccountController extends Controller
         $new1 = (string) $request->input('new1', '');
         $new2 = (string) $request->input('new2', '');
         $current = (string) $request->input('current', '');
-        $isFirstLogin = ((int) ($user->P_NB_CONNECT ?? 0)) <= 1;
-
-        if (! $isFirstLogin) {
-            if (! $this->authService->verifyPassword($current, (string) $user->P_MDP)) {
-                return back()->withErrors(['current' => __('Le mot de passe actuel est incorrect.')]);
-            }
+        // Always asked, first login included: whoever holds an open session must not change it alone.
+        if (! $this->authService->verifyPassword($current, (string) $user->P_MDP)) {
+            return back()->withErrors(['current' => __('Le mot de passe actuel est incorrect.')]);
         }
 
         if ($new1 !== $new2) {

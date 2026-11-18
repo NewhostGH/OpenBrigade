@@ -32,7 +32,7 @@ return [
     'title_board' => 'Tableau de garde',
     'board_hint_drag' => 'Glissez un aimant sur une place, ou touchez-le puis touchez la place.',
     'board_hint_week' => 'Glissez un membre sur un créneau ; ramenez-le dans la liste pour le retirer.',
-    'board_hint_month' => 'Glissez un membre ou une astreinte sur un jour ; ramenez-la dans la liste pour la retirer.',
+    'board_hint_month' => 'Glissez un membre sur un jour pour une astreinte, ou sur « Garde de jour » / « Garde de nuit » pour la garde ; ramenez-le dans la liste pour le retirer.',
     'board_vehicle_pick' => 'Engin affiché',
     'board_post' => 'Poste',
     'board_pool' => 'Disponibles',

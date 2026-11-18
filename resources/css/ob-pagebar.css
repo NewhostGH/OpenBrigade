@@ -21,6 +21,24 @@
         margin-left: auto;
     }
 
+    /* Phone: a page command with an icon shows the icon only (R31). The text stays in the
+       accessible name: it is shrunk to nothing, not removed. */
+    @container main (width < 576px) {
+        .ob-pagebar-actions > :where(a.btn, button.btn):has(> i.fas) {
+            font-size: 0;
+            gap: 0;
+        }
+
+        .ob-pagebar-actions > :where(a.btn, button.btn):has(> i.fas) > :where(i.fas) {
+            font-size: 0.875rem;
+            margin: 0;
+        }
+
+        .ob-pagebar-actions > :where(a.btn, button.btn):has(> i.fas) > :where(span) {
+            font-size: 0;
+        }
+    }
+
     .ob-pagebar-actions:not(:has(*)) {
         display: none;
     }

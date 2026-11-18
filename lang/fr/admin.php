@@ -874,7 +874,6 @@ return [
             'tile_desc' => 'Informations supplémentaires sur les fiches (personnel…)',
             'new_title' => 'Nouveau champ personnalisé',
             'list_title' => 'Champs personnalisés (:count)',
-            'intro' => 'Ces champs s\'ajoutent aux fiches du type d\'objet choisi, carte « Champs personnalisés ». Pour le personnel, les responsables les voient et les modifient toujours ; les options « visible » et « modifiable » règlent ce que le membre peut faire sur sa propre fiche.',
             'col_entity' => 'Objet',
             'entity_personnel' => 'Personnel',
             'col_order' => 'Ordre',
@@ -926,6 +925,7 @@ return [
 
         // Types de véhicule
         'vehicle_type' => [
+            'col_icon' => 'Icône',
             'title' => 'Types de véhicule',
             'new_title' => 'Nouveau type de véhicule',
             'list_title' => 'Types de véhicule (:count)',
@@ -975,7 +975,6 @@ return [
             'new_title' => 'Nouveau type de compétence',
             'list_title' => 'Types de compétence (:count)',
             'col_skills' => 'Compétences',
-            'see_skills' => 'Voir les compétences',
             'ph_name' => 'Ex: Premiers secours',
             'delete_confirm' => 'Supprimer :name ?',
             'empty' => 'Aucun type de compétence.',
@@ -984,7 +983,6 @@ return [
         // Hiérarchies de compétences
         'competence_hierarchy' => [
             'title' => 'Hiérarchies de compétences',
-            'intro' => 'Regroupe des compétences par niveaux croissants pour masquer les niveaux inférieurs sur les activités et prolonger automatiquement leurs dates d\'expiration.',
             'new_title' => 'Nouvelle hiérarchie',
             'list_title' => 'Hiérarchies (:count)',
             'col_hide' => 'Masquer',
@@ -1077,7 +1075,6 @@ return [
             'col_grades' => 'Grades',
             'col_active' => 'Active',
             'active_hint' => 'Décochez pour masquer cette catégorie (et ses grades) du formulaire de fiche personnel : utile par exemple pour ne pas proposer de grades militaires dans une structure hospitalière. Les grades existants restent intacts et gérables ici.',
-            'see_grades' => 'Icônes de grades',
             'ph_desc' => 'Officiers',
             'delete_confirm' => 'Supprimer :code ?',
             'empty' => 'Aucune catégorie de grade.',

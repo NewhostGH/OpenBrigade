@@ -356,6 +356,17 @@
         font-weight: 600;
     }
 
+    /* Agenda widget: the wall calendar sheet, narrower margins. */
+    .ob-wallcal.ob-wallcal-compact {
+        padding: 1.4rem 0.5rem 0.5rem;
+    }
+
+    /* Tight lines: the card holds four short facts, not paragraphs (R47). */
+    .ob-dash-welcome-info > p {
+        margin-bottom: 0.1rem;
+        line-height: 1.3;
+    }
+
     .ob-dash-missing-fields {
         margin-top: 0.75rem;
         padding: 0.6rem 0.75rem;

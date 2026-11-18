@@ -1,7 +1,10 @@
-{{-- Replacement requests still waiting, above the request form (embedded page). --}}
+{{-- Replacement requests still waiting; « Demander un remplacement » opens the request slip in a modal (event/show, #replacementModal). --}}
 <div id="section-remplacements" class="ob-widget-card mb-3">
     <div class="ob-widget-card-header">
-        <div class="ob-widget-card-title"><i class="fas fa-hourglass-half"></i> {{ __('event.desk_replacement_waiting') }}</div>
+        <div class="ob-widget-card-title"><i class="fas fa-hourglass-half" aria-hidden="true"></i> {{ __('event.desk_replacement_waiting') }}</div>
+        <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#replacementModal" data-ob-url="add=replacement">
+            <i class="fas fa-exchange-alt me-1" aria-hidden="true"></i><span>{{ __('replacement.new') }}</span>
+        </button>
     </div>
     <div class="ob-widget-card-body p-0">
         @if (($deskReplacements ?? collect())->isEmpty())

@@ -17,6 +17,7 @@ function orgStubNav(): void
     $nav = Mockery::mock(NavigationService::class);
     $nav->shouldReceive('getNavGroups')->andReturn([]);
     $nav->shouldReceive('getPinnedShortcuts')->andReturn([]);
+    $nav->shouldReceive('groupUrl')->andReturn(route('organization.org-chart'));
     app()->instance(NavigationService::class, $nav);
 }
 
@@ -93,7 +94,7 @@ test('sections list renders the organization.sections view', function () {
 });
 
 test('cartographie renders the organization.map view', function () {
-    orgStubView('map', 'organization.map', ['departments' => [], 'outside' => 0]);
+    orgStubView('map', 'organization.map', ['markers' => [], 'outside' => 0]);
     $this->actingAs(orgFakeUser())->get('/organization/map')
         ->assertOk()->assertViewIs('organization.map');
 });

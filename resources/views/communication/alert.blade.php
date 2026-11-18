@@ -21,9 +21,6 @@
         <header class="ob-sign-head">
             <span class="ob-sign-icon"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i></span>
             <span class="ob-sign-title">{{ __('message.alert_kicker') }}</span>
-            @if ($canSms)
-                <a href="{{ route('communication.sms-history') }}" class="ob-sign-link"><i class="fas fa-history me-1" aria-hidden="true"></i>{{ __('message.compose_sms_history') }}</a>
-            @endif
         </header>
         <div class="ob-sign-stripe" aria-hidden="true"></div>
         <div class="ob-sign-body">

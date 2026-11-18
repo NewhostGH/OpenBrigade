@@ -57,13 +57,10 @@ class BillableElementController extends Controller
                 'value' => fn ($e) => '<span class="ob-price">'.e(number_format($e->EF_PRICE, 2, ',', ' ').' '.$currency).'</span>',
                 'exportValue' => fn ($e) => number_format($e->EF_PRICE, 2, ',', '')],
         ];
-        $actions = ['key' => 'actions', 'label' => '', 'type' => 'html', 'alwaysVisible' => true, 'exportable' => false,
-            'value' => fn ($e) => view('billable-element._row-actions', ['e' => $e])->render()];
-
         array_unshift($all, ['key' => 'section', 'sortField' => 'section', 'label' => __('billable_element.col_section'), 'type' => 'text',
             'value' => fn ($e) => data_get($e, 'section.S_CODE', __('common.empty_value'))]);
 
-        return [...$this->shownColumns($list, $all), $actions];
+        return $this->shownColumns($list, $all);
     }
 
     public function store(SaveBillableElementRequest $request): RedirectResponse

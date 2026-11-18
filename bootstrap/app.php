@@ -6,6 +6,7 @@ use App\Http\Middleware\AuditRequests;
 use App\Http\Middleware\EmbedMode;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\MaintenanceMode;
+use App\Http\Middleware\RedirectToTab;
 use App\Http\Middleware\RequireApiToken;
 use App\Http\Middleware\RequireAuthSetup;
 use App\Http\Middleware\RequireCharterAcceptance;
@@ -47,6 +48,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'feature' => RequireFeature::class,
             'user.active' => EnsureUserIsActive::class,
             'api.token' => RequireApiToken::class,
+            'tab-of' => RedirectToTab::class,
         ]);
 
         // Automatically applied to all auth-guarded web routes

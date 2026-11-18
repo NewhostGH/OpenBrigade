@@ -70,8 +70,8 @@ it('audits state-changing requests but ignores reads', function () {
     $mw = new AuditRequests;
     $next = fn ($req) => new Response('ok', 200);
 
-    $mw->handle(Request::create('/events/5', 'DELETE'), $next);
-    $mw->handle(Request::create('/events', 'GET'), $next);
+    $mw->handle(Request::create('/operations/events/5', 'DELETE'), $next);
+    $mw->handle(Request::create('/operations/events', 'GET'), $next);
 
     $rows = ObLogEntry::query()->where('channel', 'audit')->get();
 
@@ -82,7 +82,7 @@ it('audits state-changing requests but ignores reads', function () {
 
 it('flags failed state-changing requests at warning level', function () {
     $mw = new AuditRequests;
-    $mw->handle(Request::create('/events', 'POST'), fn ($req) => new Response('nope', 422));
+    $mw->handle(Request::create('/operations/events', 'POST'), fn ($req) => new Response('nope', 422));
 
     expect(ObLogEntry::query()->first()->level)->toBe('warning');
 });

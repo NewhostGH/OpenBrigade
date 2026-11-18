@@ -27,11 +27,6 @@
     :deletable="fn ($t) => $t->NB_POSTES == 0"
     :confirm="fn ($t) => __('admin.references.team.delete_confirm', ['name' => $t->EQ_NOM])"
     :labels="['new' => __('admin.references.team.new_title'), 'empty' => __('admin.references.team.empty')]">
-    <x-slot:extra>
-        <a href="{{ route('admin.references.position') }}" class="btn btn-sm btn-light">
-            <i class="fas fa-list me-1" aria-hidden="true"></i> {{ __('admin.references.team.see_skills') }}
-        </a>
-    </x-slot:extra>
 </x-ob-ref-crud>
 
 @endsection

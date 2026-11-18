@@ -41,19 +41,19 @@ beforeEach(function () {
 });
 
 test('unauthenticated users are redirected from the timesheet to login', function () {
-    $this->get('/timesheet')->assertRedirect('/login');
+    $this->get('/planning/timesheet')->assertRedirect('/login');
 });
 
 test('the timesheet routes are registered', function () {
-    expect(route('timesheet.index'))->toContain('/timesheet');
-    expect(route('timesheet.save'))->toContain('/timesheet');
-    expect(route('timesheet.submit'))->toContain('/timesheet/submit');
-    expect(route('timesheet.decide'))->toContain('/timesheet/decide');
-    expect(route('timesheet.print'))->toContain('/timesheet/print');
+    expect(route('timesheet.index'))->toContain('/planning/timesheet');
+    expect(route('timesheet.save'))->toContain('/planning/timesheet');
+    expect(route('timesheet.submit'))->toContain('/planning/timesheet/submit');
+    expect(route('timesheet.decide'))->toContain('/planning/timesheet/decide');
+    expect(route('timesheet.print'))->toContain('/planning/timesheet/print');
 });
 
 test('unauthenticated users are redirected from the timesheet save to login', function () {
-    $this->post('/timesheet')->assertRedirect('/login');
+    $this->post('/planning/timesheet')->assertRedirect('/login');
 });
 
 test('authenticated users see the weekly timesheet grid', function () {
@@ -88,7 +88,7 @@ test('authenticated users see the weekly timesheet grid', function () {
         return $ctrl;
     });
 
-    $this->actingAs(tsFakeUser())->get('/timesheet')
+    $this->actingAs(tsFakeUser())->get('/planning/timesheet')
         ->assertStatus(200)
         ->assertViewIs('timesheet.index')
         ->assertSee('MARTIN Lea')

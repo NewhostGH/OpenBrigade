@@ -70,11 +70,7 @@
                 </div>
             </div>
 
-            <p class="ob-book-note">{{ __('message.compose_limits', ['mail' => $limits['mail'], 'sms' => $limits['sms']]) }}
-                @if ($canSms)
-                    <a href="{{ route('communication.sms-history') }}"><i class="fas fa-history ms-2 me-1" aria-hidden="true"></i>{{ __('message.compose_sms_history') }}</a>
-                @endif
-            </p>
+            <p class="ob-book-note">{{ __('message.compose_limits', ['mail' => $limits['mail'], 'sms' => $limits['sms']]) }}</p>
             <footer class="ob-book-pagefoot"><span class="ob-book-folio">1</span><small>{{ config('app.name') }} · {{ now()->format('d/m/Y') }}</small></footer>
         </section>
 

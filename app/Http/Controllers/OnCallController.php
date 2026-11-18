@@ -18,7 +18,6 @@
 namespace App\Http\Controllers;
 
 use App\Services\OnCallService;
-use App\Services\SectionScopeService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,17 +33,6 @@ use stdClass;
 class OnCallController extends Controller
 {
     public function __construct(private readonly OnCallService $onCall) {}
-
-    public function create(Request $request): View
-    {
-        $sections = $this->onCall->sections($request->user());
-        abort_if($sections->isEmpty(), 403);
-        $start = $request->filled('date') && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $request->query('date')) ? (string) $request->query('date') : now()->toDateString();
-
-        return view('duty.on-call-form', $this->formData(null, $sections) + [
-            'defaults' => ['S_ID' => app(SectionScopeService::class)->defaultSectionId(), 'AS_DEBUT' => $start.'T08:00', 'AS_FIN' => Carbon::parse($start)->addDay()->format('Y-m-d').'T08:00'],
-        ]);
-    }
 
     public function store(Request $request): RedirectResponse
     {

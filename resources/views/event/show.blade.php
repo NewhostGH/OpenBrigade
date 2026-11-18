@@ -151,6 +151,23 @@
      MODALS
 ════════════════════════════════════════════════════════════════════════════ --}}
 
+{{-- Remplacement: the request slip of Remplacements ▸ Nouvelle demande, loaded when the modal opens (js/ob-replacement.js). --}}
+@if ($canAskReplacement ?? false)
+<div class="modal fade" id="replacementModal" tabindex="-1" aria-labelledby="replacementModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-fullscreen-md-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="replacementModalTitle"><i class="fas fa-exchange-alt me-2" aria-hidden="true"></i>{{ __('replacement.new') }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('common.close') }}"></button>
+            </div>
+            <div class="modal-body" data-replacement-modal data-replacement-src="{{ route('replacement.create', ['event' => $event->E_CODE, 'fragment' => 1]) }}">
+                <p class="ob-widget-empty mb-0">{{ __('common.loading') }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+@endif
+
 {{-- Main courante modals --}}
 @if(auth()->user()->hasPermission(15))
 
@@ -1025,7 +1042,7 @@
 @endsection
 
 @push('scripts')
-<script>window.EVT_SHOW_CONFIG = { participantsUrl: @json(url('/events/' . $event->E_CODE . '/participants')), equipesUrl: @json(url('/events/' . $event->E_CODE . '/teams')) };</script>
+<script>window.EVT_SHOW_CONFIG = { participantsUrl: @json(url('/operations/events/' . $event->E_CODE . '/participants')), equipesUrl: @json(url('/operations/events/' . $event->E_CODE . '/teams')) };</script>
 @vite(['resources/js/ob-event-show.js', 'resources/js/ob-pdf-attestation.js', 'resources/js/ob-mini-map.js'])
 @if(auth()->user()->hasPermission(15))
 <script>
@@ -1039,7 +1056,7 @@ function openEditLogModal(log) {
     document.getElementById('editLogComment').value  = log.EL_COMMENTAIRE ?? '';
     document.getElementById('editLogImportant').checked = !!parseInt(log.EL_IMPORTANT);
     document.getElementById('editLogForm').action =
-        '{{ url('/events') }}/' + {{ json_encode($event->E_CODE) }} + '/log/' + log.EL_ID;
+        '{{ url('/operations/events') }}/' + {{ json_encode($event->E_CODE) }} + '/log/' + log.EL_ID;
     new bootstrap.Modal(document.getElementById('editLogModal')).show();
 }
 </script>

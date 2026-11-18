@@ -25,7 +25,7 @@
         :show-select="true"
         select-id-field="R_ID"
         table-id="remplacementTable"
-        row-url-pattern="/replacements/{R_ID}"
+        row-url-pattern="/planning/replacements/{R_ID}"
     />
     <x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'remplacementTable'])</x-slot:actions>
     <x-slot:pagination>{{ $items->links() }}</x-slot:pagination>

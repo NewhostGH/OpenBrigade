@@ -219,7 +219,7 @@
         text-transform: uppercase;
     }
 
-    .ob-desk-pane-log :where(.table tbody td:nth-child(3) .text-muted) {
+    .ob-desk-pane-log :where(.table tbody td:nth-child(3) .ob-log-comment) {
         color: var(--ob-print-ink);
         font-family: "Caveat Variable", cursive;
         font-size: 1.15rem;

@@ -267,7 +267,7 @@ test('a month parameter keeps its month even on the 31st', function () {
     /** @var User&MockInterface $user */
     $user = Mockery::mock(User::class)->makePartial();
     $user->shouldReceive('hasPermissionInSection')->andReturn(true);
-    $request = Request::create('/duty/roster', 'GET', ['type' => 7, 'month' => '2026-11']);
+    $request = Request::create('/operations/duty/roster', 'GET', ['type' => 7, 'month' => '2026-11']);
     $request->setUserResolver(fn () => $user);
 
     $view = app(DutyRosterController::class)->index($request);

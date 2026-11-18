@@ -9,7 +9,6 @@
     $yesNo = ['oui' => [__('list_search.yes'), 'ob-badge-pres'], 'non' => [__('list_search.no'), 'ob-badge-archive']];
 @endphp
 
-<p class="text-muted small mx-3 mt-3 mb-0">{{ __($ct.'intro') }}</p>
 
 <x-ob-ref-crud id="chTable"
     :title="__($ct.'title')"

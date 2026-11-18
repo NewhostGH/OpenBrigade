@@ -207,6 +207,7 @@ return [
 
     'vehicles' => [
         'title' => 'Véhicules',
+        'borrowed' => 'Emprunts (clé sortie)',
     ],
 
     'napkin' => [

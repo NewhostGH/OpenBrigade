@@ -22,9 +22,9 @@
         :items="$items"
         storage-key="companyColsV3"
         :current-order="request('sort')"
-        row-url-pattern="/companies/{C_ID}"
+        row-url-pattern="/clients/companies/{C_ID}"
         :row-actions="[
-            ['url' => '/companies/{C_ID}', 'icon' => 'fas fa-edit', 'title' => __('company.action_edit')],
+            ['url' => '/clients/companies/{C_ID}', 'icon' => 'fas fa-edit', 'title' => __('company.action_edit')],
         ]"
         :show-select="true"
         select-id-field="C_ID"

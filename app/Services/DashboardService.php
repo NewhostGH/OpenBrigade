@@ -6,6 +6,7 @@ use App\Models\Personnel;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class DashboardService
 {
@@ -513,6 +514,15 @@ class DashboardService
         $nb = (clone $base)->where('vp.VP_OPERATIONNEL', '<', 2)->count();
         if ($nb) {
             $items[] = ['label' => 'Véhicules indisponibles', 'sub' => '', 'count' => $nb, 'level' => 'danger', 'url' => $vehiculeUrl];
+        }
+
+        // Borrowed: the key is off the key board (VehicleKeyService), until it is hung back.
+        if (Schema::hasTable('ob_vehicle_checkout')) {
+            $nb = DB::table('ob_vehicle_checkout as c')->join('vehicule as v', 'v.V_ID', '=', 'c.vehicle_id')
+                ->whereIn('v.S_ID', $family)->whereNull('c.returned_at')->count();
+            if ($nb) {
+                $items[] = ['label' => __('dashboard.vehicles.borrowed'), 'sub' => '', 'count' => $nb, 'level' => 'info', 'url' => $vehiculeUrl];
+            }
         }
 
         // Expired insurance

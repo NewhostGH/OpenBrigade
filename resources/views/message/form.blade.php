@@ -5,11 +5,11 @@
 @section('content')
 
 <x-ob-breadcrumb :items="[
-    ['label' => __('message.breadcrumb'), 'url' => route('message.index', ['category' => $kind])],
+    ['label' => __('message.breadcrumb'), 'url' => route('news.index', ['tab' => $kind])],
     ['label' => $message ? __('message.board_edit') : __('message.board_new_' . $kind)],
 ]"/>
 
-<div class="mx-3 mt-3" style="max-width:820px;">
+<div class="mx-3 mt-3">
     <x-ob-card :title="$message ? __('message.board_edit') : __('message.board_new_' . $kind)" icon="{{ $kind === 'consigne' ? 'clipboard-list' : 'newspaper' }}" body-class="p-3">
         @if (! $message && $sections === [])
             <p class="text-muted mb-0">{{ __('message.board_no_section') }}</p>
@@ -81,7 +81,7 @@
                     @endif
                 </div>
                 <div class="d-flex justify-content-end gap-2 mt-3">
-                    <a href="{{ route('message.index', ['category' => $kind]) }}" class="btn btn-sm btn-outline-secondary">{{ __('common.cancel') }}</a>
+                    <a href="{{ route('news.index', ['tab' => $kind]) }}" class="btn btn-sm btn-outline-secondary">{{ __('common.cancel') }}</a>
                     <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-save me-1"></i>{{ __('common.save') }}</button>
                 </div>
             </form>

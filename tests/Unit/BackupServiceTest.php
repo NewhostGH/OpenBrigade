@@ -31,9 +31,9 @@ it('maps stored files to their storage/app archive paths', function () {
 
 it('excludes the backups directory from the archive', function () {
     $root = storage_path('app/backup_test_'.uniqid());
-    @mkdir($root.'/photos', 0777, true);
+    @mkdir($root.'/documents/photos', 0777, true);
     @mkdir($root.'/backups', 0777, true);
-    file_put_contents($root.'/photos/keep.jpg', 'x');
+    file_put_contents($root.'/documents/photos/keep.jpg', 'x');
     file_put_contents($root.'/backups/old.zip', 'should-not-be-archived');
 
     try {
@@ -41,7 +41,7 @@ it('excludes the backups directory from the archive', function () {
         $names = array_values($entries);
 
         expect($names)->toHaveCount(1)
-            ->and($names[0])->toEndWith('/photos/keep.jpg');
+            ->and($names[0])->toEndWith('/documents/photos/keep.jpg');
         expect(implode('|', $names))->not->toContain('old.zip');
     } finally {
         exec('rm -rf '.escapeshellarg($root));

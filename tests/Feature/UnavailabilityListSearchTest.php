@@ -82,23 +82,23 @@ afterEach(function () {
 });
 
 test('the list shows the list search, the pending absences and their actions', function () {
-    $this->get('/unavailability')->assertOk()->assertViewIs('unavailability.index')
+    $this->get('/planning/absences')->assertOk()->assertViewIs('unavailability.index')
         ->assertSee('data-ob-ls="unavailability"', false)
         ->assertSee('Test MOI')->assertDontSee('Paul DURAND')
         ->assertSee(__('unavailability.state_pending'));
 });
 
 test('criteria narrow the list; « Ma section » and « En attente » by default', function () {
-    $this->get('/unavailability?'.http_build_query(['c' => [['f' => 'type', 'o' => 'is', 'v' => 'MAL']]]))
+    $this->get('/planning/absences?'.http_build_query(['c' => [['f' => 'type', 'o' => 'is', 'v' => 'MAL']]]))
         ->assertOk()->assertSee('Paul DURAND')->assertDontSee('Test MOI');
-    $this->get('/unavailability?'.http_build_query(['c' => [['f' => 'concerne', 'o' => 'is', 'v' => 'mine']]]))
+    $this->get('/planning/absences?'.http_build_query(['c' => [['f' => 'concerne', 'o' => 'is', 'v' => 'mine']]]))
         ->assertOk()->assertSee('Test MOI')->assertDontSee('Paul DURAND');
 });
 
 test('the CSV export follows the search and the shown columns', function () {
-    $this->post(route('list-search.columns', 'unavailability'), ['order' => ['personnel', 'commentaire'], 'show' => ['personnel', 'commentaire'], 'back' => '/unavailability']);
+    $this->post(route('list-search.columns', 'unavailability'), ['order' => ['personnel', 'commentaire'], 'show' => ['personnel', 'commentaire'], 'back' => '/planning/absences']);
 
-    $csv = $this->get('/unavailability/export/csv?'.http_build_query(['c' => [['f' => 'commentaire', 'o' => 'contains', 'v' => 'grip']]]))
+    $csv = $this->get('/planning/absences/export/csv?'.http_build_query(['c' => [['f' => 'commentaire', 'o' => 'contains', 'v' => 'grip']]]))
         ->assertOk()->streamedContent();
 
     expect($csv)->toContain('Paul DURAND')->toContain('Grippe');
@@ -110,7 +110,7 @@ test('with no criteria the list stays within the visible sections', function () 
     DB::table('indisponibilite')->insert(['I_CODE' => 3, 'P_ID' => 9, 'TI_CODE' => 'CP', 'I_DEBUT' => now()->addDay()->toDateString(),
         'I_FIN' => now()->addDay()->toDateString(), 'I_STATUS' => 'ATT']);
 
-    $this->get('/unavailability?cs=1')->assertOk()
+    $this->get('/planning/absences?cs=1')->assertOk()
         ->assertSee('Test MOI')->assertSee('Paul DURAND')->assertDontSee('AILLEURS');
 });
 
@@ -118,11 +118,11 @@ test('mass actions: refuse others’ absences only, cancel keeps them as « Annu
     Schema::table('indisponibilite', fn ($t) => $t->integer('I_STATUS_BY')->nullable());
 
     // I_CODE 1 is the user's own (P_ID 7): never decided by themselves.
-    $this->post(route('list-search.bulk', 'unavailability'), ['bulk' => 'update', 'ids' => [1, 2], 'field' => 'decision', 'value' => ['decision' => 'reject'], 'back' => '/unavailability'])
+    $this->post(route('list-search.bulk', 'unavailability'), ['bulk' => 'update', 'ids' => [1, 2], 'field' => 'decision', 'value' => ['decision' => 'reject'], 'back' => '/planning/absences'])
         ->assertSessionHas('success', trans_choice('components.bulk_updated', 1, ['count' => 1]));
     expect(DB::table('indisponibilite')->orderBy('I_CODE')->pluck('I_STATUS')->all())->toBe(['ATT', 'REF']);
 
-    $this->post(route('list-search.bulk', 'unavailability'), ['bulk' => 'delete', 'ids' => [1], 'back' => '/unavailability'])
+    $this->post(route('list-search.bulk', 'unavailability'), ['bulk' => 'delete', 'ids' => [1], 'back' => '/planning/absences'])
         ->assertSessionHas('success', trans_choice('unavailability.bulk_cancel_done', 1, ['count' => 1]));
     expect(DB::table('indisponibilite')->where('I_CODE', 1)->value('I_STATUS'))->toBe('ANN')
         ->and(DB::table('indisponibilite')->count())->toBe(2);

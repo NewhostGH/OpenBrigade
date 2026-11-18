@@ -24,6 +24,7 @@ return [
     'photo_directory_empty' => 'Aucun membre ne correspond.',
     'photo_directory_search' => 'Nom ou prénom…',
     'add_title' => 'Ajouter du personnel',
+    'new' => 'Nouveau personnel',
     'print_title' => 'Imprimer',
     'cat_all' => 'Tous',
     'cat_int' => 'Sauf externes',

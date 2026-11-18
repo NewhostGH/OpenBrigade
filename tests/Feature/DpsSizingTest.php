@@ -126,5 +126,5 @@ describe('saving', function () {
 
 test('the DPS routes exist and need a login', function () {
     expect(Route::has('event.dps.preview'))->toBeTrue()->and(Route::has('event.dps.save'))->toBeTrue();
-    $this->put('/events/1/dps')->assertRedirect('/login');
+    $this->put('/operations/events/1/dps')->assertRedirect('/login');
 });

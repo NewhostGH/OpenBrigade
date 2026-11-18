@@ -18,7 +18,7 @@
         'sitac' => ($sitacAllowed ?? false) ? ['label' => __('sitac.title'), 'icon' => 'fa-map-marked-alt', 'embed' => route('event.sitac', $event->E_CODE)] : null,
         'log' => $showLog ? ['label' => __('event.tab_log'), 'icon' => 'fa-book', 'count' => $eventLog->count()] : null,
         'victimes' => ($victimsAllowed ?? false) ? ['label' => __('victim.title'), 'icon' => 'fa-user-injured', 'count' => count($deskVictims ?? []), 'embed' => route('victim.index', $event->E_CODE)] : null,
-        'remplacement' => ($canAskReplacement ?? false) ? ['label' => __('replacement.button'), 'icon' => 'fa-exchange-alt', 'count' => count($deskReplacements ?? []), 'embed' => route('replacement.create', ['event' => $event->E_CODE])] : null,
+        'remplacement' => ($canAskReplacement ?? false) ? ['label' => __('replacement.button'), 'icon' => 'fa-exchange-alt', 'count' => count($deskReplacements ?? [])] : null,
         'moyens' => ['label' => __('event.tab_moyens'), 'icon' => 'fa-key', 'count' => count($vehicules) + count($materiels)],
         'facturation' => ($billingAllowed ?? false) ? ['label' => __('billing.title'), 'icon' => 'fa-file-invoice-dollar', 'embed' => route('event.billing', $event->E_CODE)] : null,
         'renforts' => ['label' => __('event.tab_renforts'), 'icon' => 'fa-fax', 'count' => count($renforts)],

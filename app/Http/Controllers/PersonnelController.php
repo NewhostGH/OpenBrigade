@@ -2253,6 +2253,7 @@ class PersonnelController extends Controller
         $this->authorizePreferences($personnel);
 
         $tab = $this->preferenceTab($request->query('tab'), $personnel);
+        $this->requireTab($request, $tab);
         $isSelf = auth()->id() === $personnel->P_ID;
         $pid = (int) $personnel->P_ID;
         $values = $prefs->all($pid);

@@ -153,7 +153,7 @@ test('a manager gets every document, a participant only their own call-up', func
         return $user;
     };
     $call = function (User $user, string $kind, array $query = []) {
-        $request = Request::create('/events/50/documents/'.$kind, 'GET', $query);
+        $request = Request::create('/operations/events/50/documents/'.$kind, 'GET', $query);
         $request->setUserResolver(fn () => $user);
 
         return app(EventDocumentController::class)->show($request, 50, $kind);

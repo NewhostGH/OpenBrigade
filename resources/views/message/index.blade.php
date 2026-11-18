@@ -7,14 +7,14 @@
 <div class="mx-2 mx-sm-3 mt-3">
 <x-ob-pagebar :items="[['label' => __('message.breadcrumb')]]">
     @foreach($kinds as $k)
-        <a href="{{ route('message.create', ['kind' => $k]) }}" class="btn btn-sm btn-success">
-            <i class="fas fa-plus me-1" aria-hidden="true"></i> {{ __('message.board_new_' . $k) }}
+        <a href="{{ route('message.create', ['kind' => $k]) }}" class="btn btn-sm btn-primary">
+            <i class="fas fa-plus me-1" aria-hidden="true"></i><span>{{ __('message.board_new_' . $k) }}</span>
         </a>
     @endforeach
     @if($writer)
-        <a href="{{ route('message.index', ['category' => $category, 'expired' => $showExpired ? null : 1]) }}"
-           class="btn btn-sm {{ $showExpired ? 'btn-secondary' : 'btn-light' }}">
-            <i class="fas fa-history me-1" aria-hidden="true"></i> {{ __('message.board_show_expired') }}
+        <a href="{{ route('news.index', ['tab' => $category, 'expired' => $showExpired ? null : 1]) }}"
+           class="btn btn-sm {{ $showExpired ? 'btn-secondary' : 'btn-light' }}" @if ($showExpired) aria-pressed="true" @endif>
+            <i class="fas fa-history me-1" aria-hidden="true"></i><span>{{ __('message.board_show_expired') }}</span>
         </a>
     @endif
 </x-ob-pagebar>
@@ -23,7 +23,7 @@
     @foreach (['consigne' => ['clipboard-list', 'tab_consigne'], 'amicale' => ['newspaper', 'tab_amicale'], 'all' => ['th-list', 'tab_all']] as $key => [$icon, $label])
         <li class="nav-item">
             <a class="nav-link {{ $category === $key ? 'active' : '' }}" @if ($category === $key) aria-current="page" @endif
-               href="{{ route('message.index', ['category' => $key]) }}"><i class="fas fa-{{ $icon }} me-1" aria-hidden="true"></i>{{ __('message.'.$label) }}</a>
+               href="{{ route('news.index', ['tab' => $key]) }}"><i class="fas fa-{{ $icon }} me-1" aria-hidden="true"></i>{{ __('message.'.$label) }}</a>
         </li>
     @endforeach
 </ul>

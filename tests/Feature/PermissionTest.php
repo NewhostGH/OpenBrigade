@@ -96,7 +96,7 @@ beforeEach(function () {
 
 test('unauthenticated users are redirected from habilitation pages to login', function (string $path) {
     $this->get($path)->assertRedirect('/login');
-})->with(['/admin/permissions', '/my-permissions']);
+})->with(['/admin/permissions', '/account/permissions']);
 
 // ── Permission gating ────────────────────────────────────────────────────────
 
@@ -110,7 +110,7 @@ test('my-permissions is reachable by any authenticated user', function () {
         'roleId' => null, 'featuresByCategory' => collect([]), 'origins' => [], 'denied' => [],
     ]);
 
-    $this->actingAs(habFakeUser(can: false))->get('/my-permissions')->assertOk();
+    $this->actingAs(habFakeUser(can: false))->get('/account/permissions')->assertOk();
 });
 
 // ── Admin habilitations tabs ─────────────────────────────────────────────────
@@ -131,7 +131,7 @@ test('my-permissions renders the effective-rights view', function () {
         'roleId' => null, 'featuresByCategory' => collect([]), 'origins' => [], 'denied' => [],
     ]);
 
-    $this->actingAs(habFakeUser())->get('/my-permissions')
+    $this->actingAs(habFakeUser())->get('/account/permissions')
         ->assertOk()
         ->assertViewIs('my-permissions.index');
 });

@@ -99,7 +99,7 @@
 
     <x-ob-commandbar table-id="victimTable" :total="$victims->count()" :total-label="__('victim.title')" :show-sel-count="false">
         <x-ob-table :columns="$columns" :items="$victims" table-id="victimTable" storage-key="victimColsV1"
-            :current-order="$filters['order']" row-url-pattern="/victims/{VI_ID}" :empty-text="__('victim.empty')"/>
+            :current-order="$filters['order']" row-url-pattern="/operations/victims/{VI_ID}" :empty-text="__('victim.empty')"/>
     </x-ob-commandbar>
 
     {{-- Centres --}}

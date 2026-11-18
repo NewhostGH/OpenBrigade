@@ -28,8 +28,8 @@ it('keeps embed on same-site redirects, also after a form post', function () {
     $get = embedRun(Request::create('http://ob.test/events?embed=1'), new RedirectResponse('http://ob.test/events/5?tab=2#top'));
     expect($get->headers->get('Location'))->toBe('http://ob.test/events/5?tab=2&embed=1#top');
 
-    $post = embedRun(Request::create('http://ob.test/events/5', 'POST', ['_embed' => '1']), new RedirectResponse('/events/5'));
-    expect($post->headers->get('Location'))->toEndWith('/events/5?embed=1');
+    $post = embedRun(Request::create('http://ob.test/events/5', 'POST', ['_embed' => '1']), new RedirectResponse('/operations/events/5'));
+    expect($post->headers->get('Location'))->toEndWith('/operations/events/5?embed=1');
 });
 
 it('lets the login page and other sites leave the window', function () {

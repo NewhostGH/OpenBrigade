@@ -98,7 +98,7 @@ function msgStubIndex(): void
     app()->bind(MessageController::class, function () {
         $ctrl = Mockery::mock(MessageController::class)->makePartial();
         $page = new LengthAwarePaginator([], 0, 20);
-        $page->setPath('/messages');
+        $page->setPath('/communication/news');
         $ctrl->shouldReceive('index')->andReturn(
             view('message.index', [
                 'items' => $page,
@@ -193,30 +193,30 @@ test('uploading a document is forbidden without library rights', function () {
 
 // ── Messages ─────────────────────────────────────────────────────────────────
 
-test('unauthenticated users are redirected from /messages to login', function () {
-    $this->get('/messages')->assertRedirect('/login');
+test('unauthenticated users are redirected from /communication/news to login', function () {
+    $this->get('/communication/news')->assertRedirect('/login');
 });
 
-test('legacy message.php redirects to message.index preserving category', function () {
+test('legacy message.php redirects to news.index preserving category', function () {
     $this->actingAs(docMsgFakeUser())
         ->get('/legacy/message.php?catmessage=amicale')
-        ->assertRedirect(route('message.index', ['category' => 'amicale']));
+        ->assertRedirect(route('news.index', ['tab' => 'amicale']));
 });
 
 test('legacy message.php without category defaults to consigne', function () {
     $this->actingAs(docMsgFakeUser())
         ->get('/legacy/message.php')
-        ->assertRedirect(route('message.index', ['category' => 'consigne']));
+        ->assertRedirect(route('news.index', ['tab' => 'consigne']));
 });
 
 test('authenticated users can access the message board', function () {
     msgStubIndex();
-    $this->actingAs(docMsgFakeUser())->get('/messages')->assertStatus(200);
+    $this->actingAs(docMsgFakeUser())->get('/communication/news?tab=consigne')->assertStatus(200);
 });
 
 test('message board renders the message.index view', function () {
     msgStubIndex();
-    $this->actingAs(docMsgFakeUser())->get('/messages')->assertViewIs('message.index');
+    $this->actingAs(docMsgFakeUser())->get('/communication/news?tab=consigne')->assertViewIs('message.index');
 });
 
 afterEach(function () {

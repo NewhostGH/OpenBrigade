@@ -277,6 +277,7 @@ document.addEventListener('DOMContentLoaded', function () {
         link.addEventListener('click', function (e) {
             e.preventDefault();
             aclFrame.src = link.getAttribute('href');
+            aclModalEl.obOpener = link; // its URL: #?share=folder-<id> (js/ob-url-state.js)
             bootstrap.Modal.getOrCreateInstance(aclModalEl).show();
         });
     });

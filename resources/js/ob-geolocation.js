@@ -72,7 +72,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const cfg = JSON.parse(mapEl.dataset.config || 'null') || {};
     let center = cfg.center || [46.5, 2.5]; // centre of France
     let zoom = cfg.zoom || 6;
-    if (markers.length > 0) {
+    const world = mapEl.hasAttribute('data-world');
+    if (world) {
+        center = [20, 0];
+        zoom = 2;
+    } else if (markers.length > 0) {
         center = [markers[0].lat, markers[0].lng];
         zoom = cfg.zoomFit || 8;
     }
@@ -86,7 +90,9 @@ document.addEventListener('DOMContentLoaded', () => {
             .addTo(map).bindPopup(popup(m, mapEl));
     });
 
-    if (markers.length > 1) {
+    if (world) import('./ob-world-outlines.js').then((m) => m.drawOutlines(L, map, markers));
+
+    if (!world && markers.length > 1) {
         map.fitBounds(L.latLngBounds(markers.map((m) => [m.lat, m.lng])), { padding: [30, 30] });
     }
 });

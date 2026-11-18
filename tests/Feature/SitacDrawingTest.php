@@ -62,17 +62,17 @@ function drawingViewer(): User
 
 test('a chief draws a point, a line, a closed area and a text; the board lists them, not the legacy flags', function () {
     $this->actingAs(drawingChief());
-    $point = $this->postJson('/events/1/sitac/features', ['kind' => 'point', 'geometry' => ['type' => 'Point', 'coordinates' => [4.89, 44.93]], 'label' => '  PC  ', 'style' => ['color' => 'blue', 'size' => 9]])
+    $point = $this->postJson('/operations/events/1/sitac/features', ['kind' => 'point', 'geometry' => ['type' => 'Point', 'coordinates' => [4.89, 44.93]], 'label' => '  PC  ', 'style' => ['color' => 'blue', 'size' => 9]])
         ->assertCreated()->json();
-    $this->postJson('/events/1/sitac/features', ['kind' => 'line', 'geometry' => ['type' => 'LineString', 'coordinates' => [[4.8, 44.9], [4.81, 44.91]]], 'style' => ['color' => 'red', 'width' => 40]])->assertCreated();
-    $area = $this->postJson('/events/1/sitac/features', ['kind' => 'area', 'geometry' => ['type' => 'Polygon', 'coordinates' => [[[4.8, 44.9], [4.82, 44.9], [4.82, 44.92]]]]])->assertCreated()->json();
-    $this->postJson('/events/1/sitac/features', ['kind' => 'text', 'label' => 'Secteur 1', 'geometry' => ['type' => 'Point', 'coordinates' => [4.85, 44.95]], 'style' => ['rotation' => -30]])->assertCreated();
+    $this->postJson('/operations/events/1/sitac/features', ['kind' => 'line', 'geometry' => ['type' => 'LineString', 'coordinates' => [[4.8, 44.9], [4.81, 44.91]]], 'style' => ['color' => 'red', 'width' => 40]])->assertCreated();
+    $area = $this->postJson('/operations/events/1/sitac/features', ['kind' => 'area', 'geometry' => ['type' => 'Polygon', 'coordinates' => [[[4.8, 44.9], [4.82, 44.9], [4.82, 44.92]]]]])->assertCreated()->json();
+    $this->postJson('/operations/events/1/sitac/features', ['kind' => 'text', 'label' => 'Secteur 1', 'geometry' => ['type' => 'Point', 'coordinates' => [4.85, 44.95]], 'style' => ['rotation' => -30]])->assertCreated();
 
     expect($point['label'])->toBe('PC')->and($point['style'])->toBe(['color' => 'blue', 'size' => 3])
         ->and($area['geometry']['coordinates'][0])->toHaveCount(4)
         ->and($area['geometry']['coordinates'][0][3])->toBe([4.8, 44.9]);
 
-    $board = $this->getJson('/events/1/sitac/board')->assertOk()->json();
+    $board = $this->getJson('/operations/events/1/sitac/board')->assertOk()->json();
     expect(collect($board['features'])->pluck('kind')->all())->toBe(['point', 'line', 'area', 'text'])
         ->and($board['features'][1]['style']['width'])->toBe(12)
         ->and($board['features'][3]['style']['rotation'])->toBe(330)
@@ -90,36 +90,36 @@ test('bad drawings are refused', function () {
         ['kind' => 'point', 'geometry' => ['type' => 'Point', 'coordinates' => [4.8, 44.9]], 'style' => ['color' => 'url(javascript:x)']],
         ['kind' => 'point', 'geometry' => ['type' => 'Point', 'coordinates' => [4.8, 44.9]], 'symbol' => '<svg>'],
     ] as $bad) {
-        $this->postJson('/events/1/sitac/features', $bad)->assertUnprocessable();
+        $this->postJson('/operations/events/1/sitac/features', $bad)->assertUnprocessable();
     }
     expect(SitacFeature::query()->count())->toBe(0);
 });
 
 test('a feature is edited, deleted and brought back (undo); a viewer may only look', function () {
     $this->actingAs(drawingChief());
-    $id = $this->postJson('/events/1/sitac/features', ['kind' => 'point', 'geometry' => ['type' => 'Point', 'coordinates' => [4.89, 44.93]]])->json('id');
+    $id = $this->postJson('/operations/events/1/sitac/features', ['kind' => 'point', 'geometry' => ['type' => 'Point', 'coordinates' => [4.89, 44.93]]])->json('id');
 
-    $this->patchJson("/events/1/sitac/features/{$id}", ['label' => 'PMA', 'geometry' => ['type' => 'Point', 'coordinates' => [4.9, 44.94]], 'kind' => 'area'])
+    $this->patchJson("/operations/events/1/sitac/features/{$id}", ['label' => 'PMA', 'geometry' => ['type' => 'Point', 'coordinates' => [4.9, 44.94]], 'kind' => 'area'])
         ->assertOk()->assertJson(['kind' => 'point', 'label' => 'PMA', 'geometry' => ['coordinates' => [4.9, 44.94]]]);
-    $this->deleteJson("/events/1/sitac/features/{$id}")->assertOk();
-    expect($this->getJson('/events/1/sitac/board')->json('features'))->toBe([]);
-    $this->postJson("/events/1/sitac/features/{$id}/restore")->assertOk()->assertJson(['label' => 'PMA']);
-    $this->patchJson('/events/1/sitac/features/999', ['label' => 'x'])->assertNotFound();
+    $this->deleteJson("/operations/events/1/sitac/features/{$id}")->assertOk();
+    expect($this->getJson('/operations/events/1/sitac/board')->json('features'))->toBe([]);
+    $this->postJson("/operations/events/1/sitac/features/{$id}/restore")->assertOk()->assertJson(['label' => 'PMA']);
+    $this->patchJson('/operations/events/1/sitac/features/999', ['label' => 'x'])->assertNotFound();
 
     $this->actingAs(drawingViewer());
-    $this->getJson('/events/1/sitac/board')->assertOk()->assertJsonCount(1, 'features');
-    $this->postJson('/events/1/sitac/features', ['kind' => 'point', 'geometry' => ['type' => 'Point', 'coordinates' => [4.8, 44.9]]])->assertForbidden();
-    $this->deleteJson("/events/1/sitac/features/{$id}")->assertForbidden();
+    $this->getJson('/operations/events/1/sitac/board')->assertOk()->assertJsonCount(1, 'features');
+    $this->postJson('/operations/events/1/sitac/features', ['kind' => 'point', 'geometry' => ['type' => 'Point', 'coordinates' => [4.8, 44.9]]])->assertForbidden();
+    $this->deleteJson("/operations/events/1/sitac/features/{$id}")->assertForbidden();
 });
 
 test('the board answers 304 while nothing changed', function () {
     $this->actingAs(drawingChief());
-    $first = $this->getJson('/events/1/sitac/board')->assertOk();
+    $first = $this->getJson('/operations/events/1/sitac/board')->assertOk();
     $etag = $first->headers->get('ETag');
 
-    $this->getJson('/events/1/sitac/board', ['If-None-Match' => $etag])->assertStatus(304);
-    $this->postJson('/events/1/sitac/features', ['kind' => 'point', 'geometry' => ['type' => 'Point', 'coordinates' => [4.89, 44.93]]]);
-    $this->getJson('/events/1/sitac/board', ['If-None-Match' => $etag])->assertOk();
+    $this->getJson('/operations/events/1/sitac/board', ['If-None-Match' => $etag])->assertStatus(304);
+    $this->postJson('/operations/events/1/sitac/features', ['kind' => 'point', 'geometry' => ['type' => 'Point', 'coordinates' => [4.89, 44.93]]]);
+    $this->getJson('/operations/events/1/sitac/board', ['If-None-Match' => $etag])->assertOk();
 });
 
 test('situations are frozen by hand and at each main courante entry once something is drawn', function () {
@@ -129,20 +129,20 @@ test('situations are frozen by hand and at each main courante entry once somethi
     $sitac->logged(1, drawingChief());
     expect(SitacSnapshot::query()->count())->toBe(0); // nothing drawn yet
 
-    $this->postJson('/events/1/sitac/features', ['kind' => 'point', 'label' => 'PC', 'geometry' => ['type' => 'Point', 'coordinates' => [4.89, 44.93]]]);
+    $this->postJson('/operations/events/1/sitac/features', ['kind' => 'point', 'label' => 'PC', 'geometry' => ['type' => 'Point', 'coordinates' => [4.89, 44.93]]]);
     $sitac->logged(1, drawingChief());
-    $this->postJson('/events/1/sitac/snapshots', ['label' => 'Avant renfort'])->assertCreated()->assertJson(['reason' => 'manual', 'label' => 'Avant renfort']);
+    $this->postJson('/operations/events/1/sitac/snapshots', ['label' => 'Avant renfort'])->assertCreated()->assertJson(['reason' => 'manual', 'label' => 'Avant renfort']);
 
-    $list = $this->getJson('/events/1/sitac/snapshots')->assertOk()->json();
+    $list = $this->getJson('/operations/events/1/sitac/snapshots')->assertOk()->json();
     expect(collect($list)->pluck('reason')->sort()->values()->all())->toBe(['log', 'manual']);
 
-    $geo = $this->get('/events/1/sitac/snapshots/'.$list[0]['id'])->assertOk()->assertHeader('Content-Type', 'application/geo+json')->json();
+    $geo = $this->get('/operations/events/1/sitac/snapshots/'.$list[0]['id'])->assertOk()->assertHeader('Content-Type', 'application/geo+json')->json();
     expect($geo['type'])->toBe('FeatureCollection')
         ->and(collect($geo['features'])->pluck('properties.label')->all())->toBe(['PC', 'Alpha'])
         ->and($geo['features'][1]['geometry']['coordinates'])->toBe([4.89, 44.93]);
 
     $this->actingAs(drawingViewer());
-    $this->postJson('/events/1/sitac/snapshots')->assertForbidden();
+    $this->postJson('/operations/events/1/sitac/snapshots')->assertForbidden();
 });
 
 test('the drawing service keeps only known style keys', function () {
@@ -171,19 +171,19 @@ function tinyPng(): string
 
 test('a viewer prints the map on A3, live or as a frozen situation', function () {
     $this->actingAs(drawingChief());
-    $snapshot = $this->postJson('/events/1/sitac/snapshots', ['label' => 'H0'])->json('id');
+    $snapshot = $this->postJson('/operations/events/1/sitac/snapshots', ['label' => 'H0'])->json('id');
 
     $this->actingAs(drawingViewer());
     $body = ['map' => tinyPng(), 'legend' => [['label' => 'Poste de commandement', 'image' => tinyPng()]], 'mpp' => 1.2, 'base' => 'Plan IGN', 'attribution' => '© IGN'];
-    $live = $this->postJson('/events/1/sitac/print', $body)->assertOk()->assertHeader('Content-Type', 'application/pdf');
+    $live = $this->postJson('/operations/events/1/sitac/print', $body)->assertOk()->assertHeader('Content-Type', 'application/pdf');
     expect($live->getContent())->toStartWith('%PDF')
         ->and($live->headers->get('Content-Disposition'))->toContain('inline')->toContain('sitac-1-');
 
-    $frozen = $this->postJson('/events/1/sitac/print', $body + ['snapshot' => $snapshot])->assertOk();
+    $frozen = $this->postJson('/operations/events/1/sitac/print', $body + ['snapshot' => $snapshot])->assertOk();
     $at = SitacSnapshot::query()->findOrFail($snapshot)->taken_at->format('Ymd-Hi');
     expect($frozen->headers->get('Content-Disposition'))->toContain("sitac-1-{$at}");
 
-    $this->postJson('/events/1/sitac/print', $body + ['snapshot' => 999])->assertNotFound();
+    $this->postJson('/operations/events/1/sitac/print', $body + ['snapshot' => 999])->assertNotFound();
 });
 
 test('the print refuses what is not a PNG or JPEG image', function () {
@@ -194,6 +194,6 @@ test('the print refuses what is not a PNG or JPEG image', function () {
         ['map' => tinyPng(), 'legend' => [['label' => 'x', 'image' => 'javascript:alert(1)']]],
         [],
     ] as $bad) {
-        $this->postJson('/events/1/sitac/print', $bad)->assertUnprocessable();
+        $this->postJson('/operations/events/1/sitac/print', $bad)->assertUnprocessable();
     }
 });

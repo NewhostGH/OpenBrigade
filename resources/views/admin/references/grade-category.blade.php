@@ -26,11 +26,6 @@
     :values="fn ($c) => ['CG_DESCRIPTION' => $c->CG_DESCRIPTION, 'CG_ACTIVE' => (int) $c->CG_ACTIVE]"
     :confirm="fn ($c) => __('admin.references.grade_category.delete_confirm', ['code' => $c->CG_CODE])"
     :labels="['new' => __('admin.references.grade_category.new_title'), 'empty' => __('admin.references.grade_category.empty')]">
-    <x-slot:extra>
-        <a href="{{ route('admin.references.grade') }}" class="btn btn-sm btn-light">
-            <i class="fas fa-medal me-1" aria-hidden="true"></i> {{ __('admin.references.grade_category.see_grades') }}
-        </a>
-    </x-slot:extra>
 </x-ob-ref-crud>
 
 @endsection

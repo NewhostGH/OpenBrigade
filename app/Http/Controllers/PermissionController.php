@@ -37,6 +37,7 @@ class PermissionController extends Controller
         $tab = in_array($request->string('tab')->toString(), ['ceiling', 'groups', 'roles', 'overrides'], true)
             ? $request->string('tab')->toString()
             : $defaultTab;
+        $this->requireTab($request, $tab);
 
         $features = DB::table('fonctionnalite as f')
             ->leftJoin('type_fonctionnalite as tf', 'tf.TF_ID', '=', 'f.TF_ID')

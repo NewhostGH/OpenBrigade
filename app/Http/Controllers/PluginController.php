@@ -128,6 +128,7 @@ class PluginController extends Controller
         if (! in_array($tab, ['catalog', 'registries'], true)) {
             $tab = 'catalog';
         }
+        $this->requireTab($request, $tab);
 
         return view('admin.plugins', [
             'tab' => $tab,

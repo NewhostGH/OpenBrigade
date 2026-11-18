@@ -318,10 +318,6 @@
     text-transform: uppercase;
 }
 
-.ob-sign-link {
-    color: inherit;
-}
-
 /* Hazard band in a muted red, not a bright yellow. */
 .ob-sign-stripe {
     height:     .6rem;

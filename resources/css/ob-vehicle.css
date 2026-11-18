@@ -63,11 +63,6 @@
         font-size: 1.25rem;
     }
 
-    .ob-cg-actions {
-        display: flex;
-        gap: 0.4rem;
-    }
-
     .ob-cg-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));

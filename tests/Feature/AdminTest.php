@@ -74,14 +74,14 @@ test('unauthenticated users are redirected from admin pages to login', function 
     $this->get($path)->assertRedirect('/login');
 })->with([
     '/admin/settings',
-    '/admin/notifications',
-    '/admin/monitoring',
+    '/admin/notifications?tab=settings',
+    '/admin/monitoring?tab=logs',
     '/admin/references',
     '/admin/references/competence-hierarchy',
-    '/admin/permissions',
-    '/admin/backup',
-    '/admin/maintenance',
-    '/admin/plugins',
+    '/admin/permissions?tab=groups',
+    '/admin/maintenance?tab=backup',
+    '/admin/maintenance?tab=maintenance',
+    '/admin/plugins?tab=catalog',
 ]);
 
 // ── Permission gating ────────────────────────────────────────────────────────
@@ -90,14 +90,14 @@ test('users without the required permission get 403', function (string $path) {
     $this->actingAs(adminFakeUser(can: false))->get($path)->assertForbidden();
 })->with([
     '/admin/settings',
-    '/admin/notifications',
-    '/admin/monitoring',
+    '/admin/notifications?tab=settings',
+    '/admin/monitoring?tab=logs',
     '/admin/references',
     '/admin/references/competence-hierarchy',
-    '/admin/permissions',
-    '/admin/backup',
-    '/admin/maintenance',
-    '/admin/plugins',
+    '/admin/permissions?tab=groups',
+    '/admin/maintenance?tab=backup',
+    '/admin/maintenance?tab=maintenance',
+    '/admin/plugins?tab=catalog',
 ]);
 
 // ── Settings ─────────────────────────────────────────────────────────────────
@@ -124,7 +124,7 @@ test('notifications page renders the admin.notifications view', function () {
         'envDriver' => 'log',
     ]);
 
-    $this->actingAs(adminFakeUser())->get('/admin/notifications')
+    $this->actingAs(adminFakeUser())->get('/admin/notifications?tab=settings')
         ->assertOk()
         ->assertViewIs('admin.notifications')
         ->assertViewHasAll(['rows', 'envDriver']);
@@ -133,12 +133,12 @@ test('notifications page renders the admin.notifications view', function () {
 // ── Plugins (WIP) ────────────────────────────────────────────────────────────
 
 test('plugins page renders for an admin and is forbidden otherwise', function () {
-    $this->actingAs(adminFakeUser())->get('/admin/plugins')
+    $this->actingAs(adminFakeUser())->get('/admin/plugins?tab=catalog')
         ->assertOk()
         ->assertViewIs('admin.plugins')
         ->assertSee('Plugins');
 
-    $this->actingAs(adminFakeUser(can: false))->get('/admin/plugins')
+    $this->actingAs(adminFakeUser(can: false))->get('/admin/plugins?tab=catalog')
         ->assertForbidden();
 });
 
@@ -295,7 +295,7 @@ test('backup index renders the admin.backup.index view', function () {
         ]),
     ]);
 
-    $this->actingAs(adminFakeUser())->get('/admin/backup')
+    $this->actingAs(adminFakeUser())->get('/admin/maintenance?tab=backup')
         ->assertOk()
         ->assertViewIs('admin.backup.index');
 });
@@ -320,7 +320,7 @@ test('maintenance index renders the admin.maintenance.index view', function () {
         }),
     ]);
 
-    $this->actingAs(adminFakeUser())->get('/admin/maintenance')
+    $this->actingAs(adminFakeUser())->get('/admin/maintenance?tab=maintenance')
         ->assertOk()
         ->assertViewIs('admin.maintenance.index');
 });

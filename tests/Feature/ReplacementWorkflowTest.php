@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\ReplacementController;
 use App\Models\User;
 use App\Services\EventNotificationService;
 use App\Services\NotificationEngine;
 use App\Services\ReplacementService;
 use App\Services\SectionScopeService;
 use App\Support\Notifications\NotificationContext;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
@@ -174,4 +176,18 @@ test('the activities to choose from include one under way, not one already over'
 
     expect($events->pluck('E_CODE')->map(fn ($c) => (int) $c)->all())->toBe([2, 1])
         ->and($events->firstWhere('E_CODE', 2)->EH_DATE_DEBUT)->toBe('2026-11-11');
+});
+
+test('a request sent from the activity desk returns to it; only a path of this site is followed', function () {
+    replEvents();
+    $send = function (string $back) {
+        $request = Request::create('/planning/replacements', 'POST', ['event' => 1, 'period' => 0, 'substitute' => 3, 'back' => $back]);
+        $request->setUserResolver(fn () => replUser(2));
+        $request->setLaravelSession(app('session.store'));
+
+        return app(ReplacementController::class)->store($request, app(ReplacementService::class));
+    };
+
+    expect($send('/operations/events/1?tab=remplacement')->getTargetUrl())->toEndWith('/operations/events/1?tab=remplacement')
+        ->and($send('//evil.test/x')->getTargetUrl())->toContain('/planning/replacements/');
 });

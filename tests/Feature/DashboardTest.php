@@ -225,7 +225,7 @@ test('the napkin widget is registered and unique in its column', function () {
 
 test('the number of items applies to every list widget', function () {
     $user = dashboardFakeUser();
-    $items = array_map(fn ($i) => ['label' => "v$i", 'sub' => '', 'count' => 1, 'level' => 'warning', 'url' => '/vehicles'], range(1, 8));
+    $items = array_map(fn ($i) => ['label' => "v$i", 'sub' => '', 'count' => 1, 'level' => 'warning', 'url' => '/logistics/vehicles'], range(1, 8));
     dashboardStubService($user, [
         'getVehiclesAlerts' => ['items' => $items],
         'getBirthdays' => ['days' => [

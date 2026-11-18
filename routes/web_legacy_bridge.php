@@ -13,7 +13,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'addons_save.php', fn () => redirect()->route('admin.features'))->middleware('permission:14')->name('legacy_bridge.addons_save');
     Route::match(['GET', 'POST'], 'alerte_create.php', fn () => redirect()->route('communication.alert'))->middleware('permission:43')->name('legacy_bridge.alerte_create');
     Route::match(['GET', 'POST'], 'alerte_send.php', fn () => redirect()->route('communication.alert'))->middleware('permission:0')->name('legacy_bridge.alerte_send');
-    Route::match(['GET', 'POST'], 'astreinte_edit.php', fn (Request $r) => $r->filled('astreinte') ? redirect()->route('duty.on-call.edit', (int) $r->query('astreinte')) : redirect()->route('duty.on-call.create'))->middleware('permission:26')->name('legacy_bridge.astreinte_edit');
+    Route::match(['GET', 'POST'], 'astreinte_edit.php', fn (Request $r) => $r->filled('astreinte') ? redirect()->route('duty.on-call.edit', (int) $r->query('astreinte')) : redirect()->route('duty.on-call'))->middleware('permission:26')->name('legacy_bridge.astreinte_edit');
     Route::match(['GET', 'POST'], 'astreinte_save.php', fn () => redirect()->route('duty.on-call'))->middleware('permission:26')->name('legacy_bridge.astreinte_save');
     Route::match(['GET', 'POST'], 'astreintes.php', fn () => redirect()->route('duty.on-call'))->name('legacy_bridge.astreintes');
     Route::match(['GET', 'POST'], 'astreintes_updates.php', LegacyBridgeController::to('duty.on-call', []))->middleware('permission:14')->name('legacy_bridge.astreintes_updates');
@@ -74,7 +74,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'del_vehicule.php', fn () => redirect()->route('vehicle.index'))->name('legacy_bridge.del_vehicule');
     Route::match(['GET', 'POST'], 'delete_event_file.php', LegacyBridgeController::to('event.show', ['number'], 'event.index'))->middleware('permission:0')->name('legacy_bridge.delete_event_file');
     Route::match(['GET', 'POST'], 'delete_file.php', LegacyBridgeController::to('document.index', []))->middleware('permission:14')->name('legacy_bridge.delete_file');
-    Route::match(['GET', 'POST'], 'delete_message.php', LegacyBridgeController::to('message.index'))->name('legacy_bridge.delete_message');
+    Route::match(['GET', 'POST'], 'delete_message.php', LegacyBridgeController::to('news.index'))->name('legacy_bridge.delete_message');
     Route::match(['GET', 'POST'], 'delete_statistique.php', LegacyBridgeController::to('admin.references.event-type'))->middleware('permission:5')->name('legacy_bridge.delete_statistique');
     Route::match(['GET', 'POST'], 'deletePompier.php', [LegacyBridgeController::class, 'show'])->middleware('permission:6')->name('legacy_bridge.deletePompier');
     Route::match(['GET', 'POST'], 'demande_renfort.php', LegacyBridgeController::to('event.show', ['evenement', 'E_CODE', 'event'], 'event.index'))->middleware('permission:41')->name('legacy_bridge.demande_renfort');
@@ -237,7 +237,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'message.php', function (Request $r) {
         $cat = $r->query('catmessage', 'consigne');
 
-        return redirect()->route('message.index', ['category' => $cat]);
+        return redirect()->route('news.index', ['tab' => $cat]);
     })->name('legacy_bridge.message');
     Route::match(['GET', 'POST'], 'myagenda.php', fn () => redirect()->route('planning.index'))->name('legacy_bridge.myagenda');
     Route::match(['GET', 'POST'], 'noscript.php', LegacyBridgeController::to('dashboard', []))->name('legacy_bridge.noscript');

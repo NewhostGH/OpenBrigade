@@ -9,12 +9,11 @@
     markers  array   [['kind' => activity|home|shared|section, 'lat', 'lng', 'title',
                        'lines' => [..], 'url' => ?, 'photo' => ?], …]
     label    string  Accessible name of the map.
-    departments array|null  Choropleth instead of tiles: [['code', 'name', 'count', 'sections' => [..]], …], the darker the more sections
-                       (ECharts, resources/js/ob-dept-map.js; shapes in public/data/fr-departements.json).
+    world    bool    Open on the whole world (the pins do not set the view).
     Slot             Nothing.
     bar (slot)       Controls on the frame's top rail (selects, date, count).
 --}}
-@props(['markers' => [], 'label', 'departments' => null])
+@props(['markers' => [], 'label', 'world' => false])
 
 @php
     $kinds = array_values(array_unique(array_column($markers, 'kind')));
@@ -26,16 +25,10 @@
     @isset($bar)<div class="ob-wallmap-bar noprint">{{ $bar }}</div>@endisset
     <div class="ob-wallmap-paper">
         <div class="ob-wallmap-sheet">
-        @if ($departments !== null)
-            <div id="deptMap" class="ob-geo-map ob-dept-map" role="img" aria-label="{{ $label }}"
-                 data-departments="{{ json_encode($departments) }}" data-shapes="{{ asset('data/fr-departements.json') }}"
-                 data-unit="{{ __('organization.dept_sections') }}" data-none="{{ __('organization.dept_none') }}"></div>
-        @else
             <div id="geoMap" class="ob-geo-map"
-                 data-markers="{{ json_encode($markers) }}" data-config="{{ json_encode(config('brigade.geo')) }}"
+                 data-markers="{{ json_encode($markers) }}" data-config="{{ json_encode(config('brigade.geo')) }}" @if ($world) data-world @endif
                  data-open="{{ __('components.wallmap_open') }}"
                  @foreach (array_keys($pins) as $kind) data-kind-{{ $kind }}="{{ __('components.wallmap_'.$kind) }}" @endforeach></div>
-        @endif
         @if ($kinds !== [])
             <ul class="ob-wallmap-legend">
                 @foreach ($pins as $kind => $icon)

@@ -86,7 +86,7 @@ test('authenticated users can view the financial report', function () {
     finrepStubServices();
 
     $this->actingAs(finrepFakeUser())
-        ->get('/statistics/financial-report')
+        ->get('/statistics/financial-report?tab=ledger')
         ->assertStatus(200)
         ->assertViewIs('statistics.financial-report')
         ->assertSee('Bilan financier')
@@ -100,7 +100,7 @@ test('the report page passes the aggregated view data', function () {
     finrepStubServices();
 
     $this->actingAs(finrepFakeUser())
-        ->get('/statistics/financial-report')
+        ->get('/statistics/financial-report?tab=ledger')
         ->assertViewHasAll(['sections', 'totals', 'from', 'to', 'sectionId']);
 });
 

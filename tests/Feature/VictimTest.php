@@ -269,5 +269,5 @@ test('victim routes exist and need a login', function () {
         'victim.cav.create', 'victim.cav.store', 'victim.intervention.create', 'victim.intervention.edit'] as $name) {
         expect(Route::has($name))->toBeTrue("missing route {$name}");
     }
-    $this->get('/events/1/victims')->assertRedirect('/login');
+    $this->get('/operations/events/1/victims')->assertRedirect('/login');
 });

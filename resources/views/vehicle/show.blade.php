@@ -7,7 +7,16 @@
 <x-ob-breadcrumb :items="[
         ['label' => __('vehicle.title'), 'url' => route('vehicle.index')],
         ['label' => $vehicule->V_IMMATRICULATION ?: $vehicule->V_INDICATIF],
-    ]" />
+    ]">
+    @if(auth()->user()->hasPermission(17))
+        <a href="{{ route('vehicle.edit', $vehicule->V_ID) }}" class="btn btn-sm btn-outline-secondary">
+            <i class="fas fa-edit me-1" aria-hidden="true"></i><span>{{ __('common.edit') }}</span>
+        </a>
+    @endif
+    <a href="{{ route('vehicle.index') }}" class="btn btn-sm btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1" aria-hidden="true"></i><span>{{ __('common.back') }}</span>
+    </a>
+</x-ob-breadcrumb>
 
 @php
     $tvIconMap = [
@@ -127,16 +136,6 @@
                     @if($position)
                         <span class="ob-badge {{ $statusClass }}">{{ $position->VP_LIBELLE }}</span>
                     @endif
-                </div>
-                <div class="ob-cg-actions noprint">
-                    @if(auth()->user()->hasPermission(17))
-                        <a href="{{ route('vehicle.edit', $vehicule->V_ID) }}" class="btn btn-sm btn-outline-secondary">
-                            <i class="fas fa-edit me-1"></i> {{ __('common.edit') }}
-                        </a>
-                    @endif
-                    <a href="{{ route('vehicle.index') }}" class="btn btn-sm btn-outline-secondary">
-                        <i class="fas fa-arrow-left me-1"></i> {{ __('common.back') }}
-                    </a>
                 </div>
             </header>
 

@@ -18,7 +18,6 @@
     <div class="mx-3 mt-3"><x-ob-form-errors/></div>
 @endif
 
-<p class="text-muted small mx-3 mt-3 mb-2">{{ __('admin.references.custom_field.intro') }}</p>
 
 <x-ob-commandbar table-id="cfTable" :total="$items->count()" :total-label="__('admin.references.item')">
     <x-ob-table table-id="cfTable" storage-key="cfColsV1" :items="$items" empty-text="{{ __('admin.references.custom_field.empty') }}" :columns="[

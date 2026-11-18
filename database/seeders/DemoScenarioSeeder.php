@@ -222,6 +222,17 @@ class DemoScenarioSeeder extends Seeder
                 'S_TIMEZONE' => 'Europe/Paris', 'NB_DAYS_BEFORE_BLOCK' => 0, 'SMS_LOCAL_PROVIDER' => 0,
             ]);
         }
+
+        // Positions of the towns, slightly apart when two sections share one (Organisation ▸ Carte).
+        $towns = ['Valence' => [44.9334, 4.8924], 'Montélimar' => [44.5581, 4.7509], 'Die' => [44.7536, 5.3703],
+            'Privas' => [44.7353, 4.5995], 'Aubenas' => [44.6197, 4.3903], 'Grenoble' => [45.1885, 5.7245], 'Vienne' => [45.5255, 4.8747]];
+        $seen = [];
+        foreach ($rows as [$id, , , , $city]) {
+            $n = $seen[$city] = ($seen[$city] ?? -1) + 1;
+            [$lat, $lng] = $towns[$city];
+            DB::table('geolocalisation')->updateOrInsert(['TYPE' => 'S', 'CODE' => $id, 'CODE2' => 0],
+                ['LAT' => $lat + 0.012 * $n, 'LNG' => $lng + 0.012 * $n, 'ZOOMLEVEL' => null, 'MAPTYPEID' => null, 'COMMENT' => null]);
+        }
     }
 
     private function competences(): void

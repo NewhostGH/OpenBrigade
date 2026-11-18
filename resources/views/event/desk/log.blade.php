@@ -56,7 +56,7 @@
                         @endif
                         @if($log->EL_COMMENTAIRE)
                             @if($log->EL_TITLE)<br>@endif
-                            <span class="text-muted">{{ $log->EL_COMMENTAIRE }}</span>
+                            <span class="ob-log-comment">{{ $log->EL_COMMENTAIRE }}</span>
                         @endif
                     </td>
                     <td style="font-size:var(--font-size-sm)">

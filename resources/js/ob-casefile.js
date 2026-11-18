@@ -3,6 +3,8 @@
 // side. [data-folder] tabs, [data-folder-pane] sheets. With data-casefile-hash the
 // open sheets are in the URL (#info,cotisations); a hash naming an element inside a
 // sheet (#section-cotisations, as redirects use) opens that sheet.
+import { hashParts, setHashParts } from './ob-url-state.js';
+
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function initCasefile(root) {
@@ -60,7 +62,7 @@ export function initCasefile(root) {
         requestAnimationFrame(align);
         root.classList.toggle('is-alone', openKeys().length === 1);
         root.classList.toggle('is-single', single());
-        if (useHash) history.replaceState(null, '', `#${openKeys().join(',')}`);
+        if (useHash) setHashParts(openKeys());
     };
 
     const toggle = (key, on) => {
@@ -133,7 +135,7 @@ export function initCasefile(root) {
     });
 
     const fromHash = () => {
-        const ids = decodeURIComponent(location.hash.slice(1)).split(',').filter(Boolean);
+        const ids = hashParts();
         const keys = [];
         ids.forEach((id) => {
             if (pane(id)) {
@@ -155,7 +157,7 @@ export function initCasefile(root) {
     });
     const kept = sessionStorage.getItem(memo);
     sessionStorage.removeItem(memo);
-    if (!location.hash && kept) only(kept.split(',').filter((k) => pane(k)));
+    if (!hashParts().length && kept) only(kept.split(',').filter((k) => pane(k)));
     fromHash();
     if (single() && openKeys().length > 1) only(openKeys().slice(0, 1));
     root.classList.toggle('is-alone', openKeys().length === 1);

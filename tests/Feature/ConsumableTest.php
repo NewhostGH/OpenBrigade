@@ -22,18 +22,18 @@ beforeEach(function () {
 
 // ── Access control ───────────────────────────────────────────────────────────
 
-test('unauthenticated users are redirected from /consumables to login', function () {
-    $this->get('/consumables')->assertRedirect('/login');
+test('unauthenticated users are redirected from /logistics/consumables to login', function () {
+    $this->get('/logistics/consumables')->assertRedirect('/login');
 });
 
 test('unauthenticated users are redirected from the consumable exports to login', function () {
-    $this->get('/consumables/export/xls')->assertRedirect('/login');
-    $this->get('/consumables/export/csv')->assertRedirect('/login');
+    $this->get('/logistics/consumables/export/xls')->assertRedirect('/login');
+    $this->get('/logistics/consumables/export/csv')->assertRedirect('/login');
 });
 
 // ── Route registration ───────────────────────────────────────────────────────
 
 test('the consumable export routes are registered', function () {
-    expect(route('consumable.export.xls'))->toContain('/consumables/export/xls');
-    expect(route('consumable.export.csv'))->toContain('/consumables/export/csv');
+    expect(route('consumable.export.xls'))->toContain('/logistics/consumables/export/xls');
+    expect(route('consumable.export.csv'))->toContain('/logistics/consumables/export/csv');
 });

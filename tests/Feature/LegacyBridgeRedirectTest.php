@@ -25,8 +25,8 @@ test('the legacy id is carried over, with a fallback when absent', function () {
     $equipment = LegacyBridgeController::to('equipment.edit', ['mid', 'MA_ID'], 'equipment.index');
     $billing = LegacyBridgeController::to('event.billing', ['evenement'], 'event.index');
 
-    expect($equipment(Request::create('/legacy/upd_materiel.php', 'GET', ['mid' => 42]))->getTargetUrl())->toEndWith('/equipment/42')
-        ->and($equipment(Request::create('/legacy/upd_materiel.php'))->getTargetUrl())->toEndWith('/equipment')
-        ->and($billing(Request::create('/legacy/evenement_facturation.php', 'POST', ['evenement' => 7]))->getTargetUrl())->toEndWith('/events/7/billing')
-        ->and($equipment(Request::create('/legacy/upd_materiel.php', 'GET', ['mid' => 'x']))->getTargetUrl())->toEndWith('/equipment');
+    expect($equipment(Request::create('/legacy/upd_materiel.php', 'GET', ['mid' => 42]))->getTargetUrl())->toEndWith('/logistics/equipment/42')
+        ->and($equipment(Request::create('/legacy/upd_materiel.php'))->getTargetUrl())->toEndWith('/logistics/equipment')
+        ->and($billing(Request::create('/legacy/evenement_facturation.php', 'POST', ['evenement' => 7]))->getTargetUrl())->toEndWith('/operations/events/7/billing')
+        ->and($equipment(Request::create('/legacy/upd_materiel.php', 'GET', ['mid' => 'x']))->getTargetUrl())->toEndWith('/logistics/equipment');
 });

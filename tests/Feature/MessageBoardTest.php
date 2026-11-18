@@ -134,5 +134,5 @@ test('the board routes exist and require a login', function () {
     foreach (['message.create', 'message.store', 'message.edit', 'message.update', 'message.destroy', 'message.file'] as $name) {
         expect(Route::has($name))->toBeTrue("missing route {$name}");
     }
-    $this->get('/messages/create')->assertRedirect('/login');
+    $this->get('/communication/news/create')->assertRedirect('/login');
 });

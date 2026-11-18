@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 
 function teamRequest(array $query = []): Request
 {
-    $request = Request::create('/calendar', 'GET', $query);
+    $request = Request::create('/planning/calendar', 'GET', $query);
     $request->setLaravelSession(app('session.store'));
 
     return $request;

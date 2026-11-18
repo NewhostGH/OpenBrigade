@@ -20,7 +20,11 @@
 <x-ob-list-search :list="$searchList" :action="route('billable-element.index')">
     <x-ob-commandbar table-id="beTable" :total="$items->count()" :total-label="__('billable_element.item_label')">
         <x-ob-table :columns="$columns" :items="$items" table-id="beTable" storage-key="beColsV2" :show-select="true" select-id-field="EF_ID"
-            :current-order="request('sort')" empty-text="{{ __('billable_element.empty') }}"/>
+            :current-order="request('sort')" empty-text="{{ __('billable_element.empty') }}"
+            :row-modal="fn ($e) => ['target' => '#beEditModal', 'data-row-key' => $e->EF_ID, 'data-url' => route('billable-element.update', $e),
+                'data-destroy' => route('billable-element.destroy', $e), 'data-type' => $e->TEF_CODE, 'data-name' => $e->EF_NAME,
+                'data-price' => number_format($e->EF_PRICE, 2, ',', ''), 'data-section' => $e->S_ID,
+                'data-confirm-text' => __('billable_element.delete_confirm', ['name' => $e->EF_NAME])]"/>
         <x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'beTable'])</x-slot:actions>
     </x-ob-commandbar>
 </x-ob-list-search>
@@ -60,6 +64,9 @@
                 </div>
             </div>
             <div class="modal-footer">
+                @if ($mode === 'edit')
+                    <button type="submit" form="beDeleteForm" class="btn btn-sm btn-outline-danger me-auto"><i class="fas fa-trash me-1" aria-hidden="true"></i>{{ __('billable_element.action_delete') }}</button>
+                @endif
                 <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">{{ __('common.cancel') }}</button>
                 <button type="submit" class="btn btn-sm btn-primary">{{ $mode === 'create' ? __('common.add') : __('common.save') }}</button>
             </div>
@@ -67,22 +74,26 @@
     </div>
 </div>
 @endforeach
+<form method="POST" id="beDeleteForm" action="" data-confirm="" hidden>@csrf @method('DELETE')</form>
 
 @endsection
 
 @push('scripts')
 <script>
-document.addEventListener('click', function (e) {
-    var btn = e.target.closest('[data-be-edit]');
-    if (!btn) { return; }
-    var modal = document.getElementById('beEditModal');
-    document.getElementById('beEditForm').setAttribute('action', btn.dataset.url);
-    modal.querySelector('[name="TEF_CODE"]').value = btn.dataset.type;
-    modal.querySelector('[name="EF_NAME"]').value = btn.dataset.name;
-    modal.querySelector('[name="EF_PRICE"]').value = btn.dataset.price;
+// A row opens the edit modal (x-ob-table row-modal): fill it from the row.
+document.addEventListener('ob:row-modal', function (e) {
+    var row = e.target.dataset;
+    var modal = e.detail.modal;
+    if (modal.id !== 'beEditModal') { return; }
+    document.getElementById('beEditForm').setAttribute('action', row.url);
+    var del = document.getElementById('beDeleteForm');
+    del.setAttribute('action', row.destroy);
+    del.dataset.confirm = row.confirmText;
+    modal.querySelector('[name="TEF_CODE"]').value = row.type;
+    modal.querySelector('[name="EF_NAME"]').value = row.name;
+    modal.querySelector('[name="EF_PRICE"]').value = row.price;
     var section = modal.querySelector('[name="S_ID"]');
-    if (section) { section.value = btn.dataset.section; }
-    bootstrap.Modal.getOrCreateInstance(modal).show();
+    if (section) { section.value = row.section; }
 });
 </script>
 @endpush

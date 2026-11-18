@@ -17,6 +17,30 @@ const SKIP_URL = /logout|\/plugins\/|\/admin\/plugins\//;
 
 type Link = { href: string; group: string };
 
+/**
+ * Screens the menu crawl cannot reach by itself (review round 2): a click, a row or a mode first.
+ * url = where to go; click = what to press there (first visible match); shoot = element to shoot
+ * (whole page by default); at = the screen's URL in the graph when the click does not change it.
+ */
+type Extra = { slug: string; login: keyof typeof personas; url: string; click?: string; row?: boolean; shoot?: string; at?: string; kind: string; parent: string; label: string };
+const EXTRAS: Extra[] = [
+    { slug: 'dashboard--edit', login: 'chefCentre', url: '/dashboard', click: '#ob-dash-edit-toggle', at: '/dashboard#edit', kind: 'tab', parent: 'dashboard', label: 'Mode modification' },
+    { slug: 'dashboard--widget-stats', login: 'chefCentre', url: '/dashboard', click: '#ob-dash-edit-toggle', shoot: '[data-widget="stats"]', at: '/dashboard#edit', kind: 'widget', parent: 'dashboard', label: 'Statistiques' },
+    { slug: 'dashboard--widget-infos', login: 'chefCentre', url: '/dashboard', click: '#ob-dash-edit-toggle', shoot: '[data-widget="infos"]', at: '/dashboard#edit', kind: 'widget', parent: 'dashboard', label: 'Consignes & Actualités' },
+    { slug: 'personnel-credentials', login: 'superadmin', url: '/personnel/9005/send-credentials', kind: 'page', parent: 'personnel-show', label: 'Identifiants' },
+    { slug: 'timesheet-team', login: 'chefCentre', url: '/planning/timesheet?vue=equipe', kind: 'page', parent: 'timesheet', label: 'Mon équipe' },
+    { slug: 'chat-general', login: 'superadmin', url: '/communication/chat?room=all', kind: 'page', parent: 'chat', label: 'Salon général' },
+    { slug: 'documents-open', login: 'superadmin', url: '/documents', click: '[data-cab-toggle]', at: '/documents#open', kind: 'tab', parent: 'documents', label: 'Dossiers ouverts' },
+    { slug: 'dues-sepa', login: 'superadmin', url: '/personnel/dues/sepa', kind: 'page', parent: 'dues', label: 'SEPA' },
+    { slug: 'company-show', login: 'superadmin', url: '/clients/companies', row: true, kind: 'page', parent: 'companies', label: 'Fiche client' },
+    { slug: 'section-show', login: 'superadmin', url: '/organization/sections/911', kind: 'page', parent: 'sections', label: 'Fiche section' },
+    { slug: 'annual-report-activites', login: 'superadmin', url: '/statistics/annual-report?tab=activites', kind: 'tab', parent: 'annual-report', label: 'Activités' },
+    { slug: 'annual-report-formations', login: 'superadmin', url: '/statistics/annual-report?tab=formations', kind: 'tab', parent: 'annual-report', label: 'Formations' },
+    { slug: 'reports-drawer', login: 'superadmin', url: '/statistics/reports', click: '[data-cab-toggle]', at: '/statistics/reports#open', kind: 'tab', parent: 'reports', label: 'Tiroir ouvert' },
+    { slug: 'reports-open', login: 'superadmin', url: '/statistics/reports', click: '.ob-rfolder-open', kind: 'page', parent: 'reports', label: 'Rapport ouvert' },
+    { slug: 'calendar-list', login: 'chefCentre', url: '/planning/calendar?vue=moi', click: '.fc-listMonth-button', at: '/planning/calendar?vue=moi&mode=liste', kind: 'tab', parent: 'planning-calendar', label: 'Mode liste' },
+];
+
 /** Pages of the page gate this persona owns (desk documents, reference tables…): explored too, they are not all in the menu. */
 function gateLinks(login: string): Link[] {
     const src = fs.readFileSync('tests/e2e/characterization/pages.spec.ts', 'utf8');
@@ -100,6 +124,20 @@ for (const login of logins) {
                 await open('.ob-user[data-bs-toggle="dropdown"]', 'nav-user-menu', 'Menu du compte');
             }
 
+            for (const x of EXTRAS.filter((e) => personas[e.login] === login)) {
+                if (!claimUrl(project, `@extra:${x.slug}`)) continue;
+                const r = await page.goto(x.url).catch(() => null);
+                if (!r || r.status() >= 400) continue;
+                await page.waitForLoadState('load').catch(() => {});
+                if (x.row) await page.locator('tbody tr[data-href]').first().click().catch(() => {});
+                if (x.click) await page.locator(x.click).filter({ visible: true }).first().click().catch(() => {});
+                await page.waitForLoadState('load').catch(() => {});
+                await page.waitForTimeout(450);
+                const u = new URL(page.url());
+                const target = x.shoot ? page.locator(x.shoot).first() : undefined;
+                await shot({ slug: x.slug, url: x.at ?? u.pathname + u.search + u.hash, kind: x.kind, parent: x.parent, label: x.label }, target ? { target } : {});
+            }
+
             const links = [...(await menuLinks(page)), ...gateLinks(login)];
             for (const { href: path, group } of links) {
                 // Explored once (tabs, forms, modals); the page itself only when the gate did not capture it.
@@ -157,16 +195,21 @@ for (const login of logins) {
                 for (const { frame, id } of await modalIds(page)) {
                     const f = page.frames()[frame];
                     if (!f) continue;
+                    // Open it as a user would (its button, its row, or a [data-ob-opens] link) so it is filled;
+                    // by script only when nothing opens it. Its URL (js/ob-url-state.js) names the screen.
                     const shown = await f.evaluate((mid) => {
                         const el = document.getElementById(mid);
                         const b = (window as unknown as { bootstrap?: { Modal: { getOrCreateInstance: (e: Element) => { show: () => void } } } }).bootstrap;
                         if (!el || !b) return false;
-                        b.Modal.getOrCreateInstance(el).show();
+                        const opener = [...document.querySelectorAll<HTMLElement>(`[data-bs-target="#${mid}"], [href="#${mid}"], tr[data-row-modal="#${mid}"], [data-ob-opens="${mid}"]`)]
+                            .find((o) => o.offsetParent !== null);
+                        if (opener) opener.click(); else b.Modal.getOrCreateInstance(el).show();
                         return true;
                     }, id).catch(() => false);
                     if (!shown) continue;
                     await page.waitForTimeout(450);
-                    await shot({ slug: `${slug}--modal-${slugOf(id)}`, url: path, kind: 'modal', parent: slug, ...(group ? { component: group } : {}), label: id }, { fullPage: false });
+                    const at = new URL(f.url());
+                    await shot({ slug: `${slug}--modal-${slugOf(id)}`, url: at.pathname + at.search + at.hash, kind: 'modal', parent: slug, ...(group ? { component: group } : {}), label: id }, { fullPage: false });
                     await f.evaluate((mid) => {
                         const b = (window as unknown as { bootstrap?: { Modal: { getInstance: (e: Element) => { hide: () => void } | null } } }).bootstrap;
                         const el = document.getElementById(mid);

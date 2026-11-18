@@ -79,11 +79,11 @@ test('an on-call period is saved with who changed it, and the end must follow th
     $id = app(OnCallService::class)->save(null, ['S_ID' => 10, 'GP_ID' => 1020, 'P_ID' => 5, 'AS_DEBUT' => '2026-11-07 08:00:00', 'AS_FIN' => '2026-11-08 08:00:00'], $user);
     expect(DB::table('astreinte')->where('AS_ID', $id)->value('AS_UPDATED_BY'))->toBe(1);
 
-    $request = Request::create('/duty/monthly', 'POST', ['S_ID' => 10, 'GP_ID' => 1020, 'P_ID' => 5, 'AS_DEBUT' => '2026-11-08T08:00', 'AS_FIN' => '2026-11-07T08:00']);
+    $request = Request::create('/operations/duty/monthly', 'POST', ['S_ID' => 10, 'GP_ID' => 1020, 'P_ID' => 5, 'AS_DEBUT' => '2026-11-08T08:00', 'AS_FIN' => '2026-11-07T08:00']);
     $request->setUserResolver(fn () => $user);
     expect(fn () => app(OnCallController::class)->store($request))->toThrow(ValidationException::class);
 
-    $request = Request::create('/duty/monthly', 'POST', ['S_ID' => 20, 'GP_ID' => 1020, 'P_ID' => 5, 'AS_DEBUT' => '2026-11-07T08:00', 'AS_FIN' => '2026-11-08T08:00']);
+    $request = Request::create('/operations/duty/monthly', 'POST', ['S_ID' => 20, 'GP_ID' => 1020, 'P_ID' => 5, 'AS_DEBUT' => '2026-11-07T08:00', 'AS_FIN' => '2026-11-08T08:00']);
     $request->setUserResolver(fn () => $user);
     expect(fn () => app(OnCallController::class)->store($request))->toThrow(ValidationException::class); // no permission 26 in section 20
 });

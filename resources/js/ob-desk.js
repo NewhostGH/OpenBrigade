@@ -1,8 +1,10 @@
 // Desk (x-ob-desk): documents lie on a mat; one is brought forward full size
 // at a time (« sur le dessus »), Esc or [data-desk-close] puts it back.
-// The open document has its URL (#key); a hash naming an element inside a
+// The open document has its URL (?tab=key); a hash naming an element inside a
 // pane (#section-log, as redirects use) opens that pane and scrolls to it.
 // Folded documents (strip only) are kept in localStorage, for every desk.
+
+import { hashParts, setTab, tabParam } from './ob-url-state.js';
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FOLD_KEY = 'ob-desk-fold';
@@ -13,7 +15,6 @@ const readFolds = () => {
 
 document.querySelectorAll('[data-ob-desk]').forEach((desk) => {
     const pane = (key) => desk.querySelector(`[data-desk-pane="${CSS.escape(key)}"]`);
-    const url = () => location.pathname + location.search;
     let opener = null;
 
     const close = (keepUrl) => {
@@ -22,7 +23,7 @@ document.querySelectorAll('[data-ob-desk]').forEach((desk) => {
         open.hidden = true;
         desk.classList.remove('ob-desk-has-top');
         document.documentElement.classList.remove('ob-desk-locked');
-        if (!keepUrl) history.replaceState(null, '', url());
+        if (!keepUrl) setTab(null);
         (opener || desk.querySelector(`[data-desk-open="${CSS.escape(open.dataset.deskPane)}"]`))?.focus();
         opener = null;
     };
@@ -97,7 +98,7 @@ document.querySelectorAll('[data-ob-desk]').forEach((desk) => {
     };
 
     const fromHash = () => {
-        const id = decodeURIComponent(location.hash.slice(1));
+        const id = tabParam() || hashParts()[0];
         if (!id) { close(true); return; }
         if (open(id, false)) return;
         const target = document.getElementById(id);
@@ -119,7 +120,7 @@ document.querySelectorAll('[data-ob-desk]').forEach((desk) => {
                     if (frame.src) frame.src = frame.dataset.src;
                 }
             }
-            if (open(btn.dataset.deskOpen, true)) history.replaceState(null, '', `#${btn.dataset.deskOpen}`);
+            if (open(btn.dataset.deskOpen, true)) setTab(btn.dataset.deskOpen);
             return;
         }
         if (e.target.closest('[data-desk-close]')) { close(false); return; }
@@ -184,7 +185,7 @@ document.querySelectorAll('[data-ob-desk]').forEach((desk) => {
     });
     const kept = sessionStorage.getItem(memo);
     sessionStorage.removeItem(memo);
-    if (!location.hash && kept && open(kept, false)) history.replaceState(null, '', `#${kept}`);
+    if (!tabParam() && kept && open(kept, false)) setTab(kept);
     fromHash();
     window.addEventListener('hashchange', fromHash);
 });

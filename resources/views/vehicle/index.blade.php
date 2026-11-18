@@ -25,7 +25,7 @@
         :export-xls-url="route('vehicle.export.xls')" :export-csv-url="route('vehicle.export.csv')" :export-pdf-url="route('vehicle.export.pdf')">
         <x-ob-commandbar table-id="vehiculeTable" :per-page="$perPage" :total="$items->total()" :total-label="__('vehicle.item_label')">
             <x-ob-table :columns="$columns" :items="$items" storage-key="vehiculeColsV3" :current-order="request('sort')"
-                row-url-pattern="/vehicles/{V_ID}" :show-select="true" select-id-field="V_ID" table-id="vehiculeTable" />
+                row-url-pattern="/logistics/vehicles/{V_ID}" :show-select="true" select-id-field="V_ID" table-id="vehiculeTable" />
             <x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'vehiculeTable'])</x-slot:actions>
             <x-slot:pagination>{{ $items->links() }}</x-slot:pagination>
         </x-ob-commandbar>

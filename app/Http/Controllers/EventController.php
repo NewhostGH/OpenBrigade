@@ -1928,7 +1928,7 @@ class EventController extends Controller
         // Detach options from the group (keep the options, just ungroup them).
         DB::table('evenement_option')
             ->where('E_CODE', $event->E_CODE)->where('EOG_ID', $groupId)
-            ->update(['EOG_ID' => null]);
+            ->update(['EOG_ID' => 0]);
 
         DB::table('evenement_option_group')
             ->where('EOG_ID', $groupId)->where('E_CODE', $event->E_CODE)
@@ -1955,7 +1955,7 @@ class EventController extends Controller
             'EO_TYPE' => $data['EO_TYPE'],
             'EO_COMMENT' => $data['EO_COMMENT'] ?? '',
             'EO_ORDER' => $data['EO_ORDER'] ?? 1,
-            'EOG_ID' => ($data['EOG_ID'] ?? null) ?: null,
+            'EOG_ID' => ($data['EOG_ID'] ?? null) ?: 0, // 0 = no group (legacy column is NOT NULL)
         ]);
 
         // Seed a default "Choisir…" entry for dropdown options.
@@ -1987,7 +1987,7 @@ class EventController extends Controller
                 'EO_TYPE' => $data['EO_TYPE'],
                 'EO_COMMENT' => $data['EO_COMMENT'] ?? '',
                 'EO_ORDER' => $data['EO_ORDER'] ?? 1,
-                'EOG_ID' => ($data['EOG_ID'] ?? null) ?: null,
+                'EOG_ID' => ($data['EOG_ID'] ?? null) ?: 0,
             ]);
 
         return back()->with('success', __('event.flash_option_updated'));

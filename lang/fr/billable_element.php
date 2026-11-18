@@ -31,9 +31,7 @@ return [
 
     // Actions
     'action_save' => 'Enregistrer',
-    'action_duplicate' => 'Dupliquer',
     'action_delete' => 'Supprimer',
-    'copy_suffix' => ' (copie)',
     'delete_confirm' => 'Voulez-vous vraiment supprimer « :name » ? Les factures existantes ne sont pas modifiées.',
 
     // Messages

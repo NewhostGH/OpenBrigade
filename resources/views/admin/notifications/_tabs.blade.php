@@ -8,7 +8,7 @@
         'queue' => ['admin.notifications.queue', 'inbox'],
     ] as $key => [$route, $icon])
         <li class="nav-item">
-            <a class="nav-link {{ $active === $key ? 'active' : '' }}" href="{{ route($route) }}">
+            <a class="nav-link {{ $active === $key ? 'active' : '' }}" href="{{ route('admin.notifications', ['tab' => $key]) }}">
                 <i class="fas fa-{{ $icon }} me-1"></i>{{ __('notification.tab_'.$key) }}
             </a>
         </li>

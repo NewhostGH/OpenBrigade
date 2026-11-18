@@ -8,9 +8,6 @@
     ['label' => __('organization.bc_organisation')],
     ['label' => __('organization.bc_sections')],
 ]">
-    <a href="{{ route('organization.org-chart') }}" class="btn btn-sm btn-outline-secondary">
-        <i class="fas fa-project-diagram me-1" aria-hidden="true"></i>{{ __('organization.bc_org_chart') }}
-    </a>
     <a href="{{ route('organization.sections.create') }}" class="btn btn-sm btn-primary">
         <i class="fas fa-plus me-1" aria-hidden="true"></i>{{ __('organization.new_section') }}
     </a>

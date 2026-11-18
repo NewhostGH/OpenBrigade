@@ -86,7 +86,7 @@ afterEach(function () {
 });
 
 test('the list shows the list search and every qualification', function () {
-    $this->get('/qualifications')->assertOk()->assertViewIs('personnel.qualifications')
+    $this->get('/personnel/qualifications?tab=list')->assertOk()->assertViewIs('personnel.qualifications')
         ->assertSee('data-ob-ls="qualification"', false)
         ->assertSee('ALBERT')->assertSee('BERNARD')->assertSee(__('personnel.qual_status_expired'))
         ->assertSee('<span class="ob-stamp">'.__('personnel.qual_status_expired').'</span>', false)
@@ -94,33 +94,33 @@ test('the list shows the list search and every qualification', function () {
 });
 
 test('criteria narrow the list, validity included', function () {
-    $this->get('/qualifications?'.http_build_query(['c' => [['f' => 'type', 'o' => 'is', 'v' => '11']]]))
+    $this->get('/personnel/qualifications?'.http_build_query(['tab' => 'list', 'c' => [['f' => 'type', 'o' => 'is', 'v' => '11']]]))
         ->assertOk()->assertSee('BERNARD')->assertDontSee('ALBERT');
-    $this->get('/qualifications?'.http_build_query(['c' => [['f' => 'statut', 'o' => 'is', 'v' => 'expired']]]))
+    $this->get('/personnel/qualifications?'.http_build_query(['tab' => 'list', 'c' => [['f' => 'statut', 'o' => 'is', 'v' => 'expired']]]))
         ->assertOk()->assertSee('ALBERT')->assertDontSee('BERNARD');
-    $this->get('/qualifications?'.http_build_query(['c' => [['f' => 'statut', 'o' => 'is', 'v' => 'ok']]]))
+    $this->get('/personnel/qualifications?'.http_build_query(['tab' => 'list', 'c' => [['f' => 'statut', 'o' => 'is', 'v' => 'ok']]]))
         ->assertOk()->assertSee('BERNARD')->assertDontSee('ALBERT');
 });
 
 test('the CSV export follows the search and the shown columns', function () {
-    $this->post(route('list-search.columns', 'qualification'), ['order' => ['personnel', 'type'], 'show' => ['personnel', 'type'], 'back' => '/qualifications']);
+    $this->post(route('list-search.columns', 'qualification'), ['order' => ['personnel', 'type'], 'show' => ['personnel', 'type'], 'back' => '/personnel/qualifications']);
 
-    $csv = $this->get('/qualifications/export/csv?sort=personnel&dir=desc')->assertOk()->streamedContent();
+    $csv = $this->get('/personnel/qualifications/export/csv?sort=personnel&dir=desc')->assertOk()->streamedContent();
 
     expect(strpos($csv, 'BERNARD'))->toBeLessThan(strpos($csv, 'ALBERT'));
     expect($csv)->toContain('CDG')->and(str_contains($csv, 'Expiration'))->toBeFalse();
 });
 
 test('mass actions on « member:competence » keys: modify the expiry, delete', function () {
-    $this->get('/qualifications')->assertOk()->assertSee('value="1:10"', false);
+    $this->get('/personnel/qualifications?tab=list')->assertOk()->assertSee('value="1:10"', false);
 
     $this->post(route('list-search.bulk', 'qualification'), ['bulk' => 'update', 'ids' => ['1:10', '2:11'], 'field' => 'expiration',
-        'value' => ['expiration' => '2030-01-31'], 'back' => '/qualifications'])->assertRedirect('/qualifications');
+        'value' => ['expiration' => '2030-01-31'], 'back' => '/personnel/qualifications'])->assertRedirect('/personnel/qualifications');
     expect(DB::table('qualification')->pluck('Q_EXPIRATION')->unique()->all())->toBe(['2030-01-31']);
 
-    $this->post(route('list-search.bulk', 'qualification'), ['bulk' => 'delete', 'ids' => ['2:11'], 'back' => '/qualifications']);
+    $this->post(route('list-search.bulk', 'qualification'), ['bulk' => 'delete', 'ids' => ['2:11'], 'back' => '/personnel/qualifications']);
     expect(DB::table('qualification')->pluck('P_ID')->all())->toBe([1]);
 
-    $this->post(route('list-search.bulk', 'qualification'), ['bulk' => 'delete', 'ids' => ['1:x'], 'back' => '/qualifications'])
+    $this->post(route('list-search.bulk', 'qualification'), ['bulk' => 'delete', 'ids' => ['1:x'], 'back' => '/personnel/qualifications'])
         ->assertSessionHasErrors('ids.0');
 });

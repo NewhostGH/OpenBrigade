@@ -349,6 +349,12 @@
         font-weight: 800;
     }
 
+    /* A garde of the month day: a small drop place around its chip. */
+    .ob-slot.ob-wb-chipdrop {
+        min-height: 1.4rem;
+        border-radius: 3px;
+    }
+
     .ob-wb-chip {
         display: inline-flex;
         align-items: center;

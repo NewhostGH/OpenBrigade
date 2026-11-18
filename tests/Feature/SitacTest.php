@@ -126,5 +126,5 @@ test('SITAC routes exist and need a login', function () {
     foreach (['event.sitac', 'event.sitac.board', 'event.sitac.action', 'event.sitac.features.store', 'event.sitac.features.update', 'event.sitac.features.destroy', 'event.sitac.features.restore', 'event.sitac.snapshots', 'event.sitac.snapshots.store', 'event.sitac.snapshots.show'] as $name) {
         expect(Route::has($name))->toBeTrue("missing route {$name}");
     }
-    $this->get('/events/1/sitac')->assertRedirect('/login');
+    $this->get('/operations/events/1/sitac')->assertRedirect('/login');
 });

@@ -223,6 +223,7 @@ class VictimController extends Controller
     private function formData(Request $request, stdClass $event, ?stdClass $victim): array
     {
         $code = (int) $event->E_CODE;
+        $this->requireTab($request, (string) $request->query('tab', 'fiche'));
 
         return [
             'event' => $event, 'victim' => $victim, 'flags' => VictimService::FLAGS,
@@ -265,7 +266,7 @@ class VictimController extends Controller
      */
     private function outsideDesk(Request $request, int $code): ?RedirectResponse
     {
-        return $request->query('embed') === '1' ? null : redirect()->to(route('event.show', $code).'#victimes');
+        return $request->query('embed') === '1' ? null : redirect()->route('event.show', [$code, 'tab' => 'victimes']);
     }
 
     private function event(Request $request, int $code, bool $manage): stdClass

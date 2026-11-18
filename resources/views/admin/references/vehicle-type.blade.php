@@ -9,6 +9,7 @@
     :parent="[['label' => __('admin.administration')], ['label' => __('admin.references.title'), 'url' => route('admin.references')]]"
     :rows="$items"
     :columns="[
+        ['key' => 'icon', 'label' => __('admin.references.vehicle_type.col_icon'), 'type' => 'html', 'value' => fn ($i) => $i->TV_ICON ? '<img src=\''.e(url($i->TV_ICON)).'\' alt=\'\' class=\'ob-ref-icon\' width=\'32\' height=\'32\'>' : '', 'exportValue' => fn ($i) => $i->TV_ICON],
         ['key' => 'code', 'label' => __('admin.references.col_code'), 'type' => 'text', 'value' => fn ($i) => $i->TV_CODE],
         ['key' => 'label', 'label' => __('admin.references.col_label'), 'type' => 'text', 'value' => fn ($i) => $i->TV_LIBELLE],
         ['key' => 'usage', 'label' => __('admin.references.vehicle_type.col_usage'), 'type' => 'text', 'value' => fn ($i) => $i->TV_USAGE ?: __('admin.references.vehicle_type.no_usage')],

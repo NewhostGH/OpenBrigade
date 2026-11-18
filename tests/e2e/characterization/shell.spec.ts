@@ -175,7 +175,7 @@ test('S3 menu search: only matching entries stay, Escape brings the menu back', 
 
 test('S4 one highlighted entry: related pages light up one menu item', async ({ browser }) => {
     const { context, page } = await as(browser, personas.chefCentre);
-    for (const [url, key] of [['/duty/roster', 'duty.board'], ['/duty/today', 'duty.today'], ['/personnel', 'personnel.list']] as const) {
+    for (const [url, key] of [['/operations/duty/roster', 'duty.board'], ['/operations/duty/today', 'duty.today'], ['/personnel', 'personnel.list']] as const) {
         await page.goto(url);
         await expect(page.locator('#obSidebar [data-nav-key].active')).toHaveCount(1);
         await expect(page.locator('#obSidebar [data-nav-key].active')).toHaveAttribute('data-nav-key', key);
@@ -277,7 +277,7 @@ test('S6b windows: detach the page from its breadcrumb row; a page already in a 
     const open = (key: string) => page.locator(`#obSidebar .ob-side-item:has(a[data-nav-key="${key}"]) .ob-side-open`).evaluate((b) => (b as HTMLButtonElement).click());
     await open('logistics.vehicles');
     await expect(page.locator('.ob-win')).toHaveCount(2);
-    expect((await savedWindows(page)).at(-1)).toBe('/vehicles');
+    expect((await savedWindows(page)).at(-1)).toBe('/logistics/vehicles');
     // Asked again, the personnel window is not opened twice: it comes to the front.
     await open('personnel.list');
     await expect(page.locator('.ob-win')).toHaveCount(2);
@@ -328,7 +328,7 @@ test('S6d windows: the session ends, the login takes the whole tab, the windows 
     test.skip(!info.project.name.endsWith('desktop'), 'windows are a desktop feature');
     test.setTimeout(180_000);
     const { context, page } = await as(browser, personas.auditeur);
-    await putWindows(page, ['/news']);
+    await putWindows(page, ['/communication/news']);
     await context.clearCookies(); // this tab only: the saved login of the persona is untouched
     await page.locator('.ob-win iframe').first().evaluate((f) => (f as HTMLIFrameElement).contentWindow!.location.reload());
     await expect(page).toHaveURL(/\/login/);
@@ -354,7 +354,7 @@ test('S6d windows: the session ends, the login takes the whole tab, the windows 
 test('S6e windows: hidden on a narrow screen and back when it widens; Nuit reaches open windows (U22)', async ({ browser }, info) => {
     test.skip(!info.project.name.endsWith('desktop'), 'windows are a desktop feature');
     const { context, page } = await as(browser, personas.membre);
-    await putWindows(page, ['/news']);
+    await putWindows(page, ['/communication/news']);
     const size = page.viewportSize()!;
     await page.setViewportSize({ width: 900, height: size.height });
     await expect(page.locator('.ob-win').first()).toBeHidden();
@@ -415,7 +415,7 @@ test('S8d map sources: Localisation lists main and fallback sources per map type
 
 test('S9b Véhicules on the list search: a criterion narrows the list, exports follow it', async ({ browser }, info) => {
     const { context, page } = await as(browser, personas.logisticien);
-    await page.goto('/vehicles');
+    await page.goto('/logistics/vehicles');
     const ls = page.locator('[data-ob-ls="vehicle"]');
     const colBtn = ls.getByRole('button', { name: /^Colonnes \d/ });
     await colBtn.click();
@@ -431,7 +431,7 @@ test('S9b Véhicules on the list search: a criterion narrows the list, exports f
     await card.getByLabel('Valeur').fill('zz-aucun-vehicule');
     await ls.getByRole('button', { name: 'Rechercher' }).click();
     await expect(page).toHaveURL(/c%5B0%5D%5Bf%5D=indicatif/);
-    await expect(page.locator('#vehiculeTable tbody a[href*="/vehicles/"]')).toHaveCount(0);
+    await expect(page.locator('#vehiculeTable tbody a[href*="/logistics/vehicles/"]')).toHaveCount(0);
     await expect(ls.getByRole('link', { name: 'Exporter en CSV', includeHidden: true }).first())
         .toHaveAttribute('href', /vehicles\/export\/csv\?(cs=1&)?c%5B0%5D/);
     // D4.1: the PDF tab prints the same search with the server PDF engine.
@@ -455,18 +455,17 @@ test('S9b Véhicules on the list search: a criterion narrows the list, exports f
 // D2.4: every list on the list search shows its slip and « Colonnes » panel;
 // a search keeps the page params (the dues period…) in the URL.
 const searchLists: [string, string, string, string?][] = [
-    ['/equipment', 'equipment', personas.logisticien],
-    ['/consumables', 'consumable', personas.logisticien],
+    ['/logistics/equipment', 'equipment', personas.logisticien],
+    ['/logistics/consumables', 'consumable', personas.logisticien],
     ['/personnel', 'personnel', personas.chefCentre],
-    ['/qualifications', 'qualification', personas.chefCentre],
-    ['/events', 'event', personas.chefCentre],
-    ['/replacements', 'replacement', personas.chefCentre],
-    ['/unavailability', 'unavailability', personas.salarie],
-    ['/companies', 'company', personas.superadmin],
+    ['/personnel/qualifications', 'qualification', personas.chefCentre],
+    ['/operations/events', 'event', personas.chefCentre],
+    ['/planning/replacements', 'replacement', personas.chefCentre],
+    ['/planning/absences', 'unavailability', personas.salarie],
+    ['/clients/companies', 'company', personas.superadmin],
     ['/documents', 'document', personas.superadmin],
     ['/admin/references/document-type', 'document_type', personas.superadmin],
-    ['/dues?year=2026', 'dues', personas.superadmin, 'year=2026'],
-    ['/duty/monthly', 'on_call', personas.chefCentre],
+    ['/personnel/dues?year=2026', 'dues', personas.superadmin, 'year=2026'],
     ['/communication/sms-history', 'sms_history', personas.superadmin],
     ['/admin/monitoring', 'monitoring_log', personas.superadmin],
 ];
@@ -521,9 +520,9 @@ test('Bilan financier carries Facturation and Notes de frais as tabs; the Rappor
     const tabs = page.locator('.nav-tabs').first().locator('.nav-link');
     await expect(tabs).toHaveText([/Bilan financier/, /Facturation/, /Notes de frais/]);
     await tabs.filter({ hasText: 'Facturation' }).click();
-    await expect(page).toHaveURL(/\/statistics\/financial-report\/billing/);
+    await expect(page).toHaveURL(/\/statistics\/financial-report\?tab=billing/);
     await page.locator('.nav-tabs').first().locator('.nav-link', { hasText: 'Notes de frais' }).click();
-    await expect(page).toHaveURL(/\/statistics\/financial-report\/expenses/);
+    await expect(page).toHaveURL(/\/statistics\/financial-report\?tab=expenses/);
     // The menu keeps Bilan financier lit on all three.
     await expect(page.locator('#obSidebar .active, #obSidebar [aria-current]').first()).toBeAttached();
     await page.goto('/statistics/reports');

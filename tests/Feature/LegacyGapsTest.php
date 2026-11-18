@@ -235,7 +235,7 @@ test('the new routes exist and the legacy pages redirect to them', function () {
         expect(Route::has($name))->toBeTrue("missing route {$name}");
     }
 
-    $this->get('/unavailability/export/xls')->assertRedirect('/login');
-    $this->get('/qualifications/bulk')->assertRedirect('/login');
-    $this->get('/duty/staffing/500')->assertRedirect('/login');
+    $this->get('/planning/absences/export/xls')->assertRedirect('/login');
+    $this->get('/personnel/qualifications/bulk')->assertRedirect('/login');
+    $this->get('/operations/duty/staffing/500')->assertRedirect('/login');
 });

@@ -20,7 +20,7 @@
         :export-xls-url="route('equipment.export.xls')" :export-csv-url="route('equipment.export.csv')" :export-pdf-url="route('equipment.export.pdf')">
         <x-ob-commandbar table-id="materielTable" :per-page="$perPage" :total="$items->total()" :total-label="__('equipment.item_label')">
             <x-ob-table :columns="$columns" :items="$items" storage-key="materielColsV3" :current-order="request('sort')"
-                :show-select="true" select-id-field="MA_ID" table-id="materielTable" row-url-pattern="/equipment/{MA_ID}" />
+                :show-select="true" select-id-field="MA_ID" table-id="materielTable" row-url-pattern="/logistics/equipment/{MA_ID}" />
             <x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'materielTable'])</x-slot:actions>
             <x-slot:pagination>{{ $items->links() }}</x-slot:pagination>
         </x-ob-commandbar>
