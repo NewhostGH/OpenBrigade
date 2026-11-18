@@ -209,6 +209,8 @@ class DemoScenarioSeeder extends Seeder
             [930, 900, 'D38', 'Délégation de l\'Isère', 'Grenoble', '38000', '04 76 00 38 00'],
             [931, 930, 'D38-GRE', 'Antenne de Grenoble', 'Grenoble', '38000', '04 76 00 38 10'],
             [932, 930, 'D38-VIE', 'Antenne de Vienne', 'Vienne', '38200', '04 74 00 38 20'],
+            // Abroad: a partner antenna, so the organisation map shows another country's regions.
+            [940, 900, 'BE-LIE', 'Antenne de Liège (Belgique)', 'Liège', '4000', '+32 4 220 00 00'],
         ];
 
         foreach ($rows as $order => [$id, $parent, $code, $label, $city, $zip, $phone]) {
@@ -219,13 +221,13 @@ class DemoScenarioSeeder extends Seeder
                 'S_ADDRESS' => ($order + 3).' avenue des Secours',
                 'S_HIDE' => 0, 'S_INACTIVE' => 0, 'S_ORDER' => $id,
                 'SHOW_PHONE3' => 1, 'SHOW_EMAIL3' => 1, 'SHOW_URL' => 1,
-                'S_TIMEZONE' => 'Europe/Paris', 'NB_DAYS_BEFORE_BLOCK' => 0, 'SMS_LOCAL_PROVIDER' => 0,
+                'S_TIMEZONE' => $city === 'Liège' ? 'Europe/Brussels' : 'Europe/Paris', 'NB_DAYS_BEFORE_BLOCK' => 0, 'SMS_LOCAL_PROVIDER' => 0,
             ]);
         }
 
         // Positions of the towns, slightly apart when two sections share one (Organisation ▸ Carte).
         $towns = ['Valence' => [44.9334, 4.8924], 'Montélimar' => [44.5581, 4.7509], 'Die' => [44.7536, 5.3703],
-            'Privas' => [44.7353, 4.5995], 'Aubenas' => [44.6197, 4.3903], 'Grenoble' => [45.1885, 5.7245], 'Vienne' => [45.5255, 4.8747]];
+            'Privas' => [44.7353, 4.5995], 'Aubenas' => [44.6197, 4.3903], 'Grenoble' => [45.1885, 5.7245], 'Vienne' => [45.5255, 4.8747], 'Liège' => [50.6326, 5.5797]];
         $seen = [];
         foreach ($rows as [$id, , , , $city]) {
             $n = $seen[$city] = ($seen[$city] ?? -1) + 1;

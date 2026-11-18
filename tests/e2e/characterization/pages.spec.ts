@@ -82,6 +82,7 @@ export const MIGRATED: [string, string, string][] = [
     ['billable', '/clients/billable-elements', personas.superadmin],
     ['sections', '/organization/sections', personas.superadmin],
     ['org-chart', '/organization/org-chart', personas.superadmin],
+    ['organization-map', '/organization/map', personas.superadmin],
     ['stats-dashboard', '/statistics/dashboard', personas.superadmin],
     ['annual-report', '/statistics/annual-report?tab=generalites', personas.superadmin],
     ['financial-report', '/statistics/financial-report', personas.superadmin],

@@ -10,7 +10,7 @@
                        'lines' => [..], 'url' => ?, 'photo' => ?], …]
     label    string  Accessible name of the map.
     world    bool    Open on the whole world (the pins do not set the view), held inside one
-                     world (no endless panning), without fold creases over the outlines.
+                     world (no endless panning).
     Slot             Nothing.
     bar (slot)       Controls on the frame's top rail (selects, date, count).
 --}}
@@ -39,7 +39,7 @@
                 @endforeach
             </ul>
         @endif
-            @unless ($world)<span class="ob-wallmap-folds" aria-hidden="true"></span>@endunless
+            <span class="ob-wallmap-folds" aria-hidden="true"></span>
         </div>
     </div>
 </section>

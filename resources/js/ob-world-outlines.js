@@ -28,11 +28,40 @@ const regionFile = (code) => {
     return name ? files[`/node_modules/@amcharts/amcharts5-geodata/json/${name}.json`] : null;
 };
 
+/**
+ * Rings crossing the 180° meridian (Russia, Fiji…) jump from +180 to -180: Leaflet would join the
+ * two points with a line across the whole map. Unwrap them: each point stays within 180° of the
+ * previous one, the ring runs past the edge instead.
+ */
+const unwrapRing = (ring) => {
+    let shift = 0;
+    return ring.map(([x, y], i) => {
+        if (i > 0) {
+            const prev = ring[i - 1][0];
+            if (x - prev > 180) shift -= 360;
+            else if (prev - x > 180) shift += 360;
+        }
+        return [x + shift, y];
+    });
+};
+const unwrap = (geo) => ({
+    ...geo,
+    features: geo.features.map((f) => ({
+        ...f,
+        geometry: {
+            ...f.geometry,
+            coordinates: f.geometry.type === 'Polygon'
+                ? f.geometry.coordinates.map(unwrapRing)
+                : f.geometry.coordinates.map((poly) => poly.map(unwrapRing)),
+        },
+    })),
+});
+
 /** @param {import('leaflet')} L @param {import('leaflet').Map} map @param {{lat: number, lng: number}[]} points */
 export async function drawOutlines(L, map, points) {
     const css = getComputedStyle(document.documentElement);
     const ink = css.getPropertyValue('--ob-ink').trim() || '#2b3a67';
-    L.geoJSON(world, { interactive: false, style: { color: ink, weight: 1, opacity: 0.6, fill: false } }).addTo(map);
+    L.geoJSON(unwrap(world), { interactive: false, style: { color: ink, weight: 1, opacity: 0.6, fill: false } }).addTo(map);
 
     const codes = new Set();
     points.forEach((p) => {
@@ -43,7 +72,7 @@ export async function drawOutlines(L, map, points) {
         const load = regionFile(code);
         if (!load) continue;
         try {
-            L.geoJSON(await load(), { interactive: false, style: { color: ink, weight: 0.6, opacity: 0.45, dashArray: '3 3', fill: false } }).addTo(map);
+            L.geoJSON(unwrap(await load()), { interactive: false, style: { color: ink, weight: 0.6, opacity: 0.45, dashArray: '3 3', fill: false } }).addTo(map);
         } catch {
             // the country outline stays
         }
