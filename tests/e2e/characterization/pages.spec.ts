@@ -26,6 +26,7 @@ export const MIGRATED: [string, string, string][] = [
     ['personnel-skills', '/personnel/qualifications', personas.chefCentre],
     ['personnel-skills-bulk', '/personnel/qualifications?tab=bulk&competence=20', personas.chefCentre],
     ['events-list', '/operations/events', personas.chefCentre],
+    ['activities-map', '/operations/map', personas.superadmin],
     // The fully stocked activity (DemoScenarioSeeder::fullActivity): every desk object filled.
     ['event-show-full', '/operations/events/960008', personas.superadmin],
     ...['programme', 'participants', 'crews', 'resources', 'log', 'reinforcements', 'options', 'documents', 'summary'].map((tab): [string, string, string] =>

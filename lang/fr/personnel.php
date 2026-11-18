@@ -434,7 +434,6 @@ return [
     'geo_tab_activities' => 'Activités en cours',
     'geo_tab_members' => 'Membres',
     'geo_activity_count' => ':count activité placée|:count activités placées',
-    'geo_date' => 'Le',
     'geo_all_types' => 'Tous les types',
     'geo_shared_at' => 'Position partagée le :date',
     'geo_home' => 'Domicile',

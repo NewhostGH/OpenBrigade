@@ -40,7 +40,7 @@
     </select>
     @endfeature
     @if ($tab === 'activities')
-        <input type="date" class="form-control" value="{{ $date }}" onchange="updateParam('date', this.value)" aria-label="{{ __('personnel.geo_date') }}" style="max-width:170px;">
+        <x-ob-timepicker :from="$from" :to="$to" :action="route('geolocation.activities')" near />
         <select class="form-select" onchange="updateParam('type', this.value)" aria-label="{{ __('personnel.geo_all_types') }}">
             <option value="">{{ __('personnel.geo_all_types') }}</option>
             @foreach ($types as $category => $list)

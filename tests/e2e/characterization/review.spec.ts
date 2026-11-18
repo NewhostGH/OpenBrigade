@@ -71,7 +71,7 @@ async function menuLinks(page: Page): Promise<Link[]> {
 /** Sample record of each route parameter (demo data, DemoScenarioSeeder); other parameters are skipped. */
 const SAMPLES: Record<string, string> = { code: '960008', personnel: '9005', vehicule: '9001', section: '911', document: '1' };
 /** GET routes that are not screens: files, feeds, data for scripts, actions. */
-const NOT_A_SCREEN = /sitac\.(board|snapshots)|export|pdf|print|-data$|\.data$|file|download|serve|proxy|lookup|legacy|feed|health|login|logout|password|totp|setup|search|columns|rooms|messages$|\.events$|photo$|qr-code|vcard|preview|badges|ical|attachment|logbook|merge|duplicata|diploma|attestation|welcome-letter|invoice|sepa\.download|maps\./;
+const NOT_A_SCREEN = /sitac\.(board|snapshots)|postal-codes|export|pdf|print|-data$|\.data$|file|download|serve|proxy|lookup|legacy|feed|health|login|logout|password|totp|setup|search|columns|rooms|messages$|\.events$|photo$|qr-code|vcard|preview|badges|ical|attachment|logbook|merge|duplicata|diploma|attestation|welcome-letter|invoice|sepa\.download|maps\./;
 
 /**
  * Every GET screen of the app, from the route table (.remote/review.sh writes storage/e2e/routes.json

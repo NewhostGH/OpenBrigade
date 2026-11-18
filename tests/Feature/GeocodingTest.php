@@ -116,11 +116,16 @@ test('the activities tab shows the placed activities of the day, the members tab
     $user->shouldReceive('hasPermission')->andReturn(true);
     $controller = app(GeolocationController::class);
 
-    $request = Request::create('/operations/map', 'GET', ['date' => '2026-11-21']);
+    $request = Request::create('/operations/map', 'GET', ['from' => '2026-11-21', 'to' => '2026-11-21']);
     $request->setUserResolver(fn () => $user);
     $data = $controller->activities($request)->getData();
     expect($data['tab'])->toBe('activities')
         ->and(array_column($data['markers'], 'title'))->toBe(['Trail']);
+
+    // A range shows every activity that overlaps it (time picker, WORKLOG G2).
+    $request = Request::create('/operations/map', 'GET', ['from' => '2026-11-20', 'to' => '2026-12-05']);
+    $request->setUserResolver(fn () => $user);
+    expect(array_column($controller->activities($request)->getData()['markers'], 'title'))->toBe(['Trail', 'Fête']);
 
     $request = Request::create('/personnel/map', 'GET');
     $request->setUserResolver(fn () => $user);

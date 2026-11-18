@@ -108,7 +108,7 @@ Things on screen are drawn as the real object they replace; pick the object, not
 | Key board, number plate | Véhicules: which keys are out (running activity, or taken by hand: drag or button) and by whom; registrations as plates | `<x-ob-keyboard :rails>`, `<x-ob-plate>` |
 | Rocker switch | On / off settings on control panels | `<x-ob-switch name label :checked hint>` |
 | Message box | Every alert, confirmation, short input | `window.obDialog.alert / confirm / prompt`, `data-confirm` (a slip of note paper; never the browser's dialogs) |
-| Time range filter | Bilan financier, Statistiques ▸ Tableau de bord, Cotisations (breadcrumb, right) | `<x-ob-timepicker from to action>`: Grafana-style button + panel (quick ranges, absolute dates); `years` + `year` for pages computed per year, `periods` + `period` adds a « Périodes courantes » column (Cotisations). Use it for every period / year choice |
+| Time range filter | Bilan financier, Statistiques ▸ Tableau de bord, Cotisations, Carte des activités (breadcrumb or map bar, right) | `<x-ob-timepicker from to action>`: Grafana-style button + panel (quick ranges, absolute dates); `years` + `year` for pages computed per year, `periods` + `period` adds a « Périodes courantes » column (Cotisations); `near` puts today, tomorrow, this week and the next 7 days first (Carte des activités); the button names the chosen quick range. Use it for every period / year choice |
 
 Motion explains a move and nothing else: a dialog opens out of its button, a tab pane enters from
 the side of the tab you left, a pin flies into the navbar, a window shrinks into the dock, a stamp
