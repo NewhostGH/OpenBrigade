@@ -1,6 +1,6 @@
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
-import { leafletBase } from './ob-map-sources';
+import { leafletBase, leafletWorldBase } from './ob-map-sources';
 
 // Wall map (<x-ob-wallmap>): markers and settings come from the map element's data attributes.
 // Static points are push pins, live positions are figurines; both are drawn by CSS (.ob-mappin).
@@ -91,7 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
         map.setMinZoom(fill);
         map.setView(center, fill);
     }
-    leafletBase(L, map); // map sources of Configuration ▸ Localisation
+    if (world) leafletWorldBase(L, map); else leafletBase(L, map); // map sources of Configuration ▸ Localisation
 
     // Figurines stand above pins: a live position is what one looks for.
     markers.forEach((m) => {

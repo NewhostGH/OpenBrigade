@@ -1238,6 +1238,11 @@
         filter: var(--ob-map-print);
     }
 
+    /* The vector world base is painted in the theme's colours already (js/ob-map-sources.js). */
+    .ob-wallmap .ob-map-vector .leaflet-tile-pane {
+        filter: none;
+    }
+
     .ob-wallmap .leaflet-container {
         background: var(--ob-sheet-bg);
         font-family: inherit;

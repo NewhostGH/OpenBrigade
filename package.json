@@ -29,6 +29,7 @@
     "@fullcalendar/daygrid": "^6.1.21",
     "@fullcalendar/interaction": "^6.1.21",
     "@fullcalendar/list": "^6.1.21",
+    "@maplibre/maplibre-gl-leaflet": "^0.1.4",
     "@tiptap/core": "^3.32.2",
     "@tiptap/extension-image": "^3.32.2",
     "@tiptap/extension-text-align": "^3.32.2",
