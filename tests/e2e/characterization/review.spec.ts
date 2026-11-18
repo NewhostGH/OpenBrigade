@@ -13,9 +13,12 @@ const logins = [...new Set(Object.values(personas))];
 const MAX_TABS = 6;
 const MAX_FORMS = 2;
 const MAX_MODALS = 8;
+// Each persona's crawl runs as SHARDS parallel tests; a URL belongs to the shard its hash picks.
+const SHARDS = Number(process.env.E2E_REVIEW_SHARDS ?? 24);
+const shardOf = (path: string) => [...path].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % SHARDS;
 const SKIP_URL = /logout|\/plugins\/|\/admin\/plugins\//;
 
-type Link = { href: string; group: string };
+type Link = { href: string; group: string; own?: boolean };
 
 /**
  * Screens the menu crawl cannot reach by itself (review round 2): a click, a row or a mode first.
@@ -24,20 +27,19 @@ type Link = { href: string; group: string };
  */
 type Extra = { slug: string; login: keyof typeof personas; url: string; click?: string; row?: boolean; shoot?: string; at?: string; kind: string; parent: string; label: string };
 const EXTRAS: Extra[] = [
-    { slug: 'dashboard--edit', login: 'chefCentre', url: '/dashboard', click: '#ob-dash-edit-toggle', at: '/dashboard#edit', kind: 'tab', parent: 'dashboard', label: 'Mode modification' },
-    { slug: 'dashboard--widget-infos', login: 'chefCentre', url: '/dashboard', click: '#ob-dash-edit-toggle', shoot: '[data-widget="infos"]', at: '/dashboard#edit', kind: 'widget', parent: 'dashboard', label: 'Consignes & Actualités' },
+    { slug: 'dashboard--edit', login: 'chefCentre', url: '/dashboard', click: '#ob-dash-edit-toggle', at: '/dashboard?mode=edit', kind: 'tab', parent: 'dashboard', label: 'Mode modification' },
     { slug: 'personnel-credentials', login: 'superadmin', url: '/personnel/9005/send-credentials', kind: 'page', parent: 'personnel-show', label: 'Identifiants' },
-    { slug: 'timesheet-team', login: 'chefCentre', url: '/planning/timesheet?vue=equipe', kind: 'page', parent: 'timesheet', label: 'Mon équipe' },
+    { slug: 'timesheet-team', login: 'chefCentre', url: '/planning/timesheet?view=team', kind: 'page', parent: 'timesheet', label: 'Mon équipe' },
     { slug: 'chat-general', login: 'superadmin', url: '/communication/chat?room=all', kind: 'page', parent: 'chat', label: 'Salon général' },
-    { slug: 'documents-open', login: 'superadmin', url: '/documents', click: '[data-cab-toggle]', at: '/documents#open', kind: 'tab', parent: 'documents', label: 'Dossiers ouverts' },
+    { slug: 'documents-open', login: 'superadmin', url: '/documents', click: '[data-cab-toggle]', at: '/documents?drawer=open', kind: 'tab', parent: 'documents', label: 'Dossiers ouverts' },
     { slug: 'dues-sepa', login: 'superadmin', url: '/personnel/dues/sepa', kind: 'page', parent: 'dues', label: 'SEPA' },
     { slug: 'company-show', login: 'superadmin', url: '/clients/companies', row: true, kind: 'page', parent: 'companies', label: 'Fiche client' },
     { slug: 'section-show', login: 'superadmin', url: '/organization/sections/911', kind: 'page', parent: 'sections', label: 'Fiche section' },
-    { slug: 'annual-report-activites', login: 'superadmin', url: '/statistics/annual-report?tab=activites', kind: 'tab', parent: 'annual-report', label: 'Activités' },
-    { slug: 'annual-report-formations', login: 'superadmin', url: '/statistics/annual-report?tab=formations', kind: 'tab', parent: 'annual-report', label: 'Formations' },
-    { slug: 'reports-drawer', login: 'superadmin', url: '/statistics/reports', click: '[data-cab-toggle]', at: '/statistics/reports#open', kind: 'tab', parent: 'reports', label: 'Tiroir ouvert' },
+    { slug: 'annual-report-activities', login: 'superadmin', url: '/statistics/annual-report?tab=activities', kind: 'tab', parent: 'annual-report', label: 'Activités' },
+    { slug: 'annual-report-training', login: 'superadmin', url: '/statistics/annual-report?tab=training', kind: 'tab', parent: 'annual-report', label: 'Formations' },
+    { slug: 'reports-drawer', login: 'superadmin', url: '/statistics/reports', click: '[data-cab-toggle]', at: '/statistics/reports?drawer=open', kind: 'tab', parent: 'reports', label: 'Tiroir ouvert' },
     { slug: 'reports-open', login: 'superadmin', url: '/statistics/reports', click: '.ob-rfolder-open', kind: 'page', parent: 'reports', label: 'Rapport ouvert' },
-    { slug: 'calendar-list', login: 'chefCentre', url: '/planning/calendar?vue=moi', click: '.fc-listMonth-button', at: '/planning/calendar?vue=moi&mode=liste', kind: 'tab', parent: 'planning-calendar', label: 'Mode liste' },
+    { slug: 'calendar-list', login: 'chefCentre', url: '/planning/calendar?view=me', click: '.fc-listMonth-button', at: '/planning/calendar?view=me&mode=list', kind: 'tab', parent: 'planning-calendar', label: 'Mode liste' },
 ];
 
 /** Pages of the page gate this persona owns (desk documents, reference tables…): explored too, they are not all in the menu. */
@@ -69,7 +71,7 @@ async function menuLinks(page: Page): Promise<Link[]> {
 /** Sample record of each route parameter (demo data, DemoScenarioSeeder); other parameters are skipped. */
 const SAMPLES: Record<string, string> = { code: '960008', personnel: '9005', vehicule: '9001', section: '911', document: '1' };
 /** GET routes that are not screens: files, feeds, data for scripts, actions. */
-const NOT_A_SCREEN = /export|pdf|print|-data$|\.data$|file|download|serve|proxy|lookup|legacy|feed|health|login|logout|password|totp|setup|search|columns|rooms|messages$|\.events$|photo$|qr-code|vcard|preview|badges|ical|attachment|logbook|merge|duplicata|diploma|attestation|welcome-letter|invoice|sepa\.download|maps\./;
+const NOT_A_SCREEN = /sitac\.(board|snapshots)|export|pdf|print|-data$|\.data$|file|download|serve|proxy|lookup|legacy|feed|health|login|logout|password|totp|setup|search|columns|rooms|messages$|\.events$|photo$|qr-code|vcard|preview|badges|ical|attachment|logbook|merge|duplicata|diploma|attestation|welcome-letter|invoice|sepa\.download|maps\./;
 
 /**
  * Every GET screen of the app, from the route table (.remote/review.sh writes storage/e2e/routes.json
@@ -124,9 +126,11 @@ async function modalIds(page: Page): Promise<{ frame: number; id: string }[]> {
 for (const login of logins) {
     test.describe(`review crawl ${login}`, () => {
         test.skip(!process.env.E2E_REVIEW, 'on demand: E2E_REVIEW=1');
-        test.use({ storageState: stateFile(login) });
+        // No action may wait forever (the config sets no actionTimeout): a missing element fails fast.
+        test.use({ storageState: stateFile(login), actionTimeout: 5_000 });
+        test.describe.configure({ mode: 'parallel' });
 
-        test('every screen once', async ({ page }, info) => {
+        for (let shard = 0; shard < SHARDS; shard++) test(`every screen once, part ${shard + 1}`, async ({ page }, info) => {
             test.setTimeout(120 * 60_000);
             const project = info.project.name;
             const phone = info.project.metadata.size === 'phone';
@@ -134,7 +138,7 @@ for (const login of logins) {
                 capture(page, project, { persona: login, ...meta }, opts);
 
             // Navigation: one persona (the first to claim it) records the shell.
-            if (claimUrl(project, '@navigation')) {
+            if (shard === 0 && claimUrl(project, '@navigation')) {
                 await go(page, '/dashboard', login);
                 await page.waitForLoadState('networkidle').catch(() => {});
                 const open = async (sel: string, slug: string, label: string) => {
@@ -162,7 +166,7 @@ for (const login of logins) {
                 await open('.ob-user[data-bs-toggle="dropdown"]', 'nav-user-menu', 'Menu du compte');
             }
 
-            for (const x of EXTRAS.filter((e) => personas[e.login] === login)) {
+            for (const x of EXTRAS.filter((e) => shard === 0 && personas[e.login] === login)) {
                 if (!claimUrl(project, `@extra:${x.slug}`)) continue;
                 const r = await go(page, x.url, login).catch(() => null);
                 if (!r || r.status() >= 400) continue;
@@ -177,7 +181,8 @@ for (const login of logins) {
             }
 
             const links = [...(await menuLinks(page)), ...gateLinks(login), ...(login === personas.superadmin ? routeLinks() : [])];
-            for (const { href: path, group } of links) {
+            for (const { href: path, group, own } of links) {
+                if (!own && shardOf(path) !== shard) continue;
                 // Explored once (tabs, forms, modals); the page itself only when the gate did not capture it.
                 if (!claimUrl(project, `@explore${path}`)) continue;
                 const slug = `p-${slugOf(path)}`;
@@ -189,10 +194,11 @@ for (const login of logins) {
                 if (new URL(page.url()).pathname.startsWith('/login')) continue;
                 if (!gated) await shot({ slug, url: path, kind: 'page', ...(group ? { component: group } : {}) });
                 // A list: its first record is a screen too (explored like the others).
-                const row = await page.locator('tbody tr[data-href]').first().getAttribute('data-href').catch(() => null);
+                const firstRow = page.locator('tbody tr[data-href]').first();
+                const row = (await firstRow.count()) ? await firstRow.getAttribute('data-href').catch(() => null) : null;
                 if (row) {
                     const r = new URL(row, page.url());
-                    links.push({ href: r.pathname + r.search, group });
+                    links.push({ href: r.pathname + r.search, group, own: true });
                 }
 
                 // Dashboard: every widget on its own.
@@ -219,9 +225,9 @@ for (const login of logins) {
                     await shot({ slug: `${slug}--${slugOf(tabPath)}`, url: tabPath, kind: 'tab', parent: slug, ...(group ? { component: group } : {}) });
                 }
 
-                // « New » forms: the creation links of the page.
+                // Forms: the ?modal=add / ?modal=edit links of the page (docs/dev/conventions.md §11).
                 await go(page, path, login).catch(() => null);
-                const forms = await page.locator('main a[href$="/create"], main a[href*="/create?"], main a[href$="/new"]').evaluateAll(
+                const forms = await page.locator('main a[href*="modal="]').evaluateAll(
                     (as) => as.map((a) => (a as HTMLAnchorElement).getAttribute('href') ?? ''),
                 ).catch(() => [] as string[]);
                 for (const href of [...new Set(forms)].slice(0, MAX_FORMS)) {
