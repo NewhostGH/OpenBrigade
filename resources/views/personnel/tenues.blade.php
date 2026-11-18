@@ -12,7 +12,7 @@
 ]"/>
 
 <div class="mx-3 mt-3">
-    <form method="POST" action="{{ route('personnel.tenues.update', $personnel) }}">
+    <form method="POST" action="{{ route('personnel.uniforms.update', $personnel) }}">
         @csrf
 
         {{-- ▸ Dotation existante ──────────────────────────────────────────── --}}

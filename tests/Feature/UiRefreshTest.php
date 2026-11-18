@@ -65,8 +65,8 @@ test('the bilan sheet is drawn as a real PDF from its blocks', function () {
 });
 
 test('the bilan routes are registered, the PDF one for the three sheets only', function () {
-    expect(route('statistics.annual-report.pdf', ['sheet' => 'activites']))->toEndWith('/statistics/annual-report/pdf/activites');
-    $this->get('/statistics/annual-report/pdf/activites')->assertRedirect('/login');
+    expect(route('statistics.annual-report.pdf', ['sheet' => 'activities']))->toEndWith('/statistics/annual-report/pdf/activities');
+    $this->get('/statistics/annual-report/pdf/activities')->assertRedirect('/login');
     $this->get('/statistics/annual-report/pdf/other')->assertNotFound();
 });
 
@@ -190,7 +190,7 @@ test('adding an event option without a group no longer fails', function () {
 });
 
 test('the desk roster hatches absent members instead of fading them', function () {
-    $view = file_get_contents(resource_path('views/event/desk/inscrits.blade.php'));
+    $view = file_get_contents(resource_path('views/event/desk/participants.blade.php'));
     $css = file_get_contents(resource_path('css/ob-desk-docs.css'));
 
     expect(str_contains((string) $view, 'opacity:.6'))->toBeFalse();

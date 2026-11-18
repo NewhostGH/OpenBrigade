@@ -1,4 +1,4 @@
-@extends('layout.app')
+@extends($obLayout ?? 'layout.app')
 
 @php $isEdit = $section !== null; @endphp
 

@@ -17,6 +17,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FormModals;
 use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Models\Dues;
 use App\Models\ObGroup;
@@ -70,6 +71,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class PersonnelController extends Controller
 {
+    use FormModals;
     use UsesListSearch;
 
     public function __construct(
@@ -80,6 +82,7 @@ class PersonnelController extends Controller
 
     public function index(Request $request, PersonnelList $list): View
     {
+        $this->formModal($request, add: [fn () => $this->create(), ['permission:1']]);
         $perPage = $this->perPage($request, 100);
 
         $items = $this->listSearch($this->scopedQuery($request), $list, $request, fn ($q) => $q->orderBy('pompier.P_NOM'))
@@ -587,6 +590,7 @@ class PersonnelController extends Controller
 
     public function show(Personnel $personnel): View
     {
+        $this->formModal(request(), edit: [fn () => $this->edit($personnel)]);
         $personnel->load(['section', 'groupe', 'groupe2', 'qualifications.poste', 'cotisations.typePaiement']);
 
         // Linked company
@@ -794,7 +798,7 @@ class PersonnelController extends Controller
      */
     public function updateBankAccount(Request $request, Personnel $personnel): RedirectResponse
     {
-        $back = route('personnel.show', $personnel).'#section-cotisations';
+        $back = route('personnel.show', [$personnel, 'tab' => 'dues']);
         $validator = Validator::make($request->all(), [
             'IBAN' => ['nullable', 'string', 'max:42', new Iban],
             'BIC' => ['nullable', 'string', 'regex:/^[A-Za-z]{6}[A-Za-z0-9]{2}([A-Za-z0-9]{3})?$/'],
@@ -848,7 +852,7 @@ class PersonnelController extends Controller
             abort_unless($user->hasPermission(2), 403);
         }
 
-        $back = route('personnel.show', $personnel).'#section-custom-fields';
+        $back = route('personnel.show', [$personnel, 'tab' => 'custom-fields']);
         $validator = Validator::make(
             $request->all(),
             $customFields->rules($personnel, $user),
@@ -2039,59 +2043,59 @@ class PersonnelController extends Controller
     /**
      * Show the homonym merge form comparing two personnel records side-by-side.
      */
-    public function homonymMerge(Personnel $personnel, Personnel $doublon): View
+    public function homonymMerge(Personnel $personnel, Personnel $duplicate): View
     {
         abort_unless(auth()->user()->hasPermission(2), 403);
-        abort_if($personnel->P_ID === $doublon->P_ID, 422, 'Impossible de fusionner une fiche avec elle-même.');
+        abort_if($personnel->P_ID === $duplicate->P_ID, 422, 'Impossible de fusionner une fiche avec elle-même.');
 
         $nb = [
-            'competences' => DB::table('qualification')->where('P_ID', $doublon->P_ID)->count(),
-            'formations' => DB::table('personnel_formation')->where('P_ID', $doublon->P_ID)->count(),
+            'competences' => DB::table('qualification')->where('P_ID', $duplicate->P_ID)->count(),
+            'formations' => DB::table('personnel_formation')->where('P_ID', $duplicate->P_ID)->count(),
             'participations' => DB::table('evenement_participation as ep')
                 ->join('evenement as e', 'ep.E_CODE', '=', 'e.E_CODE')
-                ->where('ep.P_ID', $doublon->P_ID)
+                ->where('ep.P_ID', $duplicate->P_ID)
                 ->where('e.E_CANCELED', 0)
                 ->count(),
         ];
 
         $mainSection = DB::table('section')->where('S_ID', $personnel->P_SECTION)->first(['S_CODE', 'S_DESCRIPTION']);
-        $doublonSection = DB::table('section')->where('S_ID', $doublon->P_SECTION)->first(['S_CODE', 'S_DESCRIPTION']);
+        $doublonSection = DB::table('section')->where('S_ID', $duplicate->P_SECTION)->first(['S_CODE', 'S_DESCRIPTION']);
 
-        return view('personnel.merge', compact('personnel', 'doublon', 'nb', 'mainSection', 'doublonSection'));
+        return view('personnel.merge', ['doublon' => $duplicate] + compact('personnel', 'nb', 'mainSection', 'doublonSection'));
     }
 
     /**
      * Execute the homonym merge: move selected records from doublon to main,
      * optionally radiate or delete the doublon.
      */
-    public function doMerge(Request $request, Personnel $personnel, Personnel $doublon): RedirectResponse
+    public function doMerge(Request $request, Personnel $personnel, Personnel $duplicate): RedirectResponse
     {
         abort_unless(auth()->user()->hasPermission(2), 403);
-        abort_if($personnel->P_ID === $doublon->P_ID, 422, 'Impossible de fusionner une fiche avec elle-même.');
+        abort_if($personnel->P_ID === $duplicate->P_ID, 422, 'Impossible de fusionner une fiche avec elle-même.');
 
         if (($request->boolean('radier') || $request->boolean('supprimer'))
-            && $this->resolver->isLastSuperAdmin((int) $doublon->P_ID)) {
+            && $this->resolver->isLastSuperAdmin((int) $duplicate->P_ID)) {
             return back()->with('error', __('personnel.last_superadmin'));
         }
 
         if ($request->boolean('competences')) {
-            DB::table('qualification')->where('P_ID', $doublon->P_ID)->update(['P_ID' => $personnel->P_ID]);
+            DB::table('qualification')->where('P_ID', $duplicate->P_ID)->update(['P_ID' => $personnel->P_ID]);
         }
 
         if ($request->boolean('formations')) {
-            DB::table('personnel_formation')->where('P_ID', $doublon->P_ID)->update(['P_ID' => $personnel->P_ID]);
+            DB::table('personnel_formation')->where('P_ID', $duplicate->P_ID)->update(['P_ID' => $personnel->P_ID]);
         }
 
         if ($request->boolean('participations')) {
-            DB::table('evenement_participation')->where('P_ID', $doublon->P_ID)->update(['P_ID' => $personnel->P_ID]);
+            DB::table('evenement_participation')->where('P_ID', $duplicate->P_ID)->update(['P_ID' => $personnel->P_ID]);
         }
 
         if ($request->boolean('radier')) {
-            DB::table('pompier')->where('P_ID', $doublon->P_ID)->update(['P_OLD_MEMBER' => 1]);
+            DB::table('pompier')->where('P_ID', $duplicate->P_ID)->update(['P_OLD_MEMBER' => 1]);
         }
 
         if ($request->boolean('supprimer') && auth()->user()->hasPermission(3)) {
-            DB::table('pompier')->where('P_ID', $doublon->P_ID)->delete();
+            DB::table('pompier')->where('P_ID', $duplicate->P_ID)->delete();
         }
 
         return redirect()->route('personnel.show', $personnel)
@@ -2253,7 +2257,6 @@ class PersonnelController extends Controller
         $this->authorizePreferences($personnel);
 
         $tab = $this->preferenceTab($request->query('tab'), $personnel);
-        $this->requireTab($request, $tab);
         $isSelf = auth()->id() === $personnel->P_ID;
         $pid = (int) $personnel->P_ID;
         $values = $prefs->all($pid);

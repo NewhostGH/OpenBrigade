@@ -1,4 +1,4 @@
-@extends('layout.app')
+@extends($obLayout ?? 'layout.app')
 
 @section('title', ($victim ? __('victim.title_victim', ['num' => $victim->VI_NUMEROTATION]) : __('victim.new')) . ' | ' . config('app.name'))
 
@@ -6,7 +6,7 @@
 
 <x-ob-breadcrumb :items="[
     ['label' => $event->E_LIBELLE, 'url' => route('event.show', $event->E_CODE)],
-    ['label' => __('victim.title'), 'url' => route('victim.index', $event->E_CODE)],
+    ['label' => __('victim.title'), 'url' => route('event.show', [$event->E_CODE, 'tab' => 'victims'])],
     ['label' => $victim ? __('victim.title_victim', ['num' => $victim->VI_NUMEROTATION]) : __('victim.new')],
 ]"/>
 
@@ -19,13 +19,14 @@
     $timePart = fn ($dt) => $dt ? substr((string) $dt, 11, 5) : '';
 @endphp
 
-@include('victim._bar', ['title' => $v ? __('victim.title_victim', ['num' => $v->VI_NUMEROTATION]) . ($v->VI_NOM ? ' · ' . mb_strtoupper((string) $v->VI_NOM) . ' ' . ucfirst((string) $v->VI_PRENOM) : '') : __('victim.new'), 'icon' => 'user-injured', 'url' => route('victim.index', $event->E_CODE)])
+@include('victim._bar', ['title' => $v ? __('victim.title_victim', ['num' => $v->VI_NUMEROTATION]) . ($v->VI_NOM ? ' · ' . mb_strtoupper((string) $v->VI_NOM) . ' ' . ucfirst((string) $v->VI_PRENOM) : '') : __('victim.new'), 'icon' => 'user-injured', 'url' => route('event.show', [$event->E_CODE, 'tab' => 'victims'])])
 
 <ul class="nav nav-tabs mx-3 mt-2 noprint">
-    @foreach (['fiche' => __('victim.sheet'), 'pse' => __('victim.tab_pse'), 'pssp' => __('victim.tab_pssp'), 'documents' => __('victim.tab_documents')] as $key => $label)
+    @foreach (array_flip(\App\Http\Controllers\VictimController::TABS) as $key => $urlKey)
+        @php $label = $key === 'fiche' ? __('victim.sheet') : __('victim.tab_'.$key); @endphp
         <li class="nav-item">
             <a class="nav-link {{ $tab === $key ? 'active' : '' }} {{ ! $v && $key !== 'fiche' ? 'disabled' : '' }}"
-               href="{{ $v ? route('victim.edit', [$v->VI_ID, 'tab' => $key]) : '#' }}">{{ $label }}</a>
+               href="{{ $v ? route('victim.edit', [$v->VI_ID, 'tab' => $urlKey]) : '#' }}">{{ $label }}</a>
         </li>
     @endforeach
 </ul>

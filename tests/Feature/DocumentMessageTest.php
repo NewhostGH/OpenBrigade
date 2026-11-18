@@ -200,23 +200,23 @@ test('unauthenticated users are redirected from /communication/news to login', f
 test('legacy message.php redirects to news.index preserving category', function () {
     $this->actingAs(docMsgFakeUser())
         ->get('/legacy/message.php?catmessage=amicale')
-        ->assertRedirect(route('news.index', ['tab' => 'amicale']));
+        ->assertRedirect(route('news.index', ['tab' => 'news']));
 });
 
 test('legacy message.php without category defaults to consigne', function () {
     $this->actingAs(docMsgFakeUser())
         ->get('/legacy/message.php')
-        ->assertRedirect(route('news.index', ['tab' => 'consigne']));
+        ->assertRedirect(route('news.index', ['tab' => 'instructions']));
 });
 
 test('authenticated users can access the message board', function () {
     msgStubIndex();
-    $this->actingAs(docMsgFakeUser())->get('/communication/news?tab=consigne')->assertStatus(200);
+    $this->actingAs(docMsgFakeUser())->get('/communication/news?tab=instructions')->assertStatus(200);
 });
 
 test('message board renders the message.index view', function () {
     msgStubIndex();
-    $this->actingAs(docMsgFakeUser())->get('/communication/news?tab=consigne')->assertViewIs('message.index');
+    $this->actingAs(docMsgFakeUser())->get('/communication/news?tab=instructions')->assertViewIs('message.index');
 });
 
 afterEach(function () {

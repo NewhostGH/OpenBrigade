@@ -71,22 +71,21 @@
             </table>
         @endif
     </div>
-</div>
 
-{{-- ── Section: Demande de renfort ──────────────────────────────────── --}}
+{{-- ── The reinforcement request, in the same panel (edited in a modal of the activity) ── --}}
 @php
     $hasRenfort = ($renfortRequest && ($renfortRequest->NB_VEHICULES > 0 || $renfortRequest->POINT_REGROUPEMENT || $renfortRequest->DEMANDE_SPECIFIQUE))
                   || $renfortVehicleTypes->isNotEmpty()
                   || $renfortMaterials->isNotEmpty();
 @endphp
 @if($hasRenfort || auth()->user()->hasPermission(15))
-<div id="section-renfort-request" class="ob-widget-card mb-3">
+<div id="section-reinforcement-request" class="border-top">
     <div class="ob-widget-card-header">
         <div class="ob-widget-card-title">
             <i class="fas fa-ambulance"></i> {{ __('event.section_renfort_request') }}
         </div>
         @if(auth()->user()->hasPermission(15) && !$event->E_CLOSED && !$event->E_CANCELED)
-            <a href="{{ route('event.renfort-request', $event->E_CODE) }}" class="btn btn-sm btn-outline-primary noprint">
+            <a href="{{ route('event.show', [$event->E_CODE, 'tab' => 'reinforcements', 'modal' => 'edit-reinforcement-request']) }}" class="btn btn-sm btn-outline-primary noprint">
                 <i class="fas fa-edit me-1"></i> {{ __('event.btn_manage_renfort') }}
             </a>
         @endif
@@ -125,3 +124,4 @@
     </div>
 </div>
 @endif
+</div>

@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\ContextController;
-use App\Http\Controllers\MyPermissionsController;
 use App\Http\Controllers\PermissionController;
 use App\Models\User;
 use App\Services\NavigationService;
@@ -96,21 +95,12 @@ beforeEach(function () {
 
 test('unauthenticated users are redirected from habilitation pages to login', function (string $path) {
     $this->get($path)->assertRedirect('/login');
-})->with(['/admin/permissions', '/account/permissions']);
+})->with(['/admin/permissions']);
 
 // ── Permission gating ────────────────────────────────────────────────────────
 
 test('habilitations admin requires permission 9', function () {
-    $this->actingAs(habFakeUser(can: false))->get('/admin/permissions')->assertForbidden();
-});
-
-test('my-permissions is reachable by any authenticated user', function () {
-    habStubView(MyPermissionsController::class, 'index', 'my-permissions.index', [
-        'sections' => collect([]), 'sectionId' => 0, 'roles' => collect([]),
-        'roleId' => null, 'featuresByCategory' => collect([]), 'origins' => [], 'denied' => [],
-    ]);
-
-    $this->actingAs(habFakeUser(can: false))->get('/account/permissions')->assertOk();
+    $this->actingAs(habFakeUser(can: false))->get('/admin/permissions?tab=groups')->assertForbidden();
 });
 
 // ── Admin habilitations tabs ─────────────────────────────────────────────────
@@ -123,19 +113,6 @@ test('each admin habilitations tab renders the index view', function (string $ta
         ->assertViewIs('admin.permissions.index');
 })->with(['ceiling', 'groups', 'roles', 'overrides']);
 
-// ── Mes droits ───────────────────────────────────────────────────────────────
-
-test('my-permissions renders the effective-rights view', function () {
-    habStubView(MyPermissionsController::class, 'index', 'my-permissions.index', [
-        'sections' => collect([]), 'sectionId' => 0, 'roles' => collect([]),
-        'roleId' => null, 'featuresByCategory' => collect([]), 'origins' => [], 'denied' => [],
-    ]);
-
-    $this->actingAs(habFakeUser())->get('/account/permissions')
-        ->assertOk()
-        ->assertViewIs('my-permissions.index');
-});
-
 // ── Context switch routes ────────────────────────────────────────────────────
 
 test('context switch routes redirect back', function (string $path) {
@@ -147,5 +124,5 @@ test('context switch routes redirect back', function (string $path) {
         return $ctrl;
     });
 
-    $this->actingAs(habFakeUser())->get($path)->assertRedirect('/dashboard');
+    $this->actingAs(habFakeUser())->post($path)->assertRedirect('/dashboard');
 })->with(['/context/section?s=1', '/context/role?r=all']);

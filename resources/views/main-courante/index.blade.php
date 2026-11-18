@@ -19,16 +19,16 @@
 <div class="mx-2 mx-sm-3 mt-3">
 <x-ob-pagebar :items="[['label' => __('nav.groups.operations')], ['label' => vocab('main_courante')]]">
     <div class="btn-group btn-group-sm" role="group" aria-label="{{ __('main_courante.col_date') }}">
-        <a href="{{ route('main-courante.index', ['date' => $date->subDay()->toDateString()] + $keep) }}" class="btn btn-light" title="{{ __('main_courante.prev_day') }}" aria-label="{{ __('main_courante.prev_day') }}"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>
-        <a href="{{ route('main-courante.index', $keep) }}" class="btn btn-light ob-pagebar-date" title="{{ __('main_courante.today') }}">{{ ucfirst($date->translatedFormat('l d/m/Y')) }}</a>
-        <a href="{{ route('main-courante.index', ['date' => $date->addDay()->toDateString()] + $keep) }}" class="btn btn-light" title="{{ __('main_courante.next_day') }}" aria-label="{{ __('main_courante.next_day') }}"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+        <a href="{{ route('logbook.index', ['date' => $date->subDay()->toDateString()] + $keep) }}" class="btn btn-light" title="{{ __('main_courante.prev_day') }}" aria-label="{{ __('main_courante.prev_day') }}"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>
+        <a href="{{ route('logbook.index', $keep) }}" class="btn btn-light ob-pagebar-date" title="{{ __('main_courante.today') }}">{{ ucfirst($date->translatedFormat('l d/m/Y')) }}</a>
+        <a href="{{ route('logbook.index', ['date' => $date->addDay()->toDateString()] + $keep) }}" class="btn btn-light" title="{{ __('main_courante.next_day') }}" aria-label="{{ __('main_courante.next_day') }}"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
     </div>
-    <a href="{{ route('main-courante.history') }}" class="btn btn-sm btn-light"><i class="fas fa-book me-1" aria-hidden="true"></i>{{ __('main_courante.history') }}</a>
+    <a href="{{ route('logbook.history') }}" class="btn btn-sm btn-light"><i class="fas fa-book me-1" aria-hidden="true"></i>{{ __('main_courante.history') }}</a>
     @if ($day)
         <a href="{{ route('event.report', $day->E_CODE) }}" class="btn btn-sm btn-light" target="_blank" title="{{ __('main_courante.print') }}" aria-label="{{ __('main_courante.print') }}"><i class="fas fa-print" aria-hidden="true"></i></a>
     @endif
     @if ($canClose)
-        <form method="POST" action="{{ route('main-courante.close') }}" class="d-inline" @unless ($closed) data-confirm="{{ __('main_courante.close_confirm') }}" @endunless>
+        <form method="POST" action="{{ route('logbook.close') }}" class="d-inline" @unless ($closed) data-confirm="{{ __('main_courante.close_confirm') }}" @endunless>
             @csrf
             <input type="hidden" name="date" value="{{ $date->toDateString() }}">
             @if (request()->filled('section'))<input type="hidden" name="section" value="{{ $section->S_ID }}">@endif
@@ -47,7 +47,7 @@
                 <span>@if ($day)<x-ob-stamp :tone="$closed ? 'red' : 'ok'">{{ $closed ? __('main_courante.closed') : __('main_courante.open') }}</x-ob-stamp>@endif</span>
             </x-slot:head>
             @if ($canWrite)
-                <form method="POST" action="{{ route('main-courante.store') }}" class="ob-log-row ob-log-form" aria-label="{{ __('main_courante.new_entry') }}">
+                <form method="POST" action="{{ route('logbook.store') }}" class="ob-log-row ob-log-form" aria-label="{{ __('main_courante.new_entry') }}">
                     @csrf
                     <input type="hidden" name="date" value="{{ $date->toDateString() }}">
                     @if (request()->filled('section'))<input type="hidden" name="section" value="{{ $section->S_ID }}">@endif

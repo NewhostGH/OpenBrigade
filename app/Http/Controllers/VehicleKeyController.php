@@ -35,13 +35,13 @@ class VehicleKeyController extends Controller
      * list of the vehicle's section (route permission 42); the move is kept
      * with the member's name.
      */
-    public function move(Request $request, Vehicle $vehicule, VehicleKeyService $keys, SectionScopeService $scope): JsonResponse
+    public function move(Request $request, Vehicle $vehicle, VehicleKeyService $keys, SectionScopeService $scope): JsonResponse
     {
         $data = $request->validate(['out' => ['required', 'boolean']]);
-        abort_unless($scope->allows((int) $vehicule->S_ID), 403);
+        abort_unless($scope->allows((int) $vehicle->S_ID), 403);
 
         $row = DB::table('vehicule as v')->leftJoin('vehicule_position as vp', 'vp.VP_ID', '=', 'v.VP_ID')
-            ->where('v.V_ID', $vehicule->V_ID)->first(['v.V_ID', 'vp.VP_OPERATIONNEL']);
+            ->where('v.V_ID', $vehicle->V_ID)->first(['v.V_ID', 'vp.VP_OPERATIONNEL']);
         $refused = $keys->move($row, (bool) $data['out'], $request->user());
 
         return $refused === null

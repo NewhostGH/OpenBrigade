@@ -27,21 +27,21 @@ class StatisticsController extends Controller
     {
         $base = $this->reportBase($request);
 
-        return $this->sheet('generalites', $base, $report->effectifs($base['sections'], $base['year']));
+        return $this->sheet('overview', $base, $report->effectifs($base['sections'], $base['year']));
     }
 
     public function reportActivities(Request $request, AnnualReportService $report): View
     {
         $base = $this->reportBase($request);
 
-        return $this->sheet('activites', $base, $report->activites($base['sections'], $base['year']));
+        return $this->sheet('activities', $base, $report->activites($base['sections'], $base['year']));
     }
 
     public function reportTraining(Request $request, AnnualReportService $report): View
     {
         $base = $this->reportBase($request);
 
-        return $this->sheet('formations', $base, $report->formations($base['sections'], $base['year']));
+        return $this->sheet('training', $base, $report->formations($base['sections'], $base['year']));
     }
 
     /** @param array<string,mixed> $base @param list<array<string,mixed>> $blocks */
@@ -72,11 +72,11 @@ class StatisticsController extends Controller
     {
         $base = $this->reportBase($request);
         $blocks = match ($sheet) {
-            'activites' => $report->activites($base['sections'], $base['year']),
-            'formations' => $report->formations($base['sections'], $base['year']),
+            'activities' => $report->activites($base['sections'], $base['year']),
+            'training' => $report->formations($base['sections'], $base['year']),
             default => $report->effectifs($base['sections'], $base['year']),
         };
-        $title = __('statistics.annual_report_title').' '.$base['year'].' · '.__('statistics.tab_'.($sheet === 'activites' || $sheet === 'formations' ? $sheet : 'generalites'));
+        $title = __('statistics.annual_report_title').' '.$base['year'].' · '.__('statistics.tab_'.($sheet === 'activities' || $sheet === 'training' ? $sheet : 'overview'));
         $bytes = $pdf->render($title, (string) ($base['section']->S_DESCRIPTION ?? $base['section']->S_CODE ?? '').' · '.now()->format('d/m/Y'), $blocks);
 
         return app(PdfService::class)->download($bytes, 'bilan-'.$sheet.'-'.$base['year']);

@@ -21,7 +21,7 @@
             </div>
         </x-slot:actions>
 
-        <form method="GET" action="{{ route('statistics.financial-report.billing') }}" class="row g-2 align-items-end mb-3">
+        <form method="GET" action="{{ route('statistics.financial-report', ['tab' => 'billing']) }}" class="row g-2 align-items-end mb-3">
             <div class="col-md-4">
                 <label class="form-label form-label-sm" for="report">{{ __('billing.report.report') }}</label>
                 <select class="form-select form-select-sm" id="report" name="report" onchange="this.form.submit()">
@@ -109,7 +109,7 @@
                                     </td>
                                 @endforeach
                                 <td class="text-end">
-                                    <a href="{{ route('event.billing', $row['code']) }}" class="btn btn-xs btn-light py-0 px-1" title="{{ __('billing.report.open') }}"><i class="fas fa-file-invoice-dollar"></i></a>
+                                    <a href="{{ route('event.show', [$row['code'], 'tab' => 'billing']) }}" class="btn btn-xs btn-light py-0 px-1" title="{{ __('billing.report.open') }}"><i class="fas fa-file-invoice-dollar"></i></a>
                                 </td>
                             </tr>
                         @endforeach

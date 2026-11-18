@@ -169,7 +169,7 @@
 </div>
 
 {{-- Restore modal --}}
-<div class="modal fade" id="restoreModal" tabindex="-1">
+<div class="modal fade" id="restoreModal" tabindex="-1" data-ob-url="modal=restore-backup">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-warning bg-opacity-10">

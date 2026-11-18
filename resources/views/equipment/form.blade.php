@@ -1,4 +1,4 @@
-@extends('layout.app')
+@extends($obLayout ?? 'layout.app')
 
 @section('title', ($item ? __('equipment.edit_title', ['name' => $item->MA_MODELE]) : __('equipment.new')) . ' | ' . config('app.name'))
 

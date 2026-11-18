@@ -1,4 +1,4 @@
-@extends('layout.app')
+@extends($obLayout ?? 'layout.app')
 
 @section('title', ($event->E_LIBELLE ?? $event->E_CODE) . ' | Demande de renfort | ' . config('app.name'))
 
@@ -11,7 +11,7 @@
 ]"/>
 
 <div class="mx-3 mt-3">
-    <form method="POST" action="{{ route('event.renfort-request.update', $event->E_CODE) }}">
+    <form method="POST" action="{{ route('event.reinforcement-request.update', $event->E_CODE) }}">
         @csrf
 
         <div class="ob-widget-card mb-3">
@@ -130,7 +130,7 @@
         </div>
 
         @if(auth()->user()->hasPermission(15))
-            <form method="POST" action="{{ route('event.renfort-request.transmit', $event->E_CODE) }}">
+            <form method="POST" action="{{ route('event.reinforcement-request.transmit', $event->E_CODE) }}">
                 @csrf
                 <div class="ob-widget-card-body border-bottom">
                     <p class="text-muted mb-2" style="font-size:var(--font-size-sm)">{{ __('event.renfort_tx_hint') }}</p>

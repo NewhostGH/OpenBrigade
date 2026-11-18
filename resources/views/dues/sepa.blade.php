@@ -92,7 +92,7 @@
                         <ul class="mb-0 ps-3">
                             @foreach ($excluded as $op)
                                 <li>
-                                    <a href="{{ route('personnel.show', $op['p_id']) }}#section-cotisations">{{ $op['name'] }}</a>
+                                    <a href="{{ route('personnel.show', [$op['p_id'], 'tab' => 'dues']) }}">{{ $op['name'] }}</a>
                                     : {{ __('dues.sepa_reason_'.$op['reason']) }}
                                 </li>
                             @endforeach

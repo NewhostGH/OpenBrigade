@@ -72,20 +72,14 @@ beforeEach(function () {
 
 // ── Access control ───────────────────────────────────────────────────────────
 
-test('unauthenticated users are redirected from /statistics to login', function () {
-    $this->get('/statistics')->assertRedirect('/login');
-});
-
 test('unauthenticated users are redirected from /statistics/dashboard to login', function () {
     $this->get('/statistics/dashboard')->assertRedirect('/login');
 });
 
 // ── URL structure ─────────────────────────────────────────────────────────────
 
-test('/statistics redirects to the dashboard URL', function () {
-    $this->actingAs(statFakeUser())
-        ->get('/statistics')
-        ->assertRedirect(route('statistics.dashboard'));
+test('the bare /statistics section URL does not exist', function () {
+    $this->actingAs(statFakeUser())->get('/statistics')->assertNotFound();
 });
 
 // ── Legacy bridge redirects ──────────────────────────────────────────────────
@@ -93,7 +87,7 @@ test('/statistics redirects to the dashboard URL', function () {
 test('legacy repo_events.php redirects to statistics.dashboard', function () {
     $this->actingAs(statFakeUser())
         ->get('/legacy/repo_events.php')
-        ->assertRedirect(route('statistics.index'));
+        ->assertRedirect(route('statistics.dashboard'));
 });
 
 // ── Dashboard (stubbed controller) ───────────────────────────────────────────

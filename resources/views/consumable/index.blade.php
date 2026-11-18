@@ -8,7 +8,7 @@
             ['label' => __('consumable.breadcrumb')],
         ]">
         @if(auth()->user()->hasPermission(71))
-            <a href="{{ route('consumable.create') }}" class="btn btn-sm btn-primary">
+            <a href="{{ route('consumable.index', ['modal' => 'add']) }}" class="btn btn-sm btn-primary">
                 <i class="fas fa-plus me-1" aria-hidden="true"></i> {{ __('consumable.new_consumable') }}
             </a>
         @endif

@@ -80,7 +80,7 @@ test('unauthenticated users are redirected from admin pages to login', function 
     '/admin/references/competence-hierarchy',
     '/admin/permissions?tab=groups',
     '/admin/maintenance?tab=backup',
-    '/admin/maintenance?tab=maintenance',
+    '/admin/maintenance?tab=general',
     '/admin/plugins?tab=catalog',
 ]);
 
@@ -96,7 +96,7 @@ test('users without the required permission get 403', function (string $path) {
     '/admin/references/competence-hierarchy',
     '/admin/permissions?tab=groups',
     '/admin/maintenance?tab=backup',
-    '/admin/maintenance?tab=maintenance',
+    '/admin/maintenance?tab=general',
     '/admin/plugins?tab=catalog',
 ]);
 
@@ -168,7 +168,7 @@ test('monitoring page renders the admin.monitoring view', function () {
         'columns' => [],
     ]);
 
-    $this->actingAs(adminFakeUser())->get('/admin/monitoring')
+    $this->actingAs(adminFakeUser())->get('/admin/monitoring?tab=logs')
         ->assertOk()
         ->assertViewIs('admin.monitoring');
 });
@@ -275,7 +275,7 @@ test('habilitations index renders the admin.permissions.index view', function ()
         'sectionDenied' => [],
     ]);
 
-    $this->actingAs(adminFakeUser())->get('/admin/permissions')
+    $this->actingAs(adminFakeUser())->get('/admin/permissions?tab=groups')
         ->assertOk()
         ->assertViewIs('admin.permissions.index');
 });
@@ -320,17 +320,17 @@ test('maintenance index renders the admin.maintenance.index view', function () {
         }),
     ]);
 
-    $this->actingAs(adminFakeUser())->get('/admin/maintenance?tab=maintenance')
+    $this->actingAs(adminFakeUser())->get('/admin/maintenance?tab=general')
         ->assertOk()
         ->assertViewIs('admin.maintenance.index');
 });
 
 // ── Legacy bridge redirects (cutover) ────────────────────────────────────────
 
-test('legacy admin pages redirect to their native routes', function (string $legacy, string $route) {
+test('legacy admin pages redirect to their native routes', function (string $legacy, string $route, array $params = []) {
     $this->actingAs(adminFakeUser())
         ->get($legacy)
-        ->assertRedirect(route($route));
+        ->assertRedirect(route($route, $params));
 })->with([
     ['/legacy/configuration.php',              'admin.settings'],
     ['/legacy/save_configuration.php',         'admin.settings'],
@@ -342,7 +342,7 @@ test('legacy admin pages redirect to their native routes', function (string $leg
     ['/legacy/upd_habilitations.php',          'admin.permissions'],
     ['/legacy/audit.php',                      'admin.monitoring'],
     ['/legacy/history.php',                    'admin.monitoring'],
-    ['/legacy/backup.php',                     'admin.backup'],
+    ['/legacy/backup.php',                     'admin.maintenance', ['tab' => 'backup']],
     ['/legacy/upgrade.php',                    'admin.maintenance'],
 ]);
 
@@ -392,5 +392,5 @@ test('Paramétrage and Monitoring send a user without their main permission to t
     $this->actingAs($only(14))->get('/admin/references')->assertRedirect(route('admin.document-templates.index'));
     $this->actingAs($only(20))->get('/admin/monitoring?tab=logs')->assertForbidden();
     $this->actingAs($only(49))->get('/admin/monitoring?tab=connected-users')->assertForbidden();
-    $this->actingAs($only(20))->get('/admin/connected-users')->assertRedirect(route('admin.monitoring', ['tab' => 'connected-users']));
+    $this->actingAs($only(20))->get('/admin/connected-users')->assertNotFound();
 });

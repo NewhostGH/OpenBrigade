@@ -1,4 +1,4 @@
-@extends('layout.app')
+@extends($obLayout ?? 'layout.app')
 
 @section('title', ($intervention ? $intervention->EL_TITLE : __('victim.intervention_new')) . ' | ' . config('app.name'))
 
@@ -6,11 +6,11 @@
 
 <x-ob-breadcrumb :items="[
     ['label' => $event->E_LIBELLE, 'url' => route('event.show', $event->E_CODE)],
-    ['label' => __('victim.title'), 'url' => route('victim.index', $event->E_CODE)],
+    ['label' => __('victim.title'), 'url' => route('event.show', [$event->E_CODE, 'tab' => 'victims'])],
     ['label' => $intervention ? ($intervention->EL_TITLE ?: __('victim.intervention')) : __('victim.intervention_new')],
 ]"/>
 
-@include('victim._bar', ['title' => $intervention ? ($intervention->EL_TITLE ?: __('victim.intervention')) : __('victim.intervention_new'), 'icon' => 'ambulance', 'url' => route('victim.index', $event->E_CODE)])
+@include('victim._bar', ['title' => $intervention ? ($intervention->EL_TITLE ?: __('victim.intervention')) : __('victim.intervention_new'), 'icon' => 'ambulance', 'url' => route('event.show', [$event->E_CODE, 'tab' => 'victims'])])
 
 @php
     $dt = fn ($v) => $v ? \Carbon\Carbon::parse($v)->format('Y-m-d\TH:i') : '';
@@ -115,7 +115,7 @@
                 </ul>
                 @if ($canManage)
                     <div class="p-2 text-end">
-                        <a href="{{ route('victim.create', [$event->E_CODE, 'intervention' => $intervention->EL_ID]) }}" class="btn btn-sm btn-success"><i class="fas fa-plus me-1"></i>{{ __('victim.add') }}</a>
+                        <a href="{{ route('event.show', [$event->E_CODE, 'tab' => 'victims', 'modal' => 'add', 'intervention' => $intervention->EL_ID]) }}" class="btn btn-sm btn-success"><i class="fas fa-plus me-1"></i>{{ __('victim.add') }}</a>
                     </div>
                 @endif
             </x-ob-card>

@@ -1,4 +1,4 @@
-@extends('layout.app')
+@extends($obLayout ?? 'layout.app')
 
 @section('title', __('replacement.new') . ' | ' . config('app.name'))
 

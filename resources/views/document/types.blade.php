@@ -24,7 +24,7 @@
 </x-ob-list-search>
 
 {{-- Create type --}}
-<div class="modal fade" id="typeCreateModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="typeCreateModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=add-type">
     <div class="modal-dialog">
         <form method="POST" action="{{ route('admin.references.document-type.store') }}" class="modal-content">
             @csrf
@@ -64,7 +64,7 @@
 </div>
 
 {{-- Edit type (filled by JS) --}}
-<div class="modal fade" id="typeEditModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="typeEditModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=edit-type">
     <div class="modal-dialog">
         <form method="POST" id="typeEditForm" class="modal-content">
             @csrf

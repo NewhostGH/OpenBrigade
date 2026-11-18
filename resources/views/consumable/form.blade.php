@@ -1,4 +1,4 @@
-@extends('layout.app')
+@extends($obLayout ?? 'layout.app')
 
 @section('title', ($stock ? __('consumable.edit_title', ['name' => $stock->TC_DESCRIPTION]) : __('consumable.new')) . ' | ' . config('app.name'))
 

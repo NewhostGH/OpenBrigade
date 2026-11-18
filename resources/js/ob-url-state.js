@@ -1,40 +1,40 @@
-// URL state (docs/dev/conventions.md §11 URLs). Tabs live in the query (?tab=<key>); the hash
-// holds the open parts of the page (#a,b) and then the open modal (?add=<thing>, ?edit=<row>,
-// ?modal=<id>): /personnel/9040#info,competences?add=qualification.
+// URL state (docs/dev/conventions.md §11 URLs), in the query only, never in a hash:
+//   ?tab=<key>[,<key>]       the open tab, or the open folders / parts of the page
+//   ?modal=<verb>[-<thing>]  the open modal (add, edit, add-qualification, edit-vehicle…)
+//   &item=<id>               the row or record the modal is about
+// e.g. /personnel/9040?tab=info,skills&modal=add-qualification.
 // Every Bootstrap modal gets its URL: opening writes it, closing removes it, loading opens it.
-// A modal names its URL with data-ob-url="add=qualification" (on the modal or on the button that
-// opens it); without one it is ?modal=<id>. A row of x-ob-table that opens a modal gives
-// ?edit=<data-row-key, or the row's place in the table>.
+// A modal names its URL with data-ob-url="modal=add-qualification" (on the modal or on the button
+// that opens it). A row of x-ob-table that opens a modal gives modal=edit&item=<data-row-key>.
 
-const raw = () => decodeURIComponent(location.hash.slice(1));
-
-export const hashParts = () => raw().split('?')[0].split(',').filter(Boolean);
-export const hashModal = () => new URLSearchParams(raw().split('?')[1] || '');
-
-const write = (parts, modal) => {
-    const q = modal ? modal.toString() : '';
-    const h = parts.join(',') + (q ? `?${q}` : '');
-    history.replaceState(history.state, '', location.pathname + location.search + (h ? `#${h}` : ''));
-};
-export const setHashParts = (parts) => write(parts, hashModal());
-export const setHashModal = (params) => write(hashParts(), params);
-
-export const tabParam = () => new URLSearchParams(location.search).get('tab');
-export const setTab = (key) => {
+const query = () => new URLSearchParams(location.search);
+const write = (changes) => {
     const u = new URL(location.href);
-    if (key) u.searchParams.set('tab', key); else u.searchParams.delete('tab');
-    history.replaceState(history.state, '', u);
+    Object.entries(changes).forEach(([k, v]) => (v ? u.searchParams.set(k, v) : u.searchParams.delete(k)));
+    history.replaceState(history.state, '', u.pathname + (u.search ? decodeURIComponent(u.search).replace(/ /g, '+') : '') + u.hash);
 };
+
+export const tabParam = () => query().get('tab');
+export const tabParts = () => (tabParam() || '').split(',').filter(Boolean);
+export const setTab = (key) => write({ tab: key || null });
+export const setTabParts = (keys) => write({ tab: keys.filter(Boolean).join(',') || null });
+
+/** The open modal of the URL: { modal, item } (empty strings when none). */
+export const modalParams = () => ({ modal: query().get('modal') || '', item: query().get('item') || '' });
+const setModal = (spec) => write({ modal: spec?.get('modal') || null, item: spec?.get('item') || null });
 
 const rowKey = (tr) => tr.dataset.rowKey
     || String([...tr.parentElement.querySelectorAll('tr[data-row-modal]')].indexOf(tr) + 1);
 
 const urlOf = (modal, opener) => {
     const spec = opener?.closest?.('[data-ob-url]')?.dataset.obUrl || modal.dataset.obUrl;
-    if (spec) return new URLSearchParams(spec);
     const row = opener?.closest?.('tr[data-row-modal]');
-    if (row) return new URLSearchParams({ edit: rowKey(row) });
-    return modal.id ? new URLSearchParams({ modal: modal.id }) : null;
+    if (row) {
+        const q = new URLSearchParams(spec && !spec.includes('item=') ? spec : 'modal=edit');
+        q.set('item', rowKey(row));
+        return q;
+    }
+    return spec ? new URLSearchParams(spec) : null;
 };
 
 let restoring = false;
@@ -42,31 +42,31 @@ let restoring = false;
 document.addEventListener('show.bs.modal', (e) => {
     if (restoring || !(e.target instanceof HTMLElement) || e.target.closest('[data-ob-url-off]')) return;
     const params = urlOf(e.target, e.relatedTarget || e.target.obOpener);
-    if (params) setHashModal(params);
+    if (params) setModal(params);
 });
 document.addEventListener('hidden.bs.modal', (e) => {
     e.target.obOpener = null;
-    if (hashModal().toString() && !document.querySelector('.modal.show')) setHashModal(null);
+    if (modalParams().modal && !document.querySelector('.modal.show')) setModal(null);
 });
 // ob-table opens row modals without a relatedTarget: remember the row.
 document.addEventListener('ob:row-modal', (e) => { e.detail.modal.obOpener = e.target; });
 
 const openFromUrl = () => {
-    const q = hashModal();
-    const [[key, value] = []] = [...q.entries()];
-    if (!key) return;
+    const { modal, item } = modalParams();
+    if (!modal) return;
     restoring = true;
     try {
-        if (key === 'edit') {
+        if (item) {
             const rows = [...document.querySelectorAll('tbody tr[data-row-modal]')];
-            const row = rows.find((tr) => tr.dataset.rowKey === value) || (/^\d+$/.test(value) ? rows[Number(value) - 1] : null);
-            if (row) { row.click(); return; }
+            const row = rows.find((tr) => tr.dataset.rowKey === item) || (/^\d+$/.test(item) ? rows[Number(item) - 1] : null);
+            const rowSpec = row?.closest('[data-ob-url]')?.dataset.obUrl;
+            if (row && (!rowSpec || new URLSearchParams(rowSpec).get('modal') === modal || modal === 'edit')) { row.click(); return; }
         }
-        const spec = q.toString();
-        const opener = [...document.querySelectorAll('[data-ob-url]')].find((el) => el.dataset.obUrl === spec);
+        const full = new URLSearchParams({ modal, ...(item ? { item } : {}) }).toString();
+        const specs = [...document.querySelectorAll('[data-ob-url]')];
+        const opener = specs.find((el) => el.dataset.obUrl === full) || specs.find((el) => el.dataset.obUrl === `modal=${modal}`);
         if (opener && !opener.classList.contains('modal')) { opener.click(); return; }
-        const modal = opener || (key === 'modal' ? document.getElementById(value) : null);
-        if (modal?.classList.contains('modal')) window.bootstrap?.Modal.getOrCreateInstance(modal).show();
+        if (opener?.classList.contains('modal')) window.bootstrap?.Modal.getOrCreateInstance(opener).show();
     } finally {
         restoring = false;
     }

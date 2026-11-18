@@ -13,12 +13,12 @@
         <a href="{{ $reportUrl }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-table me-1" aria-hidden="true"></i> {{ __('expense.reports_link') }}</a>
     @endif
     @if ($canCreate)
-        <a href="{{ route('expense.create') }}" class="btn btn-sm btn-primary"><i class="fas fa-plus me-1" aria-hidden="true"></i> {{ __('expense.new') }}</a>
+        <a href="{{ route('expense.index', ['modal' => 'add']) }}" class="btn btn-sm btn-primary"><i class="fas fa-plus me-1" aria-hidden="true"></i> {{ __('expense.new') }}</a>
     @endif
 </x-ob-breadcrumb>
 @endif
 
-<x-ob-list-search :list="$searchList" :action="$report ? route('statistics.financial-report.expenses') : route('expense.index')"
+<x-ob-list-search :list="$searchList" :action="$report ? route('statistics.financial-report', ['tab' => 'expenses']) : route('expense.index')"
     :export-xls-url="route('expense.export.xls')" :export-csv-url="route('expense.export.csv')" :export-pdf-url="route('expense.export.pdf')">
 <x-ob-commandbar table-id="expenseTable" :per-page="$perPage" :total="$items->total()" :total-label="__('expense.item_label')">
     <x-ob-table

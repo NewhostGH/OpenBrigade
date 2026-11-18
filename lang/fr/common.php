@@ -23,6 +23,7 @@ return [
     'update' => 'Mettre à jour',
     'confirm' => 'Confirmer',
     'close' => 'Fermer',
+    'form' => 'Formulaire',
     'back' => 'Retour',
     'search' => 'Rechercher',
     'search_placeholder' => 'Rechercher…',

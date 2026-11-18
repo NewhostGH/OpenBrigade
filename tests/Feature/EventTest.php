@@ -273,12 +273,12 @@ test('legacy evenement_rapport.php redirects to the native report', function () 
 // ── Reinforcement request transmission (#24) ─────────────────────────────────
 
 test('the reinforcement transmission route is registered', function () {
-    expect(route('event.renfort-request.transmit', 1))->toContain('/operations/events/1/renfort-request/transmit');
+    expect(route('event.reinforcement-request.transmit', 1))->toContain('/operations/events/1/reinforcement-request/transmit');
 });
 
 test('unauthenticated users cannot transmit a reinforcement request', function () {
     $this->withoutMiddleware(ValidateCsrfToken::class);
-    $this->post('/operations/events/1/renfort-request/transmit')->assertRedirect('/login');
+    $this->post('/operations/events/1/reinforcement-request/transmit')->assertRedirect('/login');
 });
 
 afterEach(function () {

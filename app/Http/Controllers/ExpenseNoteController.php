@@ -18,6 +18,7 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\UploadRejectedException;
+use App\Http\Controllers\Concerns\FormModals;
 use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Models\User;
 use App\Services\ExpenseNoteService;
@@ -43,6 +44,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class ExpenseNoteController extends Controller
 {
+    use FormModals;
     use UsesListSearch;
 
     public function __construct(
@@ -52,6 +54,8 @@ class ExpenseNoteController extends Controller
 
     public function index(Request $request, ExpenseNoteList $list): View
     {
+        $this->formModal($request, add: [fn () => $this->create($request)]);
+
         return $this->listView($request, $list, false);
     }
 
@@ -76,7 +80,7 @@ class ExpenseNoteController extends Controller
             'columns' => $this->shownColumns($list, $this->listColumns()),
             'canCreate' => ! $report && $user->hasPermission(77),
             'report' => $report,
-            'reportUrl' => ! $report && $this->seesOthers($user) ? route('statistics.financial-report.expenses') : null,
+            'reportUrl' => ! $report && $this->seesOthers($user) ? route('statistics.financial-report', ['tab' => 'expenses']) : null,
         ]);
     }
 

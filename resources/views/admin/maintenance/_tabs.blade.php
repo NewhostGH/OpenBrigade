@@ -1,6 +1,6 @@
 <ul class="nav nav-tabs mb-3">
     <li class="nav-item">
-        <a class="nav-link {{ $active === 'maintenance' ? 'active' : '' }}" href="{{ route('admin.maintenance', ['tab' => 'maintenance']) }}">
+        <a class="nav-link {{ $active === 'general' ? 'active' : '' }}" href="{{ route('admin.maintenance', ['tab' => 'general']) }}">
             <i class="fas fa-tools me-1"></i> {{ __('nav.items.maintenance') }}
         </a>
     </li>

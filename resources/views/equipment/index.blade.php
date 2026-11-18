@@ -9,7 +9,7 @@
         ]">
         @feature('materiel')
         @if(auth()->user()->hasPermission(70))
-            <a href="{{ route('equipment.create') }}" class="btn btn-sm btn-primary">
+            <a href="{{ route('equipment.index', ['modal' => 'add']) }}" class="btn btn-sm btn-primary">
                 <i class="fas fa-plus me-1" aria-hidden="true"></i> {{ __('equipment.new_equipment') }}
             </a>
         @endif

@@ -176,11 +176,6 @@ test('legacy index_d.php redirects to the dashboard', function () {
         ->assertRedirect(route('dashboard'));
 });
 
-test('/legacy shortcut also redirects to the dashboard', function () {
-    $this->actingAs(dashboardFakeUser())->get('/legacy')
-        ->assertRedirect(route('dashboard'));
-});
-
 // ── Password-expiry banner ───────────────────────────────────────────────────
 
 test('password expiry banner is absent when service returns null', function () {

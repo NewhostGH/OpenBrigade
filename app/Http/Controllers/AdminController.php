@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FormModals;
 use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Models\LdapAttributeMap;
 use App\Models\LdapDomain;
@@ -36,6 +37,7 @@ use Illuminate\View\View;
 
 class AdminController extends Controller
 {
+    use FormModals;
     use UsesListSearch;
 
     private const MONITORING_TABS = ['logs', 'health', 'settings', 'connected-users'];
@@ -48,7 +50,6 @@ class AdminController extends Controller
         if (! in_array($tab, self::MONITORING_TABS, true)) {
             $tab = 'logs';
         }
-        $this->requireTab($request, $tab);
         abort_unless($user->hasPermission($tab === 'connected-users' ? 20 : 49), 403);
 
         $data = ['tab' => $tab] + match ($tab) {
@@ -186,15 +187,16 @@ class AdminController extends Controller
     /** IDs that live on the dedicated security page, not on the generic settings page. */
     private const SECURITY_IDS = [48, 34, 36, 49, 25, 33, 69];
 
-    private const SECURITY_TABS = ['passwords', 'charter', 'banner', 'sessions', 'auth', 'network', 'hardening'];
+    private const SECURITY_TABS = ['passwords', 'charter', 'banner', 'sessions', 'authentication', 'network', 'hardening'];
 
     public function security(Request $request, SecuritySettingService $hardeningSvc): View
     {
+        // Password policies (tab passwords) and LDAP domains (tab authentication) are edited in a modal.
+        $this->formModal($request, add: [fn () => $this->policyCreate(), ['permission:14']], edit: [fn (string $id) => $request->query('tab') === 'authentication' ? $this->ldapEdit((int) $id) : $this->policyEdit((int) $id), ['permission:14']]);
         $tab = $request->input('tab', 'passwords');
         if (! in_array($tab, self::SECURITY_TABS, true)) {
             $tab = 'passwords';
         }
-        $this->requireTab($request, $tab);
 
         if ($tab === 'hardening') {
             // Self-heal: make sure every hardening setting has a row (and thus an ID
@@ -215,7 +217,7 @@ class AdminController extends Controller
             ? ObPasswordPolicy::withCount('groups')->orderByDesc('is_default')->orderBy('name')->get()
             : collect();
 
-        $ldapDomains = ($tab === 'auth' || $tab === 'network')
+        $ldapDomains = ($tab === 'authentication' || $tab === 'network')
             ? LdapDomain::orderBy('priority')->get()
             : collect();
 
@@ -291,7 +293,7 @@ class AdminController extends Controller
 
         $domain = LdapDomain::create($data);
 
-        return redirect()->route('admin.ldap.edit', $domain->id)->with('success', 'Domaine LDAP créé.');
+        return redirect()->route('admin.security', ['tab' => 'authentication', 'modal' => 'edit', 'item' => $domain->id])->with('success', 'Domaine LDAP créé.');
     }
 
     public function ldapEdit(int $id): View
@@ -356,7 +358,7 @@ class AdminController extends Controller
     {
         LdapDomain::findOrFail($id)->delete();
 
-        return redirect()->route('admin.security', ['tab' => 'auth'])->with('success', 'Domaine LDAP supprimé.');
+        return redirect()->route('admin.security', ['tab' => 'authentication'])->with('success', 'Domaine LDAP supprimé.');
     }
 
     public function ldapTest(int $id): JsonResponse

@@ -10,7 +10,7 @@
     ['label' => $section->S_CODE],
 ]"/>
 
-@php $activeTab = request('tab', 'informations'); @endphp
+@php $activeTab = request('tab', 'info'); @endphp
 
 <div class="mx-3 mt-3">
 
@@ -27,7 +27,7 @@
                 @endif</x-slot:title>
         <x-slot:actions>
             <div class="d-flex gap-2">
-                <a href="{{ route('organization.sections.edit', $section->S_ID) }}" class="btn btn-sm btn-outline-secondary">
+                <a href="{{ route('organization.sections.show', [$section->S_ID, 'modal' => 'edit']) }}" class="btn btn-sm btn-outline-secondary">
                     <i class="fas fa-edit me-1"></i>{{ __('common.edit') }}
                 </a>
                 <a href="{{ route('organization.sections') }}" class="btn btn-sm btn-outline-secondary" title="{{ __('common.back') }}" aria-label="{{ __('common.back') }}">
@@ -50,12 +50,12 @@
     <ul class="nav nav-tabs mb-3">
         @php
             $tabs = [
-                'informations'    => ['icon' => 'fas fa-info-circle',    'label' => __('organization.tab_informations')],
-                'organigramme'    => ['icon' => 'fas fa-project-diagram', 'label' => __('organization.tab_org_chart')],
-                'personalisation' => ['icon' => 'fas fa-palette',         'label' => __('organization.tab_personalisation')],
-                'agrements'       => ['icon' => 'fas fa-certificate',     'label' => __('organization.tab_agrements')],
-                'cotisation'      => ['icon' => 'fas fa-university',      'label' => __('organization.tab_cotisation')],
-                'interdictions'   => ['icon' => 'fas fa-ban',            'label' => __('organization.tab_interdictions')],
+                'info'    => ['icon' => 'fas fa-info-circle',    'label' => __('organization.tab_informations')],
+                'org-chart'    => ['icon' => 'fas fa-project-diagram', 'label' => __('organization.tab_org_chart')],
+                'customization' => ['icon' => 'fas fa-palette',         'label' => __('organization.tab_personalisation')],
+                'approvals'       => ['icon' => 'fas fa-certificate',     'label' => __('organization.tab_agrements')],
+                'dues'      => ['icon' => 'fas fa-university',      'label' => __('organization.tab_cotisation')],
+                'restrictions'   => ['icon' => 'fas fa-ban',            'label' => __('organization.tab_interdictions')],
             ];
         @endphp
         @foreach ($tabs as $key => $tab)
@@ -71,7 +71,7 @@
     {{-- ════════════════════════════════════════════════════════════════════════
          Tab 1: Informations
     ═══════════════════════════════════════════════════════════════════════════ --}}
-    @if ($activeTab === 'informations')
+    @if ($activeTab === 'info')
 
         <div class="row g-3">
             <div class="col-md-6">
@@ -175,7 +175,7 @@
 
             {{-- Deactivate modal: choose deactivate-only vs deactivate+radiate --}}
             @unless ($section->S_INACTIVE)
-                <div class="modal fade" id="deactivateModal" tabindex="-1" aria-hidden="true">
+                <div class="modal fade" id="deactivateModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=deactivate-section">
                     <div class="modal-dialog">
                         <form method="POST" action="{{ route('organization.sections.deactivate', $section->S_ID) }}" class="modal-content">
                             @csrf @method('PATCH')
@@ -214,7 +214,7 @@
     {{-- ════════════════════════════════════════════════════════════════════════
          Tab 2: Organigramme
     ═══════════════════════════════════════════════════════════════════════════ --}}
-    @elseif ($activeTab === 'organigramme')
+    @elseif ($activeTab === 'org-chart')
 
         <x-ob-card :title="__('organization.card_roles')" icon="project-diagram">
             <x-slot:actions>
@@ -279,7 +279,7 @@
         </x-ob-card>
 
         @if ($canManageRoles)
-            <div class="modal fade" id="roleModal" tabindex="-1" aria-hidden="true">
+            <div class="modal fade" id="roleModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=assign-role">
                 <div class="modal-dialog">
                     <form method="POST" class="modal-content" action="{{ route('organization.sections.roles.store', $section->S_ID) }}">
                         @csrf
@@ -335,7 +335,7 @@
     {{-- ════════════════════════════════════════════════════════════════════════
          Tab 3: Personnalisation
     ═══════════════════════════════════════════════════════════════════════════ --}}
-    @elseif ($activeTab === 'personalisation')
+    @elseif ($activeTab === 'customization')
 
         <form method="POST"
               action="{{ route('organization.sections.personalisation', $section->S_ID) }}"
@@ -494,7 +494,7 @@
     {{-- ════════════════════════════════════════════════════════════════════════
          Tab 4: Agréments & Médailles
     ═══════════════════════════════════════════════════════════════════════════ --}}
-    @elseif ($activeTab === 'agrements')
+    @elseif ($activeTab === 'approvals')
 
         <div id="agr-feedback" style="display:none;" class="mb-2"></div>
 
@@ -621,7 +621,7 @@
     {{-- ════════════════════════════════════════════════════════════════════════
          Tab 5: Cotisation / RIB
     ═══════════════════════════════════════════════════════════════════════════ --}}
-    @elseif ($activeTab === 'cotisation')
+    @elseif ($activeTab === 'dues')
 
         <form method="POST" action="{{ route('organization.sections.rib', $section->S_ID) }}"
               enctype="multipart/form-data">
@@ -733,7 +733,7 @@
     {{-- ════════════════════════════════════════════════════════════════════════
          Tab 6: Interdictions (section_stop_evenement)
     ═══════════════════════════════════════════════════════════════════════════ --}}
-    @elseif ($activeTab === 'interdictions')
+    @elseif ($activeTab === 'restrictions')
 
         <div class="ob-widget-card">
             <div class="ob-widget-card-header d-flex justify-content-between align-items-center">
@@ -800,7 +800,7 @@
         </div>
 
         {{-- Add/edit interdiction modal --}}
-        <div class="modal fade" id="interdictionModal" tabindex="-1" aria-hidden="true">
+        <div class="modal fade" id="interdictionModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=add-restriction">
             <div class="modal-dialog">
                 <form method="POST" id="interdictionForm" class="modal-content"
                       action="{{ route('organization.sections.interdictions.store', $section->S_ID) }}">

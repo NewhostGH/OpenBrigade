@@ -40,7 +40,7 @@
 {{-- The competences of each hierarchy: chips to remove, one line to add. --}}
 @foreach($hierarchies as $h)
     @php $rows = $members[$h->PH_CODE] ?? collect(); @endphp
-    <div class="modal fade" id="members-{{ $h->PH_CODE }}" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="members-{{ $h->PH_CODE }}" tabindex="-1" aria-hidden="true" data-ob-url="modal=view-members&item={{ $h->PH_CODE }}">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">

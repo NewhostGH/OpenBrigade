@@ -7,12 +7,12 @@
 <div class="mx-2 mx-sm-3 mt-3">
 <x-ob-pagebar :items="[['label' => __('message.breadcrumb')]]">
     @foreach($kinds as $k)
-        <a href="{{ route('message.create', ['kind' => $k]) }}" class="btn btn-sm btn-primary">
+        <a href="{{ route('news.index', ['modal' => 'add', 'kind' => $k]) }}" class="btn btn-sm btn-primary">
             <i class="fas fa-plus me-1" aria-hidden="true"></i><span>{{ __('message.board_new_' . $k) }}</span>
         </a>
     @endforeach
     @if($writer)
-        <a href="{{ route('news.index', ['tab' => $category, 'expired' => $showExpired ? null : 1]) }}"
+        <a href="{{ route('news.index', ['tab' => \App\Http\Controllers\MessageController::tabOf($category), 'expired' => $showExpired ? null : 1]) }}"
            class="btn btn-sm {{ $showExpired ? 'btn-secondary' : 'btn-light' }}" @if ($showExpired) aria-pressed="true" @endif>
             <i class="fas fa-history me-1" aria-hidden="true"></i><span>{{ __('message.board_show_expired') }}</span>
         </a>
@@ -20,10 +20,10 @@
 </x-ob-pagebar>
 
 <ul class="nav nav-tabs mb-3">
-    @foreach (['consigne' => ['clipboard-list', 'tab_consigne'], 'amicale' => ['newspaper', 'tab_amicale'], 'all' => ['th-list', 'tab_all']] as $key => [$icon, $label])
+    @foreach (['consigne' => ['clipboard-list', 'tab_consigne', 'instructions'], 'amicale' => ['newspaper', 'tab_amicale', 'news'], 'all' => ['th-list', 'tab_all', 'all']] as $key => [$icon, $label, $tab])
         <li class="nav-item">
             <a class="nav-link {{ $category === $key ? 'active' : '' }}" @if ($category === $key) aria-current="page" @endif
-               href="{{ route('news.index', ['tab' => $key]) }}"><i class="fas fa-{{ $icon }} me-1" aria-hidden="true"></i>{{ __('message.'.$label) }}</a>
+               href="{{ route('news.index', ['tab' => $tab]) }}"><i class="fas fa-{{ $icon }} me-1" aria-hidden="true"></i>{{ __('message.'.$label) }}</a>
         </li>
     @endforeach
 </ul>
@@ -61,7 +61,7 @@
                 @endif
                 @if($msg->editable)
                     <div class="ob-news-actions">
-                        <a href="{{ route('message.edit', $msg->M_ID) }}" class="ob-news-btn" title="{{ __('message.board_edit') }}" aria-label="{{ __('message.board_edit') }}"><i class="fas fa-edit" aria-hidden="true"></i></a>
+                        <a href="{{ route('news.index', ['modal' => 'edit', 'item' => $msg->M_ID]) }}" class="ob-news-btn" title="{{ __('message.board_edit') }}" aria-label="{{ __('message.board_edit') }}"><i class="fas fa-edit" aria-hidden="true"></i></a>
                         <form method="POST" action="{{ route('message.destroy', $msg->M_ID) }}" data-confirm="{{ __('message.board_delete_confirm', ['title' => $msg->M_OBJET]) }}">
                             @csrf @method('DELETE')
                             <button type="submit" class="ob-news-btn is-danger" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}"><i class="fas fa-trash" aria-hidden="true"></i></button>

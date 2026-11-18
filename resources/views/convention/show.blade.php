@@ -25,7 +25,7 @@
                                     <i class="fas fa-signature me-1"></i>{{ __('convention.pdf_signed') }}
                                 </button>
                             @endif
-                            <a href="{{ route('event.edit', $event->E_CODE) }}" class="btn btn-sm btn-light"><i class="fas fa-pen me-1"></i>{{ __('convention.edit_activity') }}</a>
+                            <a href="{{ route('event.show', [$event->E_CODE, 'modal' => 'edit']) }}" class="btn btn-sm btn-light"><i class="fas fa-pen me-1"></i>{{ __('convention.edit_activity') }}</a>
                             <a href="{{ route('event.show', $event->E_CODE) }}" class="btn btn-sm btn-light"><i class="fas fa-arrow-left me-1"></i>{{ __('common.back') }}</a>
                         </div>
                     </x-slot:actions>

@@ -1,12 +1,12 @@
 {{--
 Title block + sheet tabs of the bilan worksheet.
-Required variables: $year, $years, $section, $activeTab ('generalites' | 'activites' | 'formations')
+Required variables: $year, $years, $section, $activeTab ('overview' | 'activities' | 'training')
 --}}
 @php
     $sheets = [
-        'generalites' => ['route' => 'statistics.annual-report.overview', 'icon' => 'users', 'label' => __('statistics.tab_generalites')],
-        'activites' => ['route' => 'statistics.annual-report.activities', 'icon' => 'fire', 'label' => __('statistics.tab_activites')],
-        'formations' => ['route' => 'statistics.annual-report.training', 'icon' => 'graduation-cap', 'label' => __('statistics.tab_formations')],
+        'overview' => ['icon' => 'users', 'label' => __('statistics.tab_overview')],
+        'activities' => ['icon' => 'fire', 'label' => __('statistics.tab_activities')],
+        'training' => ['icon' => 'graduation-cap', 'label' => __('statistics.tab_training')],
     ];
 @endphp
 <div class="ob-sheet-title">

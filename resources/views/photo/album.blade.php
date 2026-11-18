@@ -136,7 +136,7 @@
 
 @if ($canManage)
     {{-- Combined "Ajouter des photos" modal with two tabs: Upload + Doc library --}}
-    <div class="modal fade" id="photoAddModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="photoAddModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=add-photos">
         <div class="modal-dialog modal-xl modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header pb-0 border-0">
@@ -218,7 +218,7 @@
     </div>
 
     {{-- Edit album --}}
-    <div class="modal fade" id="albumEditModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="albumEditModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=edit-album">
         <div class="modal-dialog">
             <form method="POST" action="{{ route('photo.album.update', $album) }}" class="modal-content">
                 @csrf @method('PATCH')
@@ -247,7 +247,7 @@
     </div>
 
     {{-- Caption modal (filled by JS) --}}
-    <div class="modal fade" id="captionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="captionModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=edit-caption">
         <div class="modal-dialog modal-sm">
             <form method="POST" id="captionForm" class="modal-content">
                 @csrf @method('PATCH')

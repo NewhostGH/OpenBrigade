@@ -67,7 +67,7 @@
 </div>
 
 @foreach (['Create' => 'create', 'Edit' => 'edit'] as $suffix => $mode)
-<div class="modal fade" id="{{ $id.$suffix }}" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="{{ $id.$suffix }}" tabindex="-1" aria-hidden="true" data-ob-url="modal={{ $mode === 'create' ? 'add' : 'edit' }}">
     <div class="modal-dialog">
         <form method="POST" action="{{ $mode === 'create' ? $storeUrl : '' }}" class="modal-content" data-ob-ref-form="{{ $mode }}">
             @csrf

@@ -11,6 +11,7 @@ import './ob-embed.js';
 import './ob-windows.js';
 import './ob-motion.js';
 import './ob-url-state.js';
+import './ob-post-link.js';
 import './ob-objects.js';
 import './ob-desk.js';
 import './ob-a11y.js';

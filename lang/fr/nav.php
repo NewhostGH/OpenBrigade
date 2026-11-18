@@ -52,7 +52,6 @@ return [
     // Menu utilisateur
     'my_account' => 'Mon compte',
     'my_profile' => 'Mon profil',
-    'my_rights' => 'Mes droits',
     'my_section' => 'Ma section',
     'my_preferences' => 'Mes préférences',
     'logout' => 'Déconnexion',

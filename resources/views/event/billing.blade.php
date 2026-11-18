@@ -55,7 +55,7 @@
         <ul class="nav nav-tabs mb-3">
             @foreach (\App\Services\EventBillingService::PARTS as $p)
                 <li class="nav-item">
-                    <a class="nav-link {{ $part === $p ? 'active' : '' }}" href="{{ route('event.billing', [$event->E_CODE, 'part' => $p]) }}">{{ __('billing.part.'.$p) }}</a>
+                    <a class="nav-link {{ $part === $p ? 'active' : '' }}" href="{{ route('event.show', [$event->E_CODE, 'tab' => 'billing', 'part' => $p]) }}">{{ __('billing.part.'.$p) }}</a>
                 </li>
             @endforeach
         </ul>

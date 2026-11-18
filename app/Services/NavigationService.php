@@ -67,18 +67,6 @@ class NavigationService
         return $groups;
     }
 
-    /** First menu item of a sidebar group the user may open (the group's umbrella URL redirects there). */
-    public function groupUrl(?User $user, string $code): ?string
-    {
-        foreach ($this->getNavGroups($user) as $group) {
-            if ($group['code'] === $code) {
-                return $group['url'] ?? ($group['items'][0]['url'] ?? null);
-            }
-        }
-
-        return null;
-    }
-
     /** Pinned shortcuts for the navbar, in the user's order. @return list<array<string, string>> */
     public function getPinnedShortcuts(?User $user): array
     {

@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import { test, expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { personas, stateFile, PASSWORD } from '../support/personas';
+import { postLink } from '../support/post-link';
 
 const as = async (browser: Browser, login: string) => {
     const context = await browser.newContext({ storageState: stateFile(login) });
@@ -47,7 +48,7 @@ test('login: wrong password is refused, right one opens the dashboard', async ({
 test('W3 absence: requested by a salaried member, validated by the chief', async ({ browser }, testInfo) => {
     // Absences with a validation circuit (CP) are for salaried staff only.
     const member = await as(browser, personas.salarie);
-    await member.page.goto('/planning/absences/create');
+    await member.page.goto('/planning/absences?modal=add');
     await expect(member.page.locator('input[name="heure_debut"]')).toBeHidden();
     await member.page.locator('label[for="scope-hours"]').click();
     await expect(member.page.locator('input[name="heure_debut"]')).toBeVisible();
@@ -56,7 +57,7 @@ test('W3 absence: requested by a salaried member, validated by the chief', async
     await member.page.fill('input[name="debut"]', day(20));
     await member.page.fill('input[name="fin"]', day(22));
     await member.page.fill('input[name="comment"]', 'e2e-absence');
-    await Promise.all([member.page.waitForURL(/\/planning\/absences(\?|$)/), member.page.locator('form[action$="/planning/absences"] button[type="submit"]').click()]);
+    await Promise.all([member.page.waitForURL(/\/planning\/absences(\?|$)/), member.page.locator('#obFormModal form[action$="/planning/absences"] button[type="submit"]').click()]);
     // The requester cannot decide their own absence.
     await expect(member.page.locator('tr:visible', { hasText: 'e2e-absence' }).first().locator('button[value="accept"]')).toHaveCount(0);
     await expect(member.page).toHaveURL(/\/planning\/absences$|\/planning\/absences\?/);
@@ -111,11 +112,12 @@ test('W18 role switch: the menu follows the role, then comes back', async ({ bro
     // Formateur (training role) has fewer rights than Chef de section.
     const sizes: number[] = [];
     for (const href of roles) {
-        await page.goto(href);
+        await postLink(page, href);
+        await page.goto('/dashboard');
         sizes.push((await menu()).length);
     }
     expect(Math.min(...sizes)).toBeLessThan(all.length);
-    await page.goto('/context/role?r=all');
+    await postLink(page, '/context/role?r=all');
     await page.goto('/dashboard');
     const back = await menu();
     expect({ missing: all.filter((h) => !back.includes(h)), extra: back.filter((h) => !all.includes(h)) }).toEqual({ missing: [], extra: [] });
@@ -148,7 +150,7 @@ test('W23 pins: a menu item is pinned to the navbar and unpinned', async ({ brow
 
 test('W24 board: news written by a writer reaches the board', async ({ browser }) => {
     const { context, page } = await as(browser, personas.admin);
-    await page.goto('/communication/news/create?kind=amicale');
+    await page.goto('/communication/news?modal=add&kind=amicale');
     await page.fill('input[name="title"]', 'e2e-actualite');
     await page.fill('textarea[name="text"]', 'Texte de test');
     await page.locator('form[action$="/communication/news"] button[type="submit"]').click();
@@ -162,7 +164,7 @@ test('W24 board: news written by a writer reaches the board', async ({ browser }
 
 test('W19 annual report: the year switch reloads the report', async ({ browser }) => {
     const { context, page } = await as(browser, personas.admin);
-    const response = await page.goto(`/statistics/annual-report/activities?year=${new Date().getFullYear() - 1}`);
+    const response = await page.goto(`/statistics/annual-report?tab=activities&year=${new Date().getFullYear() - 1}`);
     expect(response?.status()).toBeLessThan(400);
     await context.close();
 });
@@ -282,11 +284,11 @@ test('W14 vehicle: the inspection date is saved', async ({ browser }) => {
     await page.goto('/logistics/vehicles');
     const first = page.locator('table tbody tr[data-href*="/logistics/vehicles/"]').first();
     const href = (await first.getAttribute('data-href')) ?? '';
-    await page.goto(href.replace(/\/?$/, '/edit'));
+    await page.goto(href.replace(/\/?$/, '?modal=edit'));
     await page.fill('input[name="V_CT_DATE"]', day(200));
     await page.locator('input[name="V_CT_DATE"]').evaluate((i) => (i as HTMLInputElement).form?.requestSubmit());
     await page.waitForLoadState('networkidle');
-    await page.goto(href.replace(/\/?$/, '/edit'));
+    await page.goto(href.replace(/\/?$/, '?modal=edit'));
     await expect(page.locator('input[name="V_CT_DATE"]')).toHaveValue(day(200));
     await context.close();
 });
@@ -294,18 +296,18 @@ test('W14 vehicle: the inspection date is saved', async ({ browser }) => {
 test('W8 main courante: the first entry of the day opens the day log; it is written in the logbook', async ({ browser }) => {
     const { context, page } = await as(browser, personas.admin);
     const title = `e2e-mc-${Date.now() % 100000}`;
-    await page.goto('/operations/main-courante');
+    await page.goto('/operations/logbook');
     const opened = !(await page.locator('.ob-pagebar a[href*="/report"]').count()); // no print link: the day is not open yet
-    const form = page.locator('form[action$="/operations/main-courante/entries"]');
+    const form = page.locator('form[action$="/operations/logbook/entries"]');
     await form.locator('select[name="TEL_CODE"]').selectOption('M');
     await form.locator('input[name="EL_TITLE"]').fill(title);
-    await Promise.all([page.waitForURL(/\/main-courante\?/), form.locator('button[type="submit"]').click()]);
+    await Promise.all([page.waitForURL(/\/operations\/logbook\?/), form.locator('button[type="submit"]').click()]);
     await expect(page.locator('.ob-logbook').getByText(title)).toBeVisible();
 
     // Clean up only what this test made: the entry, through the day log's dossier.
     const code = ((await page.locator('.ob-pagebar a[href*="/report"]').getAttribute('href')) ?? '').match(/events\/(\d+)\/report/)?.[1];
     expect(code).toBeTruthy();
-    await page.goto(`/operations/events/${code}#log`);
+    await page.goto(`/operations/events/${code}?tab=log`);
     const action = await page.locator(`#section-log tr:has-text("${title}") form[action*="/log/"]`).first().getAttribute('action');
     const remove = (url: string) => page.evaluate(async (u) => {
         const body = new URLSearchParams({ _method: 'DELETE', _token: document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '' });
@@ -319,13 +321,13 @@ test('W8 main courante: the first entry of the day opens the day log; it is writ
 
 test('W17 section switch: choosing a section narrows the personnel list', async ({ browser }) => {
     const { context, page } = await as(browser, personas.admin);
-    await page.goto('/context/section?s=all');
+    await postLink(page, '/context/section?s=all');
     await page.goto('/personnel');
     const all = await page.locator('table tbody tr:visible').count();
-    await page.goto('/context/section?s=911');
+    await postLink(page, '/context/section?s=911');
     await page.goto('/personnel');
     expect(await page.locator('table tbody tr:visible').count()).toBeLessThan(all);
-    await page.goto('/context/section?s=all');
+    await postLink(page, '/context/section?s=all');
     await context.close();
 });
 
@@ -375,7 +377,7 @@ test('W2c planning PDFs: Disponibilités and Repos are served as real PDFs', asy
 
 test('W31 timesheet: the week is a punch card, and the entry sits under Mon planning', async ({ browser }) => {
     const { context, page } = await as(browser, personas.salarie);
-    await page.goto('/planning/timesheet?vue=moi');
+    await page.goto('/planning/timesheet?view=me');
     await expect(page.locator('.ob-punchcard')).toBeVisible();
     await expect(page.locator('.ob-punchcard #ts-grid')).toBeVisible();
     await expect(page.locator('#obSidebar a[data-nav-key="planning.timesheet"]')).toHaveCount(1);
@@ -385,9 +387,9 @@ test('W31 timesheet: the week is a punch card, and the entry sits under Mon plan
 
 test('W31b timesheet: Moi is the own card, Mon équipe (with the right) lists everyone and opens a card', async ({ browser }) => {
     const manager = await as(browser, personas.salarie);
-    await manager.page.goto('/planning/timesheet?vue=moi');
+    await manager.page.goto('/planning/timesheet?view=me');
     await expect(manager.page.locator('.ob-punchcard #ts-grid')).toBeVisible();
-    await manager.page.goto('/planning/timesheet?vue=equipe');
+    await manager.page.goto('/planning/timesheet?view=team');
     await expect(manager.page.locator('.ob-punchcard #ts-grid')).toHaveCount(0);
     const open = manager.page.locator('.ob-punchcard').getByRole('link', { name: 'Ouvrir' }).first();
     await expect(open).toBeVisible();
@@ -397,13 +399,13 @@ test('W31b timesheet: Moi is the own card, Mon équipe (with the right) lists ev
     await expect(manager.page.locator('a.ob-ts-back svg')).toBeVisible();
     await manager.page.locator('a.ob-ts-back').click();
     await expect(manager.page.locator('.ob-punchcard #ts-grid')).toHaveCount(0);
-    await manager.page.goto('/planning/timesheet?vue=moi');
+    await manager.page.goto('/planning/timesheet?view=me');
     await expect(manager.page.locator('a.ob-ts-back')).toHaveCount(0);
     await manager.context.close();
 
     // Without the right (permission 13): no switch, no team list.
     const member = await as(browser, personas.auditeur);
-    await member.page.goto('/planning/timesheet?vue=equipe');
+    await member.page.goto('/planning/timesheet?view=team');
     await expect(member.page.getByRole('link', { name: 'Mon équipe' })).toHaveCount(0);
     await expect(member.page.locator('.ob-punchcard').getByRole('link', { name: 'Ouvrir' })).toHaveCount(0);
     await member.context.close();
@@ -426,7 +428,7 @@ test('W2d print views: timesheet, calendar, on-call and event report are served 
 
 test('W36 calendar legend: an item type is switched off and on from the legend', async ({ browser }) => {
     const { context, page } = await as(browser, personas.chefCentre);
-    await page.goto('/planning/calendar?vue=equipe');
+    await page.goto('/planning/calendar?view=team');
     await page.locator('[data-sp-toggle="all"]').click();
     const events = page.locator('.fc-sp-ev');
     await expect(events.first()).toBeVisible();
@@ -584,7 +586,7 @@ test('W11 member: the secretariat edits a member and the change shows on the pro
     const row = page.locator('table tbody tr[data-href]', { hasText: /Girard/i }).filter({ hasText: 'Thomas' }).first();
     const profile = new URL((await row.getAttribute('data-href')) ?? '', page.url()).href;
     expect(profile).toMatch(/\/personnel\/\d+$/);
-    await page.goto(profile.replace(/\/?$/, '/edit'));
+    await page.goto(profile.replace(/\/?$/, '?modal=edit'));
     // The field sits in another tab of the edit form.
     await page.locator('input[name="P_CITY"]').evaluate((i) => {
         (i as HTMLInputElement).value = 'Crest-e2e';
@@ -598,27 +600,27 @@ test('W11 member: the secretariat edits a member and the change shows on the pro
     await expect(page.locator('.ob-casefile .ob-casefile-divider[data-folder]').first()).toBeVisible();
     // Several sheets can lie open: Cotisations joins Informations, then Informations is filed back.
     // A narrow folder shows one sheet at a time (views).
-    await page.locator('.ob-casefile-divider[data-folder="cotisations"]').click();
-    await expect(page.locator('[data-folder-pane="cotisations"]')).toBeVisible();
+    await page.locator('.ob-casefile-divider[data-folder="dues"]').click();
+    await expect(page.locator('[data-folder-pane="dues"]')).toBeVisible();
     if (await page.locator('[data-ob-casefile].is-single').count()) {
         await expect(page.locator('[data-folder-pane="info"]')).toBeHidden();
     } else {
         await expect(page.locator('[data-folder-pane="info"]')).toBeVisible();
         // Under Informations, the Cotisations divider sits level with the top of its sheet.
         await expect.poll(async () => {
-            const tabTop = (await page.locator('.ob-casefile-divider[data-folder="cotisations"]').boundingBox())?.y ?? 0;
-            const sheetTop = (await page.locator('[data-folder-pane="cotisations"]').boundingBox())?.y ?? 0;
+            const tabTop = (await page.locator('.ob-casefile-divider[data-folder="dues"]').boundingBox())?.y ?? 0;
+            const sheetTop = (await page.locator('[data-folder-pane="dues"]').boundingBox())?.y ?? 0;
             return Math.abs(tabTop - sheetTop);
         }).toBeLessThan(6);
         await page.locator('.ob-casefile-divider[data-folder="info"]').click();
         await expect(page.locator('[data-folder-pane="info"]')).toBeHidden();
-        await expect(page.locator('[data-folder-pane="cotisations"]')).toBeVisible();
+        await expect(page.locator('[data-folder-pane="dues"]')).toBeVisible();
         // « Tout » opens every sheet, a second press puts back the ones open before.
         await page.locator('[data-casefile-all]').click();
         await expect(page.locator('[data-folder-pane="info"]')).toBeVisible();
         await page.locator('[data-casefile-all]').click();
         await expect(page.locator('[data-folder-pane="info"]')).toBeHidden();
-        await expect(page.locator('[data-folder-pane="cotisations"]')).toBeVisible();
+        await expect(page.locator('[data-folder-pane="dues"]')).toBeVisible();
     }
     await context.close();
 });
@@ -865,7 +867,7 @@ test('W22b documents: membership receipt, dues invoice and welcome letter from t
     await page.goto('/personnel/dues');
     const pid = ((await page.locator('tr[id^="row-"]').first().getAttribute('id')) ?? '').replace('row-', '');
     expect(pid).toMatch(/^\d+$/);
-    await page.goto(`/personnel/${pid}#section-cotisations`);
+    await page.goto(`/personnel/${pid}?tab=dues`);
 
     const receipt = page.locator('[data-attestation-pdf$="/attestations/membership"]');
     await expect(receipt).toHaveCount(1);
@@ -899,35 +901,35 @@ test('W22b documents: membership receipt, dues invoice and welcome letter from t
 test('W35 activity desk: a document is lifted on top, Esc puts it back, the hash and folds are kept', async ({ browser }) => {
     const { context, page } = await as(browser, personas.chefCentre);
     await page.goto('/operations/events/960006');
-    const doc = page.locator('[data-desk-open="inscrits"]');
-    const pane = page.locator('[data-desk-pane="inscrits"]');
+    const doc = page.locator('[data-desk-open="participants"]');
+    const pane = page.locator('[data-desk-pane="participants"]');
     await expect(doc).toBeVisible();
     await expect(pane).toBeHidden();
     await doc.click();
     await expect(pane).toBeVisible();
-    expect(new URL(page.url()).searchParams.get('tab')).toBe('inscrits');
+    expect(new URL(page.url()).searchParams.get('tab')).toBe('participants');
     await page.keyboard.press('Escape');
     await expect(pane).toBeHidden();
     expect(new URL(page.url()).searchParams.get('tab')).toBeNull();
     // A hash naming an element inside a pane lifts that document.
-    await page.goto('/operations/events/960006?tab=section-renforts');
-    await expect(page.locator('[data-desk-pane="renforts"]')).toBeVisible();
-    await page.locator('[data-desk-pane="renforts"] [data-desk-close]').click();
+    await page.goto('/operations/events/960006?tab=reinforcements');
+    await expect(page.locator('[data-desk-pane="reinforcements"]')).toBeVisible();
+    await page.locator('[data-desk-pane="reinforcements"] [data-desk-close]').click();
     // A page of its own (SITAC) opens on the desk, not elsewhere.
-    const sitac = page.locator('[data-desk-open="sitac"]');
+    const sitac = page.locator('[data-desk-open="tactical-map"]');
     if (await sitac.count()) {
         await sitac.click();
         expect(new URL(page.url()).pathname).toBe('/operations/events/960006');
-        await expect(page.locator('[data-desk-pane="sitac"] iframe')).toHaveAttribute('src', /sitac\?embed=1/);
+        await expect(page.locator('[data-desk-pane="tactical-map"] iframe')).toHaveAttribute('src', /tab=tactical-map&embed=1/);
         await page.keyboard.press('Escape');
     }
     // Folding survives a reload.
-    const fold = page.locator('[data-desk-fold="moyens"]');
+    const fold = page.locator('[data-desk-fold="resources"]');
     if (await fold.isVisible()) {
         await fold.click();
         await page.reload();
-        await expect(page.locator('[data-desk-doc="moyens"]')).toHaveClass(/ob-desk-folded/);
-        await page.locator('[data-desk-fold="moyens"]').click();
+        await expect(page.locator('[data-desk-doc="resources"]')).toHaveClass(/ob-desk-folded/);
+        await page.locator('[data-desk-fold="resources"]').click();
     }
     await context.close();
 });
@@ -935,12 +937,12 @@ test('W35 activity desk: a document is lifted on top, Esc puts it back, the hash
 test('W37 SITAC: the army map loads the drawing (read-only, full screen on a phone); a chief draws chart symbols, labels, deletes, undoes, traces an action and freezes the situation', async ({ browser }, info) => {
     test.setTimeout(150000);
     const { context, page } = await as(browser, personas.superadmin);
-    await page.goto('/operations/events/960008/sitac');
+    await page.goto('/operations/events/960008?tab=tactical-map&embed=1');
     const map = page.locator('#sitacMap');
     await expect(map.locator('canvas.maplibregl-canvas')).toBeVisible();
-    const board = async () => (await (await page.request.get('/operations/events/960008/sitac/board')).json()) as { features: { id: number; kind: string; symbol: string | null; label: string | null; style: Record<string, unknown> }[] };
+    const board = async () => (await (await page.request.get('/operations/events/960008/tactical-map/board')).json()) as { features: { id: number; kind: string; symbol: string | null; label: string | null; style: Record<string, unknown> }[] };
     const token = await page.locator('meta[name="csrf-token"]').getAttribute('content');
-    const drop = async (ids: number[]) => { for (const id of ids) await page.request.delete(`/operations/events/960008/sitac/features/${id}`, { headers: { 'X-CSRF-TOKEN': token ?? '' } }); };
+    const drop = async (ids: number[]) => { for (const id of ids) await page.request.delete(`/operations/events/960008/tactical-map/features/${id}`, { headers: { 'X-CSRF-TOKEN': token ?? '' } }); };
     // What an earlier, failed run left behind.
     const seeded = ['means.pc', 'means.infra', 'danger.target', 'action.defense_perimeter', 'route.penetrante', 'free.text', 'context.north'];
     const leftovers = (await board()).features.filter((f) => !seeded.includes(f.symbol ?? '')).map((f) => f.id);
@@ -1078,7 +1080,7 @@ test('W37 SITAC: the army map loads the drawing (read-only, full screen on a pho
     await map.screenshot({ path: `storage/e2e/sitac-replay-${info.project.name}.png` });
 
     // A3 print of the replayed situation: a PDF built from the captured map.
-    const printed = page.waitForResponse((r) => r.url().endsWith('/sitac/print'));
+    const printed = page.waitForResponse((r) => r.url().endsWith('/tactical-map/print'));
     await page.locator('[data-print]').click();
     const pdf = await printed;
     expect(pdf.status()).toBe(200);
@@ -1088,7 +1090,7 @@ test('W37 SITAC: the army map loads the drawing (read-only, full screen on a pho
     expect(sent.map.length).toBeGreaterThan(50000); // the captured map image
     expect(sent.legend.map((l) => l.label)).toContain('Poste de commandement');
     expect(sent.snapshot).toBeGreaterThan(0);
-    const again = await page.request.post('/operations/events/960008/sitac/print', { data: sent, headers: { 'X-CSRF-TOKEN': token ?? '', Accept: 'application/pdf' } });
+    const again = await page.request.post('/operations/events/960008/tactical-map/print', { data: sent, headers: { 'X-CSRF-TOKEN': token ?? '', Accept: 'application/pdf' } });
     const bytes = await again.body();
     expect(bytes.subarray(0, 4).toString()).toBe('%PDF');
     fs.writeFileSync(`storage/e2e/sitac-a3-${info.project.name}.pdf`, bytes);
@@ -1104,10 +1106,10 @@ test('W37 SITAC: the army map loads the drawing (read-only, full screen on a pho
 
 test('W38 SITAC on the desk: the map base, names and full screen sit in the window title bar (phone: the map alone)', async ({ browser }, info) => {
     const { context, page } = await as(browser, personas.superadmin);
-    await page.goto('/operations/events/960008?tab=sitac');
-    const pane = page.locator('[data-desk-pane="sitac"]');
+    await page.goto('/operations/events/960008?tab=tactical-map');
+    const pane = page.locator('[data-desk-pane="tactical-map"]');
     await expect(pane).toBeVisible();
-    const frame = page.frameLocator('[data-desk-pane="sitac"] iframe');
+    const frame = page.frameLocator('[data-desk-pane="tactical-map"] iframe');
     await expect(frame.locator('canvas.maplibregl-canvas')).toBeVisible();
     if (info.project.name.endsWith('-phone')) {
         // S35: no title bar, the frame covers the screen; base switch and « Résumé » at the bottom.
@@ -1183,12 +1185,12 @@ test('W39 organisation types: the type changes the menu words and the seeded typ
     const { context, page } = await as(browser, personas.superadmin);
     const sidebarText = async () => (await page.locator('#obSidebar').textContent()) ?? '';
     const setType = async (value: string) => {
-        await page.goto('/admin/organisation-type');
+        await page.goto('/admin/organization-type');
         await page.locator('#type_organisation').selectOption(value);
         await page.getByRole('button', { name: /Enregistrer le type/ }).click();
         await expect(page.locator('#type_organisation')).toHaveValue(value);
     };
-    await page.goto('/admin/organisation-type');
+    await page.goto('/admin/organization-type');
     const seeded = await page.locator('#type_organisation').inputValue();
     try {
         // Association (1) names its people « Membres »; the others read the SDIS wording.
@@ -1253,7 +1255,7 @@ test('W41 billable elements: added from the modal, edited, found by the search b
     await modal.getByRole('button', { name: 'Ajouter' }).click();
     const row = page.locator('#beTable tbody tr', { hasText: name });
     await expect(row).toBeVisible();
-    if ((page.viewportSize()?.width ?? 0) >= 768) {
+    if (await page.locator('#beTable thead').isVisible()) { // the table, not the cards of a narrow screen
         await expect(page.locator('#beTable thead input[type="checkbox"]').first()).toBeVisible();
     }
     try {
@@ -1292,11 +1294,11 @@ test('W42 permissions sheet: a click on a cell cycles the right and three clicks
 
 test('W43 bilan annuel: every section can be chosen, the sheet shows its figures and the PDF downloads', async ({ browser }) => {
     const { context, page } = await as(browser, personas.superadmin);
-    await page.goto('/statistics/annual-report/overview?section=');
+    await page.goto('/statistics/annual-report?tab=overview&section=');
     await expect(page.locator('.ob-sheet-kpi').first()).toBeVisible();
     await expect(page.locator('select[name="section"] option', { hasText: 'Toutes les sections' })).toHaveCount(1);
     await expect(page.locator('[data-bilan-chart]').first()).toBeAttached();
-    const pdf = await page.request.get('/statistics/annual-report/pdf/activites?section=');
+    const pdf = await page.request.get('/statistics/annual-report/pdf/activities?section=');
     expect(pdf.status()).toBe(200);
     expect(pdf.headers()['content-type']).toContain('application/pdf');
     expect((await pdf.body()).subarray(0, 5).toString()).toBe('%PDF-');
@@ -1323,36 +1325,35 @@ test('W44 event options: an option is added to an activity that has no group', a
 
 test('W39 victims on the desk: a row opens the victim sheet inside the window, the form takes the full width with a back button', async ({ browser }) => {
     const { context, page } = await as(browser, personas.superadmin);
-    await page.goto('/operations/events/960008?tab=victimes');
-    const pane = page.locator('[data-desk-pane="victimes"]');
+    await page.goto('/operations/events/960008?tab=victims');
+    const pane = page.locator('[data-desk-pane="victims"]');
     await expect(pane).toBeVisible();
-    const frame = page.frameLocator('[data-desk-pane="victimes"] iframe');
+    const frame = page.frameLocator('[data-desk-pane="victims"] iframe');
     await frame.locator('#victimTable tbody tr[data-href]').first().click();
     await expect(frame.locator('html.ob-embed')).toHaveCount(1);
     await expect(frame.locator('a:has-text("Retour")').first()).toBeVisible();
     await expect(frame.locator('.ob-widget-card-header a:has-text("Retour")')).toBeVisible();
     await expect(frame.locator('button[form="victimDelete"] ~ button[form="victimForm"]')).toBeVisible();
-    // No page of its own: the address of a victims page lands on the desk.
-    await page.goto('/operations/events/960008/victims');
-    await expect(page).toHaveURL(/\/events\/960008\?tab=victimes$/);
+    // No page of its own and no redirect (docs/dev/conventions.md §11): the old address is gone.
+    expect((await page.goto('/operations/events/960008/victims'))?.status()).toBe(404);
     await context.close();
 });
 
 test('W45 replacement on the desk: « Demander un remplacement » opens the request slip in a modal with its own URL; reloading it opens it again', async ({ browser }) => {
     const { context, page } = await as(browser, personas.superadmin);
-    await page.goto('/operations/events/960008?tab=remplacement');
-    const pane = page.locator('[data-desk-pane="remplacement"]');
+    await page.goto('/operations/events/960008?tab=replacements');
+    const pane = page.locator('[data-desk-pane="replacements"]');
     await expect(pane).toBeVisible();
     await expect(pane.locator('iframe')).toHaveCount(0);
     await pane.getByRole('button', { name: 'Demander un remplacement' }).click();
     const modal = page.locator('#replacementModal');
     await expect(modal.locator('.ob-slip')).toBeVisible();
-    expect(new URL(page.url()).hash).toContain('add=replacement');
+    expect(new URL(page.url()).searchParams.get('modal')).toBe('add-replacement');
     await page.reload();
     await expect(page.locator('#replacementModal .ob-slip')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.locator('#replacementModal')).toBeHidden();
-    expect(new URL(page.url()).hash).not.toContain('add=');
+    expect(new URL(page.url()).searchParams.get('modal')).toBeNull();
     await context.close();
 });
 

@@ -8,7 +8,7 @@
         ['label' => __('event.title')],
     ]">
     @if(auth()->user()->hasPermission(15))
-        <a href="{{ route('event.create') }}" class="btn btn-sm btn-primary">
+        <a href="{{ route('event.index', ['modal' => 'add']) }}" class="btn btn-sm btn-primary">
             <i class="fas fa-plus me-1" aria-hidden="true"></i> {{ __('event.btn_new') }}
         </a>
     @endif

@@ -2,6 +2,7 @@
 // the server, menu search, one highlighted entry, groups fading with the role.
 import { test, expect, type Browser } from '@playwright/test';
 import { personas, stateFile, PASSWORD } from '../support/personas';
+import { postLink } from '../support/post-link';
 
 const as = async (browser: Browser, login: string) => {
     const context = await browser.newContext({ storageState: stateFile(login) });
@@ -93,17 +94,20 @@ test('S1c account menu: links only, no name block, the theme slider at the botto
     await openUserMenu(page);
     const menu = page.locator('.ob-user-menu');
     await expect(menu.locator('.ob-user-head')).toHaveCount(0);
-    await expect(menu.locator('a[href*="/account/authentification"]')).toHaveCount(0);
     await expect(menu.getByRole('link', { name: 'Mon profil' })).toBeVisible();
     await expect(menu.getByRole('link', { name: 'Mes préférences' })).toBeVisible();
     await expect(menu.locator('> li').last().locator('.ob-theme-slider')).toHaveCount(1);
     await context.close();
 });
 
-test('S1d Mes préférences: one URL per tab, the old address opens Sécurité', async ({ browser }) => {
+test('S1d Mes préférences: one URL per tab, the bare page opens Apparence', async ({ browser }) => {
     const { context, page } = await as(browser, personas.membre);
-    await page.goto('/account/authentification');
-    await expect(page).toHaveURL(/\/preferences\?tab=security/);
+    await page.goto('/dashboard');
+    await openUserMenu(page);
+    await page.locator('.ob-user-menu').getByRole('link', { name: 'Mes préférences' }).click();
+    await expect(page).toHaveURL(/\/preferences\?tab=appearance/);
+    await page.locator('.nav-tabs').first().locator('.nav-link', { hasText: 'Sécurité' }).click();
+    await expect(page).toHaveURL(/tab=security/);
     await expect(page.locator('.nav-tabs').first().locator('.nav-link.active')).toContainText('Sécurité');
     await page.locator('.nav-tabs').first().locator('.nav-link', { hasText: 'Apparence' }).click();
     await expect(page).toHaveURL(/tab=appearance/);
@@ -189,10 +193,10 @@ test('S5 role switch: the groups the role never uses fade, then come back', asyn
     await expect(page.locator('#obSidebar .ob-navgroup.ob-dim')).toHaveCount(0);
     const trainer = await page.locator('a.ob-pick[data-ctx="role"]', { hasText: 'Formateur' }).first().getAttribute('href');
     expect(trainer).toBeTruthy();
-    await page.goto(trainer!);
+    await postLink(page, trainer!);
     await page.goto('/dashboard');
     expect(await page.locator('#obSidebar .ob-navgroup.ob-dim').count()).toBeGreaterThan(0);
-    await page.goto('/context/role?r=all');
+    await postLink(page, '/context/role?r=all');
     await page.goto('/dashboard');
     await expect(page.locator('#obSidebar .ob-navgroup.ob-dim')).toHaveCount(0);
     await context.close();
@@ -220,7 +224,7 @@ test('S6 windows: open from the menu, reduce to the dock, restore, keep after re
     await expect(page).toHaveURL(/\/dashboard/); // you stay where you are
 
     // A link followed inside the window stays in the window.
-    await frame.locator('a[href*="/personnel/"]').first().click();
+    await frame.locator('a[href*="/personnel?modal=add"]').first().click();
     await expect.poll(async () => page.locator('.ob-win iframe').first().evaluate((f) => (f as HTMLIFrameElement).contentWindow?.location.search ?? '')).toContain('embed=1');
 
     await win.locator('[data-win-min]').click();
@@ -289,7 +293,7 @@ test('S6b windows: detach the page from its breadcrumb row; a page already in a 
 test('S6c windows: a form fails, then saves and redirects, all inside the window; a download leaves it (U19)', async ({ browser }, info) => {
     test.skip(!info.project.name.endsWith('desktop'), 'windows are a desktop feature');
     const { context, page } = await as(browser, personas.chefCentre);
-    await putWindows(page, ['/personnel/9005/edit']);
+    await putWindows(page, ['/personnel/9005?modal=edit']);
     const frame = page.frameLocator('.ob-win iframe').first();
     const name = frame.locator('input[name="P_NOM"]');
     const original = await name.inputValue();

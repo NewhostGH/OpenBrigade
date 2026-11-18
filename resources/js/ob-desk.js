@@ -1,10 +1,9 @@
 // Desk (x-ob-desk): documents lie on a mat; one is brought forward full size
 // at a time (« sur le dessus »), Esc or [data-desk-close] puts it back.
-// The open document has its URL (?tab=key); a hash naming an element inside a
-// pane (#section-log, as redirects use) opens that pane and scrolls to it.
+// The open document has its URL (?tab=key, docs/dev/conventions.md §11 URLs).
 // Folded documents (strip only) are kept in localStorage, for every desk.
 
-import { hashParts, setTab, tabParam } from './ob-url-state.js';
+import { setTab, tabParts } from './ob-url-state.js';
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FOLD_KEY = 'ob-desk-fold';
@@ -97,8 +96,8 @@ document.querySelectorAll('[data-ob-desk]').forEach((desk) => {
         return true;
     };
 
-    const fromHash = () => {
-        const id = tabParam() || hashParts()[0];
+    const fromUrl = () => {
+        const id = tabParts()[0];
         if (!id) { close(true); return; }
         if (open(id, false)) return;
         const target = document.getElementById(id);
@@ -185,7 +184,6 @@ document.querySelectorAll('[data-ob-desk]').forEach((desk) => {
     });
     const kept = sessionStorage.getItem(memo);
     sessionStorage.removeItem(memo);
-    if (!tabParam() && kept && open(kept, false)) setTab(kept);
-    fromHash();
-    window.addEventListener('hashchange', fromHash);
+    if (!tabParts().length && kept && open(kept, false)) setTab(kept);
+    fromUrl();
 });

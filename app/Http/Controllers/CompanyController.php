@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FormModals;
 use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Services\CompanyService;
 use App\Services\ListSearch\Lists\CompanyList;
@@ -16,6 +17,7 @@ use stdClass;
 
 class CompanyController extends Controller
 {
+    use FormModals;
     use UsesListSearch;
 
     public function __construct(private readonly CompanyService $companies) {}
@@ -120,6 +122,7 @@ class CompanyController extends Controller
 
     public function index(Request $request, CompanyList $list): View
     {
+        $this->formModal($request, add: [fn () => $this->create($request), ['permission:29', 'feature:client']]);
         $items = $this->buildFilteredQuery($request, $list)->paginate($this->perPage($request))->withQueryString();
 
         return view('company.index', [

@@ -1,11 +1,11 @@
-@extends('layout.app')
+@extends($obLayout ?? 'layout.app')
 
 @section('title', ($message ? __('message.board_edit') : __('message.board_new_' . $kind)) . ' | ' . config('app.name'))
 
 @section('content')
 
 <x-ob-breadcrumb :items="[
-    ['label' => __('message.breadcrumb'), 'url' => route('news.index', ['tab' => $kind])],
+    ['label' => __('message.breadcrumb'), 'url' => route('news.index', ['tab' => \App\Http\Controllers\MessageController::tabOf($kind)])],
     ['label' => $message ? __('message.board_edit') : __('message.board_new_' . $kind)],
 ]"/>
 
@@ -22,7 +22,7 @@
                     @if (! $message)
                         <div class="col-md-4">
                             <label class="form-label form-label-sm" for="mkind">{{ __('message.board_kind') }}</label>
-                            <select id="mkind" name="kind" class="form-select form-select-sm" onchange="location.href='{{ route('message.create') }}?kind=' + this.value">
+                            <select id="mkind" name="kind" class="form-select form-select-sm" onchange="location.href='{{ route('news.index', ['modal' => 'add']) }}&kind=' + this.value">
                                 @foreach ($kinds as $k)
                                     <option value="{{ $k }}" @selected($k === $kind)>{{ __('message.board_kind_' . $k) }}</option>
                                 @endforeach
@@ -81,7 +81,7 @@
                     @endif
                 </div>
                 <div class="d-flex justify-content-end gap-2 mt-3">
-                    <a href="{{ route('news.index', ['tab' => $kind]) }}" class="btn btn-sm btn-outline-secondary">{{ __('common.cancel') }}</a>
+                    <a href="{{ route('news.index', ['tab' => \App\Http\Controllers\MessageController::tabOf($kind)]) }}" class="btn btn-sm btn-outline-secondary">{{ __('common.cancel') }}</a>
                     <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-save me-1"></i>{{ __('common.save') }}</button>
                 </div>
             </form>

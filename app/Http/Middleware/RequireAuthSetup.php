@@ -28,7 +28,6 @@ class RequireAuthSetup
 {
     /** Also honoured by RequireSetup, so the two gates can never ping-pong. */
     public const ALLOWED_ROUTES = [
-        'account.auth',
         'account.password.update',
         'totp.confirm',
         'totp.codes.regenerate',
@@ -37,7 +36,7 @@ class RequireAuthSetup
         'account.charter.accept',
         'account.charter.reject',
         'logout',
-        'logout.compat',
+        'legacy_bridge.logout',
     ];
 
     /** Whitelisted routes, plus the Sécurité tab of one's own preferences (UI plan D1.3). */

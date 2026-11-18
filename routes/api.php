@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Api\V1\ImportExportController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -13,10 +12,6 @@ use Illuminate\Support\Facades\Route;
 | is prefixed with /api by the framework.
 |
 */
-
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
 
 Route::prefix('v1')->name('api.v1.')->middleware('throttle:api')->group(function () {
     Route::post('personnel/search', [ImportExportController::class, 'searchPersonnel'])

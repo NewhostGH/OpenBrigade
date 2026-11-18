@@ -89,7 +89,7 @@ test('a search is saved, applied with its columns, and deleted by its owner only
     $row = DB::table('ob_saved_search')->first();
     expect($row->S_ID)->toBe(1)->and($row->share)->toBe('section');
 
-    $this->get(route('list-search.apply', ['sample', $row->id, 'back' => '/personnel?x=1']))
+    $this->post(route('list-search.apply', ['sample', $row->id]), ['back' => '/personnel?x=1'])
         ->assertRedirect('/personnel?'.http_build_query(['cs' => 1, 'c' => [['f' => 'since', 'o' => 'after', 'v' => '2026-01-01', 'l' => 'and']], 'sort' => 'since', 'dir' => 'desc']));
 
     $this->actingAs(lsUser(8))->post(route('list-search.star', ['sample', $row->id]))->assertNotFound();
@@ -108,5 +108,5 @@ test('unknown lists are 404 and back never leaves the site', function () {
     foreach (['https://evil.test/', '//evil.test', '/\\evil.test'] as $back) {
         $this->post(route('list-search.columns', 'sample'), ['reset' => 1, 'back' => $back])->assertRedirect('/');
     }
-    $this->get(route('list-search.apply', ['sample', 999]))->assertNotFound();
+    $this->post(route('list-search.apply', ['sample', 999]))->assertNotFound();
 });

@@ -31,7 +31,7 @@
 
 {{-- Create and edit share one modal shape; the edit one is filled by JS. --}}
 @foreach (['create' => 'beCreateModal', 'edit' => 'beEditModal'] as $mode => $modalId)
-<div class="modal fade" id="{{ $modalId }}" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="{{ $modalId }}" tabindex="-1" aria-hidden="true" data-ob-url="modal={{ $mode === 'create' ? 'add' : 'edit' }}">
     <div class="modal-dialog">
         <form method="POST" action="{{ $mode === 'create' ? route('billable-element.store') : '' }}" class="modal-content" @if($mode === 'edit') id="beEditForm" @endif>
             @csrf

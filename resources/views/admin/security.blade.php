@@ -47,8 +47,8 @@ document.addEventListener('DOMContentLoaded', function () {
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link {{ $tab === 'auth' ? 'active' : '' }}"
-               href="{{ route('admin.security', ['tab' => 'auth']) }}">
+            <a class="nav-link {{ $tab === 'authentication' ? 'active' : '' }}"
+               href="{{ route('admin.security', ['tab' => 'authentication']) }}">
                 <i class="fas fa-id-badge me-1"></i> {{ __('admin.security.tab_auth') }}
             </a>
         </li>
@@ -75,7 +75,7 @@ document.addEventListener('DOMContentLoaded', function () {
             <span class="text-muted" style="font-size:var(--font-size-xs);">
                 {{ __('admin.policy_list.hint') }}
             </span>
-            <a href="{{ route('admin.policy.create') }}" class="btn btn-sm btn-outline-primary ms-auto">
+            <a href="{{ route('admin.security', ['tab' => 'passwords', 'modal' => 'add']) }}" class="btn btn-sm btn-outline-primary ms-auto">
                 <i class="fas fa-plus me-1"></i> {{ __('admin.policy.new_policy_btn') }}
             </a>
         </div>
@@ -137,7 +137,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 </td>
                 <td style="vertical-align:middle;" class="pe-3">
                     <div class="d-flex gap-1 justify-content-end">
-                        <a href="{{ route('admin.policy.edit', $pol->id) }}"
+                        <a href="{{ route('admin.security', ['tab' => 'passwords', 'modal' => 'edit', 'item' => $pol->id]) }}"
                            class="btn btn-xs btn-outline-secondary" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}">
                             <i class="fas fa-edit"></i>
                         </a>
@@ -400,7 +400,7 @@ document.addEventListener('DOMContentLoaded', function () {
         @endif
 
         {{-- ── Authentification ─────────────────────────────────────────────── --}}
-        @if ($tab === 'auth')
+        @if ($tab === 'authentication')
         <div class="p-3">
 
             <div class="ob-hab-toolbar pb-2">
@@ -479,7 +479,7 @@ document.addEventListener('DOMContentLoaded', function () {
                                     data-id="{{ $dom->id }}" title="{{ __('common.test_connection') }}" aria-label="{{ __('common.test_connection') }}">
                                 <i class="fas fa-plug"></i>
                             </button>
-                            <a href="{{ route('admin.ldap.edit', $dom->id) }}" class="btn btn-xs btn-outline-secondary" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}">
+                            <a href="{{ route('admin.security', ['tab' => 'authentication', 'modal' => 'edit', 'item' => $dom->id]) }}" class="btn btn-xs btn-outline-secondary" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}">
                                 <i class="fas fa-edit"></i>
                             </a>
                             <form method="POST" action="{{ route('admin.ldap.destroy', $dom->id) }}">
@@ -512,7 +512,7 @@ document.addEventListener('DOMContentLoaded', function () {
         </div>
 
         {{-- Modal: add domain --}}
-        <div class="modal fade" id="modal-add-domain" tabindex="-1">
+        <div class="modal fade" id="modal-add-domain" tabindex="-1" data-ob-url="modal=add-domain">
             <div class="modal-dialog">
                 <form method="POST" action="{{ route('admin.ldap.store') }}">
                 @csrf

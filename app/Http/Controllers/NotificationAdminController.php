@@ -17,6 +17,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FormModals;
 use App\Jobs\SendQueuedMail;
 use App\Models\ObGroup;
 use App\Services\NotificationEngine;
@@ -42,10 +43,13 @@ use Illuminate\View\View;
  */
 class NotificationAdminController extends Controller
 {
+    use FormModals;
+
     // ── Notifications ─────────────────────────────────────────────────────────
 
     public function index(): View
     {
+        $this->formModal(request(), add: [fn () => $this->create(request())], edit: [fn (string $id) => $this->edit(request(), (int) $id)]);
         $rows = DB::table('ob_notification as n')
             ->leftJoin('ob_notification_template as t', 't.id', '=', 'n.template_id')
             ->orderBy('n.event_key')->orderBy('n.name')
@@ -93,7 +97,7 @@ class NotificationAdminController extends Controller
         });
         Audit::activity('notification.created', ['notification_id' => $id]);
 
-        return redirect()->route('admin.notifications.edit', $id)->with('success', __('notification.saved'));
+        return redirect()->route('admin.notifications', ['tab' => 'notifications', 'modal' => 'edit', 'item' => $id])->with('success', __('notification.saved'));
     }
 
     public function update(Request $request, int $id): RedirectResponse
@@ -106,7 +110,7 @@ class NotificationAdminController extends Controller
         });
         Audit::activity('notification.updated', ['notification_id' => $id]);
 
-        return redirect()->route('admin.notifications.edit', $id)->with('success', __('notification.saved'));
+        return redirect()->route('admin.notifications', ['tab' => 'notifications', 'modal' => 'edit', 'item' => $id])->with('success', __('notification.saved'));
     }
 
     public function toggle(int $id): RedirectResponse
@@ -115,7 +119,7 @@ class NotificationAdminController extends Controller
         abort_if($active === null, 404);
         DB::table('ob_notification')->where('id', $id)->update(['is_active' => ! $active, 'updated_at' => now()]);
 
-        return redirect()->route('admin.notifications.list');
+        return redirect()->route('admin.notifications', ['tab' => 'notifications']);
     }
 
     public function reset(int $id): RedirectResponse
@@ -127,7 +131,7 @@ class NotificationAdminController extends Controller
 
         $newId = (int) DB::table('ob_notification')->where('event_key', $event)->orderByDesc('id')->value('id');
 
-        return redirect()->route('admin.notifications.edit', $newId)->with('success', __('notification.reset_done'));
+        return redirect()->route('admin.notifications', ['tab' => 'notifications', 'modal' => 'edit', 'item' => $newId])->with('success', __('notification.reset_done'));
     }
 
     public function destroy(int $id): RedirectResponse
@@ -135,13 +139,14 @@ class NotificationAdminController extends Controller
         DB::table('ob_notification')->where('id', $id)->delete();
         Audit::activity('notification.deleted', ['notification_id' => $id]);
 
-        return redirect()->route('admin.notifications.list')->with('success', __('notification.deleted'));
+        return redirect()->route('admin.notifications', ['tab' => 'notifications'])->with('success', __('notification.deleted'));
     }
 
     // ── Templates ─────────────────────────────────────────────────────────────
 
     public function templates(): View
     {
+        $this->formModal(request(), add: [fn () => $this->templateCreate()], edit: [fn (string $id) => $this->templateEdit((int) $id)]);
         $templates = DB::table('ob_notification_template')->orderBy('name')->get(['id', 'name', 'subject']);
         $usedBy = DB::table('ob_notification')->whereNotNull('template_id')->get(['template_id', 'name'])->groupBy('template_id');
 
@@ -168,7 +173,7 @@ class NotificationAdminController extends Controller
         $id = DB::table('ob_notification_template')->insertGetId($this->validateTemplate($request) + ['created_at' => now(), 'updated_at' => now()]);
         Audit::activity('notification.template_created', ['template_id' => $id]);
 
-        return redirect()->route('admin.notifications.templates.edit', $id)->with('success', __('notification.template_saved'));
+        return redirect()->route('admin.notifications', ['tab' => 'templates', 'modal' => 'edit', 'item' => $id])->with('success', __('notification.template_saved'));
     }
 
     public function templateUpdate(Request $request, int $id): RedirectResponse
@@ -177,17 +182,17 @@ class NotificationAdminController extends Controller
         DB::table('ob_notification_template')->where('id', $id)->update($this->validateTemplate($request) + ['updated_at' => now()]);
         Audit::activity('notification.template_updated', ['template_id' => $id]);
 
-        return redirect()->route('admin.notifications.templates.edit', $id)->with('success', __('notification.template_saved'));
+        return redirect()->route('admin.notifications', ['tab' => 'templates', 'modal' => 'edit', 'item' => $id])->with('success', __('notification.template_saved'));
     }
 
     public function templateDestroy(int $id): RedirectResponse
     {
         if (DB::table('ob_notification')->where('template_id', $id)->exists()) {
-            return redirect()->route('admin.notifications.templates')->with('error', __('notification.template_in_use'));
+            return redirect()->route('admin.notifications', ['tab' => 'templates'])->with('error', __('notification.template_in_use'));
         }
         DB::table('ob_notification_template')->where('id', $id)->delete();
 
-        return redirect()->route('admin.notifications.templates')->with('success', __('notification.template_deleted'));
+        return redirect()->route('admin.notifications', ['tab' => 'templates'])->with('success', __('notification.template_deleted'));
     }
 
     /** Render a template or the layout with sample data (JSON: subject, html). */
@@ -256,7 +261,7 @@ class NotificationAdminController extends Controller
         }
         Audit::activity('notification.layout_updated');
 
-        return redirect()->route('admin.notifications.layout')->with('success', __('notification.layout_saved'));
+        return redirect()->route('admin.notifications', ['tab' => 'layout'])->with('success', __('notification.layout_saved'));
     }
 
     // ── Queue ─────────────────────────────────────────────────────────────────

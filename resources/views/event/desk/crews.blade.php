@@ -46,7 +46,8 @@
                                     @csrf @method('PATCH')
                                     <input type="number" name="nb" value="{{ $rp->NB }}" min="0" max="9999"
                                            style="width:60px;text-align:center" class="form-control form-control-sm d-inline"
-                                           onchange="this.form.submit()" title="{{ __('event.hint_zero_remove') }}">
+                                           onchange="this.form.submit()" title="{{ __('event.hint_zero_remove') }}"
+                                           aria-label="{{ $rp->label }}">
                                 </form>
                             @else
                                 {{ $rp->NB ?: '∞' }}

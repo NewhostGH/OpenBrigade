@@ -8,7 +8,7 @@
     ['label' => __('company.breadcrumb')],
 ]">
     @if(auth()->user()->hasPermission(29))
-        <a href="{{ route('company.create') }}" class="btn btn-sm btn-primary">
+        <a href="{{ route('company.index', ['modal' => 'add']) }}" class="btn btn-sm btn-primary">
             <i class="fas fa-plus me-1" aria-hidden="true"></i> {{ __('company.new_client') }}
         </a>
     @endif

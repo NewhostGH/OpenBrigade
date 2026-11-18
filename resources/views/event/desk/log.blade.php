@@ -46,8 +46,8 @@
                     <td style="font-size:var(--font-size-sm)">
                         @if($log->TEL_CODE === 'I')
                             @if ($victimsAllowed ?? false)
-                                <button type="button" class="btn btn-link p-0 fw-semibold align-baseline" data-desk-open="victimes"
-                                        data-desk-src="{{ route('victim.intervention.edit', [$event->E_CODE, $log->EL_ID]) }}">{{ $log->EL_TITLE ?: __('victim.intervention') }}</button>
+                                <button type="button" class="btn btn-link p-0 fw-semibold align-baseline" data-desk-open="victims"
+                                        data-desk-src="{{ route('event.show', [$event->E_CODE, 'tab' => 'victims', 'modal' => 'edit-intervention', 'item' => $log->EL_ID]) }}">{{ $log->EL_TITLE ?: __('victim.intervention') }}</button>
                             @else
                                 <span class="fw-semibold">{{ $log->EL_TITLE ?: __('victim.intervention') }}</span>
                             @endif

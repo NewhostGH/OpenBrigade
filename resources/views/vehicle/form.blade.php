@@ -1,4 +1,4 @@
-@extends('layout.app')
+@extends($obLayout ?? 'layout.app')
 
 @section('title', $vehicule ? __('vehicle.form_edit_title', ['app' => config('app.name')]) : __('vehicle.form_new_title', ['app' => config('app.name')]))
 

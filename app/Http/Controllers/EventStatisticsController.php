@@ -39,7 +39,7 @@ class EventStatisticsController extends Controller
         $validated = $request->validate(['stats' => ['array'], 'stats.*' => ['nullable', 'integer', 'min:0', 'max:32767']]);
         $this->statistics->save($event, $validated['stats'] ?? []);
 
-        return $this->back($code, 'statistiques', __('event.stats_saved'));
+        return $this->back($code, 'summary', __('event.stats_saved'));
     }
 
     public function addConsumable(Request $request, int $code): RedirectResponse
@@ -53,7 +53,7 @@ class EventStatisticsController extends Controller
         [$kind, $id] = explode(':', $validated['source']);
         $taken = $this->consumables->add($event, $kind === 'stock' ? (int) $id : null, $kind === 'type' ? (int) $id : null, (int) $validated['quantity'], $request->user());
 
-        return $this->back($code, 'consommables', $taken < (int) $validated['quantity']
+        return $this->back($code, 'resources', $taken < (int) $validated['quantity']
             ? __('event.consumable_added_partial', ['count' => $taken]) : __('event.consumable_added'));
     }
 
@@ -63,7 +63,7 @@ class EventStatisticsController extends Controller
         $validated = $request->validate(['quantity' => ['required', 'integer', 'min:0', 'max:99999']]);
         $this->consumables->setQuantity($row, (int) $validated['quantity']);
 
-        return $this->back($code, 'consommables', __('event.consumable_updated'));
+        return $this->back($code, 'resources', __('event.consumable_updated'));
     }
 
     public function removeConsumable(Request $request, int $code, int $line): RedirectResponse
@@ -71,7 +71,7 @@ class EventStatisticsController extends Controller
         [, $row] = $this->line($request, $code, $line);
         $this->consumables->remove($row);
 
-        return $this->back($code, 'consommables', __('event.consumable_removed'));
+        return $this->back($code, 'resources', __('event.consumable_removed'));
     }
 
     /** @return array{0: stdClass, 1: stdClass} */
@@ -93,8 +93,8 @@ class EventStatisticsController extends Controller
         return $event;
     }
 
-    private function back(int $code, string $anchor, string $message): RedirectResponse
+    private function back(int $code, string $tab, string $message): RedirectResponse
     {
-        return redirect()->to(route('event.show', $code).'#section-'.$anchor)->with('success', $message);
+        return redirect()->route('event.show', [$code, 'tab' => $tab])->with('success', $message);
     }
 }

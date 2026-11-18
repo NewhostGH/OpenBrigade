@@ -145,33 +145,33 @@
     }
 
     /* ── S28 Roster (inscrits): the clipboard sheet, one line between two participants ── */
-    .ob-desk-pane-inscrits .table > :not(caption) > * > * {
+    .ob-desk-pane-participants .table > :not(caption) > * > * {
         padding-block: 0.3rem;
         border-bottom: 1px solid var(--ob-sheet-rule);
     }
 
-    .ob-desk-pane-inscrits .table thead th {
+    .ob-desk-pane-participants .table thead th {
         border-bottom: 3px double var(--ob-desk-paper-ink);
         font-size: 0.68rem;
         letter-spacing: 0.1em;
         text-transform: uppercase;
     }
 
-    .ob-desk-pane-inscrits :where(.table tbody tr:hover > *) {
+    .ob-desk-pane-participants :where(.table tbody tr:hover > *) {
         background: color-mix(in srgb, var(--ob-sheet-mark) 55%, transparent);
     }
 
     /* An absent member's line is hatched out, not faded (contrast stays). */
-    .ob-desk-pane-inscrits .ob-roster-absent > td {
+    .ob-desk-pane-participants .ob-roster-absent > td {
         background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--ob-sheet-rule) 6px 7px);
     }
 
     /* The section titles are typed on the form, the counts stamped beside them. */
-    .ob-desk-pane-inscrits .ob-widget-card-title {
+    .ob-desk-pane-participants .ob-widget-card-title {
         font-size: 1rem;
     }
 
-    .ob-desk-pane-inscrits .badge {
+    .ob-desk-pane-participants .badge {
         border: 1.5px solid currentcolor;
         border-radius: 3px;
         background: none;
@@ -246,15 +246,15 @@
     }
 
     /* ── S30 Tally (bilan): the count sheet, figures boxed and written by hand ── */
-    .ob-desk-pane-bilan form .col-6,
-    .ob-desk-pane-bilan form [class*="col-md"] {
+    .ob-desk-pane-summary form .col-6,
+    .ob-desk-pane-summary form [class*="col-md"] {
         margin: 0 -1.5px -1.5px 0;
         padding: 0.4rem 0.5rem 0.5rem;
         border: 1.5px solid var(--ob-desk-paper-ink);
         background: var(--ob-desk-paper);
     }
 
-    .ob-desk-pane-bilan .form-label {
+    .ob-desk-pane-summary .form-label {
         color: var(--ob-file-accent);
         font-size: 0.66rem;
         font-weight: 800;
@@ -262,8 +262,8 @@
         text-transform: uppercase;
     }
 
-    .ob-desk-pane-bilan input[type="number"],
-    .ob-desk-pane-bilan textarea {
+    .ob-desk-pane-summary input[type="number"],
+    .ob-desk-pane-summary textarea {
         border: 0;
         border-bottom: 1px dotted var(--ob-desk-paper-ink);
         border-radius: 0;
@@ -276,43 +276,43 @@
         font-weight: 700;
     }
 
-    .ob-desk-pane-bilan input[type="radio"] {
+    .ob-desk-pane-summary input[type="radio"] {
         accent-color: var(--ob-print-ink);
     }
 
-    .ob-desk-pane-bilan .form-check-label,
-    .ob-desk-pane-bilan label:has(> input[type="radio"]) {
+    .ob-desk-pane-summary .form-check-label,
+    .ob-desk-pane-summary label:has(> input[type="radio"]) {
         font-family: "Caveat Variable", cursive;
         font-size: 1.15rem;
     }
 
     /* ── S31 Telex (renforts): green-bar tractor paper, caps, perforated edges ── */
-    .ob-desk-pane-renforts {
+    .ob-desk-pane-reinforcements {
         font-family: var(--ob-typewriter-font);
     }
 
-    .ob-desk-pane-renforts .table thead th {
+    .ob-desk-pane-reinforcements .table thead th {
         border-bottom: 2px dashed currentcolor;
         letter-spacing: 0.1em;
         text-transform: uppercase;
     }
 
-    .ob-desk-pane-renforts :where(.table tbody tr:nth-child(odd) > td) {
+    .ob-desk-pane-reinforcements :where(.table tbody tr:nth-child(odd) > td) {
         background: color-mix(in srgb, var(--ob-ok-ink) 11%, transparent);
     }
 
-    .ob-desk-pane-renforts .table tbody td {
+    .ob-desk-pane-reinforcements .table tbody td {
         border-bottom: 1px dashed var(--ob-file-rule);
         text-transform: uppercase;
     }
 
-    .ob-desk-pane-renforts :where(.table tbody tr > td:first-child)::before {
+    .ob-desk-pane-reinforcements :where(.table tbody tr > td:first-child)::before {
         content: "> ";
         color: var(--ob-file-accent);
         font-weight: 700;
     }
 
-    .ob-desk-pane-renforts .ob-widget-card + .ob-widget-card {
+    .ob-desk-pane-reinforcements .ob-widget-card + .ob-widget-card {
         padding-top: 1rem;
         border-top: 2px dashed currentcolor;
     }
@@ -417,12 +417,12 @@
     /* Narrow screens: the wide tables slide sideways inside their sheet instead of being cut. */
     @container main (width < 768px) {
         .ob-desk-pane-log,
-        .ob-desk-pane-inscrits {
+        .ob-desk-pane-participants {
             overflow-x: auto;
         }
 
         .ob-desk-pane-log .table,
-        .ob-desk-pane-inscrits .table {
+        .ob-desk-pane-participants .table {
             min-width: 36rem;
         }
     }

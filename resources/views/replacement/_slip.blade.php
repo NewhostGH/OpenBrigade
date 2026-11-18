@@ -21,7 +21,8 @@
         <x-ob-form-errors class="mb-3"/>
 
         {{-- Boxes 1 to 3: the activity, who and when (each choice reloads the candidates). --}}
-        <form method="GET" action="{{ route('replacement.create') }}" class="ob-slip-grid" data-replacement-choose>
+        <form method="GET" action="{{ route('replacement.index') }}" class="ob-slip-grid" data-replacement-choose>
+            <input type="hidden" name="modal" value="add">
             @if ($inModal ?? false)<input type="hidden" name="fragment" value="1">@endif
             <div class="ob-slip-box ob-slip-box-wide">
                 <label class="ob-slip-label" for="event"><span class="ob-slip-num">1</span>{{ __('replacement.choose_activity') }}</label>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FormModals;
 use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Models\Section;
 use App\Services\AttachmentService;
@@ -20,6 +21,7 @@ use stdClass;
 
 class EquipmentController extends Controller
 {
+    use FormModals;
     use UsesListSearch;
 
     public function __construct(
@@ -121,6 +123,7 @@ class EquipmentController extends Controller
 
     public function index(Request $request, EquipmentList $list): View
     {
+        $this->formModal($request, add: [fn () => $this->create($request), ['permission:70', 'feature:materiel']]);
         $items = $this->buildFilteredQuery($request, $list)->paginate($this->perPage($request))->withQueryString();
 
         return view('equipment.index', [

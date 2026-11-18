@@ -35,7 +35,7 @@
         <input type="hidden" name="order" value="{{ $filters['order'] }}">
         @if ($canManage)
             <div class="ms-auto d-flex gap-2">
-                <a href="{{ route('victim.create', $event->E_CODE) }}" class="btn btn-sm btn-success"><i class="fas fa-plus me-1"></i>{{ __('victim.add') }}</a>
+                <a href="{{ route('event.show', [$event->E_CODE, 'tab' => 'victims', 'modal' => 'add']) }}" class="btn btn-sm btn-success"><i class="fas fa-plus me-1"></i>{{ __('victim.add') }}</a>
                 <a href="{{ route('victim.scan', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-qrcode me-1"></i>{{ __('victim.scan') }}</a>
             </div>
         @endif
@@ -75,7 +75,7 @@
                     : '<i class="fas fa-exclamation-triangle text-warning" aria-hidden="true"></i><span class="visually-hidden">' . e(__('victim.to_regulate')) . '</span>')
                 : ''];
 
-        $cavUrl = str_replace('/0', '/{CAV_ID}', route('victim.cav.edit', [$event->E_CODE, 0]));
+        $cavUrl = str_replace('__ID__', '{CAV_ID}', route('event.show', [$event->E_CODE, 'tab' => 'victims', 'modal' => 'edit-reception-centre', 'item' => '__ID__']));
         $cavRows = $cavs->map(function ($c) use ($victims) {
             $c->victim_count = $victims->where('CAV_ID', $c->CAV_ID)->count();
 
@@ -86,9 +86,9 @@
                 'value' => fn ($c) => '<i class="fas fa-hospital me-1 ' . ((int) $c->CAV_OUVERT === 1 ? 'text-success' : 'text-muted') . '" aria-hidden="true"></i>' . e($c->CAV_NAME)
                     . ((int) $c->CAV_OUVERT === 0 ? ' <span class="ob-badge ob-badge-archive ms-1">' . e(__('victim.cav_closed')) . '</span>' : '')],
             ['key' => 'victims', 'label' => __('victim.cav_col_victims'), 'cardShow' => true, 'type' => 'html',
-                'value' => fn ($c) => '<a href="' . e(route('victim.index', [$event->E_CODE, 'scope' => $c->CAV_ID])) . '">' . e(trans_choice('victim.cav_victims', $c->victim_count, ['count' => $c->victim_count])) . '</a>'],
+                'value' => fn ($c) => '<a href="' . e(route('event.show', [$event->E_CODE, 'tab' => 'victims', 'scope' => $c->CAV_ID])) . '">' . e(trans_choice('victim.cav_victims', $c->victim_count, ['count' => $c->victim_count])) . '</a>'],
         ];
-        $interventionUrl = str_replace('/0', '/{EL_ID}', route('victim.intervention.edit', [$event->E_CODE, 0]));
+        $interventionUrl = str_replace('__ID__', '{EL_ID}', route('event.show', [$event->E_CODE, 'tab' => 'victims', 'modal' => 'edit-intervention', 'item' => '__ID__']));
         $interventionColumns = [
             ['key' => 'title', 'label' => __('victim.intervention_col_title'), 'alwaysVisible' => true, 'cardShow' => true,
                 'value' => fn ($i) => $i->EL_TITLE ?: '#' . $i->EL_ID],
@@ -107,7 +107,7 @@
         <div class="d-flex align-items-center gap-2 mb-2">
             <h2 class="h6 mb-0"><i class="fas fa-hospital me-1" aria-hidden="true"></i>{{ __('victim.cavs') }}</h2>
             @if ($canManage)
-                <a href="{{ route('victim.cav.create', $event->E_CODE) }}" class="btn btn-sm btn-success ms-auto"><i class="fas fa-plus me-1"></i>{{ __('victim.cav_new') }}</a>
+                <a href="{{ route('event.show', [$event->E_CODE, 'tab' => 'victims', 'modal' => 'add-reception-centre']) }}" class="btn btn-sm btn-success ms-auto"><i class="fas fa-plus me-1"></i>{{ __('victim.cav_new') }}</a>
             @endif
         </div>
         <x-ob-commandbar table-id="cavTable" :total="$cavRows->count()" :total-label="__('victim.cavs')" :show-sel-count="false">
@@ -121,7 +121,7 @@
         <div class="d-flex align-items-center gap-2 mb-2">
             <h2 class="h6 mb-0"><i class="fas fa-ambulance me-1" aria-hidden="true"></i>{{ __('victim.interventions') }}</h2>
             @if ($canManage)
-                <a href="{{ route('victim.intervention.create', $event->E_CODE) }}" class="btn btn-sm btn-success ms-auto"><i class="fas fa-plus me-1"></i>{{ __('victim.intervention_new') }}</a>
+                <a href="{{ route('event.show', [$event->E_CODE, 'tab' => 'victims', 'modal' => 'add-intervention']) }}" class="btn btn-sm btn-success ms-auto"><i class="fas fa-plus me-1"></i>{{ __('victim.intervention_new') }}</a>
             @endif
         </div>
         <x-ob-commandbar table-id="interventionTable" :total="$interventions->count()" :total-label="__('victim.interventions')" :show-sel-count="false">

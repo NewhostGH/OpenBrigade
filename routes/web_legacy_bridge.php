@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\Legacy\LegacyBridgeController;
+use App\Http\Controllers\MessageController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -13,22 +14,22 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'addons_save.php', fn () => redirect()->route('admin.features'))->middleware('permission:14')->name('legacy_bridge.addons_save');
     Route::match(['GET', 'POST'], 'alerte_create.php', fn () => redirect()->route('communication.alert'))->middleware('permission:43')->name('legacy_bridge.alerte_create');
     Route::match(['GET', 'POST'], 'alerte_send.php', fn () => redirect()->route('communication.alert'))->middleware('permission:0')->name('legacy_bridge.alerte_send');
-    Route::match(['GET', 'POST'], 'astreinte_edit.php', fn (Request $r) => $r->filled('astreinte') ? redirect()->route('duty.on-call.edit', (int) $r->query('astreinte')) : redirect()->route('duty.on-call'))->middleware('permission:26')->name('legacy_bridge.astreinte_edit');
+    Route::match(['GET', 'POST'], 'astreinte_edit.php', fn (Request $r) => $r->filled('astreinte') ? redirect()->route('duty.on-call', ['modal' => 'edit', 'item' => (int) $r->query('astreinte')]) : redirect()->route('duty.on-call'))->middleware('permission:26')->name('legacy_bridge.astreinte_edit');
     Route::match(['GET', 'POST'], 'astreinte_save.php', fn () => redirect()->route('duty.on-call'))->middleware('permission:26')->name('legacy_bridge.astreinte_save');
     Route::match(['GET', 'POST'], 'astreintes.php', fn () => redirect()->route('duty.on-call'))->name('legacy_bridge.astreintes');
     Route::match(['GET', 'POST'], 'astreintes_updates.php', LegacyBridgeController::to('duty.on-call', []))->middleware('permission:14')->name('legacy_bridge.astreintes_updates');
     Route::match(['GET', 'POST'], 'audit.php', fn () => redirect()->route('admin.monitoring'))->name('legacy_bridge.audit');
     Route::match(['GET', 'POST'], 'auto_garde.php', LegacyBridgeController::to('duty.roster', []))->middleware('permission:6')->name('legacy_bridge.auto_garde');
     Route::match(['GET', 'POST'], 'automaticPiquet.php', [LegacyBridgeController::class, 'show'])->middleware('permission:6')->name('legacy_bridge.automaticPiquet');
-    Route::match(['GET', 'POST'], 'backup.php', fn () => redirect()->route('admin.backup'))->name('legacy_bridge.backup');
-    Route::match(['GET', 'POST'], 'bilan_participation.php', fn () => redirect()->route('statistics.index'))->name('legacy_bridge.bilan_participation');
+    Route::match(['GET', 'POST'], 'backup.php', fn () => redirect()->route('admin.maintenance', ['tab' => 'backup']))->name('legacy_bridge.backup');
+    Route::match(['GET', 'POST'], 'bilan_participation.php', fn () => redirect()->route('statistics.dashboard'))->name('legacy_bridge.bilan_participation');
     Route::match(['GET', 'POST'], 'bilans.php', LegacyBridgeController::to('statistics.annual-report', []))->middleware('permission:27')->name('legacy_bridge.bilans');
     Route::match(['GET', 'POST'], 'browscap.php', LegacyBridgeController::to('dashboard', []))->name('legacy_bridge.browscap');
     Route::match(['GET', 'POST'], 'buildsql.php', LegacyBridgeController::to('dashboard', []))->middleware('permission:14')->name('legacy_bridge.buildsql');
     Route::match(['GET', 'POST'], 'buildzipcode.php', LegacyBridgeController::to('admin.settings', []))->middleware('permission:14')->name('legacy_bridge.buildzipcode');
     Route::match(['GET', 'POST'], 'calendar.php', fn () => redirect()->route('planning.index'))->name('legacy_bridge.calendar');
-    Route::match(['GET', 'POST'], 'cav_edit.php', LegacyBridgeController::to('victim.index', ['evenement'], 'event.index'))->middleware('permission:0')->name('legacy_bridge.cav_edit');
-    Route::match(['GET', 'POST'], 'change_password.php', fn () => redirect()->route('account.auth'))->name('legacy_bridge.change_password');
+    Route::match(['GET', 'POST'], 'cav_edit.php', LegacyBridgeController::to('event.show', ['evenement'], 'event.index', ['tab' => 'victims']))->middleware('permission:0')->name('legacy_bridge.cav_edit');
+    Route::match(['GET', 'POST'], 'change_password.php', fn () => redirect()->route('personnel.preferences', ['personnel' => auth()->id(), 'tab' => 'security']))->name('legacy_bridge.change_password');
     Route::match(['GET', 'POST'], 'charte.php', fn () => redirect()->route('account.charter'))->name('legacy_bridge.charte');
     Route::match(['GET', 'POST'], 'chat.php', LegacyBridgeController::to('chat.index'))->name('legacy_bridge.chat');
     Route::match(['GET', 'POST'], 'chat_message.php', LegacyBridgeController::to('chat.index'))->name('legacy_bridge.chat_message');
@@ -41,7 +42,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'configuration_db.php', fn () => redirect()->route('dashboard'))->name('legacy_bridge.configuration_db');
     Route::match(['GET', 'POST'], 'configuration_icone_grade.php', fn () => redirect()->route('admin.references.grade'))->name('legacy_bridge.configuration_icone_grade');
     Route::match(['GET', 'POST'], 'configuration_theme.php', fn () => redirect()->route('admin.settings'))->name('legacy_bridge.configuration_theme');
-    Route::match(['GET', 'POST'], 'connected_users.php', fn () => redirect()->route('account.connected-users'))->name('legacy_bridge.connected_users');
+    Route::match(['GET', 'POST'], 'connected_users.php', fn () => redirect()->route('admin.monitoring', ['tab' => 'connected-users']))->name('legacy_bridge.connected_users');
     Route::match(['GET', 'POST'], 'consommable.php', fn () => redirect()->route('consumable.index'))->name('legacy_bridge.consommable');
     Route::match(['GET', 'POST'], 'consommable_load.php', fn () => redirect()->route('consumable.index'))->name('legacy_bridge.consommable_load');
     Route::match(['GET', 'POST'], 'consommable_xls.php', LegacyBridgeController::to('consumable.export.xls', []))->middleware('permission:42')->name('legacy_bridge.consommable_xls');
@@ -125,15 +126,15 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
         $evt = $r->query('evenement') ?: $r->input('evenement');
         $action = $r->query('action') ?: $r->input('action', 'create');
         if ($action === 'create' || ! $evt) {
-            return redirect()->route('event.create');
+            return redirect()->route('event.index', ['modal' => 'add']);
         }
 
-        return redirect()->route('event.edit', (int) $evt);
+        return redirect()->route('event.show', [(int) $evt, 'modal' => 'edit']);
     })->middleware('permission:15')->name('legacy_bridge.evenement_edit');
     Route::match(['GET', 'POST'], 'evenement_equipes.php', LegacyBridgeController::to('event.show', ['evenement', 'E_CODE', 'event'], 'event.index'))->middleware('permission:41')->name('legacy_bridge.evenement_equipes');
-    Route::match(['GET', 'POST'], 'evenement_facturation.php', LegacyBridgeController::to('event.billing', ['evenement', 'E_CODE', 'event'], 'event.index'))->middleware('permission:0')->name('legacy_bridge.evenement_facturation');
-    Route::match(['GET', 'POST'], 'evenement_facturation_detail.php', LegacyBridgeController::to('event.billing', ['evenement', 'E_CODE', 'event'], 'event.index'))->middleware('permission:0')->name('legacy_bridge.evenement_facturation_detail');
-    Route::match(['GET', 'POST'], 'evenement_facturation_num.php', LegacyBridgeController::to('event.billing', ['evenement', 'E_CODE', 'event'], 'event.index'))->middleware('permission:0')->name('legacy_bridge.evenement_facturation_num');
+    Route::match(['GET', 'POST'], 'evenement_facturation.php', LegacyBridgeController::to('event.show', ['evenement', 'E_CODE', 'event'], 'event.index', ['tab' => 'billing']))->middleware('permission:0')->name('legacy_bridge.evenement_facturation');
+    Route::match(['GET', 'POST'], 'evenement_facturation_detail.php', LegacyBridgeController::to('event.show', ['evenement', 'E_CODE', 'event'], 'event.index', ['tab' => 'billing']))->middleware('permission:0')->name('legacy_bridge.evenement_facturation_detail');
+    Route::match(['GET', 'POST'], 'evenement_facturation_num.php', LegacyBridgeController::to('event.show', ['evenement', 'E_CODE', 'event'], 'event.index', ['tab' => 'billing']))->middleware('permission:0')->name('legacy_bridge.evenement_facturation_num');
     Route::match(['GET', 'POST'], 'evenement_garde.php', LegacyBridgeController::to('duty.staffing', ['evenement'], 'duty.index'))->middleware('permission:0')->name('legacy_bridge.evenement_garde');
     Route::match(['GET', 'POST'], 'evenement_horaires.php', function (Request $r) {
         $ev = $r->query('evenement');
@@ -162,7 +163,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     })->name('legacy_bridge.evenement_save');
     Route::match(['GET', 'POST'], 'evenement_tarif.php', LegacyBridgeController::to('event.show', ['evenement', 'E_CODE', 'event'], 'event.index'))->middleware('permission:15')->name('legacy_bridge.evenement_tarif');
     Route::match(['GET', 'POST'], 'evenement_tarif_formation.php', LegacyBridgeController::to('event.show', ['evenement', 'E_CODE', 'event'], 'event.index'))->middleware('permission:41')->name('legacy_bridge.evenement_tarif_formation');
-    Route::match(['GET', 'POST'], 'evenement_trombinoscope.php', LegacyBridgeController::to('event.trombinoscope', ['evenement', 'E_CODE', 'event'], 'event.index'))->middleware('permission:44')->name('legacy_bridge.evenement_trombinoscope');
+    Route::match(['GET', 'POST'], 'evenement_trombinoscope.php', LegacyBridgeController::to('event.photo-board', ['evenement', 'E_CODE', 'event'], 'event.index'))->middleware('permission:44')->name('legacy_bridge.evenement_trombinoscope');
     Route::match(['GET', 'POST'], 'evenement_vehicule_add.php', LegacyBridgeController::to('event.show', ['evenement', 'E_CODE', 'event'], 'event.index'))->middleware('permission:0')->name('legacy_bridge.evenement_vehicule_add');
     Route::match(['GET', 'POST'], 'evenement_vehicule_xls.php', LegacyBridgeController::to('event.show', ['evenement', 'E_CODE', 'event'], 'event.index'))->middleware('permission:42')->name('legacy_bridge.evenement_vehicule_xls');
     Route::match(['GET', 'POST'], 'evenement_xls.php', LegacyBridgeController::to('event.index', []))->middleware('permission:41')->name('legacy_bridge.evenement_xls');
@@ -177,12 +178,12 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'export_badges.php', LegacyBridgeController::to('personnel.index', []))->middleware('permission:14')->name('legacy_bridge.export_badges');
     Route::match(['GET', 'POST'], 'feuille_garde.php', fn () => redirect()->route('duty.index'))->name('legacy_bridge.feuille_garde');
     Route::match(['GET', 'POST'], 'formations_xls.php', LegacyBridgeController::to('personnel.show', ['pompier', 'P_ID', 'pid', 'person'], 'personnel.index'))->middleware('permission:0')->name('legacy_bridge.formations_xls');
-    Route::match(['GET', 'POST'], 'geolocalize_all_persons.php', LegacyBridgeController::to('geolocation.index', []))->middleware('permission:14')->name('legacy_bridge.geolocalize_all_persons');
-    Route::match(['GET', 'POST'], 'gmaps_evenement.php', LegacyBridgeController::to('geolocation.index', []))->middleware('permission:0')->name('legacy_bridge.gmaps_evenement');
-    Route::match(['GET', 'POST'], 'gmaps_personnel.php', LegacyBridgeController::to('geolocation.index', []))->middleware('permission:76')->name('legacy_bridge.gmaps_personnel');
-    Route::match(['GET', 'POST'], 'gps.php', LegacyBridgeController::to('geolocation.index', []))->middleware('permission:0')->name('legacy_bridge.gps');
-    Route::match(['GET', 'POST'], 'gps_save.php', LegacyBridgeController::to('geolocation.index', []))->middleware('permission:0')->name('legacy_bridge.gps_save');
-    Route::match(['GET', 'POST'], 'gps_save2.php', LegacyBridgeController::to('geolocation.index', []))->middleware('permission:76')->name('legacy_bridge.gps_save2');
+    Route::match(['GET', 'POST'], 'geolocalize_all_persons.php', LegacyBridgeController::to('geolocation.activities', []))->middleware('permission:14')->name('legacy_bridge.geolocalize_all_persons');
+    Route::match(['GET', 'POST'], 'gmaps_evenement.php', LegacyBridgeController::to('geolocation.activities', []))->middleware('permission:0')->name('legacy_bridge.gmaps_evenement');
+    Route::match(['GET', 'POST'], 'gmaps_personnel.php', LegacyBridgeController::to('geolocation.members', []))->middleware('permission:76')->name('legacy_bridge.gmaps_personnel');
+    Route::match(['GET', 'POST'], 'gps.php', LegacyBridgeController::to('geolocation.activities', []))->middleware('permission:0')->name('legacy_bridge.gps');
+    Route::match(['GET', 'POST'], 'gps_save.php', LegacyBridgeController::to('geolocation.activities', []))->middleware('permission:0')->name('legacy_bridge.gps_save');
+    Route::match(['GET', 'POST'], 'gps_save2.php', LegacyBridgeController::to('geolocation.members', []))->middleware('permission:76')->name('legacy_bridge.gps_save2');
     Route::match(['GET', 'POST'], 'grades_load.php', LegacyBridgeController::to('admin.references.grade', []))->middleware('permission:18')->name('legacy_bridge.grades_load');
     Route::match(['GET', 'POST'], 'habilitations.php', fn () => redirect()->route('admin.permissions'))->name('legacy_bridge.habilitations');
     Route::match(['GET', 'POST'], 'habilitations_xls.php', LegacyBridgeController::to('admin.permissions', []))->middleware('permission:40')->name('legacy_bridge.habilitations_xls');
@@ -197,23 +198,23 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'index.php', LegacyBridgeController::to('dashboard', []))->name('legacy_bridge.index');
     Route::match(['GET', 'POST'], 'index_d.php', fn () => redirect()->route('dashboard'))->name('legacy_bridge.index_d');
     Route::match(['GET', 'POST'], 'indispo.php', fn () => redirect()->route('unavailability.index'))->name('legacy_bridge.indispo');
-    Route::match(['GET', 'POST'], 'indispo_choice.php', LegacyBridgeController::to('unavailability.create', []))->middleware('permission:11')->name('legacy_bridge.indispo_choice');
+    Route::match(['GET', 'POST'], 'indispo_choice.php', fn () => redirect()->route('unavailability.index', ['modal' => 'add']))->middleware('permission:11')->name('legacy_bridge.indispo_choice');
     Route::match(['GET', 'POST'], 'indispo_display.php', fn () => redirect()->route('unavailability.index'))->name('legacy_bridge.indispo_display');
     Route::match(['GET', 'POST'], 'indispo_list_xls.php', LegacyBridgeController::to('unavailability.export.xls'))->middleware('permission:11')->name('legacy_bridge.indispo_list_xls');
     Route::match(['GET', 'POST'], 'indispo_save.php', LegacyBridgeController::to('unavailability.index', []))->middleware('permission:11')->name('legacy_bridge.indispo_save');
     Route::match(['GET', 'POST'], 'indispo_status.php', LegacyBridgeController::to('unavailability.index', []))->middleware('permission:0')->name('legacy_bridge.indispo_status');
-    Route::match(['GET', 'POST'], 'ins_company.php', fn () => redirect()->route('company.create'))->middleware('permission:29')->name('legacy_bridge.ins_company');
+    Route::match(['GET', 'POST'], 'ins_company.php', fn () => redirect()->route('company.index', ['modal' => 'add']))->middleware('permission:29')->name('legacy_bridge.ins_company');
     Route::match(['GET', 'POST'], 'ins_groupe.php', LegacyBridgeController::to('admin.permissions', []))->middleware('permission:9')->name('legacy_bridge.ins_groupe');
-    Route::match(['GET', 'POST'], 'ins_materiel.php', LegacyBridgeController::to('equipment.create', []))->middleware('permission:70')->name('legacy_bridge.ins_materiel');
-    Route::match(['GET', 'POST'], 'ins_personnel.php', LegacyBridgeController::to('personnel.create', []))->middleware('permission:0')->name('legacy_bridge.ins_personnel');
+    Route::match(['GET', 'POST'], 'ins_materiel.php', fn () => redirect()->route('equipment.index', ['modal' => 'add']))->middleware('permission:70')->name('legacy_bridge.ins_materiel');
+    Route::match(['GET', 'POST'], 'ins_personnel.php', fn () => redirect()->route('personnel.index', ['modal' => 'add']))->middleware('permission:0')->name('legacy_bridge.ins_personnel');
     Route::match(['GET', 'POST'], 'ins_poste.php', LegacyBridgeController::to('admin.references.position', []))->middleware('permission:18')->name('legacy_bridge.ins_poste');
-    Route::match(['GET', 'POST'], 'ins_section.php', LegacyBridgeController::to('organization.sections.create', []))->middleware('permission:55')->name('legacy_bridge.ins_section');
+    Route::match(['GET', 'POST'], 'ins_section.php', fn () => redirect()->route('organization.sections', ['modal' => 'add']))->middleware('permission:55')->name('legacy_bridge.ins_section');
     Route::match(['GET', 'POST'], 'ins_type_materiel.php', LegacyBridgeController::to('admin.references.equipment-type', []))->middleware('permission:18')->name('legacy_bridge.ins_type_materiel');
-    Route::match(['GET', 'POST'], 'ins_vehicule.php', fn () => redirect()->route('vehicle.create'))->name('legacy_bridge.ins_vehicule');
+    Route::match(['GET', 'POST'], 'ins_vehicule.php', fn () => redirect()->route('vehicle.index', ['modal' => 'add']))->name('legacy_bridge.ins_vehicule');
     Route::match(['GET', 'POST'], 'install_addon.php', fn () => redirect()->route('admin.plugins'))->middleware('permission:14')->name('legacy_bridge.install_addon');
     Route::match(['GET', 'POST'], 'intervention_edit.php', LegacyBridgeController::to('event.show', ['evenement'], 'event.index'))->middleware('permission:0')->name('legacy_bridge.intervention_edit');
     Route::match(['GET', 'POST'], 'jvectormap.php', fn () => redirect()->route('organization.map'))->name('legacy_bridge.jvectormap');
-    Route::match(['GET', 'POST'], 'liste_victimes.php', LegacyBridgeController::to('victim.index', ['evenement_victime', 'evenement'], 'event.index'))->middleware('permission:0')->name('legacy_bridge.liste_victimes');
+    Route::match(['GET', 'POST'], 'liste_victimes.php', LegacyBridgeController::to('event.show', ['evenement_victime', 'evenement'], 'event.index', ['tab' => 'victims']))->middleware('permission:0')->name('legacy_bridge.liste_victimes');
     Route::match(['GET', 'POST'], 'listecontacts.php', LegacyBridgeController::to('personnel.index', []))->middleware('permission:0')->name('legacy_bridge.listecontacts');
     Route::match(['GET', 'POST'], 'listemails.php', LegacyBridgeController::to('personnel.index', []))->middleware('permission:0')->name('legacy_bridge.listemails');
     Route::match(['GET', 'POST'], 'livesearch.php', LegacyBridgeController::to('personnel.index'))->middleware('permission:40')->name('legacy_bridge.livesearch');
@@ -227,7 +228,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'mail_send.php', fn () => redirect()->route('communication.compose'))->middleware('permission:43')->name('legacy_bridge.mail_send');
     Route::match(['GET', 'POST'], 'mailer.php', LegacyBridgeController::to('dashboard', []))->middleware('permission:14')->name('legacy_bridge.mailer');
     Route::match(['GET', 'POST'], 'mailto.php', LegacyBridgeController::to('communication.compose', []))->middleware('permission:0')->name('legacy_bridge.mailto');
-    Route::match(['GET', 'POST'], 'map.php', LegacyBridgeController::to('geolocation.index', []))->middleware('permission:76')->name('legacy_bridge.map');
+    Route::match(['GET', 'POST'], 'map.php', LegacyBridgeController::to('geolocation.members', []))->middleware('permission:76')->name('legacy_bridge.map');
     Route::match(['GET', 'POST'], 'materiel.php', fn () => redirect()->route('equipment.index'))->name('legacy_bridge.materiel');
     Route::match(['GET', 'POST'], 'materiel_embarquer.php', LegacyBridgeController::to('vehicle.index', []))->middleware('permission:0')->name('legacy_bridge.materiel_embarquer');
     Route::match(['GET', 'POST'], 'materiel_load.php', fn () => redirect()->route('equipment.index'))->name('legacy_bridge.materiel_load');
@@ -235,16 +236,16 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'membres.php', LegacyBridgeController::to('personnel.index', []))->middleware('permission:0')->name('legacy_bridge.membres');
     Route::match(['GET', 'POST'], 'menu_status_set.php', LegacyBridgeController::to('dashboard', []))->name('legacy_bridge.menu_status_set');
     Route::match(['GET', 'POST'], 'message.php', function (Request $r) {
-        $cat = $r->query('catmessage', 'consigne');
+        $cat = (string) $r->query('catmessage', 'consigne');
 
-        return redirect()->route('news.index', ['tab' => $cat]);
+        return redirect()->route('news.index', ['tab' => MessageController::tabOf($cat)]);
     })->name('legacy_bridge.message');
     Route::match(['GET', 'POST'], 'myagenda.php', fn () => redirect()->route('planning.index'))->name('legacy_bridge.myagenda');
     Route::match(['GET', 'POST'], 'noscript.php', LegacyBridgeController::to('dashboard', []))->name('legacy_bridge.noscript');
     Route::match(['GET', 'POST'], 'note_frais_edit.php', fn () => request('nfid') ? redirect()->route('expense.show', (int) request('nfid')) : redirect()->route('expense.index'))->middleware('permission:77')->name('legacy_bridge.note_frais_edit');
     Route::match(['GET', 'POST'], 'note_frais_save.php', fn () => redirect()->route('expense.index'))->middleware('permission:77')->name('legacy_bridge.note_frais_save');
     Route::match(['GET', 'POST'], 'observations_modal.php', LegacyBridgeController::to('personnel.show', ['pompier', 'P_ID', 'pid', 'person'], 'personnel.index'))->middleware('permission:53')->name('legacy_bridge.observations_modal');
-    Route::match(['GET', 'POST'], 'organigramme.php', fn () => redirect()->route('organization.index'))->name('legacy_bridge.organigramme');
+    Route::match(['GET', 'POST'], 'organigramme.php', fn () => redirect()->route('organization.org-chart'))->name('legacy_bridge.organigramme');
     Route::match(['GET', 'POST'], 'parametrage.php', fn () => redirect()->route('admin.references'))->name('legacy_bridge.parametrage');
     Route::match(['GET', 'POST'], 'paramfn.php', LegacyBridgeController::to('admin.references.participation-type', []))->middleware('permission:18')->name('legacy_bridge.paramfn');
     Route::match(['GET', 'POST'], 'paramfn_edit.php', LegacyBridgeController::to('admin.references.participation-type', []))->middleware('permission:18')->name('legacy_bridge.paramfn_edit');
@@ -253,7 +254,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'paramfnv_edit.php', LegacyBridgeController::to('admin.references.vehicle-function', []))->middleware('permission:18')->name('legacy_bridge.paramfnv_edit');
     Route::match(['GET', 'POST'], 'paramfnv_save.php', LegacyBridgeController::to('admin.references.vehicle-function', []))->middleware('permission:18')->name('legacy_bridge.paramfnv_save');
     Route::match(['GET', 'POST'], 'participations_modal.php', LegacyBridgeController::to('planning.index', []))->middleware('permission:56')->name('legacy_bridge.participations_modal');
-    Route::match(['GET', 'POST'], 'pdf.php', LegacyBridgeController::to('event.billing', ['evenement', 'E_CODE', 'event'], 'personnel.index'))->middleware('permission:0')->name('legacy_bridge.pdf');
+    Route::match(['GET', 'POST'], 'pdf.php', LegacyBridgeController::to('event.show', ['evenement', 'E_CODE', 'event'], 'personnel.index', ['tab' => 'billing']))->middleware('permission:0')->name('legacy_bridge.pdf');
     Route::match(['GET', 'POST'], 'pdf_asa.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.pdf_asa');
     Route::match(['GET', 'POST'], 'pdf_attestation_fiscale.php', LegacyBridgeController::to('personnel.show', ['pompier', 'P_ID', 'pid', 'person'], 'personnel.index'))->middleware('permission:0')->name('legacy_bridge.pdf_attestation_fiscale');
     Route::match(['GET', 'POST'], 'pdf_attestation_formation.php', LegacyBridgeController::to('event.show', ['evenement', 'E_CODE', 'event'], 'personnel.index'))->middleware('permission:0')->name('legacy_bridge.pdf_attestation_formation');
@@ -286,21 +287,21 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'radier_section.php', LegacyBridgeController::to('organization.sections', []))->middleware('permission:22')->name('legacy_bridge.radier_section');
     Route::match(['GET', 'POST'], 'rebuild_section_flat.php', LegacyBridgeController::to('dashboard', []))->middleware('permission:14')->name('legacy_bridge.rebuild_section_flat');
     Route::match(['GET', 'POST'], 'reminder.php', LegacyBridgeController::to('dashboard', []))->middleware('permission:14')->name('legacy_bridge.reminder');
-    Route::match(['GET', 'POST'], 'remplacement_edit.php', fn (Request $r) => (int) $r->query('rid', 0) > 0 ? redirect()->route('replacement.show', (int) $r->query('rid')) : redirect()->route('replacement.create', array_filter(['event' => (int) $r->query('evenement', 0)])))->name('legacy_bridge.remplacement_edit');
+    Route::match(['GET', 'POST'], 'remplacement_edit.php', fn (Request $r) => (int) $r->query('rid', 0) > 0 ? redirect()->route('replacement.show', (int) $r->query('rid')) : redirect()->route('replacement.index', ['modal' => 'add'] + array_filter(['event' => (int) $r->query('evenement', 0)])))->name('legacy_bridge.remplacement_edit');
     Route::match(['GET', 'POST'], 'remplacements.php', fn () => redirect()->route('replacement.index'))->name('legacy_bridge.remplacements');
-    Route::match(['GET', 'POST'], 'repo_events.php', fn () => redirect()->route('statistics.index'))->name('legacy_bridge.repo_events');
+    Route::match(['GET', 'POST'], 'repo_events.php', fn () => redirect()->route('statistics.dashboard'))->name('legacy_bridge.repo_events');
     Route::match(['GET', 'POST'], 'report_cotisations.php', fn () => redirect()->route('statistics.financial-report'))->name('legacy_bridge.report_cotisations');
     Route::match(['GET', 'POST'], 'report_dues.php', fn () => redirect()->route('statistics.financial-report'))->name('legacy_bridge.report_dues');
     Route::match(['GET', 'POST'], 'repos_saisie.php', fn () => redirect()->route('repos.index'))->middleware('permission:10')->name('legacy_bridge.repos_saisie');
     Route::match(['GET', 'POST'], 'repos_save.php', fn () => redirect()->route('repos.index'))->middleware('permission:0')->name('legacy_bridge.repos_save');
-    Route::match(['GET', 'POST'], 'restore.php', LegacyBridgeController::to('admin.backup', []))->middleware('permission:14')->name('legacy_bridge.restore');
+    Route::match(['GET', 'POST'], 'restore.php', fn () => redirect()->route('admin.maintenance', ['tab' => 'backup']))->middleware('permission:14')->name('legacy_bridge.restore');
     Route::match(['GET', 'POST'], 'rss.php', LegacyBridgeController::to('feed.events', []))->name('legacy_bridge.rss');
     Route::match(['GET', 'POST'], 'save_accueil.php', fn () => redirect()->route('dashboard'))->name('legacy_bridge.save_accueil');
     Route::match(['GET', 'POST'], 'save_company.php', fn () => redirect()->route('company.index'))->middleware('permission:29')->name('legacy_bridge.save_company');
     Route::match(['GET', 'POST'], 'save_configuration.php', fn () => redirect()->route('admin.settings'))->name('legacy_bridge.save_configuration');
     Route::match(['GET', 'POST'], 'save_consommable.php', LegacyBridgeController::to('consumable.index', []))->middleware('permission:0')->name('legacy_bridge.save_consommable');
     Route::get('save_cotisations.php', fn () => redirect()->route('dues.index'))->name('legacy_bridge.save_cotisations');
-    Route::match(['GET', 'POST'], 'save_detail_facture.php', LegacyBridgeController::to('event.billing', ['evenement', 'E_CODE', 'event'], 'event.index'))->middleware('permission:0')->name('legacy_bridge.save_detail_facture');
+    Route::match(['GET', 'POST'], 'save_detail_facture.php', LegacyBridgeController::to('event.show', ['evenement', 'E_CODE', 'event'], 'event.index', ['tab' => 'billing']))->middleware('permission:0')->name('legacy_bridge.save_detail_facture');
     Route::match(['GET', 'POST'], 'save_dispo.php', LegacyBridgeController::to('availability.index', []))->middleware('permission:0')->name('legacy_bridge.save_dispo');
     Route::match(['GET', 'POST'], 'save_documents.php', fn () => redirect()->route('document.index'))->name('legacy_bridge.save_documents'); // migrated → DocumentController
     Route::match(['GET', 'POST'], 'save_edit_categorie.php', fn () => redirect()->route('admin.references.equipment-category'))->middleware('permission:5')->name('legacy_bridge.save_edit_categorie');
@@ -316,7 +317,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'save_horaires.php', LegacyBridgeController::to('timesheet.index', []))->middleware('permission:0')->name('legacy_bridge.save_horaires');
     Route::match(['GET', 'POST'], 'save_info_adherent.php', LegacyBridgeController::to('personnel.show', ['pompier', 'P_ID', 'pid', 'person'], 'personnel.index'))->middleware('permission:53')->name('legacy_bridge.save_info_adherent');
     Route::match(['GET', 'POST'], 'save_materiel.php', LegacyBridgeController::to('equipment.index', []))->middleware('permission:0')->name('legacy_bridge.save_materiel');
-    Route::match(['GET', 'POST'], 'save_password.php', fn () => redirect()->route('account.auth'))->name('legacy_bridge.save_password');
+    Route::match(['GET', 'POST'], 'save_password.php', fn () => redirect()->route('personnel.preferences', ['personnel' => auth()->id(), 'tab' => 'security']))->name('legacy_bridge.save_password');
     Route::match(['GET', 'POST'], 'save_personnel.php', LegacyBridgeController::to('personnel.show', ['pompier', 'P_ID', 'pid', 'person'], 'personnel.index'))->middleware('permission:0')->name('legacy_bridge.save_personnel');
     Route::match(['GET', 'POST'], 'save_personnel_formation.php', LegacyBridgeController::to('personnel.show', ['pompier', 'P_ID', 'pid', 'person'], 'personnel.index'))->middleware('permission:4')->name('legacy_bridge.save_personnel_formation');
     Route::match(['GET', 'POST'], 'save_personnel_tenues.php', LegacyBridgeController::to('personnel.show', ['pompier', 'P_ID', 'pid', 'person'], 'personnel.index'))->middleware('permission:0')->name('legacy_bridge.save_personnel_tenues');
@@ -325,7 +326,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'save_preferences.php', fn () => redirect()->route('personnel.preferences', auth()->id()))->name('legacy_bridge.save_preferences');
     Route::match(['GET', 'POST'], 'save_prelevements.php', fn () => redirect()->route('dues.index'))->name('legacy_bridge.save_prelevements');
     Route::match(['GET', 'POST'], 'save_qualif.php', LegacyBridgeController::to('personnel.qualifications', []))->middleware('permission:0')->name('legacy_bridge.save_qualif');
-    Route::match(['GET', 'POST'], 'save_qualif2.php', LegacyBridgeController::to('personnel.qualifications.bulk'))->middleware('permission:56')->name('legacy_bridge.save_qualif2');
+    Route::match(['GET', 'POST'], 'save_qualif2.php', fn () => redirect()->route('personnel.qualifications', ['tab' => 'bulk']))->middleware('permission:56')->name('legacy_bridge.save_qualif2');
     Route::match(['GET', 'POST'], 'save_section.php', LegacyBridgeController::to('organization.sections', []))->middleware('permission:0')->name('legacy_bridge.save_section');
     Route::match(['GET', 'POST'], 'save_type_consommable.php', LegacyBridgeController::to('admin.references.consumable-type', []))->middleware('permission:18')->name('legacy_bridge.save_type_consommable');
     Route::match(['GET', 'POST'], 'save_type_evenement.php', LegacyBridgeController::to('admin.references.event-type', []))->middleware('permission:18')->name('legacy_bridge.save_type_evenement');
@@ -340,7 +341,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'scan_victime.php', LegacyBridgeController::to('victim.scan', ['evenement'], 'event.index'))->middleware('permission:0')->name('legacy_bridge.scan_victime');
     Route::match(['GET', 'POST'], 'search_personnel.php', fn () => redirect()->route('personnel.index'))->name('legacy_bridge.search_personnel');
     Route::match(['GET', 'POST'], 'search_personnel_result.php', fn () => redirect()->route('personnel.index'))->name('legacy_bridge.search_personnel_result');
-    Route::match(['GET', 'POST'], 'section.php', fn () => redirect()->route('organization.index'))->name('legacy_bridge.section');
+    Route::match(['GET', 'POST'], 'section.php', fn () => redirect()->route('organization.sections'))->name('legacy_bridge.section');
     Route::match(['GET', 'POST'], 'section_stop.php', LegacyBridgeController::to('organization.sections.show', ['S_ID', 'section'], 'organization.sections'))->middleware('permission:22')->name('legacy_bridge.section_stop');
     Route::match(['GET', 'POST'], 'send_id.php', function (Request $r) {
         $pid = (int) ($r->query('pid') ?: 0);
@@ -350,9 +351,9 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
             : redirect()->route('personnel.index');
     })->name('legacy_bridge.send_id');
     Route::match(['GET', 'POST'], 'showfile.php', [AttachmentController::class, 'legacy'])->middleware('permission:0')->name('legacy_bridge.showfile');
-    Route::match(['GET', 'POST'], 'sitac.php', LegacyBridgeController::to('event.sitac', ['evenement'], 'event.index'))->middleware('permission:0')->name('legacy_bridge.sitac');
-    Route::match(['GET', 'POST'], 'sitac_options.php', LegacyBridgeController::to('event.sitac', ['evenement'], 'event.index'))->middleware('permission:0')->name('legacy_bridge.sitac_options');
-    Route::match(['GET', 'POST'], 'sitac_save.php', LegacyBridgeController::to('event.sitac', ['evenement'], 'event.index'))->middleware('permission:0')->name('legacy_bridge.sitac_save');
+    Route::match(['GET', 'POST'], 'sitac.php', LegacyBridgeController::to('event.show', ['evenement'], 'event.index', ['tab' => 'tactical-map']))->middleware('permission:0')->name('legacy_bridge.sitac');
+    Route::match(['GET', 'POST'], 'sitac_options.php', LegacyBridgeController::to('event.show', ['evenement'], 'event.index', ['tab' => 'tactical-map']))->middleware('permission:0')->name('legacy_bridge.sitac_options');
+    Route::match(['GET', 'POST'], 'sitac_save.php', LegacyBridgeController::to('event.show', ['evenement'], 'event.index', ['tab' => 'tactical-map']))->middleware('permission:0')->name('legacy_bridge.sitac_save');
     Route::match(['GET', 'POST'], 'specific_info.php', fn () => redirect()->route('account.notice'))->name('legacy_bridge.specific_info');
     Route::match(['GET', 'POST'], 'tableau_garde.php', fn () => redirect()->route('duty.roster'))->name('legacy_bridge.tableau_garde');
     Route::match(['GET', 'POST'], 'tableau_garde_create.php', fn () => redirect()->route('duty.roster'))->middleware('permission:5')->name('legacy_bridge.tableau_garde_create');
@@ -366,7 +367,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'type_vehicule.php', LegacyBridgeController::to('admin.references.vehicle-type', []))->middleware('permission:18')->name('legacy_bridge.type_vehicule');
     Route::match(['GET', 'POST'], 'upd_company.php', fn (Request $r) => redirect()->route('company.edit', (int) $r->query('company', $r->query('C_ID', 0))))->middleware('permission:0')->name('legacy_bridge.upd_company');
     Route::match(['GET', 'POST'], 'upd_company_role.php', fn (Request $r) => redirect()->route('company.edit', (int) $r->query('company', $r->query('C_ID', 0))))->middleware('permission:37')->name('legacy_bridge.upd_company_role');
-    Route::match(['GET', 'POST'], 'upd_consommable.php', LegacyBridgeController::to('consumable.edit', ['cid', 'C_ID', 'consommable'], 'consumable.create'))->middleware('permission:42')->name('legacy_bridge.upd_consommable');
+    Route::match(['GET', 'POST'], 'upd_consommable.php', LegacyBridgeController::to('consumable.edit', ['cid', 'C_ID', 'consommable'], 'consumable.index'))->middleware('permission:42')->name('legacy_bridge.upd_consommable');
     Route::match(['GET', 'POST'], 'upd_document.php', fn () => redirect()->route('document.index'))->name('legacy_bridge.upd_document'); // migrated → DocumentController
     Route::match(['GET', 'POST'], 'upd_element_facturable.php', fn () => redirect()->route('billable-element.index'))->name('legacy_bridge.upd_element_facturable');
     Route::match(['GET', 'POST'], 'upd_equipe.php', LegacyBridgeController::to('admin.references.team', []))->middleware('permission:0')->name('legacy_bridge.upd_equipe');

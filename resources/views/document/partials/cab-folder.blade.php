@@ -9,7 +9,7 @@
     @if ($r['share'] || $r['write'] || $r['delete'])
         <div class="ob-cab-ftools noprint">
             @if ($r['share'])
-                <a href="{{ route('document.acl', ['folder', $id]) }}?window=1" title="{{ __('document.folder_share_title') }}" aria-label="{{ __('document.folder_share_title') }}" data-ob-opens="aclModal" data-ob-url="share=folder-{{ $id }}" data-acl-window><i class="fas fa-user-lock" aria-hidden="true"></i></a>
+                <a href="{{ route('document.acl', ['folder', $id]) }}?window=1" title="{{ __('document.folder_share_title') }}" aria-label="{{ __('document.folder_share_title') }}" data-ob-opens="aclModal" data-ob-url="modal=share-folder&item={{ $id }}" data-acl-window><i class="fas fa-user-lock" aria-hidden="true"></i></a>
             @endif
             @if ($r['write'])
                 <button type="button" title="{{ __('document.folder_rename_title') }}" aria-label="{{ __('document.folder_rename_title') }}" data-folder-edit data-id="{{ $id }}" data-name="{{ $f->DF_NAME }}"><i class="fas fa-pen" aria-hidden="true"></i></button>

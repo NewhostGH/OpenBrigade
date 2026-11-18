@@ -68,7 +68,7 @@ test('saving a template strips scripts and handlers', function () {
     $this->actingAs(notifAdmin())->put(route('admin.notifications.templates.update', $tpl), [
         'name' => 'Validation', 'subject' => 'Validation : ##activite.libelle##',
         'body_html' => '<p onmouseover="x()">Bonjour<script>alert(1)</script></p><p><a href="##activite.lien##">Voir</a></p>',
-    ])->assertRedirect(route('admin.notifications.templates.edit', $tpl));
+    ])->assertRedirect(route('admin.notifications', ['tab' => 'templates', 'modal' => 'edit', 'item' => $tpl]));
 
     $html = (string) DB::table('ob_notification_template')->where('id', $tpl)->value('body_html');
     expect($html)->toContain('href="##activite.lien##"')

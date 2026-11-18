@@ -7,7 +7,7 @@
 <x-ob-breadcrumb :items="[
     ['label' => __('unavailability.breadcrumb')],
 ]">
-    <a href="{{ route('unavailability.create') }}" class="btn btn-sm btn-primary">
+    <a href="{{ route('unavailability.index', ['modal' => 'add']) }}" class="btn btn-sm btn-primary">
         <i class="fas fa-plus me-1" aria-hidden="true"></i> {{ __('unavailability.declare_absence') }}
     </a>
 </x-ob-breadcrumb>

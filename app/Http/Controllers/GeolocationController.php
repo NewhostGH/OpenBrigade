@@ -14,7 +14,6 @@ use App\Models\Section;
 use App\Services\GeocodingService;
 use App\Services\SectionScopeService;
 use Carbon\Carbon;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -27,12 +26,6 @@ class GeolocationController extends Controller
      * (geocoded) or their last shared position (legacy gmaps_personnel.php).
      */
     /** Old URL (?tab=): each map is now its own page (one menu item = one page). */
-    public function index(Request $request): RedirectResponse
-    {
-        $members = $request->query('tab') === 'members' || ! $request->user()->hasPermission(41);
-
-        return redirect()->route($members ? 'geolocation.members' : 'geolocation.activities', $request->except('tab'));
-    }
 
     /** Opérations ▸ Carte des activités. */
     public function activities(Request $request): View

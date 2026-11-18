@@ -8,7 +8,7 @@
     ['label' => __('replacement.title')],
 ]">
     @if (auth()->user()->hasPermission(41))
-        <a href="{{ route('replacement.create') }}" class="btn btn-sm btn-primary">
+        <a href="{{ route('replacement.index', ['modal' => 'add']) }}" class="btn btn-sm btn-primary">
             <i class="fas fa-plus me-1" aria-hidden="true"></i> {{ __('replacement.new') }}
         </a>
     @endif

@@ -2,7 +2,7 @@
 
 Structured logging, error tracking, a health-check endpoint and performance
 monitoring, administrable from **Administration → Journal d'activité**
-(`/admin/monitoring`, permission `49`), three tabs, plus « Connexions » (`?tab=connected-users`, permission `20`, who is online; `/admin/connected-users` redirects there):
+(`/admin/monitoring`, permission `49`), three tabs, plus « Connexions » (`?tab=connected-users`, permission `20`, who is online):
 
 | Tab            | Shows                                                                           |
 | -------------- | -------------------------------------------------------------------------------- |

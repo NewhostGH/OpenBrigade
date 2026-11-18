@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FormModals;
 use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Models\Section;
 use App\Services\ConsumableService;
@@ -19,6 +20,7 @@ use stdClass;
 
 class ConsumableController extends Controller
 {
+    use FormModals;
     use UsesListSearch;
 
     public function __construct(
@@ -100,6 +102,7 @@ class ConsumableController extends Controller
 
     public function index(Request $request, ConsumableList $list): View
     {
+        $this->formModal($request, add: [fn () => $this->create($request), ['permission:71', 'feature:consommables']]);
         $items = $this->buildFilteredQuery($request, $list)->paginate($this->perPage($request))->withQueryString();
 
         return view('consumable.index', [

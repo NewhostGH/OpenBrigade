@@ -88,7 +88,7 @@ class TotpController extends Controller
         // Check for password expiry (same gate as in AuthController after normal login).
         $expiry = $completedUser->P_MDP_EXPIRY;
         if ($expiry !== null && $expiry !== '' && Carbon::parse($expiry)->startOfDay()->lte(now()->startOfDay())) {
-            return redirect()->route('account.auth', ['tab' => 'password', 'expired' => 1])
+            return redirect()->route('personnel.preferences', ['personnel' => auth()->id(), 'tab' => 'security', 'expired' => 1])
                 ->with('warning', __('Votre mot de passe a expiré. Veuillez en choisir un nouveau.'));
         }
 
@@ -121,7 +121,7 @@ class TotpController extends Controller
             'two_factor_confirmed_at' => now(),
         ])->save();
 
-        return redirect()->route('account.auth', ['tab' => '2fa'])
+        return redirect()->route('personnel.preferences', ['personnel' => auth()->id(), 'tab' => 'security', 'part' => '2fa'])
             ->with('success', __('Authentification à deux facteurs activée.'));
     }
 
@@ -132,12 +132,12 @@ class TotpController extends Controller
         $user = $request->user();
 
         if (! $user->hasEnabledTwoFactorAuthentication()) {
-            return redirect()->route('account.auth', ['tab' => '2fa']);
+            return redirect()->route('personnel.preferences', ['personnel' => auth()->id(), 'tab' => 'security', 'part' => '2fa']);
         }
 
         app(GenerateNewRecoveryCodes::class)($user);
 
-        return redirect()->route('account.auth', ['tab' => '2fa'])
+        return redirect()->route('personnel.preferences', ['personnel' => auth()->id(), 'tab' => 'security', 'part' => '2fa'])
             ->with('success', __('Codes de récupération régénérés. Conservez-les en lieu sûr.'));
     }
 
@@ -165,7 +165,7 @@ class TotpController extends Controller
 
         app(DisableTwoFactorAuthentication::class)($user);
 
-        return redirect()->route('account.auth', ['tab' => '2fa'])
+        return redirect()->route('personnel.preferences', ['personnel' => auth()->id(), 'tab' => 'security', 'part' => '2fa'])
             ->with('success', __('Authentification à deux facteurs désactivée.'));
     }
 }

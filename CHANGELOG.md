@@ -35,6 +35,9 @@ _Changes landing after 6.0.0 are listed here._
 - Cotisations ▸ « Enregistrer les prélèvements »: one payment by direct debit for every active member paying by debit who has not paid the period, at the section tariff share (own section, else the parent's) plus any pending regularisation, on the chosen debit day (#127).
 
 ### Changed
+
+- Addresses: one rule for every screen, in English. A tab or a part of a page is `?tab=` (several open folders: `?tab=info,skills`), a dialog is `?modal=` (`add`, `edit`, `add-intervention`…) with `&item=` for the row it is about, and nothing is kept after a `#` any more. Creation and edit forms open as a dialog over their list or record instead of a page of their own (`/logistics/vehicles?modal=add`, `/personnel/9040?modal=edit`). A dialog closes once its form is saved and opens again with its errors when the form is refused; the « saved » message is kept. The activity's tactical map, victims, billing and reinforcement request are tabs of the activity (`?tab=tactical-map`), French words left the addresses (`/operations/logbook`, `/personnel/{id}/uniforms`, `?view=team`), and changing the section or the role is no longer a link that can be bookmarked.
+- The reinforcement request of an activity sits in the « Renforts » panel and is edited in a dialog, not on a page of its own.
 - Organisation map: the whole world on OpenStreetMap with every country outlined, and the departments or regions of the countries that hold a section; one pin per section with a position, without the « Sections » button. Planning permanences month: gardes read « Garde de jour / de nuit », astreintes carry their own caption, and a member comes off by dropping it back on the list (the sponge is gone; the pen tray sponge is dark in Transition, white in Nuit). Calendar: the « Liste » button and uncoloured events show in the day theme. Sections: one card per section on a phone, no eye button. Horaires: team overview on two lines per person on a phone. Switches keep a gap before their label; the permissions sheet keeps its text off the margin line on a phone; the main courante flagged rows are readable in Nuit.
 - Disponibilités and Repos: your own view shows the whole month as a calendar (one list row per day on a phone), without the personnel column (R22). Notes de frais: the form stacks on a phone (R23); the report is the standard list with its criteria and exports (R24). Vehicle: the history is a plain list on a phone (R25). Tableau d'affichage: the cork board with tabs, like the dashboard (R26). Sections: cleaner phone rows (R27). Organisation map: a quiet grey backdrop (R28).
 - Activity desk and forms: the replacement slip takes the full width (R14); the roster keeps one line between participants (R15); the main courante is readable in Nuit (R16); « Ajouter une partie » is a stamp in the form's theme (R17).
@@ -66,7 +69,7 @@ _Changes landing after 6.0.0 are listed here._
 - Printing: the calendar, Horaires, monthly on-call (permanence) and event reports are real PDFs drawn on the server (selectable text, hand-ruled tables), no longer browser prints of the page; the directory and dues lists drop their print button, their PDF export stays (S8).
 - Disponibilités ▸ PDF and Repos ▸ PDF: the week or month as a real PDF drawn server-side (selectable text, hand-ruled grid, period codes with a legend), replacing the browser print page.
 - « Types de garde » is now a tile of Paramétrage and « Sauvegarde » a tab of Maintenance, instead of menu entries of their own.
-- Administration ▸ Paramétrage ▸ Types de document now lives at `/admin/references/document-type` like the other panels; `/documents/types` redirects there.
+- Administration ▸ Paramétrage ▸ Types de document now lives at `/admin/references/document-type` like the other panels.
 - Sections: rows are tinted by nesting depth and indented, actions are in the page bar.
 - Administration ▸ Fonctionnalités and Options: on/off settings are rocker switches; features sit on screwed metal plates (S6).
 - Confirmations, alerts and text prompts in scripts use the app's own dialog instead of the browser one (S7).
@@ -94,6 +97,11 @@ _Changes landing after 6.0.0 are listed here._
 - Statistiques ▸ Bilan financier is now a paper ledger: debit, credit and balance columns, with rows that fold section ▸ type (cotisations, facturation, notes de frais, remboursements) ▸ member or activity. Each line is one entry with its date (and time when known) and opens the member, activity or expense note behind it. The eye hides any line, category or section: it is struck out and left out of the totals and the exports. The period is chosen with a time filter at the top right (quick ranges or exact dates), and the XLS and CSV exports are tabs on the ledger like on the lists. They keep the cotisations-by-profession detail.
 - Statistiques ▸ Tableau de bord chooses the year with the same time filter; Cotisations chooses year and period (année complète, semestres, trimestres, mois) in it, under « Périodes courantes ».
 - The napkin folds no longer show as white bands in the Nuit theme.
+
+### Removed
+
+- Addresses that only redirected to another screen: `/admin/connected-users`, `/documents/types`, `/legacy`, `/geolocation`, `/account/authentification`, `/statistics` and the bare menu groups (`/admin`, `/planning`, `/operations`, `/logistics`, `/communication`, `/clients`, `/organization`). Old addresses now answer « page introuvable »; the old eBrigade `.php` addresses still lead to the new pages.
+- « Mes droits » (`/account/permissions`): a member no longer sees their own permissions page.
 
 ### Fixed
 

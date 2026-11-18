@@ -345,7 +345,7 @@ private function fooColumns(): array
 - **Destructive actions** confirm through `data-confirm="{{ __('…') }}"` on the form,
   submit button or link (never inline `onsubmit="return confirm(...)"`, which breaks on
   apostrophes). A plain trash button is `<x-ob-delete-button :action="…" :confirm="…"/>`.
-- For 4+ sections, make the page a dossier: `<x-ob-drawer :local="true" :hash="true">` with one
+- For 4+ sections, make the page a dossier: `<x-ob-drawer :local="true" :hash="true">` (`data-ob-drawer-url`) with one
   `data-folder-pane` per section (the open folder is `?tab=<key>`, §11 URLs). The activity (`event/show`) is a desk instead:
   `<x-ob-desk>` holding one `<x-ob-desk-doc>` per object (its slot draws the real content)
   and, in the `panes` slot, one `<x-ob-desk-pane>` (`embed` shows another page of the app
@@ -354,8 +354,8 @@ private function fooColumns(): array
   behaviour in `ob-desk.js`, `--ob-desk-*` tokens; the lifted document is `?tab=<key>`, the bare URL is the desk. The member file
   (`personnel/show` and `personnel/form`) is a case file instead: `.ob-casefile*` in
   `ob-personnel.css`, shared cover `personnel/_casefile-cover.blade.php`, `--ob-file-*` tokens.
-- Inline create/edit uses Bootstrap modals (same pattern as the qualification /
-  cotisation modals on `personnel/show.blade.php`).
+- Create/edit is always a modal (§11 URLs): a small form is a Bootstrap modal of the page
+  (`data-ob-url="modal=add-qualification"`), a full form view opens through `Concerns\FormModals`.
 
 ### Motion and responsive layout
 
@@ -399,14 +399,12 @@ Prefer the model accessor over a hardcoded class:
 ### Routes (CRUD pattern)
 
 ```php
-Route::get('/foos',        [FooController::class, 'index'])->name('foo.index');
-Route::get('/foos/create', [FooController::class, 'create'])->name('foo.create'); // BEFORE resource
-Route::post('/foos',       [FooController::class, 'store'])->name('foo.store');
-Route::resource('foos', FooController::class)->only(['show', 'edit', 'update', 'destroy']);
+Route::get('/foos',  [FooController::class, 'index'])->name('foo.index'); // ?modal=add opens the form
+Route::post('/foos', [FooController::class, 'store'])->name('foo.store');
+Route::resource('foos', FooController::class)->only(['show', 'update', 'destroy']); // show?modal=edit
 ```
 
-> **Critical:** declare static-segment routes (`/foos/create`) **before**
-> `Route::resource()`, or Laravel matches `create` as the `{foo}` parameter.
+No `create` / `edit` GET routes: the forms are modals (§11 URLs, `Concerns\FormModals`).
 
 ## 9. Permission checks (section-scoped, full ACL)
 
@@ -616,49 +614,62 @@ not translation.
 
 ### URLs
 
-Lowercase, **leading `/` always**, **plural noun** for collections (`/operations/events`),
-**kebab-case** for multi-word (`/admin/references/payment-types`, `/statistics/annual-report`);
-uncountable nouns are not pluralised (`/logistics/equipment`).
+Checked by `php artisan ob:urls:lint` (run by `tests/Feature/UrlLintTest.php`); its English word
+list is `config/urls.php`: add a word only when it is plain English.
 
-**Umbrellas.** Every URL sits under the place it is reached from: the sidebar group code, or
-`/account` for the user menu. Exceptions: `/dashboard`, `/about`. The bare umbrella redirects to
-its first menu item the user may open (`NavigationService::groupUrl()`).
+| Part | Rule | Example |
+|---|---|---|
+| Path | lowercase, leading `/`, kebab-case, English words only; plural for collections, uncountable nouns as is | `/operations/events`, `/logistics/equipment` |
+| Record | its id stays in the path | `/personnel/9040`, `/operations/events/960008` |
+| Tab, section, open part | `?tab=<key>`, several open parts `?tab=<a>,<b>`; never a path of its own, never a hash | `/admin/monitoring?tab=logs`, `/personnel/9040?tab=info,skills` |
+| Modal | `?modal=<verb>` or `?modal=<verb>-<thing>` when the screen has several kinds | `?modal=add`, `?modal=edit-vehicle` |
+| After a save | `back()` drops `modal` and `item` (`App\Http\Middleware\CloseModalAfterSave`); with validation errors the URL is kept and the modal reopens with them; a redirect naming a modal on purpose keeps it | |
+| Row | `&item=<id>` with the modal | `/admin/notifications?tab=templates&modal=edit&item=12` |
+| Create / edit form | a modal of its list or record, never a `/create` or `/{id}/edit` page | `/logistics/vehicles?modal=add`, `/logistics/vehicles/9001?modal=edit` |
+| Other query keys | `view`, `mode` and list filters, English | `?view=team` |
+| State change | a POST, never a GET link (`<a data-ob-post>`, `js/ob-post-link.js`) | section switch, saved search |
 
-| Umbrella | Holds |
+**Redirects.** None, except `routes/redirects.php`: the site root `/`, and a bare tabbed page to
+its default tab (`App\Http\Middleware\DefaultTab`, which keeps the flash message; `'default' => null` when the bare URL is a
+view of its own, the activity desk). A moved URL is deleted, never redirected; old eBrigade
+`.php` addresses keep `routes/web_legacy_bridge.php` (routes named `legacy_bridge.*`).
+
+**Tabs.** Every tabbed page is listed in `routes/redirects.php` with its keys; an unknown key is a
+404. A tab handled by its own controller action is `key => [Controller::class, 'method', [middleware]]`
+and the page route is `TabbedPageController`. A pane shown inside the activity desk is loaded as
+`/operations/events/{code}?tab=<key>&embed=1` (`EventController::show`). Client tabs (Bootstrap
+tab bars, drawers, case files, desks) rewrite `?tab=` with `history.replaceState`
+(`js/ob-url-state.js`).
+
+**Modals.** Every modal carries `data-ob-url="modal=<verb>[-<thing>]"` (`config/urls.php`
+`modal_verbs`); opening writes the URL, closing removes it, loading the URL opens it. A row of
+`x-ob-table` that opens a modal adds `&item=<data-row-key>`. A form page becomes a modal with
+`Concerns\FormModals`: the list or record action calls
+`$this->formModal($request, add: [fn () => $this->create(…), ['permission:17']], edit: […])`,
+the form view extends `$obLayout ?? 'layout.app'`, and its POST routes do not change.
+
+| Place | Holds |
 |---|---|
 | `/planning` | `calendar`, `availability`, `absences`, `rest`, `timesheet`, `replacements` |
-| `/operations` | `events` (+ victims, sitac), `victims`, `duty`, `main-courante`, `map` |
-| `/personnel` | the directory (`/personnel`, records `/personnel/{id}`), `photos`, `qualifications`, `dues`, `expenses`, `map` |
+| `/operations` | `events` (tabs: tactical-map, victims, billing, reinforcements…), `duty`, `logbook`, `map` |
+| `/personnel` | the directory, records `/personnel/{id}`, `photos`, `qualifications`, `dues`, `expenses`, `map` |
 | `/logistics` | `vehicles`, `equipment`, `consumables` |
-| `/communication` | `compose`, `alert`, `chat`, `news`, `messages`, `sms-history` |
-| `/documents` | the library (`/documents`), `photos` |
+| `/communication` | `compose`, `alert`, `chat`, `news`, `sms-history` |
+| `/documents` | the library, `photos` |
 | `/clients` | `companies`, `billable-elements` |
 | `/organization` | `sections`, `org-chart`, `map` |
 | `/statistics` | `dashboard`, `annual-report`, `financial-report`, `reports` |
-| `/admin` | settings, `references` (+ `duty-types`), `security`, `permissions`, `monitoring`… |
-| `/account` | the user's own pages (preferences, permissions, charter…) |
+| `/admin` | settings, `references`, `security`, `permissions`, `monitoring`… |
+| `/account` | the user's own pages (charter, notice, data) |
 
-**Tabs.** A page with tabs always shows the tab in the query: `?tab=<key>`, server or client
-tabs alike. The bare URL redirects to the first tab (`/admin/monitoring` →
-`/admin/monitoring?tab=logs`): in a controller `$this->requireTab($request, $first)`; tabs that
-are separate actions are one page with `App\Routing\Tabs::page($uri, $name, [key => route name])`
-(each tab route keeps its own middleware and gets `tab-of:<page>,<key>`, so its own path
-redirects to the page); client tabs (Bootstrap tab bars, drawers) rewrite the URL with
-`history.replaceState` (`js/ob-url-state.js`).
-
-**Open parts and modals live in the hash.** `#<part>,<part>` lists the open folders or sections
-of a record; a modal adds `?<action>=<thing>` after them:
-`/personnel/9040#info,competences,cotisations?add=qualification`. `add=<thing>` = create modal,
-`edit=<id>` = a row's edit modal, `modal=<id>` = any other dialog. Opening a modal writes its URL,
-closing removes it, loading the URL opens it (`resources/js/ob-url-state.js`).
+A place has no page of its own (`/admin`, `/planning`… are 404): the menu links to its pages.
 
 ### Route names
 
 Singular, **dotted**, `resource.action` / `resource.subresource.action`; kebab-case
 within a segment; **no abbreviations** (`availability`, not `dispo`); every route
-carries a domain prefix (`my-permissions`, not bare). Keep §8's
-create-before-`Route::resource()` rule and the standard verb set
-(`index/create/store/show/edit/update/destroy`).
+carries a domain prefix (`photo.album`, not bare); the standard verb set
+(`index/store/show/update/destroy`).
 
 ### Class & file names
 
@@ -682,7 +693,8 @@ create-before-`Route::resource()` rule and the standard verb set
 | equipe        | team            |     | indisponibilite | unavailability |
 | renfort       | reinforcement   |     | bilan           | annual-report  |
 | organigramme  | org-chart       |     | cartographie    | map            |
-| trombinoscope | photo-directory |     | mes-droits      | my-permissions |
+| trombinoscope | photo-board     |     | main-courante   | logbook        |
+| sitac         | tactical-map    |     | cav             | reception-centre |
 
 ---
 

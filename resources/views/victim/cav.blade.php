@@ -1,4 +1,4 @@
-@extends('layout.app')
+@extends($obLayout ?? 'layout.app')
 
 @section('title', ($cav ? __('victim.cav_edit') : __('victim.cav_new')) . ' | ' . config('app.name'))
 
@@ -6,11 +6,11 @@
 
 <x-ob-breadcrumb :items="[
     ['label' => $event->E_LIBELLE, 'url' => route('event.show', $event->E_CODE)],
-    ['label' => __('victim.title'), 'url' => route('victim.index', $event->E_CODE)],
+    ['label' => __('victim.title'), 'url' => route('event.show', [$event->E_CODE, 'tab' => 'victims'])],
     ['label' => $cav ? $cav->CAV_NAME : __('victim.cav_new')],
 ]"/>
 
-@include('victim._bar', ['title' => $cav ? $cav->CAV_NAME : __('victim.cav_new'), 'icon' => 'hospital', 'url' => route('victim.index', $event->E_CODE)])
+@include('victim._bar', ['title' => $cav ? $cav->CAV_NAME : __('victim.cav_new'), 'icon' => 'hospital', 'url' => route('event.show', [$event->E_CODE, 'tab' => 'victims'])])
 
 <div class="mx-3 mt-3">
     <x-ob-card body-class="p-3">

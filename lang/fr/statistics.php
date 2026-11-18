@@ -47,9 +47,9 @@ return [
     'sheet_no_data' => 'Aucune donnée sur la période.',
     'btn_dashboard' => 'Tableau de bord',
     'btn_download_pdf' => 'Télécharger PDF',
-    'tab_generalites' => 'Généralités',
-    'tab_activites' => 'Activités opérationnelles',
-    'tab_formations' => 'Formations',
+    'tab_overview' => 'Généralités',
+    'tab_activities' => 'Activités opérationnelles',
+    'tab_training' => 'Formations',
 
     // ── annual-report/overview ─────────────────────────────────────────────
     'overview_page_title' => 'Bilan - Généralités',

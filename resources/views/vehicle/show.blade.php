@@ -9,7 +9,7 @@
         ['label' => $vehicule->V_IMMATRICULATION ?: $vehicule->V_INDICATIF],
     ]">
     @if(auth()->user()->hasPermission(17))
-        <a href="{{ route('vehicle.edit', $vehicule->V_ID) }}" class="btn btn-sm btn-outline-secondary">
+        <a href="{{ route('vehicle.show', [$vehicule->V_ID, 'modal' => 'edit']) }}" class="btn btn-sm btn-outline-secondary">
             <i class="fas fa-edit me-1" aria-hidden="true"></i><span>{{ __('common.edit') }}</span>
         </a>
     @endif

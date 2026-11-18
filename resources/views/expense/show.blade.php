@@ -1,4 +1,4 @@
-@extends('layout.app')
+@extends($obLayout ?? 'layout.app')
 
 @section('title', ($number ?? __('expense.new')) . ' | ' . __('expense.title') . ' | ' . config('app.name'))
 
@@ -209,7 +209,7 @@
 
     @if ($note)
         @if (in_array('reject', $actions, true))
-            <div class="modal fade" id="rejectModal" tabindex="-1" aria-hidden="true">
+            <div class="modal fade" id="rejectModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=reject-expense">
                 <div class="modal-dialog">
                     <form method="POST" action="{{ route('expense.action', [$note->NF_ID, 'reject']) }}" class="modal-content">
                         @csrf

@@ -30,7 +30,7 @@
     ]" :row-modal="fn ($i) => ['target' => '#cfEdit'.(int) $i->CF_ID]"/>
 </x-ob-commandbar>
 
-<div class="modal fade" id="cfCreate" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="cfCreate" tabindex="-1" aria-hidden="true" data-ob-url="modal=add-field">
     <div class="modal-dialog modal-lg">
         <form method="POST" action="{{ route('admin.references.custom-field.store') }}" class="modal-content">
             @csrf
@@ -44,7 +44,7 @@
 </div>
 
 @foreach ($items as $item)
-<div class="modal fade" id="cfEdit{{ $item->CF_ID }}" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="cfEdit{{ $item->CF_ID }}" tabindex="-1" aria-hidden="true" data-ob-url="modal=edit-field&item={{ $item->CF_ID }}">
     <div class="modal-dialog modal-lg">
         <form method="POST" action="{{ route('admin.references.custom-field.update', $item->CF_ID) }}" class="modal-content">
             @csrf @method('PATCH')

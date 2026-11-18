@@ -133,7 +133,7 @@ test('assigning twice keeps one row and revoking removes it', function () {
 test('a section manager adds and removes a holder', function () {
     $this->actingAs(rolesUser(manage: true))
         ->post(route('organization.sections.roles.store', 10), ['group_id' => 1000, 'person_id' => 1])
-        ->assertRedirect(route('organization.sections.show', [10, 'tab' => 'organigramme']));
+        ->assertRedirect(route('organization.sections.show', [10, 'tab' => 'org-chart']));
     expect(DB::table('ob_user_assignment')->where(['section_id' => 10, 'group_id' => 1000, 'person_id' => 1])->exists())->toBeTrue();
 
     $this->delete(route('organization.sections.roles.destroy', [10, 1000, 1]))->assertRedirect();

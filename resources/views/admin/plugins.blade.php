@@ -197,7 +197,7 @@
                         </div>
 
                         {{-- Store-style detail sheet --}}
-                        <div class="modal fade" id="pluginModal-{{ $plugin['slug'] }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal fade" id="pluginModal-{{ $plugin['slug'] }}" tabindex="-1" aria-hidden="true" data-ob-url="modal=view-plugin&item={{ $plugin['slug'] }}">
                             <div class="modal-dialog modal-lg">
                                 <div class="modal-content">
                                     <div class="modal-header">

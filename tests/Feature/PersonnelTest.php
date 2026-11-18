@@ -86,8 +86,9 @@ test('unauthenticated users are redirected from personnel show to login', functi
     $this->get('/personnel/1')->assertRedirect('/login');
 });
 
-test('unauthenticated users are redirected from personnel edit to login', function () {
-    $this->get('/personnel/1/edit')->assertRedirect('/login');
+test('the personnel edit form is a modal of the record, not a page', function () {
+    $this->get('/personnel/1?modal=edit')->assertRedirect('/login');
+    $this->get('/personnel/1/edit')->assertNotFound();
 });
 
 test('unauthenticated users are redirected from the qualifications exports to login', function () {

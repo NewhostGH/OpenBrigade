@@ -58,7 +58,7 @@ return [
                 ['key' => 'activities.list', 'vocab' => 'activities',    'route' => 'event.index',            'active' => ['event.*', 'victim.*', 'training.*', 'attestation.*'], 'icon' => 'calendar-alt', 'permission' => 41],
                 ['key' => 'duty.today',      'vocab' => 'duty_today',    'route' => 'duty.today',             'active' => ['duty.today'],                                       'icon' => 'calendar-day', 'permission' => 61],
                 ['key' => 'duty.board',      'vocab' => 'duty_board',    'route' => 'duty.day',               'active' => ['duty.index', 'duty.day', 'duty.roster*', 'duty.on-call*', 'duty.staffing*'], 'icon' => 'th', 'permission' => 61],
-                ['key' => 'activities.mc',   'vocab' => 'main_courante', 'route' => 'main-courante.index',    'active' => ['main-courante.*'],                                  'icon' => 'clipboard-list', 'permission' => 52, 'feature' => 'main_courante'],
+                ['key' => 'activities.mc',   'vocab' => 'main_courante', 'route' => 'logbook.index',    'active' => ['logbook.*'],                                  'icon' => 'clipboard-list', 'permission' => 52, 'feature' => 'main_courante'],
                 ['key' => 'activities.map',  'label' => 'items.activity_map', 'route' => 'geolocation.activities', 'active' => ['geolocation.activities'],                       'icon' => 'map-marked-alt', 'permission' => 41, 'feature' => 'geolocalize_enabled'],
             ],
         ],
@@ -151,7 +151,7 @@ return [
             'owners' => ['chef', 'secretariat'],
             'items' => [
                 ['key' => 'stats.dashboard', 'label' => 'items.stats_dashboard', 'route' => 'statistics.dashboard',          'active' => ['statistics.dashboard*', 'statistics.index'], 'icon' => 'chart-line', 'permission' => 27],
-                ['key' => 'stats.report',    'label' => 'items.annual_report',   'route' => 'statistics.annual-report.overview', 'active' => ['statistics.annual-report*'],          'icon' => 'chart-pie',  'permission' => 27],
+                ['key' => 'stats.report',    'label' => 'items.annual_report',   'route' => 'statistics.annual-report', 'active' => ['statistics.annual-report*'],          'icon' => 'chart-pie',  'permission' => 27],
                 ['key' => 'stats.dues',      'label' => 'items.financial_report', 'route' => 'statistics.financial-report',  'active' => ['statistics.financial-report*'],             'icon' => 'euro-sign',  'permission' => [53, 29, 73, 74, 75]],
                 ['key' => 'stats.reporting', 'label' => 'items.reporting',       'route' => 'reports.index',                 'active' => ['reports.*'], 'icon' => 'table', 'permission' => 27],
             ],

@@ -31,7 +31,7 @@
 </x-ob-commandbar>
 
 {{-- ── Create modal ──────────────────────────────────────────────────────────── --}}
-<div class="modal fade" id="createModal" tabindex="-1" aria-labelledby="createModalLabel" aria-hidden="true">
+<div class="modal fade" id="createModal" tabindex="-1" aria-labelledby="createModalLabel" aria-hidden="true" data-ob-url="modal=add">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <form method="POST" action="{{ route('duty.types.store') }}">
@@ -58,7 +58,7 @@
 
 {{-- ── Edit modals ───────────────────────────────────────────────────────────── --}}
 @foreach($items as $item)
-<div class="modal fade" id="editModal{{ $item->EQ_ID }}" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="editModal{{ $item->EQ_ID }}" tabindex="-1" aria-hidden="true" data-ob-url="modal=edit&item={{ $item->EQ_ID }}">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <form method="POST" action="{{ route('duty.types.update', $item->EQ_ID) }}">

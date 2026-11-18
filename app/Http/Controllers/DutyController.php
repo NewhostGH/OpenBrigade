@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FormModals;
 use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Services\DutyBoardService;
 use App\Services\ListSearch\Lists\OnCallList;
@@ -21,6 +22,7 @@ use Illuminate\View\View;
 
 class DutyController extends Controller
 {
+    use FormModals;
     use UsesListSearch;
 
     public function __construct(
@@ -139,6 +141,7 @@ class DutyController extends Controller
      */
     public function onCall(Request $request, OnCallList $list): View
     {
+        $this->formModal($request, edit: [fn (string $id) => app(OnCallController::class)->edit($request, (int) $id), ['permission:26']]);
         [$month, $year, $first] = $this->onCallPeriod($request);
 
         $slots = $this->listSearch($this->buildOnCallQuery($request), $list, $request, fn ($q) => $q->orderBy('a.AS_DEBUT'))

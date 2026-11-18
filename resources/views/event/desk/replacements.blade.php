@@ -2,7 +2,7 @@
 <div id="section-remplacements" class="ob-widget-card mb-3">
     <div class="ob-widget-card-header">
         <div class="ob-widget-card-title"><i class="fas fa-hourglass-half" aria-hidden="true"></i> {{ __('event.desk_replacement_waiting') }}</div>
-        <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#replacementModal" data-ob-url="add=replacement">
+        <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#replacementModal" data-ob-url="modal=add-replacement">
             <i class="fas fa-exchange-alt me-1" aria-hidden="true"></i><span>{{ __('replacement.new') }}</span>
         </button>
     </div>

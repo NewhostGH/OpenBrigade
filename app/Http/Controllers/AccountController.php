@@ -29,18 +29,6 @@ class AccountController extends Controller
     // ── Authentication page: now Mes préférences ▸ Sécurité (UI plan D1.3) ─────
 
     /** Old address and target of the setup redirects: send to the Sécurité tab, keep the flash. */
-    public function showAuth(Request $request): RedirectResponse
-    {
-        $request->session()->reflash();
-
-        return redirect()->route('personnel.preferences', array_filter([
-            'personnel' => $request->user()->P_ID,
-            'tab' => 'security',
-            'part' => $request->input('tab') === '2fa' ? '2fa' : null,
-            'expired' => $request->boolean('expired') ? 1 : null,
-        ]));
-    }
-
     public function changePassword(Request $request): RedirectResponse
     {
         /** @var User $user */
@@ -212,11 +200,6 @@ class AccountController extends Controller
     }
 
     // ── Connected users ────────────────────────────────────────────────────────
-
-    public function connectedUsers(): RedirectResponse
-    {
-        return redirect()->route('admin.monitoring', ['tab' => 'connected-users']);
-    }
 
     // ── Helpers ────────────────────────────────────────────────────────────────
 

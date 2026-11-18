@@ -290,10 +290,8 @@ host) or `npx playwright test` against a disposable stack: the workflows write d
 
 - Personas: `DemoScenarioSeeder` plus `PersonaSeeder` (chef.garde, salarie.valence, auditeur),
   password `Brigade-Test-2026!`; map in `tests/e2e/support/personas.ts`.
-- Watch live: `.remote/e2e-live.sh` starts a virtual screen on the Docker host; while it runs,
-  `.remote/e2e.sh` runs headed there with one worker (`E2E_LIVE=0` to skip), viewed at
-  `http://192.168.100.184:6080/vnc.html`. `.remote/e2e-ui.sh` serves Playwright UI mode
-  (`:9400`) for runs you start yourself. Both take `stop`.
+- Runs are headless; screenshots come from the review site (`.remote/review.sh`).
+  `.remote/e2e-ui.sh` serves Playwright UI mode (`:9400`) for runs you start yourself; it takes `stop`.
 - Login rate limit: the runner clears the `auth` limiter counter of the Playwright host
   (`E2E_RUNNER_IP`, default the Docker host) before each run, since every project replays the
   login test.

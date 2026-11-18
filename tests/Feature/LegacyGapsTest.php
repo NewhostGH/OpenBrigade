@@ -230,12 +230,12 @@ describe('duty staffing', function () {
 });
 
 test('the new routes exist and the legacy pages redirect to them', function () {
-    foreach (['unavailability.export.xls', 'unavailability.export.csv', 'personnel.qualifications.bulk', 'personnel.qualifications.bulk.update',
+    foreach (['unavailability.export.xls', 'unavailability.export.csv', 'personnel.qualifications', 'personnel.qualifications.bulk.update',
         'duty.staffing', 'duty.staffing.update', 'about'] as $name) {
         expect(Route::has($name))->toBeTrue("missing route {$name}");
     }
 
     $this->get('/planning/absences/export/xls')->assertRedirect('/login');
-    $this->get('/personnel/qualifications/bulk')->assertRedirect('/login');
+    $this->get('/personnel/qualifications?tab=bulk')->assertRedirect('/login');
     $this->get('/operations/duty/staffing/500')->assertRedirect('/login');
 });

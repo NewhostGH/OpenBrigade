@@ -32,7 +32,7 @@
 
 @foreach($items as $item)
     @php $typeRoles = $roles[$item->TV_CODE] ?? collect(); @endphp
-    <div class="modal fade" id="roles-{{ $item->TV_CODE }}" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="roles-{{ $item->TV_CODE }}" tabindex="-1" aria-hidden="true" data-ob-url="modal=edit-roles&item={{ $item->TV_CODE }}">
         <div class="modal-dialog">
             <form method="POST" action="{{ route('admin.references.vehicle-type.roles', $item->TV_CODE) }}" class="modal-content">
                 @csrf @method('PUT')

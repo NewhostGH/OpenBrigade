@@ -37,7 +37,7 @@
             <i class="fas fa-camera"></i>
             {{ __('dashboard.index.photo_required') }}
             ·
-            <a href="{{ route('personnel.edit', auth()->user()->P_ID) }}">
+            <a href="{{ route('personnel.show', [auth()->user()->P_ID, 'modal' => 'edit']) }}">
                 {{ __('dashboard.index.photo_add_now') }}
             </a>
         </div>

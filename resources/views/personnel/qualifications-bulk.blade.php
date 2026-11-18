@@ -13,7 +13,7 @@
 @include('personnel._qualifications-tabs', ['active' => 'bulk', 'canBulk' => true])
 
 <div class="ob-sheet ob-binder">
-<form method="GET" action="{{ route('personnel.qualifications.bulk') }}" class="d-flex flex-wrap gap-2 mb-3 noprint">
+<form method="GET" action="{{ route('personnel.qualifications', ['tab' => 'bulk']) }}" class="d-flex flex-wrap gap-2 mb-3 noprint">
     <select name="competence" class="form-select form-select-sm" style="max-width:360px;" onchange="this.form.submit()" aria-label="{{ __('personnel.bulk_choose') }}">
         <option value="">{{ __('personnel.bulk_choose') }}</option>
         @foreach ($postes as $p)

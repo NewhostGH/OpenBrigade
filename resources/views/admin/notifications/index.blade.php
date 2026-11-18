@@ -14,7 +14,7 @@
 <div class="mx-3 mt-3">
     <x-ob-card :title="__('notification.tab_notifications')" icon="bell">
         <x-slot:actions>
-            <a href="{{ route('admin.notifications.create') }}" class="btn btn-sm btn-success">
+            <a href="{{ route('admin.notifications', ['tab' => 'notifications', 'modal' => 'add']) }}" class="btn btn-sm btn-success">
                 <i class="fas fa-plus me-1"></i>{{ __('notification.add_notification') }}
             </a>
         </x-slot:actions>
@@ -36,7 +36,7 @@
                     <tbody>
                         @foreach ($rows as $n)
                             <tr>
-                                <td><a href="{{ route('admin.notifications.edit', $n->id) }}">{{ $n->name }}</a></td>
+                                <td><a href="{{ route('admin.notifications', ['tab' => 'notifications', 'modal' => 'edit', 'item' => $n->id]) }}">{{ $n->name }}</a></td>
                                 <td style="font-size:var(--font-size-sm);">{{ __('notification.event.'.$n->event_key) }}</td>
                                 <td style="font-size:var(--font-size-sm);">{{ $n->template_name ?? __('common.empty_value') }}</td>
                                 <td style="font-size:var(--font-size-sm);">{{ trans_choice('notification.targets_count', (int) ($targetCounts[$n->id] ?? 0), ['count' => (int) ($targetCounts[$n->id] ?? 0)]) }}</td>
@@ -50,7 +50,7 @@
                                     </form>
                                 </td>
                                 <td class="text-end">
-                                    <a href="{{ route('admin.notifications.edit', $n->id) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('common.edit') }}">
+                                    <a href="{{ route('admin.notifications', ['tab' => 'notifications', 'modal' => 'edit', 'item' => $n->id]) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('common.edit') }}">
                                         <i class="fas fa-edit"></i>
                                     </a>
                                 </td>

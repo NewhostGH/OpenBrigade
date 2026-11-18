@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FormModals;
 use App\Models\Section;
 use App\Models\SectionStopEvenement;
 use App\Models\User;
@@ -22,6 +23,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class OrganizationController extends Controller
 {
+    use FormModals;
+
     /**
      * Fixed reference data for the Agréments & Médailles tab.
      * 'type' => 'period' uses Début/Fin columns.
@@ -119,6 +122,7 @@ class OrganizationController extends Controller
 
     public function sections(): View
     {
+        $this->formModal(request(), add: [fn () => $this->createSection(), ['permission:52']]);
         $sections = DB::table('section as s')
             ->leftJoin('section as p', 'p.S_ID', '=', 's.S_PARENT')
             ->orderBy('s.S_ORDER')
@@ -146,6 +150,7 @@ class OrganizationController extends Controller
 
     public function showSection(Section $section): View
     {
+        $this->formModal(request(), edit: [fn () => $this->editSection($section), ['permission:52']]);
         $section->load('parent');
 
         // Organigramme: every offered role with its holders in this section.
@@ -219,7 +224,7 @@ class OrganizationController extends Controller
         ]);
         $roles->assign($sId, (int) $data['group_id'], (int) $data['person_id']);
 
-        return redirect()->route('organization.sections.show', [$section, 'tab' => 'organigramme'])
+        return redirect()->route('organization.sections.show', [$section, 'tab' => 'org-chart'])
             ->with('success', __('organization.role_assigned'));
     }
 
@@ -228,7 +233,7 @@ class OrganizationController extends Controller
         abort_unless($this->canManageRoles($section), 403);
         $roles->revoke((int) $section->S_ID, $group, $person);
 
-        return redirect()->route('organization.sections.show', [$section, 'tab' => 'organigramme'])
+        return redirect()->route('organization.sections.show', [$section, 'tab' => 'org-chart'])
             ->with('success', __('organization.role_revoked'));
     }
 
@@ -438,7 +443,7 @@ class OrganizationController extends Controller
 
     private function backToInterdictions(Section $section, string $message): RedirectResponse
     {
-        return redirect()->route('organization.sections.show', [$section->S_ID, 'tab' => 'interdictions'])
+        return redirect()->route('organization.sections.show', [$section->S_ID, 'tab' => 'restrictions'])
             ->with('success', $message);
     }
 
@@ -478,7 +483,7 @@ class OrganizationController extends Controller
 
         $section->update($data);
 
-        return redirect()->route('organization.sections.show', [$section->S_ID, 'tab' => 'personalisation'])
+        return redirect()->route('organization.sections.show', [$section->S_ID, 'tab' => 'customization'])
             ->with('success', 'Personnalisation enregistrée.');
     }
 
@@ -531,7 +536,7 @@ class OrganizationController extends Controller
 
         $section->update(['S_PDF_PAGE' => '']);
 
-        return redirect()->route('organization.sections.show', [$section->S_ID, 'tab' => 'personalisation'])
+        return redirect()->route('organization.sections.show', [$section->S_ID, 'tab' => 'customization'])
             ->with('success', 'Papier à entête réinitialisé. Le modèle par défaut sera utilisé.');
     }
 
@@ -544,7 +549,7 @@ class OrganizationController extends Controller
 
         $section->update(['S_PDF_BADGE' => '']);
 
-        return redirect()->route('organization.sections.show', [$section->S_ID, 'tab' => 'personalisation'])
+        return redirect()->route('organization.sections.show', [$section->S_ID, 'tab' => 'customization'])
             ->with('success', 'Image de fond du badge réinitialisée.');
     }
 
@@ -606,7 +611,7 @@ class OrganizationController extends Controller
             'UPDATE_DATE' => now(),
         ]);
 
-        return redirect()->route('organization.sections.show', [$section->S_ID, 'tab' => 'cotisation'])
+        return redirect()->route('organization.sections.show', [$section->S_ID, 'tab' => 'dues'])
             ->with('success', 'RIB enregistré.');
     }
 
