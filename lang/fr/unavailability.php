@@ -56,10 +56,8 @@ return [
     'scope_hours' => 'Heures',
     'field_start' => 'Date de début',
     'field_end' => 'Date de fin',
-    'field_end_hint' => 'Pour une période de plusieurs jours (journées complètes).',
     'field_hour_start' => 'Heure de début',
     'field_hour_end' => 'Heure de fin',
-    'field_hours_hint' => 'Renseignez les heures uniquement pour une absence de type « Heures ».',
     'field_comment' => 'Commentaire',
     'error_circuit_volunteer' => 'Les absences avec circuit de validation ne sont pas disponibles pour ce statut de personnel.',
 

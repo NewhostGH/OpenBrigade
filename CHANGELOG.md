@@ -566,6 +566,7 @@ migration tracker ([`.github/TODO.md`](.github/TODO.md)).
 - Mes préférences ▸ Double authentification: flat sections, no « À propos » card.
 - Activité ▸ Remplacement: « Demander un remplacement » opens the request slip in a window over the desk (no page inside the desk any more); once sent, the desk stays on Remplacement.
 - Planning des permanences ▸ Mois: a name dropped on « Garde de jour » or « Garde de nuit » joins that garde; the « Nouvelle astreinte » form is gone (drop a name on a day instead).
+- Organisation ▸ Carte: the map stays one world (no endless panning), without fold creases. Documents: no multiple selection on a phone. Identifiants (send credentials): full width. Absence form: no hint about hours.
 - Absence form: full width; cotisation window: fields stacked on a phone.
 - Documents: the sharing window of a folder has its own address and opens filled.
 - Mes préférences ▸ Sécurité: the current password is always asked, first login included.

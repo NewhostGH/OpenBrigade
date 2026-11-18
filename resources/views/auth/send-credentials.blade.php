@@ -12,7 +12,7 @@
 
 <div class="mx-3 mt-3">
     <div class="row justify-content-center">
-        <div class="col-md-8 col-lg-6">
+        <div class="col-12">
 
             <x-ob-card :title="__('auth_views.creds_card_title', ['name' => mb_strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM])" icon="key">
                 @if ($mode === null)

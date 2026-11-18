@@ -35,6 +35,8 @@ export const hasShot = (project: string, slug: string) => fs.existsSync(`${dirOf
 
 /** Captures `target` (the page, or one element) unless the slug is taken; `force` overwrites (page gate). */
 export async function capture(page: Page, project: string, meta: ShotMeta, opts: { target?: Locator; fullPage?: boolean; force?: boolean } = {}): Promise<boolean> {
+    // A session that ended shows the login page: that is not the screen asked for.
+    if (new URL(page.url()).pathname.startsWith('/login')) return false;
     const dir = dirOf(project);
     fs.mkdirSync(dir, { recursive: true });
     const file = `${dir}/${meta.slug}.json`;

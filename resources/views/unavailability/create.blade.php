@@ -74,10 +74,6 @@
                     <input type="time" name="heure_fin" class="form-control form-control-sm" value="{{ old('heure_fin') }}">
                 </div>
             </div>
-            <p class="text-muted mb-3" style="font-size:var(--font-size-xs)">
-                <i class="fas fa-info-circle me-1"></i>{{ __('unavailability.field_end_hint') }}
-                {{ __('unavailability.field_hours_hint') }}
-            </p>
 
             <div class="mb-3">
                 <label class="form-label form-label-sm">{{ __('unavailability.field_comment') }}</label>

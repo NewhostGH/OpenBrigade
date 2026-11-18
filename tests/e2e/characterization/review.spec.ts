@@ -5,7 +5,7 @@
 // plugins are not captured. Output: storage/e2e/shots/<project>/ (see support/shots.ts).
 // Run on demand only: E2E_REVIEW=1 .remote/e2e.sh --workers=4 --project='*-desktop' --project='*-phone' review.spec
 import { test, type Page } from '@playwright/test';
-import { personas, stateFile } from '../support/personas';
+import { PASSWORD, personas, stateFile } from '../support/personas';
 import { capture, claimUrl, slugOf } from '../support/shots';
 import * as fs from 'node:fs';
 
@@ -25,7 +25,6 @@ type Link = { href: string; group: string };
 type Extra = { slug: string; login: keyof typeof personas; url: string; click?: string; row?: boolean; shoot?: string; at?: string; kind: string; parent: string; label: string };
 const EXTRAS: Extra[] = [
     { slug: 'dashboard--edit', login: 'chefCentre', url: '/dashboard', click: '#ob-dash-edit-toggle', at: '/dashboard#edit', kind: 'tab', parent: 'dashboard', label: 'Mode modification' },
-    { slug: 'dashboard--widget-stats', login: 'chefCentre', url: '/dashboard', click: '#ob-dash-edit-toggle', shoot: '[data-widget="stats"]', at: '/dashboard#edit', kind: 'widget', parent: 'dashboard', label: 'Statistiques' },
     { slug: 'dashboard--widget-infos', login: 'chefCentre', url: '/dashboard', click: '#ob-dash-edit-toggle', shoot: '[data-widget="infos"]', at: '/dashboard#edit', kind: 'widget', parent: 'dashboard', label: 'Consignes & Actualités' },
     { slug: 'personnel-credentials', login: 'superadmin', url: '/personnel/9005/send-credentials', kind: 'page', parent: 'personnel-show', label: 'Identifiants' },
     { slug: 'timesheet-team', login: 'chefCentre', url: '/planning/timesheet?vue=equipe', kind: 'page', parent: 'timesheet', label: 'Mon équipe' },
@@ -66,6 +65,45 @@ async function menuLinks(page: Page): Promise<Link[]> {
     return out;
 }
 
+
+/** Sample record of each route parameter (demo data, DemoScenarioSeeder); other parameters are skipped. */
+const SAMPLES: Record<string, string> = { code: '960008', personnel: '9005', vehicule: '9001', section: '911', document: '1' };
+/** GET routes that are not screens: files, feeds, data for scripts, actions. */
+const NOT_A_SCREEN = /export|pdf|print|-data$|\.data$|file|download|serve|proxy|lookup|legacy|feed|health|login|logout|password|totp|setup|search|columns|rooms|messages$|\.events$|photo$|qr-code|vcard|preview|badges|ical|attachment|logbook|merge|duplicata|diploma|attestation|welcome-letter|invoice|sepa\.download|maps\./;
+
+/**
+ * Every GET screen of the app, from the route table (.remote/review.sh writes storage/e2e/routes.json
+ * with `php artisan route:list --json --method=GET`): parameters filled from SAMPLES, the rest skipped.
+ */
+function routeLinks(): Link[] {
+    const file = 'storage/e2e/routes.json';
+    if (!fs.existsSync(file)) return [];
+    const routes = JSON.parse(fs.readFileSync(file, 'utf8')) as { uri: string; name: string | null; middleware: string[] }[];
+    const out: Link[] = [];
+    for (const r of routes) {
+        if (!r.middleware.some((m) => /Authenticate|^auth$/.test(m)) || NOT_A_SCREEN.test(`${r.name ?? ''} ${r.uri}`)) continue;
+        let ok = true;
+        const path = '/' + r.uri.replace(/^\//, '').replace(/\{(\w+)\??\}/g, (_m, p: string) => {
+            if (SAMPLES[p] === undefined) ok = false;
+            return SAMPLES[p] ?? '';
+        });
+        if (ok && !SKIP_URL.test(path)) out.push({ href: path, group: '' });
+    }
+    return out;
+}
+
+/** Goes to a URL; a session that ended (login page) logs in again, so no login page is ever shot. */
+async function go(page: Page, url: string, login: string) {
+    let response = await page.goto(url).catch(() => null);
+    if (new URL(page.url()).pathname.startsWith('/login')) {
+        await page.fill('input[name="login"]', login);
+        await page.fill('input[name="password"]', PASSWORD);
+        await Promise.all([page.waitForLoadState('load'), page.click('button[type="submit"]')]).catch(() => {});
+        response = await page.goto(url).catch(() => null);
+    }
+    return response;
+}
+
 /** Every modal of the page and of its desk frames, one per family (editModal12 and editModal13 are one). */
 async function modalIds(page: Page): Promise<{ frame: number; id: string }[]> {
     const found: { frame: number; id: string }[] = [];
@@ -89,7 +127,7 @@ for (const login of logins) {
         test.use({ storageState: stateFile(login) });
 
         test('every screen once', async ({ page }, info) => {
-            test.setTimeout(30 * 60_000);
+            test.setTimeout(120 * 60_000);
             const project = info.project.name;
             const phone = info.project.metadata.size === 'phone';
             const shot = (meta: Parameters<typeof capture>[2], opts?: Parameters<typeof capture>[3]) =>
@@ -97,7 +135,7 @@ for (const login of logins) {
 
             // Navigation: one persona (the first to claim it) records the shell.
             if (claimUrl(project, '@navigation')) {
-                await page.goto('/dashboard');
+                await go(page, '/dashboard', login);
                 await page.waitForLoadState('networkidle').catch(() => {});
                 const open = async (sel: string, slug: string, label: string) => {
                     const btn = page.locator(sel).first();
@@ -126,7 +164,7 @@ for (const login of logins) {
 
             for (const x of EXTRAS.filter((e) => personas[e.login] === login)) {
                 if (!claimUrl(project, `@extra:${x.slug}`)) continue;
-                const r = await page.goto(x.url).catch(() => null);
+                const r = await go(page, x.url, login).catch(() => null);
                 if (!r || r.status() >= 400) continue;
                 await page.waitForLoadState('load').catch(() => {});
                 if (x.row) await page.locator('tbody tr[data-href]').first().click().catch(() => {});
@@ -138,22 +176,29 @@ for (const login of logins) {
                 await shot({ slug: x.slug, url: x.at ?? u.pathname + u.search + u.hash, kind: x.kind, parent: x.parent, label: x.label }, target ? { target } : {});
             }
 
-            const links = [...(await menuLinks(page)), ...gateLinks(login)];
+            const links = [...(await menuLinks(page)), ...gateLinks(login), ...(login === personas.superadmin ? routeLinks() : [])];
             for (const { href: path, group } of links) {
                 // Explored once (tabs, forms, modals); the page itself only when the gate did not capture it.
                 if (!claimUrl(project, `@explore${path}`)) continue;
                 const slug = `p-${slugOf(path)}`;
                 const gated = !claimUrl(project, path);
-                const response = await page.goto(path).catch(() => null);
+                const response = await go(page, path, login).catch(() => null);
                 if (!response || response.status() >= 400) continue;
                 await page.waitForLoadState('load').catch(() => {});
                 await page.waitForTimeout(250);
+                if (new URL(page.url()).pathname.startsWith('/login')) continue;
                 if (!gated) await shot({ slug, url: path, kind: 'page', ...(group ? { component: group } : {}) });
+                // A list: its first record is a screen too (explored like the others).
+                const row = await page.locator('tbody tr[data-href]').first().getAttribute('data-href').catch(() => null);
+                if (row) {
+                    const r = new URL(row, page.url());
+                    links.push({ href: r.pathname + r.search, group });
+                }
 
                 // Dashboard: every widget on its own.
                 if (path === '/dashboard') {
                     const widgets = page.locator('.ob-widget-wrapper:not(.ob-widget-hidden)[data-widget]');
-                    for (let i = 0; i < Math.min(await widgets.count(), 12); i++) {
+                    for (let i = 0; i < Math.min(await widgets.count(), 30); i++) {
                         const w = widgets.nth(i);
                         const key = (await w.getAttribute('data-widget')) ?? `w${i}`;
                         await shot({ slug: `${slug}--widget-${key}`, url: path, kind: 'widget', parent: slug, ...(group ? { component: group } : {}), label: (await w.getAttribute('data-label')) ?? key }, { target: w });
@@ -168,14 +213,14 @@ for (const login of logins) {
                     const u = new URL(href, page.url());
                     const tabPath = u.pathname + u.search;
                     if (!claimUrl(project, tabPath)) continue;
-                    const r = await page.goto(tabPath).catch(() => null);
+                    const r = await go(page, tabPath, login).catch(() => null);
                     if (!r || r.status() >= 400) continue;
                     await page.waitForLoadState('load').catch(() => {});
                     await shot({ slug: `${slug}--${slugOf(tabPath)}`, url: tabPath, kind: 'tab', parent: slug, ...(group ? { component: group } : {}) });
                 }
 
                 // « New » forms: the creation links of the page.
-                await page.goto(path).catch(() => null);
+                await go(page, path, login).catch(() => null);
                 const forms = await page.locator('main a[href$="/create"], main a[href*="/create?"], main a[href$="/new"]').evaluateAll(
                     (as) => as.map((a) => (a as HTMLAnchorElement).getAttribute('href') ?? ''),
                 ).catch(() => [] as string[]);
@@ -183,14 +228,14 @@ for (const login of logins) {
                     const u = new URL(href, page.url());
                     const formPath = u.pathname + u.search;
                     if (!claimUrl(project, formPath)) continue;
-                    const r = await page.goto(formPath).catch(() => null);
+                    const r = await go(page, formPath, login).catch(() => null);
                     if (!r || r.status() >= 400) continue;
                     await page.waitForLoadState('load').catch(() => {});
                     await shot({ slug: `${slug}--${slugOf(formPath)}`, url: formPath, kind: 'form', parent: slug, ...(group ? { component: group } : {}) });
                 }
 
                 // Modals: every one the page holds, shown by script (no opener to find), closed unsent.
-                await page.goto(path).catch(() => null);
+                await go(page, path, login).catch(() => null);
                 await page.waitForLoadState('load').catch(() => {});
                 for (const { frame, id } of await modalIds(page)) {
                     const f = page.frames()[frame];

@@ -400,3 +400,12 @@
     }
 }
 }
+
+/* Phone: no multiple selection; one document at a time (review round 2). */
+@layer pages {
+    @container main (width < 576px) {
+        .ob-pagebar-actions [data-cab-edit] {
+            display: none;
+        }
+    }
+}

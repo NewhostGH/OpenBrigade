@@ -32,7 +32,7 @@ export const leafletBase = (L, map) => {
         if (!source) return;
         if (layer) map.removeLayer(layer);
         let errors = 0;
-        layer = L.tileLayer(source.url, { attribution: source.attribution, maxZoom: source.max_zoom ?? 19 })
+        layer = L.tileLayer(source.url, { attribution: source.attribution, maxZoom: source.max_zoom ?? 19, noWrap: Boolean(map.options.maxBounds) })
             .on('tileerror', () => {
                 errors += 1;
                 if (errors === 8) { failed.add(source.id); use(); }

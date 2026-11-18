@@ -81,7 +81,9 @@ document.addEventListener('DOMContentLoaded', () => {
         zoom = cfg.zoomFit || 8;
     }
 
-    const map = L.map(mapEl).setView(center, zoom);
+    // The world map stays one world: no endless sideways panning, no zooming out past it.
+    const worldBounds = [[-85, -180], [85, 180]];
+    const map = L.map(mapEl, world ? { maxBounds: worldBounds, maxBoundsViscosity: 1, minZoom: 2, worldCopyJump: false } : {}).setView(center, zoom);
     leafletBase(L, map); // map sources of Configuration ▸ Localisation
 
     // Figurines stand above pins: a live position is what one looks for.
