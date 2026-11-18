@@ -178,8 +178,9 @@ test('only the activity responsable or permission 15 prepares the convention; th
         ->and(EventConventionController::allowed(conventionUser(2, false), conventionEvent(12)))->toBeFalse()
         ->and(EventConventionController::allowed(conventionUser(2, true), conventionEvent(12)))->toBeTrue();
 
-    $data = app(ConventionService::class)->pdfData(conventionEvent(12), signed: true);
-    expect($data['signature'])->toBeNull()
-        ->and($data['filename'])->toBe('convention-12-signee.pdf')
-        ->and($data['html'])->toContain('Trail des Monts');
+    $pdf = app(ConventionService::class)->pdf(conventionEvent(12), signed: true);
+    expect(app(ConventionService::class)->signaturePath(920))->toBeNull()
+        ->and($pdf['filename'])->toBe('convention-12-signee.pdf')
+        ->and($pdf['bytes'])->toStartWith('%PDF')
+        ->and(app(ConventionService::class)->body(conventionEvent(12)))->toContain('Trail des Monts');
 });

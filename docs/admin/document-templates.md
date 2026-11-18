@@ -56,7 +56,7 @@ or the built-in one. « Modifier » opens the editor (`?modal=edit&item=<type>`)
   signature image (Organisation ▸ section ▸ images); the button only shows when the section has one.
 - An activity follows the template until its text is saved; "Revenir au modèle" drops the copy.
   Tags typed into a saved copy are still filled in when printing.
-- The PDF is drawn in the browser on the section letterhead.
+- The PDF is drawn on the server from the section's model (unified editor above), on its letterhead.
 
 ## Diplomas
 

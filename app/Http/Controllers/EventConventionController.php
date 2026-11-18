@@ -19,9 +19,10 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Services\ConventionService;
-use Illuminate\Http\JsonResponse;
+use App\Services\PdfService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use stdClass;
@@ -77,9 +78,11 @@ class EventConventionController extends Controller
         return redirect()->route('event.convention', $code)->with('success', __('convention.reset_done'));
     }
 
-    public function pdf(Request $request, int $code): JsonResponse
+    public function pdf(Request $request, int $code, PdfService $pdf): Response
     {
-        return response()->json($this->conventions->pdfData($this->event($request, $code), $request->boolean('signed')));
+        $document = $this->conventions->pdf($this->event($request, $code), $request->boolean('signed'));
+
+        return $pdf->download($document['bytes'], $document['filename']);
     }
 
     private function event(Request $request, int $code): stdClass

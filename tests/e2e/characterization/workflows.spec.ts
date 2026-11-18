@@ -883,9 +883,12 @@ test('W22b documents: membership receipt, dues invoice and welcome letter from t
     }
 
     // The letter to a new member comes from its template (Modèles de documents).
-    const letter = page.locator('[data-convention-pdf$="/welcome-letter"]');
-    const [letterFile] = await Promise.all([page.waitForEvent('download'), letter.evaluate((b) => (b as HTMLButtonElement).click())]);
-    expect(letterFile.suggestedFilename()).toBe(`courrier-nouvel-adherent-${pid}.pdf`);
+    // A server PDF on the section's model (unified editor, #118).
+    const letterUrl = (await page.locator('a[href$="/welcome-letter"]').first().getAttribute('href')) ?? '';
+    const letter = await page.request.get(letterUrl);
+    expect(letter.headers()['content-type']).toContain('application/pdf');
+    expect(letter.headers()['content-disposition']).toContain(`courrier-nouvel-adherent-${pid}.pdf`);
+    expect((await letter.body()).subarray(0, 5).toString()).toBe('%PDF-');
 
     // Bulletin de renseignement: a folder of the « Activités » drawer of Rapports, the server draws the PDF.
     await page.goto('/statistics/reports');

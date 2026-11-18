@@ -107,13 +107,11 @@ class DocumentModelService
         DB::table('ob_document_model')->where('id', $id)->update(['background' => null, 'updated_at' => now()]);
     }
 
-    /** The model's background file (image or PDF); the built-in letterhead is public/pdf/pdf_page.pdf. */
+    /** The model's background file (image or PDF); built-in models have none. */
     public function backgroundPath(stdClass $model): ?string
     {
         if (! $model->id) {
-            $default = public_path('pdf/pdf_page.pdf');
-
-            return $model->type === DocumentTypes::LETTERHEAD && is_file($default) ? $default : null;
+            return null;
         }
         $path = $model->background ? "document-models/{$model->id}/".basename((string) $model->background) : null;
 
@@ -132,12 +130,21 @@ class DocumentModelService
     }
 
     /**
+     * Draw a model. $body, when given, is the text already filled in (an activity's saved copy of
+     * its convention); a horizontal rule starts a new page; ##signature## becomes $signature (an
+     * image file) or nothing.
+     *
      * @param  array<string, scalar|null>  $tags
      * @param  array<string, list<array<string, scalar|null>>>  $lists
      */
-    public function render(stdClass $model, int $sectionId, array $tags = [], array $lists = [], string $title = ''): string
+    public function render(stdClass $model, int $sectionId, array $tags = [], array $lists = [], string $title = '', ?string $body = null, ?string $signature = null): string
     {
-        $fill = fn (?string $html) => TemplateRenderer::render((string) $html, $tags, $lists, true);
+        // tc-lib-pdf reads HTML 4 entities: &apos; (from tag values) is written as &#39;.
+        $fill = fn (?string $html) => str_replace('&apos;', '&#39;', TemplateRenderer::render((string) $html, $tags, $lists, true));
+        $text = str_replace('&apos;', '&#39;', $body ?? $fill($model->body_html));
+        $text = str_replace('##signature##', $signature !== null && is_file($signature)
+            ? '<img src="data:'.(mime_content_type($signature) ?: 'image/png').';base64,'.base64_encode((string) file_get_contents($signature)).'" height="60">'
+            : '', $text);
         $letterhead = $model->letterhead && $model->type !== DocumentTypes::LETTERHEAD
             ? $this->resolve(DocumentTypes::LETTERHEAD, $sectionId) : null;
         // The letterhead sets the margins of the documents drawn on it.
@@ -146,7 +153,12 @@ class DocumentModelService
         $m = $page['margins'];
 
         $pdf = $this->open($title, $page, $w, $h);
-        $pdf->addHTMLCell(html: $fill($model->body_html), posx: (float) $m['left'], posy: (float) $m['top'], width: $w - $m['left'] - $m['right']);
+        foreach (preg_split('#<hr\b[^>]*>#i', $text) ?: [''] as $i => $part) {
+            if ($i > 0) {
+                $this->newPage($pdf, $page, $w, $h);
+            }
+            $pdf->addHTMLCell(html: $part, posx: (float) $m['left'], posy: (float) $m['top'], width: $w - $m['left'] - $m['right']);
+        }
 
         $layers = array_values(array_filter([$letterhead, $model]));
         $templates = array_map(fn (stdClass $layer) => $this->importedBackground($pdf, $layer), $layers);
@@ -264,14 +276,20 @@ class DocumentModelService
         $pdf->setCreator(config('app.name'));
         $pdf->setTitle($title);
         $font = $pdf->font->insert($pdf->pon, (string) config('pdf.font'), '', (float) config('pdf.font_size'));
+        $this->newPage($pdf, $page, $w, $h);
+        $pdf->page->addContent($font['out']);
+
+        return $pdf;
+    }
+
+    /** @param  array{format: string, orientation: string, margins: array<string, float>}  $page */
+    private function newPage(Tcpdf $pdf, array $page, float $w, float $h): void
+    {
         $m = $page['margins'];
         $pdf->addPage([
             'width' => $w, 'height' => $h, 'orientation' => $page['orientation'],
             'margin' => ['PL' => $m['left'], 'PR' => $m['right'], 'PT' => $m['top'], 'PB' => $m['bottom'], 'CT' => $m['top'], 'CB' => $m['bottom']],
         ]);
-        $pdf->page->addContent($font['out']);
-
-        return $pdf;
     }
 
     /** A PDF background (first page), imported once for every page; null for an image or none. */
