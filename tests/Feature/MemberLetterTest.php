@@ -50,6 +50,8 @@ beforeEach(function () {
         $t->timestamps();
     });
     DefaultDocumentTemplates::install();
+    (require database_path('migrations/2026_11_18_000200_create_ob_document_model.php'))->up();
+    (require database_path('migrations/2026_11_18_000300_copy_document_templates_to_models.php'))->up();
 
     DB::table('section')->insert([['S_ID' => 1, 'S_PARENT' => 0, 'S_DESCRIPTION' => 'Fédération', 'S_CITY' => 'Lyon'], ['S_ID' => 10, 'S_PARENT' => 1, 'S_DESCRIPTION' => 'Antenne de Valence', 'S_CITY' => 'Valence']]);
     DB::table('section_cotisation')->insert(['S_ID' => 1, 'TP_CODE' => 'SPV', 'MONTANT' => 120]);
@@ -70,7 +72,7 @@ beforeEach(function () {
 });
 
 afterEach(function () {
-    foreach (['pompier', 'type_civilite', 'type_paiement', 'personnel_cotisation', 'section_cotisation', 'section', 'ob_user_assignment', 'ob_group', 'ob_document_template'] as $table) {
+    foreach (['pompier', 'type_civilite', 'type_paiement', 'personnel_cotisation', 'section_cotisation', 'section', 'ob_user_assignment', 'ob_group', 'ob_document_template', 'ob_document_model'] as $table) {
         Schema::dropIfExists($table);
     }
 });
@@ -99,7 +101,8 @@ test('without direct debit the SEPA paragraph is left out, and the first payment
 });
 
 test('an edited template is used as saved', function () {
-    DB::table('ob_document_template')->where('key', MemberLetterService::TEMPLATE)->update(['body_html' => '<p>Bonjour ##membre.prenom##, cotisation ##cotisation.montant## €.</p>']);
+    // The organisation's model of the unified editor (#118).
+    DB::table('ob_document_model')->where('type', MemberLetterService::TEMPLATE)->where('section_id', 0)->update(['body_html' => '<p>Bonjour ##membre.prenom##, cotisation ##cotisation.montant## €.</p>']);
 
     expect(app(MemberLetterService::class)->body(1))->toBe('<p>Bonjour Sophie, cotisation 120,00 €.</p>');
 });

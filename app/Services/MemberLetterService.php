@@ -102,7 +102,8 @@ class MemberLetterService
         if ($tags === null) {
             return null;
         }
-        $template = (string) DB::table('ob_document_template')->where('key', self::TEMPLATE)->value('body_html');
+        $section = (int) DB::table('pompier')->where('P_ID', $personId)->value('P_SECTION');
+        $template = (string) app(DocumentModelService::class)->resolve(self::TEMPLATE, $section)->body_html;
 
         return TemplateRenderer::render($template, $tags + ['signature' => '##signature##'], [], true);
     }

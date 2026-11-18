@@ -108,6 +108,8 @@ export const MIGRATED: [string, string, string][] = [
     ['ref-equipment-type', '/admin/references/equipment-type', personas.superadmin],
     ['ref-consumable-type', '/admin/references/consumable-type', personas.superadmin],
     ['admin-templates', '/admin/document-templates', personas.superadmin],
+    ['document-model-edit', '/admin/document-templates?section=0&modal=edit&item=convention_dps', personas.superadmin],
+    ['document-model-letterhead', '/admin/document-templates?section=911&modal=edit&item=letterhead', personas.superadmin],
     ['admin-notifications', '/admin/notifications', personas.superadmin],
     ['admin-security', '/admin/security', personas.superadmin],
     ['admin-permissions', '/admin/permissions', personas.superadmin],

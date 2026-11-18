@@ -9,6 +9,7 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/js/ob-geolocation.js',
                 'resources/js/ob-notification-editor.js',
+                'resources/js/ob-document-editor.js',
                 'resources/js/ob-message-compose.js',
                 'resources/js/ob-alert.js',
                 'resources/js/ob-pdf-billing.js',

@@ -63,9 +63,10 @@ class ConventionService
         return $event->TE_CODE === 'FOR' ? 'convention_formation' : 'convention_dps';
     }
 
-    public function template(string $key): ?stdClass
+    /** The section's model of the convention (unified editor, #118): name and body_html. */
+    public function template(string $key, int $sectionId = 0): ?stdClass
     {
-        return DB::table('ob_document_template')->where('key', $key)->first();
+        return app(DocumentModelService::class)->resolve($key, $sectionId);
     }
 
     /** The saved copy of the activity, if any. */
@@ -88,7 +89,7 @@ class ConventionService
      */
     public function fill(stdClass $event, ?string $text = null): string
     {
-        $template = $text ?? (string) ($this->template($this->templateKey($event))->body_html ?? '');
+        $template = $text ?? (string) ($this->template($this->templateKey($event), (int) $event->S_ID)->body_html ?? '');
         [$tags, $lists] = $this->tags($event);
 
         return TemplateRenderer::render($template, $tags + ['signature' => '##signature##'], $lists, true);

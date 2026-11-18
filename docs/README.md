@@ -26,7 +26,7 @@ short rules and doc-maintenance checklist, which points here for details.
 | [backup-and-restore.md](admin/backup-and-restore.md)     | DB + uploads backups, off-site mirror, scheduler, restore & restore drill      |
 | [sms.md](admin/sms.md)                                   | Provider-agnostic SMS layer, SMSGateway.me setup, adding a provider            |
 | [notifications.md](admin/notifications.md)               | E-mail notifications: templates and tags, recipients, layout, mail queue      |
-| [document-templates.md](admin/document-templates.md)     | Activity conventions (templates, tags, PDF) and diplomas (layout, printing)   |
+| [document-templates.md](admin/document-templates.md)     | One editor for printed documents (models per section, PDF), conventions, diplomas |
 | [geolocation.md](admin/geolocation.md)                   | Map sources + map proxy cache, `maps:prefetch`, Nominatim geocoding, `geo:geocode`, postal codes |
 | [gdpr.md](admin/gdpr.md)                                 | Processing register, data export, anonymisation, retention purge (`gdpr:purge`) |
 | [observability.md](admin/observability.md)               | Structured logging, error tracking, `/health` endpoint, performance monitoring |

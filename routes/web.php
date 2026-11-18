@@ -380,10 +380,11 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{qualification}/background', 'backgroundDestroy')->whereNumber('qualification')->name('.background.destroy');
     });
     Route::get('/admin/document-templates/diplomas/{qualification}/background', [DiplomaController::class, 'background'])->whereNumber('qualification')->name('admin.diplomas.background')->middleware('permission:0');
+    // One editor for every printed document (#118): ?section=<id>&modal=edit&item=<type> on the list.
     Route::middleware('permission:14')->prefix('/admin/document-templates')->name('admin.document-templates.')->controller(DocumentTemplateController::class)->group(function (): void {
-        Route::get('/{key}', 'edit')->name('edit');
-        Route::put('/{key}', 'update')->name('update');
-        Route::post('/{key}/reset', 'reset')->name('reset');
+        Route::put('/{type}', 'update')->where('type', '[a-z0-9_:-]+')->name('update');
+        Route::post('/{type}/reset', 'reset')->where('type', '[a-z0-9_:-]+')->name('reset');
+        Route::get('/{type}/preview', 'preview')->where('type', '[a-z0-9_:-]+')->name('preview');
     });
     Route::get('/admin/notifications', TabbedPageController::class)->name('admin.notifications')->middleware('permission:14'); // tabs: routes/redirects.php
     // Notification engine (#116): notifications, templates, layout, mail queue (forms: ?modal=add|edit of their tab).

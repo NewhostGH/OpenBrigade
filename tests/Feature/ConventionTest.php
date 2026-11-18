@@ -71,6 +71,8 @@ beforeEach(function () {
     Schema::create('ob_group', fn ($t) => [$t->integer('id'), $t->string('name'), $t->string('kind'), $t->integer('ordering')->default(0)]);
     Schema::create('ob_user_assignment', fn ($t) => [$t->integer('person_id'), $t->integer('section_id'), $t->integer('group_id')]);
     (require database_path('migrations/2026_11_01_000500_create_document_templates.php'))->up();
+    (require database_path('migrations/2026_11_18_000200_create_ob_document_model.php'))->up();
+    (require database_path('migrations/2026_11_18_000300_copy_document_templates_to_models.php'))->up();
 
     DB::table('type_evenement')->insert([
         ['TE_CODE' => 'SPO', 'TE_LIBELLE' => 'Sport', 'CONVENTION' => 1],
@@ -103,6 +105,7 @@ beforeEach(function () {
 
 afterEach(function () {
     (require database_path('migrations/2026_11_01_000500_create_document_templates.php'))->down();
+    (require database_path('migrations/2026_11_18_000200_create_ob_document_model.php'))->down();
     foreach (['evenement', 'type_evenement', 'section', 'company', 'evenement_horaire', 'pompier', 'evenement_participation', 'type_participation', 'poste',
         'type_formation', 'evenement_facturation', 'evenement_vehicule', 'vehicule', 'type_vehicule', 'evenement_chef', 'ob_group', 'ob_user_assignment'] as $table) {
         Schema::dropIfExists($table);

@@ -23,7 +23,7 @@ return [
         'name', 'namesakes', 'network', 'news', 'notice', 'notifications', 'operations', 'options', 'org', 'organization',
         'other', 'overrides', 'overview', 'participants', 'participation', 'password', 'passwords', 'path', 'payment', 'pdf',
         'permissions', 'personnel', 'photo', 'photos', 'pick', 'placeholder', 'planning', 'plugins', 'policy', 'position',
-        'postal', 'preferences', 'print', 'programme', 'proxy', 'qr', 'qualification', 'qualifications', 'queue', 'reception',
+        'postal', 'preferences', 'preview', 'print', 'programme', 'proxy', 'qr', 'qualification', 'qualifications', 'queue', 'reception',
         'centre', 'centres', 'receipts', 'recipients', 'record', 'recovery', 'references', 'registries', 'reinforcement', 'reinforcements',
         'replacement', 'replacements', 'report', 'reports', 'request', 'reset', 'rest', 'restrictions', 'results', 'rib', 'role',
         'roles', 'rooms', 'roster', 'scan', 'schedule', 'search', 'searches', 'secret', 'section', 'sections', 'security',

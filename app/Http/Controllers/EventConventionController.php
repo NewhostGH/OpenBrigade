@@ -55,7 +55,7 @@ class EventConventionController extends Controller
             'event' => $event,
             'body' => $this->conventions->body($event),
             'saved' => $this->conventions->saved($code),
-            'templateName' => $this->conventions->template($key)->name ?? $key,
+            'templateName' => $this->conventions->template($key, (int) $event->S_ID)->name ?? $key,
             'hasSignature' => $this->conventions->hasSignature((int) $event->S_ID),
         ]);
     }
