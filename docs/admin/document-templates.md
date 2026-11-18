@@ -20,6 +20,12 @@ or the built-in one. « Modifier » opens the editor (`?modal=edit&item=<type>`)
 | Éléments placés | short texts at a fixed x / y (mm) of the first page, dragged on a page drawn to scale |
 | Image de fond | PNG or JPEG stretched over the page (`storage/app/private/document-models/{id}/`) |
 
+- **Papier à en-tête** (`letterhead`) replaces Organisation ▸ section ▸ Personnalisation's PDF
+  page and margins: its background (an image, or the first page of a PDF; the built-in one is
+  `public/pdf/pdf_page.pdf`), header, footer and margins frame every document drawn on it. The
+  browser-drawn PDFs (attestations, expense notes, billing, member file) get it as a one-page PDF
+  from `/organization/sections/{id}/letterhead` and its margins from `letterheadConfig()`.
+  Sections that had their own PDF page or margins got a letterhead model with them.
 - Saving from a section creates its own model; « Revenir au modèle hérité » deletes it.
 - « Aperçu PDF » draws the model on the server (tags left as they are).
 - Stored in `ob_document_model` (type, section, page, header, body, footer, items, background);

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Personnel;
 use App\Models\Section;
+use App\Support\Documents\DocumentTypes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -239,20 +240,18 @@ class PersonnelExportService
      */
     public function letterheadConfig(?Section $section): array
     {
-        $url = asset('pdf/pdf_page.pdf');
-        $file = basename(trim((string) $section?->S_PDF_PAGE));
-
-        if ($section && $file !== ''
-            && Storage::disk('local')->exists("sections/{$section->S_ID}/pdf/{$file}")) {
-            $url = route('organization.sections.letterhead', $section->S_ID);
-        }
+        // The section's « Papier à en-tête » model (unified editor, #118), drawn as a one-page PDF
+        // the browser generators put under their text; else the generic page.
+        $sid = (int) ($section->S_ID ?? 0);
+        $model = app(DocumentModelService::class)->resolve(DocumentTypes::LETTERHEAD, $sid);
+        $m = $model->page['margins'];
 
         return [
-            'pdf_url' => $url,
-            'marge_top' => (float) ($section->S_PDF_MARGE_TOP ?? 15) ?: 15,
-            'marge_left' => (float) ($section->S_PDF_MARGE_LEFT ?? 15) ?: 15,
-            'texte_top' => (float) ($section->S_PDF_TEXTE_TOP ?? 40) ?: 40,
-            'texte_bottom' => (float) ($section->S_PDF_TEXTE_BOTTOM ?? 25) ?: 25,
+            'pdf_url' => $model->id ? route('organization.sections.letterhead', $sid) : asset('pdf/pdf_page.pdf'),
+            'marge_top' => 15.0,
+            'marge_left' => (float) $m['left'],
+            'texte_top' => (float) $m['top'],
+            'texte_bottom' => (float) $m['bottom'],
         ];
     }
 

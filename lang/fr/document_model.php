@@ -36,7 +36,7 @@ return [
     'item_text' => 'Texte (balises ##…## acceptées)',
     'item_remove' => 'Retirer l’élément',
     'background' => 'Image de fond',
-    'background_help' => 'PNG ou JPEG, étirée sur toute la page (4 Mo au plus).',
+    'background_help' => 'Image PNG ou JPEG, ou première page d’un PDF, étirée sur toute la page (5 Mo au plus).',
     'background_remove' => 'Retirer l’image actuelle (:file)',
     'saved' => 'Modèle enregistré.',
     'reset' => 'Revenir au modèle hérité',

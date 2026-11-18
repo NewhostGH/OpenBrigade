@@ -139,17 +139,12 @@ return [
     // Personnalisation tab: card titles
     'card_letterhead' => 'Papier à entête',
     'card_badge' => 'Badge',
+    'letterhead_moved' => 'Le papier à en-tête se règle dans Administration ▸ Modèles de documents, avec les autres documents imprimés : image ou PDF de fond, marges, en-tête et pied de page.',
+    'letterhead_edit' => 'Modifier le papier à en-tête',
     'card_lock' => 'Interdire les modifications sur les activités terminées',
     'card_default_texts' => 'Textes par défaut pour devis et factures',
     'card_president_sig' => 'Image de la signature du président',
     // Personnalisation tab: labels
-    'label_pdf_model' => 'Modèle (.PDF)',
-    'label_reset_letterhead' => 'Modèle par défaut',
-    'label_default_model' => 'Modèle par défaut utilisé (pdf_page.pdf)',
-    'label_margin_top' => 'Marge haut (mm)',
-    'label_margin_lr' => 'Marge gauche/droite (mm)',
-    'label_text_top' => 'Début zone de texte (mm)',
-    'label_text_bottom' => 'Fin zone de texte (mm)',
     'label_badge_bg' => 'Image de fond du badge',
     'label_reset_badge' => 'Image par défaut',
     'label_no_badge_bg' => 'Aucune image de fond (dessin par défaut)',
@@ -157,7 +152,6 @@ return [
     'lock_never' => 'Jamais',
     'lock_after_days' => 'Après x jours',
     'lock_days_after' => 'jours après la fin',
-    'confirm_reset_lh' => 'Réinitialiser le papier à entête ? Le modèle par défaut sera utilisé.',
     'confirm_reset_badge' => 'Réinitialiser l\'image de fond du badge ?',
     // Default texts: field labels
     'label_pdf_signature' => 'Signature des documents',

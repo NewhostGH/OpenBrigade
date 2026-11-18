@@ -20,6 +20,7 @@ _Changes landing after 6.0.0 are listed here._
 ### Added
 
 - Modèles de documents: one editor for printed documents (#118). Each document can have a model per section (else the parent section's, then the organisation's), with page format and margins, a header and footer on every page, the text, texts placed at a fixed spot and a background image; « Aperçu PDF » shows the result. Starts with the letterhead, the conventions and the new-member letter.
+- Papier à en-tête: set in Modèles de documents (background image or PDF, margins, header and footer) instead of the section's Personnalisation tab; existing letterheads and margins were carried over, and every PDF drawn on the letterhead uses it.
 - Locate a member on request (#122): from the member file, a manager asks for the member's position for a period; the member gets an SMS or e-mail to install OwnTracks and accept, then the app's setup (button, QR code). Positions show on the members map for 24 hours; the member can withdraw at any time from the link or Mon compte ▸ Position, and the app is then told to stop.
 - Remplacements: the status column shows rubber stamps (Validé, Refusé, Accepté, En attente), and a manager opens the list on « Ma section » instead of an empty « Mine ».
 - Compétences: the list sits on a ring-binder sheet, and the expiry column shows an « Expirée » or « À renouveler » stamp.

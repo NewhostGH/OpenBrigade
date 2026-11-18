@@ -50,7 +50,6 @@ beforeEach(function () {
         $t->timestamps();
     });
     DefaultDocumentTemplates::install();
-    (require database_path('migrations/2026_11_18_000200_create_ob_document_model.php'))->up();
     (require database_path('migrations/2026_11_18_000300_copy_document_templates_to_models.php'))->up();
 
     DB::table('section')->insert([['S_ID' => 1, 'S_PARENT' => 0, 'S_DESCRIPTION' => 'Fédération', 'S_CITY' => 'Lyon'], ['S_ID' => 10, 'S_PARENT' => 1, 'S_DESCRIPTION' => 'Antenne de Valence', 'S_CITY' => 'Valence']]);

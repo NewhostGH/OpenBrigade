@@ -1,8 +1,12 @@
 <?php
 
+use App\Models\Section;
 use App\Services\DocumentModelService;
+use App\Services\PdfService;
+use App\Services\PersonnelExportService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 
 /*
  * Unified document editor (#118): a model per type and section, inherited from the parent
@@ -16,7 +20,6 @@ beforeEach(function () {
         $t->string('S_CODE');
         $t->string('S_DESCRIPTION')->nullable();
     });
-    (require database_path('migrations/2026_11_18_000200_create_ob_document_model.php'))->up();
     DB::table('section')->insert([
         ['S_ID' => 10, 'S_PARENT' => 0, 'S_CODE' => 'D26', 'S_DESCRIPTION' => 'Drôme'],
         ['S_ID' => 11, 'S_PARENT' => 10, 'S_CODE' => 'D26-VAL', 'S_DESCRIPTION' => 'Valence'],
@@ -73,4 +76,31 @@ test('the PDF carries the body over pages, with the tags filled in', function ()
 
     expect($pdf)->toStartWith('%PDF')
         ->and(preg_match_all('/\/Type\s*\/Page[^s]/', $pdf))->toBeGreaterThan(1);
+});
+
+test('a PDF background (an old letterhead) is drawn under every page', function () {
+    $models = app(DocumentModelService::class);
+    $page = ['format' => 'A4', 'orientation' => 'P', 'margins' => ['top' => 35, 'right' => 15, 'bottom' => 25, 'left' => 20]];
+    $id = $models->save('letterhead', 11, ['name' => 'En-tête', 'page' => $page], 1);
+    $background = app(PdfService::class)->html('<p>FOND</p>', ['paper' => false]);
+    Storage::disk('local')->put("document-models/{$id}/background.pdf", $background);
+    DB::table('ob_document_model')->where('id', $id)->update(['background' => 'background.pdf']);
+    $models->save('convention_dps', 0, ['name' => 'Convention', 'page' => $page, 'body_html' => str_repeat('<p>Texte</p>', 120)], 1);
+
+    $pdf = $models->pdf('convention_dps', 11);
+
+    expect($pdf)->toStartWith('%PDF')
+        ->and(substr_count($pdf, '/Subtype /Form'))->toBeGreaterThanOrEqual(1);
+    Storage::disk('local')->deleteDirectory("document-models/{$id}");
+});
+
+test('the browser PDFs get the section\'s letterhead model and its margins', function () {
+    $models = app(DocumentModelService::class);
+    $models->save('letterhead', 11, ['name' => 'En-tête', 'page' => ['format' => 'A4', 'orientation' => 'P', 'margins' => ['top' => 50, 'right' => 18, 'bottom' => 30, 'left' => 18]]], 1);
+    $section = new Section(['S_ID' => 11]);
+    $section->S_ID = 11;
+
+    expect(app(PersonnelExportService::class)->letterheadConfig($section))->toMatchArray([
+        'pdf_url' => route('organization.sections.letterhead', 11), 'marge_left' => 18.0, 'texte_top' => 50.0, 'texte_bottom' => 30.0,
+    ])->and(app(PersonnelExportService::class)->letterheadConfig(null)['pdf_url'])->toEndWith('pdf/pdf_page.pdf');
 });

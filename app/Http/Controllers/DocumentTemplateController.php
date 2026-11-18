@@ -92,7 +92,7 @@ class DocumentTemplateController extends Controller
             'footer_html' => ['nullable', 'string', 'max:50000'],
             'items' => ['nullable', 'string', 'max:100000'],
             'letterhead' => ['nullable', 'boolean'],
-            'background' => ['nullable', 'image', 'max:4096'],
+            'background' => ['nullable', 'file', 'mimes:png,jpg,jpeg,pdf', 'max:5120'],
             'background_remove' => ['nullable', 'boolean'],
         ]);
         $id = $this->models->save($type, $section, [

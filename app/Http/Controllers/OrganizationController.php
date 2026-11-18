@@ -6,12 +6,14 @@ use App\Http\Controllers\Concerns\FormModals;
 use App\Models\Section;
 use App\Models\SectionStopEvenement;
 use App\Models\User;
+use App\Services\DocumentModelService;
 use App\Services\GeocodingService;
 use App\Services\OrganizationService;
 use App\Services\SectionRoleService;
 use App\Services\SectionScopeService;
 use App\Services\UploadSecurityService;
 use App\Support\Audit;
+use App\Support\Documents\DocumentTypes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -452,22 +454,17 @@ class OrganizationController extends Controller
     public function updatePersonalisation(Request $request, Section $section): RedirectResponse
     {
         $data = $request->validate([
-            'S_PDF_MARGE_TOP' => ['nullable', 'numeric', 'min:0', 'max:999'],
-            'S_PDF_MARGE_LEFT' => ['nullable', 'numeric', 'min:0', 'max:999'],
-            'S_PDF_TEXTE_TOP' => ['nullable', 'numeric', 'min:0', 'max:9999'],
-            'S_PDF_TEXTE_BOTTOM' => ['nullable', 'numeric', 'min:0', 'max:9999'],
             'NB_DAYS_BEFORE_BLOCK' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'S_PDF_SIGNATURE' => ['nullable', 'string'],
             'S_DEVIS_DEBUT' => ['nullable', 'string'],
             'S_DEVIS_FIN' => ['nullable', 'string'],
             'S_FACTURE_DEBUT' => ['nullable', 'string'],
             'S_FACTURE_FIN' => ['nullable', 'string'],
-            'S_PDF_PAGE' => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
             'S_PDF_BADGE' => ['nullable', 'file', 'mimes:jpg,jpeg,png,gif', 'max:2048'],
             'S_IMAGE_SIGNATURE' => ['nullable', 'file', 'mimes:jpg,jpeg,png,gif', 'max:2048'],
         ]);
 
-        foreach (['S_PDF_PAGE' => 'pdf', 'S_PDF_BADGE' => 'images', 'S_IMAGE_SIGNATURE' => 'images'] as $field => $subDir) {
+        foreach (['S_PDF_BADGE' => 'images', 'S_IMAGE_SIGNATURE' => 'images'] as $field => $subDir) {
             if ($request->hasFile($field)) {
                 $path = $request->file($field)->store("sections/{$section->S_ID}/{$subDir}", 'local');
                 $data[$field] = basename($path);
@@ -489,15 +486,14 @@ class OrganizationController extends Controller
 
     // ── Section PDF assets (letterhead / badge, used by client-side pdf-lib) ──
 
-    public function sectionLetterhead(Section $section)
+    /** The section's letterhead model as a one-page PDF (#118), put under the browser-drawn PDFs. */
+    public function sectionLetterhead(Section $section, DocumentModelService $models)
     {
-        $file = basename(trim((string) $section->S_PDF_PAGE));
-        abort_if($file === '', 404);
+        $model = $models->resolve(DocumentTypes::LETTERHEAD, (int) $section->S_ID);
+        abort_unless((bool) $model->id, 404);
+        $model->body_html = '';
 
-        $path = Storage::disk('local')->path("sections/{$section->S_ID}/pdf/{$file}");
-        abort_unless(file_exists($path), 404);
-
-        return response()->file($path, ['Content-Type' => 'application/pdf']);
+        return response($models->render($model, (int) $section->S_ID), 200, ['Content-Type' => 'application/pdf', 'Cache-Control' => 'private, max-age=300']);
     }
 
     /** "Signature" image of the section, stamped on its attestations. */
@@ -527,19 +523,6 @@ class OrganizationController extends Controller
      * Remove the section's custom letterhead so PDFs fall back to the
      * generic public/pdf/pdf_page.pdf template.
      */
-    public function resetLetterhead(Section $section): RedirectResponse
-    {
-        $file = basename(trim((string) $section->S_PDF_PAGE));
-        if ($file !== '') {
-            Storage::disk('local')->delete("sections/{$section->S_ID}/pdf/{$file}");
-        }
-
-        $section->update(['S_PDF_PAGE' => '']);
-
-        return redirect()->route('organization.sections.show', [$section->S_ID, 'tab' => 'customization'])
-            ->with('success', 'Papier à entête réinitialisé. Le modèle par défaut sera utilisé.');
-    }
-
     public function resetBadge(Section $section): RedirectResponse
     {
         $file = basename(trim((string) $section->S_PDF_BADGE));

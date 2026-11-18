@@ -6,6 +6,7 @@ use App\Support\Audit;
 use App\Support\Documents\DocumentTypes;
 use App\Support\Notifications\EmailHtmlSanitizer;
 use App\Support\Notifications\TemplateRenderer;
+use Com\Tecnick\Pdf\Import\PageTemplateInterface;
 use Com\Tecnick\Pdf\Tcpdf;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -106,8 +107,14 @@ class DocumentModelService
         DB::table('ob_document_model')->where('id', $id)->update(['background' => null, 'updated_at' => now()]);
     }
 
+    /** The model's background file (image or PDF); the built-in letterhead is public/pdf/pdf_page.pdf. */
     public function backgroundPath(stdClass $model): ?string
     {
+        if (! $model->id) {
+            $default = public_path('pdf/pdf_page.pdf');
+
+            return $model->type === DocumentTypes::LETTERHEAD && is_file($default) ? $default : null;
+        }
         $path = $model->background ? "document-models/{$model->id}/".basename((string) $model->background) : null;
 
         return $path !== null && Storage::disk('local')->exists($path) ? Storage::disk('local')->path($path) : null;
@@ -141,10 +148,18 @@ class DocumentModelService
         $pdf = $this->open($title, $page, $w, $h);
         $pdf->addHTMLCell(html: $fill($model->body_html), posx: (float) $m['left'], posy: (float) $m['top'], width: $w - $m['left'] - $m['right']);
 
+        $layers = array_values(array_filter([$letterhead, $model]));
+        $templates = array_map(fn (stdClass $layer) => $this->importedBackground($pdf, $layer), $layers);
         foreach (array_keys($pdf->page->getPages()) as $index => $pid) {
+            $stack = $this->popAll($pdf, $pid);
+            $pdf->page->setCurrentPage($pid);
             $under = '';
-            foreach (array_filter([$letterhead, $model]) as $layer) {
-                $under .= $this->background($pdf, $layer, $w, $h);
+            foreach ($layers as $i => $layer) {
+                if ($templates[$i] !== null) {
+                    $pdf->useImportedPage($templates[$i], 0, 0, $w, $h, ['keepAspectRatio' => false]);
+                } else {
+                    $under .= $this->background($pdf, $layer, $w, $h);
+                }
                 $under .= $this->band($pdf, $fill($layer->header_html), (float) $layer->page['margins']['left'], 5, $w - $layer->page['margins']['left'] - $layer->page['margins']['right']);
                 $under .= $this->band($pdf, $fill($layer->footer_html), (float) $layer->page['margins']['left'], $h - (float) $layer->page['margins']['bottom'] + 3, $w - $layer->page['margins']['left'] - $layer->page['margins']['right']);
             }
@@ -153,7 +168,12 @@ class DocumentModelService
                     $under .= $this->band($pdf, $fill((string) ($item['html'] ?? '')), (float) $item['x'], (float) $item['y'], (float) $item['w']);
                 }
             }
-            $this->underlay($pdf, $pid, $under);
+            if ($under !== '') {
+                $pdf->page->addContent($under, $pid);
+            }
+            foreach (array_reverse($stack) as $part) {
+                $pdf->page->addContent($part, $pid);
+            }
         }
 
         return $pdf->getOutPDFString();
@@ -254,10 +274,24 @@ class DocumentModelService
         return $pdf;
     }
 
+    /** A PDF background (first page), imported once for every page; null for an image or none. */
+    private function importedBackground(Tcpdf $pdf, stdClass $model): ?PageTemplateInterface
+    {
+        $path = $this->backgroundPath($model);
+        if ($path === null || strtolower(pathinfo($path, PATHINFO_EXTENSION)) !== 'pdf') {
+            return null;
+        }
+        try {
+            return $pdf->importPage($pdf->setImportSourceData((string) file_get_contents($path)), 1);
+        } catch (\Throwable) {
+            return null; // unreadable PDF: no background rather than no document
+        }
+    }
+
     private function background(Tcpdf $pdf, stdClass $model, float $w, float $h): string
     {
-        $path = $model->id ? $this->backgroundPath($model) : null;
-        if ($path === null) {
+        $path = $this->backgroundPath($model);
+        if ($path === null || strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'pdf') {
             return '';
         }
         $iid = $pdf->image->add($path);
@@ -270,12 +304,9 @@ class DocumentModelService
         return trim(strip_tags($html, '<img>')) === '' ? '' : $pdf->getHTMLCell(html: $html, posx: $x, posy: $y, width: $width);
     }
 
-    /** Put $content under what the page already holds (the body is drawn first). */
-    private function underlay(Tcpdf $pdf, int $pid, string $content): void
+    /** @return list<string> the page's content, taken off so that backgrounds go under it */
+    private function popAll(Tcpdf $pdf, int $pid): array
     {
-        if ($content === '') {
-            return;
-        }
         $stack = [];
         while (true) {
             try {
@@ -284,9 +315,7 @@ class DocumentModelService
                 break;
             }
         }
-        $pdf->page->addContent($content, $pid);
-        foreach (array_reverse($stack) as $part) {
-            $pdf->page->addContent($part, $pid);
-        }
+
+        return $stack;
     }
 }

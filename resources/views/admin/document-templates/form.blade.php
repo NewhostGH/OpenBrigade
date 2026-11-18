@@ -87,7 +87,7 @@
                 </div>
             @endif
             <label class="visually-hidden" for="dmBackground">{{ __('document_model.background') }}</label>
-            <input type="file" id="dmBackground" name="background" accept="image/png,image/jpeg" class="form-control form-control-sm" style="max-width:420px;">
+            <input type="file" id="dmBackground" name="background" accept="image/png,image/jpeg,application/pdf" class="form-control form-control-sm" style="max-width:420px;">
         </div>
 
         <div class="col-xl-4">
