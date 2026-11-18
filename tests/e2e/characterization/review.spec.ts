@@ -27,19 +27,19 @@ type Link = { href: string; group: string; own?: boolean };
  */
 type Extra = { slug: string; login: keyof typeof personas; url: string; click?: string; row?: boolean; shoot?: string; at?: string; kind: string; parent: string; label: string };
 const EXTRAS: Extra[] = [
-    { slug: 'dashboard--edit', login: 'chefCentre', url: '/dashboard', click: '#ob-dash-edit-toggle', at: '/dashboard?mode=edit', kind: 'tab', parent: 'dashboard', label: 'Mode modification' },
+    { slug: 'dashboard--edit', login: 'chefCentre', url: '/dashboard', click: '#ob-dash-edit-toggle', kind: 'tab', parent: 'dashboard', label: 'Mode modification' },
     { slug: 'personnel-credentials', login: 'superadmin', url: '/personnel/9005/send-credentials', kind: 'page', parent: 'personnel-show', label: 'Identifiants' },
     { slug: 'timesheet-team', login: 'chefCentre', url: '/planning/timesheet?view=team', kind: 'page', parent: 'timesheet', label: 'Mon équipe' },
     { slug: 'chat-general', login: 'superadmin', url: '/communication/chat?room=all', kind: 'page', parent: 'chat', label: 'Salon général' },
-    { slug: 'documents-open', login: 'superadmin', url: '/documents', click: '[data-cab-toggle]', at: '/documents?drawer=open', kind: 'tab', parent: 'documents', label: 'Dossiers ouverts' },
+    { slug: 'documents-open', login: 'superadmin', url: '/documents', click: '[data-cab-toggle]', kind: 'tab', parent: 'documents', label: 'Dossiers ouverts' },
     { slug: 'dues-sepa', login: 'superadmin', url: '/personnel/dues/sepa', kind: 'page', parent: 'dues', label: 'SEPA' },
     { slug: 'company-show', login: 'superadmin', url: '/clients/companies', row: true, kind: 'page', parent: 'companies', label: 'Fiche client' },
     { slug: 'section-show', login: 'superadmin', url: '/organization/sections/911', kind: 'page', parent: 'sections', label: 'Fiche section' },
     { slug: 'annual-report-activities', login: 'superadmin', url: '/statistics/annual-report?tab=activities', kind: 'tab', parent: 'annual-report', label: 'Activités' },
     { slug: 'annual-report-training', login: 'superadmin', url: '/statistics/annual-report?tab=training', kind: 'tab', parent: 'annual-report', label: 'Formations' },
-    { slug: 'reports-drawer', login: 'superadmin', url: '/statistics/reports', click: '[data-cab-toggle]', at: '/statistics/reports?drawer=open', kind: 'tab', parent: 'reports', label: 'Tiroir ouvert' },
+    { slug: 'reports-drawer', login: 'superadmin', url: '/statistics/reports', click: '[data-cab-toggle]', kind: 'tab', parent: 'reports', label: 'Tiroir ouvert' },
     { slug: 'reports-open', login: 'superadmin', url: '/statistics/reports', click: '.ob-rfolder-open', kind: 'page', parent: 'reports', label: 'Rapport ouvert' },
-    { slug: 'calendar-list', login: 'chefCentre', url: '/planning/calendar?view=me', click: '.fc-listMonth-button', at: '/planning/calendar?view=me&mode=list', kind: 'tab', parent: 'planning-calendar', label: 'Mode liste' },
+    { slug: 'calendar-list', login: 'chefCentre', url: '/planning/calendar?view=me', click: '.fc-listMonth-button', kind: 'tab', parent: 'planning-calendar', label: 'Mode liste' },
 ];
 
 /** Pages of the page gate this persona owns (desk documents, reference tables…): explored too, they are not all in the menu. */

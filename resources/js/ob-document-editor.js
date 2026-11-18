@@ -1,5 +1,6 @@
 // Unified document editor (#118): placed items of a model, dragged on a page drawn to scale.
-// The items live as JSON in the hidden [data-dm-items] field: {kind, x, y, w, html} in mm.
+// The items live as JSON in the hidden [data-dm-items] field: {kind, x, y, w, h, html} in mm;
+// kind is text, or on a member card photo / qr.
 
 const SIZES = { A4: [210, 297], A5: [148, 210], ID1: [54, 85.6] };
 const SCALE_WIDTH = 220; // px of the page preview
@@ -42,6 +43,7 @@ function mount(form) {
             el.className = 'ob-dm-item';
             el.textContent = String(index + 1);
             Object.assign(el.style, { left: `${item.x * k}px`, top: `${item.y * k}px`, width: `${Math.max(item.w * k, 14)}px` });
+            if (item.kind !== 'text' && item.h) el.style.height = `${Math.max(item.h * k, 14)}px`;
             el.addEventListener('pointerdown', (event) => drag(event, index, k));
             page.append(el);
         });
@@ -83,7 +85,18 @@ function mount(form) {
             number.className = 'badge text-bg-secondary';
             number.textContent = String(index + 1);
             row.append(number);
-            [['x', 'X (mm)'], ['y', 'Y (mm)'], ['w', t('dmWidth') || 'L (mm)']].forEach(([key, label]) => {
+            const kindLabel = document.createElement('label');
+            kindLabel.className = 'small';
+            kindLabel.textContent = t('dmKind');
+            const kind = document.createElement('select');
+            kind.className = 'form-select form-select-sm';
+            [['text', t('dmKindText')], ['photo', t('dmKindPhoto')], ['qr', t('dmKindQr')]].forEach(([value, label]) => {
+                kind.append(Object.assign(document.createElement('option'), { value, textContent: label, selected: (item.kind || 'text') === value }));
+            });
+            kind.addEventListener('change', () => { items[index].kind = kind.value; if (kind.value !== 'text' && !items[index].h) items[index].h = items[index].w; save(); drawAll(); });
+            kindLabel.append(kind);
+            row.append(kindLabel);
+            [['x', 'X (mm)'], ['y', 'Y (mm)'], ['w', t('dmWidth') || 'L (mm)'], ...(item.kind && item.kind !== 'text' ? [['h', t('dmHeight') || 'H (mm)']] : [])].forEach(([key, label]) => {
                 const wrap = document.createElement('label');
                 wrap.className = 'small';
                 wrap.textContent = label;
@@ -101,6 +114,7 @@ function mount(form) {
             });
             const textLabel = document.createElement('label');
             textLabel.className = 'small flex-grow-1';
+            textLabel.hidden = (item.kind || 'text') !== 'text';
             textLabel.textContent = t('dmText');
             const text = document.createElement('input');
             text.type = 'text';
@@ -127,7 +141,7 @@ function mount(form) {
     }
 
     form.querySelector('[data-dm-add]')?.addEventListener('click', () => {
-        items.push({ kind: 'text', x: 20, y: 20, w: 60, html: '' });
+        items.push({ kind: 'text', x: 20, y: 20, w: 60, h: 0, html: '' });
         save();
         drawAll();
     });

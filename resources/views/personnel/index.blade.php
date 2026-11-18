@@ -80,10 +80,11 @@ document.addEventListener('DOMContentLoaded', function () {
         form.dataset.exportEmailsUrl   = @json(route('personnel.export.emails'));
         form.dataset.composeUrl        = @json(route('communication.compose'));
         form.dataset.exportContactsUrl = @json(route('personnel.export.contacts'));
+        form.dataset.badgesUrl         = @json(route('personnel.badges'));
         form.dataset.selectOne         = @json(__('personnel.select_one'));
         form.dataset.selectOneEmail    = @json(__('personnel.select_one_email'));
     }
 });
 </script>
-@vite(['resources/js/ob-personnel-index.js', 'resources/js/ob-pdf-personnel.js'])
+@vite(['resources/js/ob-personnel-index.js'])
 @endpush

@@ -38,12 +38,14 @@ use App\Services\Auth\SecurityTabService;
 use App\Services\CompetenceHierarchyService;
 use App\Services\CustomFieldService;
 use App\Services\DiplomaService;
+use App\Services\DocumentModelService;
 use App\Services\FeatureService;
 use App\Services\GeocodingService;
 use App\Services\ListSearch\Lists\PersonnelList;
 use App\Services\ListSearch\Lists\QualificationList;
 use App\Services\LocationShareService;
 use App\Services\NotificationSubscriptionService;
+use App\Services\PdfService;
 use App\Services\PermissionResolver;
 use App\Services\PersonnelExportService;
 use App\Services\PreferenceService;
@@ -56,7 +58,6 @@ use App\Support\Audit;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -1598,32 +1599,31 @@ class PersonnelController extends Controller
         return $out;
     }
 
-    public function cardData(Personnel $personnel)
+    /** The member card as a server PDF (badge model of the member's section, #118). */
+    public function card(Personnel $personnel, DocumentModelService $models, PdfService $pdf): Response
     {
         abort_unless($this->mayPrintCard((int) $personnel->P_ID, (int) $personnel->P_SECTION), 403);
         $personnel->load('section');
+        $bytes = $models->renderCards([(new PersonnelExportService)->cardRecord($personnel)], 'cards', __('personnel.export_carte'));
 
-        return response()->json((new PersonnelExportService)->cardData($personnel));
+        return $pdf->download($bytes, 'carte-'.Str::slug((string) $personnel->P_NOM).'.pdf');
     }
 
     /**
-     * Personnel ▸ Badges (#10, legacy pdf.php?pdf=badge): card data of the
-     * selected members of the sections the user sees, for ob-pdf-personnel.js.
+     * Personnel ▸ Badges (#10, legacy pdf.php?pdf=badge): the cards of the selected members of
+     * the sections the user sees, as a server PDF: ten to an A4 sheet, or one per page (#118).
      */
-    public function badgesData(Request $request): JsonResponse
+    public function badges(Request $request, DocumentModelService $models, PdfService $pdf): Response
     {
         $ids = collect((array) $request->input('ids', []))->map(fn ($id) => (int) $id)->filter()->unique()->take(500)->values()->all();
         $export = new PersonnelExportService;
         $cards = Personnel::with('section')->whereIn('P_ID', $ids)->orderBy('P_NOM')->orderBy('P_PRENOM')->get()
             ->filter(fn (Personnel $p) => $this->mayPrintCard((int) $p->P_ID, (int) $p->P_SECTION))
-            ->map(fn (Personnel $p) => $export->cardData($p))
-            ->values();
+            ->map(fn (Personnel $p) => $export->cardRecord($p))
+            ->values()->all();
+        $layout = $request->input('layout') === 'cards' ? 'cards' : 'sheet';
 
-        return response()->json([
-            'cards' => $cards,
-            'filename' => now()->format('Ymd').'-badges.pdf',
-            'empty' => __('personnel.badges_empty'),
-        ]);
+        return $pdf->download($models->renderCards($cards, $layout, __('personnel.bulk_badge_label'), __('personnel.badges_empty')), now()->format('Ymd').'-badges.pdf');
     }
 
     /** Own card, or a member of a section the user sees. */

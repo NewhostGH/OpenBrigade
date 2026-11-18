@@ -26,8 +26,20 @@ final class DocumentTypes
     /** Prefix of the diploma types: one per competence with a diploma (diploma:<PS_ID>). */
     public const DIPLOMA = 'diploma:';
 
+    /** The member card (ID-1), printed alone or ten to an A4 sheet. */
+    public const BADGE = 'badge';
+
+    /** The card as it was drawn before #118: name block right of the photo, organisation on top. */
+    public const BADGE_ITEMS = [
+        ['kind' => 'text', 'x' => 3, 'y' => 3, 'w' => 79.6, 'h' => 0, 'html' => '<p style="text-align:center;font-size:8pt;"><b>##organisation.nom##</b></p>'],
+        ['kind' => 'photo', 'x' => 3, 'y' => 14, 'w' => 20, 'h' => 26, 'html' => ''],
+        ['kind' => 'text', 'x' => 26, 'y' => 14, 'w' => 38, 'h' => 0, 'html' => '<p style="font-size:9pt;"><b>##membre.nom##</b></p><p style="font-size:8pt;">##membre.prenom##</p><p style="font-size:7pt;"><i>##membre.grade##</i></p><p style="font-size:7pt;">N° ##membre.numero##</p><p style="font-size:7pt;">##membre.section##</p>'],
+        ['kind' => 'qr', 'x' => 66.5, 'y' => 30, 'w' => 16, 'h' => 16, 'html' => ''],
+        ['kind' => 'text', 'x' => 3, 'y' => 47, 'w' => 60, 'h' => 0, 'html' => '<p style="font-size:6pt;"><i>Carte de membre ##annee##</i></p>'],
+    ];
+
     /**
-     * @return array<string, array{label: string, page: array<string, mixed>, tags: list<string>, letterhead: bool, default: ?string, permission: int}>
+     * @return array<string, array{label: string, page: array<string, mixed>, tags: list<string>, letterhead: bool, default: ?string, permission: int, items?: list<array<string, mixed>>}>
      */
     public static function all(): array
     {
@@ -39,7 +51,7 @@ final class DocumentTypes
         return self::documents() + $diplomas;
     }
 
-    /** @return array{label: string, page: array<string, mixed>, tags: list<string>, letterhead: bool, default: ?string, permission: int}|null */
+    /** @return array{label: string, page: array<string, mixed>, tags: list<string>, letterhead: bool, default: ?string, permission: int, items?: list<array<string, mixed>>}|null */
     public static function get(string $type): ?array
     {
         if (str_starts_with($type, self::DIPLOMA)) {
@@ -51,7 +63,7 @@ final class DocumentTypes
         return self::documents()[$type] ?? null;
     }
 
-    /** @return array{label: string, page: array<string, mixed>, tags: list<string>, letterhead: bool, default: ?string, permission: int} */
+    /** @return array{label: string, page: array<string, mixed>, tags: list<string>, letterhead: bool, default: ?string, permission: int, items?: list<array<string, mixed>>} */
     private static function diploma(object $c): array
     {
         return [
@@ -60,7 +72,7 @@ final class DocumentTypes
         ];
     }
 
-    /** @return array<string, array{label: string, page: array<string, mixed>, tags: list<string>, letterhead: bool, default: ?string, permission: int}> */
+    /** @return array<string, array{label: string, page: array<string, mixed>, tags: list<string>, letterhead: bool, default: ?string, permission: int, items?: list<array<string, mixed>>}> */
     private static function documents(): array
     {
         $templates = DefaultDocumentTemplates::all();
@@ -77,6 +89,11 @@ final class DocumentTypes
             'convention_formation' => [
                 'label' => $templates['convention_formation']['name'], 'page' => self::PAGE_A4,
                 'tags' => ConventionService::TAGS, 'letterhead' => true, 'default' => $templates['convention_formation']['body'], 'permission' => 14,
+            ],
+            self::BADGE => [
+                'label' => __('document_model.type_badge'), 'page' => self::PAGE_CARD,
+                'tags' => ['membre.nom', 'membre.prenom', 'membre.grade', 'membre.numero', 'membre.section', 'organisation.nom', 'annee'],
+                'letterhead' => false, 'default' => null, 'permission' => 14, 'items' => self::BADGE_ITEMS,
             ],
             MemberLetterService::TEMPLATE => [
                 'label' => $templates[MemberLetterService::TEMPLATE]['name'], 'page' => self::PAGE_A4,

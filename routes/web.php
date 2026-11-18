@@ -658,7 +658,6 @@ Route::middleware('auth')->group(function () {
     Route::patch('/organization/sections/{section}/personalisation', [OrganizationController::class, 'updatePersonalisation'])->name('organization.sections.personalisation')->middleware('permission:52');
     // PDF assets: permission:0 because any member generating a livret/carte needs them
     Route::get('/organization/sections/{section}/letterhead', [OrganizationController::class, 'sectionLetterhead'])->name('organization.sections.letterhead')->middleware('permission:0');
-    Route::get('/organization/sections/{section}/badge', [OrganizationController::class, 'sectionBadge'])->name('organization.sections.badge')->middleware('permission:0');
     Route::get('/organization/sections/{section}/signature', [OrganizationController::class, 'sectionSignature'])->name('organization.sections.signature')->middleware('permission:0');
     // Attestations (replaces pdf_attestation_formation.php / pdf_attestation_fiscale.php); access checked in the controller
     Route::get('/operations/events/{code}/attestations', [AttestationController::class, 'event'])->name('attestation.event')->middleware('permission:0');
@@ -667,7 +666,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/personnel/{personnel}/attestations/membership', [AttestationController::class, 'membership'])->whereNumber('personnel')->name('attestation.membership')->middleware('permission:0');
     Route::get('/personnel/{personnel}/welcome-letter', [AttestationController::class, 'welcomeLetter'])->whereNumber('personnel')->name('attestation.welcome-letter')->middleware('permission:0');
     Route::get('/personnel/{personnel}/dues/{payment}/invoice', [AttestationController::class, 'duesInvoice'])->whereNumber(['personnel', 'payment'])->name('attestation.dues-invoice')->middleware('permission:0');
-    Route::delete('/organization/sections/{section}/badge', [OrganizationController::class, 'resetBadge'])->name('organization.sections.badge.reset')->middleware('permission:52');
     Route::patch('/organization/sections/{section}/rib', [OrganizationController::class, 'updateRib'])->name('organization.sections.rib')->middleware('permission:52');
     Route::get('/organization/sections/{section}/rib/download', [OrganizationController::class, 'downloadRib'])->name('organization.sections.rib.download')->middleware('permission:52');
     Route::put('/organization/sections/{section}/agrement/{code}', [OrganizationController::class, 'upsertAgrement'])->name('organization.sections.agrement.upsert')->middleware('permission:52');
@@ -709,7 +707,7 @@ Route::middleware('auth')->group(function () {
         ->name('personnel.export.emails')->middleware('permission:0');
     Route::post('personnel/export/contacts', [PersonnelController::class, 'exportContactsCsv'])
         ->name('personnel.export.contacts')->middleware('permission:0');
-    Route::post('personnel/badges-data', [PersonnelController::class, 'badgesData'])
+    Route::post('personnel/badges', [PersonnelController::class, 'badges'])
         ->name('personnel.badges')->middleware('permission:0');
     Route::post('personnel', [PersonnelController::class, 'store'])
         ->name('personnel.store')->middleware('permission:1');
@@ -759,7 +757,7 @@ Route::middleware('auth')->group(function () {
         ->name('personnel.export.meetings')->middleware('permission:0');
     Route::get('personnel/{personnel}/logbook-data', [PersonnelController::class, 'logbookData'])
         ->name('personnel.logbook')->middleware('permission:0');
-    Route::get('personnel/{personnel}/card-data', [PersonnelController::class, 'cardData'])
+    Route::get('personnel/{personnel}/card', [PersonnelController::class, 'card'])
         ->name('personnel.card')->middleware('permission:0');
     // Homonym merge
     Route::get('personnel/{personnel}/merge/{duplicate}', [PersonnelController::class, 'homonymMerge'])

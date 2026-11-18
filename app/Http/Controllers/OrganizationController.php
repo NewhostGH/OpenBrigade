@@ -460,11 +460,10 @@ class OrganizationController extends Controller
             'S_DEVIS_FIN' => ['nullable', 'string'],
             'S_FACTURE_DEBUT' => ['nullable', 'string'],
             'S_FACTURE_FIN' => ['nullable', 'string'],
-            'S_PDF_BADGE' => ['nullable', 'file', 'mimes:jpg,jpeg,png,gif', 'max:2048'],
             'S_IMAGE_SIGNATURE' => ['nullable', 'file', 'mimes:jpg,jpeg,png,gif', 'max:2048'],
         ]);
 
-        foreach (['S_PDF_BADGE' => 'images', 'S_IMAGE_SIGNATURE' => 'images'] as $field => $subDir) {
+        foreach (['S_IMAGE_SIGNATURE' => 'images'] as $field => $subDir) {
             if ($request->hasFile($field)) {
                 $path = $request->file($field)->store("sections/{$section->S_ID}/{$subDir}", 'local');
                 $data[$field] = basename($path);
@@ -508,33 +507,10 @@ class OrganizationController extends Controller
         return response()->file($path);
     }
 
-    public function sectionBadge(Section $section)
-    {
-        $file = basename(trim((string) $section->S_PDF_BADGE));
-        abort_if($file === '', 404);
-
-        $path = Storage::disk('local')->path("sections/{$section->S_ID}/images/{$file}");
-        abort_unless(file_exists($path), 404);
-
-        return response()->file($path);
-    }
-
     /**
      * Remove the section's custom letterhead so PDFs fall back to the
      * generic public/pdf/pdf_page.pdf template.
      */
-    public function resetBadge(Section $section): RedirectResponse
-    {
-        $file = basename(trim((string) $section->S_PDF_BADGE));
-        if ($file !== '') {
-            Storage::disk('local')->delete("sections/{$section->S_ID}/images/{$file}");
-        }
-
-        $section->update(['S_PDF_BADGE' => '']);
-
-        return redirect()->route('organization.sections.show', [$section->S_ID, 'tab' => 'customization'])
-            ->with('success', 'Image de fond du badge réinitialisée.');
-    }
 
     // ── Dues / RIB tab ──────────────────────────────────────────────────
 

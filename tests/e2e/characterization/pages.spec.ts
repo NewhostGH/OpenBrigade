@@ -112,6 +112,7 @@ export const MIGRATED: [string, string, string][] = [
     ['document-model-edit', '/admin/document-templates?section=0&modal=edit&item=convention_dps', personas.superadmin],
     ['document-model-letterhead', '/admin/document-templates?section=911&modal=edit&item=letterhead', personas.superadmin],
     ['document-model-diploma', '/admin/document-templates?section=0&modal=edit&item=diploma:17', personas.superadmin],
+    ['document-model-badge', '/admin/document-templates?section=911&modal=edit&item=badge', personas.superadmin],
     ['admin-notifications', '/admin/notifications', personas.superadmin],
     ['admin-security', '/admin/security', personas.superadmin],
     ['admin-permissions', '/admin/permissions', personas.superadmin],

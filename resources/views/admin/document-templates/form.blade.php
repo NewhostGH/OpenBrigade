@@ -9,7 +9,9 @@
     $isLetterhead = $type === \App\Support\Documents\DocumentTypes::LETTERHEAD;
 @endphp
 <form method="POST" action="{{ route('admin.document-templates.update', [$type, 'section' => $section]) }}" enctype="multipart/form-data" class="p-3" data-ob-docmodel
-      data-dm-width="{{ __('document_model.item_width') }}" data-dm-text="{{ __('document_model.item_text') }}" data-dm-remove="{{ __('document_model.item_remove') }}">
+      data-dm-width="{{ __('document_model.item_width') }}" data-dm-text="{{ __('document_model.item_text') }}" data-dm-remove="{{ __('document_model.item_remove') }}"
+      data-dm-height="{{ __('document_model.item_height') }}" data-dm-kind="{{ __('document_model.item_kind') }}" data-dm-kind-text="{{ __('document_model.item_kind_text') }}"
+      data-dm-kind-photo="{{ __('document_model.item_kind_photo') }}" data-dm-kind-qr="{{ __('document_model.item_kind_qr') }}">
     @csrf @method('PUT')
     <x-ob-form-errors />
     <div class="row g-3">

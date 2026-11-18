@@ -344,38 +344,19 @@
 
             <x-ob-form-errors first class="mb-3"/>
 
-            {{-- Papier à en-tête: a model of the unified document editor (#118). --}}
-            <x-ob-card class="mb-3" :title="__('organization.card_letterhead')" icon="file-alt">
-                <p class="mb-2" style="font-size:var(--font-size-sm);">{{ __('organization.letterhead_moved') }}</p>
+            {{-- Letterhead and member card: models of the unified document editor (#118). --}}
+            <x-ob-card class="mb-3" :title="__('organization.card_documents')" icon="file-alt">
+                <p class="mb-2" style="font-size:var(--font-size-sm);">{{ __('organization.documents_moved') }}</p>
                 @if (auth()->user()->hasPermission(14))
-                    <a href="{{ route('admin.document-templates.index', ['section' => $section->S_ID, 'modal' => 'edit', 'item' => 'letterhead']) }}" class="btn btn-sm btn-outline-primary">
-                        <i class="fas fa-pen me-1" aria-hidden="true"></i>{{ __('organization.letterhead_edit') }}
-                    </a>
-                @endif
-            </x-ob-card>
-
-            {{-- Badge --}}
-            <x-ob-card class="mb-3" :title="__('organization.card_badge')" icon="id-badge">
-                <div class="row g-2 align-items-start">
-                    <div class="col-md-4">
-                        <label class="form-label form-label-sm" for="S_PDF_BADGE">{{ __('organization.label_badge_bg') }}</label>
-                        <input type="file" id="S_PDF_BADGE" name="S_PDF_BADGE" accept="image/*" class="form-control form-control-sm">
-                        @if ($section->S_PDF_BADGE)
-                            <div class="mt-1 d-flex align-items-center gap-2" style="font-size:var(--font-size-xs); color:var(--ob-muted);">
-                                <span><i class="fas fa-image me-1"></i>{{ $section->S_PDF_BADGE }}</span>
-                                <button type="submit" form="badge-reset-form"
-                                        class="btn btn-sm btn-outline-secondary py-0"
-                                        data-confirm="{{ __('organization.confirm_reset_badge') }}">
-                                    <i class="fas fa-undo me-1"></i>{{ __('organization.label_reset_badge') }}
-                                </button>
-                            </div>
-                        @else
-                            <div class="mt-1" style="font-size:var(--font-size-xs); color:var(--ob-muted);">
-                                {{ __('organization.label_no_badge_bg') }}
-                            </div>
-                        @endif
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{{ route('admin.document-templates.index', ['section' => $section->S_ID, 'modal' => 'edit', 'item' => 'letterhead']) }}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-file-alt me-1" aria-hidden="true"></i>{{ __('organization.letterhead_edit') }}
+                        </a>
+                        <a href="{{ route('admin.document-templates.index', ['section' => $section->S_ID, 'modal' => 'edit', 'item' => 'badge']) }}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-id-badge me-1" aria-hidden="true"></i>{{ __('organization.badge_edit') }}
+                        </a>
                     </div>
-                </div>
+                @endif
             </x-ob-card>
 
             {{-- Interdire les modifications --}}
@@ -437,14 +418,6 @@
             <div class="mb-4">
                 <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>{{ __('common.save') }}</button>
             </div>
-        </form>
-
-
-        {{-- Reset badge background image (button lives in the card above) --}}
-        <form id="badge-reset-form" method="POST"
-              action="{{ route('organization.sections.badge.reset', $section->S_ID) }}">
-            @csrf
-            @method('DELETE')
         </form>
 
     {{-- ════════════════════════════════════════════════════════════════════════

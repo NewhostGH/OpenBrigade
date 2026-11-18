@@ -122,7 +122,7 @@ app/
   | `PrintPdfService`        | Printable documents as PDFs: Horaires week, calendar, monthly on-call report, event report |
   | `TableExportService`     | Universal XLSX / CSV / PDF export                                                                                                                |
   | `ICalExportService`      | iCal export                                                                                                                                |
-  | `PersonnelExportService` | vCard / PDF data (livret, carte adhérent: rendered client-side with pdf-lib + section letterhead)                                         |
+  | `PersonnelExportService` | vCard / PDF data (livret: rendered client-side with pdf-lib + section letterhead); member card records for the server card PDF (`DocumentModelService::renderCards`)                                         |
 
 ## `config/`
 

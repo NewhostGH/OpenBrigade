@@ -26,6 +26,13 @@ or the built-in one. « Modifier » opens the editor (`?modal=edit&item=<type>`)
   browser-drawn PDFs (attestations, expense notes, billing, member file) get it as a one-page PDF
   from `/organization/sections/{id}/letterhead` and its margins from `letterheadConfig()`.
   Sections that had their own PDF page or margins got a letterhead model with them.
+- **Carte de membre** (`badge`, ID-1 card) replaces Personnalisation's « Image de fond du badge »:
+  background, text items with the member's tags (name, first name, grade, number, section,
+  organisation, year), the member's photo and a QR code (the member's profile address) as placed
+  items. Fiche personnel ▸ Carte adhérent (`/personnel/{id}/card`) and Personnel ▸ Badges
+  (`POST /personnel/badges`, ten to an A4 sheet with cut marks or one per page) are server PDFs,
+  each card from the model of the member's section. Sections that had a badge image got a card
+  model with it.
 - Saving from a section creates its own model; « Revenir au modèle hérité » deletes it.
 - « Aperçu PDF » draws the model on the server (tags left as they are).
 - Stored in `ob_document_model` (type, section, page, header, body, footer, items, background);

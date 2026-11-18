@@ -163,7 +163,7 @@ class DocumentTemplateController extends Controller
         return $definition['permission'] === 14 ? $user->hasPermission(14) : $user->hasPermissionInSection($definition['permission'], $section);
     }
 
-    /** @return array{label: string, page: array<string, mixed>, tags: list<string>, letterhead: bool, default: ?string, permission: int} */
+    /** @return array{label: string, page: array<string, mixed>, tags: list<string>, letterhead: bool, default: ?string, permission: int, items?: list<array<string, mixed>>} */
     private function allowed(User $user, string $type, int $section): array
     {
         $definition = DocumentTypes::get($type);

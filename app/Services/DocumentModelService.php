@@ -42,7 +42,7 @@ class DocumentModelService
         return (object) [
             'id' => 0, 'type' => $type, 'section_id' => 0, 'name' => $definition['label'],
             'page' => $definition['page'], 'header_html' => '', 'body_html' => (string) $definition['default'], 'footer_html' => '',
-            'items' => [], 'background' => null, 'letterhead' => $definition['letterhead'],
+            'items' => $this->items($definition['items'] ?? []), 'background' => null, 'letterhead' => $definition['letterhead'],
         ];
     }
 
@@ -237,6 +237,81 @@ class DocumentModelService
         return $pdf->getOutPDFString();
     }
 
+    /**
+     * Member cards (ID-1, 85.6 × 54 mm): one per page for card printers, or ten to an A4 sheet
+     * with cut marks. Each card is drawn from its own model (the member's section): background,
+     * text items with the member's tags, the photo and a QR code.
+     *
+     * @param  list<array{model: stdClass, tags: array<string, scalar|null>, photo: ?string, qr: string}>  $cards
+     */
+    public function renderCards(array $cards, string $layout = 'sheet', string $title = '', string $empty = ''): string
+    {
+        [$cw, $ch] = self::ID1;
+        $sheet = $layout === 'sheet';
+        $page = ['format' => $sheet ? 'A4' : 'ID1', 'orientation' => $sheet ? 'P' : 'L', 'margins' => ['top' => 0, 'right' => 0, 'bottom' => 0, 'left' => 0]];
+        [$pw, $ph] = $this->size($page);
+        $pdf = $this->open($title, $page, $pw, $ph);
+        if ($cards === []) {
+            $pdf->addHTMLCell(html: '<p>'.e($empty).'</p>', posx: 3, posy: 3, width: $pw - 6);
+
+            return $pdf->getOutPDFString();
+        }
+        $gap = 4.0;
+        $left = ($pw - 2 * $cw - $gap) / 2;
+        $top = ($ph - 5 * $ch - 4 * $gap) / 2;
+        $templates = [];
+        foreach ($cards as $i => $card) {
+            $slot = $sheet ? $i % 10 : 0;
+            if ($i > 0 && $slot === 0) {
+                $this->newPage($pdf, $page, $pw, $ph);
+            }
+            [$ox, $oy] = $sheet ? [$left + ($slot % 2) * ($cw + $gap), $top + intdiv($slot, 2) * ($ch + $gap)] : [0.0, 0.0];
+            $model = $card['model'];
+            $key = (int) $model->id;
+            $templates[$key] ??= $this->importedBackground($pdf, $model) ?? false;
+            if ($templates[$key] !== false) {
+                $pdf->useImportedPage($templates[$key], $ox, $oy, $cw, $ch, ['keepAspectRatio' => false]);
+            }
+            $out = '';
+            $bg = $this->backgroundPath($model);
+            if ($bg !== null && strtolower(pathinfo($bg, PATHINFO_EXTENSION)) !== 'pdf') {
+                $out .= $pdf->image->getSetImage($pdf->image->add($bg), $ox, $oy, $cw, $ch, $ph);
+            }
+            foreach ($model->items as $item) {
+                [$x, $y, $w, $h] = [$ox + $item['x'], $oy + $item['y'], $item['w'], $item['h'] ?: $item['w']];
+                if ($item['kind'] === 'photo') {
+                    $out .= $card['photo'] !== null && is_file($card['photo'])
+                        ? $pdf->image->getSetImage($pdf->image->add($card['photo']), $x, $y, $w, $h, $ph)
+                        : $pdf->graph->getRect($x, $y, $w, $h, 's', ['all' => ['lineWidth' => 0.2, 'lineColor' => '#9aa5b1']]);
+                } elseif ($item['kind'] === 'qr') {
+                    $out .= $pdf->getBarcode('QRCODE,M', $card['qr'], $x, $y, (int) round($w), (int) round($h));
+                } else {
+                    $html = str_replace('&apos;', '&#39;', TemplateRenderer::render($item['html'], $card['tags'], [], true));
+                    $out .= $this->band($pdf, $html, $x, $y, $w);
+                }
+            }
+            if ($sheet) {
+                $out .= $this->cutMarks($pdf, $ox, $oy, $cw, $ch);
+            }
+            $pdf->page->addContent($out);
+        }
+
+        return $pdf->getOutPDFString();
+    }
+
+    /** Short lines at the four corners of a card, outside it. */
+    private function cutMarks(Tcpdf $pdf, float $x, float $y, float $w, float $h): string
+    {
+        $out = '';
+        $style = ['lineWidth' => 0.2, 'lineColor' => '#9aa5b1'];
+        foreach ([[$x, $y, -1, -1], [$x + $w, $y, 1, -1], [$x, $y + $h, -1, 1], [$x + $w, $y + $h, 1, 1]] as [$cx, $cy, $dx, $dy]) {
+            $out .= $pdf->graph->getLine($cx + $dx, $cy, $cx + $dx * 3, $cy, $style);
+            $out .= $pdf->graph->getLine($cx, $cy + $dy, $cx, $cy + $dy * 3, $style);
+        }
+
+        return $out;
+    }
+
     /** @return list<int> the section, its parents up to the root, then the organisation (0) */
     private function sectionChain(int $sectionId): array
     {
@@ -281,7 +356,8 @@ class DocumentModelService
 
     /**
      * @param  array<mixed>  $items
-     * @return list<array{kind: string, x: float, y: float, w: float, html: string}>
+     *                               Placed items: text (HTML with tags), or on a member card the member's photo and a QR code.
+     * @return list<array{kind: string, x: float, y: float, w: float, h: float, html: string}>
      */
     private function items(array $items): array
     {
@@ -290,11 +366,13 @@ class DocumentModelService
             if (! is_array($item)) {
                 continue;
             }
+            $kind = in_array($item['kind'] ?? 'text', ['text', 'photo', 'qr'], true) ? (string) ($item['kind'] ?? 'text') : 'text';
             $out[] = [
-                'kind' => 'text',
+                'kind' => $kind,
                 'x' => max(0.0, min(300.0, (float) ($item['x'] ?? 0))), 'y' => max(0.0, min(300.0, (float) ($item['y'] ?? 0))),
                 'w' => max(5.0, min(300.0, (float) ($item['w'] ?? 60))),
-                'html' => EmailHtmlSanitizer::clean((string) ($item['html'] ?? '')),
+                'h' => max(0.0, min(300.0, (float) ($item['h'] ?? 0))),
+                'html' => $kind === 'text' ? EmailHtmlSanitizer::clean((string) ($item['html'] ?? '')) : '',
             ];
         }
 

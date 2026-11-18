@@ -79,10 +79,9 @@
                     </button>
                 </li>
                 <li>
-                    <button type="button" class="dropdown-item" data-carte-btn
-                        onclick="window.__downloadCartePdf && window.__downloadCartePdf({{ $personnel->P_ID }})">
-                        <i class="fas fa-id-card me-2 text-danger"></i> {{ __('personnel.export_carte') }}
-                    </button>
+                    <a class="dropdown-item" href="{{ route('personnel.card', $personnel) }}">
+                        <i class="fas fa-id-card me-2 text-danger" aria-hidden="true"></i> {{ __('personnel.export_carte') }}
+                    </a>
                 </li>
             </ul>
         </div>
