@@ -47,6 +47,9 @@ jobs:
       - name: Run formatter check (Pint)
         run: composer pint -- --test
 
+      - name: Check the GNU GPL notice (license header)
+        run: composer license
+
       - name: Run static analysis (PHPStan)
         run: composer analyse -- --no-progress
 

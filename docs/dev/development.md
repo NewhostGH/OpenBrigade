@@ -256,12 +256,13 @@ comments in that file. Rules:
 
 ## 6. Quality tooling
 
-Run before pushing; CI runs the same three steps and fails the build on any error.
+Run before pushing; CI runs the same steps and fails the build on any error.
 
 ```bash
 composer pint -- --test     # code style check (drop --test to auto-fix)
 composer analyse            # PHPStan / Larastan, level 5
 composer test               # Pest test suite
+composer license            # GNU GPL v2 notice on every source file (php scripts/license-header.php --fix adds it)
 ```
 
 ```bash

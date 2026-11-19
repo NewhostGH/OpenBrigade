@@ -1,3 +1,21 @@
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 // Activité ▸ SITAC (#55, H11-H12): an army planning map. The activity's drawing follows the
 // graphic chart of the operational tools (js/ob-sitac-symbols.js): pick a symbol on the stencil,
 // click the map (lines and areas: one click per vertex, double-click or « Terminer »). Select an

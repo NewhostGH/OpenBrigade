@@ -1,3 +1,21 @@
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 // Tactical map (<x-ob-tacmap>): MapLibre GL with three bases (Plan, Satellite, Relief 2.5D) built
 // from the map sources of Configuration ▸ Localisation (js/ob-map-sources.js): per type, the
 // first source serving the map's centre, the next one when it fails. Names and icons can be

@@ -50,6 +50,13 @@ else
     echo "No staged PHP files to format"
 fi
 
+# 2a. GNU GPL notice on every source file
+echo "Running license header check..."
+
+php scripts/license-header.php
+
+echo "License header check passed"
+
 # 3. i18n check
 echo "Running i18n check..."
 
