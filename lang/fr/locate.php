@@ -27,7 +27,7 @@ return [
     'msg_install_subject' => 'Demande de partage de position',
     'msg_install' => ":asker demande à voir votre position du :from au :to (motif : :reason).\nInstallez l’application OwnTracks (iPhone : :ios, Android : :android), puis ouvrez ce lien pour accepter ou refuser : :link",
     'msg_install_email' => ":asker demande à voir votre position du :from au :to (motif : :reason).\n\n1. Installez l’application OwnTracks sur votre téléphone (lien ou QR code ci-dessous).\n2. Ouvrez la page de la demande pour accepter ou refuser.",
-    'msg_setup_email' => "Merci d’avoir accepté. Ouvrez la page ci-dessous sur votre téléphone : son bouton « Ouvrir dans OwnTracks » règle l’application. Vous pouvez aussi y retirer votre accord à tout moment.",
+    'msg_setup_email' => 'Merci d’avoir accepté. Ouvrez la page ci-dessous sur votre téléphone : son bouton « Ouvrir dans OwnTracks » règle l’application. Vous pouvez aussi y retirer votre accord à tout moment.',
     'link_ios' => 'OwnTracks pour iPhone',
     'link_android' => 'OwnTracks pour Android',
     'link_consent' => 'Accepter ou refuser la demande',
