@@ -11,10 +11,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Personnel;
 use App\Models\Section;
+use App\Models\User;
 use App\Services\GeocodingService;
 use App\Services\SectionScopeService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -66,6 +68,8 @@ class GeolocationController extends Controller
                 ->get(['te.TE_CODE', 'te.TE_LIBELLE', 'ce.CEV_CODE', 'ce.CEV_DESCRIPTION'])->groupBy('CEV_DESCRIPTION'),
             'count' => count($markers),
             'geocoding' => app(GeocodingService::class)->enabled(),
+            // Locate on request (#122): members of the sections one may ask in, reachable by SMS or e-mail.
+            'locatable' => $tab === 'members' ? $this->locatable($user) : collect(),
         ]);
     }
 
@@ -94,6 +98,21 @@ class GeolocationController extends Controller
             ])),
             'url' => route('event.show', $e->E_CODE),
         ])->values()->all();
+    }
+
+    /** @return Collection<int, \stdClass> */
+    private function locatable(User $user): Collection
+    {
+        if (! $user->hasPermission(41)) {
+            return collect();
+        }
+        $query = DB::table('pompier')->where('P_OLD_MEMBER', 0)->where('GP_ID', '<>', -1)->where('P_ID', '<>', $user->P_ID)
+            ->where(fn ($q) => $q->where('P_PHONE', '<>', '')->orWhere('P_EMAIL', '<>', ''))
+            ->orderBy('P_NOM')->orderBy('P_PRENOM');
+        app(SectionScopeService::class)->apply($query, 'P_SECTION', null);
+
+        return $query->get(['P_ID', 'P_NOM', 'P_PRENOM', 'P_SECTION'])
+            ->filter(fn ($p) => $user->hasPermissionInSection(41, (int) $p->P_SECTION))->values();
     }
 
     /** Members at their shared position (newer) or geocoded home. @return list<array<string, mixed>> */

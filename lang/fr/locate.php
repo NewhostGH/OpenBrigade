@@ -5,6 +5,10 @@ return [
     // Member file: the ask
     'ask' => 'Demander sa position',
     'ask_title' => 'Demander la position de :name',
+    'ask_any' => 'Demander une position',
+    'ask_title_any' => 'Demander la position d’un membre',
+    'member' => 'Membre',
+    'member_choose' => 'Choisir un membre…',
     'ask_help' => 'Le membre reçoit un message pour installer l’application OwnTracks et accepter le partage pendant la période choisie. Il peut retirer son accord à tout moment ; sa position reste visible sur la carte des membres 24 heures.',
     'starts_at' => 'Début',
     'ends_at' => 'Fin',

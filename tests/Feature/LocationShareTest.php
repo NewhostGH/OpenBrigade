@@ -1,11 +1,15 @@
 <?php
 
+use App\Http\Controllers\LocationShareController;
+use App\Models\User;
 use App\Services\LocationShareService;
 use App\Services\NotificationService;
 use App\Services\Sms\SmsResult;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /*
  * Locate a member on request through OwnTracks (#122): the ask and its two messages, consent,
@@ -159,4 +163,22 @@ test('the OwnTracks endpoint needs the request login and answers a JSON array', 
         ->postJson('/api/owntracks', ['_type' => 'location', 'lat' => 44.9, 'lon' => 4.8, 'tst' => now()->timestamp])
         ->assertOk()->assertExactJson([]);
     expect(DB::table('gps')->count())->toBe(1);
+});
+
+test('from the members map the member is chosen in the dialog; permission 41 is checked in their section', function () {
+    Carbon::setTestNow('2026-11-20 10:00:00');
+    Schema::table('pompier', fn ($t) => $t->integer('P_SECTION')->default(10));
+    $user = Mockery::mock(User::class)->makePartial();
+    $user->forceFill(['P_ID' => 2]);
+    $user->shouldReceive('hasPermissionInSection')->andReturnUsing(fn (int $fid, int $sid) => $fid === 41 && $sid === 10);
+    $controller = app(LocationShareController::class);
+    $ask = fn (int $person) => tap(Request::create('/personnel/location-requests', 'POST', [
+        'person_id' => $person, 'starts_at' => '2026-11-20 10:00', 'ends_at' => '2026-11-20 14:00', 'channel' => 'sms',
+    ]), fn ($r) => $r->setUserResolver(fn () => $user));
+
+    $controller->storeChosen($ask(1));
+    expect(DB::table('ob_location_request')->where('person_id', 1)->count())->toBe(1);
+
+    DB::table('pompier')->where('P_ID', 1)->update(['P_SECTION' => 20]);
+    expect(fn () => $controller->storeChosen($ask(1)))->toThrow(HttpException::class);
 });

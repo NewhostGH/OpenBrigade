@@ -19,6 +19,15 @@ class LocationShareController extends Controller
 {
     public function __construct(private readonly LocationShareService $locate) {}
 
+    /** Membres ▸ Géolocalisation: the member is chosen in the dialog. */
+    public function storeChosen(Request $request): RedirectResponse
+    {
+        $personnel = Personnel::find((int) $request->validate(['person_id' => ['required', 'integer']])['person_id']);
+        abort_if($personnel === null, 404);
+
+        return $this->store($request, $personnel);
+    }
+
     /** Permission 41 in the member's section. */
     public function store(Request $request, Personnel $personnel): RedirectResponse
     {

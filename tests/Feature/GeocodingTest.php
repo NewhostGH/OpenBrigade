@@ -114,6 +114,7 @@ test('the activities tab shows the placed activities of the day, the members tab
     /** @var User&MockInterface $user */
     $user = Mockery::mock(User::class)->makePartial();
     $user->shouldReceive('hasPermission')->andReturn(true);
+    $user->shouldReceive('hasPermissionInSection')->andReturn(false);
     $controller = app(GeolocationController::class);
 
     $request = Request::create('/operations/map', 'GET', ['from' => '2026-11-21', 'to' => '2026-11-21']);

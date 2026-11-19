@@ -53,6 +53,11 @@
             @endforeach
         </select>
     @endif
+    @if ($tab === 'members' && $locatable->isNotEmpty())
+        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#locateModal">
+            <i class="fas fa-satellite-dish me-1" aria-hidden="true"></i>{{ __('locate.ask_any') }}
+        </button>
+    @endif
     <span class="ob-geo-stat">
         <i class="fas fa-map-marker-alt me-1"></i>
         {{ trans_choice($tab === 'activities' ? 'personnel.geo_activity_count' : 'personnel.geo_member_count', $count, ['count' => $count]) }}
@@ -60,6 +65,9 @@
     </x-slot:bar>
 </x-ob-wallmap>
 
+@if ($tab === 'members' && $locatable->isNotEmpty())
+    @include('locate._ask-modal', ['members' => $locatable, 'action' => route('personnel.location-requests.store-chosen')])
+@endif
 @endsection
 
 @push('scripts')

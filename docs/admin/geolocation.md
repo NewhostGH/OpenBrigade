@@ -78,7 +78,9 @@ The menu entry needs the geolocation feature (`geolocalize_enabled`).
 A manager asks a member to share their position for a time window; the member's phone sends it
 with the free OwnTracks app (iOS, Android). Needs the geolocation feature and SMS or e-mail.
 
-1. **Ask:** member file ▸ marker button (`?modal=add-location-request`), permission 41 in the member's section:
+1. **Ask:** member file ▸ Géolocalisation folder ▸ « Demander sa position », or Membres ▸ Géolocalisation ▸
+   « Demander une position » (member picked in the dialog, `POST /personnel/location-requests`); both
+   `?modal=add-location-request`, permission 41 in the member's section:
    start, end (at most `OB_LOCATE_MAX_HOURS`, 72), reason, channel (SMS or e-mail, from the
    member's contact data).
 2. **First message:** install OwnTracks (store links), then open the consent link

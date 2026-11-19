@@ -25,6 +25,7 @@ export const MIGRATED: [string, string, string][] = [
     ['prefs-security', '/personnel/9006/preferences?tab=security', personas.membre],
     ['prefs-location', '/personnel/9006/preferences?tab=location', personas.membre],
     ['personnel-locate', '/personnel/9005?modal=add-location-request', personas.superadmin],
+    ['members-map-locate', '/personnel/map?modal=add-location-request', personas.superadmin],
     ['personnel-skills', '/personnel/qualifications', personas.chefCentre],
     ['personnel-skills-bulk', '/personnel/qualifications?tab=bulk&competence=20', personas.chefCentre],
     ['events-list', '/operations/events', personas.chefCentre],

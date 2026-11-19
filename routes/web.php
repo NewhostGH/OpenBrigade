@@ -773,6 +773,8 @@ Route::middleware('auth')->group(function () {
         ->name('personnel.preferences')->middleware('permission:0');
     Route::patch('personnel/{personnel}/preferences', [PersonnelController::class, 'preferencesUpdate'])
         ->name('personnel.preferences.update')->middleware('permission:0');
+    Route::post('personnel/location-requests', [LocationShareController::class, 'storeChosen'])
+        ->name('personnel.location-requests.store-chosen')->middleware(['permission:41', 'feature:geolocalize_enabled']);
     Route::post('personnel/{personnel}/location-requests', [LocationShareController::class, 'store'])
         ->name('personnel.location-requests.store')->middleware(['permission:41', 'feature:geolocalize_enabled']);
     Route::post('personnel/{personnel}/location-requests/{share}/withdraw', [LocationShareController::class, 'withdraw'])
