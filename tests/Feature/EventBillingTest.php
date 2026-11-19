@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 use App\Http\Controllers\EventBillingController;
 use App\Models\User;
 use App\Services\EventBillingService;
@@ -202,7 +220,7 @@ test('issuing a quote amount notifies the accounting holders once', function () 
 });
 
 test('the billing page needs the client feature, a client type, and a responsable or permission 29', function () {
-    $features = Mockery::mock(FeatureService::class);
+    $features = Mockery::mock(FeatureService::class)->makePartial();
     $features->shouldReceive('isEnabled')->with('client')->andReturn(true);
     app()->instance(FeatureService::class, $features);
 
@@ -224,7 +242,7 @@ test('the billing page needs the client feature, a client type, and a responsabl
 });
 
 test('the PDF data carries the client, lines, totals with deposit and the paid date', function () {
-    $features = Mockery::mock(FeatureService::class);
+    $features = Mockery::mock(FeatureService::class)->makePartial();
     $features->shouldReceive('isEnabled')->andReturn(true);
     app()->instance(FeatureService::class, $features);
     $billing = app(EventBillingService::class);

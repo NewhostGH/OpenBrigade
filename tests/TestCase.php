@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 namespace Tests;
 
 use App\Services\FeatureService;
@@ -30,11 +48,10 @@ abstract class TestCase extends BaseTestCase
         $resolver->shouldReceive('userRoles')->andReturn(collect())->byDefault();
         $this->app->instance(PermissionResolver::class, $resolver);
 
-        // The section selector and sidebar query the ob_feature table on every
-        // render. Tests run without migrations, so default feature checks to off
-        // (which short-circuits the DB lookups); individual tests can rebind.
+        // Tests run without the ob_feature table: every feature is on, except
+        // multi_site (it changes the section queries); tests can rebind.
         $features = Mockery::mock(FeatureService::class)->makePartial();
-        $features->shouldReceive('isEnabled')->andReturn(false)->byDefault();
+        $features->shouldReceive('isEnabled')->andReturnUsing(fn (string $key) => $key !== 'multi_site')->byDefault();
         $this->app->instance(FeatureService::class, $features);
 
         // The RequireSetup middleware consults the first-run flag on every

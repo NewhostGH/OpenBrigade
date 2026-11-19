@@ -221,15 +221,18 @@ the two legacy `configuration` buckets (TAB 1 "Fonctionnalités", TAB 6 "Modules
   un-migrated code keeps working.
 - **`FeatureService`**: per-request-cached `isEnabled(key)` / `all()` /
   `setEnabled()`. The single read/write point; never query `ob_feature` directly.
-- **Route gate**: `Route::…->middleware('feature:vehicules')` responds **404**
-  when the flag is off.
-- **Nav gate**: add `'feature' => 'key'` to a `config/navigation.php` entry.
-- **Admin UI**: Administration ▸ **Fonctionnalités** (`/admin/fonctionnalites`)
+- **What a feature owns**: `config/features.php`: route-name patterns, and CSS markers for
+  parts of shared pages (form fields). `GateFeatureRoutes` answers **404** on those routes
+  when the feature is off; the menu hides entries whose route it owns. Tabs and dialogs
+  carry `feature:<key>` themselves (`routes/redirects.php`, form modals).
+- **Leak check**: on requests sent with `X-OB-Feature-Check: 1`, `DetectFeatureLeaks` fails a
+  page that links to a switched-off feature's route or tab or holds one of its markers; the
+  e2e « features off » run (`features-off.spec.ts`) crawls every page with every feature off.
+- **Admin UI**: Administration ▸ **Fonctionnalités** (`/admin/features`)
   lists every capability with a toggle; `status = wip` shows a **WIP** marker
   but stays toggleable.
 
-To gate a newly-migrated screen: add `feature:<key>` to its route(s) and a
-`'feature' => '<key>'` hook to its nav entry, then flip the row to `status = native`.
+A new screen of a feature: add its route names to the feature in `config/features.php`.
 
 ---
 

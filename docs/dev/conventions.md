@@ -473,8 +473,8 @@ path only: `App\Services\FeatureService` (the `ob_feature` registry), never a ra
 
 ```php
 app(FeatureService::class)->isEnabled('vehicules');     // read a flag
-->middleware('feature:vehicules')                        // RequireFeature gate (404 when off)
-'feature' => 'vehicules'                                 // nav hook (NavigationService hides it)
+'vehicules' => ['vehicle.*', …]                          // config/features.php: routes 404 and leave the menu when off
+['feature:vehicules']                                    // a tab (routes/redirects.php) or dialog of a shared page
 ```
 
 Toggle flags only via `FeatureService::setEnabled()` (it keeps the legacy

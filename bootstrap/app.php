@@ -1,12 +1,32 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 use App\Exceptions\UploadRejectedException;
 use App\Http\Middleware\ApplyFavoriteSection;
 use App\Http\Middleware\AuditRequests;
 use App\Http\Middleware\CloseModalAfterSave;
 use App\Http\Middleware\DefaultTab;
+use App\Http\Middleware\DetectFeatureLeaks;
 use App\Http\Middleware\EmbedMode;
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\GateFeatureRoutes;
 use App\Http\Middleware\MaintenanceMode;
 use App\Http\Middleware\RequireApiToken;
 use App\Http\Middleware\RequireAuthSetup;
@@ -53,6 +73,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Automatically applied to all auth-guarded web routes
         $middleware->appendToGroup('web', MaintenanceMode::class);
+        $middleware->appendToGroup('web', GateFeatureRoutes::class); // config/features.php
+        $middleware->appendToGroup('api', GateFeatureRoutes::class);
+        $middleware->prependToGroup('web', DetectFeatureLeaks::class); // e2e « features off » run
         $middleware->appendToGroup('web', DefaultTab::class); // routes/redirects.php
         $middleware->appendToGroup('web', CloseModalAfterSave::class);
         $middleware->appendToGroup('web', EnsureUserIsActive::class);

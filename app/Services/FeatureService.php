@@ -1,16 +1,35 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 namespace App\Services;
 
 use App\Models\ObFeature;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Single source of truth for feature/module flags (the `ob_feature` table).
  *
- * Reads are memoised per-request so the sidebar, the `feature:` middleware and
- * any controller share one query. Writes keep the legacy `configuration` row in
+ * Reads are memoised per request so the menu, the feature middlewares and any
+ * controller share one query. Writes keep the legacy `configuration` row in
  * sync so code that has not yet been migrated off `configuration` keeps working.
  */
 class FeatureService
@@ -25,6 +44,47 @@ class FeatureService
     public function isEnabled(string $key): bool
     {
         return $this->enabledMap()[$key] ?? true;
+    }
+
+    /**
+     * The features that own a route (config/features.php), most specific pattern first.
+     *
+     * @return list<string>
+     */
+    public function ofRoute(?string $routeName): array
+    {
+        if ($routeName === null || $routeName === '') {
+            return [];
+        }
+        $matches = [];
+        foreach ((array) config('features.routes', []) as $key => $patterns) {
+            foreach ((array) $patterns as $pattern) {
+                if (Str::is($pattern, $routeName)) {
+                    $matches[(string) $key] = max($matches[(string) $key] ?? 0, strlen($pattern));
+                }
+            }
+        }
+        arsort($matches);
+
+        return array_keys($matches);
+    }
+
+    /** The first switched-off feature among those that own a route, or null when it may show. */
+    public function offFor(?string $routeName): ?string
+    {
+        foreach ($this->ofRoute($routeName) as $key) {
+            if (! $this->isEnabled($key)) {
+                return $key;
+            }
+        }
+
+        return null;
+    }
+
+    /** Whether a route may show: every feature that owns it is on. */
+    public function routeEnabled(?string $routeName): bool
+    {
+        return $this->offFor($routeName) === null;
     }
 
     /** All features ordered for display (group, then ordering, then name). */

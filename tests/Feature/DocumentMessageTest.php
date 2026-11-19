@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\MessageController;
 use App\Models\User;
@@ -26,7 +44,7 @@ function docMsgStubNav(): void
 
     // The document index renders <x-ob-section-select>, whose component reads
     // the multi_site flag: stub it off so the view renders DB-free.
-    $features = Mockery::mock(FeatureService::class);
+    $features = Mockery::mock(FeatureService::class)->makePartial();
     $features->shouldReceive('isEnabled')->andReturn(false);
     app()->instance(FeatureService::class, $features);
 }

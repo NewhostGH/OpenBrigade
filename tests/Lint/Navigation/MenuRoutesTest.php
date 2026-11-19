@@ -1,6 +1,25 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 
 /*
  * The menu (config/navigation.php) and the routes must agree (UI migration
@@ -61,15 +80,18 @@ it('requires the same permission on the menu entry and its route', function () {
     expect($mismatches)->toBe([]);
 });
 
-it('requires the menu module on the route too', function () {
-    $mismatches = [];
-    foreach (navigationItems() as $item) {
-        if (isset($item['feature']) && ! in_array("feature:{$item['feature']}", routeMiddleware($item['route']), true)) {
-            $mismatches[] = "{$item['key']} ({$item['route']}): feature:{$item['feature']}";
+it('gives every feature route pattern at least one route', function () {
+    $names = collect(app('router')->getRoutes()->getRoutes())->map(fn ($r) => $r->getName())->filter()->values()->all();
+    $stale = [];
+    foreach (config('features.routes') as $feature => $patterns) {
+        foreach ($patterns as $pattern) {
+            if (! collect($names)->contains(fn ($n) => Str::is($pattern, $n))) {
+                $stale[] = "$feature: $pattern";
+            }
         }
     }
 
-    expect($mismatches)->toBe([]);
+    expect($stale)->toBe([]);
 });
 
 it('has a French label for every menu entry and group', function () {
