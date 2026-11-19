@@ -103,30 +103,6 @@ test('the qualifications export routes are registered', function () {
 
 // ── Legacy bridge redirects ──────────────────────────────────────────────────
 
-test('legacy personnel.php redirects to personnel.index', function () {
-    $this->actingAs(personnelFakeUser())
-        ->get('/legacy/personnel.php')
-        ->assertRedirect(route('personnel.index'));
-});
-
-test('legacy upd_personnel.php with pompier param redirects to personnel.show', function () {
-    $this->actingAs(personnelFakeUser())
-        ->get('/legacy/upd_personnel.php?pompier=42')
-        ->assertRedirect(route('personnel.show', 42));
-});
-
-test('legacy upd_personnel.php with id param redirects to personnel.show', function () {
-    $this->actingAs(personnelFakeUser())
-        ->get('/legacy/upd_personnel.php?id=99')
-        ->assertRedirect(route('personnel.show', 99));
-});
-
-test('legacy upd_personnel.php without params redirects to personnel.index', function () {
-    $this->actingAs(personnelFakeUser())
-        ->get('/legacy/upd_personnel.php')
-        ->assertRedirect(route('personnel.index'));
-});
-
 // ── Personnel index (stubbed controller) ─────────────────────────────────────
 
 test('authenticated users can access the personnel list', function () {

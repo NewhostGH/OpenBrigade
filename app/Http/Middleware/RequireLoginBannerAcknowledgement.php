@@ -37,7 +37,6 @@ class RequireLoginBannerAcknowledgement
         'account.charter.accept',
         'account.charter.reject',
         'logout',
-        'legacy_bridge.logout',
     ];
 
     public function __construct(private LoginBannerService $banner) {}

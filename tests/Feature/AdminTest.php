@@ -325,27 +325,6 @@ test('maintenance index renders the admin.maintenance.index view', function () {
         ->assertViewIs('admin.maintenance.index');
 });
 
-// ── Legacy bridge redirects (cutover) ────────────────────────────────────────
-
-test('legacy admin pages redirect to their native routes', function (string $legacy, string $route, array $params = []) {
-    $this->actingAs(adminFakeUser())
-        ->get($legacy)
-        ->assertRedirect(route($route, $params));
-})->with([
-    ['/legacy/configuration.php',              'admin.settings'],
-    ['/legacy/save_configuration.php',         'admin.settings'],
-    ['/legacy/configuration_theme.php',        'admin.settings'],
-    ['/legacy/configuration_icone_grade.php',  'admin.references.grade'],
-    ['/legacy/parametrage.php',                'admin.references'],
-    ['/legacy/habilitations.php',              'admin.permissions'],
-    ['/legacy/save_habilitations.php',         'admin.permissions'],
-    ['/legacy/upd_habilitations.php',          'admin.permissions'],
-    ['/legacy/audit.php',                      'admin.monitoring'],
-    ['/legacy/history.php',                    'admin.monitoring'],
-    ['/legacy/backup.php',                     'admin.maintenance', ['tab' => 'backup']],
-    ['/legacy/upgrade.php',                    'admin.maintenance'],
-]);
-
 // ── Team (types de compétence) store ─────────────────────────────────────────
 
 test('creating teams assigns sequential ids (equipe.EQ_ID is not auto-increment)', function () {

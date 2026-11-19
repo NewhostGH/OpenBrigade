@@ -90,10 +90,9 @@ competence), `type_formation` (`I`/`R`), `stagiaires`, `contact_entreprise`,
 `contact_tel`, `telephone`, `comment`, `tarif`, `url`, and `people`
 (`[{"user_id":560,"function_id":5}]`), each registered on every session.
 
-## Legacy inventory
+## Coming from eBrigade
 
-The eBrigade `api/` directory was removed from `archive/legacy_app/` once
-ported (git history keeps it). What it held:
+eBrigade's `api/` endpoints and their OpenBrigade counterparts:
 
 | Legacy file                                                  | Consumer                                               | Status                 |
 | ------------------------------------------------------------ | ------------------------------------------------------ | ---------------------- |
@@ -103,13 +102,9 @@ ported (git history keeps it). What it held:
 | `api/export/test/search_people.php`, `api/import/test/*.php` | Admin demo pages (perm 14) calling the endpoints above | Not ported: use `curl` |
 | `api/index.php`, `*/index.php`                               | Empty directory guards                                 | Not needed             |
 
-No legacy screen calls these endpoints; only external clients do. Two other
-uses of `webservice_key` stay legacy-only: per-section SOAP keys
-(`section.WEBSERVICE_KEY`, set by `save_section.php`) and the "Accès
-Webservice" SOAP-call reports in `export-sql-liste.php`. The SOAP server itself
-is not part of the eBrigade sources shipped here. `import_api.php` /
-`fonctions_import.php` are an outbound client (pull from `import_api_url`),
-tracked separately in [legacy-mapping.md](../dev/legacy-mapping.md).
+Not carried over: eBrigade's per-section SOAP keys (`section.WEBSERVICE_KEY`, kept in the
+database but unused), its « Accès Webservice » reports, and the federation pull client
+(`import_api.php`).
 
 ### Parity notes
 

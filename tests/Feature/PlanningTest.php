@@ -53,18 +53,6 @@ test('unauthenticated users are redirected from /planning to login', function ()
 
 // ── Legacy bridge redirects ──────────────────────────────────────────────────
 
-test('legacy calendar.php redirects to planning.index', function () {
-    $this->actingAs(planningFakeUser())
-        ->get('/legacy/calendar.php')
-        ->assertRedirect(route('planning.index'));
-});
-
-test('legacy myagenda.php redirects to planning.index', function () {
-    $this->actingAs(planningFakeUser())
-        ->get('/legacy/myagenda.php')
-        ->assertRedirect(route('planning.index'));
-});
-
 // ── Planning calendar (index renders the calendar + person filter) ───────────
 
 /** Bind PlanningController so index() renders the view DB-free. */

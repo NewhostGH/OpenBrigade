@@ -102,5 +102,3 @@ logs in successfully: no manual migration needed.
 
 - `app/Console/Commands/ResetUserPassword.php`: the Artisan command
 - `app/Services/Auth/AuthService.php`: login, hash upgrade, failure tracking
-- `archive/legacy_app/change_password.php`: legacy self-service change flow
-  (not yet ported to Laravel)

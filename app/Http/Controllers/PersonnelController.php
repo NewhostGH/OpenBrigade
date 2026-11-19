@@ -576,9 +576,7 @@ class PersonnelController extends Controller
             'Expires' => '0',
         ];
 
-        // Profile pictures live only in private storage (see the security
-        // rename to profile_pictures + MigrateStorage). Anything not found
-        // there falls back to the inline default avatar below.
+        // Profile pictures live in private storage; a missing one shows the default avatar below.
         if ($filename !== '') {
             $path = storage_path('app/private/profile_pictures/'.basename($filename));
             if (File::exists($path)) {

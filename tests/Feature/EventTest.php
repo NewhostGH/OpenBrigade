@@ -107,30 +107,6 @@ test('the per-event vehicle export route is registered', function () {
 
 // ── Legacy bridge redirects ──────────────────────────────────────────────────
 
-test('legacy evenements.php redirects to event.index', function () {
-    $this->actingAs(eventFakeUser())
-        ->get('/legacy/evenements.php')
-        ->assertRedirect(route('event.index'));
-});
-
-test('legacy evenement_display.php redirects to event.index', function () {
-    $this->actingAs(eventFakeUser())
-        ->get('/legacy/evenement_display.php')
-        ->assertRedirect(route('event.index'));
-});
-
-test('legacy evenement_detail.php with evenement param redirects to show', function () {
-    $this->actingAs(eventFakeUser())
-        ->get('/legacy/evenement_detail.php?evenement=EVT042')
-        ->assertRedirect(route('event.show', 'EVT042'));
-});
-
-test('legacy evenement_detail.php without param redirects to index', function () {
-    $this->actingAs(eventFakeUser())
-        ->get('/legacy/evenement_detail.php')
-        ->assertRedirect(route('event.index'));
-});
-
 // ── Event index (stubbed controller) ─────────────────────────────────────
 
 test('authenticated users can access the event list', function () {
@@ -257,12 +233,6 @@ test('unauthenticated users are redirected from the event report to login', func
 
 test('the event report route is registered', function () {
     expect(route('event.report', 'EVT001'))->toContain('/operations/events/EVT001/report');
-});
-
-test('legacy evenement_rapport.php redirects to the native report', function () {
-    $this->actingAs(eventFakeUser())
-        ->get('/legacy/evenement_rapport.php?evenement=EVT042')
-        ->assertRedirect(route('event.report', 'EVT042'));
 });
 
 // ── Reinforcement request transmission (#24) ─────────────────────────────────

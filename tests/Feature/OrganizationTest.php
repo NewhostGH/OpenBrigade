@@ -94,30 +94,6 @@ test('cartographie renders the organization.map view', function () {
 
 // ── Legacy bridge redirects ──────────────────────────────────────────────────
 
-test('legacy section.php redirects to organization.sections', function () {
-    $this->actingAs(orgFakeUser())
-        ->get('/legacy/section.php')
-        ->assertRedirect(route('organization.sections'));
-});
-
-test('legacy organigramme.php redirects to organization.org-chart', function () {
-    $this->actingAs(orgFakeUser())
-        ->get('/legacy/organigramme.php')
-        ->assertRedirect(route('organization.org-chart'));
-});
-
-test('legacy departement.php redirects to organization.sections', function () {
-    $this->actingAs(orgFakeUser())
-        ->get('/legacy/departement.php')
-        ->assertRedirect(route('organization.sections'));
-});
-
-test('legacy jvectormap.php redirects to organization.map', function () {
-    $this->actingAs(orgFakeUser())
-        ->get('/legacy/jvectormap.php')
-        ->assertRedirect(route('organization.map'));
-});
-
 // ── Organization index / organigramme (stubbed controller) ───────────────────
 
 test('section URLs such as /organization do not exist', function () {

@@ -123,10 +123,6 @@ test('unauthenticated users are redirected from /dashboard to login', function (
     $this->get('/dashboard')->assertRedirect('/login');
 });
 
-test('unauthenticated users are redirected from /legacy/index_d.php to login', function () {
-    $this->get('/legacy/index_d.php')->assertRedirect('/login');
-});
-
 // ── Authenticated access ─────────────────────────────────────────────────────
 
 test('authenticated users can access the dashboard', function () {
@@ -163,11 +159,6 @@ test('numberEvents reflects the number_events query parameter', function () {
 });
 
 // ── Legacy bridge redirects ──────────────────────────────────────────────────
-
-test('legacy index_d.php redirects to the dashboard', function () {
-    $this->actingAs(dashboardFakeUser())->get('/legacy/index_d.php')
-        ->assertRedirect(route('dashboard'));
-});
 
 // ── Password-expiry banner ───────────────────────────────────────────────────
 

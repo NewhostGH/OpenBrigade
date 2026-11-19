@@ -8,10 +8,9 @@ short rules and doc-maintenance checklist, which points here for details.
 
 | Doc                                        | Owns                                                                                                                      |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| [conventions.md](dev/conventions.md)       | **How code is written**: SSOT rules, models, Blade, CSS/JS naming, exports, legacy flagging, UI component patterns        |
-| [architecture.md](dev/architecture.md)     | **Where things live**: project file structure, layer responsibilities, the legacy bridge                                  |
-| [development.md](dev/development.md)       | **How to run it**: setup (Docker/local/devcontainer), database, authentication, seeding, frontend assets, quality tooling |
-| [legacy-mapping.md](dev/legacy-mapping.md) | **Legacy → Laravel file map**: every `archive/legacy_app/` file and its native target (or WIP)                            |
+| [conventions.md](dev/conventions.md)       | **How code is written**: SSOT rules, models, Blade, CSS/JS naming, exports, eBrigade URLs, UI component patterns          |
+| [architecture.md](dev/architecture.md)     | **Where things live**: project file structure, layer responsibilities                                                     |
+| [development.md](dev/development.md)       | **How to run it**: setup (Docker or manual), database,            authentication, seeding, frontend assets, quality tooling |
 | [versioning.md](dev/versioning.md)         | **How releases are versioned**: SemVer policy, the `CHANGELOG.md` workflow, `ob:version`, and cutting a tagged release    |
 | [brand-identity.md](dev/brand-identity.md) | **How the product looks and sounds**: tone, French/English copy, symbols, colors, icons, images                           |
 
@@ -50,10 +49,10 @@ short rules and doc-maintenance checklist, which points here for details.
 | Doc                                    | Owns                             |
 | -------------------------------------- | -------------------------------- |
 | [license-fr.txt](legal/license-fr.txt) | GNU GPL v2 license (French text) |
+| [ebrigade-5.3.2-readme.txt](legal/ebrigade-5.3.2-readme.txt) | eBrigade credits and release notes (OpenBrigade derives from it) |
 
-## Migration tracking
+## Contributing
 
-Menu-by-menu migration status: [.github/TODO.md](../.github/TODO.md).
 Contribution process (branches, commits, PRs): [.github/CONTRIBUTING.md](../.github/CONTRIBUTING.md).
 
 > `user/` is reserved for future end-user documentation.

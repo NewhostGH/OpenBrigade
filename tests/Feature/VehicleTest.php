@@ -67,22 +67,4 @@ test('the vehicle export routes are registered', function () {
 
 // ── Legacy bridge redirects ──────────────────────────────────────────────────
 
-test('legacy vehicule.php redirects to vehicle.index', function () {
-    $this->actingAs(vehiculeFakeUser())
-        ->get('/legacy/vehicule.php')
-        ->assertRedirect(route('vehicle.index'));
-});
-
-test('legacy upd_vehicule.php with vehicule param redirects to vehicle.show', function () {
-    $this->actingAs(vehiculeFakeUser())
-        ->get('/legacy/upd_vehicule.php?vehicule=7')
-        ->assertRedirect(route('vehicle.show', 7));
-});
-
-test('legacy upd_vehicule.php without params redirects to vehicle.index', function () {
-    $this->actingAs(vehiculeFakeUser())
-        ->get('/legacy/upd_vehicule.php')
-        ->assertRedirect(route('vehicle.index'));
-});
-
 // Vehicle index: see VehicleListSearchTest.

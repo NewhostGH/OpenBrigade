@@ -50,17 +50,7 @@ docker compose exec app sh -lc "npm ci && npm run build"
 Stop everything with `docker compose down` (add `-v` to also drop the database
 volume).
 
-### Option B: VS Code Dev Container
-
-Requires [VS Code](https://code.visualstudio.com/) and the
-[Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers).
-
-1. Open the repository folder in VS Code.
-2. Run **Dev Containers: Reopen in Container** (or accept the prompt).
-3. The container builds from `.devcontainer/Dockerfile`; the app is forwarded on
-   port `8080`.
-
-### Option C: manual
+### Option B: manual
 
 | Dependency      | Version                                                                                          |
 | --------------- | ------------------------------------------------------------------------------------------------ |
@@ -99,8 +89,7 @@ php artisan migrate --seed     # migrate then seed
 php artisan migrate:fresh --seed   # DROP everything and rebuild (destructive)
 ```
 
-Full reference, the legacy baseline, the `ob_` table-prefix rule, and the
-`legacy:migration:validate` parity command are documented in
+Release migrations, the `ob_` table-prefix rule and the eBrigade import are documented in
 [../admin/database-migration.md](../admin/database-migration.md).
 
 ---

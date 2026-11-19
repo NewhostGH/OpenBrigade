@@ -105,12 +105,6 @@ test('unauthenticated users are redirected from /logistics/equipment to login', 
     $this->get('/logistics/equipment')->assertRedirect('/login');
 });
 
-test('legacy materiel.php redirects to equipment.index', function () {
-    $this->actingAs(inventaireFakeUser())
-        ->get('/legacy/materiel.php')
-        ->assertRedirect(route('equipment.index'));
-});
-
 test('authenticated users can access the materiel list', function () {
     materielStubIndex();
     $this->actingAs(inventaireFakeUser())->get('/logistics/equipment')->assertStatus(200);
@@ -120,12 +114,6 @@ test('authenticated users can access the materiel list', function () {
 
 test('unauthenticated users are redirected from /logistics/consumables to login', function () {
     $this->get('/logistics/consumables')->assertRedirect('/login');
-});
-
-test('legacy consommable.php redirects to consumable.index', function () {
-    $this->actingAs(inventaireFakeUser())
-        ->get('/legacy/consommable.php')
-        ->assertRedirect(route('consumable.index'));
 });
 
 test('authenticated users can access the consommable list', function () {

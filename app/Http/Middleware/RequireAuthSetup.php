@@ -36,7 +36,6 @@ class RequireAuthSetup
         'account.charter.accept',
         'account.charter.reject',
         'logout',
-        'legacy_bridge.logout',
     ];
 
     /** Whitelisted routes, plus the Sécurité tab of one's own preferences (UI plan D1.3). */

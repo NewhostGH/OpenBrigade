@@ -84,12 +84,6 @@ test('the bare /statistics section URL does not exist', function () {
 
 // ── Legacy bridge redirects ──────────────────────────────────────────────────
 
-test('legacy repo_events.php redirects to statistics.dashboard', function () {
-    $this->actingAs(statFakeUser())
-        ->get('/legacy/repo_events.php')
-        ->assertRedirect(route('statistics.dashboard'));
-});
-
 // ── Dashboard (stubbed controller) ───────────────────────────────────────────
 
 test('authenticated users can access the statistique dashboard', function () {

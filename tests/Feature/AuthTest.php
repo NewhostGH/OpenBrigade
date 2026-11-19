@@ -187,3 +187,7 @@ test('login normalizes legacy index_d.php intended URL to dashboard', function (
     $this->post('/login', ['login' => 'u', 'password' => 'p'])
         ->assertRedirect(route('dashboard'));
 });
+
+test('eBrigade bookmarks open the login page', function (string $url) {
+    $this->get($url)->assertRedirect(route('login'));
+})->with(['/index.php', '/login.php']);

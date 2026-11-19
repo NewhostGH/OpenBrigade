@@ -8,7 +8,7 @@
 
 test('in English prose an en dash only joins a range of numbers', function () {
     $roots = ['app', 'config', 'database', 'resources', 'routes', 'tests', 'docs', '.github', 'plugins', 'docker', '.husky'];
-    $rootFiles = ['README.md', 'CHANGELOG.md', 'AGENTS.md', 'CLAUDE.md'];
+    $rootFiles = ['README.md', 'CHANGELOG.md', 'AGENTS.md'];
     $extensions = ['php', 'js', 'mjs', 'css', 'md', 'yml', 'yaml', 'json', 'txt', 'sh', 'ps1', 'conf', 'ini'];
 
     $files = array_map(fn ($f) => base_path($f), $rootFiles);

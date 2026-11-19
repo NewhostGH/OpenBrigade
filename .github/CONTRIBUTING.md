@@ -21,7 +21,7 @@ Be respectful and constructive. We follow the [Contributor Covenant](https://www
 
 ## Development environment
 
-Full setup (Docker Compose, VS Code Dev Container, manual install) is in
+Full setup (Docker Compose or manual install) is in
 **[docs/dev/development.md](../docs/dev/development.md)**. Short version:
 
 ```bash
@@ -98,6 +98,20 @@ Bypass in an emergency: `git commit --no-verify -m "chore: emergency hotfix"`
 (still needs a conventional message to pass review). Disable temporarily:
 `HUSKY=0 git commit -m "..."`. Test a message without committing:
 `echo "feat: my message" | npx commitlint`.
+
+## Keeping the docs up to date
+
+A change is not done until the docs match the code.
+
+1. **Update the owning doc in the same PR** (one owner per topic, see
+   [docs/README.md](../docs/README.md)) when you change a route, permission, config key, env
+   variable, artisan command, setting, convention, folder layout, UI pattern or admin procedure.
+2. **Add a doc only** when no existing doc owns the topic, and list it in the index.
+3. **Fix stale docs you run into**, and mention them in the PR description.
+4. **Delete, don't archive** docs about removed or finished work. Git keeps history.
+5. **Keep docs short**: reference tables and bullets over prose, no duplicated content.
+6. **Write to the brand** ([brand-identity.md §3](../docs/dev/brand-identity.md#3-english-code-docs-commits)).
+7. **User-visible changes** get a `CHANGELOG.md` entry under `Unreleased`.
 
 ## Submitting a pull request
 

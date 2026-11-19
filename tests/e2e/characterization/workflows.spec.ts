@@ -176,10 +176,10 @@ test('U14 direct URL to a page the menu hides: refused', async ({ browser }) => 
     await context.close();
 });
 
-test('U15 old legacy bookmark: redirected to the native page', async ({ browser }) => {
+test('U15 eBrigade bookmark: a signed-in member lands on the dashboard', async ({ browser }) => {
     const { context, page } = await as(browser, personas.membre);
-    await page.goto('/legacy/chat.php');
-    await expect(page).toHaveURL(/\/chat$/);
+    await page.goto('/index.php');
+    await expect(page).toHaveURL(/\/dashboard/);
     await context.close();
 });
 

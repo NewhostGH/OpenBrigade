@@ -114,12 +114,12 @@ class LintUrls extends Command
         }
     }
 
-    /** Routes of the framework and its packages, the legacy eBrigade bridge and the SPA fallback. */
+    /** Routes of the framework and its packages, the eBrigade bookmarks and the fallback. */
     private function isExempt(Route $route): bool
     {
         $name = (string) $route->getName();
         // The site root is the one redirect besides the tab ones (routes/redirects.php).
-        if (str_starts_with($name, 'legacy_bridge.') || $route->isFallback || $name === 'home') {
+        if (str_starts_with($name, 'ebrigade.') || $route->isFallback || $name === 'home') {
             return true;
         }
         $action = $route->getAction('uses');
@@ -145,8 +145,7 @@ class LintUrls extends Command
             ->filter(fn ($dir) => is_dir($dir))
             ->flatMap(fn ($dir) => File::allFiles($dir))
             ->filter(fn (SplFileInfo $f) => in_array($f->getExtension(), ['php', 'js'], true))
-            ->reject(fn (SplFileInfo $f) => str_ends_with($f->getPathname(), 'routes/web_legacy_bridge.php')
-                || $f->getPathname() === __FILE__ || str_ends_with($f->getPathname(), 'config/urls.php'));
+            ->reject(fn (SplFileInfo $f) => $f->getPathname() === __FILE__ || str_ends_with($f->getPathname(), 'config/urls.php'));
 
         foreach ($files as $file) {
             $path = str_replace(base_path().'/', '', $file->getPathname());

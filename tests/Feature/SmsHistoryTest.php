@@ -91,12 +91,6 @@ test('the SMS history route is registered', function () {
 
 // ── Legacy bridge redirect ─────────────────────────────────────────────────────
 
-test('legacy histo_sms.php redirects to the native SMS history', function () {
-    $this->actingAs(smsFakeUser())
-        ->get('/legacy/histo_sms.php')
-        ->assertRedirect(route('communication.sms-history'));
-});
-
 // ── Rendering (service stubbed) ────────────────────────────────────────────────
 
 test('authenticated users can view the SMS history', function () {

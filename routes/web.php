@@ -44,7 +44,6 @@ use App\Http\Controllers\FinancialReportController;
 use App\Http\Controllers\GeolocationController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\Legacy\LegacyBridgeController;
 use App\Http\Controllers\ListBulkController;
 use App\Http\Controllers\ListSearchController;
 use App\Http\Controllers\LocationShareController;
@@ -118,14 +117,9 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.attempt')->middleware('throttle:auth');
 
-    // Compatibility for middleware redirects generated from /index.php/* requests (named legacy_bridge.*:
-    // old eBrigade entry points, outside the URL rules like routes/web_legacy_bridge.php).
-    Route::get('/index.php/login', [AuthController::class, 'showLogin'])->name('legacy_bridge.login');
-    Route::post('/index.php/login', [AuthController::class, 'login'])->name('legacy_bridge.login.attempt')->middleware('throttle:auth');
-
-    // Legacy scripts sometimes point to login.php explicitly.
-    Route::get('/index.php/login.php', fn () => redirect('/login'))->name('legacy_bridge.index_login');
-    Route::get('/login.php', fn () => redirect('/login'))->name('legacy_bridge.login_php');
+    // eBrigade bookmarks: the old entry points open the login page.
+    Route::get('/index.php', fn () => redirect()->route('login'))->name('ebrigade.index');
+    Route::get('/login.php', fn () => redirect()->route('login'))->name('ebrigade.login');
 
     // TOTP challenge: shown after correct password when 2FA is enabled.
     // Intentionally inside 'guest' so already-authenticated users are bounced.
@@ -879,32 +873,7 @@ Route::middleware('auth')->group(function () {
     Route::post('personnel/{personnel}/send-credentials', [AccountController::class, 'sendCredentials'])->name('personnel.send-credentials');
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    Route::match(['GET', 'POST'], '/index.php/logout', [AuthController::class, 'logout'])->name('legacy_bridge.logout');
-
-    Route::get('/{assetType}/{assetPath}', [LegacyBridgeController::class, 'asset'])
-        ->where('assetType', 'css|js|images|webfonts')
-        ->where('assetPath', '.*')
-        ->name('legacy_bridge.asset');
-
-    Route::get('/index.php/{assetType}/{assetPath}', [LegacyBridgeController::class, 'asset'])
-        ->where('assetType', 'css|js|images|webfonts')
-        ->where('assetPath', '.*')
-        ->name('legacy_bridge.asset.compat.pathinfo');
-
-    Route::get('/legacy/{assetType}/{assetPath}', [LegacyBridgeController::class, 'asset'])
-        ->where('assetType', 'css|js|images|webfonts')
-        ->where('assetPath', '.*')
-        ->name('legacy_bridge.asset.legacy');
-
-    // Legacy links frequently resolve as /index.php/{file}. Keep compatibility.
-    Route::match(['GET', 'POST'], '/index.php/{legacyFile}', [LegacyBridgeController::class, 'show'])
-        ->where('legacyFile', '.*')
-        ->name('legacy_bridge.compat.pathinfo');
 });
-
-if (file_exists(__DIR__.'/web_legacy_bridge.php')) {
-    require __DIR__.'/web_legacy_bridge.php';
-}
 
 /*
 |--------------------------------------------------------------------------

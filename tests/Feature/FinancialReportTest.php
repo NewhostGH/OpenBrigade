@@ -74,12 +74,6 @@ test('the financial report routes are registered', function () {
 
 // ── Legacy bridge redirect ─────────────────────────────────────────────────────
 
-test('legacy report_cotisations.php redirects to the native financial report', function () {
-    $this->actingAs(finrepFakeUser())
-        ->get('/legacy/report_cotisations.php')
-        ->assertRedirect(route('statistics.financial-report'));
-});
-
 // ── Rendering (service stubbed) ────────────────────────────────────────────────
 
 test('authenticated users can view the financial report', function () {

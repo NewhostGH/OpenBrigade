@@ -73,11 +73,10 @@ test('legacy br tags in the maintenance text are not rendered as markup', functi
 test('administrators bypass maintenance mode', function () {
     maintEnabled();
 
-    // Dashboard needs a DB; any admin page proves the pass-through. Use the
-    // legacy bridge redirect route which needs none.
+    // The dashboard needs a database: the site root's redirect proves the pass-through.
     $this->actingAs(maintFakeUser(admin: true))
-        ->get('/legacy/configuration.php')
-        ->assertRedirect(route('admin.settings'));
+        ->get('/')
+        ->assertRedirect(route('dashboard'));
 });
 
 test('non-admins can still log out during maintenance', function () {
@@ -99,6 +98,6 @@ test('guests see the login page with the maintenance notice', function () {
 test('everything passes through when maintenance mode is off', function () {
     // TestCase's default GeneralSettingService mock has the mode disabled.
     $this->actingAs(maintFakeUser(admin: false))
-        ->get('/legacy/configuration.php')
-        ->assertRedirect(route('admin.settings'));
+        ->get('/')
+        ->assertRedirect(route('dashboard'));
 });

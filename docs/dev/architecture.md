@@ -1,8 +1,7 @@
 # Architecture & project structure
 
-**Single source of truth for where things live.** Standard Laravel 12 app;
-legacy eBrigade pages are migrated in menu by menu, served through the legacy
-bridge until ported (see §Legacy bridge).
+**Single source of truth for where things live.** Standard Laravel 12 app on the
+eBrigade 5.5 schema (eBrigade tables keep their names, native tables are `ob_*`).
 
 Companion docs: [conventions.md](conventions.md) (how to write code),
 [development.md](development.md) (how to run it).
@@ -15,15 +14,14 @@ Companion docs: [conventions.md](conventions.md) (how to write code),
 app/            Application code (HTTP, models, services, console)
 bootstrap/      Framework bootstrap (app.php, cache)
 config/         Configuration (see below)
-database/       Migrations, seeders, factories, legacy baseline
+database/       Release migrations, seeders, factories, eBrigade 5.5 schema
 docs/           Documentation (dev/, admin/, user/)
 public/         Web root; Vite build output in public/build/
 resources/      Blade views, CSS and JS source (bundled by Vite)
-routes/         web.php, api.php, console.php, web_legacy_bridge.php
+routes/         web.php, api.php, console.php, redirects.php
 storage/        Logs, cache, sessions, uploaded files, DB backups
 tests/          Pest tests (Feature/, Unit/)
-archive/        Frozen legacy eBrigade app (archive/legacy_app/): read-only
-.github/        CI, issue/PR templates, CONTRIBUTING, TODO
+.github/        CI, issue/PR templates, CONTRIBUTING
 ```
 
 ## `app/`
@@ -34,7 +32,6 @@ app/
 ├── Exceptions/            Custom exceptions / handler
 ├── Http/
 │   ├── Controllers/       Request handlers, one per domain (PersonnelController, …)
-│   │   └── Legacy/        LegacyBridgeController: serves not-yet-migrated pages
 │   ├── Middleware/        e.g. permission middleware
 │   └── Requests/          Form Request validation (e.g. Auth/LoginRequest)
 ├── Models/
@@ -137,9 +134,8 @@ app/
 | `brigade.php`                                             | Brigade-specific settings (version, features)                                                     |
 | `personnel.php`                                           | Personnel lookup maps (statuts, badges, civilités): SSOT for those                               |
 | `navigation.php`                                          | Top-level menu definition (rendered by `NavigationService`)                                       |
-| `legacy_bridge.php`                                       | Which legacy `.php` pages the bridge still serves                                                 |
 | `backup.php`                                              | Backup destination, schedule, retention                                                           |
-| `database.php`                                            | Connections (default + optional `legacy` for parity validation)                                   |
+| `database.php`                                            | Database connections                                                                              |
 | `cache.php` / `queue.php` / `session.php` / `logging.php` | Framework subsystems                                                                              |
 
 > New lookup maps and external URLs belong in `config/` (SSOT, rule 1): never inline.
@@ -149,40 +145,25 @@ app/
 ```files
 database/
 ├── migrations/
-│   ├── 2026_05_06_..._migrate_legacy_5_5_to_openbrigade_6_0_0.php   Baseline import
-│   ├── 2026_05_07_..._create_sessions_table.php
-│   ├── 2026_05_12_..._convert_database_to_utf8.php
-│   ├── 2026_05_28_..._create_user_shortcuts_table.php  (ob_user_shortcuts)
-│   ├── 2026_06_04_..._alter_qualification_q_val_to_varchar.php
-│   ├── 2026_06_08_..._create_ob_backup_settings_table.php
-│   ├── 2026_06_08_..._create_ob_habilitation_tables.php + ..._backfill_ob_habilitations_from_legacy.php
-│   ├── 2026_06_09_..._create_ob_personnel_assignments.php + ..._backfill_ob_personnel_assignments.php
-│   ├── 2026_06_09_..._add_urgence_person_id_to_pompier.php
-│   ├── 2026_06_09_..._create_ob_feature.php + ..._backfill_ob_feature_from_configuration.php
-│   ├── 2026_06_11_..._create_ob_dashboard_layout_table.php + ..._extend_ob_acl.php
-│   ├── 2026_06_12_..._create_ob_document_acl.php
-│   ├── 2026_06_13_..._create_ob_password_policy_table.php
-│   ├── 2026_06_13_..._add_totp_support.php
-│   ├── 2026_06_13_..._create_ldap_domains.php
-│   └── legacy/
-│       └── reference.sql        Legacy schema reference (parity validation source)
-├── seeders/                     DatabaseSeeder, DevelopmentDataSeeder
-└── factories/                   Model factories
+│   ├── <date>_openbrigade_<x>_<y>_<z>.php   One release migration per release
+│   ├── <x>.<y>.<z>/                         Its steps, run in file-name order
+│   └── legacy/reference.sql                 eBrigade 5.5 schema (first step of 6.0.0)
+├── seeders/                                 CoreSeeder, demo data, personas
+└── factories/                               Model factories
 ```
 
-- The schema is **forward-only** after the baseline. Native tables are prefixed `ob_`
-  (rule 2); legacy tables keep their original names.
-- See [../admin/database-migration.md](../admin/database-migration.md) for the
-  migration workflow and `legacy:migration:validate` parity command.
+- Native tables are prefixed `ob_` (rule 2); eBrigade tables keep their names.
+- Release migrations, steps and the eBrigade import:
+  [../admin/database-migration.md](../admin/database-migration.md).
 
 ## `routes/`
 
 | File                    | Responses                                                          |
 | ----------------------- | ------------------------------------------------------------------ |
-| `web.php`               | Native HTML routes (the migrated app)                              |
+| `web.php`               | HTML routes                                                        |
 | `api.php`               | JSON API routes                                                    |
-| `console.php`           | Closure-based Artisan commands (incl. `legacy:migration:validate`) |
-| `web_legacy_bridge.php` | Bridge routes for pages not yet migrated                           |
+| `console.php`           | The schedule of the Artisan commands                               |
+| `redirects.php`         | The app's redirects (bare tabbed pages, home), read by `TabbedPages` |
 
 ## `resources/`
 
@@ -224,8 +205,7 @@ default avatars, app-bundled PDFs):
 
 **Everything user-uploaded goes into `storage/app/private/…`** and is served exclusively
 through an authenticated controller action. Direct URL guessing must not grant access to
-any user data. Run `php artisan storage:migrate` (see `MigrateStorage` command) to
-relocate files from legacy public paths into the canonical private tree.
+any user data. Files of an eBrigade site arrive there through `ob:legacy:import --files`.
 
 ---
 
@@ -253,24 +233,7 @@ To gate a newly-migrated screen: add `feature:<key>` to its route(s) and a
 
 ---
 
-## Legacy bridge
-
-Until every menu is migrated, legacy eBrigade (`archive/legacy_app/`, read-only)
-is reached through:
-
-- `routes/web_legacy_bridge.php`: `/legacy/...` route entries
-- `app/Http/Controllers/Legacy/LegacyBridgeController.php`: executes the legacy script
-- `config/legacy_bridge.php`: the allow-list of bridged pages
-
-When a page is migrated: move its route to `web.php`, remove its bridge entry
-([conventions.md](conventions.md) §7: no screen links to legacy). Phase 4
-deletes `archive/legacy_app/` and the bridge entirely. Status:
-[TODO.md](../../.github/TODO.md); full file map: [legacy-mapping.md](legacy-mapping.md).
-
----
-
 ## See also
 
 - [conventions.md](conventions.md): binding coding rules and UI patterns
 - [development.md](development.md): setup, database, auth, assets, tooling
-- [legacy-mapping.md](legacy-mapping.md): legacy file → new implementation map

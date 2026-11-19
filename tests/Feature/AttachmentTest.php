@@ -118,7 +118,3 @@ test('the owner of a document is found from its legacy column; library documents
     expect($service->owner((object) ['P_ID' => ATT_MEMBER, 'V_ID' => 0, 'M_ID' => 0, 'E_CODE' => 0]))->toBe(['personnel', ATT_MEMBER])
         ->and($service->owner((object) ['P_ID' => 0, 'V_ID' => 0, 'M_ID' => 0, 'E_CODE' => 0, 'DF_ID' => 3]))->toBe([null, 0]);
 });
-
-test('attachment legacy showfile links need a login', function () {
-    $this->get('/legacy/showfile.php?vehicule=1&file=x.pdf')->assertRedirect('/login');
-});

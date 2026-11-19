@@ -44,7 +44,7 @@ php artisan ob:version          # human-readable table + drift warning
 php artisan ob:version --json   # { "code", "installed", "changelog", "drift" }
 ```
 
-Use it in deploy scripts and post-deploy [release verification](../../.github/TODO.md).
+Use it in deploy scripts and the post-deploy [release verification](../admin/release-verification.md).
 
 ## SemVer policy
 
@@ -88,4 +88,3 @@ Keep a Changelog group (`Added` / `Changed` / `Deprecated` / `Removed` / `Fixed`
 
 - [CHANGELOG.md](../../CHANGELOG.md): the maintained changelog
 - [database-migration.md](../admin/database-migration.md): migration policy
-- [.github/TODO.md](../../.github/TODO.md): release-strategy backlog & tracker

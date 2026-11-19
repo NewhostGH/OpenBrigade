@@ -124,12 +124,6 @@ test('unauthenticated users are redirected from /documents to login', function (
     $this->get('/documents')->assertRedirect('/login');
 });
 
-test('legacy documents.php redirects to document.index', function () {
-    $this->actingAs(docMsgFakeUser())
-        ->get('/legacy/documents.php')
-        ->assertRedirect(route('document.index'));
-});
-
 test('authenticated users can access the document library', function () {
     docStubIndex();
     $this->actingAs(docMsgFakeUser())->get('/documents')->assertStatus(200);
@@ -190,18 +184,6 @@ test('uploading a document is forbidden without library rights', function () {
 
 test('unauthenticated users are redirected from /communication/news to login', function () {
     $this->get('/communication/news')->assertRedirect('/login');
-});
-
-test('legacy message.php redirects to news.index preserving category', function () {
-    $this->actingAs(docMsgFakeUser())
-        ->get('/legacy/message.php?catmessage=amicale')
-        ->assertRedirect(route('news.index', ['tab' => 'news']));
-});
-
-test('legacy message.php without category defaults to consigne', function () {
-    $this->actingAs(docMsgFakeUser())
-        ->get('/legacy/message.php')
-        ->assertRedirect(route('news.index', ['tab' => 'instructions']));
 });
 
 test('authenticated users can access the message board', function () {

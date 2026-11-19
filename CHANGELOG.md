@@ -121,6 +121,9 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Removed
 
+- The eBrigade bridge and the eBrigade source copy: every screen is native. eBrigade's `/index.php` and `/login.php` bookmarks open the login page; other eBrigade addresses are 404. Not ported: #128-#133 and the federation-specific letters and exports.
+- `legacy:migration:validate`, the `LEGACY_DB_*` settings and `storage:migrate`: `ob:legacy:import` replaces them.
+
 - Addresses that only redirected to another screen: `/admin/connected-users`, `/documents/types`, `/legacy`, `/geolocation`, `/account/authentification`, `/statistics` and the bare menu groups (`/admin`, `/planning`, `/operations`, `/logistics`, `/communication`, `/clients`, `/organization`). Old addresses now answer « page introuvable »; the old eBrigade `.php` addresses still lead to the new pages.
 - « Mes droits » (`/account/permissions`): a member no longer sees their own permissions page.
 
