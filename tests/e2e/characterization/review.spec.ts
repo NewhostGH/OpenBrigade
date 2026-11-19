@@ -6,7 +6,7 @@
 // Run on demand only: E2E_REVIEW=1 .remote/e2e.sh --workers=4 --project='*-desktop' --project='*-phone' review.spec
 import { test, type Page } from '@playwright/test';
 import { PASSWORD, personas, stateFile } from '../support/personas';
-import { capture, claimUrl, slugOf } from '../support/shots';
+import { capture, claimUrl, landedPath, slugOf } from '../support/shots';
 import * as fs from 'node:fs';
 
 const logins = [...new Set(Object.values(personas))];
@@ -181,17 +181,21 @@ for (const login of logins) {
             }
 
             const links = [...(await menuLinks(page)), ...gateLinks(login), ...(login === personas.superadmin ? routeLinks() : [])];
-            for (const { href: path, group, own } of links) {
-                if (!own && shardOf(path) !== shard) continue;
+            for (const { href: asked, group, own } of links) {
+                if (!own && shardOf(asked) !== shard) continue;
                 // Explored once (tabs, forms, modals); the page itself only when the gate did not capture it.
-                if (!claimUrl(project, `@explore${path}`)) continue;
-                const slug = `p-${slugOf(path)}`;
-                const gated = !claimUrl(project, path);
-                const response = await go(page, path, login).catch(() => null);
+                if (!claimUrl(project, `@explore${asked}`)) continue;
+                const response = await go(page, asked, login).catch(() => null);
                 if (!response || response.status() >= 400) continue;
                 await page.waitForLoadState('load').catch(() => {});
                 await page.waitForTimeout(250);
                 if (new URL(page.url()).pathname.startsWith('/login')) continue;
+                // The screen is where the page settles: a redirect (/admin/maintenance → ?tab=general) is the
+                // same screen, so it is explored and shot once, under the URL it lands on.
+                const path = landedPath(page);
+                if (path !== asked && !claimUrl(project, `@explore${path}`)) continue;
+                const slug = `p-${slugOf(path)}`;
+                const gated = !claimUrl(project, path);
                 if (!gated) await shot({ slug, url: path, kind: 'page', ...(group ? { component: group } : {}) });
                 // A list: its first record is a screen too (explored like the others).
                 const firstRow = page.locator('tbody tr[data-href]').first();

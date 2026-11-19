@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\LocationShareController;
+use App\Mail\LocateMessage;
 use App\Models\User;
 use App\Services\LocationShareService;
 use App\Services\NotificationService;
@@ -8,6 +9,7 @@ use App\Services\Sms\SmsResult;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -46,11 +48,8 @@ beforeEach(function () {
 
         return SmsResult::ok('log');
     });
-    $notify->shouldReceive('sendEmail')->andReturnUsing(function ($to, $subject, $body) use ($sent) {
-        $sent[] = ['email', (string) $to, (string) $body];
-
-        return true;
-    });
+    $notify->shouldReceive('isMailAllowed')->andReturn(true);
+    Mail::fake();
     app()->instance(NotificationService::class, $notify);
 });
 
@@ -64,7 +63,12 @@ afterEach(function () {
 /** @return list<array{0: string, 1: string, 2: string}> the messages sent so far: channel, to, body */
 function sentMessages(): array
 {
-    return app('test.sent')->getArrayCopy();
+    // SMS through the mocked NotificationService; e-mails are LocateMessage (link + QR code each).
+    $emails = Mail::queued(LocateMessage::class)->map(fn (LocateMessage $m) => [
+        'email', (string) ($m->to[0]['address'] ?? ''), $m->bodyText.' '.implode(' ', array_column($m->links, 'url')),
+    ])->all();
+
+    return array_merge(app('test.sent')->getArrayCopy(), $emails);
 }
 
 /** @return array{0: object, 1: string} the request row and its consent token */
@@ -120,6 +124,18 @@ test('positions are kept inside the accepted window only; afterwards the app get
         ->and($answer[0]['configuration']['monitoring'])->toBe(-1)
         ->and((float) DB::table('gps')->where('P_ID', 1)->value('LAT'))->toBe(44.93)
         ->and($locate->byToken($token)->state)->toBe('expired');
+});
+
+test('the e-mail carries a QR code under each link: the two stores and the consent page', function () {
+    Carbon::setTestNow('2026-11-20 10:00:00');
+    $locate = app(LocationShareService::class);
+    $locate->ask(1, 2, now(), now()->addHours(4), 'email', 'Poste');
+
+    Mail::assertQueued(LocateMessage::class, function (LocateMessage $m) {
+        return $m->hasTo('ana@example.test') && count($m->links) === 3
+            && str_contains($m->links[0]['url'], 'apps.apple.com') && str_contains($m->links[2]['url'], '/locate/')
+            && str_starts_with((string) base64_decode($m->links[2]['qr']), "\x89PNG");
+    });
 });
 
 test('a withdrawn consent drops the position and stops the app', function () {

@@ -83,7 +83,8 @@ with the free OwnTracks app (iOS, Android). Needs the geolocation feature and SM
    `?modal=add-location-request`, permission 41 in the member's section:
    start, end (at most `OB_LOCATE_MAX_HOURS`, 72), reason, channel (SMS or e-mail, from the
    member's contact data).
-2. **First message:** install OwnTracks (store links), then open the consent link
+2. **First message:** install OwnTracks (store links), then open the consent link (by e-mail each
+   link comes with its QR code, embedded PNG, `App\Mail\LocateMessage`)
    `/locate/{token}`: who asks, why, the window; « J’accepte » or « Je refuse ».
 3. **Second message** once accepted: the same link, which now shows the setup: an « Ouvrir dans
    OwnTracks » button (`owntracks:///config?inline=…`), its QR code, and the values to type

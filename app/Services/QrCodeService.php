@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Endroid\QrCode\ErrorCorrectionLevel;
 use Endroid\QrCode\QrCode;
+use Endroid\QrCode\Writer\PngWriter;
 use Endroid\QrCode\Writer\SvgWriter;
 
 /**
@@ -37,6 +38,12 @@ class QrCodeService implements ServiceInterface
         return (new SvgWriter)
             ->write($this->qrCode($data))
             ->getDataUri();
+    }
+
+    /** PNG bytes, for e-mails (mail clients do not show SVG or data: images). */
+    public function png(string $data): string
+    {
+        return (new PngWriter)->write($this->qrCode($data))->getString();
     }
 
     private function qrCode(string $data): QrCode

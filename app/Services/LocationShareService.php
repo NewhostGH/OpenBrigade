@@ -2,11 +2,14 @@
 
 namespace App\Services;
 
+use App\Mail\LocateMessage;
 use App\Support\Audit;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 /**
@@ -43,14 +46,20 @@ class LocationShareService
         Audit::activity('location.requested', ['request' => $id, 'person' => $personId, 'channel' => $channel]);
 
         $asker = DB::table('pompier')->where('P_ID', $askedBy)->first(['P_PRENOM', 'P_NOM']);
-        $body = __('locate.msg_install', [
+        $values = [
             'asker' => trim(($asker->P_PRENOM ?? '').' '.mb_strtoupper((string) ($asker->P_NOM ?? ''))),
             'from' => $start->format('d/m/Y H:i'), 'to' => $end->format('d/m/Y H:i'),
             'reason' => $reason ?: '-', 'ios' => config('locate.app_ios'), 'android' => config('locate.app_android'),
             'link' => route('locate.show', $token),
-        ]);
+        ];
+        $sent = $this->send($personId, $channel, __('locate.msg_install_subject'), __('locate.msg_install', $values),
+            __('locate.msg_install_email', $values), [
+                [__('locate.link_ios'), (string) config('locate.app_ios')],
+                [__('locate.link_android'), (string) config('locate.app_android')],
+                [__('locate.link_consent'), route('locate.show', $token)],
+            ]);
 
-        return ['id' => $id, 'sent' => $this->send($personId, $channel, __('locate.msg_install_subject'), $body)];
+        return ['id' => $id, 'sent' => $sent];
     }
 
     /** The request behind a consent link token, or null. */
@@ -71,7 +80,8 @@ class LocationShareService
         ]);
         Audit::activity('location.accepted', ['request' => $request->id, 'person' => $request->person_id]);
         $this->send((int) $request->person_id, (string) $request->channel, __('locate.msg_setup_subject'),
-            __('locate.msg_setup', ['link' => route('locate.show', $token)]));
+            __('locate.msg_setup', ['link' => route('locate.show', $token)]), __('locate.msg_setup_email'),
+            [[__('locate.link_setup'), route('locate.show', $token)]]);
     }
 
     public function refuse(object $request): void
@@ -212,16 +222,33 @@ class LocationShareService
             ->get(['r.*', 'a.P_PRENOM as asker_first', 'a.P_NOM as asker_last']);
     }
 
-    private function send(int $personId, string $channel, string $subject, string $body): bool
+    /**
+     * SMS: $sms, links written out. E-mail: $email and each link with its QR code.
+     *
+     * @param  list<array{0: string, 1: string}>  $links  label, address
+     */
+    private function send(int $personId, string $channel, string $subject, string $sms, string $email, array $links): bool
     {
         $member = DB::table('pompier')->where('P_ID', $personId)->first(['P_EMAIL', 'P_PHONE']);
         if ($member === null) {
             return false;
         }
         if ($channel === 'sms') {
-            return $member->P_PHONE ? $this->notify->sendSms((string) $member->P_PHONE, $body)->success : false;
+            return $member->P_PHONE ? $this->notify->sendSms((string) $member->P_PHONE, $sms)->success : false;
         }
+        if (! $member->P_EMAIL || ! $this->notify->isMailAllowed()) {
+            return false;
+        }
+        $qr = app(QrCodeService::class);
+        try {
+            Mail::to((string) $member->P_EMAIL)->send(new LocateMessage($subject, $email, array_map(
+                fn (array $l) => ['label' => $l[0], 'url' => $l[1], 'qr' => base64_encode($qr->png($l[1]))], $links)));
 
-        return $member->P_EMAIL ? $this->notify->sendEmail((string) $member->P_EMAIL, $subject, $body) : false;
+            return true;
+        } catch (\Throwable $e) {
+            Log::warning('LocationShareService: e-mail failed', ['person' => $personId, 'error' => $e->getMessage()]);
+
+            return false;
+        }
     }
 }

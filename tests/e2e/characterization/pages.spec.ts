@@ -5,7 +5,7 @@
 import { test, expect, type Browser } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { personas, stateFile } from '../support/personas';
-import { capture, claimUrl } from '../support/shots';
+import { capture, claimUrl, landedPath } from '../support/shots';
 
 const as = async (browser: Browser, login: string) => {
     const context = await browser.newContext({ storageState: stateFile(login) });
@@ -123,7 +123,8 @@ export const MIGRATED: [string, string, string][] = [
     ['admin-monitoring', '/admin/monitoring', personas.superadmin],
     ['connected-users', '/admin/monitoring?tab=connected-users', personas.superadmin],
     ['admin-backup', '/admin/maintenance?tab=backup', personas.superadmin],
-    ['admin-maintenance', '/admin/maintenance', personas.superadmin],
+    // /admin/maintenance redirects to this tab: the screen is the tab, not the bare URL.
+    ['admin-maintenance', '/admin/maintenance?tab=general', personas.superadmin],
     ['admin-plugins', '/admin/plugins', personas.superadmin],
 ];
 
@@ -202,8 +203,10 @@ for (const [slug, firstUrl, login] of MIGRATED) {
         const axe = await new AxeBuilder({ page }).analyze();
         const serious = axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
             .map((v) => `${v.id} (${v.nodes.length}): ${v.nodes.slice(0, 2).map((n) => `${n.target.join(' ')} ${(n.failureSummary ?? '').split('\n').slice(1, 2).join('')}`).join(' | ')}`);
-        claimUrl(info.project.name, url);
-        await capture(page, info.project.name, { slug, url, persona: login, kind: 'page' }, { force: true });
+        // The screen as shown (after any redirect): the crawl claims the same key and skips it.
+        const at = landedPath(page);
+        claimUrl(info.project.name, at);
+        await capture(page, info.project.name, { slug, url: at, persona: login, kind: 'page' }, { force: true });
         expect(serious, `${url} axe`).toEqual([]);
         expect(errors, `${url} script errors`).toEqual([]);
         await context.close();
