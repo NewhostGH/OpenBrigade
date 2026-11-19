@@ -3,7 +3,6 @@
 use App\Models\User;
 use App\Services\DpsSizingService;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 
 /*
@@ -124,7 +123,6 @@ describe('saving', function () {
     });
 });
 
-test('the DPS routes exist and need a login', function () {
-    expect(Route::has('event.dps.preview'))->toBeTrue()->and(Route::has('event.dps.save'))->toBeTrue();
+test('the DPS pages need a login', function () {
     $this->put('/operations/events/1/dps')->assertRedirect('/login');
 });

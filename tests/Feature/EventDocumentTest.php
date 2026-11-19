@@ -113,7 +113,7 @@ test('the attendance sheet lists the trainees with a signature column per shift 
         ->and($page['title'])->toBe('FICHE DE PRÉSENCE')
         ->and($page['subtitle'])->toBe('Formation : PSE1 automne')
         ->and($page['info'])->toBe([
-            ['Dates :', '14/11/2026 08:00 - 17:00, 15/11/2026 08:00 - 17:00'],
+            ['Dates :', '14/11/2026 08:00–17:00, 15/11/2026 08:00–17:00'],
             ['Lieu :', 'Antenne 1 quai du Rhône'],
             ['Responsable :', 'Sophie LAMBERT'],
             ['Formateurs :', 'Sophie LAMBERT'],
@@ -135,7 +135,7 @@ test('call-ups are one page per person, or one person only', function () {
         ->and($one['filename'])->toBe('convocation-50-2.pdf')
         ->and($one['pages'][0]['person'])->toBe('GIRARD Thomas')
         ->and($one['pages'][0]['personDetail'])->toBe('3 rue Haute 26000 Valence')
-        ->and($one['pages'][0]['paragraphs'][0])->toBe('Vous êtes convoqué(e) à l\'activité « PSE1 automne », qui aura lieu 14/11/2026 08:00 - 17:00, 15/11/2026 08:00 - 17:00, à l\'adresse suivante : Antenne 1 quai du Rhône.')
+        ->and($one['pages'][0]['paragraphs'][0])->toBe('Vous êtes convoqué(e) à l\'activité « PSE1 automne », qui aura lieu 14/11/2026 08:00–17:00, 15/11/2026 08:00–17:00, à l\'adresse suivante : Antenne 1 quai du Rhône.')
         ->and($one['pages'][0]['paragraphs'][1])->toBe('Responsable de l\'activité : Sophie LAMBERT 06 11 22 33 44')
         ->and($one['pages'][0]['paragraphs'][2])->toBe('Tenue de sport.')
         ->and($one['pages'][0]['signatory'][0])->toBe('Sophie LAMBERT');

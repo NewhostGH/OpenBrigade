@@ -147,7 +147,7 @@ return [
     'field_contact' => 'Contact sur place',
     'field_conference' => 'Conférence',
     'conf_join' => 'Rejoindre',
-    'conf_code' => 'Code:',
+    'conf_code' => 'Code :',
     'consignes_label' => 'Consignes :',
 
     // ── show: créneaux ────────────────────────────────────────────────────
@@ -494,7 +494,7 @@ return [
     'renfort_tx_note_label' => 'Message aux sections (facultatif)',
     'renfort_tx_btn' => 'Transmettre',
     'renfort_tx_no_section' => 'Choisissez au moins une section.',
-    'renfort_tx_sent' => 'Demande transmise à :sections section(s) - :recipients destinataire(s).',
+    'renfort_tx_sent' => 'Demande transmise à :sections section(s) – :recipients destinataire(s).',
     'renfort_tx_some_empty' => ':count section(s) sans destinataire joignable.',
     'renfort_tx_history' => 'Historique des transmissions',
     'renfort_tx_history_empty' => 'La demande n’a pas encore été transmise.',

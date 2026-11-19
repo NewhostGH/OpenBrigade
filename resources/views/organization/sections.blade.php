@@ -34,7 +34,7 @@
                         <td class="ob-section-code font-monospace fw-semibold">{{ $s->S_CODE }}</td>
                         <td class="ob-section-name">{{ $s->S_DESCRIPTION }}</td>
                         <td class="ob-section-parent" style="font-size:var(--font-size-xs);">
-                            {{ $s->parent_name ? ($s->parent_code . ' - ' . $s->parent_name) : __('common.empty_value') }}
+                            {{ $s->parent_name ? \App\Support\Typography::join($s->parent_code, $s->parent_name) : __('common.empty_value') }}
                         </td>
                         <td class="ob-section-city">{{ $s->S_CITY ?: __('common.empty_value') }}</td>
                         <td class="ob-section-count text-center">

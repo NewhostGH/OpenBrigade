@@ -3,7 +3,7 @@
 **Single source of truth for how code is written.** Binding for all migrated
 and new code.
 
-`tests/Feature/ConventionsTest.php` enforces the most mechanical rules in CI.
+The lint tests in `tests/Lint/` enforce the most mechanical rules in CI.
 Run `composer test` before pushing.
 
 Companion docs: [architecture.md](architecture.md) (where things live),
@@ -186,17 +186,11 @@ Route `list-search.bulk` (`POST /lists/{list}/bulk`, ids: numbers, short codes o
 Operator labels: `lang/fr/list_search.php`. Field names in criteria and « Colonnes »: `lang/fr/list_fields.php`
 (list key → field key → full name; table headers keep their short `label`).
 
-## 7. Legacy references must be flagged
+## 7. The legacy app is closed
 
-Any link, asset path, or redirect pointing at the legacy bridge
-(`/legacy/...`, `*.php?...`, `archive/legacy_app/...`) **MUST** carry a marker
-comment on the same or preceding line: Blade `{{-- TODO: Migrate code --}}`,
-PHP/JS `// TODO: Migrate code`. Keeps every remaining coupling greppable (the
-Phase 4 decommission work list): `grep -rn "TODO: Migrate code" resources/ app/`.
-
-A legacy URL **without** a `/legacy/` prefix (e.g. `url('/ins_personnel.php')`) is a
-**routing bug**, not a bridge: fix the route, or use `route()` when a native
-route already exists.
+Screens never link to the legacy app. Old legacy URLs reach only the bridge
+(`routes/web_legacy_bridge.php`), which redirects them to the native page until it is
+removed at the cutover.
 
 ### Quick reference: legacy URL → native route
 
@@ -485,8 +479,8 @@ Base habilitation data is owned natively (not back-filled from legacy). SSOT:
 - **`ob_permission`** is the canonical catalog (`id` = legacy
   `fonctionnalite.F_ID`). Classified on `domain` (`config`|`data`), `is_read`,
   `is_critical` (legacy `F_FLAG`); drives **seeded** base-group defaults only
-  (Admin = all non-critical, Auditor = reads, User = non-critical data, Guest
-  = data reads); not a runtime enforcement path.
+  (Admin = all non-critical, Auditor = reads, User = the self-service list
+  `habilitations.self_features`, Guest = data reads; management comes from section roles); not a runtime enforcement path.
 - **Section roles are per organisation type** (`ob_group.org_type`, keyed by
   `config('brigade.organisation_types')`); the seeder creates every type's role set.
 - **Seeding split by environment**: `DatabaseSeeder` always runs `CoreSeeder`
@@ -614,7 +608,7 @@ not translation.
 
 ### URLs
 
-Checked by `php artisan ob:urls:lint` (run by `tests/Feature/UrlLintTest.php`); its English word
+Checked by `php artisan ob:urls:lint` (run by `tests/Lint/Url/UrlConventionsTest.php`); its English word
 list is `config/urls.php`: add a word only when it is plain English.
 
 | Part | Rule | Example |

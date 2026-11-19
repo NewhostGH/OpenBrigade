@@ -22,3 +22,5 @@ uses(TestCase::class)->beforeEach(function (): void {
     }
 })->in('Feature');
 uses(TestCase::class)->in('Unit');
+// Lint rules: each reads source files of one kind and lists the lines that break a project rule.
+uses(TestCase::class)->in('Lint');

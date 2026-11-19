@@ -72,7 +72,7 @@
                         </tr>
                         <tr>
                             <td class="text-muted" style="font-size:var(--font-size-sm);">{{ __('personnel.merge_col_section') }}</td>
-                            <td>{{ $mainSection->S_CODE ?? '' }}{{ $mainSection->S_DESCRIPTION ? ' - ' . $mainSection->S_DESCRIPTION : '' }}</td>
+                            <td>{{ $mainSection->S_CODE ?? '' }}{{ $mainSection->S_DESCRIPTION ? \App\Support\Typography::dash() . $mainSection->S_DESCRIPTION : '' }}</td>
                         </tr>
                         <tr>
                             <td class="text-muted" style="font-size:var(--font-size-sm);">{{ __('personnel.merge_col_cree_le') }}</td>
@@ -111,7 +111,7 @@
                         </tr>
                         <tr>
                             <td class="text-muted" style="font-size:var(--font-size-sm);">{{ __('personnel.merge_col_section') }}</td>
-                            <td>{{ $doublonSection->S_CODE ?? '' }}{{ $doublonSection->S_DESCRIPTION ? ' - ' . $doublonSection->S_DESCRIPTION : '' }}</td>
+                            <td>{{ $doublonSection->S_CODE ?? '' }}{{ $doublonSection->S_DESCRIPTION ? \App\Support\Typography::dash() . $doublonSection->S_DESCRIPTION : '' }}</td>
                         </tr>
                         <tr>
                             <td class="text-muted" style="font-size:var(--font-size-sm);">{{ __('personnel.merge_col_cree_le') }}</td>

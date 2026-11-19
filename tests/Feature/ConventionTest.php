@@ -3,7 +3,6 @@
 use App\Http\Controllers\EventConventionController;
 use App\Models\User;
 use App\Services\ConventionService;
-use App\Support\Documents\DefaultDocumentTemplates;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
@@ -71,7 +70,6 @@ beforeEach(function () {
     Schema::create('ob_group', fn ($t) => [$t->integer('id'), $t->string('name'), $t->string('kind'), $t->integer('ordering')->default(0)]);
     Schema::create('ob_user_assignment', fn ($t) => [$t->integer('person_id'), $t->integer('section_id'), $t->integer('group_id')]);
     (require database_path('migrations/2026_11_01_000500_create_document_templates.php'))->up();
-    (require database_path('migrations/2026_11_18_000300_copy_document_templates_to_models.php'))->up();
 
     DB::table('type_evenement')->insert([
         ['TE_CODE' => 'SPO', 'TE_LIBELLE' => 'Sport', 'CONVENTION' => 1],
@@ -126,12 +124,10 @@ function conventionUser(int $pid, bool $canEdit): User
     return $user;
 }
 
-test('the default templates are installed once and each type picks its own', function () {
-    DefaultDocumentTemplates::install();
+test('each event type picks its own convention model', function () {
     $service = app(ConventionService::class);
 
-    expect(DB::table('ob_document_template')->count())->toBe(count(DefaultDocumentTemplates::KEYS))
-        ->and($service->templateKey(conventionEvent(12)))->toBe('convention_dps')
+    expect($service->templateKey(conventionEvent(12)))->toBe('convention_dps')
         ->and($service->templateKey(conventionEvent(11)))->toBe('convention_formation')
         ->and($service->applies(conventionEvent(12)))->toBeTrue();
 
@@ -160,7 +156,7 @@ test('the training convention lists trainees and trainers and totals the fee', f
         ->toContain('Léo BLANC, Ana NOIR</li>')
         ->toContain('Intervenants prévus : Claire ROUX</li>')
         ->toContain('120,00 €')
-        ->toContain('14/11/2026 09:00 - 17:00');
+        ->toContain('14/11/2026 09:00–17:00');
 });
 
 test('an adapted text is kept for the activity, still fills typed tags, and can go back to the template', function () {

@@ -17,7 +17,7 @@
                         @if ($consumables['choices']['stocks']->isNotEmpty())
                             <optgroup label="{{ __('event.consumable_from_stock') }}">
                                 @foreach ($consumables['choices']['stocks'] as $c)
-                                    <option value="stock:{{ $c->C_ID }}">{{ $c->TC_DESCRIPTION }}{{ $c->C_DESCRIPTION ? ' - ' . $c->C_DESCRIPTION : '' }} ({{ $c->S_CODE }}, {{ __('event.consumable_left', ['count' => $c->C_NOMBRE]) }}){{ $c->C_DATE_PEREMPTION ? ' · ' . \Carbon\Carbon::parse($c->C_DATE_PEREMPTION)->format('d/m/Y') : '' }}</option>
+                                    <option value="stock:{{ $c->C_ID }}">{{ $c->TC_DESCRIPTION }}{{ $c->C_DESCRIPTION ? \App\Support\Typography::dash() . $c->C_DESCRIPTION : '' }} ({{ $c->S_CODE }}, {{ __('event.consumable_left', ['count' => $c->C_NOMBRE]) }}){{ $c->C_DATE_PEREMPTION ? ' · ' . \Carbon\Carbon::parse($c->C_DATE_PEREMPTION)->format('d/m/Y') : '' }}</option>
                                 @endforeach
                             </optgroup>
                         @endif

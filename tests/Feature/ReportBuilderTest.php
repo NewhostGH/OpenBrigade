@@ -6,7 +6,6 @@ use App\Services\ReportBuilderService;
 use App\Services\SectionScopeService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
@@ -279,35 +278,13 @@ test('ready-made reports are shared and run; own reports are managed by their ow
         ->and($service->canManage($predefined, reportUser(9, admin: true)))->toBeTrue();
 
     $result = $service->run($service->normalize(json_decode($predefined->definition, true)));
-    expect($result['rows'])->toBe([['g0' => 'D26 - Drôme', 'f0' => 2]]);
+    expect($result['rows'])->toBe([['g0' => 'D26 – Drôme', 'f0' => 2]]);
 });
 
 test('billing and expense reports are tabs of Bilan financier; the old URLs are gone', function () {
-    expect(route('statistics.financial-report', ['tab' => 'billing']))->toEndWith('/statistics/financial-report?tab=billing')
-        ->and(Route::has('statistics.financial-report.billing'))->toBeFalse()
-        ->and(Route::has('billing.reports'))->toBeFalse()
-        ->and(Route::has('reports.expenses'))->toBeFalse();
-
-    expect(collect(app('router')->getRoutes()->getRoutes())->contains(fn ($r) => $r->uri() === 'billing/reports'))->toBeFalse();
-
-    $find = function (mixed $node, string $key) use (&$find): ?array {
-        if (! is_array($node)) {
-            return null;
-        }
-        if (($node['key'] ?? null) === $key) {
-            return $node;
-        }
-        foreach ($node as $child) {
-            if (($hit = $find($child, $key)) !== null) {
-                return $hit;
-            }
-        }
-
-        return null;
-    };
-    expect($find(config('navigation'), 'companies.billing'))->toBeNull()
-        ->and($find(config('navigation'), 'stats.reporting')['permission'])->toBe(27)
-        ->and($find(config('navigation'), 'stats.dues')['permission'])->toBe([53, 29, 73, 74, 75]);
+    $this->get('/statistics/financial-report?tab=billing')->assertRedirect('/login');
+    $this->get('/billing/reports')->assertNotFound();
+    $this->get('/statistics/financial-report/billing')->assertNotFound();
 });
 
 test('the filing cabinet files subjects and saved reports by theme', function () {

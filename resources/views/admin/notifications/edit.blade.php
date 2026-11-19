@@ -85,7 +85,7 @@
                 </div>
 
                 <div class="col-lg-5">
-                    @foreach (['permission' => [$permissions->map(fn ($p) => ['id' => $p->F_ID, 'label' => $p->F_ID.' - '.$p->F_LIBELLE]), $permLabels], 'role' => [$roles->map(fn ($r) => ['id' => $r->id, 'label' => $r->name]), $roleLabels]] as $type => [$options, $labels])
+                    @foreach (['permission' => [$permissions->map(fn ($p) => ['id' => $p->F_ID, 'label' => \App\Support\Typography::join($p->F_ID, $p->F_LIBELLE)]), $permLabels], 'role' => [$roles->map(fn ($r) => ['id' => $r->id, 'label' => $r->name]), $roleLabels]] as $type => [$options, $labels])
                         <div class="fw-semibold mb-2 {{ $type === 'role' ? 'mt-3' : '' }}" style="font-size:var(--font-size-sm);">{{ __('notification.targets_'.$type) }}</div>
                         <ul class="list-unstyled mb-2" data-rule-list="{{ $type }}">
                             @foreach ($selected($type) as $value)

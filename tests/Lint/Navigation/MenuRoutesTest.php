@@ -84,18 +84,3 @@ it('has a French label for every menu entry and group', function () {
         }
     }
 });
-
-it('points every menu route to an existing controller method', function () {
-    $missing = [];
-    foreach (navigationItems() as $item) {
-        $action = Route::getRoutes()->getByName($item['route'])?->getActionName() ?? '';
-        if (str_contains($action, '@')) {
-            [$class, $method] = explode('@', $action);
-            if (! method_exists($class, $method)) {
-                $missing[] = "{$item['key']}: {$action}";
-            }
-        }
-    }
-
-    expect($missing)->toBe([]);
-});

@@ -36,6 +36,7 @@ use App\Services\TrainingResultService;
 use App\Services\VehicleSeatService;
 use App\Services\VictimService;
 use App\Support\Audit;
+use App\Support\Typography;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -375,7 +376,7 @@ class EventController extends Controller
                         })
                         ->distinct()
                         ->count('ep.P_ID');
-                    $row->label = $row->TYPE.' - '.$row->DESCRIPTION;
+                    $row->label = Typography::join($row->TYPE, $row->DESCRIPTION);
                 }
 
                 return $row;
@@ -1129,7 +1130,7 @@ class EventController extends Controller
             ->get(['e.E_CODE', 'e.E_LIBELLE', 'h.first_day', 's.S_CODE'])
             ->map(fn ($e) => (object) [
                 'E_CODE' => (int) $e->E_CODE,
-                'label' => ($e->E_LIBELLE ?: $e->E_CODE).' - '.Carbon::parse($e->first_day)->format('d/m/Y')
+                'label' => ($e->E_LIBELLE ?: $e->E_CODE).Typography::dash().Carbon::parse($e->first_day)->format('d/m/Y')
                     .($e->S_CODE ? ' ('.$e->S_CODE.')' : ''),
             ]);
     }
@@ -1162,7 +1163,7 @@ class EventController extends Controller
             ->map(fn ($e) => (object) [
                 'E_CODE' => (int) $e->E_CODE,
                 'TE_CODE' => $e->TE_CODE,
-                'label' => '#'.$e->E_CODE.' - '.($e->E_LIBELLE ?: $e->E_CODE).' - '
+                'label' => '#'.$e->E_CODE.Typography::dash().($e->E_LIBELLE ?: $e->E_CODE).Typography::dash()
                     .Carbon::parse($e->first_day)->format('d/m/Y').($e->S_CODE ? ' ('.$e->S_CODE.')' : ''),
             ]);
 

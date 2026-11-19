@@ -19,7 +19,7 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
-- Modèles de documents: one editor for printed documents (#118). Each document can have a model per section (else the parent section's, then the organisation's), with page format and margins, a header and footer on every page, the text, texts placed at a fixed spot and a background image; « Aperçu PDF » shows the result. Starts with the letterhead, the conventions and the new-member letter.
+- Modèles de documents: one editor for printed documents (#118). Each document can have a model per section (else the parent section's, up to the root section), with page format and margins, a header and footer on every page, the text, texts placed at a fixed spot and a background image; « Aperçu PDF » shows the result. Starts with the letterhead, the conventions and the new-member letter.
 - Papier à en-tête: set in Modèles de documents (background image or PDF, margins, header and footer) instead of the section's Personnalisation tab; existing letterheads and margins were carried over, and every PDF drawn on the letterhead uses it.
 - Conventions and the letter to a new member are drawn on the server from their model (section's own or inherited) and download directly; the signed copy carries the section's signature.
 - Diplômes: each diploma is a model of Modèles de documents (fields placed on the page, background, print settings), with its own per section as before; diplomas and duplicatas download as server PDFs. Existing layouts and backgrounds were converted.
@@ -41,6 +41,14 @@ _Changes landing after 6.0.0 are listed here._
 - Cotisations ▸ « Enregistrer les prélèvements »: one payment by direct debit for every active member paying by debit who has not paid the period, at the section tariff share (own section, else the parent's) plus any pending regularisation, on the chosen debit day (#127).
 
 ### Changed
+
+- French typography in every label and joined value: an en dash for ranges (« 0–14 ans », « 08:00–17:00 ») and between labels (« D26 – Drôme »), a space before « : », guillemets instead of straight quotes. The separators come from the language file, so another UI language can set its own.
+
+- Tests: lint rules moved to `tests/Lint/<kind>/` (Blade, Html, I18n, Navigation, Release, Text, Url), with a new check that every literal translation key exists; tests that checked how code is written (source greps, route-exists loops, view names, mock-only calls) and the legacy-link rules are gone.
+
+- Modèles de documents: the section list is shown as the section tree, starting at the root section; the separate « Organisation » entry is gone (the root section is the organisation).
+- Default rights: the base group User now only gives what a member needs for themselves (own absences, availability, sign-ups and expense claims, views, messaging); entering every absence, accounting, expense validation, SMS, audit, duty roster editing and full read access come from section roles. Applies to new installs and reseeds; existing groups keep their grants.
+- Time range picker: its panel no longer slides under the side menu when the button is near the left edge of the page (activities map).
 
 - Add and edit forms (`?modal=add`, `?modal=edit`, members, vehicles…) show as a full page with a « Retour » button instead of a dialog; the URLs stay the same. Dialogs opened inside a page no longer show a breadcrumb.
 - Sécurité ▸ Réseau lists every outbound connection (map sources, place lookup, geocoding, SMTP, SMS, postal codes, telemetry, plugin catalogues, release webhook) with where it leaves from, and reads well on a phone.

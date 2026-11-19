@@ -306,7 +306,7 @@
                                                         ps_id: {{ $qual->PS_ID }},
                                                         q_val: {{ json_encode($qual->Q_VAL ?? '') }},
                                                         q_exp: {{ json_encode($qual->Q_EXPIRATION?->format('Y-m-d') ?? '') }},
-                                                        label: {{ json_encode(($qual->poste?->TYPE ?? '') . ($qual->poste?->DESCRIPTION ? ' - ' . $qual->poste->DESCRIPTION : '')) }}
+                                                        label: {{ json_encode(\App\Support\Typography::join($qual->poste?->TYPE, $qual->poste?->DESCRIPTION)) }}
                                                     })" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}">
                                                 <i class="fas fa-pen" aria-hidden="true"></i>
                                             </button>
@@ -880,7 +880,7 @@
                     </div>
                     <div class="ob-widget-card-body">
                         @forelse ($personnelSections as $s)
-                            <span class="ob-badge ob-badge-int me-1 mb-1">{{ $s->S_CODE }}{{ $s->S_DESCRIPTION ? ' - '.$s->S_DESCRIPTION : '' }}</span>
+                            <span class="ob-badge ob-badge-int me-1 mb-1">{{ $s->S_CODE }}{{ $s->S_DESCRIPTION ? \App\Support\Typography::dash() . $s->S_DESCRIPTION : '' }}</span>
                         @empty
                             <span class="text-muted" style="font-size:var(--font-size-sm);">{{ __('personnel.no_section_attribuee') }}</span>
                         @endforelse
@@ -1174,7 +1174,7 @@
                             <option value="">{{ __('personnel.modal_choisir') }}</option>
                             @foreach ($postes->whereIn('PS_ID', $editableCompetences) as $poste)
                                 <option value="{{ $poste->PS_ID }}">
-                                    {{ $poste->TYPE }}{{ $poste->DESCRIPTION ? ' - ' . $poste->DESCRIPTION : '' }}
+                                    {{ $poste->TYPE }}{{ $poste->DESCRIPTION ? \App\Support\Typography::dash() . $poste->DESCRIPTION : '' }}
                                 </option>
                             @endforeach
                         </select>
@@ -1286,7 +1286,7 @@
                             <select name="PS_ID" class="form-select form-select-sm" required>
                                 <option value="">{{ __('personnel.modal_choisir') }}</option>
                                 @foreach($postes->filter(fn($p) => $p->PS_DIPLOMA || $p->PS_RECYCLE) as $p)
-                                    <option value="{{ $p->PS_ID }}">{{ $p->TYPE }}{{ $p->DESCRIPTION ? ' - ' . $p->DESCRIPTION : '' }}</option>
+                                    <option value="{{ $p->PS_ID }}">{{ $p->TYPE }}{{ $p->DESCRIPTION ? \App\Support\Typography::dash() . $p->DESCRIPTION : '' }}</option>
                                 @endforeach
                             </select>
                         </div>

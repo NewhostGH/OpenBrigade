@@ -54,7 +54,7 @@
                                 <label class="form-label" for="S_ID">{{ __('company.field_section') }} <span class="text-danger">*</span></label>
                                 <select class="form-select form-select-sm" id="S_ID" name="S_ID" required>
                                     @foreach ($sections as $s)
-                                        <option value="{{ $s->S_ID }}" @selected((int) $val('S_ID') === (int) $s->S_ID)>{{ (int) $s->S_ID === 0 ? __('company.field_section_all') : $s->S_CODE.' - '.$s->S_DESCRIPTION }}</option>
+                                        <option value="{{ $s->S_ID }}" @selected((int) $val('S_ID') === (int) $s->S_ID)>{{ (int) $s->S_ID === 0 ? __('company.field_section_all') : \App\Support\Typography::join($s->S_CODE, $s->S_DESCRIPTION) }}</option>
                                     @endforeach
                                 </select>
                             </div>

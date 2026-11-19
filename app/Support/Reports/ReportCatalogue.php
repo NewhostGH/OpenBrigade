@@ -17,6 +17,7 @@
 
 namespace App\Support\Reports;
 
+use App\Support\Typography;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -47,7 +48,8 @@ final class ReportCatalogue
         $year = fn (string $col) => $sqlite ? "strftime('%Y', {$col})" : "YEAR({$col})";
         $age = $sqlite ? "(CAST(strftime('%Y','now') AS INTEGER) - CAST(strftime('%Y', p.P_BIRTHDATE) AS INTEGER))" : 'TIMESTAMPDIFF(YEAR, p.P_BIRTHDATE, CURDATE())';
         $name = $sqlite ? "UPPER(p.P_NOM) || ' ' || p.P_PRENOM" : "CONCAT(UPPER(p.P_NOM), ' ', p.P_PRENOM)";
-        $section = $sqlite ? "s.S_CODE || ' - ' || s.S_DESCRIPTION" : "CONCAT(s.S_CODE, ' - ', s.S_DESCRIPTION)";
+        $dash = DB::connection()->getPdo()->quote(Typography::dash());
+        $section = $sqlite ? "s.S_CODE || {$dash} || s.S_DESCRIPTION" : "CONCAT(s.S_CODE, {$dash}, s.S_DESCRIPTION)";
         $today = $sqlite ? "date('now')" : 'CURDATE()';
         $in90 = $sqlite ? "date('now', '+90 days')" : 'DATE_ADD(CURDATE(), INTERVAL 90 DAY)';
 

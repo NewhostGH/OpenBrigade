@@ -4,7 +4,6 @@ use App\Models\User;
 use App\Services\GeneralSettingService;
 use App\Services\VictimService;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 
 /*
@@ -264,10 +263,6 @@ test('identification codes are unique; deleting a centre removes its victims', f
     expect(DB::table('victime')->count())->toBe(0);
 });
 
-test('victim routes exist and need a login', function () {
-    foreach (['victim.store', 'victim.scan', 'victim.edit', 'victim.update', 'victim.assessment', 'victim.destroy',
-        'victim.cav.store', 'victim.intervention.store', 'victim.intervention.update'] as $name) {
-        expect(Route::has($name))->toBeTrue("missing route {$name}");
-    }
+test('victim pages need a login', function () {
     $this->get('/operations/events/1?tab=victims&embed=1')->assertRedirect('/login');
 });

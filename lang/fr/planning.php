@@ -48,7 +48,7 @@ return [
     'export_col_section' => 'Section',
     'export_pdf_title' => 'Version imprimable / PDF du mois',
     'print_heading' => 'Mon planning',
-    'print_for' => 'Planning de :name - :month',
+    'print_for' => 'Planning de :name – :month',
     'print_section_events' => 'Activités',
     'print_section_absences' => 'Absences',
     'print_events_empty' => 'Aucune activité ce mois-ci.',

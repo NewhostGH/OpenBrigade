@@ -22,6 +22,7 @@ use App\Models\User;
 use App\Support\Audit;
 use App\Support\Notifications\EmailHtmlSanitizer;
 use App\Support\Notifications\TemplateRenderer;
+use App\Support\Typography;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -134,7 +135,7 @@ class ConventionService
             : $shifts->map(function ($h): string {
                 $from = Carbon::parse($h->EH_DATE_DEBUT);
                 $to = Carbon::parse($h->EH_DATE_FIN ?: $h->EH_DATE_DEBUT);
-                $hours = $h->EH_DEBUT ? ' '.substr((string) $h->EH_DEBUT, 0, 5).' - '.substr((string) $h->EH_FIN, 0, 5) : '';
+                $hours = $h->EH_DEBUT ? ' '.Typography::range(substr((string) $h->EH_DEBUT, 0, 5), substr((string) $h->EH_FIN, 0, 5)) : '';
 
                 return ($from->isSameDay($to) ? $from->format('d/m/Y') : $from->format('d/m/Y').' au '.$to->format('d/m/Y')).$hours;
             })->implode(', ');

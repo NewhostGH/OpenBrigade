@@ -18,6 +18,7 @@
 namespace App\Services;
 
 use App\Models\Section;
+use App\Support\Typography;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -360,7 +361,7 @@ class AttestationService
         $role = $chief ? (string) $chief->name : '';
 
         return [
-            'intro' => trim(($name !== '' ? $name.', ' : '').($role !== '' ? $role.' - ' : '').$sectionName, ' -,'),
+            'intro' => trim(($name !== '' ? $name.', ' : '').Typography::join($role, $sectionName), ' ,'),
             'lines' => array_values(array_filter([$name, trim($role.($role !== '' && $sectionName !== '' ? ', ' : '').$sectionName)])),
             'city' => $city,
             'name' => $name,

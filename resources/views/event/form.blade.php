@@ -153,7 +153,7 @@
                                 @foreach ($sections as $s)
                                     <option value="{{ $s->S_ID }}"
                                             {{ (int) $val('S_ID', $userSection) === (int) $s->S_ID ? 'selected' : '' }}>
-                                        {{ $s->S_CODE }}{{ $s->S_DESCRIPTION ? ' - ' . $s->S_DESCRIPTION : '' }}
+                                        {{ $s->S_CODE }}{{ $s->S_DESCRIPTION ? \App\Support\Typography::dash() . $s->S_DESCRIPTION : '' }}
                                     </option>
                                 @endforeach
                             </select>

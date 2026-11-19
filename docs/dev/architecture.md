@@ -262,8 +262,8 @@ is reached through:
 - `app/Http/Controllers/Legacy/LegacyBridgeController.php`: executes the legacy script
 - `config/legacy_bridge.php`: the allow-list of bridged pages
 
-When a page is migrated: move its route to `web.php`, remove its bridge entry,
-flag remaining references per [conventions.md](conventions.md) §7. Phase 4
+When a page is migrated: move its route to `web.php`, remove its bridge entry
+([conventions.md](conventions.md) §7: no screen links to legacy). Phase 4
 deletes `archive/legacy_app/` and the bridge entirely. Status:
 [TODO.md](../../.github/TODO.md); full file map: [legacy-mapping.md](legacy-mapping.md).
 

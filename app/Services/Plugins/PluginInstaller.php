@@ -2,6 +2,7 @@
 
 namespace App\Services\Plugins;
 
+use App\Support\Typography;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
@@ -52,7 +53,7 @@ class PluginInstaller
             if (! PluginManifest::compatible((string) config('brigade.version'), $manifest->minAppVersion, $manifest->maxAppVersion)) {
                 throw new InvalidPluginException(__('admin.plugins.err_app_version', [
                     'range' => $manifest->maxAppVersion !== ''
-                        ? $manifest->minAppVersion.' - '.$manifest->maxAppVersion
+                        ? Typography::range($manifest->minAppVersion, $manifest->maxAppVersion)
                         : '≥ '.$manifest->minAppVersion,
                 ]));
             }

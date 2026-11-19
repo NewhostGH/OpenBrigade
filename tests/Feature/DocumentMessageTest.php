@@ -135,11 +135,6 @@ test('authenticated users can access the document library', function () {
     $this->actingAs(docMsgFakeUser())->get('/documents')->assertStatus(200);
 });
 
-test('document library renders the document.index view', function () {
-    docStubIndex();
-    $this->actingAs(docMsgFakeUser())->get('/documents')->assertViewIs('document.index');
-});
-
 test('document library passes all required view variables', function () {
     docStubIndex();
     $this->actingAs(docMsgFakeUser())->get('/documents')
@@ -212,11 +207,6 @@ test('legacy message.php without category defaults to consigne', function () {
 test('authenticated users can access the message board', function () {
     msgStubIndex();
     $this->actingAs(docMsgFakeUser())->get('/communication/news?tab=instructions')->assertStatus(200);
-});
-
-test('message board renders the message.index view', function () {
-    msgStubIndex();
-    $this->actingAs(docMsgFakeUser())->get('/communication/news?tab=instructions')->assertViewIs('message.index');
 });
 
 afterEach(function () {

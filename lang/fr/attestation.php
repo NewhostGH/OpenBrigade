@@ -49,7 +49,7 @@ return [
     'words_euros' => ':n euro|:n euros',
     'words_cents' => 'et :n centime|et :n centimes',
 
-    'reference' => 'Réf. :year / :code - :n',
+    'reference' => 'Réf. :year / :code – :n',
     'reference_record' => 'Réf. formation :id',
     'reference_fiscal' => 'Réf. fiscale :year / :id',
     'reference_membership' => 'Réf. adhésion :id',

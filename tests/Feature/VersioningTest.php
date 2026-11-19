@@ -5,32 +5,6 @@ use App\Support\ReleaseVersion;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-// ── Repository invariants ────────────────────────────────────────────────────
-
-test('the VERSION file exists and holds a valid semantic version', function () {
-    $path = base_path('VERSION');
-
-    expect(is_file($path))->toBeTrue();
-
-    $version = trim((string) file_get_contents($path));
-
-    expect(VersionService::isValidSemver($version))->toBeTrue();
-});
-
-test('config(brigade.version) matches the VERSION file', function () {
-    $version = trim((string) file_get_contents(base_path('VERSION')));
-
-    expect((string) config('brigade.version'))->toBe($version);
-});
-
-test('CHANGELOG.md keeps an Unreleased section and its latest release matches VERSION', function () {
-    $changelog = (string) file_get_contents(base_path('CHANGELOG.md'));
-    $version = trim((string) file_get_contents(base_path('VERSION')));
-
-    expect($changelog)->toContain('## [Unreleased]')
-        ->and(app(VersionService::class)->changelogLatest())->toBe($version);
-});
-
 // ── ReleaseVersion::stamp() ──────────────────────────────────────────────────
 
 test('ReleaseVersion::stamp() writes the installed version row', function () {

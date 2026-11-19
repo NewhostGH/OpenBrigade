@@ -105,7 +105,7 @@ Fill in the PR template (problem, changes, how tested). Before submitting:
 
 - [ ] `composer pint -- --test` passes (formatting).
 - [ ] `composer analyse` passes (PHPStan / Larastan).
-- [ ] `composer test` passes (Pest, including `ConventionsTest`).
+- [ ] `composer test` passes (Pest, including the lint rules in `tests/Lint/`).
 - [ ] Existing features are not broken.
 - [ ] A line was added under `## [Unreleased]` in [`CHANGELOG.md`](../CHANGELOG.md) if user-visible (see [versioning.md](../docs/dev/versioning.md)).
 - [ ] No secrets or credentials are included.

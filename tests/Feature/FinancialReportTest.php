@@ -39,7 +39,7 @@ function finrepStubServices(): void
     $svc = Mockery::mock(FinancialReportService::class);
     $svc->shouldReceive('ledger')->andReturn([
         'sections' => [[
-            'S_ID' => 1, 'key' => 'sec.1', 'hidden' => false, 'label' => 'CIS - Alpha', 'credit' => 150.0, 'debit' => 10.0, 'balance' => 140.0,
+            'S_ID' => 1, 'key' => 'sec.1', 'hidden' => false, 'label' => 'CIS – Alpha', 'credit' => 150.0, 'debit' => 10.0, 'balance' => 140.0,
             'types' => [['type' => 'dues', 'key' => 'typ.1.dues', 'hidden' => false, 'credit' => 150.0, 'debit' => 10.0, 'balance' => 140.0,
                 'lines' => [['key' => 'dues.c1', 'hidden' => false, 'ref' => 'm7', 'label' => 'DUPONT Jean', 'date' => '2026-03-05 09:20:00', 'credit' => 150.0, 'debit' => 10.0, 'balance' => 140.0]]]],
         ]],
@@ -90,7 +90,7 @@ test('authenticated users can view the financial report', function () {
         ->assertStatus(200)
         ->assertViewIs('statistics.financial-report')
         ->assertSee('Bilan financier')
-        ->assertSee('CIS - Alpha')
+        ->assertSee('CIS – Alpha')
         ->assertSee('Cotisations')
         ->assertSee('DUPONT Jean')
         ->assertSee('05/03/2026 09h20');

@@ -17,7 +17,7 @@
     <select name="competence" class="form-select form-select-sm" style="max-width:360px;" onchange="this.form.submit()" aria-label="{{ __('personnel.bulk_choose') }}">
         <option value="">{{ __('personnel.bulk_choose') }}</option>
         @foreach ($postes as $p)
-            <option value="{{ $p->PS_ID }}" @selected($poste && (int) $poste->PS_ID === (int) $p->PS_ID)>{{ $p->TYPE }}{{ $p->DESCRIPTION ? ' - ' . $p->DESCRIPTION : '' }}</option>
+            <option value="{{ $p->PS_ID }}" @selected($poste && (int) $poste->PS_ID === (int) $p->PS_ID)>{{ $p->TYPE }}{{ $p->DESCRIPTION ? \App\Support\Typography::dash() . $p->DESCRIPTION : '' }}</option>
         @endforeach
     </select>
     @if ($sections !== [])

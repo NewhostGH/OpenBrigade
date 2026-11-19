@@ -21,6 +21,7 @@ use App\Models\Section;
 use App\Models\User;
 use App\Support\Audit;
 use App\Support\Notifications\NotificationContext;
+use App\Support\Typography;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
@@ -171,7 +172,7 @@ class ExpenseNoteService
         };
         $step = fn ($date, $pid) => $date ? __('expense.pdf.step_by', ['date' => date('d/m/Y H:i', (int) strtotime((string) $date)), 'name' => $name($pid)]) : '';
         $fullName = trim(($person->P_PRENOM ?? '').' '.mb_strtoupper((string) ($person->P_NOM ?? '')));
-        $sectionLabel = trim(($section->S_CODE ?? '').' - '.($section->S_DESCRIPTION ?? ''), ' -');
+        $sectionLabel = Typography::join($section->S_CODE ?? '', $section->S_DESCRIPTION ?? '');
 
         $motif = (string) $note->TM_DESCRIPTION;
         if ((int) $note->NF_NATIONAL === 1) {
@@ -184,7 +185,7 @@ class ExpenseNoteService
             $e = DB::table('evenement as e')->leftJoin('type_evenement as te', 'te.TE_CODE', '=', 'e.TE_CODE')
                 ->leftJoin('evenement_horaire as eh', fn ($j) => $j->on('eh.E_CODE', '=', 'e.E_CODE')->where('eh.EH_ID', 1))
                 ->where('e.E_CODE', $note->E_CODE)->first(['te.TE_LIBELLE', 'e.E_LIBELLE', 'eh.EH_DATE_DEBUT']);
-            $event = $e ? trim(implode(' - ', array_filter([$e->TE_LIBELLE, $e->E_LIBELLE, $e->EH_DATE_DEBUT ? date('d/m/Y', (int) strtotime((string) $e->EH_DATE_DEBUT)) : null]))) : null;
+            $event = $e ? Typography::join(...array_filter([$e->TE_LIBELLE, $e->E_LIBELLE, $e->EH_DATE_DEBUT ? date('d/m/Y', (int) strtotime((string) $e->EH_DATE_DEBUT)) : null])) : null;
         }
 
         $lines = array_map(fn ($l) => [

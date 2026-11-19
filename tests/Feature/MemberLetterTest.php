@@ -2,7 +2,6 @@
 
 use App\Services\MemberLetterService;
 use App\Services\OrganisationSetupService;
-use App\Support\Documents\DefaultDocumentTemplates;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -41,16 +40,6 @@ beforeEach(function () {
     });
     Schema::create('ob_user_assignment', fn ($t) => [$t->integer('person_id'), $t->integer('section_id'), $t->integer('group_id')]);
     Schema::create('ob_group', fn ($t) => [$t->integer('id')->primary(), $t->string('name'), $t->string('kind'), $t->integer('ordering')->default(50)]);
-    Schema::create('ob_document_template', function ($t): void {
-        $t->id();
-        $t->string('key', 40)->unique();
-        $t->string('name', 100);
-        $t->longText('body_html');
-        $t->unsignedInteger('updated_by')->nullable();
-        $t->timestamps();
-    });
-    DefaultDocumentTemplates::install();
-    (require database_path('migrations/2026_11_18_000300_copy_document_templates_to_models.php'))->up();
 
     DB::table('section')->insert([['S_ID' => 1, 'S_PARENT' => 0, 'S_DESCRIPTION' => 'Fédération', 'S_CITY' => 'Lyon'], ['S_ID' => 10, 'S_PARENT' => 1, 'S_DESCRIPTION' => 'Antenne de Valence', 'S_CITY' => 'Valence']]);
     DB::table('section_cotisation')->insert(['S_ID' => 1, 'TP_CODE' => 'SPV', 'MONTANT' => 120]);
@@ -71,7 +60,7 @@ beforeEach(function () {
 });
 
 afterEach(function () {
-    foreach (['pompier', 'type_civilite', 'type_paiement', 'personnel_cotisation', 'section_cotisation', 'section', 'ob_user_assignment', 'ob_group', 'ob_document_template', 'ob_document_model'] as $table) {
+    foreach (['pompier', 'type_civilite', 'type_paiement', 'personnel_cotisation', 'section_cotisation', 'section', 'ob_user_assignment', 'ob_group', 'ob_document_model'] as $table) {
         Schema::dropIfExists($table);
     }
 });
@@ -101,8 +90,11 @@ test('without direct debit the SEPA paragraph is left out, and the first payment
 });
 
 test('an edited template is used as saved', function () {
-    // The organisation's model of the unified editor (#118).
-    DB::table('ob_document_model')->where('type', MemberLetterService::TEMPLATE)->where('section_id', 0)->update(['body_html' => '<p>Bonjour ##membre.prenom##, cotisation ##cotisation.montant## €.</p>']);
+    // The root section's model of the unified editor (#118).
+    DB::table('ob_document_model')->insert([
+        'type' => MemberLetterService::TEMPLATE, 'section_id' => 0, 'name' => 'Courrier', 'page' => '{}', 'items' => '[]', 'letterhead' => true,
+        'body_html' => '<p>Bonjour ##membre.prenom##, cotisation ##cotisation.montant## €.</p>', 'created_at' => now(), 'updated_at' => now(),
+    ]);
 
     expect(app(MemberLetterService::class)->body(1))->toBe('<p>Bonjour Sophie, cotisation 120,00 €.</p>');
 });

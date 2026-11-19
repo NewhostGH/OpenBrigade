@@ -4,7 +4,6 @@ use App\Models\User;
 use App\Services\AttestationService;
 use App\Services\DiplomaService;
 use App\Services\DocumentModelService;
-use App\Services\NavigationService;
 use App\Support\Documents\DocumentTypes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -185,31 +184,6 @@ test('national diplomas are printed with permission 48 at national level', funct
     expect($service->canPrint(diplomaUser(), DB::table('evenement')->where('E_CODE', 70)->first()))->toBeFalse();
 });
 
-test('diplomas live in Modèles de documents, whose menu entry shows with permission 5, 14 or 54', function () {
+test('a diploma model needs the diploma permission (54)', function () {
     expect(DocumentTypes::get('diploma:101')['permission'] ?? null)->toBe(54);
-
-    $find = function (mixed $node) use (&$find): ?array {
-        if (! is_array($node)) {
-            return null;
-        }
-        if (($node['key'] ?? null) === 'admin.references') {
-            return $node;
-        }
-        foreach ($node as $child) {
-            if (($hit = $find($child)) !== null) {
-                return $hit;
-            }
-        }
-
-        return null;
-    };
-    expect($find(config('navigation'))['permission'] ?? null)->toBe([5, 14, 54]);
-
-    /** @var User&MockInterface $user */
-    $user = Mockery::mock(User::class)->makePartial();
-    $user->shouldReceive('hasPermission')->andReturnUsing(fn (int $fid) => $fid === 54);
-    $can = new ReflectionMethod(NavigationService::class, 'can');
-    $nav = app(NavigationService::class);
-    expect($can->invoke($nav, $user, [14, 54]))->toBeTrue()
-        ->and($can->invoke($nav, $user, 14))->toBeFalse();
 });

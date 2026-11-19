@@ -17,10 +17,8 @@
 
 namespace App\Support\Documents;
 
-use Illuminate\Support\Facades\DB;
-
 /**
- * Default document templates (Administration ▸ Modèles de documents), ported
+ * Built-in bodies of the document models (Administration ▸ Modèles de documents), ported
  * from eBrigade's config_doc.php conventions (#14), plus the letter to a new
  * member (#127). A horizontal rule is a
  * page break; ##signature## is where the signed PDF draws the section
@@ -28,8 +26,6 @@ use Illuminate\Support\Facades\DB;
  */
 final class DefaultDocumentTemplates
 {
-    public const KEYS = ['convention_dps', 'convention_formation', 'courrier_nouvel_adherent'];
-
     /** @return array<string, array{name: string, body: string}> */
     public static function all(): array
     {
@@ -38,18 +34,6 @@ final class DefaultDocumentTemplates
             'convention_formation' => ['name' => 'Convention de formation', 'body' => self::training()],
             'courrier_nouvel_adherent' => ['name' => 'Courrier au nouvel adhérent', 'body' => self::newMember()],
         ];
-    }
-
-    /** Insert the missing templates; existing ones (possibly edited) are kept. */
-    public static function install(): void
-    {
-        foreach (self::all() as $key => $t) {
-            if (DB::table('ob_document_template')->where('key', $key)->doesntExist()) {
-                DB::table('ob_document_template')->insert([
-                    'key' => $key, 'name' => $t['name'], 'body_html' => $t['body'], 'created_at' => now(), 'updated_at' => now(),
-                ]);
-            }
-        }
     }
 
     /** Generic welcome letter (the legacy text was one federation's own). */

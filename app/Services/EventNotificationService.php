@@ -19,6 +19,7 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Support\Notifications\NotificationContext;
+use App\Support\Typography;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use stdClass;
@@ -220,7 +221,7 @@ class EventNotificationService
         $context = (new NotificationContext($sender, 'evenement', $code))->tags([
             'activite.type' => (string) DB::table('type_evenement')->where('TE_CODE', $e->TE_CODE)->value('TE_LIBELLE'),
             'activite.libelle' => (string) $e->E_LIBELLE,
-            'activite.section' => trim(($section->S_CODE ?? '').' - '.($section->S_DESCRIPTION ?? ''), ' -'),
+            'activite.section' => Typography::join($section->S_CODE ?? '', $section->S_DESCRIPTION ?? ''),
             'activite.lieu' => (string) $e->E_LIEU,
             'activite.principale' => $main !== null ? trim($main->E_LIBELLE.' ('.$mainCode.')') : '',
             'activite.personnes_requises' => (int) $e->E_NB > 0 ? (string) $e->E_NB : __('notification.no_limit'),

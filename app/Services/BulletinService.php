@@ -17,6 +17,7 @@
 
 namespace App\Services;
 
+use App\Support\Typography;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -104,7 +105,7 @@ class BulletinService
                 'headers' => [__('bulletin.col_when'), __('bulletin.col_section'), __('bulletin.col_place'), __('bulletin.col_nature')],
                 'rows' => $logs->map(function ($l) use ($victims): array {
                     $v = $victims[$l->EL_ID] ?? null;
-                    $prefix = (int) ($v->dead ?? 0) === 1 ? __('bulletin.dead').' - ' : ((int) ($v->distress ?? 0) === 1 ? __('bulletin.distress').' - ' : '');
+                    $prefix = (int) ($v->dead ?? 0) === 1 ? __('bulletin.dead').Typography::dash() : ((int) ($v->distress ?? 0) === 1 ? __('bulletin.distress').Typography::dash() : '');
 
                     return [CarbonImmutable::parse($l->EL_DEBUT)->format('d/m/Y H:i'), (string) $l->S_CODE, (string) $l->E_LIEU, $prefix.$l->EL_TITLE];
                 })->all(),

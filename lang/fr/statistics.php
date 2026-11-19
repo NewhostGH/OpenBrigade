@@ -30,7 +30,7 @@ return [
     'chart_new_members' => 'Nouveaux membres (5 ans)',
 
     // top participants: index
-    'top_participants_title' => 'Top 10 participants - :year',
+    'top_participants_title' => 'Top 10 participants – :year',
     'th_rank' => '#',
     'th_member' => 'Membre',
     'th_events' => 'Activités',
@@ -52,7 +52,7 @@ return [
     'tab_training' => 'Formations',
 
     // ── annual-report/overview ─────────────────────────────────────────────
-    'overview_page_title' => 'Bilan - Généralités',
+    'overview_page_title' => 'Bilan – Généralités',
     'breadcrumb_generalites' => 'Généralités',
     'overview_intro' => 'Retrouvez le bilan annuel complet du personnel et des moyens : véhicules, matériel et consommables.',
 
@@ -91,7 +91,7 @@ return [
     'no_consommables' => 'Aucun consommable enregistré.',
 
     // ── annual-report/activities ───────────────────────────────────────────
-    'activities_page_title' => 'Bilan - Activités',
+    'activities_page_title' => 'Bilan – Activités',
     'breadcrumb_activites' => 'Activités opérationnelles',
     'activities_intro' => 'Bilan annuel de l\'ensemble des activités opérationnelles de votre structure pour :year.',
 
@@ -119,7 +119,7 @@ return [
     'section_top10' => 'Top 10 participants',
 
     // ── annual-report/training ─────────────────────────────────────────────
-    'training_page_title' => 'Bilan - Formations',
+    'training_page_title' => 'Bilan – Formations',
     'breadcrumb_formations' => 'Formations',
     'training_intro' => 'Liste de toutes les formations prodiguées durant l\'année :year.',
 

@@ -39,7 +39,7 @@
             </x-slot:actions>
             <x-ob-form-errors />
 
-            <p style="font-size:var(--font-size-sm);">{{ __('training.intro', ['type' => ucfirst((string) $training->TF_LIBELLE), 'competence' => trim($training->TYPE.' - '.$training->DESCRIPTION, ' -')]) }}</p>
+            <p style="font-size:var(--font-size-sm);">{{ __('training.intro', ['type' => ucfirst((string) $training->TF_LIBELLE), 'competence' => \App\Support\Typography::join($training->TYPE, $training->DESCRIPTION)]) }}</p>
             @if (! $editable)
                 <div class="alert alert-info py-2" style="font-size:var(--font-size-sm);">
                     <i class="fas fa-info-circle me-1"></i>{{ (int) $event->E_CLOSED !== 1 ? __('training.not_closed') : __('training.read_only') }}

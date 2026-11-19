@@ -136,13 +136,6 @@ test('authenticated users can access the dashboard', function () {
     $this->actingAs($user)->get('/dashboard')->assertStatus(200);
 });
 
-test('dashboard renders the dashboard.index view', function () {
-    $user = dashboardFakeUser();
-    dashboardStubService($user);
-
-    $this->actingAs($user)->get('/dashboard')->assertViewIs('dashboard.index');
-});
-
 test('dashboard passes all required view variables', function () {
     $user = dashboardFakeUser();
     dashboardStubService($user);

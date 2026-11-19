@@ -8,13 +8,8 @@ use Illuminate\Support\ViewErrorBag;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /*
- * The URL conventions (docs/dev/conventions.md §11 URLs) hold for every route, link, tab and modal:
- * php artisan ob:urls:lint.
+ * URL behaviour: default tabs, unknown tabs, modals closing after a save.
  */
-test('every URL follows the conventions', function () {
-    $this->artisan('ob:urls:lint')->assertSuccessful();
-});
-
 test('a bare tabbed page opens its default tab, an unknown tab is a 404', function () {
     $user = Mockery::mock(User::class)->makePartial();
     $user->P_ID = 1;

@@ -6,7 +6,6 @@ use App\Services\EventNotificationService;
 use App\Services\QualificationService;
 use App\Services\SectionScopeService;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 
 /*
@@ -229,11 +228,7 @@ describe('duty staffing', function () {
     });
 });
 
-test('the new routes exist and the legacy pages redirect to them', function () {
-    foreach (['unavailability.export.xls', 'unavailability.export.csv', 'personnel.qualifications', 'personnel.qualifications.bulk.update',
-        'duty.staffing', 'duty.staffing.update', 'about'] as $name) {
-        expect(Route::has($name))->toBeTrue("missing route {$name}");
-    }
+test('the new pages need a login and the legacy pages redirect to them', function () {
 
     $this->get('/planning/absences/export/xls')->assertRedirect('/login');
     $this->get('/personnel/qualifications?tab=bulk')->assertRedirect('/login');

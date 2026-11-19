@@ -19,6 +19,7 @@ namespace App\Services;
 
 use App\Http\Controllers\EventSeatController;
 use App\Models\User;
+use App\Support\Typography;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -96,7 +97,7 @@ class DutyBoardService
         $onCall = collect($this->onCallBetween($monday, $sunday->endOfDay(), $sections, true))->groupBy(fn ($a) => $a['start']->toDateString());
         $columns = $shifts->unique('shift')->sortBy('shift')->map(fn ($s) => [
             'shift' => $s['shift'],
-            'label' => __($s['shift'] === 2 ? 'duty.roster_night' : 'duty.roster_day').' · '.$s['start']->format('H:i').' - '.$s['end']->format('H:i'),
+            'label' => __($s['shift'] === 2 ? 'duty.roster_night' : 'duty.roster_day').' · '.Typography::range($s['start']->format('H:i'), $s['end']->format('H:i')),
         ])->values()->all();
 
         $days = [];

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Hash;
  * Logisticien (log.drome), Membre bénévole (benevole.valence). This adds the
  * missing ones, all with DemoScenarioSeeder::PASSWORD:
  *  - chef.garde: duty lead of the Isère delegation (owner of the demo duty type) (chef role + duty rights 5, 6);
- *  - salarie.valence: salaried member with working hours (horaires);
+ *  - salarie.valence: salaried secretary with working hours (horaires), sees the team timesheet;
  *  - auditeur: the read-only Auditor base group;
  *  - admin.systeme: super-administrator (system pages: modules, maintenance…).
  *
@@ -52,7 +52,7 @@ class PersonaSeeder extends Seeder
         /** @var list<array{0: int, 1: string, 2: string, 3: string, 4: string, 5: int, 6: int, 7: string, 8: array<int, mixed>}> $people */
         $people = [
             [9190, 'chef.garde', 'Karim', 'Haddad', 'M', 930, $user, 'BEN', [930 => self::ROLE_DUTY_LEAD]],
-            [9191, 'salarie.valence', 'Agnès', 'Morin', 'F', 911, $user, 'SAL', [911 => DB::table('ob_group')->where(['kind' => 'role', 'org_type' => 1, 'name' => 'Secouriste'])->value('id')]],
+            [9191, 'salarie.valence', 'Agnès', 'Morin', 'F', 911, $user, 'SAL', [911 => DB::table('ob_group')->where(['kind' => 'role', 'org_type' => 1, 'name' => 'Secrétaire'])->value('id')]],
             [9192, 'auditeur', 'Paul', 'Verdier', 'M', 900, $auditor, 'BEN', []],
             [9193, 'admin.systeme', 'Claire', 'Dumas', 'F', 900, $user, 'BEN', []],
         ];

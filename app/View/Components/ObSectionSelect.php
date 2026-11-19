@@ -4,6 +4,7 @@ namespace App\View\Components;
 
 use App\Services\FeatureService;
 use App\Services\SectionScopeService;
+use App\Support\Typography;
 use Illuminate\Support\Str;
 use Illuminate\View\Component;
 use Illuminate\View\View;
@@ -57,7 +58,7 @@ class ObSectionSelect extends Component
         foreach ($scope->options(ignoreChosen: true) as $opt) {
             $label = (string) $opt['S_CODE'];
             if ($opt['S_DESCRIPTION']) {
-                $label .= ($label !== '' ? ' - ' : '').Str::limit($opt['S_DESCRIPTION'], 22);
+                $label .= ($label !== '' ? Typography::dash() : '').Str::limit($opt['S_DESCRIPTION'], 22);
             }
 
             $this->options[] = [

@@ -37,7 +37,7 @@ or the built-in one. « Modifier » opens the editor (`?modal=edit&item=<type>`)
 - « Aperçu PDF » draws the model on the server (tags left as they are).
 - Stored in `ob_document_model` (type, section, page, header, body, footer, items, background);
   `App\Services\DocumentModelService` resolves and draws them, `App\Support\Documents\DocumentTypes`
-  lists the types. The old `ob_document_template` rows were copied in as the organisation's models.
+  lists the types.
 
 ## Where
 

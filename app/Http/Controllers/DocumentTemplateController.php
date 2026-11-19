@@ -30,8 +30,8 @@ use stdClass;
 
 /**
  * Administration ▸ Modèles de documents (#118): one editor for every printed document. A model per
- * document type and section (section 0 = the organisation); a section without its own uses its
- * parent's, then the organisation's, then the built-in one. The form opens as ?modal=edit&item=<type>.
+ * document type and section; a section without its own uses its parent's, up to the root section
+ * (section 0, the organisation), then the built-in one. The form opens as ?modal=edit&item=<type>.
  */
 class DocumentTemplateController extends Controller
 {
@@ -62,7 +62,7 @@ class DocumentTemplateController extends Controller
 
         return view('admin.document-templates.index', [
             'rows' => $rows, 'section' => $section,
-            'sections' => DB::table('section')->orderBy('S_CODE')->get(['S_ID', 'S_CODE', 'S_DESCRIPTION']),
+            'sections' => $this->sectionTree(),
             'sectionNames' => DB::table('section')->pluck('S_CODE', 'S_ID')->all(),
         ]);
     }
@@ -179,6 +179,35 @@ class DocumentTemplateController extends Controller
         return str_starts_with($type, DocumentTypes::DIPLOMA)
             ? app(DiplomaService::class)->competences()->firstWhere('PS_ID', (int) substr($type, strlen(DocumentTypes::DIPLOMA)))
             : null;
+    }
+
+    /** @return list<stdClass> the sections in tree order from the root (section 0), each with its depth */
+    private function sectionTree(): array
+    {
+        $all = DB::table('section')->orderBy('S_ORDER')->orderBy('S_CODE')
+            ->get(['S_ID', 'S_PARENT', 'S_CODE', 'S_DESCRIPTION'])->keyBy('S_ID');
+        $children = $all->groupBy('S_PARENT');
+        $out = [];
+        $seen = [];
+        $walk = function (stdClass $s, int $depth) use (&$walk, &$out, &$seen, $children): void {
+            if (isset($seen[(int) $s->S_ID])) {
+                return;
+            }
+            $seen[(int) $s->S_ID] = true;
+            $s->depth = $depth;
+            $out[] = $s;
+            foreach ($children->get((int) $s->S_ID, []) as $child) {
+                $walk($child, $depth + 1);
+            }
+        };
+        // The root section (0) first, then any section whose parent is missing.
+        $roots = $all->filter(fn ($s) => (int) $s->S_ID === 0 || ! $all->has((int) $s->S_PARENT))
+            ->sortBy(fn ($s) => (int) $s->S_ID === 0 ? 0 : 1);
+        foreach ($roots as $root) {
+            $walk($root, 0);
+        }
+
+        return $out;
     }
 
     private function section(Request $request): int

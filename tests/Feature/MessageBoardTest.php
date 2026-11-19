@@ -7,7 +7,6 @@ use App\Services\SectionScopeService;
 use App\Support\Notifications\NotificationContext;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
@@ -130,9 +129,6 @@ test('a message is current for its duration, forever with 0, and readable below 
         ->and($board->canRead(boardUser(), $forever))->toBeFalse();
 });
 
-test('the board routes exist and require a login', function () {
-    foreach (['message.store', 'message.update', 'message.destroy', 'message.file'] as $name) {
-        expect(Route::has($name))->toBeTrue("missing route {$name}");
-    }
+test('the board pages require a login', function () {
     $this->get('/communication/news?modal=add')->assertRedirect('/login');
 });

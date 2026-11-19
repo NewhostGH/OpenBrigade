@@ -17,6 +17,7 @@
 
 namespace App\Services;
 
+use App\Support\Typography;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -183,7 +184,7 @@ class FinancialReportService implements ServiceInterface
             ->get(['S_ID', 'S_CODE', 'S_DESCRIPTION'])
             ->map(fn ($s) => [
                 'S_ID' => (int) $s->S_ID,
-                'label' => trim(($s->S_CODE ? $s->S_CODE.' - ' : '').($s->S_DESCRIPTION ?? '')) ?: 'Section '.$s->S_ID,
+                'label' => Typography::join($s->S_CODE, $s->S_DESCRIPTION ?? '') ?: 'Section '.$s->S_ID,
             ])
             ->all();
     }

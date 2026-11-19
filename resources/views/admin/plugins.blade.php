@@ -122,7 +122,7 @@
                                                 @endif
                                                 @if (! ($plugin['compatible'] ?? true) || ($plugin['installed_incompatible'] ?? false))
                                                     <span class="ob-badge ob-badge-bloqued"
-                                                          title="{{ __('admin.plugins.requires_range', ['range' => ($plugin['min_app_version'] ?? '?').(($plugin['max_app_version'] ?? '') !== '' ? ' - '.$plugin['max_app_version'] : ' +')]) }}">
+                                                          title="{{ __('admin.plugins.requires_range', ['range' => (($plugin['max_app_version'] ?? '') !== '' ? \App\Support\Typography::range($plugin['min_app_version'] ?? '?', $plugin['max_app_version']) : ($plugin['min_app_version'] ?? '?').' +')]) }}">
                                                         {{ __('admin.plugins.state_incompatible') }}
                                                     </span>
                                                 @endif
@@ -155,7 +155,7 @@
                                         </form>
                                     @else
                                         <span class="text-muted align-self-center" style="font-size:var(--font-size-xs);">
-                                            {{ __('admin.plugins.requires_range', ['range' => ($plugin['min_app_version'] ?? '?').(($plugin['max_app_version'] ?? '') !== '' ? ' - '.$plugin['max_app_version'] : ' +')]) }}
+                                            {{ __('admin.plugins.requires_range', ['range' => (($plugin['max_app_version'] ?? '') !== '' ? \App\Support\Typography::range($plugin['min_app_version'] ?? '?', $plugin['max_app_version']) : ($plugin['min_app_version'] ?? '?').' +')]) }}
                                         </span>
                                     @endif
                                 @else
@@ -236,7 +236,7 @@
                                                 @endif
                                                 @if (! empty($plugin['min_app_version']))
                                                     <tr><td class="text-muted">{{ __('admin.plugins.detail_compat') }}</td>
-                                                        <td>{{ __('admin.plugins.requires_range', ['range' => $plugin['min_app_version'].(($plugin['max_app_version'] ?? '') !== '' ? ' - '.$plugin['max_app_version'] : ' +')]) }}</td></tr>
+                                                        <td>{{ __('admin.plugins.requires_range', ['range' => (($plugin['max_app_version'] ?? '') !== '' ? \App\Support\Typography::range($plugin['min_app_version'], $plugin['max_app_version']) : $plugin['min_app_version'].' +')]) }}</td></tr>
                                                 @endif
                                                 @if (! empty($plugin['homepage']))
                                                     <tr><td class="text-muted">{{ __('admin.plugins.detail_homepage') }}</td>

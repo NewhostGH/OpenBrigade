@@ -55,6 +55,7 @@ use App\Services\SectionScopeService;
 use App\Services\TableExportService;
 use App\Services\UploadSecurityService;
 use App\Support\Audit;
+use App\Support\Typography;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
@@ -676,7 +677,7 @@ class PersonnelController extends Controller
             ->get(['a.id', 'a.section_id', 'g.name as role_name', 's.S_CODE as section_code', 's.S_DESCRIPTION as section_name'])
             ->each(fn ($r) => $r->section_name = $r->section_id < 0
                 ? '(global)'
-                : ($r->section_code ? $r->section_code.($r->section_name ? ' - '.$r->section_name : '') : 'Section '.$r->section_id));
+                : ($r->section_code ? Typography::join($r->section_code, $r->section_name) : 'Section '.$r->section_id));
 
         $cotisations = $personnel->cotisations->sortByDesc('ANNEE');
         $today = now()->toDateString();
@@ -2333,7 +2334,7 @@ class PersonnelController extends Controller
         $out = [];
         foreach ($scope->options(ignoreChosen: true) as $opt) {
             if ($wide || isset($branch[$opt['S_ID']])) {
-                $label = trim((string) $opt['S_CODE'].' - '.(string) $opt['S_DESCRIPTION'], ' -');
+                $label = Typography::join($opt['S_CODE'], $opt['S_DESCRIPTION']);
                 $out[] = ['id' => $opt['S_ID'], 'label' => $label, 'depth' => $opt['depth']];
             }
         }

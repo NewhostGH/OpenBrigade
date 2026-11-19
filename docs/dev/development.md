@@ -254,7 +254,7 @@ comments in that file. Rules:
 
 - An entry names a **route**, never a URL. The highlighted entry follows the route name
   (`active` patterns, most specific wins).
-- `permission` and `feature` repeat the route's middleware; `NavigationAlignmentTest`
+- `permission` and `feature` repeat the route's middleware; `tests/Lint/Navigation/MenuRoutesTest.php`
   fails when they drift. A list of permissions means the route is `permission:0` and the
   controller checks the list.
 - Labels are `lang/fr/nav.php` keys, or `vocab` terms that change with the organisation
@@ -308,9 +308,12 @@ host) or `npx playwright test` against a disposable stack: the workflows write d
 - `tests/e2e/characterization/workflows.spec.ts`: the §6 workflows of the UI migration plan.
 - `tests/e2e/reference/mockups`: frozen copy of the Transition mockups (`SHA256SUMS`).
 
-`tests/Feature/ConventionsTest.php` mechanically enforces the most important
-[conventions](conventions.md) (no inline `<style>`, legacy refs flagged, no missing
-`/legacy/` prefix). Keep it green.
+`tests/Lint/<kind>/` holds the rules Pest checks on source files, one folder per kind:
+`Blade` (templates compile, no `<style>`), `Html` (balanced desk partials), `I18n` (every
+literal `__('file.key')` exists in `lang/fr`), `Navigation` (menu and routes agree), `Release`
+(VERSION, config and CHANGELOG agree), `Text` (French typography on `lang/fr`, en dash only for ranges elsewhere), `Url` (`ob:urls:lint`).
+Everything else in `tests/Feature` and `tests/Unit` checks behaviour: input in, output out
+(response, database, returned value), never how the code is written.
 
 ---
 

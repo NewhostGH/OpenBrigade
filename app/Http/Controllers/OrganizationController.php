@@ -14,6 +14,7 @@ use App\Services\SectionScopeService;
 use App\Services\UploadSecurityService;
 use App\Support\Audit;
 use App\Support\Documents\DocumentTypes;
+use App\Support\Typography;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -639,7 +640,7 @@ class OrganizationController extends Controller
             ->get(['s.S_ID', 's.S_CODE', 's.S_DESCRIPTION', 's.S_CITY', 'g.LAT', 'g.LNG']);
         $markers = $sections->filter(fn ($s) => (float) $s->LAT !== 0.0 || (float) $s->LNG !== 0.0)->map(fn ($s) => [
             'kind' => 'section', 'lat' => (float) $s->LAT, 'lng' => (float) $s->LNG,
-            'title' => trim(($s->S_CODE ? $s->S_CODE.' - ' : '').$s->S_DESCRIPTION),
+            'title' => Typography::join($s->S_CODE, $s->S_DESCRIPTION),
             'lines' => $s->S_CITY ? [(string) $s->S_CITY] : [],
             'url' => route('organization.sections.show', $s->S_ID),
         ])->values()->all();

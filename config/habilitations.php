@@ -91,6 +91,15 @@ return [
     // type_fonctionnalite ids that are configuration/administration of the app.
     'config_categories' => [1, 2, 3, 11], // configuration, sécurité, paramétrage, module
 
+    // What every member gets (base group User): their own data, sign-ups and the views and
+    // messages of a member. Management rights come from section roles.
+    'self_features' => [
+        0, 11, 38, 39, 77,            // log in; own absences, availability, sign-ups, expense claims
+        41, 42, 44, 45, 56, 61, 76,   // see activities, vehicles, news, own company, people, duty roster, maps
+        43, 51,                       // messaging, chat
+        58, 60, 72,                   // notifications: messages, duty, own participation
+    ],
+
     // Read-oriented permissions (viewing, reporting, audit, notifications).
     'read_features' => [
         0, 20, 27, 40, 41, 42, 44, 45, 49, 52, 56, 59, 61, 76,
@@ -115,25 +124,32 @@ return [
     'role_archetypes' => [
         // Full operational management of a section.
         'chef' => [
-            1, 2, 4, 10, 12, 15, 16, 17, 70, 71, 26, 28, 29, 30, 37, 47, 48, 53, 73,
-            40, 41, 42, 44, 52, 56, 59, 61,
+            1, 2, 4, 10, 12, 13, 15, 16, 17, 70, 71, 26, 28, 29, 30, 37, 47, 48, 53, 73, 74,
+            5, 6, 8, 23, 27,
+            40, 41, 42, 44, 52, 56, 59, 61, 76,
+            21, 32, 33, 34, 35, 50, 57,
         ],
         // Deputy: manage day-to-day, no finance/sensitive admin.
         'adjoint' => [
-            2, 10, 12, 15, 16, 17, 70, 71, 28, 47, 48,
-            40, 41, 42, 44, 52, 56, 61,
+            2, 10, 12, 13, 15, 16, 17, 70, 71, 28, 47, 48,
+            5, 6, 8, 23,
+            40, 41, 42, 44, 52, 56, 61, 76,
+            21, 32, 57,
         ],
         // Training / competences.
         'formation' => [
             4, 48, 41, 42, 44, 52, 56, 61,
+            33,
         ],
         // Vehicles + material + consumables.
         'logistique' => [
             17, 70, 71, 42, 44, 52, 61,
+            34,
         ],
         // Secretariat / treasury.
         'secretariat' => [
-            16, 29, 53, 73, 47, 40, 41, 44, 52, 56, 59,
+            13, 16, 23, 27, 29, 53, 73, 74, 75, 47, 40, 41, 44, 52, 56, 59,
+            35,
         ],
         // Plain member: self-service + read.
         'membre' => [

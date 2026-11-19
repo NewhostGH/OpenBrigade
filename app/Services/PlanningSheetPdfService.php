@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Support\Typography;
+
 /**
  * Disponibilités and Repos as real PDFs (selectable text, drawn by PdfService, no screenshot of
  * the page): one row per person, one column per day, the period codes in the cells.
@@ -30,7 +32,7 @@ class PlanningSheetPdfService
         }
 
         return $this->pdf->table(
-            __('availability.print_heading').' · '.ucfirst($board['first']->locale('fr')->isoFormat('D MMM')).' - '.ucfirst($board['end']->locale('fr')->isoFormat('D MMM YYYY')),
+            __('availability.print_heading').' · '.Typography::range(ucfirst($board['first']->locale('fr')->isoFormat('D MMM')), ucfirst($board['end']->locale('fr')->isoFormat('D MMM YYYY'))),
             $headers,
             $rows,
             null,

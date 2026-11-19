@@ -16,9 +16,8 @@
             <form method="GET" action="{{ route('admin.document-templates.index') }}" class="d-flex align-items-center gap-2">
                 <label for="dmSection" class="small text-muted mb-0">{{ __('document_model.section') }}</label>
                 <select id="dmSection" name="section" class="form-select form-select-sm" onchange="this.form.submit()">
-                    <option value="0" @selected($section === 0)>{{ __('document_model.organisation') }}</option>
                     @foreach ($sections as $s)
-                        <option value="{{ $s->S_ID }}" @selected($section === (int) $s->S_ID)>{{ $s->S_CODE }} · {{ $s->S_DESCRIPTION }}</option>
+                        <option value="{{ $s->S_ID }}" @selected($section === (int) $s->S_ID)>{{ str_repeat("\u{00A0}\u{00A0}\u{00A0}", $s->depth) }}{{ $s->depth > 0 ? '└ ' : '' }}{{ $s->S_CODE }} · {{ $s->S_DESCRIPTION }}</option>
                     @endforeach
                 </select>
             </form>
@@ -41,7 +40,7 @@
                             @if ($r->own)
                                 <span class="badge text-bg-primary">{{ __('document_model.source_own') }}</span>
                             @elseif ($r->from !== null)
-                                {{ __('document_model.source_inherited', ['from' => $r->from === 0 ? __('document_model.organisation') : ($sectionNames[$r->from] ?? $r->from)]) }}
+                                {{ __('document_model.source_inherited', ['from' => $sectionNames[$r->from] ?? $r->from]) }}
                             @else
                                 <span class="text-muted">{{ __('document_model.source_default') }}</span>
                             @endif

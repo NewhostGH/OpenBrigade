@@ -134,11 +134,6 @@ test('authenticated users can access the personnel list', function () {
     $this->actingAs(personnelFakeUser())->get('/personnel')->assertStatus(200);
 });
 
-test('personnel index renders the personnel.index view', function () {
-    personnelStubIndex();
-    $this->actingAs(personnelFakeUser())->get('/personnel')->assertViewIs('personnel.index');
-});
-
 afterEach(function () {
     Schema::dropIfExists('ob_list_columns');
     Schema::dropIfExists('ob_saved_search');

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\Typography;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 
@@ -33,7 +34,7 @@ class PrintPdfService
             ];
         }
         $person = $board['person'];
-        $week = ucfirst($board['first']->locale('fr')->isoFormat('D MMM')).' - '.ucfirst($board['end']->locale('fr')->isoFormat('D MMM YYYY'));
+        $week = Typography::range(ucfirst($board['first']->locale('fr')->isoFormat('D MMM')), ucfirst($board['end']->locale('fr')->isoFormat('D MMM YYYY')));
 
         return $this->pdf->table(
             __('timesheet.print_heading').' · '.mb_strtoupper($person->P_NOM).' '.$person->P_PRENOM,

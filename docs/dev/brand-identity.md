@@ -22,8 +22,8 @@ mail layout footer and the pagination summary (« Affichage de 1 à 48 sur 66 r�
 - **Sentence case** everywhere: `Journal d'activité`. Acronyms and names keep their case.
 - **Patterns**: success `Événement enregistré.` · error `Le fichier est trop volumineux. La taille maximale est de 10 Mo.` · confirm `Voulez-vous vraiment supprimer ce véhicule ? Cette action est irréversible.` · empty `Aucun événement pour cette période.` · loading `Chargement…`
 - **Vocabulary**: Supprimer (not Effacer), Enregistrer (not Sauvegarder), Modifier (not Éditer), Ajouter, Rechercher, Exporter, Annuler, Personnel, Section.
-- **Typography**: space before `: ; ? !` (`&nbsp;` in HTML); guillemets `« :name »`; ellipsis `…` (never `...`); accented capitals (`État`).
-- **Formats**: date `d/m/Y`, time `H:i`, range `08:00 - 12:00`, decimals `12,5`, money `Money::format()` → `12,50 €`, empty value `__('common.empty_value')` → `-`. Storage stays ISO.
+- **Typography**: see §4 (spaces, guillemets, en dash, ellipsis); accented capitals (`État`).
+- **Formats**: date `d/m/Y`, time `H:i`, range `08:00–12:00`, decimals `12,5`, money `Money::format()` → `12,50 €`, empty value `__('common.empty_value')` → `-`. Storage stays ISO.
 
 ## 3. English (code, docs, commits)
 
@@ -36,9 +36,19 @@ mail layout footer and the pagination summary (« Affichage de 1 à 48 sur 66 r�
 
 ## 4. Symbols
 
-- **Em dash** `—`: use sparingly.
-- **En dash** (U+2013): never. Use `-`.
-- **Hyphen** `-`: joins values (`CODE - Libellé`), ranges (`1-5`), empty value.
+Rules per language. Lint: `tests/Lint/Text/` (French on `lang/fr`, en dash in English prose).
+Values joined in code go through `App\Support\Typography` (`join()`, `range()`, `dash()`), which
+reads the separators of the UI language from `lang/<locale>/common.php` (`typography.*`): never
+write a dash between two values in PHP, Blade or SQL.
+
+| Sign | French UI text (`lang/fr`) | English (code, docs, commits) |
+|---|---|---|
+| En dash `–` | Ranges, no spaces (`0–14 ans`, `08:00–12:00`); between words, spaced (`Plafond – :section`) | Ranges only (`1–5`, `2025–2026`) |
+| Em dash `—` | Not used | Sparingly, unspaced |
+| Hyphen `-` | Compound words, reference numbers (`n° 88-1149`), empty value | Compound words, empty value |
+| Before `: ; ? !` | A space (`&nbsp;` in HTML) | No space |
+| Quotes | `« :name »`, never `"` | `"…"` |
+| Ellipsis | `…`, never `...` | `...` in code, `…` in prose |
 - **Pipe** `|`: page titles (`Événements | OpenBrigade`).
 - **Arrow** `→`: docs only, for paths and mappings.
 - **Guillemets** `« »`: quoting a name in French copy.
@@ -117,6 +127,6 @@ state. `prefers-reduced-motion` turns it all off (`ob-motion.css`).
 
 ## 8. Enforcement
 
-- `ConventionsTest`: no en dash.
+- `tests/Lint/Text/`: French typography (`FrenchTypographyTest`), en dash only for ranges outside French text (`EnDashTest`).
 - `.husky/lint-blade-i18n.mjs`: no hardcoded Blade text.
 - The rest: review, and AI agents via [AGENTS.md](../../AGENTS.md).

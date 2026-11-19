@@ -53,7 +53,7 @@ return [
         'title' => 'À propos',
         'doc_online' => 'Documentation en ligne',
         'community' => 'Communauté OpenBrigade',
-        'support' => 'Support - :email',
+        'support' => 'Support – :email',
         'version' => 'version',
     ],
 
@@ -115,7 +115,7 @@ return [
 
     'horaires' => [
         'title' => 'Horaires à valider',
-        'week_label' => 'Semaine :week - :year',
+        'week_label' => 'Semaine :week – :year',
         'to_validate' => 'À valider',
     ],
 

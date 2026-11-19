@@ -5,7 +5,7 @@
 @section('content')
 
 @php
-    $skills = ['' => __('admin.references.none_option')] + $postes->mapWithKeys(fn ($p) => [$p->PS_ID => $p->TYPE.' - '.$p->DESCRIPTION])->all();
+    $skills = ['' => __('admin.references.none_option')] + $postes->mapWithKeys(fn ($p) => [$p->PS_ID => \App\Support\Typography::join($p->TYPE, $p->DESCRIPTION)])->all();
     $events = ['' => __('admin.references.choose')] + $eventTypes->pluck('TE_LIBELLE', 'TE_CODE')->all();
 @endphp
 

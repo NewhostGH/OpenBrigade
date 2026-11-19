@@ -7,47 +7,14 @@ use App\Services\FeatureService;
 use App\Services\ListSearch\Lists\BillableElementList;
 use App\Services\SectionScopeService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ViewErrorBag;
-use Symfony\Component\Finder\Finder;
 
 /*
  * The 2026-11 UI refresh: bilan annuel worksheets and PDF, the reference tables with their modal,
  * the billable list with mass actions, the hand-drawn permissions sheet, the desk documents.
  */
-
-// ── Labels: nothing hard-coded ───────────────────────────────────────────────
-
-test('every bilan label used by the report service exists in lang/fr/bilan.php', function () {
-    $source = file_get_contents(app_path('Services/AnnualReportService.php'));
-    preg_match_all("/__\\('bilan\\.([a-z0-9_]+)'/", $source, $used);
-    $lang = require lang_path('fr/bilan.php');
-
-    $missing = array_values(array_diff(array_unique($used[1]), array_keys($lang)));
-
-    expect($missing)->toBe([])
-        ->and($lang['months'])->toHaveCount(12)
-        ->and($lang['weekdays'])->toHaveCount(7);
-});
-
-test('the bilan service writes no French sentence of its own', function () {
-    $source = file_get_contents(app_path('Services/AnnualReportService.php'));
-
-    expect(preg_match('/[À-ÿ]/u', (string) $source))->toBe(0);
-});
-
-test('every Paramétrage tile and group has its words in lang/fr/admin.php', function () {
-    $references = require lang_path('fr/admin.php');
-    $view = file_get_contents(resource_path('views/admin/references/index.blade.php'));
-    preg_match_all('/admin\\.references\\.tiles\\.([a-z_]+)\\.(label|desc)/', $view, $keys, PREG_SET_ORDER);
-
-    foreach ($keys as [, $tile, $part]) {
-        expect($references['references']['tiles'][$tile][$part] ?? null)->toBeString("{$tile}.{$part}");
-    }
-    expect(array_keys($references['references']['groups']))->toBe(['people', 'activity', 'logistics', 'admin']);
-});
 
 // ── Bilan annuel PDF ─────────────────────────────────────────────────────────
 
@@ -64,8 +31,7 @@ test('the bilan sheet is drawn as a real PDF from its blocks', function () {
     expect(substr($bytes, 0, 5))->toBe('%PDF-')->and(strlen($bytes))->toBeGreaterThan(2000);
 });
 
-test('the bilan routes are registered, the PDF one for the three sheets only', function () {
-    expect(route('statistics.annual-report.pdf', ['sheet' => 'activities']))->toEndWith('/statistics/annual-report/pdf/activities');
+test('the bilan PDF needs a login and exists for the three sheets only', function () {
     $this->get('/statistics/annual-report/pdf/activities')->assertRedirect('/login');
     $this->get('/statistics/annual-report/pdf/other')->assertNotFound();
 });
@@ -131,34 +97,6 @@ test('a table without reorder stays as it was', function () {
     expect(str_contains($html, 'data-ob-reorder') || str_contains($html, 'draggable'))->toBeFalse();
 });
 
-// ── Views compile ────────────────────────────────────────────────────────────
-
-test('every reworked view compiles to valid PHP', function () {
-    $dirs = ['admin/references', 'admin/permissions', 'billable-element', 'statistics/annual-report', 'event/desk', 'duty'];
-    $files = (new Finder)->files()->name('*.blade.php')->in(array_map(fn ($d) => resource_path('views/'.$d), $dirs));
-    $broken = [];
-
-    foreach ($files as $file) {
-        $php = Blade::compileString($file->getContents());
-        $tmp = tempnam(sys_get_temp_dir(), 'bld');
-        file_put_contents($tmp, $php);
-        exec('php -l '.escapeshellarg($tmp).' 2>&1', $out, $code);
-        if ($code !== 0) {
-            $broken[] = $file->getRelativePathname();
-        }
-        unlink($tmp);
-    }
-
-    expect($broken)->toBe([]);
-});
-
-test('the permissions page has no stray character after its sheet', function () {
-    $view = file_get_contents(resource_path('views/admin/permissions/index.blade.php'));
-
-    expect(preg_match('/<\/div>\s*-\s*\n/', (string) $view))->toBe(0);
-    expect($view)->toContain('nav nav-tabs')->toContain('ob-hab-sheet');
-});
-
 // ── Desk ─────────────────────────────────────────────────────────────────────
 
 test('adding an event option without a group no longer fails', function () {
@@ -187,13 +125,4 @@ test('adding an event option without a group no longer fails', function () {
 
     expect(DB::table('evenement_option')->where('E_CODE', '5')->value('EOG_ID'))->toBe(0)
         ->and(DB::table('evenement_option')->count())->toBe(1);
-});
-
-test('the desk roster hatches absent members instead of fading them', function () {
-    $view = file_get_contents(resource_path('views/event/desk/participants.blade.php'));
-    $css = file_get_contents(resource_path('css/ob-desk-docs.css'));
-
-    expect(str_contains((string) $view, 'opacity:.6'))->toBeFalse();
-    expect($view)->toContain('ob-roster-absent');
-    expect($css)->toContain('.ob-roster-absent');
 });

@@ -8,7 +8,6 @@ use App\Services\SectionScopeService;
 use App\Services\SelfRegistrationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -139,8 +138,7 @@ test('refusals: permission, closed, other section, cancelled, over', function ()
         ->and(fn () => $service->register(selfUser(), $service->event(3), []))->toThrow(HttpException::class);
 });
 
-test('self-registration routes exist and need a login', function () {
-    expect(Route::has('event.registration.store'))->toBeTrue()->and(Route::has('event.registration.destroy'))->toBeTrue();
+test('self-registration pages need a login', function () {
     $this->post('/operations/events/1/registration')->assertRedirect('/login');
 });
 
