@@ -34,14 +34,14 @@ escape hatch only; the `VERSION` file is the committed source of truth.
 ### Drift
 
 When **code ≠ installed**, code has deployed but its release migration hasn't
-run yet. `VersionService::hasDrift()` reports it, `php artisan ob:version`
+run yet. `VersionService::hasDrift()` reports it, `php artisan ob:version:show`
 warns; `php artisan migrate` clears it.
 
-## `ob:version`
+## `ob:version:show`
 
 ```bash
-php artisan ob:version          # human-readable table + drift warning
-php artisan ob:version --json   # { "code", "installed", "changelog", "drift" }
+php artisan ob:version:show          # human-readable table + drift warning
+php artisan ob:version:show --json   # { "code", "installed", "changelog", "drift" }
 ```
 
 Use it in deploy scripts and the post-deploy [release verification](../admin/release-verification.md).

@@ -9,12 +9,12 @@ use Illuminate\Console\Command;
 
 /**
  * Daily activity reminders (legacy reminder.php, the competence part being
- * reminders:expiry): day-before reminders to participants who asked for one,
+ * ob:reminders:expiry): day-before reminders to participants who asked for one,
  * and missing-statistics reminders to responsables 3 days after an activity.
  */
-class SendActivityReminders extends Command
+class RemindersActivities extends Command
 {
-    protected $signature = 'reminders:activities {--date= : Run as if today were this date (Y-m-d)}';
+    protected $signature = 'ob:reminders:activities {--date= : Run as if today were this date (Y-m-d)}';
 
     protected $description = 'Send day-before participation reminders and missing-statistics reminders';
 

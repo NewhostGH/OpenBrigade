@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Postal codes for the postcode → city autocomplete (#60). Any country
  * (eBrigade's zipcode table held French codes as integers). Filled on request
- * by php artisan postal-codes:import (GeoNames, CC-BY 4.0) or at setup.
+ * by php artisan ob:postal-codes:import (GeoNames, CC-BY 4.0) or at setup.
  */
 return new class extends Migration
 {

@@ -9,12 +9,12 @@ use Illuminate\Console\Command;
 use Throwable;
 
 /**
- * php artisan postal-codes:import FR BE: download GeoNames postal codes for
+ * php artisan ob:postal-codes:import FR BE: download GeoNames postal codes for
  * the postcode → city autocomplete (#60). Re-running replaces a country.
  */
-class ImportPostalCodes extends Command
+class PostalCodesImport extends Command
 {
-    protected $signature = 'postal-codes:import {countries* : two-letter country codes, e.g. FR BE CH}';
+    protected $signature = 'ob:postal-codes:import {countries* : two-letter country codes, e.g. FR BE CH}';
 
     protected $description = 'Import postal codes (GeoNames, CC-BY 4.0) for the postcode → city autocomplete';
 

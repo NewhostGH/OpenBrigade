@@ -28,7 +28,7 @@ Administration ▸ Configuration ▸ Localisation ▸ **Fonds de carte** (permis
   documents can be fetched. Tiles stay `MAP_CACHE_DAYS` days (30), a missing tile one day; when
   the upstream fails, the stale copy is served. Off: the browser calls the server directly and
   its host joins the CSP.
-- **Pré-chargement**: allows `php artisan maps:prefetch WEST SOUTH EAST NORTH --min=10 --max=17
+- **Pré-chargement**: allows `php artisan ob:maps:prefetch WEST SOUTH EAST NORTH --min=10 --max=17
   [--type=satellite]` to download an area before an operation (at most `MAP_PREFETCH_LIMIT`
   tiles, 50 000). Off by default for OpenStreetMap, whose tile policy forbids bulk downloads.
 - **Vider le cache** deletes every cached tile; editing a source's address or deleting it clears
@@ -44,7 +44,7 @@ Administration ▸ Configuration ▸ Localisation ▸ **Fonds de carte** (permis
 | `MAP_DEFAULT_BASE` | `plan` | Base shown first on the tactical map |
 | `MAP_CACHE_DAYS` | 30 | Days a cached tile stays fresh |
 | `MAP_TIMEOUT` | 15 | Seconds to wait for a tile server |
-| `MAP_PREFETCH_LIMIT` | 50000 | Most tiles one `maps:prefetch` run downloads |
+| `MAP_PREFETCH_LIMIT` | 50000 | Most tiles one `ob:maps:prefetch` run downloads |
 | `MAP_LOOKUP_URL` | Nominatim reverse | OpenStreetMap lookup on click; empty = off |
 | `PHP_FPM_MAX_CHILDREN` | 20 | PHP-FPM workers (Docker image) |
 
@@ -58,7 +58,7 @@ Administration ▸ Configuration ▸ Localisation ▸ **Fonds de carte** (permis
 
 - Once on, saving an activity, a section or a member queues a lookup (`GeocodeAddress` job, one
   request per second). An unchanged address is not looked up again.
-- Existing data: `php artisan geo:geocode` (`--type=E|S|P`, `--from=Y-m-d` for activities,
+- Existing data: `php artisan ob:geo:geocode` (`--type=E|S|P`, `--from=Y-m-d` for activities,
   `--force` to redo all). It waits one second between requests: count about an hour per 3 000
   addresses.
 - Positions are stored in `geolocalisation` (TYPE E activity, S section, P member home).
@@ -95,7 +95,7 @@ with the free OwnTracks app (iOS, Android). Needs the geolocation feature and SM
    refused or past the end, each post from the app is answered with the stop order
    (`setConfiguration`, monitoring quiet); the setup turns remote configuration and commands on
    for that.
-6. **Kept 24 hours:** `geo:positions:purge` (hourly) deletes positions older than 24 hours and
+6. **Kept 24 hours:** `ob:positions:purge` (hourly) deletes positions older than 24 hours and
    expires finished requests.
 
 Every step (`location.requested`, `accepted`, `refused`, `withdrawn`, `stop_sent`) is written to
@@ -112,6 +112,6 @@ The postcode and city fields of the member, section and client forms suggest mat
 a list is imported (nothing is suggested before).
 
 - At setup: tick "Importer les codes postaux" and give the country codes (default FR).
-- Later, or for more countries: `php artisan postal-codes:import FR BE CH` (re-running replaces a
+- Later, or for more countries: `php artisan ob:postal-codes:import FR BE CH` (re-running replaces a
   country). The lists come from GeoNames (download.geonames.org, CC-BY 4.0).
 - Stored in `ob_postal_code` (country, code, place, region).

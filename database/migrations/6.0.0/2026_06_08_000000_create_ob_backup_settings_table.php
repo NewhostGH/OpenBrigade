@@ -14,7 +14,7 @@ return new class extends Migration
             $table->unsignedSmallInteger('retention_count')->default(30);
             $table->boolean('auto_enabled')->default(false);
 
-            // Cron-like schedule for automatic backups (evaluated by RunAutomaticBackup::isDue):
+            // Cron-like schedule for automatic backups (evaluated by BackupRunScheduled::isDue):
             // 'frequency' picks the recurrence unit, 'run_time' the time of day (for 'hourly'
             // only its minute is used), 'start_date' the first day the schedule is active,
             // 'day_of_week' (0=dimanche..6=samedi) / 'day_of_month' (1-31) narrow weekly/monthly runs.

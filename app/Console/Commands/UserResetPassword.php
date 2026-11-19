@@ -20,9 +20,9 @@ namespace App\Console\Commands;
 use App\Models\User;
 use Illuminate\Console\Command;
 
-class ResetUserPassword extends Command
+class UserResetPassword extends Command
 {
-    protected $signature = 'user:reset-password
+    protected $signature = 'ob:user:reset-password
                             {identifier? : Matricule (P_CODE) or e-mail of the account}
                             {--password= : New password (skips interactive prompt)}
                             {--force-change : Force the user to change password on next login}

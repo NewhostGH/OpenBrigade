@@ -21,8 +21,8 @@ with `docker compose exec app`.
 
 | #   | Step                   | Command                                                                              |
 | --- | ---------------------- | ------------------------------------------------------------------------------------ |
-| 1   | Fence the app          | `php artisan ob:maintenance on --message="Mise à jour en cours"`                     |
-| 2   | Back up DB and files   | `php artisan backup:now` (note the file name for a rollback)                         |
+| 1   | Fence the app          | `php artisan ob:maintenance:set on --message="Mise à jour en cours"`                     |
+| 2   | Back up DB and files   | `php artisan ob:backup:run` (note the file name for a rollback)                         |
 | 3   | Record the current tag | `git describe --tags > ../previous-release`                                          |
 | 4   | Get the code           | `git fetch --tags && git checkout vX.Y.Z`                                            |
 | 5   | Install and build      | Docker: `docker compose build && docker compose up -d`                               |
@@ -32,7 +32,7 @@ with `docker compose exec app`.
 | 7   | Rebuild caches         | `php artisan optimize:clear && php artisan optimize`                                 |
 | 8   | Restart workers        | Docker: done by step 5. Manual: `php artisan queue:restart`                          |
 | 9   | Verify                 | `RELEASE_EXPECTED_VERSION=X.Y.Z php artisan ob:release:verify --strict`              |
-| 10  | Open the app           | `php artisan ob:maintenance off`                                                     |
+| 10  | Open the app           | `php artisan ob:maintenance:set off`                                                     |
 
 If step 9 fails, do **not** run step 10: fix forward or roll back (§4).
 `ob:release:verify` is described in [release-verification.md](release-verification.md).
@@ -72,26 +72,26 @@ maintenance window, roll back.
 Keep the database, put the previous code back:
 
 ```bash
-php artisan ob:maintenance on
+php artisan ob:maintenance:set on
 git checkout "$(cat ../previous-release)"
 # Docker: docker compose build && docker compose up -d
 # Manual: composer install --no-dev --optimize-autoloader && npm ci && npm run build
 php artisan optimize:clear && php artisan optimize && php artisan queue:restart
 php artisan ob:release:verify       # without --strict: pending-migration checks
                                     # may report the newer schema, that is expected
-php artisan ob:maintenance off
+php artisan ob:maintenance:set off
 ```
 
 **Case B: a migration destroyed or reshaped data** (or the database is in a bad
 state). Restore the backup from step 2, then put the previous code back:
 
-1. `php artisan ob:maintenance on` (or stop the `app` container).
+1. `php artisan ob:maintenance:set on` (or stop the `app` container).
 2. Restore the step 2 archive: Administration ▸ Maintenance ▸ Sauvegarde ▸ Restaurer, or the
    shell commands in [backup-and-restore.md](backup-and-restore.md#restore).
    Changes users made since the deploy are lost: say so in the incident note.
 3. Run case A from `git checkout`. The restored schema already matches the
    previous release, so its startup `migrate` has nothing to run.
-4. `php artisan ob:release:verify --strict`, then `ob:maintenance off`.
+4. `php artisan ob:release:verify --strict`, then `ob:maintenance:set off`.
 
 After any rollback: open an issue with the cause, and keep the failed tag out
 of production until a fixed patch release is tagged.
@@ -110,7 +110,7 @@ The build fails if the tag does not match `VERSION`. Each deploy copies the
 archive and `scripts/deploy.sh` to the server and runs it:
 
 1. Extract into `releases/<name>`, link `shared/.env` and `shared/storage`.
-2. `backup:now`, `migrate --force`, `storage:link`, `optimize`: the previous
+2. `ob:backup:run`, `migrate --force`, `storage:link`, `optimize`: the previous
    release keeps serving meanwhile (migrations are backward-compatible, §3).
 3. Switch the `current` symlink atomically, run `DEPLOY_RELOAD_CMD`, `queue:restart`.
 4. `ob:release:verify --strict` (with the tag's version). On failure, `current`
@@ -119,7 +119,7 @@ archive and `scripts/deploy.sh` to the server and runs it:
 5. Keep the last 5 releases.
 
 No maintenance window is needed for backward-compatible releases. For a
-release whose `CHANGELOG.md` entry says otherwise, run `ob:maintenance on`
+release whose `CHANGELOG.md` entry says otherwise, run `ob:maintenance:set on`
 before and `off` after.
 
 ### One-time server setup

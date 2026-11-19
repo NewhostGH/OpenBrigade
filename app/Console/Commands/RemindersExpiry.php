@@ -18,9 +18,9 @@ use Illuminate\Support\Facades\DB;
  *
  * Scheduled daily from routes/console.php. One digest email per member.
  */
-class SendExpiryReminders extends Command
+class RemindersExpiry extends Command
 {
-    protected $signature = 'reminders:expiry {--days=30 : Default warning window when a poste sets none} {--dry-run : List who would be notified without sending}';
+    protected $signature = 'ob:reminders:expiry {--days=30 : Default warning window when a poste sets none} {--dry-run : List who would be notified without sending}';
 
     protected $description = 'Notify members of qualifications/aptitudes expiring soon';
 

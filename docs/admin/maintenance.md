@@ -22,7 +22,7 @@ deployments, never locks the admin out. Enforced by
 outside the gate so uptime probes keep reporting during maintenance.
 
 From a shell (deploys, see [release-runbook.md](release-runbook.md)):
-`php artisan ob:maintenance on --message="..."` / `php artisan ob:maintenance off`
+`php artisan ob:maintenance:set on --message="..."` / `php artisan ob:maintenance:set off`
 set the same two rows.
 
 ## Login banner
@@ -82,13 +82,34 @@ destination, the last send (date and whether it was accepted) and the exact
 JSON that leaves. "Envoyer maintenant" sends it at once (the legacy
 "Envoyer feedback", `push_monitor.php`).
 
-## Legacy utilities
+## Artisan commands
 
-- `update_app.php` (in-app self-update): deferred to the RELEASE epic
-  (in-app update / maintenance flow).
-- `decrypt.php`, `debug_data.php`: dropped, debug helpers with no place in
-  the new app (the latter was an XSS hazard).
-- `buildsql.php`: obsolete, no stored SQL functions in the Laravel schema.
+Every OpenBrigade command is `ob:<area>:<verb>`; its class is `app/Console/Commands/<Area><Verb>.php`.
+Run `php artisan <command> --help` for its options. Scheduled ones run from `routes/console.php`.
+
+| Command                    | What it does                                                                 | Schedule              |
+| -------------------------- | ---------------------------------------------------------------------------- | --------------------- |
+| `ob:backup:run`            | Back up now (database, plus files when enabled)                              |                       |
+| `ob:backup:run-scheduled`  | Back up when the automatic-backup schedule is due                            | every minute          |
+| `ob:backup:restore-drill`  | Restore the latest backup into a scratch database to prove it works          | Mondays 04:00, if on  |
+| `ob:db:optimize`           | Optimize every table (when « optimisation automatique » is on)               | Sundays 04:30         |
+| `ob:gdpr:purge`            | Anonymise former members and victims past their retention period             | 1st of month 03:20    |
+| `ob:geo:geocode`           | Geocode activities, sections and members (OpenStreetMap Nominatim)           |                       |
+| `ob:legacy:import`         | Move an eBrigade 5.5 site ([database-migration.md](database-migration.md))   |                       |
+| `ob:logs:prune`            | Delete log entries past the retention window                                 | daily 03:10           |
+| `ob:main-courante:group`   | Group main courante entries into one day log per section and day             |                       |
+| `ob:maintenance:set`       | Turn maintenance mode on or off                                              |                       |
+| `ob:maps:prefetch`         | Download the map tiles of an area into the cache                             |                       |
+| `ob:positions:purge`       | Delete shared positions older than 24 hours, expire location requests        | hourly                |
+| `ob:postal-codes:import`   | Import postal codes (GeoNames) for the postcode → city autocomplete          |                       |
+| `ob:release:verify`        | Post-deploy smoke checks ([release-verification.md](release-verification.md)) |                       |
+| `ob:reminders:activities`  | Day-before participation reminders, missing-statistics reminders             | daily 18:00           |
+| `ob:reminders:expiry`      | Warn members of qualifications expiring soon                                 | daily 07:00           |
+| `ob:telemetry:ping`        | Anonymous weekly telemetry ping (opt-in)                                     | Mondays 03:30         |
+| `ob:urls:lint`             | Check routes and links against the URL conventions (development)             |                       |
+| `ob:user:reset-password`   | Reset a user's password ([passwords.md](passwords.md))                       |                       |
+| `ob:version:show`          | Show the code, installed and changelog versions                              |                       |
+| `ob:views:lint`            | Compile every Blade view and syntax-check it (development)                   |                       |
 
 ## Applying an update
 

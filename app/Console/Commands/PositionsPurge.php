@@ -6,9 +6,9 @@ use App\Services\LocationShareService;
 use Illuminate\Console\Command;
 
 /** Shared positions are kept 24 hours; finished location requests expire (#122). */
-class PurgePositions extends Command
+class PositionsPurge extends Command
 {
-    protected $signature = 'geo:positions:purge';
+    protected $signature = 'ob:positions:purge';
 
     protected $description = 'Delete shared positions older than 24 hours and expire finished location requests';
 

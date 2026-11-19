@@ -28,7 +28,7 @@ tests/          Pest tests (Feature/, Unit/)
 
 ```files
 app/
-├── Console/Commands/      Artisan commands (e.g. RunAutomaticBackup)
+├── Console/Commands/      Artisan commands (e.g. BackupRunScheduled)
 ├── Exceptions/            Custom exceptions / handler
 ├── Http/
 │   ├── Controllers/       Request handlers, one per domain (PersonnelController, …)
@@ -72,7 +72,7 @@ app/
   | `DutyAutoFillService`     | "Remplir" a duty roster: competence slots, availability per half-day, legacy select_pid scoring |
   | `ActivityStatisticsService` | Activity statistics: fields per activity type (`type_bilan`, numbered, last one deletable), values per main activity (`bilan_evenement`), rights (15, chief, AH participants) |
   | `EventConsumableService`  | Consumables used on an activity (`evenement_consommable`): from a stock (decrement, capped, returned on removal) or by type alone, reinforcement lines included |
-  | `PersonalDataService`     | GDPR: member data export (JSON), anonymisation of former members, retention purge of members and victim identities (`gdpr:purge`, config 174-175), see [../admin/gdpr.md](../admin/gdpr.md) |
+  | `PersonalDataService`     | GDPR: member data export (JSON), anonymisation of former members, retention purge of members and victim identities (`ob:gdpr:purge`, config 174-175), see [../admin/gdpr.md](../admin/gdpr.md) |
   | `VictimService`           | Victims (`victime`, numbered per activity, initials unless `store_confidential_data`), interventions (`evenement_log` I + `intervention_equipe`), reception centres (`centre_accueil_victime`), PSE/PSSP assessment from `bilan_victime_*`, statistics raised from `type_bilan.VICTIME_DETAIL` (never lowered) |
   | `SelfRegistrationService` | A member registers himself to an activity or unregisters (permission 39): type takes personnel, not closed/cancelled/over, section family or open to all, not already registered on the activity family, photo rule |
   | `EventDeletionService`    | Deleting an activity removes every row keyed by its number (training records and expense notes detached); `nextCode()` skips numbers still used by orphan rows |
@@ -95,7 +95,7 @@ app/
   | `BulletinService`         | Bulletin de renseignement: operational summary of a period as tables, rendered by `PdfService` |
   | `ExpenseNoteService`      | Expense notes (`note_de_frais*`): lines, numbering, workflow CRE→ATTV→VAL/VAL1→VAL2→REMB, rejection, receipts, engine notifications, report filters and export columns, PDF data for `ob-pdf-expense.js` |
   | `PostalCodeService`       | Postal codes (`ob_postal_code`): GeoNames import per country, suggestions for the address fields |
-  | `GeocodingService`        | Nominatim geocoding of activities, sections and members (`geolocalisation`), queued `GeocodeAddress` job, 1 request/s, `geo:geocode` |
+  | `GeocodingService`        | Nominatim geocoding of activities, sections and members (`geolocalisation`), queued `GeocodeAddress` job, 1 request/s, `ob:geo:geocode` |
   | `EquipmentService`        | Equipment add / edit / delete: lots and their contents, vehicle placement, position stamp, rights (70, 24, 19) |
   | `ReplacementService`      | Replacements: request / accept / refuse / approve / reject, candidates, swap on approval (participation, crew seats), notification |
   | `OnCallService`           | On-call periods (`astreinte`) add / edit / delete, role from the section roles (`ob_group`), permission 26 |

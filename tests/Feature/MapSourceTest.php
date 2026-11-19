@@ -163,17 +163,17 @@ test('Localisation lists the sources; an admin adds, edits, moves and deletes on
     expect(MapSource::query()->whereKey($new->id)->exists())->toBeFalse();
 });
 
-test('maps:prefetch downloads the tiles of an area for the sources that allow it', function () {
+test('ob:maps:prefetch downloads the tiles of an area for the sources that allow it', function () {
     Http::fake(['*' => Http::response('T', 200, ['Content-Type' => 'image/png'])]);
     MapSource::query()->whereNotIn('name', ['Orthophotos IGN', 'OpenStreetMap'])->update(['enabled' => false]);
 
-    $this->artisan('maps:prefetch', ['west' => 4.88, 'south' => 44.92, 'east' => 4.90, 'north' => 44.94, '--min' => 14, '--max' => 15])
+    $this->artisan('ob:maps:prefetch', ['west' => 4.88, 'south' => 44.92, 'east' => 4.90, 'north' => 44.94, '--min' => 14, '--max' => 15])
         ->expectsOutputToContain('tiles in the map cache')->assertSuccessful();
 
     // OpenStreetMap forbids bulk downloads (prefetch off): only the IGN orthophotos were fetched.
     Http::assertNotSent(fn ($r) => str_contains($r->url(), 'openstreetmap'));
     Http::assertSent(fn ($r) => str_contains($r->url(), 'TILEMATRIX=15'));
-    $this->artisan('maps:prefetch', ['west' => 5, 'south' => 45, 'east' => 4, 'north' => 46])->assertExitCode(2);
+    $this->artisan('ob:maps:prefetch', ['west' => 5, 'south' => 45, 'east' => 4, 'north' => 46])->assertExitCode(2);
 });
 
 test('the OpenStreetMap lookup goes through the server and is kept', function () {

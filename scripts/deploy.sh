@@ -46,7 +46,7 @@ artisan() { (cd "$release" && "$php" artisan "$@"); }
 
 if [ -n "$previous" ]; then
 	echo "==> Backing up before migrating"
-	artisan backup:now
+	artisan ob:backup:run
 fi
 
 # Migrations are backward-compatible (runbook §3): the previous release keeps

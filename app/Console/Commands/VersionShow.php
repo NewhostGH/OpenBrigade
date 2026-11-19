@@ -10,12 +10,12 @@ use Illuminate\Console\Command;
  * the installed version (database) and the latest CHANGELOG entry: and warn
  * when they drift (code deployed but its release migration not yet applied).
  *
- * Handy in deploy scripts and release verification: `php artisan ob:version`
+ * Handy in deploy scripts and release verification: `php artisan ob:version:show`
  * for humans, `--json` for machines.
  */
-class ShowVersion extends Command
+class VersionShow extends Command
 {
-    protected $signature = 'ob:version {--json : Output the version state as JSON}';
+    protected $signature = 'ob:version:show {--json : Output the version state as JSON}';
 
     protected $description = 'Show the code / installed / changelog versions and any drift';
 

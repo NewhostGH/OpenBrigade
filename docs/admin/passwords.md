@@ -9,7 +9,7 @@ password using the Artisan command below.
 ## Artisan command (recommended)
 
 ```bash
-php artisan user:reset-password
+php artisan ob:user:reset-password
 ```
 
 The command is fully interactive: it prompts for the account identifier, shows
@@ -19,7 +19,7 @@ to force a change on next login and whether to unblock a locked account.
 **With Docker Compose:**
 
 ```bash
-docker compose exec app php artisan user:reset-password
+docker compose exec app php artisan ob:user:reset-password
 ```
 
 ### Non-interactive (scripting)
@@ -27,7 +27,7 @@ docker compose exec app php artisan user:reset-password
 All prompts can be bypassed via options for use in scripts:
 
 ```bash
-php artisan user:reset-password SP001 \
+php artisan ob:user:reset-password SP001 \
   --password="TemporaryPass1!" \
   --force-change \
   --unblock
@@ -81,7 +81,7 @@ $u->forceFill([
 ])->save();
 ```
 
-The `--unblock` option on `user:reset-password` does this in one step.
+The `--unblock` option on `ob:user:reset-password` does this in one step.
 
 ---
 
@@ -100,5 +100,5 @@ logs in successfully: no manual migration needed.
 
 ## See also
 
-- `app/Console/Commands/ResetUserPassword.php`: the Artisan command
+- `app/Console/Commands/UserResetPassword.php`: the Artisan command
 - `app/Services/Auth/AuthService.php`: login, hash upgrade, failure tracking

@@ -13,9 +13,9 @@ use Illuminate\Support\Facades\Log;
  * and asserts it loads, proving backups are actually recoverable. Scheduled
  * from routes/console.php when backup.restore_drill is enabled.
  */
-class RunBackupRestoreDrill extends Command
+class BackupRestoreDrill extends Command
 {
-    protected $signature = 'backup:restore-drill';
+    protected $signature = 'ob:backup:restore-drill';
 
     protected $description = 'Restore the latest backup into a scratch database to verify it is recoverable';
 

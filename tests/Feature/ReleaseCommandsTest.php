@@ -18,49 +18,49 @@ function maintenanceRows(): void
     ]);
 }
 
-// ── ob:maintenance ───────────────────────────────────────────────────────────
+// ── ob:maintenance:set ───────────────────────────────────────────────────────────
 
-test('ob:maintenance turns the mode on with a banner, then off', function () {
+test('ob:maintenance:set turns the mode on with a banner, then off', function () {
     maintenanceRows();
 
-    $this->artisan('ob:maintenance', ['state' => 'on', '--message' => 'Mise à jour en cours'])->assertSuccessful();
+    $this->artisan('ob:maintenance:set', ['state' => 'on', '--message' => 'Mise à jour en cours'])->assertSuccessful();
 
     expect(DB::table('configuration')->where('NAME', 'maintenance_mode')->value('VALUE'))->toBe('1')
         ->and(DB::table('configuration')->where('NAME', 'maintenance_text')->value('VALUE'))->toBe('Mise à jour en cours');
 
-    $this->artisan('ob:maintenance', ['state' => 'off'])->assertSuccessful();
+    $this->artisan('ob:maintenance:set', ['state' => 'off'])->assertSuccessful();
 
     expect(DB::table('configuration')->where('NAME', 'maintenance_mode')->value('VALUE'))->toBe('0');
 });
 
-test('ob:maintenance rejects an unknown state', function () {
+test('ob:maintenance:set rejects an unknown state', function () {
     maintenanceRows();
 
-    $this->artisan('ob:maintenance', ['state' => 'maybe'])->assertExitCode(2);
+    $this->artisan('ob:maintenance:set', ['state' => 'maybe'])->assertExitCode(2);
 });
 
-test('ob:maintenance fails when the setting row is missing', function () {
+test('ob:maintenance:set fails when the setting row is missing', function () {
     Schema::create('configuration', function (Blueprint $t) {
         $t->integer('ID')->primary();
         $t->string('NAME');
         $t->string('VALUE')->nullable();
     });
 
-    $this->artisan('ob:maintenance', ['state' => 'on'])->assertFailed();
+    $this->artisan('ob:maintenance:set', ['state' => 'on'])->assertFailed();
 });
 
-// ── backup:now ───────────────────────────────────────────────────────────────
+// ── ob:backup:run ───────────────────────────────────────────────────────────────
 
-test('backup:now reports the created file or the error', function () {
+test('ob:backup:run reports the created file or the error', function () {
     $service = Mockery::mock(BackupService::class);
     $service->shouldReceive('createBackup')->once()->andReturn(['backup_x.zip', null]);
     app()->instance(BackupService::class, $service);
 
-    $this->artisan('backup:now')->expectsOutputToContain('backup_x.zip')->assertSuccessful();
+    $this->artisan('ob:backup:run')->expectsOutputToContain('backup_x.zip')->assertSuccessful();
 
     $failing = Mockery::mock(BackupService::class);
     $failing->shouldReceive('createBackup')->once()->andReturn(['', 'mysqldump not found']);
     app()->instance(BackupService::class, $failing);
 
-    $this->artisan('backup:now')->expectsOutputToContain('mysqldump not found')->assertFailed();
+    $this->artisan('ob:backup:run')->expectsOutputToContain('mysqldump not found')->assertFailed();
 });

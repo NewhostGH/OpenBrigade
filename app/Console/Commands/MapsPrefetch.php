@@ -12,7 +12,7 @@ use Illuminate\Console\Command;
  */
 class MapsPrefetch extends Command
 {
-    protected $signature = 'maps:prefetch {west} {south} {east} {north}
+    protected $signature = 'ob:maps:prefetch {west} {south} {east} {north}
         {--min=10 : First zoom} {--max=17 : Last zoom}
         {--type=* : plan, satellite, terrain or buildings (all when omitted)}';
 

@@ -59,5 +59,5 @@
         <span><i class="fas fa-hdd me-1" aria-hidden="true"></i>{{ __('admin.maps.cache_size', ['files' => number_format($mapCache['files'], 0, ',', ' '), 'size' => \Illuminate\Support\Number::fileSize($mapCache['bytes'], 1)]) }}</span>
         <x-ob-delete-button :action="route('admin.maps.cache')" :confirm="__('admin.maps.confirm_clear')" :label="__('admin.maps.clear_cache')" />
     </div>
-    <p class="text-muted small mt-2 mb-0">{{ __('admin.maps.prefetch_hint') }} <code>php artisan maps:prefetch 4.85 44.90 4.95 44.96 --max=17</code></p> {{-- i18n-ignore: a shell command, not text --}}
+    <p class="text-muted small mt-2 mb-0">{{ __('admin.maps.prefetch_hint') }} <code>php artisan ob:maps:prefetch 4.85 44.90 4.95 44.96 --max=17</code></p> {{-- i18n-ignore: a shell command, not text --}}
 </section>

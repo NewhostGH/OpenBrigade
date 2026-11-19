@@ -92,7 +92,7 @@ Docker runs `migrate` when the `app` container starts (`AUTO_RUN_MIGRATIONS=1`).
    It loads the dump, copies the files, runs the 6.0.0 migration and prints the row count of
    every table before and after. It stops with an error when a table lost rows; then drop the
    database, fix the cause and run it again. `--force` skips the confirmation.
-5. Set a password for an administrator: `php artisan user:reset-password <login>`.
+5. Set a password for an administrator: `php artisan ob:user:reset-password <login>`.
 6. Optional: group the main courante into day logs (one per section and day):
    `php artisan ob:main-courante:group --dry-run`, then without `--dry-run`. `--rollback`
    undoes it.

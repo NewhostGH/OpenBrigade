@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * GDPR retention periods (#7, Administration ▸ Configuration ▸ Technique).
- * 0 keeps the data; `gdpr:purge` runs monthly. Idempotent; down() removes them.
+ * 0 keeps the data; `ob:gdpr:purge` runs monthly. Idempotent; down() removes them.
  */
 return new class extends Migration
 {

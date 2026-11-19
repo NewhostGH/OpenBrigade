@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Schema;
  * Prune ob_log_entry rows older than the configured retention window
  * (obs_db_retention_days). A retention of 0 disables pruning.
  */
-class PruneObLogs extends Command
+class LogsPrune extends Command
 {
     protected $signature = 'ob:logs:prune';
 

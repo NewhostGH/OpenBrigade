@@ -8,7 +8,7 @@ use Illuminate\Console\Command;
 /** Monthly GDPR retention purge (#7): see PersonalDataService::purge(). */
 class GdprPurge extends Command
 {
-    protected $signature = 'gdpr:purge';
+    protected $signature = 'ob:gdpr:purge';
 
     protected $description = 'Anonymise former members and victims past the retention periods (Configuration ▸ Technique)';
 

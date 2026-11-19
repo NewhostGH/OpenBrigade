@@ -5,19 +5,19 @@ use Illuminate\Support\Facades\Schedule;
 
 // The command itself decides whether the user-configured schedule (frequency,
 // run time, start date, day of week/month: see ob_backup_settings) is due.
-Schedule::command('backup:run-scheduled')->everyMinute();
+Schedule::command('ob:backup:run-scheduled')->everyMinute();
 
 // Trim the observability log to its configured retention window (daily, 03:10).
 Schedule::command('ob:logs:prune')->dailyAt('03:10');
 
 // GDPR retention purge (#7): off until a retention period is set.
-Schedule::command('gdpr:purge')->monthlyOn(1, '03:20')->withoutOverlapping();
+Schedule::command('ob:gdpr:purge')->monthlyOn(1, '03:20')->withoutOverlapping();
 
 // Notify members of qualifications / medical aptitudes expiring soon (daily, 07:00).
-Schedule::command('reminders:expiry')->dailyAt('07:00')->withoutOverlapping();
+Schedule::command('ob:reminders:expiry')->dailyAt('07:00')->withoutOverlapping();
 
 // Day-before participation reminders + missing statistics (legacy reminder.php).
-Schedule::command('reminders:activities')->dailyAt('18:00')->withoutOverlapping();
+Schedule::command('ob:reminders:activities')->dailyAt('18:00')->withoutOverlapping();
 
 // Prove the scheduler → queue → worker chain end to end: a worker stamps a
 // cache key the queue health probe checks for staleness. Pointless (and
@@ -37,8 +37,8 @@ Schedule::command('ob:db:optimize')->weeklyOn(0, '04:30')->withoutOverlapping();
 // Weekly restore drill: prove the latest backup is actually recoverable
 // (Mondays 04:00). Gated by the backup.restore_drill config flag.
 if (config('backup.restore_drill')) {
-    Schedule::command('backup:restore-drill')->weeklyOn(1, '04:00')->withoutOverlapping();
+    Schedule::command('ob:backup:restore-drill')->weeklyOn(1, '04:00')->withoutOverlapping();
 }
 
 // Shared positions (#122): kept 24 hours, finished location requests expire.
-Schedule::command('geo:positions:purge')->hourly()->withoutOverlapping();
+Schedule::command('ob:positions:purge')->hourly()->withoutOverlapping();

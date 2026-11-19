@@ -165,7 +165,7 @@ class LegacyImport extends Command
 
             return self::FAILURE;
         }
-        $this->info('Import done: OpenBrigade '.DB::table('configuration')->where('NAME', 'version')->value('VALUE').'. Next: reset an admin password (php artisan user:reset-password), then group the main courante (php artisan ob:main-courante:group --dry-run).');
+        $this->info('Import done: OpenBrigade '.DB::table('configuration')->where('NAME', 'version')->value('VALUE').'. Next: reset an admin password (php artisan ob:user:reset-password), then group the main courante (php artisan ob:main-courante:group --dry-run).');
 
         return self::SUCCESS;
     }

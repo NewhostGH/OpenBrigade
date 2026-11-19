@@ -10,9 +10,9 @@ use Illuminate\Console\Command;
  * twin of Configuration ▸ Sauvegarde ▸ « Créer une sauvegarde ». The release
  * runbook runs it before every deploy (docs/admin/release-runbook.md).
  */
-class RunBackupNow extends Command
+class BackupRun extends Command
 {
-    protected $signature = 'backup:now';
+    protected $signature = 'ob:backup:run';
 
     protected $description = 'Create a backup now (database, plus files when BACKUP_INCLUDE_FILES)';
 

@@ -7,9 +7,9 @@ use App\Services\BackupService;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 
-class RunAutomaticBackup extends Command
+class BackupRunScheduled extends Command
 {
-    protected $signature = 'backup:run-scheduled';
+    protected $signature = 'ob:backup:run-scheduled';
 
     protected $description = 'Run a database backup if the configured automatic-backup schedule is due';
 

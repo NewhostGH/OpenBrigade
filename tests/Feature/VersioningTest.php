@@ -28,16 +28,16 @@ test('ReleaseVersion::stamp() writes the installed version row', function () {
     }
 });
 
-// ── ob:version command ───────────────────────────────────────────────────────
+// ── ob:version:show command ───────────────────────────────────────────────────────
 
-test('ob:version prints the code version', function () {
-    $this->artisan('ob:version')
+test('ob:version:show prints the code version', function () {
+    $this->artisan('ob:version:show')
         ->expectsOutputToContain((string) config('brigade.version'))
         ->assertExitCode(0);
 });
 
-test('ob:version --json emits the expected keys', function () {
-    $this->artisan('ob:version --json')->assertExitCode(0);
+test('ob:version:show --json emits the expected keys', function () {
+    $this->artisan('ob:version:show --json')->assertExitCode(0);
 
     // Resolve the payload directly to assert its shape (command output capture
     // does not expose the buffer for parsing here).

@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\File;
  * tests/Feature/BladeLintTest.php). Given one or more paths it lints only
  * those files, so the pre-commit hook can check just the staged templates.
  */
-class LintViews extends Command
+class ViewsLint extends Command
 {
     protected $signature = 'ob:views:lint {paths?* : Blade files to lint; omit to lint every template}';
 

@@ -12,9 +12,9 @@ use Illuminate\Support\Facades\DB;
  * Administration ▸ Maintenance. Used by the release runbook and CD pipeline
  * to fence a deploy (docs/admin/release-runbook.md).
  */
-class MaintenanceToggle extends Command
+class MaintenanceSet extends Command
 {
-    protected $signature = 'ob:maintenance
+    protected $signature = 'ob:maintenance:set
         {state : on or off}
         {--message= : Banner text shown while maintenance is on}';
 

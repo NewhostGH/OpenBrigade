@@ -17,7 +17,7 @@ return [
     'cache_days' => (int) env('MAP_CACHE_DAYS', 30),
     // Seconds to wait for an upstream tile server.
     'timeout' => (int) env('MAP_TIMEOUT', 15),
-    // Most tiles one `maps:prefetch` run may download.
+    // Most tiles one `ob:maps:prefetch` run may download.
     'prefetch_limit' => (int) env('MAP_PREFETCH_LIMIT', 50000),
 
     // Reverse lookup of the OpenStreetMap object under a click (Nominatim API, called by the

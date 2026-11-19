@@ -15,7 +15,7 @@ namespace App\Services;
  *
  * On a correctly released instance code === installed === changelog. Drift
  * (code ≠ installed) means the code was deployed but its release migration has
- * not run yet: surfaced by `ob:version` and available for health/monitoring.
+ * not run yet: surfaced by `ob:version:show` and available for health/monitoring.
  */
 class VersionService implements ServiceInterface
 {

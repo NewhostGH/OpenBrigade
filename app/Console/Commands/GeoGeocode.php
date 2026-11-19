@@ -9,13 +9,13 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 /**
- * php artisan geo:geocode: place existing activities, sections and members on
+ * php artisan ob:geo:geocode: place existing activities, sections and members on
  * the maps with Nominatim (#60). One request per second (Nominatim usage
  * policy); addresses already geocoded are skipped unless --force.
  */
-class GeocodeCommand extends Command
+class GeoGeocode extends Command
 {
-    protected $signature = 'geo:geocode
+    protected $signature = 'ob:geo:geocode
         {--type=all : E (activities), S (sections), P (members) or all}
         {--from= : only activities starting on or after this date (Y-m-d), default: today}
         {--force : geocode again addresses already placed}';

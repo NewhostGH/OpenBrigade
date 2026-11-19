@@ -65,5 +65,5 @@ return [
     'postal_import' => 'Importer les codes postaux pour l\'aide à la saisie des adresses',
     'postal_countries' => 'Pays des codes postaux',
     'postal_countries_placeholder' => 'FR, BE, CH',
-    'postal_help' => 'Codes pays à deux lettres (ex. FR, BE). La liste GeoNames est téléchargée en arrière-plan ; vous pourrez aussi l\'importer plus tard (php artisan postal-codes:import FR).',
+    'postal_help' => 'Codes pays à deux lettres (ex. FR, BE). La liste GeoNames est téléchargée en arrière-plan ; vous pourrez aussi l\'importer plus tard (php artisan ob:postal-codes:import FR).',
 ];

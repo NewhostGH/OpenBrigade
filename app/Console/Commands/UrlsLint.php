@@ -21,7 +21,7 @@ use Symfony\Component\Finder\SplFileInfo;
  * the site root, and a bare tabbed page to its first tab), English words only (config/urls.php).
  * Run by tests/Feature/UrlLintTest.php.
  */
-class LintUrls extends Command
+class UrlsLint extends Command
 {
     protected $signature = 'ob:urls:lint';
 
