@@ -19,6 +19,7 @@ use App\Services\LoggingSettingService;
 use App\Services\LoginBannerService;
 use App\Services\MailSettingService;
 use App\Services\MapSourceService;
+use App\Services\NetworkInventoryService;
 use App\Services\OrganisationSetupService;
 use App\Services\SecuritySettingService;
 use App\Services\SmsSettingService;
@@ -217,7 +218,7 @@ class AdminController extends Controller
             ? ObPasswordPolicy::withCount('groups')->orderByDesc('is_default')->orderBy('name')->get()
             : collect();
 
-        $ldapDomains = ($tab === 'authentication' || $tab === 'network')
+        $ldapDomains = $tab === 'authentication'
             ? LdapDomain::orderBy('priority')->get()
             : collect();
 
@@ -228,19 +229,13 @@ class AdminController extends Controller
             ? DB::table('configuration')->whereIn('NAME', SecuritySettingService::keys())->get()->keyBy('NAME')
             : collect();
 
-        // ClamAV is an outbound dependency, so the Réseau tab lists it as a flow.
-        $clamav = $tab === 'network'
-            ? [
-                'enabled' => $hardeningSvc->bool('sec_upload_scan_enabled'),
-                'host' => $hardeningSvc->string('sec_clamav_host'),
-                'port' => $hardeningSvc->int('sec_clamav_port'),
-            ]
-            : null;
+        // Every outbound flow, for the firewall rules of the Réseau tab.
+        $flows = $tab === 'network' ? app(NetworkInventoryService::class)->flows() : [];
 
         $banner = app(LoginBannerService::class)->settings();
 
         return view('admin.security', compact(
-            'settings', 'charterUpdatedAt', 'tab', 'policies', 'ldapDomains', 'hardening', 'clamav', 'banner',
+            'settings', 'charterUpdatedAt', 'tab', 'policies', 'ldapDomains', 'hardening', 'flows', 'banner',
         ));
     }
 

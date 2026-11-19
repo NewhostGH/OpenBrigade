@@ -155,7 +155,7 @@ class NotificationAdminController extends Controller
 
     public function templateCreate(): View
     {
-        $template = (object) ['id' => null, 'name' => '', 'subject' => '', 'body_html' => '<p>Bonjour##IF destinataire.prenom## ##destinataire.prenom####ENDIF destinataire.prenom##,</p><p></p>', 'body_text' => null];
+        $template = (object) ['id' => null, 'name' => '', 'subject' => '', 'body_html' => '<p>Bonjour ##destinataire.prenom##,</p><p></p>', 'body_text' => null];
 
         return view('admin.notifications.template-edit', $this->templateData($template));
     }

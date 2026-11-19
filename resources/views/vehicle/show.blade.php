@@ -19,33 +19,7 @@
 </x-ob-breadcrumb>
 
 @php
-    $tvIconMap = [
-        'ASSU' => 'fas fa-ambulance',
-        'VSAV' => 'fas fa-ambulance',
-        'VPS' => 'fas fa-ambulance',
-        'MPS' => 'fas fa-ambulance',
-        'CTU' => 'fas fa-truck',
-        'VTU' => 'fas fa-truck',
-        'VPI' => 'fas fa-truck',
-        'ERS' => 'fas fa-ship',
-        'GER' => 'fas fa-bolt',
-        'MOTO' => 'fas fa-motorcycle',
-        'QUAD' => 'fas fa-motorcycle',
-        'PCM' => 'fas fa-satellite-dish',
-        'REM' => 'fas fa-trailer',
-        'VCYN' => 'fas fa-dog',
-        'VELO' => 'fas fa-bicycle',
-        'VL' => 'fas fa-car',
-        'VLC' => 'fas fa-car',
-        'SSV' => 'fas fa-car',
-        'VLHR' => 'fas fa-truck-monster',
-        'VSR' => 'fas fa-truck-pickup',
-        'VTD' => 'fas fa-hard-hat',
-        'VTH' => 'fas fa-bed',
-        'VTI' => 'fas fa-boxes',
-        'VTP' => 'fas fa-bus',
-    ];
-    $tvIcon = $tvIconMap[$vehicule->TV_CODE ?? ''] ?? 'fas fa-car-side';
+    $tvIcon = \App\Support\VehicleTypeIcon::for($vehicule->TV_CODE ?? null);
 
     // Expiry-date card helper: returns style props based on urgency
     $today = now()->toDateString();

@@ -42,11 +42,6 @@
         text-shadow: var(--ob-emboss);
     }
 
-    /* A page form opened as the modal of its screen (layout/form-modal): no page bar inside. */
-    .ob-form-modal .ob-pagebar {
-        display: none;
-    }
-
     .card,
     .modal-content,
     .dropdown-menu,

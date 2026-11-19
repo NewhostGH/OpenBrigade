@@ -48,10 +48,12 @@ class DemoScenarioSeeder extends Seeder
 
     private const ID_LAST = 9199;
 
-    /** Demo client companies (company.C_ID): the town hall, and the trail organiser. */
+    /** Demo client companies (company.C_ID): the town hall, the trail organiser, the prefecture. */
     private const CLIENT_ID = 9001;
 
     private const TRAIL_CLIENT_ID = 9002;
+
+    private const REGION_CLIENT_ID = 9003;
 
     /** Demo duty type (type_garde.EQ_ID). */
     private const DUTY_TYPE = 90;
@@ -619,6 +621,15 @@ class DemoScenarioSeeder extends Seeder
             'C_CREATED_BY' => $this->accounts['dev.manager'], 'C_CREATE_DATE' => $this->today->toDateString(),
         ]);
         DB::table('type_evenement')->where('TE_CODE', 'SPO')->update(['CONVENTION' => 1]);
+
+        // A client of the regional direction, so its list and record are not empty.
+        DB::table('company')->where('C_ID', self::REGION_CLIENT_ID)->delete();
+        DB::table('company')->insert([
+            'C_ID' => self::REGION_CLIENT_ID, 'TC_CODE' => 'MAIRIE', 'C_NAME' => 'Mairie de Valence', 'S_ID' => 900,
+            'C_ADDRESS' => '1 place de la Liberté', 'C_ZIP_CODE' => '26000', 'C_CITY' => 'Valence',
+            'C_EMAIL' => 'accueil@mairie-valence.test', 'C_PHONE' => '04 75 00 00 26', 'C_CONTACT_NAME' => 'M. Roux, service des sports',
+            'C_CREATED_BY' => $this->accounts['dev.manager'], 'C_CREATE_DATE' => $this->today->toDateString(),
+        ]);
 
         // Business as usual around the crisis.
         $pse1 = $this->postes['PSE1'];

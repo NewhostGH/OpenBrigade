@@ -111,6 +111,7 @@
         --ob-mod: #2b2350;
         --ob-gicon: 1.2rem;
         --ob-font-hand: "Caveat Variable", "Segoe Script", "Bradley Hand", "Lucida Handwriting", "Comic Sans MS", cursive;
+        --ob-font-print: georgia, "Times New Roman", serif;
 
         /* ── Paper sheet behind tables ────────────────────────────────────── */
         --ob-sheet-bg: #fffefa;

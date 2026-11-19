@@ -21,6 +21,22 @@
         margin-left: auto;
     }
 
+    /* A form shown in place of its screen (?modal=, layout/app): its own page bar names it; the
+       layout's « Retour » bar only shows when the form has none. */
+    .ob-form-page:has(.ob-form-modal .ob-pagebar) > :where(.ob-pagebar) {
+        display: none;
+    }
+
+    /* Inside a modal the window title names the form: no breadcrumb, and no bar left when it
+       carries no command. */
+    .modal .ob-breadcrumb {
+        display: none;
+    }
+
+    .modal .ob-pagebar:not(:has(.ob-pagebar-actions > *)) {
+        display: none;
+    }
+
     /* Phone: a page command with an icon shows the icon only (R31). The text stays in the
        accessible name: it is shrunk to nothing, not removed. */
     @container main (width < 576px) {

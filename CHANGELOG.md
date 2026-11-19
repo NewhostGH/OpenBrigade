@@ -42,6 +42,10 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Changed
 
+- Add and edit forms (`?modal=add`, `?modal=edit`, members, vehicles…) show as a full page with a « Retour » button instead of a dialog; the URLs stay the same. Dialogs opened inside a page no longer show a breadcrumb.
+- Sécurité ▸ Réseau lists every outbound connection (map sources, place lookup, geocoding, SMTP, SMS, postal codes, telemetry, plugin catalogues, release webhook) with where it leaves from, and reads well on a phone.
+- À propos is a full-width brochure, with the up-to-date list of free components and open data.
+- Vehicle types show the same icons as the vehicle list.
 - Carte des activités: the day field is now the period picker used elsewhere (Aujourd’hui, Demain, Cette semaine, 7 prochains jours, months…); the map shows every activity that overlaps the period.
 - Addresses: one rule for every screen, in English. A tab or a part of a page is `?tab=` (several open folders: `?tab=info,skills`), a dialog is `?modal=` (`add`, `edit`, `add-intervention`…) with `&item=` for the row it is about, and nothing is kept after a `#` any more. Creation and edit forms open as a dialog over their list or record instead of a page of their own (`/logistics/vehicles?modal=add`, `/personnel/9040?modal=edit`). A dialog closes once its form is saved and opens again with its errors when the form is refused; the « saved » message is kept. The activity's tactical map, victims, billing and reinforcement request are tabs of the activity (`?tab=tactical-map`), French words left the addresses (`/operations/logbook`, `/personnel/{id}/uniforms`, `?view=team`), and changing the section or the role is no longer a link that can be bookmarked.
 - The reinforcement request of an activity sits in the « Renforts » panel and is edited in a dialog, not on a page of its own.
@@ -112,6 +116,8 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Fixed
 
+- Message and alert: the default text greets with a plain « Bonjour ##destinataire.prenom## » instead of raw conditional markers.
+- Types de consommables: packaging and unit are read from their reference tables, so the edit form shows the stored values.
 - Names: surnames with accented letters (é, è, ç…) are now fully upper-cased in lists, calendars, exports and mails (R2).
 - Plugins: an error raised by a plugin (its page, view or controller) now shows a « Ce module a rencontré une erreur » page (status 424) in the app shell instead of a 500; it is still logged.
 - Plugins: activating a plugin whose menu entry gives a `url` instead of a route name no longer breaks every page (« Undefined array key "route" »).

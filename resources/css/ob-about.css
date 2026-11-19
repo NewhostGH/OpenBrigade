@@ -1,0 +1,146 @@
+/*
+ * À propos (about/index): a magazine brochure on glossy paper, full width. Masthead with the
+ * version as the issue number, a lede, then the text flows in newspaper columns.
+ */
+@layer components {
+    .ob-brochure {
+        background: var(--ob-file-paper);
+        color: var(--ob-file-type);
+        border: 1px solid var(--ob-file-rule);
+        box-shadow: 0 1px 0 var(--ob-file-paper-under), 0 6px 18px rgb(0 0 0 / 12%);
+        padding: clamp(1rem, 3vw, 2.5rem);
+        font-family: var(--ob-font-print);
+    }
+
+    .ob-brochure-masthead {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.25rem 1rem;
+        border-bottom: 4px double var(--ob-file-type);
+        padding-bottom: 0.5rem;
+    }
+
+    .ob-brochure-kicker,
+    .ob-brochure-issue {
+        font-family: var(--ob-font);
+        font-size: var(--font-size-xs);
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--ob-file-accent);
+    }
+
+    .ob-brochure-issue {
+        margin-left: auto;
+    }
+
+    .ob-brochure-title {
+        flex-basis: 100%;
+        order: -1;
+        margin: 0;
+        font-size: clamp(2.2rem, 6vw, 4.5rem);
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -0.02em;
+    }
+
+    .ob-brochure-lede {
+        margin: 1rem 0 1.5rem;
+        font-size: clamp(1.1rem, 2vw, 1.5rem);
+        font-style: italic;
+        line-height: 1.35;
+    }
+
+    .ob-brochure-columns {
+        columns: 18rem auto;
+        column-gap: 2.5rem;
+        column-rule: 1px solid var(--ob-file-rule);
+        line-height: 1.55;
+    }
+
+    .ob-brochure-columns section,
+    .ob-brochure-box {
+        break-inside: avoid;
+        margin-bottom: 1.25rem;
+    }
+
+    .ob-brochure-credits {
+        break-inside: auto;
+    }
+
+    .ob-brochure-columns h2 {
+        font-family: var(--ob-font);
+        font-size: var(--font-size-sm);
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ob-file-accent);
+        border-top: 2px solid var(--ob-file-type);
+        padding-top: 0.35rem;
+    }
+
+    .ob-brochure-columns h3 {
+        break-after: avoid;
+        margin: 0.75rem 0 0.25rem;
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+    .ob-brochure-columns a {
+        color: inherit;
+    }
+
+    .ob-brochure-dropcap::first-letter {
+        float: left;
+        margin: 0.05em 0.1em 0 0;
+        font-size: 3.4em;
+        font-weight: 700;
+        line-height: 0.8;
+        color: var(--ob-file-accent);
+    }
+
+    .ob-brochure-box {
+        border: 1px solid var(--ob-file-type);
+        padding: 0.75rem 1rem;
+        background: var(--ob-file-paper-under);
+    }
+
+    .ob-brochure-box h2 {
+        border-top: 0;
+        padding-top: 0;
+    }
+
+    .ob-brochure-box dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.15rem 1rem;
+        margin: 0;
+    }
+
+    .ob-brochure-box dd {
+        margin: 0;
+        text-align: right;
+    }
+
+    .ob-brochure-credits ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .ob-brochure-credits li {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        border-bottom: 1px dotted var(--ob-file-rule);
+        padding: 0.15rem 0;
+        break-inside: avoid;
+    }
+
+    .ob-brochure-credits li span {
+        font-family: var(--ob-font);
+        font-size: var(--font-size-xs);
+        color: var(--ob-muted);
+        text-align: right;
+    }
+}

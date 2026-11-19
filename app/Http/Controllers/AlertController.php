@@ -67,7 +67,7 @@ class AlertController extends Controller
                 ? collect(range(0, self::DAYS - 1))->map(fn ($i) => now()->addDays($i))
                 : collect(),
             'count' => count($this->composer->alertRecipients($section)),
-            'body' => '<p>Bonjour##IF destinataire.prenom## ##destinataire.prenom####ENDIF destinataire.prenom##,</p><p></p><p>'
+            'body' => '<p>Bonjour ##destinataire.prenom##,</p><p></p><p>'
                 .e(__('message.compose_signature', ['name' => trim($user->P_PRENOM.' '.mb_strtoupper((string) $user->P_NOM))])).'</p>',
             'canSms' => $user->hasPermission(23) && $notifications->isSmsAllowed(),
             'mailAllowed' => $notifications->isMailAllowed(),

@@ -643,10 +643,13 @@ tab bars, drawers, case files, desks) rewrite `?tab=` with `history.replaceState
 
 **Modals.** Every modal carries `data-ob-url="modal=<verb>[-<thing>]"` (`config/urls.php`
 `modal_verbs`); opening writes the URL, closing removes it, loading the URL opens it. A row of
-`x-ob-table` that opens a modal adds `&item=<data-row-key>`. A form page becomes a modal with
-`Concerns\FormModals`: the list or record action calls
+`x-ob-table` that opens a modal adds `&item=<data-row-key>`. Add and edit forms keep a modal URL but
+show as a page: with `Concerns\FormModals` the list or record action calls
 `$this->formModal($request, add: [fn () => $this->create(…), ['permission:17']], edit: […])`,
-the form view extends `$obLayout ?? 'layout.app'`, and its POST routes do not change.
+and `layout/app` then shows the form in place of the screen, under a page bar with « Retour »
+(the URL without `modal` and `item`). The form view extends `$obLayout ?? 'layout.app'`, and its
+POST routes do not change. A dialog opened by a button inside a page (real `.modal`) shows no
+breadcrumb.
 
 | Place | Holds |
 |---|---|

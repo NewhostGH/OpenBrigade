@@ -187,6 +187,8 @@ for (const login of logins) {
                 if (!claimUrl(project, `@explore${asked}`)) continue;
                 const response = await go(page, asked, login).catch(() => null);
                 if (!response || response.status() >= 400) continue;
+                // A JSON feed (calendar events…) or a file is not a screen.
+                if (!(response.headers()['content-type'] ?? '').includes('text/html')) continue;
                 await page.waitForLoadState('load').catch(() => {});
                 await page.waitForTimeout(250);
                 if (new URL(page.url()).pathname.startsWith('/login')) continue;
@@ -254,14 +256,19 @@ for (const login of logins) {
                     // by script only when nothing opens it. Its URL (js/ob-url-state.js) names the screen.
                     const shown = await f.evaluate((mid) => {
                         const el = document.getElementById(mid);
-                        const b = (window as unknown as { bootstrap?: { Modal: { getOrCreateInstance: (e: Element) => { show: () => void } } } }).bootstrap;
-                        if (!el || !b) return false;
+                        if (!el) return false;
+                        // Only a modal this screen can open: one with a visible opener (the modals of other
+                        // tabs of the same record stay in the page, hidden).
                         const opener = [...document.querySelectorAll<HTMLElement>(`[data-bs-target="#${mid}"], [href="#${mid}"], tr[data-row-modal="#${mid}"], [data-ob-opens="${mid}"]`)]
                             .find((o) => o.offsetParent !== null);
-                        if (opener) opener.click(); else b.Modal.getOrCreateInstance(el).show();
+                        if (!opener) return false;
+                        opener.click();
                         return true;
                     }, id).catch(() => false);
                     if (!shown) continue;
+                    // Shot only once it is open and filled (a failed open must not shoot the page under it).
+                    const open = await f.locator(`[id="${id}"].show .modal-content`).waitFor({ state: 'visible', timeout: 3000 }).then(() => true).catch(() => false);
+                    if (!open) continue;
                     await page.waitForTimeout(450);
                     const at = new URL(f.url());
                     await shot({ slug: `${slug}--modal-${slugOf(id)}`, url: at.pathname + at.search + at.hash, kind: 'modal', parent: slug, ...(group ? { component: group } : {}), label: id }, { fullPage: false });
