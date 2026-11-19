@@ -49,7 +49,7 @@ beforeEach(function () {
     Schema::create('centre_accueil_victime', fn ($t) => [$t->integer('CAV_ID'), $t->integer('E_CODE')]);
     Schema::create('bilan_victime', fn ($t) => [$t->integer('V_ID')]);
     Schema::create('document', fn ($t) => [$t->integer('D_ID'), $t->integer('E_CODE')->nullable(), $t->integer('EL_ID')->nullable()]);
-    (include database_path('migrations/2026_11_07_000100_create_main_courante_tables.php'))->up();
+    (include database_path('migrations/6.0.0/2026_11_07_000100_create_main_courante_tables.php'))->up();
 
     DB::table('pompier')->insert(['P_ID' => 9, 'P_NOM' => 'Garde', 'P_PRENOM' => 'Chef']);
     DB::table('type_evenement')->insert(['TE_CODE' => 'DPS', 'TE_LIBELLE' => 'Poste de secours']);

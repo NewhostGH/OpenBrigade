@@ -37,11 +37,11 @@ beforeEach(function () {
     $setup->shouldReceive('identity')->andReturn(['organisation_name' => 'Brigade test']);
     app()->instance(OrganisationSetupService::class, $setup);
 
-    (require database_path('migrations/2026_10_31_000300_create_notification_engine_tables.php'))->up();
+    (require database_path('migrations/6.0.0/2026_10_31_000300_create_notification_engine_tables.php'))->up();
 });
 
 afterEach(function () {
-    (require database_path('migrations/2026_10_31_000300_create_notification_engine_tables.php'))->down();
+    (require database_path('migrations/6.0.0/2026_10_31_000300_create_notification_engine_tables.php'))->down();
     Schema::dropIfExists('ob_group');
     Schema::dropIfExists('fonctionnalite');
 });

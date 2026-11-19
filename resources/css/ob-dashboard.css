@@ -361,7 +361,7 @@
         padding: 1.4rem 0.5rem 0.5rem;
     }
 
-    /* Tight lines: the card holds four short facts, not paragraphs (R47). */
+    /* Tight lines: the card holds four short facts, not paragraphs. */
     .ob-dash-welcome-info > p {
         margin-bottom: 0.1rem;
         line-height: 1.3;

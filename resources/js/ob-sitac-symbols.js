@@ -1,4 +1,4 @@
-// SITAC symbols (H12), after the French graphic chart of the operational tools (GOC, « charte
+// SITAC symbols, after the French graphic chart of the operational tools (GOC, « charte
 // graphique »): six elements, colours by family (green people, red fire, blue water, orange special
 // risks, magenta command, black routes and default), solid = active, dashed = planned.
 // Points are drawn as SVG (built with DOM calls, texts with textContent); lines and areas are

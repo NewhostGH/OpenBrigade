@@ -18,7 +18,7 @@
     total        int|null Total row count shown next to pagination
     totalLabel   string   Singular label, e.g. 'personne' → 'personnes'
 
-    perPage      int|null Lines per page: shows the per-page select at the far right (D2.9)
+    perPage      int|null Lines per page: shows the per-page select at the far right
     perPageOptions array  Choices for it (default 25, 50, 100, 200, 500)
 
     Slots

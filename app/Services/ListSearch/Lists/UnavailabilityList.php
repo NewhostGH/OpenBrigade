@@ -38,7 +38,7 @@ class UnavailabilityList implements HasBulkActions, HasDefaultCriteria, ListDefi
                 'ANN' => 'unavailability.state_cancelled',
             ]),
             new ListField('commentaire', 'i.I_COMMENT', 'unavailability.col_comment'),
-            // Former « Ma section / Mes absences » tabs (D2.7).
+            // Former « Ma section / Mes absences » tabs.
             ListField::custom('concerne', 'unavailability.field_concerns', ListField::ENUM, [
                 'section' => 'unavailability.tab_section', 'mine' => 'unavailability.tab_mine',
             ], function ($q, string $op, string $value): void {

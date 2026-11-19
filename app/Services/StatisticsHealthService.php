@@ -7,7 +7,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Health indicators of a section for the dashboard napkin (D4.2): rough figures about the team,
+ * Health indicators of a section for the dashboard napkin: rough figures about the team,
  * the activities, skills, vehicles, stocks and what waits for a decision. Counts are exact here;
  * the page writes them rounded.
  */

@@ -24,7 +24,7 @@
 |
 | Group `owners`: role archetypes that use the group. When the user acts as
 | one role (navbar "Tous mes rôles"), the groups it never uses fade out but
-| stay clickable (user decision, 2026-11-01). No owners: never faded.
+| stay clickable. No owners: never faded.
 |
 */
 

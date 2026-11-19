@@ -4,7 +4,7 @@ namespace App\Services\ListSearch;
 
 /**
  * What a list exposes to the list search: its storage key and its fields.
- * One implementation per list (D2.3).
+ * One implementation per list.
  */
 interface ListDefinition
 {

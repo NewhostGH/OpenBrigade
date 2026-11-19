@@ -183,7 +183,7 @@
     font-size: var(--font-size-sm);
 }
 
-/* ── The query editor on the sheet (H8): panels, one card per row ──────── */
+/* ── The query editor on the sheet: panels, one card per row ──────── */
 .ob-rbuilder {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

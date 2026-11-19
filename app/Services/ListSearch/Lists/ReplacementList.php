@@ -29,7 +29,7 @@ class ReplacementList implements HasBulkActions, HasDefaultCriteria, ListDefinit
             new ListField('remplacant', 'p2.P_NOM', 'replacement.col_substitute'),
             new ListField('demande', 'r.REQUEST_DATE', 'replacement.col_requested', ListField::DATE),
             new ListField('statut', 'r.APPROVED', 'replacement.col_status', sortable: false, searchable: false),
-            // Former « Mes remplacements / Ma section » tabs (D2.7).
+            // Former « Mes remplacements / Ma section » tabs.
             ListField::custom('concerne', 'replacement.field_concerns', ListField::ENUM, [
                 'mine' => 'replacement.tab_mine', 'section' => 'replacement.tab_section',
             ], function ($q, string $op, string $value): void {

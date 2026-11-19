@@ -19,7 +19,7 @@ use Mockery\MockInterface;
  */
 
 beforeEach(function () {
-    (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+    (include database_path('migrations/6.0.0/2026_11_08_000100_create_list_search_tables.php'))->up();
     Schema::create('vehicule', function ($t): void {
         $t->integer('V_ID')->primary();
         foreach (['V_IMMATRICULATION', 'V_INDICATIF', 'TV_CODE', 'V_MODELE', 'VP_ID'] as $c) {
@@ -52,7 +52,7 @@ beforeEach(function () {
         $t->string('EH_FIN')->nullable();
     });
     Schema::create('evenement_vehicule', fn ($t) => [$t->integer('E_CODE'), $t->integer('EH_ID')->default(1), $t->integer('V_ID')]);
-    (include database_path('migrations/2026_11_10_000100_create_vehicle_checkout_table.php'))->up();
+    (include database_path('migrations/6.0.0/2026_11_10_000100_create_vehicle_checkout_table.php'))->up();
     Schema::create('pompier', fn ($t) => [$t->integer('P_ID')->primary(), $t->string('P_NOM'), $t->string('P_PRENOM')]);
     DB::table('vehicule_position')->insert([
         ['VP_ID' => 'OP', 'VP_LIBELLE' => 'opérationnel', 'VP_OPERATIONNEL' => 3],

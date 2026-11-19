@@ -464,7 +464,7 @@ class PersonnelController extends Controller
     public function qualifications(Request $request, QualificationList $list): View
     {
         $items = $this->buildQualificationsQuery($request, $list)->paginate($this->perPage($request))->withQueryString();
-        // Row key for the mass actions (D2.10): member and competence.
+        // Row key for the mass actions: member and competence.
         $items->getCollection()->each(fn ($q) => $q->QKEY = $q->P_ID.':'.$q->PS_ID);
 
         return view('personnel.qualifications', [

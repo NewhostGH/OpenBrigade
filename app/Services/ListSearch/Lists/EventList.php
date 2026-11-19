@@ -49,7 +49,7 @@ class EventList implements HasBulkActions, HasDefaultCriteria, ListDefinition
             new ListField('statut', 'evenement.E_CLOSED', 'event.col_status', ListField::ENUM,
                 ['0' => 'event.status_open', '1' => 'event.status_closed']),
             new ListField('code', 'evenement.E_CODE', 'event.col_code', ListField::NUMBER),
-            // Former « Période » select (D2.7): upcoming = a slot ends today or later,
+            // Former « Période » select: upcoming = a slot ends today or later,
             // past = a slot started before today (an ongoing activity is both).
             ListField::custom('periode', 'event.filter_period', ListField::ENUM, [
                 'upcoming' => 'event.filter_upcoming', 'past' => 'event.filter_past',

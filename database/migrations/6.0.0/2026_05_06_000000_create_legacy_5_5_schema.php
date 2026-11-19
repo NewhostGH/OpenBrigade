@@ -1,21 +1,12 @@
 <?php
 
-use App\Support\ReleaseVersion;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 /*
-|--------------------------------------------------------------------------
-| Legacy schema baseline migration (5.5 -> 6.0.0)
-|--------------------------------------------------------------------------
-|
-| This migration imports the legacy eBrigade 5.5 SQL schema into the new
-| Laravel-based OpenBrigade 6.0.0 application.
-|
-| The SQL source is database/migrations/legacy/reference.sql. New OpenBrigade
-| schema changes must
-| be introduced using dedicated incremental Laravel migration files.
-|
+| Step 1 of the 6.0.0 release migration: build the eBrigade 5.5 schema from
+| database/migrations/legacy/reference.sql. Skipped when an eBrigade 5.5 dump is
+| already loaded (cutover): the release migration upgrades that data in place.
 */
 
 return new class extends Migration
@@ -25,12 +16,6 @@ return new class extends Migration
         foreach ($this->splitSqlStatements($this->loadReferenceSql()) as $statement) {
             DB::unprepared($statement);
         }
-
-        // This migration IS the 5.5 → 6.0.0 shift: stamp the installed version
-        // (configuration row NAME 'version': the reference schema still carries
-        // the legacy value). That row is the version SSOT: it overlays
-        // config('brigade.version') / config('app.version') at boot.
-        ReleaseVersion::stamp('6.0.0');
     }
 
     public function down(): void

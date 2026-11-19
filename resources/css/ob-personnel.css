@@ -874,7 +874,7 @@
     }
 }
 
-/* Mes préférences ▸ Sécurité ▸ Double authentification: flat sections on the page, no cards (R32). */
+/* Mes préférences ▸ Sécurité ▸ Double authentification: flat sections on the page, no cards. */
 @layer pages {
     .ob-2fa-flat .ob-widget-card {
         border: 0;

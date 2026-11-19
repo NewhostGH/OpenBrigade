@@ -18,7 +18,7 @@
 namespace App\Support\Reports;
 
 /**
- * What the report builder lets a user say (H8): the calculations of a field and the
+ * What the report builder lets a user say: the calculations of a field and the
  * operators of a filter, by column type. Codes only; the French words are the keys
  * `reports.agg.*` and `reports.op.*`. Nothing here ever reaches SQL as text: the service
  * maps each code to a fixed expression.

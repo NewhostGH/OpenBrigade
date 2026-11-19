@@ -1,4 +1,4 @@
-// Rapports (H8): the open folder's query editor. Rows of fields, filters, groupings and sort keys
+// Rapports: the open folder's query editor. Rows of fields, filters, groupings and sort keys
 // are cards on the sheet; the server turns the definition (JSON in the form's `q`) into a query
 // from its catalogue only. All words come from the blueprint (lang/fr/reports.php), none live here.
 import { bars, ring, palette, onResize, token } from './ob-sketch.js';

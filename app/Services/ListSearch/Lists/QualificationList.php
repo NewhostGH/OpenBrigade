@@ -30,7 +30,7 @@ class QualificationList implements HasBulkActions, ListDefinition
             new ListField('type', 'q.PS_ID', 'personnel.qual_col_type', ListField::ENUM, $postes),
             new ListField('valeur', 'q.Q_VAL', 'personnel.qual_col_value'),
             new ListField('expiration', 'q.Q_EXPIRATION', 'personnel.qual_col_expiry', ListField::DATE),
-            // Former « Expirant bientôt » / « Expirées » tabs (D2.7).
+            // Former « Expirant bientôt » / « Expirées » tabs.
             ListField::custom('statut', 'personnel.qual_col_status', ListField::ENUM, [
                 'ok' => 'personnel.qual_status_ok', 'expiring' => 'personnel.qual_status_expiring', 'expired' => 'personnel.qual_status_expired',
             ], function ($q, string $op, string $value): void {

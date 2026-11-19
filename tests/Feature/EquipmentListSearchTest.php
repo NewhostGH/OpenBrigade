@@ -16,7 +16,7 @@ use Mockery\MockInterface;
  */
 
 beforeEach(function () {
-    (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+    (include database_path('migrations/6.0.0/2026_11_08_000100_create_list_search_tables.php'))->up();
     Schema::create('materiel', function ($t): void {
         $t->integer('MA_ID')->primary();
         foreach (['MA_MODELE', 'MA_NUMERO_SERIE', 'MA_INVENTAIRE', 'MA_LIEU_STOCKAGE', 'VP_ID'] as $c) {

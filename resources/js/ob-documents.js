@@ -1,4 +1,4 @@
-// Document library cabinet (D3.1): drawers slide open (several at once, sub-folders
+// Document library cabinet: drawers slide open (several at once, sub-folders
 // open sideways), files dropped on a drawer upload, documents dragged onto a drawer move.
 document.querySelectorAll('[data-ob-cab]').forEach((cab) => {
     const store = window.sessionStorage;

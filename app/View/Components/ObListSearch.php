@@ -35,7 +35,7 @@ class ObListSearch extends Component
     /** @var list<array{f: string, o: string, v: string, l: string}> */
     public array $rows = [];
 
-    /** @var list<string> active criteria in words, for the folded card (D2.8) */
+    /** @var list<string> active criteria in words, for the folded card */
     public array $summary = [];
 
     /** @var list<array{key: string, label: string, shown: bool}> */

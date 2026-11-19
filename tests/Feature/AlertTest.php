@@ -70,12 +70,12 @@ beforeEach(function () {
     $mailer->shouldReceive('isMailAllowed')->andReturn(true);
     app()->instance(NotificationService::class, $mailer);
 
-    (require database_path('migrations/2026_10_31_000300_create_notification_engine_tables.php'))->up();
+    (require database_path('migrations/6.0.0/2026_10_31_000300_create_notification_engine_tables.php'))->up();
     Bus::fake();
 });
 
 afterEach(function () {
-    (require database_path('migrations/2026_10_31_000300_create_notification_engine_tables.php'))->down();
+    (require database_path('migrations/6.0.0/2026_10_31_000300_create_notification_engine_tables.php'))->down();
     foreach (['pompier', 'section', 'ob_personnel_section', 'ob_user_assignment', 'qualification', 'disponibilite'] as $table) {
         Schema::dropIfExists($table);
     }

@@ -134,7 +134,7 @@ class CompanyController extends Controller
     }
 
     /**
-     * Section-scoped company query with the list search (D2.4i), shared by
+     * Section-scoped company query with the list search, shared by
      * the list and the exports.
      */
     private function buildFilteredQuery(Request $request, CompanyList $list): Builder

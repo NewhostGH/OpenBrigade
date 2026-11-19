@@ -9,11 +9,11 @@ use Illuminate\Support\Facades\Http;
  */
 
 beforeEach(function () {
-    (require database_path('migrations/2026_11_01_001000_create_postal_codes_table.php'))->up();
+    (require database_path('migrations/6.0.0/2026_11_01_001000_create_postal_codes_table.php'))->up();
 });
 
 afterEach(function () {
-    (require database_path('migrations/2026_11_01_001000_create_postal_codes_table.php'))->down();
+    (require database_path('migrations/6.0.0/2026_11_01_001000_create_postal_codes_table.php'))->down();
 });
 
 function geonames(): string

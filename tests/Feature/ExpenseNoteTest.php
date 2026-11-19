@@ -112,14 +112,14 @@ beforeEach(function () {
     $mailer = Mockery::mock(NotificationService::class);
     $mailer->shouldReceive('isMailAllowed')->andReturn(true);
     app()->instance(NotificationService::class, $mailer);
-    (require database_path('migrations/2026_10_31_000300_create_notification_engine_tables.php'))->up();
+    (require database_path('migrations/6.0.0/2026_10_31_000300_create_notification_engine_tables.php'))->up();
     // TestCase mocks every general setting to '0'; read this test's configuration table instead.
     app()->instance(GeneralSettingService::class, new GeneralSettingService);
     Bus::fake();
 });
 
 afterEach(function () {
-    (require database_path('migrations/2026_10_31_000300_create_notification_engine_tables.php'))->down();
+    (require database_path('migrations/6.0.0/2026_10_31_000300_create_notification_engine_tables.php'))->down();
     foreach (['note_de_frais', 'note_de_frais_detail', 'note_de_frais_type_frais', 'note_de_frais_type_statut', 'note_de_frais_type_motif',
         'pompier', 'section', 'configuration', 'evenement', 'ob_personnel_section', 'ob_user_assignment', 'notification_block'] as $table) {
         Schema::dropIfExists($table);

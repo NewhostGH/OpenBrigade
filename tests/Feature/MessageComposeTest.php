@@ -55,12 +55,12 @@ beforeEach(function () {
     $scope->shouldReceive('visibleSectionIds')->andReturn([10]);
     app()->instance(SectionScopeService::class, $scope);
 
-    (require database_path('migrations/2026_10_31_000300_create_notification_engine_tables.php'))->up();
+    (require database_path('migrations/6.0.0/2026_10_31_000300_create_notification_engine_tables.php'))->up();
     Bus::fake();
 });
 
 afterEach(function () {
-    (require database_path('migrations/2026_10_31_000300_create_notification_engine_tables.php'))->down();
+    (require database_path('migrations/6.0.0/2026_10_31_000300_create_notification_engine_tables.php'))->down();
     foreach (['section', 'pompier', 'ob_personnel_section', 'smslog'] as $table) {
         Schema::dropIfExists($table);
     }

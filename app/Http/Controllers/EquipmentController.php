@@ -136,7 +136,7 @@ class EquipmentController extends Controller
 
     /**
      * Section-scoped equipment query shared by the list and exports, with the
-     * list search criteria and sort (D2.4b).
+     * list search criteria and sort.
      */
     private function buildFilteredQuery(Request $request, EquipmentList $list): Builder
     {

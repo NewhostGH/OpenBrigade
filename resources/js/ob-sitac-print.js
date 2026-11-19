@@ -1,4 +1,4 @@
-// SITAC A3 print (H13): the page captures the map as the user sees it (base map canvas plus the
+// SITAC A3 print: the page captures the map as the user sees it (base map canvas plus the
 // HTML markers: symbols, texts, captions), north up, cropped to the A3 map frame, builds the
 // legend of the symbols on the map, and posts both; the server lays out the sheet (PdfService).
 import { ITEMS, pointSvg } from './ob-sitac-symbols';

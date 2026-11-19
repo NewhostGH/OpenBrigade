@@ -112,7 +112,7 @@ class SitacController extends Controller
     }
 
     /**
-     * A3 print (H13) of the map the page captured: live situation, or a frozen one (its time
+     * A3 print of the map the page captured: live situation, or a frozen one (its time
      * then comes from the snapshot, not from the page).
      */
     public function print(Request $request, int $code, SitacPrintService $print, PdfService $pdf): Response

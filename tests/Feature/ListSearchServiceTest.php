@@ -68,7 +68,7 @@ beforeEach(function () {
         ['name' => 'Charlie', 'year' => null, 'seen' => null, 'kind' => 'A', 'active' => true, 'site' => 4],
         ['name' => '50%_off', 'year' => 2030, 'seen' => null, 'kind' => null, 'active' => false, 'site' => 1],
     ]);
-    (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+    (include database_path('migrations/6.0.0/2026_11_08_000100_create_list_search_tables.php'))->up();
 });
 
 afterEach(function () {

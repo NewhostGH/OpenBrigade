@@ -16,7 +16,7 @@ const root = document.querySelector('[data-sitac]');
 const mapEl = document.getElementById('sitacMap');
 if (root && mapEl) {
     const t = JSON.parse(root.dataset.i18n);
-    // Phones (S35): full screen and read-only, no data card on a map click.
+    // Phones: full screen and read-only, no data card on a map click.
     const small = window.matchMedia('(max-width: 575.98px)').matches;
     const editable = root.dataset.edit === '1' && !small;
     let edit = editable; // false while a frozen situation is replayed
@@ -647,7 +647,7 @@ if (root && mapEl) {
         });
     });
 
-    // ── Phones (S35): the map only; « Résumé » opens a sheet with the names / icons switches,
+    // ── Phones: the map only; « Résumé » opens a sheet with the names / icons switches,
     // the engaged means and the frozen situations. A tap on the map closes it.
     const summaryBtn = root.querySelector('[data-summary]');
     const showSummary = (open) => {

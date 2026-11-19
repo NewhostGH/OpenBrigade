@@ -267,7 +267,7 @@ const framePath = (page: import('@playwright/test').Page) => page.locator('.ob-w
     return l.pathname + l.search;
 });
 
-test('S6b windows: detach the page from its breadcrumb row; a page already in a window comes forward (U21)', async ({ browser }, info) => {
+test('S6b windows: detach the page from its breadcrumb row; a page already in a window comes forward', async ({ browser }, info) => {
     test.skip(!info.project.name.endsWith('desktop'), 'windows are a desktop feature');
     const { context, page } = await as(browser, personas.admin);
     await page.goto('/dashboard');
@@ -290,7 +290,7 @@ test('S6b windows: detach the page from its breadcrumb row; a page already in a 
     await context.close();
 });
 
-test('S6c windows: a form fails, then saves and redirects, all inside the window; a download leaves it (U19)', async ({ browser }, info) => {
+test('S6c windows: a form fails, then saves and redirects, all inside the window; a download leaves it', async ({ browser }, info) => {
     test.skip(!info.project.name.endsWith('desktop'), 'windows are a desktop feature');
     const { context, page } = await as(browser, personas.chefCentre);
     await putWindows(page, ['/personnel/9005?modal=edit']);
@@ -328,7 +328,7 @@ test('S6c windows: a form fails, then saves and redirects, all inside the window
     await context.close();
 });
 
-test('S6d windows: the session ends, the login takes the whole tab, the windows are back after it (U20)', async ({ browser }, info) => {
+test('S6d windows: the session ends, the login takes the whole tab, the windows are back after it', async ({ browser }, info) => {
     test.skip(!info.project.name.endsWith('desktop'), 'windows are a desktop feature');
     test.setTimeout(180_000);
     const { context, page } = await as(browser, personas.auditeur);
@@ -355,7 +355,7 @@ test('S6d windows: the session ends, the login takes the whole tab, the windows 
     await context.close();
 });
 
-test('S6e windows: hidden on a narrow screen and back when it widens; Nuit reaches open windows (U22)', async ({ browser }, info) => {
+test('S6e windows: hidden on a narrow screen and back when it widens; Nuit reaches open windows', async ({ browser }, info) => {
     test.skip(!info.project.name.endsWith('desktop'), 'windows are a desktop feature');
     const { context, page } = await as(browser, personas.membre);
     await putWindows(page, ['/communication/news']);
@@ -379,7 +379,7 @@ test('S6e windows: hidden on a narrow screen and back when it widens; Nuit reach
     await context.close();
 });
 
-test('S6f windows: a page the member may not see shows its 403 inside the window, not the shell (U23)', async ({ browser }, info) => {
+test('S6f windows: a page the member may not see shows its 403 inside the window, not the shell', async ({ browser }, info) => {
     test.skip(!info.project.name.endsWith('desktop'), 'windows are a desktop feature');
     const { context, page } = await as(browser, personas.membre);
     await putWindows(page, ['/admin/settings']);

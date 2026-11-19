@@ -47,7 +47,7 @@ class PersonnelList implements HasBulkActions, HasDefaultCriteria, ListDefinitio
                 : null,
             new ListField('entree', 'pompier.P_DATE_ENGAGEMENT', 'personnel.col_entry', ListField::DATE),
             new ListField('statut', 'pompier.P_STATUT', 'personnel.col_status', ListField::ENUM, (array) config('personnel.statuts')),
-            // Former « Position » select (D2.7): active, archived or blocked account.
+            // Former « Position » select: active, archived or blocked account.
             ListField::custom('etat', 'personnel.col_position', ListField::ENUM, [
                 'actif' => 'personnel.pos_actif', 'archive' => 'personnel.pos_archive', 'bloqued' => 'personnel.pos_bloqued',
             ], function ($q, string $op, string $value): void {

@@ -37,7 +37,7 @@
         display: none;
     }
 
-    /* Phone: a page command with an icon shows the icon only (R31). The text stays in the
+    /* Phone: a page command with an icon shows the icon only. The text stays in the
        accessible name: it is shrunk to nothing, not removed. */
     @container main (width < 576px) {
         .ob-pagebar-actions > :where(a.btn, button.btn):has(> i.fas) {

@@ -352,7 +352,7 @@ class DocumentController extends Controller
             && (int) $document->EL_ID === 0;
     }
 
-    /** The list search (bar, criteria, sort) for the listing query (D2.4j). */
+    /** The list search (bar, criteria, sort) for the listing query. */
     private function refine(Request $request, DocumentList $list, ?callable $fallback = null): callable
     {
         return fn ($q) => $this->listSearch($q, $list, $request, $fallback ?? fn ($q) => $q->orderByDesc('d.D_CREATED_DATE'));

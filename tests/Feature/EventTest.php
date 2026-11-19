@@ -52,7 +52,7 @@ function eventFakeUser(array $attrs = []): User
 function eventStubIndex(): void
 {
     if (! Schema::hasTable('ob_list_columns')) {
-        (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+        (include database_path('migrations/6.0.0/2026_11_08_000100_create_list_search_tables.php'))->up();
     }
     app()->bind(EventController::class, function () {
         $ctrl = Mockery::mock(EventController::class)->makePartial();

@@ -1,4 +1,4 @@
-// Hand-drawn charts (D4.2): rough.js strokes and hachure fills in SVG, handwritten labels, rounded
+// Hand-drawn charts: rough.js strokes and hachure fills in SVG, handwritten labels, rounded
 // values. Precision lives in the reports; here « ~120 » is enough. The exact figures stay in the
 // SVG's aria-label and in a <title> per mark.
 import rough from 'roughjs';

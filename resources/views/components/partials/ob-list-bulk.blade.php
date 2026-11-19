@@ -1,5 +1,5 @@
 {{--
-    Mass actions of a list (D2.10), inside the footer « Actions » panel:
+    Mass actions of a list, inside the footer « Actions » panel:
     « Modifier la sélection » (one field, one value) and « Supprimer la sélection ».
     Its controls join the table's bulk form ({tableId}_form, where the row
     checkboxes are) and post to /lists/{key}/bulk.

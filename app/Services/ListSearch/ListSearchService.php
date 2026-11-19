@@ -6,7 +6,7 @@ use Illuminate\Contracts\Database\Query\Builder as BuilderContract;
 use Illuminate\Http\Request;
 
 /**
- * Turns list-search criteria rows into query clauses (D2).
+ * Turns list-search criteria rows into query clauses.
  *
  * Request shape: `c[i][f]` field key, `c[i][o]` operator, `c[i][v]` value,
  * `c[i][l]` link to the previous row (`and` | `or`); `sort` field key and
@@ -194,7 +194,7 @@ class ListSearchService
     }
 
     /**
-     * Full name of a field for criteria and « Colonnes » (D2.6): the entry of
+     * Full name of a field for criteria and « Colonnes »: the entry of
      * `lang/fr/list_fields.php`, else its (short) header label.
      */
     public function fieldName(ListDefinition $list, ListField $field): string

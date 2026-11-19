@@ -127,8 +127,8 @@ class MaintenanceController extends Controller
             ->pluck('migration')
             ->flip();
 
+        // Release migrations only: their steps (database/migrations/<x.y.z>/) are not migrations.
         $files = collect(File::glob(database_path('migrations/*.php')))
-            ->merge(File::glob(database_path('migrations/**/*.php')))
             ->map(fn ($f) => pathinfo($f, PATHINFO_FILENAME))
             ->sort()
             ->values();

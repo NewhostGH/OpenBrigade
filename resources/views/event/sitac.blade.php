@@ -46,7 +46,7 @@
     <a class="ob-sitac-back" href="{{ route('event.show', $event->E_CODE) }}" target="_top" data-back title="{{ __('sitac.back') }}"><i class="fas fa-arrow-left" aria-hidden="true"></i><span class="visually-hidden">{{ __('sitac.back') }}</span></a>
     <p class="ob-sitac-hint" data-hint role="status">{{ $canEdit ? __('sitac.help_edit') : __('sitac.help_view') }}</p>
 
-    {{-- Phones (S35): one button opens the summary sheet (the right-hand dock). --}}
+    {{-- Phones: one button opens the summary sheet (the right-hand dock). --}}
     <button type="button" class="ob-sitac-summary-btn" data-summary aria-expanded="false" aria-controls="sitacSummary"><i class="fas fa-list-ul me-1" aria-hidden="true"></i>{{ __('sitac.summary') }}</button>
 
     <div class="ob-sitac-dock ob-sitac-dock-left">
@@ -119,7 +119,7 @@
                 @if ($canEdit)
                     <button type="button" class="btn btn-sm ob-sitac-tool w-100 mb-2" data-snapshot><i class="fas fa-camera me-1" aria-hidden="true"></i>{{ __('sitac.snapshot_take') }}</button>
                 @endif
-                {{-- Timeline (H13): step through the frozen situations, read-only. --}}
+                {{-- Timeline: step through the frozen situations, read-only. --}}
                 <div class="ob-sitac-replay" data-replay hidden>
                     <input type="range" class="form-range" min="0" max="0" step="1" value="0" data-replay-range aria-label="{{ __('sitac.replay_step') }}">
                     <button type="button" class="btn btn-sm ob-sitac-tool" data-replay-play aria-pressed="false"><i class="fas fa-play me-1" aria-hidden="true"></i>{{ __('sitac.replay_play') }}</button>

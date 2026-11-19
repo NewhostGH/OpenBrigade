@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 /**
- * SITAC drawing (H11): points (symbols), lines, areas and texts of an activity
+ * SITAC drawing: points (symbols), lines, areas and texts of an activity
  * (ob_sitac_feature, GeoJSON geometry in [lng, lat]), and frozen situations
  * (ob_sitac_snapshot) taken by hand or at each main courante entry. The legacy
  * flags and traces (geolocalisation F, 1-4) are not carried over.

@@ -36,8 +36,8 @@ beforeEach(function () {
         $t->integer('person_id');
         $t->integer('section_id');
     });
-    (require database_path('migrations/2026_11_01_001200_create_chat_read_table.php'))->up();
-    (require database_path('migrations/2026_11_15_000100_chat_rooms.php'))->up();
+    (require database_path('migrations/6.0.0/2026_11_01_001200_create_chat_read_table.php'))->up();
+    (require database_path('migrations/6.0.0/2026_11_15_000100_chat_rooms.php'))->up();
     DB::table('pompier')->insert([['P_ID' => 1, 'P_NOM' => 'Faure', 'P_PRENOM' => 'Léa'], ['P_ID' => 2, 'P_NOM' => 'Roux', 'P_PRENOM' => 'Julien'], ['P_ID' => 3, 'P_NOM' => 'Martin', 'P_PRENOM' => 'Zoé']]);
     DB::table('section')->insert([['S_ID' => 10, 'S_CODE' => 'VR', 'S_DESCRIPTION' => 'Valence'], ['S_ID' => 20, 'S_CODE' => 'IS', 'S_DESCRIPTION' => 'Isère']]);
 

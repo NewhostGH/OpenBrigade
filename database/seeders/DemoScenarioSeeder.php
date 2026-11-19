@@ -828,7 +828,7 @@ class DemoScenarioSeeder extends Seeder
         }
         $geo('C', $cav, $at(0.0002, -0.0003));
 
-        // Timeline (H13): three frozen situations as the post was set up, for the replay.
+        // Timeline: three frozen situations as the post was set up, for the replay.
         $sitac = app(SitacService::class);
         $event = $sitac->event($code);
         if ($event !== null && Schema::hasTable('ob_sitac_snapshot')) {

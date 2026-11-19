@@ -127,7 +127,7 @@ test('the old layouts become document models: a placed item per active field, by
         ['PS_ID' => 101, 'S_ID' => 0, 'FIELD' => 3, 'ACTIF' => 0, 'AFFICHAGE' => 5, 'TAILLE' => 4, 'STYLE' => 0, 'POLICE' => 1, 'POS_X' => 40, 'POS_Y' => 140, 'ANNEXE' => ''],
         ['PS_ID' => 101, 'S_ID' => 10, 'FIELD' => 1, 'ACTIF' => 1, 'AFFICHAGE' => 1, 'TAILLE' => 4, 'STYLE' => 0, 'POLICE' => 1, 'POS_X' => 10, 'POS_Y' => 10, 'ANNEXE' => ''],
     ]);
-    (require database_path('migrations/2026_11_18_000500_copy_diplomas_to_models.php'))->up();
+    (require database_path('migrations/6.0.0/2026_11_18_000500_copy_diplomas_to_models.php'))->up();
     $models = app(DocumentModelService::class);
 
     $national = $models->resolve('diploma:101', 0);

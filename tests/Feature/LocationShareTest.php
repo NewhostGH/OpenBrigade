@@ -33,7 +33,7 @@ beforeEach(function () {
         $t->float('LNG');
         $t->string('ADDRESS');
     });
-    (require database_path('migrations/2026_11_18_000100_create_ob_location_request.php'))->up();
+    (require database_path('migrations/6.0.0/2026_11_18_000100_create_ob_location_request.php'))->up();
     DB::table('pompier')->insert([
         ['P_ID' => 1, 'P_NOM' => 'Roux', 'P_PRENOM' => 'Ana', 'P_EMAIL' => 'ana@example.test', 'P_PHONE' => '0601020304'],
         ['P_ID' => 2, 'P_NOM' => 'Blanc', 'P_PRENOM' => 'Léo', 'P_EMAIL' => null, 'P_PHONE' => null],

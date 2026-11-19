@@ -31,6 +31,11 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // An imported eBrigade keeps its own grades.
+        if (config('database.legacy_import')) {
+            return;
+        }
+
         DB::table('categorie_grade')->insertOrIgnore([
             ['CG_CODE' => 'POL', 'CG_DESCRIPTION' => 'Police nationale'],
             ['CG_CODE' => 'UNIV', 'CG_DESCRIPTION' => 'Universel (générique)'],

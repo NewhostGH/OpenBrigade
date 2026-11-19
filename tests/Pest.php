@@ -18,7 +18,7 @@ use Tests\TestCase;
 // feature test, as it does in the app, so tests that build their own schema need not create it.
 uses(TestCase::class)->beforeEach(function (): void {
     if (! Schema::hasTable('ob_document_model')) {
-        (require database_path('migrations/2026_11_18_000200_create_ob_document_model.php'))->up();
+        (require database_path('migrations/6.0.0/2026_11_18_000200_create_ob_document_model.php'))->up();
     }
 })->in('Feature');
 uses(TestCase::class)->in('Unit');

@@ -15,7 +15,7 @@ use Mockery\MockInterface;
  */
 
 beforeEach(function () {
-    (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+    (include database_path('migrations/6.0.0/2026_11_08_000100_create_list_search_tables.php'))->up();
     Schema::create('type_document', function ($t): void {
         $t->string('TD_CODE');
         $t->string('TD_LIBELLE');

@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * SITAC drawing of an activity (H11): what the chiefs draw on the tactical map (points, lines,
+ * SITAC drawing of an activity: what the chiefs draw on the tactical map (points, lines,
  * areas, texts) and the situations frozen in time. The legacy flags and traces (geolocalisation
  * F, 1-4) are not carried over.
  */

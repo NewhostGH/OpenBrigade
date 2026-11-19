@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * D7 (S25): the five organisation types. setOrgType() picks the vocabulary family; a key a
+ * D7: the five organisation types. setOrgType() picks the vocabulary family; a key a
  * family does not define falls back to the SDIS wording, and no family invents a key.
  */
 

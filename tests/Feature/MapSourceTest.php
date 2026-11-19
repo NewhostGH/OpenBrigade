@@ -15,7 +15,7 @@ use Mockery\MockInterface;
 use Symfony\Component\HttpFoundation\Response;
 
 beforeEach(function () {
-    (include database_path('migrations/2026_11_14_000100_create_map_source_table.php'))->up();
+    (include database_path('migrations/6.0.0/2026_11_14_000100_create_map_source_table.php'))->up();
     Storage::fake('local');
     Cache::flush();
     $nav = Mockery::mock(NavigationService::class);

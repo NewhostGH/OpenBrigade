@@ -673,7 +673,7 @@
     }
 
     @container main (width < 576px) {
-        /* No red margin line on a phone: the rows run full width (R35). */
+        /* No red margin line on a phone: the rows run full width. */
         .ob-logbook {
             padding-left: 2.6rem;
             background:

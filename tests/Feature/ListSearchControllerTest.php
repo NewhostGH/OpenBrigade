@@ -17,7 +17,7 @@ use Tests\Support\SampleList;
 
 beforeEach(function () {
     config(['list_search.lists.sample' => SampleList::class]);
-    (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+    (include database_path('migrations/6.0.0/2026_11_08_000100_create_list_search_tables.php'))->up();
     $scope = Mockery::mock(SectionScopeService::class);
     $scope->shouldReceive('baseVisibleSectionIds')->andReturn([1]);
     app()->instance(SectionScopeService::class, $scope);

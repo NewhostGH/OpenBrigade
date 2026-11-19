@@ -843,7 +843,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/searches/{id}/apply', [ListSearchController::class, 'apply'])->whereNumber('id')->name('apply');
         Route::post('/searches/{id}/default', [ListSearchController::class, 'star'])->whereNumber('id')->name('star');
         Route::delete('/searches/{id}', [ListSearchController::class, 'destroy'])->whereNumber('id')->name('destroy');
-        // Mass « Modifier » / « Supprimer » (D2.10): the list's own permission is checked inside.
+        // Mass « Modifier » / « Supprimer »: the list's own permission is checked inside.
         Route::post('/bulk', ListBulkController::class)->name('bulk');
     });
     Route::post('/preferences/ui', [UiPreferenceController::class, 'update'])->name('preferences.ui')->middleware(['permission:0', 'throttle:60,1']);

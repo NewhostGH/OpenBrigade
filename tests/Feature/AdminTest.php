@@ -158,7 +158,7 @@ test('plugin lifecycle and registry actions are forbidden without permission 14'
 
 test('monitoring page renders the admin.monitoring view', function () {
     if (! Schema::hasTable('ob_list_columns')) {
-        (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+        (include database_path('migrations/6.0.0/2026_11_08_000100_create_list_search_tables.php'))->up();
     }
     adminStubView(AdminController::class, 'monitoring', 'admin.monitoring', [
         'tab' => 'logs',

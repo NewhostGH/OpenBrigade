@@ -7,8 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Editable conventions (#14): document templates (Administration ▸ Modèles de
- * documents) and each activity's own copy of its convention text.
+ * Each activity's own copy of its convention text.
  */
 return new class extends Migration
 {

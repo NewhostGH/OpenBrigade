@@ -1,6 +1,6 @@
 <?php
 
-// The activity desk (D8): each document's body is its own partial, laid inside
+// The activity desk: each document's body is its own partial, laid inside
 // a lifted pane. A stray closing tag there closes the desk's layer early and
 // pushes the next documents out of it.
 

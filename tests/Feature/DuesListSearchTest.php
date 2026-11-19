@@ -15,7 +15,7 @@ use Mockery\MockInterface;
  */
 
 beforeEach(function () {
-    (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+    (include database_path('migrations/6.0.0/2026_11_08_000100_create_list_search_tables.php'))->up();
     Schema::create('pompier', function ($t): void {
         $t->integer('P_ID')->primary();
         foreach (['P_NOM', 'P_PRENOM', 'P_STATUT'] as $c) {

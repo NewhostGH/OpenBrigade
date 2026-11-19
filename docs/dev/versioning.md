@@ -74,26 +74,11 @@ Keep a Changelog group (`Added` / `Changed` / `Deprecated` / `Removed` / `Fixed`
 3. **Roll the changelog**: rename `## [Unreleased]` to `## [x.y.z] - YYYY-MM-DD`,
    add a fresh empty `## [Unreleased]`, and update the compare/tag links at the
    bottom of `CHANGELOG.md`.
-4. **Add a release migration** that stamps the installed version so any instance
-   records what it was migrated to:
-
-   ```php
-   use App\Support\ReleaseVersion;
-   use Illuminate\Database\Migrations\Migration;
-
-   return new class extends Migration
-   {
-       public function up(): void
-       {
-           // …any schema changes for this release first…
-           ReleaseVersion::stamp('6.1.0');
-       }
-   };
-   ```
-
-   `ReleaseVersion::stamp()` is the single place that writes `configuration.version`:
-   never inline the update. Migrations are **forward-only and backward-compatible
-   where possible** (see [database-migration.md](../admin/database-migration.md)).
+4. **Close the release migration**: the release has one migration,
+   `database/migrations/<date>_openbrigade_<x>_<y>_<z>.php`, with its steps in
+   `database/migrations/<x>.<y>.<z>/`; it ends with `ReleaseVersion::stamp('<x.y.z>')`, the
+   single place that writes `configuration.version`. Rules:
+   [database-migration.md](../admin/database-migration.md#one-migration-per-release).
 5. **Commit** with a `chore(release): x.y.z` message, **tag** `vX.Y.Z`, and push
    the tag. The tag is the immutable release marker referenced from `CHANGELOG.md`.
    Pushing it starts the release pipeline (build, staging, production): see

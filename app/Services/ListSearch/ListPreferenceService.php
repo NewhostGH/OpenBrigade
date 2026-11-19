@@ -5,7 +5,7 @@ namespace App\Services\ListSearch;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Stored list choices (D2): visible columns and their order per member and
+ * Stored list choices: visible columns and their order per member and
  * list, with an admin default per list, and saved searches shared with
  * nobody, one section or everyone. One default saved search per member and list.
  */

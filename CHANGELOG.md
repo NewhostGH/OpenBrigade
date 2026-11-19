@@ -19,6 +19,8 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- `php artisan ob:legacy:import <dump> --files=<eBrigade folder>`: moves an eBrigade 5.5 site (database and files) to OpenBrigade in one command, with a before / after row count of every table.
+
 - Modèles de documents: one editor for printed documents (#118). Each document can have a model per section (else the parent section's, up to the root section), with page format and margins, a header and footer on every page, the text, texts placed at a fixed spot and a background image; « Aperçu PDF » shows the result. Starts with the letterhead, the conventions and the new-member letter.
 - Papier à en-tête: set in Modèles de documents (background image or PDF, margins, header and footer) instead of the section's Personnalisation tab; existing letterheads and margins were carried over, and every PDF drawn on the letterhead uses it.
 - Conventions and the letter to a new member are drawn on the server from their model (section's own or inherited) and download directly; the signed copy carries the section's signature.

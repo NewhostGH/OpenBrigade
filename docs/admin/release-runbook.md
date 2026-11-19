@@ -43,8 +43,9 @@ for 15 minutes.
 
 ## 3. Database-migration policy
 
-- **Forward-only.** Never edit or delete a migration once it is on `main`. Fix
-  a bad migration with a new one.
+- **One migration per release**, its steps in a folder named after the release
+  ([database-migration.md](database-migration.md#one-migration-per-release)). A tagged
+  release's migration and steps are never edited: fixes go into the next release.
 - **Backward-compatible where possible** (expand, then contract): a release
   adds columns/tables the previous release ignores. Dropping or renaming a
   column the previous release reads happens one release later, so the
@@ -55,7 +56,7 @@ for 15 minutes.
   [versioning.md](../dev/versioning.md). Its rollback is a restore (§4, case B).
 - **`down()` is best effort.** Production never runs `migrate:rollback`;
   rollbacks restore the backup instead.
-- **Release migrations** stamp the installed version with
+- **The release migration** stamps the installed version with
   `ReleaseVersion::stamp()` ([versioning.md](../dev/versioning.md)).
 - **Long migrations** (big tables) are tested on a staging copy of production
   data first, and their duration is noted in the PR.

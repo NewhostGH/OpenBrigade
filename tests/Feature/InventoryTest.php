@@ -48,7 +48,7 @@ function inventaireFakeUser(): User
 function materielStubIndex(): void
 {
     if (! Schema::hasTable('ob_list_columns')) {
-        (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+        (include database_path('migrations/6.0.0/2026_11_08_000100_create_list_search_tables.php'))->up();
     }
     app()->bind(EquipmentController::class, function () {
         $ctrl = Mockery::mock(EquipmentController::class)->makePartial();
@@ -74,7 +74,7 @@ function materielStubIndex(): void
 function consommableStubIndex(): void
 {
     if (! Schema::hasTable('ob_list_columns')) {
-        (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+        (include database_path('migrations/6.0.0/2026_11_08_000100_create_list_search_tables.php'))->up();
     }
     app()->bind(ConsumableController::class, function () {
         $ctrl = Mockery::mock(ConsumableController::class)->makePartial();

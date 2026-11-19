@@ -1,5 +1,5 @@
 {{--
-    ob-desk: the activity seen from above (D8). An oak desk with every document
+    ob-desk: the activity seen from above. An oak desk with every document
     scattered over it; a click lifts one on top, full size (« sur le dessus »),
     Esc or « Remettre sur le bureau » puts it back. The desk keeps its shape
     and scales as one picture; it can go full screen. Behaviour in ob-desk.js.

@@ -9,7 +9,7 @@
     ['label' => __('organization.bc_map')],
 ]"/>
 
-{{-- The whole world on OpenStreetMap tiles, one pin per geocoded section (R45). --}}
+{{-- The whole world on OpenStreetMap tiles, one pin per geocoded section. --}}
 <x-ob-wallmap class="mx-3 mt-3" :markers="$markers" :world="true" :label="__('organization.bc_map')">
     <x-slot:bar>
         <span class="ob-geo-stat">

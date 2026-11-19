@@ -1074,7 +1074,7 @@ test('W37 SITAC: the army map loads the drawing (read-only, full screen on a pho
     await page.locator('dialog.ob-dialog[open] [data-dialog-ok]').click();
     await expect(page.locator('[data-list="snapshots"]')).toContainText('Test e2e');
 
-    // Replay (H13): the seeded timeline starts with only the PC and the PRV, read-only.
+    // Replay: the seeded timeline starts with only the PC and the PRV, read-only.
     await expect(page.locator('[data-replay]')).toBeVisible();
     await page.locator('[data-replay-range]').fill('0');
     await expect(page.locator('[data-sitac]')).toHaveClass(/is-replay/);

@@ -407,7 +407,7 @@
         }
     }
 
-    /* ── Phones (S35): the map alone on the screen ── */
+    /* ── Phones: the map alone on the screen ── */
     .ob-sitac-back,
     .ob-sitac-recenter,
     .ob-sitac-summary-btn,
@@ -569,7 +569,7 @@
         }
     }
 
-    /* Replay (H13): the tape turns to the manoeuvre colour and the stencil is put aside. */
+    /* Replay: the tape turns to the manoeuvre colour and the stencil is put aside. */
     .ob-sitac-board.is-replay .ob-sitac-hint {
         background: var(--ob-tape-manoeuvre);
     }

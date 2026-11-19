@@ -1,5 +1,5 @@
 {{--
-    The activity desk (D8): every part of the activity lies on it as an object
+    The activity desk: every part of the activity lies on it as an object
     drawing its real content; a click lifts it on top. Pages of their own
     (SITAC, victims, billing, replacement) open on the desk too (embed).
     Expects the variables of event/show.blade.php.

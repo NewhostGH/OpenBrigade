@@ -17,7 +17,7 @@ use Mockery\MockInterface;
  */
 
 beforeEach(function () {
-    (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+    (include database_path('migrations/6.0.0/2026_11_08_000100_create_list_search_tables.php'))->up();
     Schema::create('remplacement', function ($t): void {
         $t->integer('R_ID')->primary();
         foreach (['E_CODE', 'EH_ID', 'REPLACED', 'SUBSTITUTE', 'ACCEPTED', 'APPROVED', 'REJECTED'] as $c) {

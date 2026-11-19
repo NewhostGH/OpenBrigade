@@ -5,7 +5,7 @@
             <i class="fas fa-external-link-alt" aria-hidden="true"></i>
         </a>
     </x-slot:actions>
-    {{-- The same spiral-bound sheet as Mon planning ▸ Calendrier (R47). --}}
+    {{-- The same spiral-bound sheet as Mon planning ▸ Calendrier. --}}
     <div class="ob-wallcal ob-wallcal-compact">
         <div data-ob-calendar data-compact
              data-events-url="{{ route('planning.events') }}"

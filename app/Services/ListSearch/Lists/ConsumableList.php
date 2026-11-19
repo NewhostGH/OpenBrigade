@@ -46,7 +46,7 @@ class ConsumableList implements HasBulkActions, ListDefinition
             new ListField('lieu', 'c.C_LIEU_STOCKAGE', 'consumable.col_place'),
             new ListField('peremption', 'c.C_DATE_PEREMPTION', 'consumable.col_expiry', ListField::DATE),
             new ListField('statut', 'alert_level', 'consumable.col_status', searchable: false),
-            // Former « Alertes seulement » switch (D2.7): expiring within 90 days or under the minimum.
+            // Former « Alertes seulement » switch: expiring within 90 days or under the minimum.
             ListField::custom('alerte', 'consumable.field_alert', ListField::BOOL, [], function ($q, string $op, string $value): void {
                 $soon = now()->addDays(90)->toDateString();
                 $alert = fn ($w) => $w->where(fn ($d) => $d->whereNotNull('c.C_DATE_PEREMPTION')->where('c.C_DATE_PEREMPTION', '<=', $soon))

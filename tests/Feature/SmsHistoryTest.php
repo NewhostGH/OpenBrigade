@@ -52,7 +52,7 @@ function smsFixtureRow(): object
 function smsStubServices(): void
 {
     if (! Schema::hasTable('ob_list_columns')) {
-        (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+        (include database_path('migrations/6.0.0/2026_11_08_000100_create_list_search_tables.php'))->up();
     }
     $scope = Mockery::mock(SectionScopeService::class);
     $scope->shouldReceive('sectionFilter')->andReturn(null);

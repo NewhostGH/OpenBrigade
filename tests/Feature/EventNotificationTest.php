@@ -164,11 +164,11 @@ beforeEach(function () {
     app()->instance(NotificationService::class, $mailer);
 
     Bus::fake();
-    (require database_path('migrations/2026_10_31_000300_create_notification_engine_tables.php'))->up();
+    (require database_path('migrations/6.0.0/2026_10_31_000300_create_notification_engine_tables.php'))->up();
 });
 
 afterEach(function () {
-    (require database_path('migrations/2026_10_31_000300_create_notification_engine_tables.php'))->down();
+    (require database_path('migrations/6.0.0/2026_10_31_000300_create_notification_engine_tables.php'))->down();
     foreach (['section', 'pompier', 'type_evenement', 'evenement', 'evenement_horaire', 'evenement_participation',
         'evenement_chef', 'evenement_vehicule', 'vehicule', 'ob_personnel_section', 'ob_user_assignment', 'notification_block',
         'type_bilan', 'bilan_evenement'] as $table) {

@@ -41,7 +41,7 @@ class DuesList implements HasBulkActions, HasDefaultCriteria, ListDefinition
                 : null,
             new ListField('entree', 'p.P_DATE_ENGAGEMENT', 'dues.col_entry', ListField::DATE),
             new ListField('fin', 'p.P_FIN', 'dues.col_exit', ListField::DATE),
-            // Former footer selects (D2.7): payment mode, paid, archived members.
+            // Former footer selects: payment mode, paid, archived members.
             new ListField('mode', 'p.TP_ID', 'dues.mode_label', ListField::ENUM,
                 DB::table('type_paiement')->orderBy('TP_DESCRIPTION')->pluck('TP_DESCRIPTION', 'TP_ID')->map(fn ($l) => (string) $l)->all(),
                 searchable: true),

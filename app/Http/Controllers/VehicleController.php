@@ -45,7 +45,7 @@ class VehicleController extends Controller
 
     /**
      * Section-scoped vehicle query shared by the list and the exports, with
-     * the list search criteria and sort (D2.4a).
+     * the list search criteria and sort.
      */
     private function buildFilteredQuery(Request $request, VehicleList $list): Builder
     {

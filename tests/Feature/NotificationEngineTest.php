@@ -58,7 +58,7 @@ beforeEach(function () {
     $mailer->shouldReceive('isMailAllowed')->andReturn(true)->byDefault();
     app()->instance(NotificationService::class, $mailer);
 
-    (require database_path('migrations/2026_10_31_000300_create_notification_engine_tables.php'))->up();
+    (require database_path('migrations/6.0.0/2026_10_31_000300_create_notification_engine_tables.php'))->up();
     DB::table('ob_notification')->delete();
     $templateId = DB::table('ob_notification_template')->insertGetId([
         'name' => 'Test', 'subject' => 'Bonjour ##destinataire.prenom##', 'body_html' => '<p>Salut ##destinataire.prenom## : ##x.valeur##</p>',
@@ -69,7 +69,7 @@ beforeEach(function () {
 });
 
 afterEach(function () {
-    (require database_path('migrations/2026_10_31_000300_create_notification_engine_tables.php'))->down();
+    (require database_path('migrations/6.0.0/2026_10_31_000300_create_notification_engine_tables.php'))->down();
     foreach (['section', 'pompier', 'ob_personnel_group', 'ob_user_assignment', 'notification_block'] as $table) {
         Schema::dropIfExists($table);
     }

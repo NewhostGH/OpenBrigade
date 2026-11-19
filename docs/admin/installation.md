@@ -93,8 +93,8 @@ location ~ \.php$ {
 
 ## Post-install checklist
 
-- [ ] `php artisan migrate:status` shows all migrations applied.
-- [ ] `php artisan legacy:migration:validate` passes (baseline tables present).
+- [ ] `php artisan migrate:status` shows the release migration applied.
+- [ ] Coming from eBrigade: `php artisan ob:legacy:import` ended without lost rows ([database-migration.md](database-migration.md#moving-an-ebrigade-site-to-openbrigade)).
 - [ ] Reset/seed an admin login (see [../dev/development.md](../dev/development.md) §3)
       and confirm login works.
 - [ ] Mail is configured (`MAIL_*` in `.env`) and a test message sends.
