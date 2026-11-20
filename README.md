@@ -76,3 +76,5 @@ GNU General Public License v2.0 or later. See [LICENSE](LICENSE) for details ([v
 
 Originally developed as **eBrigade** by Nicolas MARCHE (eBrigade Technologies), Copyright © 2004-2021.  
 See [the eBrigade release notes](docs/legal/ebrigade-5.3.2-readme.txt).
+
+The logo is CC BY-SA 4.0, built from a fleur-de-lys by Bluebear2 and a sword by Archimatth (Wikimedia Commons): see [docs/legal/logo.md](docs/legal/logo.md).

@@ -50,6 +50,7 @@ short rules and doc-maintenance checklist, which points here for details.
 | -------------------------------------- | -------------------------------- |
 | [license-fr.txt](legal/license-fr.txt) | GNU GPL v2 license (French text) |
 | [ebrigade-5.3.2-readme.txt](legal/ebrigade-5.3.2-readme.txt) | eBrigade credits and release notes (OpenBrigade derives from it) |
+| [logo.md](legal/logo.md) | Logo and favicon licence (CC BY-SA 4.0) and the artwork they are built from |
 
 ## Contributing
 

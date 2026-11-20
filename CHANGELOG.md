@@ -44,7 +44,7 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Changed
 
-- New OpenBrigade logo (a sword on a fleur-de-lys in a roundel), in a light and a dark version that follow the theme, and the matching favicon.
+- New OpenBrigade logo (a sword in front of a fleur-de-lys on an eight-pointed star, in a roundel), in a light and a dark version that follow the theme, and the matching favicon. CC BY-SA 4.0, see docs/legal/logo.md.
 
 - Every Artisan command is named `ob:<area>:<verb>` (e.g. `ob:backup:run`, `ob:user:reset-password`, `ob:version:show`); the list is in docs/admin/maintenance.md.
 

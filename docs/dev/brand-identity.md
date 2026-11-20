@@ -84,7 +84,8 @@ download `fa-download`, print `fa-print`.
 ## 7. Images
 
 - Static images in `public/images/`. SVG for logos, icons, insignia; PNG/WebP for photos.
-- **Logo**: a roundel, sword on a fleur-de-lys. `images/logo.svg` (Transition) and
+- **Logo**: a roundel, a sword in front of a fleur-de-lys on an eight-pointed star (CC BY-SA 4.0,
+  credits in [../legal/logo.md](../legal/logo.md)). `images/logo.svg` (Transition) and
   `images/logo-dark.svg` (Nuit). Show it as `<img class="ob-logo" src="{{ asset('images/logo.svg') }}">`:
   the `--ob-logo` token swaps the file with the theme. Favicon: `public/favicon.svg`
   (follows the device's dark mode), `favicon.ico`, `apple-touch-icon.png`, linked from
