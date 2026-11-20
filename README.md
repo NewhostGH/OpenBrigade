@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/images/logo-dark.svg">
+    <img src="public/images/logo.svg" alt="OpenBrigade" width="160">
+  </picture>
+</p>
+
 # OpenBrigade
 
 **OpenBrigade** is a free, open-source fork of eBrigade, based on the last available open-source release (5.3.2). It is a web application for managing volunteer emergency-response organizations (fire brigades, rescue teams, associations, etc.).

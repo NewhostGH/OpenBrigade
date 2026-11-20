@@ -22,7 +22,7 @@
             @if (isset($appIdentity) && $appIdentity->logoUrl())
                 <img height="28" width="28" src="{{ $appIdentity->logoUrl() }}" alt="">
             @else
-                <img height="28" width="28" src="{{ asset('images/logo.png') }}" alt="">
+                <img class="ob-logo" height="28" width="28" src="{{ asset('images/logo.svg') }}" alt="">
             @endif
             <span>{{ isset($appIdentity) ? $appIdentity->shortName() : config('app.name') }}</span>
         </span>
@@ -33,7 +33,7 @@
             @if (isset($appIdentity) && $appIdentity->logoUrl())
                 <img height="28" width="28" src="{{ $appIdentity->logoUrl() }}" alt="">
             @else
-                <img height="28" width="28" src="{{ asset('images/logo.png') }}" alt="">
+                <img class="ob-logo" height="28" width="28" src="{{ asset('images/logo.svg') }}" alt="">
             @endif
             <span class="ob-side-label">{{ isset($appIdentity) ? $appIdentity->shortName() : config('app.name') }}</span>
         </a>

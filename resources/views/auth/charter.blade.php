@@ -33,7 +33,7 @@
 
     {{-- Header --}}
     <div class="text-center mb-4">
-        <img src="{{ asset('images/logo.png') }}" alt="{{ config('app.name') }}"
+        <img class="ob-logo" src="{{ asset('images/logo.svg') }}" alt="{{ config('app.name') }}"
              style="max-height:64px; max-width:80%;" onerror="this.style.display='none'">
         <div class="mt-2" style="font-size:var(--font-size-lg); font-weight:600; color:var(--ob-text);">
             {{ $charteMeta['site'] }}

@@ -33,7 +33,7 @@
 
 <div class="container py-5" style="max-width:640px;">
     <div class="text-center mb-4">
-        <img src="{{ asset('images/logo.png') }}" alt="{{ config('app.name') }}"
+        <img class="ob-logo" src="{{ asset('images/logo.svg') }}" alt="{{ config('app.name') }}"
              style="max-height:64px;" onerror="this.style.display='none'">
     </div>
 

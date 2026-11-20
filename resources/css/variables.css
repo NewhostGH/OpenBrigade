@@ -42,6 +42,7 @@
         /* ── Shape and layout ─────────────────────────────────────────────── */
         --ob-font: system-ui, -apple-system, "Segoe UI", roboto, sans-serif;
         --ob-heading-font: var(--ob-font);
+        --ob-logo: url("/images/logo.svg");
         --ob-radius: 14px;
         --ob-radius-sm: 10px;
         --ob-nav-h: 52px;
@@ -359,6 +360,7 @@
 
     /* Nuit: dark Transition for night shifts. Tokens only. */
     [data-theme="nuit"] {
+        --ob-logo: url("/images/logo-dark.svg");
         color-scheme: dark;
 
         --ob-page-bg:

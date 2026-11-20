@@ -32,7 +32,7 @@
 <div class="ob-charter-wrap">
 
     <div class="text-center mb-4">
-        <img src="{{ asset('images/logo.png') }}" alt="{{ config('app.name') }}"
+        <img class="ob-logo" src="{{ asset('images/logo.svg') }}" alt="{{ config('app.name') }}"
              style="max-height:64px; max-width:80%;" onerror="this.style.display='none'">
     </div>
 

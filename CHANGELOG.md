@@ -44,6 +44,8 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Changed
 
+- New OpenBrigade logo (a sword on a fleur-de-lys in a roundel), in a light and a dark version that follow the theme, and the matching favicon.
+
 - Every Artisan command is named `ob:<area>:<verb>` (e.g. `ob:backup:run`, `ob:user:reset-password`, `ob:version:show`); the list is in docs/admin/maintenance.md.
 
 - French typography in every label and joined value: an en dash for ranges (« 0–14 ans », « 08:00–17:00 ») and between labels (« D26 – Drôme »), a space before « : », guillemets instead of straight quotes. The separators come from the language file, so another UI language can set its own.

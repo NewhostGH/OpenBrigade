@@ -31,7 +31,7 @@
     <div class="row min-vh-100">
 
         <aside class="col-lg-8 d-flex flex-column justify-content-center align-items-center ob-login-left px-4 py-5">
-            <img src="{{ asset('images/logo.png') }}" alt="{{ config('app.name') }}"
+            <img class="ob-logo" src="{{ asset('images/logo.svg') }}" alt="{{ config('app.name') }}"
                  style="max-height:80px; max-width:90%;"
                  onerror="this.style.display='none'">
             <p class="ob-login-left-title mt-4">

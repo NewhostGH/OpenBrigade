@@ -18,6 +18,11 @@
 
 /* Page ground: the desk the objects lie on. */
 @layer base {
+    /* The OpenBrigade logo follows the theme (--ob-logo, variables.css). */
+    .ob-logo {
+        content: var(--ob-logo);
+    }
+
     body {
         background: var(--ob-page-bg);
         background-attachment: fixed;

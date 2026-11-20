@@ -15,5 +15,8 @@
     You should have received a copy of the GNU General Public License
     along with this program; if not, see <https://www.gnu.org/licenses/>.
 --}}
-{{-- Theme variant (UI migration plan §4): user choice, else follow the device. Include in <head>. --}}
+{{-- Theme variant (user choice, else follow the device) and the favicon. Include in <head>. --}}
 <script src="{{ asset('js/ob-theme.js') }}"></script>
+<link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+<link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
+<link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
