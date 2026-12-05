@@ -120,7 +120,8 @@ class DetectFeatureLeaks
         $found = [];
         foreach ($off as $key => $selectors) {
             foreach ((array) $selectors as $selector) {
-                if ($xpath->query($converter->toXPath($selector))?->length) {
+                $nodes = $xpath->query($converter->toXPath($selector));
+                if ($nodes !== false && $nodes->length > 0) {
                     $found[] = "$selector ($key)";
                 }
             }

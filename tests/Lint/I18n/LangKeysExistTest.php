@@ -57,9 +57,10 @@ test('no sentence is written in a translation call: the text lives in lang/fr', 
                 continue;
             }
             // A key has no space; a quoted string with one is a sentence.
-            preg_match_all('/(?:__|trans|@lang)\(\s*(?:\'((?:[^\'\\\\]|\\\\.)* (?:[^\'\\\\]|\\\\.)*)\'|"([^"]* [^"]*)")/', (string) file_get_contents($file->getPathname()), $m, PREG_SET_ORDER);
-            foreach ($m as $match) {
-                $text = $match[1] !== '' ? $match[1] : ($match[2] ?? '');
+            $source = (string) file_get_contents($file->getPathname());
+            preg_match_all('/(?:__|trans|@lang)\(\s*\'((?:[^\'\\\\]|\\\\.)* (?:[^\'\\\\]|\\\\.)*)\'/', $source, $single);
+            preg_match_all('/(?:__|trans|@lang)\(\s*"([^"]* [^"]*)"/', $source, $double);
+            foreach ([...$single[1], ...$double[1]] as $text) {
                 if (! str_contains($text, '::')) {
                     $found[] = str_replace(base_path().'/', '', $file->getPathname()).': '.$text;
                 }
