@@ -275,27 +275,27 @@ Every CSS file declares its cascade layer; colors are `--ob-*` tokens only (hex 
 
 ### Browser tests
 
-Run with `.remote/e2e.sh` (reseeds the stack, then Playwright in its container on the Docker
-host) or `npx playwright test` against a disposable stack: the workflows write data.
+Run `npm run e2e` (Playwright) against a disposable stack, never a real one: the workflows
+write data. `E2E_BASE_URL` names the stack (default `http://localhost:8080`), `E2E_VARIANTS`
+the themes (default `transition,nuit`, each at phone, tablet and desktop size). Reseed the
+stack before a run (`php artisan db:seed`, then `php artisan db:seed --class=PersonaSeeder`:
+`db:seed` alone removes the persona logins), then `php artisan cache:clear`.
 
 - Personas: `DemoScenarioSeeder` plus `PersonaSeeder` (chef.garde, salarie.valence, auditeur),
   password `Brigade-Test-2026!`; map in `tests/e2e/support/personas.ts`.
-- Runs are headless; screenshots come from the review site (`.remote/review.sh`).
-  `.remote/e2e-ui.sh` serves Playwright UI mode (`:9400`) for runs you start yourself; it takes `stop`.
+- Runs are headless; `npx playwright test --ui` opens Playwright's UI mode.
 - Login rate limit: the runner clears the `auth` limiter counter of the Playwright host
   (`E2E_RUNNER_IP`, default the Docker host) before each run, since every project replays the
   login test.
-- Cancel: `.remote/e2e-cancel.sh` stops the running suite (the `openbrigade_e2e_run` container,
-  or the test in the live screen). A new `.remote/e2e.sh` run also stops a leftover one first:
-  one run at a time, they share `storage/e2e/results`.
+- One run at a time: runs share `storage/e2e/results`.
 - Each persona logs in once (`storage/e2e/auth`); later runs reuse a saved session that still
   opens the dashboard. When the login rate limit (Sécurité ▸ Renforcement) is hit, the setup
   waits for `Retry-After`.
 - `tests/e2e/characterization/crawl.spec.ts` visits every menu page per persona and viewport:
   status, JavaScript errors, overflow; screenshots and axe reports in
   `storage/e2e/reference/{variant}/{viewport}/{login}`.
-- Screenshot review: `.remote/review.sh` runs the page gate then `review.spec.ts` (navigation menus, every sidebar page, its tabs, « new » forms, modals and dashboard widgets) on the four Transition / Nuit × desktop / phone projects with four workers. Each screen is captured once (`support/shots.ts` claims it by URL or slug): `storage/e2e/shots/<project>/<slug>.png` + `.json`. Plugins are not captured.
-- `tests/e2e/characterization/workflows.spec.ts`: the §6 workflows of the UI migration plan.
+- Screenshot review: `E2E_REVIEW=1 npm run e2e -- review.spec` runs `review.spec.ts` (navigation menus, every sidebar page, its tabs, « new » forms, modals and dashboard widgets) on the four Transition / Nuit × desktop / phone projects with four workers. Each screen is captured once (`support/shots.ts` claims it by URL or slug): `storage/e2e/shots/<project>/<slug>.png` + `.json`. Plugins are not captured.
+- `tests/e2e/characterization/workflows.spec.ts`: the main workflows, end to end.
 - `tests/e2e/reference/mockups`: frozen copy of the Transition mockups (`SHA256SUMS`).
 
 `tests/Lint/<kind>/` holds the rules Pest checks on source files, one folder per kind:

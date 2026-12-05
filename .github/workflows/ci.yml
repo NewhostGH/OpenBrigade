@@ -89,5 +89,5 @@ jobs:
       - name: i18n lint
         run: npm run lint-i18n
 
-      - name: CSS lint (UI migration plan §3)
+      - name: CSS lint
         run: npm run lint-css

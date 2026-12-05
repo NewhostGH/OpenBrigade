@@ -16,8 +16,7 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
-// CSS lint (UI migration plan §3). Rules apply to the Transition design files.
-// Every file is linted: the old look is gone (UI migration plan phase 6).
+// CSS lint: every file follows the rules of the Transition design.
 
 export default {
     extends: ['stylelint-config-standard'],

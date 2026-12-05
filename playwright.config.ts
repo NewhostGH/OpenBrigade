@@ -16,20 +16,19 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
-// Browser tests (UI migration plan §6). Run through .remote/e2e.sh, which
-// reseeds the test stack and starts the Playwright container on the Docker
-// host. Never point E2E_BASE_URL at a production instance: the workflows
-// write data.
+// Browser tests, against a disposable stack seeded with the demo data and the
+// personas (docs/dev/development.md). Never point E2E_BASE_URL at a production
+// instance: the workflows write data.
 import { defineConfig, devices } from '@playwright/test';
 
-const baseURL = process.env.E2E_BASE_URL ?? 'http://192.168.100.184:8080';
+const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:8080';
 const viewports = {
     phone: { width: 390, height: 844 },
     tablet: { width: 820, height: 1180 },
     desktop: { width: 1440, height: 900 },
 };
-// Variants come with the Transition tokens (phase 1); until then only the current look.
-const variants = (process.env.E2E_VARIANTS ?? 'current').split(',');
+// Theme variants: transition (light) and nuit (dark), each at three sizes.
+const variants = (process.env.E2E_VARIANTS ?? 'transition,nuit').split(',');
 
 export default defineConfig({
     testDir: 'tests/e2e',

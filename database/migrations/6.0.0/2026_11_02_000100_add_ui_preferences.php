@@ -23,8 +23,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Preferences 17 (theme: auto, transition, nuit) and 18 (sidebar folded to a
- * rail), saved from the navbar user menu and the sidebar (UI migration plan
- * §4). Idempotent; down() removes them.
+ * rail), saved from the navbar user menu and the sidebar. Idempotent; down() removes them.
  */
 return new class extends Migration
 {

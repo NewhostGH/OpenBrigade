@@ -64,7 +64,7 @@ npm run lint-i18n
 
 echo "i18n check passed"
 
-# 3a. CSS lint (UI migration plan §3)
+# 3a. CSS lint
 echo "Running CSS lint..."
 
 npm run lint-css --silent

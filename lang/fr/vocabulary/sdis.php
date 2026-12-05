@@ -19,7 +19,7 @@
  */
 
 // Vocabulary of fire and rescue services (SDIS, SIS, SSLIA) and the fallback for every other
-// organisation type (UI migration plan §4, information architecture §4).
+// organisation type.
 return [
     'personnel' => 'Personnel',
     'sections' => 'Centres',

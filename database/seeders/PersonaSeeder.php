@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 /**
- * Browser-test personas (UI migration plan §6), on top of DemoScenarioSeeder.
+ * Browser-test personas, on top of DemoScenarioSeeder.
  *
  * The demo already provides: Admin (dev.manager), Chef de centre over two
  * sections and Formateur (chef.valence), Secrétariat (secretariat.vr),
