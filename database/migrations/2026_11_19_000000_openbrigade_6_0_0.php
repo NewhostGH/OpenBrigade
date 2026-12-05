@@ -87,7 +87,7 @@ return new class extends Migration
         }
 
         // The configuration row 'version' is the version SSOT (overlays config at boot).
-        ReleaseVersion::stamp('6.0.0');
+        ReleaseVersion::stamp('6.0.0-rc.1');
     }
 
     public function down(): void

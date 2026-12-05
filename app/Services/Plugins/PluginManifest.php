@@ -52,6 +52,9 @@ class PluginManifest
     /** Inclusive compatibility window check against an app version. */
     public static function compatible(string $appVersion, string $min, string $max): bool
     {
+        // A pre-release (6.0.0-rc.1) carries the API of its final version: it counts as 6.0.0.
+        $appVersion = (string) preg_replace('/[-+].*$/', '', $appVersion);
+
         return version_compare($appVersion, $min, '>=')
             && ($max === '' || version_compare($appVersion, $max, '<='));
     }

@@ -17,7 +17,7 @@ to cut a release.
 
 _Nothing yet._
 
-## [6.0.0]
+## [6.0.0-rc.1] - 2026-12-05
 
 From eBrigade 5.5 to OpenBrigade 6.0.0: every screen of eBrigade is rebuilt on Laravel 12 and
 PHP 8.4, with a new interface, and an eBrigade 5.5 site moves over in one command
@@ -100,5 +100,5 @@ way.
 - A member's competences change only with the competence's own permission in the member's section,
   or by the member when the competence allows it.
 
-[Unreleased]: https://github.com/NewhostGH/OpenBrigade/compare/v6.0.0...HEAD
-[6.0.0]: https://github.com/NewhostGH/OpenBrigade/releases/tag/v6.0.0
+[Unreleased]: https://github.com/NewhostGH/OpenBrigade/compare/v6.0.0-rc.1...HEAD
+[6.0.0-rc.1]: https://github.com/NewhostGH/OpenBrigade/releases/tag/v6.0.0-rc.1

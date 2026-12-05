@@ -24,6 +24,9 @@ Rules:
   (`php artisan migrate:fresh --seed`): a database that already ran the release migration does
   not see new steps.
 - Once the release is tagged, its folder is frozen. Changes go into the next release's folder.
+- A pre-release (`6.0.0-rc.1`) stamps its own version and leaves the folder open: the final
+  release may still change its steps and stamps the final version. A site that ran a
+  pre-release is a test site, rebuilt (or imported again) for the next one, never upgraded.
 - Steps never assume an empty database: they must also run on imported eBrigade data
   (`config('database.legacy_import')` is `true` during an import, for steps that only make sense
   on a new install, such as seeded catalogues).

@@ -50,7 +50,10 @@ test('parses the optional compatibility cap', function () {
     expect($m->maxAppVersion)->toBe('6.999')
         ->and(PluginManifest::compatible('6.5', '6.0.0', '6.999'))->toBeTrue()
         ->and(PluginManifest::compatible('7.0', '6.0.0', '6.999'))->toBeFalse()
-        ->and(PluginManifest::compatible('7.0', '6.0.0', ''))->toBeTrue();
+        ->and(PluginManifest::compatible('7.0', '6.0.0', ''))->toBeTrue()
+        ->and(PluginManifest::compatible('6.0.0-rc.1', '6.0.0', '6.999'))->toBeTrue()
+        ->and(PluginManifest::compatible('6.0.0+ci.42', '6.0.0', '6.0.0'))->toBeTrue()
+        ->and(PluginManifest::compatible('6.1.0-rc.1', '6.2', ''))->toBeFalse();
 });
 
 test('rejects a missing required field', function (string $field) {

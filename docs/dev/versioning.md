@@ -54,7 +54,10 @@ Given a version `MAJOR.MINOR.PATCH`, increment:
   a new export.
 - **PATCH**: backward-compatible bug fixes only.
 
-Pre-release builds use a suffix (`6.1.0-rc.1`); build metadata uses `+` (`6.1.0+ci.42`).
+Pre-release builds use a suffix (`6.1.0-rc.1`); build metadata uses `+` (`6.1.0+ci.42`). A
+pre-release is cut like a release (below), with its own `CHANGELOG.md` heading; its release
+migration stamps the pre-release version, and the final release renames the heading and the
+stamp ([database-migration.md](../admin/database-migration.md#one-migration-per-release)).
 The native migration itself shipped as **6.0.0** (legacy eBrigade was 5.5).
 
 ## Keeping the changelog
