@@ -30,7 +30,7 @@ use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 /*
- * D2.4d: the Personnel list runs on the list search; the list and its
+ * The Personnel list runs on the list search; the list and its
  * exports follow the same criteria, sort and shown columns.
  */
 

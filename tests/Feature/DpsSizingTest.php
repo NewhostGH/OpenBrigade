@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * #54 DPS sizing: port of eBrigade's CalcRIS (RNMSC-DPS grid), saved in
+ * DPS sizing: port of eBrigade's CalcRIS (RNMSC-DPS grid), saved in
  * evenement_facturation (dim*) and evenement.E_NB_DPS.
  */
 

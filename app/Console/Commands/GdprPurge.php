@@ -23,7 +23,7 @@ namespace App\Console\Commands;
 use App\Services\PersonalDataService;
 use Illuminate\Console\Command;
 
-/** Monthly GDPR retention purge (#7): see PersonalDataService::purge(). */
+/** Monthly GDPR retention purge: see PersonalDataService::purge(). */
 class GdprPurge extends Command
 {
     protected $signature = 'ob:gdpr:purge';

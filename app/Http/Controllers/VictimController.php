@@ -42,7 +42,7 @@ use Illuminate\View\View;
 use stdClass;
 
 /**
- * Activité ▸ Victimes (#56): victim list and reception centres, intervention
+ * Activité ▸ Victimes: victim list and reception centres, intervention
  * sheets, victim sheets with the PSE / PSSP assessment, QR identification.
  */
 class VictimController extends Controller

@@ -630,7 +630,7 @@ class DemoScenarioSeeder extends Seeder
             'C_CREATED_BY' => $this->accounts['dev.manager'], 'C_CREATE_DATE' => $this->today->toDateString(),
         ]);
 
-        // The trail organiser, for its DPS convention (#14); sports activities print one.
+        // The trail organiser, for its DPS convention; sports activities print one.
         DB::table('company')->where('C_ID', self::TRAIL_CLIENT_ID)->delete();
         DB::table('company')->insert([
             'C_ID' => self::TRAIL_CLIENT_ID, 'TC_CODE' => 'ASSOC', 'C_NAME' => 'Association Trail des Monts d\'Ardèche', 'S_ID' => 920,

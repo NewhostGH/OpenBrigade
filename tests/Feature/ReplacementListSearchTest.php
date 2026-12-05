@@ -31,7 +31,7 @@ use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 /*
- * D2.4g: the Remplacements list runs on the list search; the list and its
+ * The Remplacements list runs on the list search; the list and its
  * exports follow the same criteria, sort and shown columns.
  */
 

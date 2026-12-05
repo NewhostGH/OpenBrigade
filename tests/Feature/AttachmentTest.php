@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * #125 files attached to members, vehicles, equipment and activities:
+ * Files attached to members, vehicles, equipment and activities:
  * rights per kind, security levels, upload / download / delete, legacy links.
  */
 

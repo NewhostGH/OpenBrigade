@@ -23,7 +23,7 @@ use Illuminate\Support\ViewErrorBag;
 use Mockery\MockInterface;
 
 /*
- * Mes préférences ▸ Sécurité (UI plan D1.3): the partial renders on its own,
+ * Mes préférences ▸ Sécurité: the partial renders on its own,
  * both parts (a stray @endsection once broke it at runtime only).
  */
 

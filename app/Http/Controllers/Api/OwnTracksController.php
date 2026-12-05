@@ -26,7 +26,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * OwnTracks HTTP endpoint (#122): the app posts its messages with the login of its request
+ * OwnTracks HTTP endpoint: the app posts its messages with the login of its request
  * (basic auth); the answer is a JSON array, empty or holding the stop order.
  */
 class OwnTracksController extends Controller

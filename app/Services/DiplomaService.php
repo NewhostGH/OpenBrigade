@@ -43,10 +43,10 @@ use Illuminate\Support\Facades\Storage;
 use stdClass;
 
 /**
- * Diplomas (#8, legacy diplome_edit.php and pdf_diplome.php): per competence,
+ * Diplomas (legacy diplome_edit.php and pdf_diplome.php): per competence,
  * up to 12 fields placed on an A4 landscape page (diplome_param, legacy
  * encoding), an optional background image, and the diplomas of the trainees
- * who passed a training, drawn on the server from the competence's document model (#118).
+ * who passed a training, drawn on the server from the competence's document model.
  */
 class DiplomaService
 {
@@ -64,7 +64,7 @@ class DiplomaService
 
     public const SIGNATURE = 12;
 
-    /** diplome_param.AFFICHAGE code → ##tag## of the unified editor (#118); 12 is ##signature##. */
+    /** diplome_param.AFFICHAGE code → ##tag## of the unified editor; 12 is ##signature##. */
     public const TAGS = [
         0 => 'stagiaire.prenom_nom', 1 => 'stagiaire.prenom_nom_maj', 2 => 'stagiaire.prenom_nom_min', 15 => 'stagiaire.civilite_nom',
         6 => 'stagiaire.date_naissance', 5 => 'stagiaire.lieu_naissance', 3 => 'diplome.date', 7 => 'diplome.numero',
@@ -137,7 +137,7 @@ class DiplomaService
     }
 
     /**
-     * The diplomas of a training as a server PDF (#118): the competence's model (section's own,
+     * The diplomas of a training as a server PDF: the competence's model (section's own,
      * its parent's or the national one) with one page per trainee who passed (or only $personId).
      * The background is printed on white paper (full, preview); the preview says DUPLICATA.
      *

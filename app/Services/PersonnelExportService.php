@@ -234,7 +234,7 @@ class PersonnelExportService
     // ── Carte data (client-side PDF) ──────────────────────────────────────────
 
     /**
-     * A member card for DocumentModelService::renderCards() (#118): the badge model of the member's
+     * A member card for DocumentModelService::renderCards(): the badge model of the member's
      * section, the tags, the photo file and the QR code (the member's profile address).
      *
      * @return array{model: \stdClass, tags: array<string, string>, photo: ?string, qr: string}
@@ -270,7 +270,7 @@ class PersonnelExportService
      */
     public function letterheadConfig(?Section $section): array
     {
-        // The section's « Papier à en-tête » model (unified editor, #118), drawn as a one-page PDF
+        // The section's « Papier à en-tête » model (unified editor), drawn as a one-page PDF
         // the browser generators put under their text; else the generic page.
         $sid = (int) ($section->S_ID ?? 0);
         $model = app(DocumentModelService::class)->resolve(DocumentTypes::LETTERHEAD, $sid);

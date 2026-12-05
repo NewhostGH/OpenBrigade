@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\View;
 use Symfony\Component\HttpFoundation\Response;
 
 /*
- * Pages in a window (?embed=1, UI plan §4): the flag reaches the views and
+ * Pages in a window (?embed=1): the flag reaches the views and
  * survives redirects, except to the login page or another site.
  */
 

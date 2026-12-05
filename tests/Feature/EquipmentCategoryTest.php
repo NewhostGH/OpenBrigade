@@ -25,7 +25,7 @@ use Mockery\MockInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /*
- * Equipment categories (#36, legacy edit_categorie*.php): names like the
+ * Equipment categories (legacy edit_categorie*.php): names like the
  * seeded ones, column lengths, rename carried over to the types and
  * reinforcement requests, delete refused while used, "ALL" protected.
  */

@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * Competence-hierarchy behaviour flags (#87): hide lower competences on event
+ * Competence-hierarchy behaviour flags: hide lower competences on event
  * lists, prolong lower expiry dates, mandatory vs optional prolongation.
  * Tables are created per test on the schemaless :memory: database.
  */

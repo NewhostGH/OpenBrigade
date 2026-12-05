@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * Vehicle seats (#117, legacy save_piquet.php / automaticPiquet.php): roles
+ * Vehicle seats (legacy save_piquet.php / automaticPiquet.php): roles
  * per vehicle type, one seat per person and shift, competence checks and
  * automatic seating.
  */

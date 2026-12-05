@@ -35,7 +35,7 @@ use Mockery\MockInterface;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /*
- * Expense notes (#34, legacy note_frais_edit.php / note_frais_save.php).
+ * Expense notes (legacy note_frais_edit.php / note_frais_save.php).
  */
 
 beforeEach(function () {

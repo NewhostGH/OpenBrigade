@@ -39,7 +39,7 @@
         form.submit();
     };
 
-    // Badges (#10): a server PDF of the selected members' cards (#118), sent by a plain form.
+    // Badges: a server PDF of the selected members' cards, sent by a plain form.
     window.personnelBadges = function (layout) {
         const ids = Array.from(
             document.querySelectorAll('.personnelTable-row-check:checked')

@@ -277,7 +277,7 @@
                         </div>
                     </div>
 
-                    {{-- Convention (legacy evenement_edit.php, #14) --}}
+                    {{-- Convention (legacy evenement_edit.php) --}}
                     @php
                         $sentOn = $val('E_DATE_ENVOI_CONVENTION');
                         $sentOn = $sentOn instanceof \DateTimeInterface ? $sentOn->format('Y-m-d') : ($sentOn ? substr((string) $sentOn, 0, 10) : '');

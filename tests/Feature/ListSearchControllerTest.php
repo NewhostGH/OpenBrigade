@@ -28,7 +28,7 @@ use Mockery\MockInterface;
 use Tests\Support\SampleList;
 
 /*
- * D2.2 list search UI: the component renders criteria, columns and saved
+ * List search UI: the component renders criteria, columns and saved
  * searches; the controller saves columns and searches for their owner only
  * and never redirects off the site.
  */

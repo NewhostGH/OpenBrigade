@@ -45,7 +45,7 @@ use Illuminate\Support\Facades\Storage;
 use stdClass;
 
 /**
- * News and instructions board (#124, legacy message.php / delete_message.php).
+ * News and instructions board (legacy message.php / delete_message.php).
  *
  * Two kinds: news ("amicale", permission 16) and duty instructions
  * ("consigne", permission 8), each written for a section and shown to it and

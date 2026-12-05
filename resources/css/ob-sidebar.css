@@ -253,7 +253,7 @@
         padding-top: var(--ob-nav-h);
         padding-bottom: 4rem;
 
-        /* Pages lay out by their own width (phone, window, desktop), UI plan §3. */
+        /* Pages lay out by their own width (phone, window, desktop). */
         container: main / inline-size;
     }
 

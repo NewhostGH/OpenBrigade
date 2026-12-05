@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
 /*
- * Postal codes for the postcode → city autocomplete (#60, legacy zipcode.php / buildzipcode.php).
+ * Postal codes for the postcode → city autocomplete (legacy zipcode.php / buildzipcode.php).
  */
 
 beforeEach(function () {

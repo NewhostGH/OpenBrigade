@@ -30,7 +30,7 @@ use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 /*
- * Communication ▸ Écrire un message (#25, legacy mail_create.php): recipients
+ * Communication ▸ Écrire un message (legacy mail_create.php): recipients
  * limited to visible sections, e-mails through the notification engine,
  * SMS with permission 23 and an smslog entry.
  */

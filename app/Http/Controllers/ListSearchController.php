@@ -29,7 +29,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * List search choices (UI plan D2.2): columns, saved searches. Every action
+ * List search choices: columns, saved searches. Every action
  * comes back to the list page it was made on (`back`, a local path only).
  */
 class ListSearchController extends Controller

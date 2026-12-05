@@ -34,7 +34,7 @@ use Mockery\MockInterface;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /*
- * Geolocation (#60): Nominatim geocoding, activities and members maps.
+ * Geolocation: Nominatim geocoding, activities and members maps.
  */
 
 beforeEach(function () {

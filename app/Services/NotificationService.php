@@ -26,11 +26,13 @@
 namespace App\Services;
 
 use App\Mail\PlainMessage;
+use App\Models\Personnel;
 use App\Services\Sms\SmsManager;
 use App\Services\Sms\SmsResult;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 /**
  * Central notification dispatcher: the single entry point for outbound
@@ -72,6 +74,26 @@ class NotificationService implements ServiceInterface
 
             return false;
         }
+    }
+
+    /**
+     * Mail a member their login and a temporary password (Personnel ▸ Envoyer
+     * identifiants). False when the member has no e-mail, mail is off or it fails.
+     */
+    public function sendCredentials(Personnel $person, string $password): bool
+    {
+        if (! $person->P_EMAIL) {
+            return false;
+        }
+        $app = (string) config('app.name');
+
+        return $this->sendEmail((string) $person->P_EMAIL, __('auth_views.creds_mail_subject', ['app' => $app]), __('auth_views.creds_mail_body', [
+            'first' => Str::ucfirst((string) $person->P_PRENOM),
+            'app' => $app,
+            'url' => route('login'),
+            'login' => (string) $person->P_CODE,
+            'password' => $password,
+        ]));
     }
 
     /**

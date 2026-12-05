@@ -197,7 +197,7 @@ test('password expiry warning banner is shown when service returns expiry data',
     $this->actingAs($user)->get('/dashboard')->assertSee('3 jours');
 });
 
-// ── Agenda widget (#17) ──────────────────────────────────────────────────────
+// ── Agenda widget ──────────────────────────────────────────────────────
 
 test('the agenda widget is registered with a label and a default position', function () {
     $keys = array_column(DashboardService::WIDGET_DEFAULTS, 'key');

@@ -15,7 +15,7 @@
     You should have received a copy of the GNU General Public License
     along with this program; if not, see <https://www.gnu.org/licenses/>.
 --}}
-{{-- Files attached to a record (#125). Expects $attachments = AttachmentService::panel(). --}}
+{{-- Files attached to a record. Expects $attachments = AttachmentService::panel(). --}}
 <x-ob-card class="mb-3" :title="__('attachments.title') . ($attachments['files']->isNotEmpty() ? ' (' . $attachments['files']->count() . ')' : '')" icon="paperclip" body-class="ob-widget-card-body p-0">
     @if ($attachments['canManage'])
         <form method="POST" enctype="multipart/form-data" action="{{ route('attachment.store', [$attachments['kind'], $attachments['id']]) }}"

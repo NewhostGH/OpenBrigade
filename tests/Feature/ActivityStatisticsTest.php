@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * #123 activity statistics (type_bilan / bilan_evenement) and consumables used
+ * Activity statistics (type_bilan / bilan_evenement) and consumables used
  * on an activity (evenement_consommable, stock movements).
  */
 

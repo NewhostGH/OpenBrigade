@@ -504,7 +504,7 @@ class OrganizationController extends Controller
 
     // ── Section PDF assets (letterhead / badge, used by client-side pdf-lib) ──
 
-    /** The section's letterhead model as a one-page PDF (#118), put under the browser-drawn PDFs. */
+    /** The section's letterhead model as a one-page PDF, put under the browser-drawn PDFs. */
     public function sectionLetterhead(Section $section, DocumentModelService $models)
     {
         $model = $models->resolve(DocumentTypes::LETTERHEAD, (int) $section->S_ID);

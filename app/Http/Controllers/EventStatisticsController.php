@@ -40,7 +40,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use stdClass;
 
-/** Statistics and consumables of an activity (#123): sections of the activity page. */
+/** Statistics and consumables of an activity: sections of the activity page. */
 class EventStatisticsController extends Controller
 {
     public function __construct(

@@ -150,7 +150,7 @@ Route::middleware('guest')->group(function () {
     Route::get('/password/reset/{token}', [PasswordResetController::class, 'confirmToken'])->name('password.reset');
 });
 
-// Locate a member on request (#122): the consent page of the message link, signed in or not
+// Locate a member on request: the consent page of the message link, signed in or not
 // (the token is the key). docs/admin/geolocation.md.
 Route::get('/locate/{token}', [LocationShareController::class, 'show'])->where('token', '[A-Za-z0-9]{40}')->name('locate.show')->middleware('throttle:30,1');
 Route::post('/locate/{token}', [LocationShareController::class, 'answer'])->where('token', '[A-Za-z0-9]{40}')->name('locate.answer')->middleware('throttle:10,1');
@@ -169,7 +169,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/operations/events/{code}', [EventController::class, 'destroy'])->name('event.destroy')->middleware('permission:19');
     Route::post('/operations/events/{code}/duplicate', [EventController::class, 'duplicate'])->name('event.duplicate')->middleware('permission:15');
     Route::post('/operations/events/{code}/notify/{action}', [EventController::class, 'notify'])->whereIn('action', ['enroll', 'closed', 'canceled'])->name('event.notify')->middleware('permission:15');
-    // Victims, centres and interventions (#56): rights checked in VictimService.
+    // Victims, centres and interventions: rights checked in VictimService.
     Route::prefix('/operations/events/{code}')->whereNumber('code')->middleware('permission:0')->group(function (): void {
         Route::post('/victims', [VictimController::class, 'store'])->name('victim.store');
         Route::get('/victims/scan', [VictimController::class, 'scan'])->name('victim.scan');
@@ -187,7 +187,7 @@ Route::middleware('auth')->group(function () {
     // Maps: caching tile proxy and OpenStreetMap lookup (MapSourceService).
     Route::get('/maps/proxy/{source}/{rest}', [MapController::class, 'proxy'])->whereNumber('source')->where('rest', '.*')->name('maps.proxy')->middleware('permission:0');
     Route::get('/maps/lookup', [MapController::class, 'lookup'])->name('maps.lookup')->middleware(['permission:0', 'throttle:60,1']);
-    // SITAC tactical board (#55): view 76 or managers; edit 15 / chiefs (checked in SitacService).
+    // SITAC tactical board: view 76 or managers; edit 15 / chiefs (checked in SitacService).
     Route::get('/operations/events/{code}/tactical-map/board', [SitacController::class, 'board'])->whereNumber('code')->name('event.sitac.board')->middleware('permission:0');
     Route::post('/operations/events/{code}/tactical-map', [SitacController::class, 'action'])->whereNumber('code')->name('event.sitac.action')->middleware(['permission:0', 'throttle:120,1']);
     Route::middleware(['permission:0', 'throttle:240,1'])->prefix('/operations/events/{code}/tactical-map')->whereNumber('code')->name('event.sitac.')->controller(SitacController::class)->group(function (): void {
@@ -200,10 +200,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/snapshots/{snapshot}', 'snapshotShow')->whereNumber('snapshot')->name('snapshots.show');
         Route::post('/print', 'print')->name('print');
     });
-    // DPS sizing (#54): rights checked in the controller.
+    // DPS sizing: rights checked in the controller.
     Route::post('/operations/events/{code}/dps/preview', [EventDpsController::class, 'preview'])->whereNumber('code')->name('event.dps.preview')->middleware('permission:0');
     Route::put('/operations/events/{code}/dps', [EventDpsController::class, 'save'])->whereNumber('code')->name('event.dps.save')->middleware('permission:0');
-    // Statistics and consumables of an activity (#123): rights checked in the controller.
+    // Statistics and consumables of an activity: rights checked in the controller.
     Route::put('/operations/events/{code}/statistics', [EventStatisticsController::class, 'saveStatistics'])->whereNumber('code')->name('event.statistics.save')->middleware('permission:0');
     Route::post('/operations/events/{code}/consumables', [EventStatisticsController::class, 'addConsumable'])->whereNumber('code')->name('event.consumable.store')->middleware('permission:0');
     Route::patch('/operations/events/{code}/consumables/{line}', [EventStatisticsController::class, 'updateConsumable'])->whereNumber(['code', 'line'])->name('event.consumable.update')->middleware('permission:0');
@@ -236,10 +236,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/operations/events/{code}/seats', [EventSeatController::class, 'assign'])->name('event.seat.assign')->middleware('permission:0');
     Route::post('/operations/events/{code}/seats/auto', [EventSeatController::class, 'auto'])->name('event.seat.auto')->middleware('permission:0');
     // Facturation (replaces evenement_facturation*.php / save_detail_facture.php); access checked in the controller
-    // Training results (#119)
+    // Training results
     Route::get('/operations/events/{code}/results', [TrainingResultController::class, 'show'])->whereNumber('code')->name('event.results')->middleware('permission:0');
     Route::put('/operations/events/{code}/results', [TrainingResultController::class, 'update'])->whereNumber('code')->name('event.results.update')->middleware('permission:0');
-    // Convention (#14)
+    // Convention
     Route::get('/operations/events/{code}/convention', [EventConventionController::class, 'show'])->whereNumber('code')->name('event.convention')->middleware('permission:0');
     Route::put('/operations/events/{code}/convention', [EventConventionController::class, 'update'])->whereNumber('code')->name('event.convention.update')->middleware('permission:0');
     Route::delete('/operations/events/{code}/convention', [EventConventionController::class, 'reset'])->whereNumber('code')->name('event.convention.reset')->middleware('permission:0');
@@ -382,16 +382,16 @@ Route::middleware('auth')->group(function () {
         Route::delete('/cache', 'clearCache')->name('cache');
     });
     Route::get('/admin/settings', [AdminController::class, 'settings'])->name('admin.settings')->middleware('permission:14');
-    // Modèles de documents (#118): every printed document; each type's permission (14, diplomas 54) is checked in the controller.
+    // Modèles de documents: every printed document; each type's permission (14, diplomas 54) is checked in the controller.
     Route::get('/admin/document-templates', [DocumentTemplateController::class, 'index'])->name('admin.document-templates.index')->middleware('permission:0');
-    // One editor for every printed document (#118): ?section=<id>&modal=edit&item=<type> on the list.
+    // One editor for every printed document: ?section=<id>&modal=edit&item=<type> on the list.
     Route::middleware('permission:0')->prefix('/admin/document-templates')->name('admin.document-templates.')->controller(DocumentTemplateController::class)->group(function (): void {
         Route::put('/{type}', 'update')->where('type', '[a-z0-9_:-]+')->name('update');
         Route::post('/{type}/reset', 'reset')->where('type', '[a-z0-9_:-]+')->name('reset');
         Route::get('/{type}/preview', 'preview')->where('type', '[a-z0-9_:-]+')->name('preview');
     });
     Route::get('/admin/notifications', TabbedPageController::class)->name('admin.notifications')->middleware('permission:14'); // tabs: routes/redirects.php
-    // Notification engine (#116): notifications, templates, layout, mail queue (forms: ?modal=add|edit of their tab).
+    // Notification engine: notifications, templates, layout, mail queue (forms: ?modal=add|edit of their tab).
     Route::middleware('permission:14')->prefix('/admin/notifications')->name('admin.notifications.')->controller(NotificationAdminController::class)->group(function (): void {
         Route::post('/list', 'store')->name('store');
         Route::put('/list/{id}', 'update')->whereNumber('id')->name('update');
@@ -519,7 +519,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/admin/references/position/{id}', [ReferenceController::class, 'positionUpdate'])->name('admin.references.position.update')->middleware('permission:18');
     Route::delete('/admin/references/position/{id}', [ReferenceController::class, 'positionDestroy'])->name('admin.references.position.destroy')->middleware('permission:18');
     // Contact types (contact handles referential)
-    // Diplomas (#8): editor under Modèles de documents; printing
+    // Diplomas: editor under Modèles de documents; printing
     Route::get('/operations/events/{code}/diplomas/{mode}', [DiplomaController::class, 'print'])->whereNumber('code')->whereIn('mode', ['numbered', 'preprinted', 'full', 'preview'])->name('event.diplomas')->middleware('permission:0');
     Route::get('/personnel/{personnel}/diplomas/{code}', [DiplomaController::class, 'duplicata'])->whereNumber('personnel')->whereNumber('code')->name('personnel.diploma')->middleware('permission:0');
 
@@ -617,20 +617,20 @@ Route::middleware('auth')->group(function () {
     Route::post('/documents', [DocumentController::class, 'store'])->name('document.store')->middleware('permission:44');
     Route::patch('/documents/{document}', [DocumentController::class, 'update'])->name('document.update')->middleware('permission:44');
     Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('document.destroy')->middleware('permission:44');
-    // Chat (#121): one room, permission 51; deleting a message needs 14.
+    // Chat: one room, permission 51; deleting a message needs 14.
     Route::get('/communication/chat', [ChatController::class, 'index'])->name('chat.index')->middleware(['permission:51']);
     Route::get('/communication/chat/messages', [ChatController::class, 'messages'])->name('chat.messages')->middleware(['permission:51', 'throttle:60,1']);
     Route::get('/communication/chat/rooms', [ChatController::class, 'rooms'])->name('chat.rooms')->middleware(['permission:51', 'throttle:60,1']);
     Route::get('/communication/chat/search', [ChatController::class, 'search'])->name('chat.search')->middleware(['permission:51', 'throttle:60,1']);
     Route::post('/communication/chat/messages', [ChatController::class, 'store'])->name('chat.store')->middleware(['permission:51', 'throttle:30,1']);
     Route::delete('/communication/chat/messages/{id}', [ChatController::class, 'destroy'])->whereNumber('id')->name('chat.destroy')->middleware(['permission:51']);
-    // Files attached to members, vehicles, equipment, activities (#125): rights checked in AttachmentService.
+    // Files attached to members, vehicles, equipment, activities: rights checked in AttachmentService.
     Route::post('/attachments/{kind}/{id}', [AttachmentController::class, 'store'])->whereIn('kind', ['personnel', 'vehicule', 'materiel', 'evenement', 'victime'])->whereNumber('id')->name('attachment.store')->middleware('permission:0');
     Route::get('/attachments/{doc}', [AttachmentController::class, 'download'])->whereNumber('doc')->name('attachment.download')->middleware('permission:0');
     Route::patch('/attachments/{doc}', [AttachmentController::class, 'update'])->whereNumber('doc')->name('attachment.update')->middleware('permission:0');
     Route::delete('/attachments/{doc}', [AttachmentController::class, 'destroy'])->whereNumber('doc')->name('attachment.destroy')->middleware('permission:0');
     Route::get('/communication/news', [MessageController::class, 'news'])->name('news.index')->middleware('permission:44');
-    // Writing: permission 16 (news) or 8 (instructions) in the section, checked in the controller (#124).
+    // Writing: permission 16 (news) or 8 (instructions) in the section, checked in the controller.
     Route::post('/communication/news', [MessageController::class, 'store'])->name('message.store')->middleware('permission:0');
     Route::put('/communication/news/{id}', [MessageController::class, 'update'])->whereNumber('id')->name('message.update')->middleware('permission:0');
     Route::delete('/communication/news/{id}', [MessageController::class, 'destroy'])->whereNumber('id')->name('message.destroy')->middleware('permission:0');
@@ -831,7 +831,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/{id}/receipts/{name}', 'receipt')->whereNumber('id')->name('receipt');
         Route::delete('/{id}/receipts/{name}', 'receiptDestroy')->whereNumber('id')->name('receipt.destroy');
     });
-    // Statistiques ▸ Reporting (#38): report builder, replaces export.php
+    // Statistiques ▸ Reporting: report builder, replaces export.php
     // Reporting opens on the first tab the user may use (Rapports 27, Facturation 29).
     Route::get('/statistics/reports', [ReportController::class, 'index'])->name('reports.index')->middleware('permission:27');
     Route::get('/statistics/reports/bulletin', [ReportController::class, 'bulletin'])->name('reports.bulletin')->middleware('permission:44');
@@ -848,7 +848,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/clients/billable-elements/{billableElement}', [BillableElementController::class, 'destroy'])->name('billable-element.destroy')->middleware(['permission:29']);
     Route::view('/about', 'about.index')->name('about');
     Route::post('/shortcuts/toggle', [ShortcutController::class, 'toggle'])->name('shortcuts.toggle');
-    // List search choices (UI plan D2): columns and saved searches, any member, own data only.
+    // List search choices: columns and saved searches, any member, own data only.
     Route::middleware(['permission:0', 'throttle:60,1'])->prefix('/lists/{list}')->name('list-search.')->group(function (): void {
         Route::post('/columns', [ListSearchController::class, 'columns'])->name('columns');
         Route::post('/searches', [ListSearchController::class, 'store'])->name('store');
@@ -867,7 +867,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/account/authentication/2fa', [TotpController::class, 'disable'])->name('totp.disable');
     // Legacy redirects
 
-    // GDPR (#7): data export and anonymisation of former members.
+    // GDPR: data export and anonymisation of former members.
     Route::get('/account/data', [PersonalDataController::class, 'mine'])->name('account.data')->middleware('throttle:10,1');
     Route::get('/personnel/{id}/data', [PersonalDataController::class, 'member'])->whereNumber('id')->name('personnel.data')->middleware(['permission:2', 'throttle:20,1']);
     Route::post('/personnel/{id}/anonymise', [PersonalDataController::class, 'anonymise'])->whereNumber('id')->name('personnel.anonymise')->middleware('permission:2');

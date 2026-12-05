@@ -23,7 +23,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * #29: factory notifications for the day-before reminder and missing
+ * Factory notifications for the day-before reminder and missing
  * statistics. install() only adds missing events; nothing to undo.
  */
 return new class extends Migration

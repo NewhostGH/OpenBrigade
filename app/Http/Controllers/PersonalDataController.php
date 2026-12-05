@@ -40,7 +40,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-/** GDPR (#7): personal data export and anonymisation of former members. */
+/** GDPR: personal data export and anonymisation of former members. */
 class PersonalDataController extends Controller
 {
     public function __construct(private readonly PersonalDataService $data) {}

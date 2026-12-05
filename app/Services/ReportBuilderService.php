@@ -45,7 +45,7 @@ use Illuminate\Support\Facades\DB;
 use stdClass;
 
 /**
- * Statistiques ▸ Rapports (#38, H8): runs a report definition composed by the user (Grafana's
+ * Statistiques ▸ Rapports: runs a report definition composed by the user (Grafana's
  * query editor in plain French) against the whitelisted subjects of ReportCatalogue, scoped to
  * the sections the user sees; saved reports live in ob_report.
  *

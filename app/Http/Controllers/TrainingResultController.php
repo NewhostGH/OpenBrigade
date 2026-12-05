@@ -43,7 +43,7 @@ use Illuminate\View\View;
 use stdClass;
 
 /**
- * Activité ▸ Résultats de formation (#119, legacy evenement_display.php tab 5
+ * Activité ▸ Résultats de formation (legacy evenement_display.php tab 5
  * and evenement_diplome.php).
  */
 class TrainingResultController extends Controller

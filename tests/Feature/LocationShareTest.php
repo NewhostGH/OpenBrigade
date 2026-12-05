@@ -32,7 +32,7 @@ use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /*
- * Locate a member on request through OwnTracks (#122): the ask and its two messages, consent,
+ * Locate a member on request through OwnTracks: the ask and its two messages, consent,
  * positions kept inside the window only, the stop order once the consent is gone, the 24-hour purge.
  */
 

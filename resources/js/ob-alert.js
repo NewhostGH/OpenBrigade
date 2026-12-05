@@ -17,7 +17,7 @@
  */
 
 // Communication ▸ Alerte: live recipient count for the filters, e-mail / SMS
-// switch, SMS counter and send confirmation (#26).
+// switch, SMS counter and send confirmation.
 
 const form = document.getElementById('alertForm');
 

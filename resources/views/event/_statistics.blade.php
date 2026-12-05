@@ -18,7 +18,7 @@
 @php
     $stats ??= null;
 @endphp
-{{-- ── Section: Statistiques (#123) ─────────────────────────────────── --}}
+{{-- ── Section: Statistiques ─────────────────────────────────── --}}
 @if ($stats !== null)
     <div id="section-statistiques" class="ob-widget-card mb-3">
         <div class="ob-widget-card-header">

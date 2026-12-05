@@ -549,7 +549,7 @@ class DashboardService
         $base = DB::table('vehicule as v')->join('vehicule_position as vp', 'vp.VP_ID', '=', 'v.VP_ID')
             ->whereIn('v.S_ID', $family)->where('vp.VP_OPERATIONNEL', '>=', 0);
 
-        // TODO: Migrate code: vehicle.index has no filter/sort params yet; link to index for now
+        // Every alert opens the vehicle list.
         $vehiculeUrl = route('vehicle.index');
 
         // Unavailable

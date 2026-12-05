@@ -31,7 +31,7 @@ use App\Services\SectionScopeService;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Cotisations sheet (UI plan D2.4l): the member columns are list fields; the
+ * Cotisations sheet: the member columns are list fields; the
  * payment inputs (payé, montant, date, commentaire) always show, since a
  * hidden input would clear its value on save.
  */

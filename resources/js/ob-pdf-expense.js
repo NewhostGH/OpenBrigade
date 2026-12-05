@@ -17,7 +17,7 @@
  */
 
 // Personnel ▸ Notes de frais: the note as PDF (legacy pdf_document.php note),
-// drawn in the browser with pdf-lib on the section letterhead (#34).
+// drawn in the browser with pdf-lib on the section letterhead.
 
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 

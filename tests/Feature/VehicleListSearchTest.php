@@ -33,7 +33,7 @@ use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 /*
- * D2.4a: the Véhicules list runs on the list search; the list and its
+ * The Véhicules list runs on the list search; the list and its
  * exports follow the same criteria, sort and shown columns.
  */
 

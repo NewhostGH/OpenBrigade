@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * SEPA bank files for dues (#35): IBAN check, which dues rows are exported,
+ * SEPA bank files for dues: IBAN check, which dues rows are exported,
  * and the pain.008 / pain.001 structure. Tables are created per test on the
  * schemaless :memory: database and dropped afterwards.
  */

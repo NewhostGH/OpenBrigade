@@ -470,7 +470,7 @@ class VehicleController extends Controller
                 ->get()
             : collect();
 
-        // Files attached to this vehicle (#125).
+        // Files attached to this vehicle.
         $attachments = app(AttachmentService::class)->panel(auth()->user(), 'vehicule', (int) $vehicle->V_ID);
 
         return view('vehicle.show', ['vehicule' => $vehicle] + compact(

@@ -89,7 +89,7 @@ class SetupController extends Controller
         $this->setup->setOrgType((int) $data['type_organisation']);
         $this->setup->markCompleted();
 
-        // Optional postal codes for the address autocomplete (#60), downloaded in the background.
+        // Optional postal codes for the address autocomplete, downloaded in the background.
         if ($request->boolean('postal_import') && ! empty($data['postal_countries'])) {
             $countries = array_values(array_unique(array_map('strtoupper', preg_split('/[\s,;]+/', trim($data['postal_countries'])) ?: [])));
             ImportPostalCodesJob::dispatch($countries);

@@ -1,10 +1,10 @@
 # Document templates, conventions and diplomas
 
-Conventions printed from an activity (#14) replace eBrigade's fixed texts
-(`config_doc.php`, `pdf_document.php` modes 6 and 26). The letter to a new member (#127) is a
+Conventions printed from an activity replace eBrigade's fixed texts
+(`config_doc.php`, `pdf_document.php` modes 6 and 26). The letter to a new member is a
 template of the same screen.
 
-## One editor for every document (#118)
+## One editor for every document
 
 Administration ▸ Modèles de documents (`/admin/document-templates?section=<id>`, permission 14)
 lists the printed documents for the chosen section (Organisation = every section). Each row says

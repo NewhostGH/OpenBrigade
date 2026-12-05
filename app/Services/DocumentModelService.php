@@ -33,7 +33,7 @@ use RuntimeException;
 use stdClass;
 
 /**
- * Unified document models (#118, docs/admin/documents.md): one per document type and section
+ * Unified document models (docs/admin/documents.md): one per document type and section
  * (0 = the organisation). A section without its own model uses its parent's, then the
  * organisation's, then the built-in default. Drawn as PDF on the server with tc-lib-pdf: page
  * setup, background image, the letterhead under it, header and footer on every page, the body

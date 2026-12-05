@@ -42,8 +42,8 @@ use Illuminate\Support\Facades\File;
 use stdClass;
 
 /**
- * Files attached to a member, a vehicle, an equipment or an activity (#125,
- * legacy save_personnel.php / save_vehicule.php / save_materiel.php /
+ * Files attached to a member, a vehicle, an equipment or an activity
+ * (legacy save_personnel.php / save_vehicule.php / save_materiel.php /
  * evenement_save.php uploads, showfile.php, delete_event_file.php).
  *
  * Rows live in the legacy `document` table (P_ID / V_ID / M_ID / E_CODE), with

@@ -253,7 +253,7 @@ test('the event report route is registered', function () {
     expect(route('event.report', 'EVT001'))->toContain('/operations/events/EVT001/report');
 });
 
-// ── Reinforcement request transmission (#24) ─────────────────────────────────
+// ── Reinforcement request transmission ─────────────────────────────────
 
 test('the reinforcement transmission route is registered', function () {
     expect(route('event.reinforcement-request.transmit', 1))->toContain('/operations/events/1/reinforcement-request/transmit');

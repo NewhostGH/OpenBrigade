@@ -28,6 +28,7 @@ namespace App\Http\Controllers;
 use App\Models\Personnel;
 use App\Models\User;
 use App\Services\Auth\AuthService;
+use App\Services\NotificationService;
 use App\Services\PasswordPolicyService;
 use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
@@ -42,7 +43,7 @@ class AccountController extends Controller
         private readonly PasswordPolicyService $policyService,
     ) {}
 
-    // ── Authentication page: now Mes préférences ▸ Sécurité (UI plan D1.3) ─────
+    // ── Authentication page: now Mes préférences ▸ Sécurité ─────
 
     /** Old address and target of the setup redirects: send to the Sécurité tab, keep the flash. */
     public function changePassword(Request $request): RedirectResponse
@@ -204,13 +205,7 @@ class AccountController extends Controller
             : 'Envoi manuel';
         $this->logHistory('REGENMDP', $authUser->P_ID, $personnel->P_ID, $comment);
 
-        $sent = false;
-        if ($mode === 'auto') {
-            // TODO: COMM: send credentials email via NotificationService when the
-            // communication module is implemented. The $newPass and $personnel->P_EMAIL
-            // are ready; wire them up in the COMM phase.
-            $sent = false;
-        }
+        $sent = $mode === 'auto' && app(NotificationService::class)->sendCredentials($personnel, $newPass);
 
         return view('auth.send-credentials', compact('personnel', 'mode', 'newPass', 'sent'));
     }

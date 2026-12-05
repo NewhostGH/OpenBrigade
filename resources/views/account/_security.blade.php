@@ -15,7 +15,7 @@
     You should have received a copy of the GNU General Public License
     along with this program; if not, see <https://www.gnu.org/licenses/>.
 --}}
-{{-- Mes préférences ▸ Sécurité (UI plan D1.3): password and 2FA parts. Data: App\Services\Auth\SecurityTabService. --}}
+{{-- Mes préférences ▸ Sécurité: password and 2FA parts. Data: App\Services\Auth\SecurityTabService. --}}
     <ul class="nav nav-tabs mb-0">
         <li class="nav-item">
             <a class="nav-link {{ $part === 'password' ? 'active' : '' }}"

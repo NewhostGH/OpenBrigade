@@ -28,7 +28,7 @@ use Mockery\MockInterface;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /*
- * Activity documents (#127, legacy pdf_document.php modes 1 and 18).
+ * Activity documents (legacy pdf_document.php modes 1 and 18).
  */
 
 beforeEach(function () {

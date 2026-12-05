@@ -16,7 +16,7 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
-// A small OpenStreetMap map of one place (#60, replaces eBrigade's map.php):
+// A small OpenStreetMap map of one place (replaces eBrigade's map.php):
 // <div data-mini-map data-lat="…" data-lng="…">.
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';

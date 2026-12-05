@@ -95,7 +95,7 @@ class EventController extends Controller
 
     /**
      * Section-scoped event query shared by the list and the exports, with the
-     * list search criteria and sort (D2.4f; the period is a criterion since D2.7).
+     * list search criteria and sort (the period is a criterion).
      */
     private function buildFilteredQuery(Request $request, EventList $list): Builder
     {
@@ -471,7 +471,7 @@ class EventController extends Controller
         $billingAllowed = $eventRow !== null && EventBillingController::allowed(auth()->user(), $eventRow);
         $conventionAllowed = $eventRow !== null && EventConventionController::allowed(auth()->user(), $eventRow);
         $eventDocuments = $eventRow !== null ? EventDocumentController::menu(auth()->user(), $eventRow) : [];
-        // Replacement request: participant or manager of an upcoming, not cancelled activity (#120).
+        // Replacement request: participant or manager of an upcoming, not cancelled activity.
         $canAskReplacement = $eventRow !== null && app(FeatureService::class)->isEnabled('remplacements') && ! $eventRow->E_CANCELED
             && auth()->user()->hasPermission(41)
             && DB::table('evenement_horaire')->where('E_CODE', $code)->where('EH_DATE_DEBUT', '>=', now()->toDateString())->exists()
@@ -1204,7 +1204,7 @@ class EventController extends Controller
     }
 
     /**
-     * Client and convention columns of the activity form (#14).
+     * Client and convention columns of the activity form.
      *
      * @param  array<string, mixed>  $v
      * @return array<string, mixed>
@@ -1632,7 +1632,7 @@ class EventController extends Controller
             'E_WEBEX_PIN' => ['nullable', 'string', 'max:20'],
             'E_WEBEX_START' => ['nullable', 'date_format:H:i'],
             'E_AUTOCLOSE_BEFORE' => ['nullable', 'integer', 'min:0', 'max:999'],
-            // Client and convention (legacy evenement_edit.php « Convention » block, #14)
+            // Client and convention (legacy evenement_edit.php « Convention » block)
             'C_ID' => ['nullable', 'integer', 'exists:company,C_ID'],
             'E_CONVENTION' => ['nullable', 'string', 'max:30'],
             'E_DATE_ENVOI_CONVENTION' => ['nullable', 'date'],

@@ -47,7 +47,7 @@ class EquipmentController extends Controller
         private readonly EquipmentService $equipment,
     ) {}
 
-    // ── Add / edit / delete (#120, legacy ins_materiel.php / upd_materiel.php) ─
+    // ── Add / edit / delete (legacy ins_materiel.php / upd_materiel.php) ─
 
     public function create(Request $request): View
     {

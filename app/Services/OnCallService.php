@@ -40,7 +40,7 @@ use Illuminate\Support\Facades\DB;
 use stdClass;
 
 /**
- * On-call periods (astreintes) add / edit / delete (#120, legacy
+ * On-call periods (astreintes) add / edit / delete (legacy
  * astreinte_edit.php, astreinte_save.php): who is on call for which role of
  * a section, from when to when. Permission 26 in the section. The role is a
  * section role of OpenBrigade (ob_group); entries made in eBrigade keep their

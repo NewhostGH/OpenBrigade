@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 /*
- * Clients add / edit / delete and responsables (#120, legacy ins_company.php,
+ * Clients add / edit / delete and responsables (legacy ins_company.php,
  * upd_company.php, del_company.php, upd_company_role.php).
  */
 

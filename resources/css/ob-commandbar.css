@@ -70,7 +70,7 @@
         white-space: nowrap;
     }
 
-    /* D2.9: every mass action in one panel, a column of full-width buttons. */
+    /* Every mass action in one panel, a column of full-width buttons. */
     .ob-commandbar-actions-panel {
         min-width: 14rem;
         padding: 0.4rem;

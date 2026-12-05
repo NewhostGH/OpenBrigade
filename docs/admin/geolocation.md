@@ -1,6 +1,6 @@
 # Geolocation
 
-Maps of activities and members (#60), activity maps and the tactical map share the map sources
+Maps of activities and members, activity maps and the tactical map share the map sources
 below. Positions come from addresses (geocoding) or from positions shared by members.
 
 ## Map sources

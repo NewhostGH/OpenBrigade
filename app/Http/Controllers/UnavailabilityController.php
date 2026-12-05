@@ -110,8 +110,8 @@ class UnavailabilityController extends Controller
     }
 
     /**
-     * Current and future absences with the list search (D2.4h; « Concerne »
-     * and the status are criteria since D2.7).
+     * Current and future absences with the list search (« Concerne »
+     * and the status are criteria).
      */
     private function buildFilteredQuery(Request $request, UnavailabilityList $list): Builder
     {

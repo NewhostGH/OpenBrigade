@@ -32,7 +32,7 @@ use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /*
- * Personnel ▸ Badges (#10, legacy pdf.php?pdf=badge) and the member card.
+ * Personnel ▸ Badges (legacy pdf.php?pdf=badge) and the member card.
  */
 
 beforeEach(function () {

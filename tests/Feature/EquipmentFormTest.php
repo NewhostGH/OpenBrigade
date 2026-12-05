@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 /*
- * Equipment and consumable add / edit / delete (#120, legacy ins_materiel.php,
+ * Equipment and consumable add / edit / delete (legacy ins_materiel.php,
  * upd_materiel.php, upd_consommable.php).
  */
 

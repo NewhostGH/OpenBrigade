@@ -43,7 +43,7 @@ use Throwable;
  * Each check is isolated (a thrown check degrades only its own entry) and
  * returns `{status, ...detail}` with status in ok|degraded|down|skipped: the
  * same vocabulary and worst-wins aggregation as HealthCheckService: so the
- * report drops straight into the CD pipeline gate (issue #73) and the optional
+ * report drops straight into the CD pipeline gate and the optional
  * monitoring webhook.
  */
 class ReleaseVerificationService implements ServiceInterface

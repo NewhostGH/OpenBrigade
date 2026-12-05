@@ -42,7 +42,7 @@ use Illuminate\Support\Facades\DB;
 use stdClass;
 
 /**
- * Replacements (#120, legacy remplacement_edit.php and fonctions_gardes.php
+ * Replacements (legacy remplacement_edit.php and fonctions_gardes.php
  * replace_personnel / replace_notify).
  *
  * A participant (or an activity manager for them) asks to be replaced on an

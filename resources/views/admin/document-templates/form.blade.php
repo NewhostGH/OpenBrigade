@@ -17,7 +17,7 @@
 --}}
 @extends($obLayout ?? 'layout.app')
 
-{{-- Unified document editor (#118): page setup, header / body / footer, placed items, background. --}}
+{{-- Unified document editor: page setup, header / body / footer, placed items, background. --}}
 @section('title', $model->name . ' | ' . __('convention.templates.title') . ' | ' . config('app.name'))
 
 @section('content')

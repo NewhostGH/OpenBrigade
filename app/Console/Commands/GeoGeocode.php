@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * php artisan ob:geo:geocode: place existing activities, sections and members on
- * the maps with Nominatim (#60). One request per second (Nominatim usage
+ * the maps with Nominatim. One request per second (Nominatim usage
  * policy); addresses already geocoded are skipped unless --force.
  */
 class GeoGeocode extends Command

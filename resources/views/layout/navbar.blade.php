@@ -144,7 +144,7 @@
             </div>
 
             <div class="ob-navbar-actions">
-                {{-- Unread chat messages (#121) --}}
+                {{-- Unread chat messages --}}
                 @if ($chatUnread > 0)
                     <a href="{{ route('chat.index') }}" class="btn ob-bar-btn ob-round position-relative"
                        title="{{ trans_choice('chat.unread', $chatUnread, ['count' => $chatUnread]) }}" aria-label="{{ trans_choice('chat.unread', $chatUnread, ['count' => $chatUnread]) }}">

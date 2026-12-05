@@ -15,6 +15,6 @@
     You should have received a copy of the GNU General Public License
     along with this program; if not, see <https://www.gnu.org/licenses/>.
 --}}
-{{-- Theme choice in the user menu: saved on the server, applied at once (UI plan D1.1). --}}
+{{-- Theme choice in the user menu: saved on the server, applied at once. --}}
 <li><hr class="dropdown-divider"></li>
 <li class="px-2 pb-1"><x-ob-theme-slider /></li>

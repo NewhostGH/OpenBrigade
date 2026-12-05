@@ -76,7 +76,7 @@
     font-weight: 600;
 }
 
-/* Unified document editor (#118): the page drawn to scale with its margins and placed items. */
+/* Unified document editor: the page drawn to scale with its margins and placed items. */
 .ob-dm-page {
     position:   relative;
     flex:       none;

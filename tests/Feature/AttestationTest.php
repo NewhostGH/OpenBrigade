@@ -29,7 +29,7 @@ use Mockery\MockInterface;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /*
- * Attestations (#32, legacy pdf_attestation_formation.php and
+ * Attestations (legacy pdf_attestation_formation.php and
  * pdf_attestation_fiscale.php).
  */
 

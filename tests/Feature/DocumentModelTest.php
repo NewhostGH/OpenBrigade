@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 /*
- * Unified document editor (#118): a model per type and section, inherited from the parent
+ * Unified document editor: a model per type and section, inherited from the parent
  * sections then the organisation, drawn as PDF with the letterhead's header and footer.
  */
 

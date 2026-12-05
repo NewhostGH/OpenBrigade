@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 /*
- * Administration ▸ Notifications (#116): templates are sanitised, targets
+ * Administration ▸ Notifications: templates are sanitised, targets
  * validated against the catalogue, preview, reset and the mail queue.
  */
 

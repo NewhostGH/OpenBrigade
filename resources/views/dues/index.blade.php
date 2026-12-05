@@ -74,7 +74,7 @@
         <button type="button" class="btn btn-sm btn-success mt-2" data-dues-pay-selected>
             <i class="fas fa-check me-1" aria-hidden="true"></i>{{ __('dues.mark_paid') }}
         </button>
-        {{-- Direct debits: one payment per debit member without one, on the debit day (#127). --}}
+        {{-- Direct debits: one payment per debit member without one, on the debit day. --}}
         <details class="ob-bulk-edit ob-bulk mt-2">
             <summary class="btn btn-sm btn-light"><i class="fas fa-university me-1" aria-hidden="true"></i>{{ __('dues.debit_record') }}</summary>
             <form method="POST" action="{{ route('dues.debits') }}">

@@ -496,7 +496,7 @@ class PersonnelController extends Controller
 
     /**
      * Section-scoped qualifications query with its status and the list search
-     * (D2.4e; validity is a criterion since D2.7), shared by the list and the exports.
+     * (validity is a criterion), shared by the list and the exports.
      */
     private function buildQualificationsQuery(Request $request, QualificationList $list): Builder
     {
@@ -634,7 +634,7 @@ class PersonnelController extends Controller
             ->limit(50)
             ->get();
 
-        // GDPR (#7): who opened another member's record.
+        // GDPR: who opened another member's record.
         if ((int) auth()->id() !== (int) $personnel->P_ID) {
             Audit::activity('personnel.viewed', ['person' => (int) $personnel->P_ID, 'by' => (int) auth()->id()]);
         }
@@ -1594,7 +1594,7 @@ class PersonnelController extends Controller
 
     /**
      * Training activities of the member whose diploma can be printed again as
-     * a duplicata (#8): passed, printable diploma, own profile or permission 48.
+     * a duplicata: passed, printable diploma, own profile or permission 48.
      *
      * @param  Collection<int, \stdClass>  $formations
      * @return list<int>
@@ -1616,7 +1616,7 @@ class PersonnelController extends Controller
         return $out;
     }
 
-    /** The member card as a server PDF (badge model of the member's section, #118). */
+    /** The member card as a server PDF (badge model of the member's section). */
     public function card(Personnel $personnel, DocumentModelService $models, PdfService $pdf): Response
     {
         abort_unless($this->mayPrintCard((int) $personnel->P_ID, (int) $personnel->P_SECTION), 403);
@@ -1627,8 +1627,8 @@ class PersonnelController extends Controller
     }
 
     /**
-     * Personnel ▸ Badges (#10, legacy pdf.php?pdf=badge): the cards of the selected members of
-     * the sections the user sees, as a server PDF: ten to an A4 sheet, or one per page (#118).
+     * Personnel ▸ Badges (legacy pdf.php?pdf=badge): the cards of the selected members of
+     * the sections the user sees, as a server PDF: ten to an A4 sheet, or one per page.
      */
     public function badges(Request $request, DocumentModelService $models, PdfService $pdf): Response
     {
@@ -1656,7 +1656,7 @@ class PersonnelController extends Controller
 
     // ── Shared query builder (used by index() and the XLS/CSV exports) ─────────
 
-    /** Section-scoped members: the list adds the list search (D2.4d, position and status are criteria). */
+    /** Section-scoped members: the list adds the list search (position and status are criteria). */
     private function scopedQuery(Request $request): EloquentBuilder
     {
         $query = Personnel::query();
@@ -2252,7 +2252,7 @@ class PersonnelController extends Controller
 
     // ── User preferences (legacy personnel_preferences.php) ──────────────────
 
-    /** Mes préférences tabs (UI plan D1.3); « general » is the old name of « appearance ». */
+    /** Mes préférences tabs; « general » is the old name of « appearance ». */
     private const PREFERENCE_TABS = ['appearance', 'notifications', 'security', 'location'];
 
     private function preferenceTab(mixed $tab, Personnel $personnel): string

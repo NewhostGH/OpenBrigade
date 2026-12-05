@@ -35,8 +35,8 @@ namespace App\Support\Documents;
 
 /**
  * Built-in bodies of the document models (Administration ▸ Modèles de documents), ported
- * from eBrigade's config_doc.php conventions (#14), plus the letter to a new
- * member (#127). A horizontal rule is a
+ * from eBrigade's config_doc.php conventions, plus the letter to a new
+ * member. A horizontal rule is a
  * page break; ##signature## is where the signed PDF draws the section
  * signature image.
  */

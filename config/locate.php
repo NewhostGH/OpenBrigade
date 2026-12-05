@@ -18,7 +18,7 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
-// Locate a member on request through OwnTracks (#122, docs/admin/geolocation.md).
+// Locate a member on request through OwnTracks (docs/admin/geolocation.md).
 return [
     // Store pages sent in the first message.
     'app_ios' => 'https://apps.apple.com/app/owntracks/id692424691',

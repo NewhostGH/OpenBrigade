@@ -23,7 +23,7 @@ namespace App\Console\Commands;
 use App\Services\LocationShareService;
 use Illuminate\Console\Command;
 
-/** Shared positions are kept 24 hours; finished location requests expire (#122). */
+/** Shared positions are kept 24 hours; finished location requests expire. */
 class PositionsPurge extends Command
 {
     protected $signature = 'ob:positions:purge';

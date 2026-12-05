@@ -31,7 +31,7 @@ use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 /*
- * D2.4m: the Astreintes list follows the list search; its exports too.
+ * The Astreintes list follows the list search; its exports too.
  */
 
 beforeEach(function () {

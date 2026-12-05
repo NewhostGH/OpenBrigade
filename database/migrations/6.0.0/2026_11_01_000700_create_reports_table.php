@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Statistiques ▸ Reporting (#38): saved reports of the report builder, and a
+ * Statistiques ▸ Reporting: saved reports of the report builder, and a
  * few shared ready-made ones replacing eBrigade's most used fixed reports.
  */
 return new class extends Migration

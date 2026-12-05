@@ -15,7 +15,7 @@
     You should have received a copy of the GNU General Public License
     along with this program; if not, see <https://www.gnu.org/licenses/>.
 --}}
-{{-- Mon compte ▸ Position (#122): the member's open location requests, each one can be withdrawn. --}}
+{{-- Mon compte ▸ Position: the member's open location requests, each one can be withdrawn. --}}
 <section class="ob-slip p-3">
     <h2 class="h5 mb-3"><i class="fas fa-map-marker-alt me-2" aria-hidden="true"></i>{{ __('locate.mine_title') }}</h2>
     @forelse ($shares as $s)

@@ -25,7 +25,7 @@ use App\Services\PasswordPolicyService;
 use Laravel\Fortify\Actions\EnableTwoFactorAuthentication;
 
 /**
- * Data of Mes préférences ▸ Sécurité (password and 2FA parts), UI plan D1.3.
+ * Data of Mes préférences ▸ Sécurité (password and 2FA parts).
  * The TOTP secret is provisioned lazily when the 2FA part is shown.
  */
 class SecurityTabService

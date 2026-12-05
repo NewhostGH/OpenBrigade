@@ -29,8 +29,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * Activity notifications (#12, legacy evenement_notify.php) through the
- * notification engine (#116) with the factory notifications: who receives
+ * Activity notifications (legacy evenement_notify.php) through the
+ * notification engine with the factory notifications: who receives
  * each mail, opt-outs on permission-based recipients, and the E_MAIL flags.
  */
 

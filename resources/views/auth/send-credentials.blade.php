@@ -120,7 +120,6 @@
                     @else
                         <div class="alert alert-warning mb-3">
                             <i class="fas fa-exclamation-triangle me-1"></i>
-                            {{-- TODO: COMM: wire up NotificationService email sending --}}
                             {{ __('auth_views.creds_auto_unavailable') }}
                         </div>
                         <p>

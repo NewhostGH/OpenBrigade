@@ -35,11 +35,11 @@ use InvalidArgumentException;
 /**
  * Provider-agnostic SMS entry point. The driver and its credentials are
  * resolved at send time from the administrable settings (Administration ▸
- * Notifications, via {@see SmsSettingService}) with config/sms.php (env) as
- * fallback: so a settings change applies without a restart. Callers and the
- * notification SMS channel never depend on a concrete provider.
- *
- * // TODO: COMM: persist an SMS history row per send (COMM ▸ SMS history view).
+ * Notifications, via {@see SmsSettingService}) with config/sms.php as the
+ * defaults: so a settings change applies without a restart. Callers and the
+ * notification SMS channel never depend on a concrete provider. Messages
+ * written in Communication ▸ Messages are logged in `smslog` by
+ * MessageComposerService (Communication ▸ Historique SMS).
  */
 class SmsManager implements ServiceInterface
 {

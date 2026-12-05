@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * Billing reports (#31, legacy export-sql.php "facturation" group).
+ * Billing reports (legacy export-sql.php "facturation" group).
  */
 
 beforeEach(function () {

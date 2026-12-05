@@ -40,7 +40,7 @@ class CompanyController extends Controller
 
     public function __construct(private readonly CompanyService $companies) {}
 
-    // ── Add / edit / delete (#120, legacy ins_company.php / upd_company.php) ──
+    // ── Add / edit / delete (legacy ins_company.php / upd_company.php) ──
 
     public function create(Request $request): View
     {

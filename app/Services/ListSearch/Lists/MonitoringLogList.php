@@ -26,7 +26,7 @@ use App\Services\ListSearch\ListField;
 use App\Services\LoggingSettingService;
 
 /**
- * Monitoring ▸ Journaux list (UI plan D2.4o). Field keys match the column keys
+ * Monitoring ▸ Journaux list. Field keys match the column keys
  * of AdminController::logColumns().
  */
 class MonitoringLogList implements ListDefinition

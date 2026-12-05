@@ -32,7 +32,7 @@ use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 /*
- * Activity billing (#15, legacy evenement_facturation*.php): defaults from
+ * Activity billing (legacy evenement_facturation*.php): defaults from
  * the client company, lines with optional VAT, quote → invoice copy, stage,
  * invoice numbering, quote notification and access.
  */

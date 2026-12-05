@@ -30,7 +30,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * SEPA bank files for the Cotisations page (#35), replacing the legacy CFONB
+ * SEPA bank files for the Cotisations page, replacing the legacy CFONB
  * exports (cotisations_extract.php, virements_extract.php and the constants of
  * config_prelevements.php):
  *  - direct debits (pain.008.001.02, CORE, recurrent) for dues recorded with

@@ -31,7 +31,7 @@ use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 /*
- * Magnetic duty boards (UI plan item 2): the day board view model and the
+ * Magnetic duty boards: the day board view model and the
  * one-move-at-a-time endpoint, with conflicts when the board changed meanwhile.
  */
 

@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Accepting, refusing and cancelling an absence: one place for the single
- * buttons of the absence list and its mass actions (UI plan D2.10h).
+ * buttons of the absence list and its mass actions.
  */
 class AbsenceDecisionService
 {

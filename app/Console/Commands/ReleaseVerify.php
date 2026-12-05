@@ -27,7 +27,7 @@ use Illuminate\Console\Command;
  * Post-deploy release verification gate.
  *
  * Runs the smoke checks in {@see ReleaseVerificationService} and exits non-zero
- * when the release is not serving correctly, so a CD pipeline (issue #73) can
+ * when the release is not serving correctly, so a CD pipeline can
  * gate a deploy on it. Fires the optional monitoring webhook with the result.
  */
 class ReleaseVerify extends Command

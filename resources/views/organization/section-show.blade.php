@@ -361,7 +361,7 @@
 
             <x-ob-form-errors first class="mb-3"/>
 
-            {{-- Letterhead and member card: models of the unified document editor (#118). --}}
+            {{-- Letterhead and member card: models of the unified document editor. --}}
             <x-ob-card class="mb-3" :title="__('organization.card_documents')" icon="file-alt">
                 <p class="mb-2" style="font-size:var(--font-size-sm);">{{ __('organization.documents_moved') }}</p>
                 @if (auth()->user()->hasPermission(14))

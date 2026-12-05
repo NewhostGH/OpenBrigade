@@ -40,7 +40,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use stdClass;
 
-/** Activité ▸ Dimensionnement DPS (#54). */
+/** Activité ▸ Dimensionnement DPS. */
 class EventDpsController extends Controller
 {
     public function __construct(private readonly DpsSizingService $dps) {}

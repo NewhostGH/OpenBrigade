@@ -16,7 +16,7 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
-// Victim identification scan (#56, legacy scan_victime.php): reads a QR or
+// Victim identification scan (legacy scan_victime.php): reads a QR or
 // bar code with the browser's BarcodeDetector, falls back to typing it.
 const root = document.querySelector('[data-victim-scan]');
 if (root) {

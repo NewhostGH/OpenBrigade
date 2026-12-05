@@ -44,12 +44,11 @@ Route::prefix('v1')->name('api.v1.')->middleware('throttle:api')->group(function
 
 // Legacy eBrigade paths, kept so existing clients work unchanged after the
 // upgrade (same JSON in, same JSON out). New clients use /api/v1.
-// TODO: Migrate code (drop once every consumer calls /api/v1)
 Route::middleware('throttle:api')->group(function () {
     Route::post('export/search.php', [ImportExportController::class, 'searchPersonnel'])->middleware('api.token:export');
     Route::post('import/people.php', [ImportExportController::class, 'importPersonnel'])->middleware('api.token:import');
     Route::post('import/event.php', [ImportExportController::class, 'importEvent'])->middleware('api.token:import');
 });
 
-// OwnTracks HTTP mode (#122): each request's own login (basic auth), no session. docs/admin/geolocation.md.
+// OwnTracks HTTP mode: each request's own login (basic auth), no session. docs/admin/geolocation.md.
 Route::post('owntracks', OwnTracksController::class)->name('owntracks')->middleware('throttle:120,1');

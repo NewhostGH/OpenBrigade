@@ -54,7 +54,7 @@ class RequireAuthSetup
         'logout',
     ];
 
-    /** Whitelisted routes, plus the Sécurité tab of one's own preferences (UI plan D1.3). */
+    /** Whitelisted routes, plus the Sécurité tab of one's own preferences. */
     public static function allows(Request $request): bool
     {
         $route = $request->route();

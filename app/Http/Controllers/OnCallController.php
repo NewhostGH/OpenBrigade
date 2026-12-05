@@ -43,7 +43,7 @@ use Illuminate\View\View;
 use stdClass;
 
 /**
- * Garde ▸ Astreintes: add / edit / delete an on-call period (#120, legacy
+ * Garde ▸ Astreintes: add / edit / delete an on-call period (legacy
  * astreinte_edit.php / astreinte_save.php). Permission 26.
  */
 class OnCallController extends Controller

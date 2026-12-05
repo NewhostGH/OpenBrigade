@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * Rest periods (#22, legacy repos_save.php): a rest half-day excuses the
+ * Rest periods (legacy repos_save.php): a rest half-day excuses the
  * person from the matching duty (garde) shift; removing it lifts that excuse.
  */
 

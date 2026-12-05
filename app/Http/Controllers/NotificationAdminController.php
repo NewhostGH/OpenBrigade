@@ -54,7 +54,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Administration ▸ Notifications (#116): notifications and their targets,
+ * Administration ▸ Notifications: notifications and their targets,
  * HTML templates, the shared layout and the mail queue. Permission 14.
  */
 class NotificationAdminController extends Controller

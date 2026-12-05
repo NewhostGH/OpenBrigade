@@ -31,7 +31,7 @@ use App\Services\SectionScopeService;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Consommables list (UI plan D2.4c). Field keys match the column keys of
+ * Consommables list. Field keys match the column keys of
  * ConsumableController::consommableColumns().
  */
 class ConsumableList implements HasBulkActions, ListDefinition

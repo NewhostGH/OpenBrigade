@@ -34,7 +34,7 @@ use Illuminate\Validation\ValidationException;
 use Mockery\MockInterface;
 
 /*
- * "Mes préférences" (#111): stored values and defaults, favorite section
+ * "Mes préférences": stored values and defaults, favorite section
  * applied once per session, notification opt-outs.
  */
 

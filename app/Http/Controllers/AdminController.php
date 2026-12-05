@@ -458,7 +458,7 @@ class AdminController extends Controller
         // only make sense while the disponibilités feature is enabled.
         $featureDependent = $features->isEnabled('disponibilites') ? [] : [47, 144, 145, 146, 147, 148, 149, 150];
         // SEPA bank file settings belong to the Cotisations exports.
-        // Geocoding settings belong to the geolocation feature (#60).
+        // Geocoding settings belong to the geolocation feature.
         if (! $features->isEnabled('geolocalize_enabled')) {
             $featureDependent = [...$featureDependent, 171, 172, 173];
         }
@@ -565,7 +565,7 @@ class AdminController extends Controller
      */
     public function notifications(): View
     {
-        // The .env instantiates the visible values: mail rows are created from
+        // The config instantiates the visible values: mail rows are created from
         // the effective config on first render, empty SMS rows are filled from
         // it. From then on the stored rows are the source of truth.
         app(MailSettingService::class)->ensureSeeded();

@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * Personnalisation's letterhead (S_PDF_PAGE and its margins) becomes the section's « Papier à
- * en-tête » model of the unified editor (#118): the uploaded PDF page is its background, the
+ * en-tête » model of the unified editor: the uploaded PDF page is its background, the
  * text margins its page margins. Sections without their own letterhead keep inheriting.
  */
 return new class extends Migration

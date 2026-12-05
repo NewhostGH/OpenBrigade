@@ -40,7 +40,7 @@ use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * Geocoding with OpenStreetMap Nominatim (#60, replaces eBrigade's Google
+ * Geocoding with OpenStreetMap Nominatim (replaces eBrigade's Google
  * geocoding in fonctions.php gelocalize()). Positions go to the legacy
  * geolocalisation table: TYPE E (activity), S (section), P (member home),
  * keyed by CODE. Off unless Administration ▸ Configuration ▸ Localisation

@@ -28,7 +28,7 @@ use App\Services\QualificationService;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Compétences list (UI plan D2.4e). Field keys match the column keys of
+ * Compétences list. Field keys match the column keys of
  * PersonnelController::qualificationsColumns().
  */
 class QualificationList implements HasBulkActions, ListDefinition

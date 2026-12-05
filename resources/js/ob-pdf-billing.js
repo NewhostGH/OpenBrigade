@@ -18,7 +18,7 @@
 
 // Activité ▸ Facturation: quote, invoice, reminder and paid-invoice PDFs
 // (legacy pdf.php?pdf=devis|facture|relance|facturepayee), drawn in the
-// browser with pdf-lib on the section letterhead (#15).
+// browser with pdf-lib on the section letterhead.
 
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 

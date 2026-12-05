@@ -39,7 +39,7 @@ use Illuminate\Support\Facades\DB;
 use stdClass;
 
 /**
- * DPS sizing (#54, legacy dps.php / dps_calc.php / dps_save.php,
+ * DPS sizing (legacy dps.php / dps_calc.php / dps_save.php,
  * fonctions_dps.php CalcRIS): the "grille d'évaluation des risques" of the
  * French national framework for first-aid posts (RNMSC-DPS).
  *

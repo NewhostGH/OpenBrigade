@@ -26,7 +26,7 @@ use Throwable;
 
 /**
  * php artisan ob:postal-codes:import FR BE: download GeoNames postal codes for
- * the postcode → city autocomplete (#60). Re-running replaces a country.
+ * the postcode → city autocomplete. Re-running replaces a country.
  */
 class PostalCodesImport extends Command
 {

@@ -29,7 +29,7 @@ use App\Services\ListSearch\ListField;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Clients list (UI plan D2.4i). Field keys match the column keys of
+ * Clients list. Field keys match the column keys of
  * CompanyController::companyColumns().
  */
 class CompanyList implements HasBulkActions, ListDefinition

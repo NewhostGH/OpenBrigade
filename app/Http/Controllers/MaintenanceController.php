@@ -74,7 +74,7 @@ class MaintenanceController extends Controller
     }
 
     /**
-     * Apply the pending migrations from the browser (#77, legacy
+     * Apply the pending migrations from the browser (legacy
      * update_app.php / upgrade.php), after a backup unless unticked.
      */
     public function migrate(Request $request, BackupService $backups): RedirectResponse

@@ -24,7 +24,7 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Batch recording of direct-debit dues (#127, legacy prelevements.php / save_prelevements.php):
+ * Batch recording of direct-debit dues (legacy prelevements.php / save_prelevements.php):
  * every member paying by direct debit (payment type 1) who has no payment yet for the period
  * gets one, dated on the debit day. Amount = the tariff of the member's section for their
  * profession (own section, else the parent's) divided by the period's fraction, plus the

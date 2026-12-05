@@ -40,7 +40,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Documents of an activity (#127, legacy pdf_document.php) as JSON for
+ * Documents of an activity (legacy pdf_document.php) as JSON for
  * ob-pdf-attestation.js. Kinds and their audience come from
  * EventDocumentService::KINDS.
  */

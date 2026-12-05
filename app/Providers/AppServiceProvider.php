@@ -65,7 +65,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(AppIdentityService::class);
 
         // Provider-agnostic SMS layer: driver resolved at send time from the
-        // administrable settings (memoised per request) with env fallback.
+        // administrable settings (memoised per request).
         $this->app->singleton(SmsManager::class);
         $this->app->singleton(SmsSettingService::class);
         $this->app->singleton(MailSettingService::class);
@@ -204,7 +204,7 @@ class AppServiceProvider extends ServiceProvider
         // Named 'api' rate limiter for the /api/v1 webservices (docs/admin/api.md):
         // 60 calls per minute per client IP, enough for a nightly sync script.
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
-        // Nominatim usage policy: one request per second (#60).
+        // Nominatim usage policy: one request per second.
         RateLimiter::for('geocoding', fn () => Limit::perSecond(1));
 
         // @feature('multi_site') … @endfeature: hide UI tied to a disabled
@@ -259,7 +259,7 @@ class AppServiceProvider extends ServiceProvider
             }
         });
 
-        // Icon of the page, for its window (UI plan §4): the highlighted menu entry's.
+        // Icon of the page, for its window: the highlighted menu entry's.
         View::composer('layout.app', function ($view): void {
             try {
                 $view->with('pageIcon', app(NavigationService::class)->activeItem(auth()->user())['icon'] ?? 'file-alt');
@@ -286,7 +286,7 @@ class AppServiceProvider extends ServiceProvider
 
     /**
      * Overlay the stored application name / site URL onto config('app.*').
-     * Empty rows keep the .env defaults; a malformed URL is ignored so a typo
+     * Empty rows keep APP_NAME / APP_URL; a malformed URL is ignored so a typo
      * can never take every absolute link down. Guarded: no DB, no override.
      */
     private function configureAppIdentity(): void
@@ -298,7 +298,6 @@ class AppServiceProvider extends ServiceProvider
             // migrations; the VERSION file is only the DB-less fallback.
             if (($version = $general->appVersion()) !== '') {
                 Config::set('brigade.version', $version);
-                Config::set('app.version', $version);
             }
 
             if (($name = $general->appName()) !== '') {
@@ -310,7 +309,7 @@ class AppServiceProvider extends ServiceProvider
                 Config::set('app.url', rtrim($url, '/'));
             }
         } catch (\Throwable) {
-            // Keep the .env values.
+            // Keep APP_NAME / APP_URL.
         }
     }
 

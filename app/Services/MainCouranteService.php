@@ -40,7 +40,7 @@ use Illuminate\Support\Facades\DB;
 use stdClass;
 
 /**
- * Main courante = the log of the day (UI plan item 3, IA §6): one MC activity
+ * Main courante = the log of the day: one MC activity
  * per section and day, created by its first entry, holding what was done
  * (interventions, TEL_CODE I) and what was received (messages, M). An entry
  * may point to the activity it concerns (ob_log_link). MC activities stay in

@@ -45,7 +45,7 @@ use Illuminate\Support\Facades\Storage;
 use stdClass;
 
 /**
- * Editable conventions (#14, legacy pdf_document.php modes 6 and 26 with the
+ * Editable conventions (legacy pdf_document.php modes 6 and 26 with the
  * texts of config_doc.php): the activity's convention is its own copy of the
  * template (Administration ▸ Modèles de documents) with the ##tags## filled
  * in; it can be edited before printing, and drawn as PDF on the server (DocumentModelService).
@@ -78,7 +78,7 @@ class ConventionService
         return $event->TE_CODE === 'FOR' ? 'convention_formation' : 'convention_dps';
     }
 
-    /** The section's model of the convention (unified editor, #118): name and body_html. */
+    /** The section's model of the convention (unified editor): name and body_html. */
     public function template(string $key, int $sectionId = 0): ?stdClass
     {
         return app(DocumentModelService::class)->resolve($key, $sectionId);
@@ -214,7 +214,7 @@ class ConventionService
     }
 
     /**
-     * The convention as a server PDF (#118): the section's convention model (page, letterhead,
+     * The convention as a server PDF: the section's convention model (page, letterhead,
      * header, footer) around the activity's text; the signed copy carries the section's signature.
      *
      * @return array{bytes: string, filename: string}

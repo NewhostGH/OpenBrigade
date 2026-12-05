@@ -330,7 +330,7 @@ class AnnualReportService
         ]];
         $blocks[] = $this->chart('bar', __('bilan.montant_des_notes_de_frais_par_mois'), $this->months(), [['name' => __('bilan.montant'), 'data' => array_map(fn ($m) => round((float) ($notes[$m]->total ?? 0), 2), $months)]]);
 
-        // Figures recorded per activity type (#123).
+        // Figures recorded per activity type.
         $figures = DB::table('bilan_evenement as be')->join('evenement as e', 'e.E_CODE', '=', 'be.E_CODE')
             ->join('type_bilan as tb', fn ($j) => $j->on('tb.TE_CODE', '=', 'e.TE_CODE')->on('tb.TB_NUM', '=', 'be.TB_NUM'))
             ->leftJoin('type_evenement as te', 'te.TE_CODE', '=', 'e.TE_CODE')

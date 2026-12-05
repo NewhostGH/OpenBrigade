@@ -31,7 +31,7 @@ use App\Services\SectionScopeService;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Matériels list (UI plan D2.4b). Field keys match the column keys of
+ * Matériels list. Field keys match the column keys of
  * EquipmentController::equipmentColumns().
  */
 class EquipmentList implements HasBulkActions, ListDefinition

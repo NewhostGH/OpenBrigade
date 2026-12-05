@@ -41,7 +41,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Chat (#121, legacy chat.php / chat_message.php): the general room, one room per section of the
+ * Chat (legacy chat.php / chat_message.php): the general room, one room per section of the
  * member and direct rooms between two members (permission 51), kept in eBrigade's `chat` table
  * (`C_ROOM`).
  *

@@ -24,8 +24,7 @@
 |--------------------------------------------------------------------------
 |
 | Configuration for the post-deploy smoke-check gate (`ob:release:verify`,
-| App\Services\ReleaseVerificationService). These are the "release
-| verification" knobs of the RELEASE epic: a CD pipeline (issue #73) runs the
+| App\Services\ReleaseVerificationService): a deploy pipeline runs the
 | command right after a deploy and gates the release on its exit code.
 |
 */

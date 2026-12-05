@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * #7 GDPR: personal data export, anonymisation of former members,
+ * GDPR: personal data export, anonymisation of former members,
  * retention purge of former members and victim identities.
  */
 

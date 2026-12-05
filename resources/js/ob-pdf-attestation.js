@@ -17,7 +17,7 @@
  */
 
 // Attestations (training, fiscal) drawn in the browser with pdf-lib on the
-// section letterhead (#32). The server sends ready-made page texts.
+// section letterhead. The server sends ready-made page texts.
 
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 

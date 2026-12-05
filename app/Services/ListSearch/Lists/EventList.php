@@ -32,7 +32,7 @@ use App\Services\SectionScopeService;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Activités list (UI plan D2.4f). Field keys match the column keys of
+ * Activités list. Field keys match the column keys of
  * EventController::evenementColumns(). The list is grouped per activity:
  * « Date » searches any of its slots and sorts on the first one.
  */

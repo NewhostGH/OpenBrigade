@@ -31,7 +31,7 @@ use App\Services\SectionScopeService;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Bibliothèque list (UI plan D2.4j, redone in D3). Field keys match the column
+ * Bibliothèque list. Field keys match the column
  * keys of DocumentController::columns(); the icon and actions always show.
  */
 class DocumentList implements HasBulkActions, ListDefinition

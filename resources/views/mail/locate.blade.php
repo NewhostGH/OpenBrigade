@@ -15,7 +15,7 @@
     You should have received a copy of the GNU General Public License
     along with this program; if not, see <https://www.gnu.org/licenses/>.
 --}}
-{{-- Locate a member on request (#122): text, then each link with its QR code. --}}
+{{-- Locate a member on request: text, then each link with its QR code. --}}
 @component('mail::message')
 {!! nl2br(e($bodyText)) !!}
 

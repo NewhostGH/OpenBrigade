@@ -23,7 +23,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * One document editor for every printed document (#118): a model per document type and section
+ * One document editor for every printed document: a model per document type and section
  * (section 0 = the organisation), drawn as PDF on the server (App\Services\DocumentModelService).
  */
 return new class extends Migration

@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 /*
- * Editable conventions (#14, legacy pdf_document.php modes 6 and 26).
+ * Editable conventions (legacy pdf_document.php modes 6 and 26).
  */
 
 beforeEach(function () {

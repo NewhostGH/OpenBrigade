@@ -16,7 +16,7 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
-// Shell workflows (UI migration plan §2/§4, phase 2): theme and rail saved on
+// Shell workflows (UI migration plan §2/§4): theme and rail saved on
 // the server, menu search, one highlighted entry, groups fading with the role.
 import { test, expect, type Browser } from '@playwright/test';
 import { personas, stateFile, PASSWORD } from '../support/personas';
@@ -269,7 +269,7 @@ test('S6 windows: open from the menu, reduce to the dock, restore, keep after re
     await context.close();
 });
 
-// Windows U19-U23 (UI plan §4): desktop only. A test puts windows on the desk by writing the
+// Windows U19-U23: desktop only. A test puts windows on the desk by writing the
 // per-tab state the shell keeps (sessionStorage `ob-wins-v1`), then reloads.
 const putWindows = async (page: import('@playwright/test').Page, hrefs: string[]) => {
     await page.goto('/dashboard');
@@ -456,13 +456,13 @@ test('S9b Véhicules on the list search: a criterion narrows the list, exports f
     await expect(page.locator('#vehiculeTable tbody a[href*="/logistics/vehicles/"]')).toHaveCount(0);
     await expect(ls.getByRole('link', { name: 'Exporter en CSV', includeHidden: true }).first())
         .toHaveAttribute('href', /vehicles\/export\/csv\?(cs=1&)?c%5B0%5D/);
-    // D4.1: the PDF tab prints the same search with the server PDF engine.
+    // The PDF tab prints the same search with the server PDF engine.
     const pdfLink = ls.getByRole('link', { name: 'Exporter en PDF', includeHidden: true }).first();
     await expect(pdfLink).toHaveAttribute('href', /vehicles\/export\/pdf\?(cs=1&)?c%5B0%5D/);
     const pdf = await page.request.get((await pdfLink.getAttribute('href'))!);
     expect(pdf.headers()['content-type']).toContain('application/pdf');
     expect((await pdf.body()).subarray(0, 5).toString()).toBe('%PDF-');
-    // Narrow page: the tabs fold into one « Exporter » dropdown (D4.1 follow-up).
+    // Narrow page: the tabs fold into one « Exporter » dropdown.
     const menu = ls.locator('.ob-ls-out-menu');
     if (info.project.metadata.size === 'desktop') {
         await expect(menu).toBeHidden();
@@ -474,7 +474,7 @@ test('S9b Véhicules on the list search: a criterion narrows the list, exports f
     await context.close();
 });
 
-// D2.4: every list on the list search shows its slip and « Colonnes » panel;
+// Every list on the list search shows its slip and « Colonnes » panel;
 // a search keeps the page params (the dues period…) in the URL.
 const searchLists: [string, string, string, string?][] = [
     ['/logistics/equipment', 'equipment', personas.logisticien],
@@ -524,7 +524,7 @@ test('S9c the lists on the list search: slip, columns panel, toggles kept by a s
         if (kept) {
             await expect(page, url).toHaveURL(new RegExp(kept));
         }
-        // D4.1: lists with a PDF export serve a real PDF for the searched list.
+        // Lists with a PDF export serve a real PDF for the searched list.
         const pdfLink = ls.getByRole('link', { name: 'Exporter en PDF', includeHidden: true }).first();
         if (await pdfLink.count()) {
             const pdf = await page.request.get((await pdfLink.getAttribute('href'))!);

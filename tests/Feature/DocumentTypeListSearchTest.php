@@ -30,7 +30,7 @@ use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 /*
- * D2.4k: the Types de documents list runs on the list search.
+ * The Types de documents list runs on the list search.
  */
 
 beforeEach(function () {

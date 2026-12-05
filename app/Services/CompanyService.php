@@ -40,7 +40,7 @@ use Illuminate\Support\Facades\DB;
 use stdClass;
 
 /**
- * Clients add / edit / delete and their responsables (#120, legacy
+ * Clients add / edit / delete and their responsables (legacy
  * ins_company.php, upd_company.php, save_company.php, del_company.php,
  * upd_company_role.php).
  *

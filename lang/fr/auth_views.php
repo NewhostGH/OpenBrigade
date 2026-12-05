@@ -161,7 +161,9 @@ return [
     'creds_field_email2' => 'E-mail',
     'creds_expiry_note' => 'Ce mot de passe expire immédiatement. L\'utilisateur devra en choisir un nouveau à la prochaine connexion.',
     'creds_auto_sent' => 'Identifiants envoyés par e-mail à :email.',
-    'creds_auto_unavailable' => 'Le mot de passe a été régénéré, mais l\'envoi automatique par e-mail n\'est pas encore disponible. Communiquez le mot de passe temporaire manuellement.',
+    'creds_auto_unavailable' => 'Le mot de passe a été régénéré, mais l\'e-mail n\'a pas pu être envoyé (envoi des e-mails désactivé ou en échec). Communiquez le mot de passe temporaire manuellement.',
+    'creds_mail_subject' => 'Vos identifiants | :app',
+    'creds_mail_body' => "Bonjour :first,\n\nVoici vos identifiants :app.\n\nAdresse : :url\nIdentifiant : :login\nMot de passe temporaire : :password\n\nVous choisirez un nouveau mot de passe à votre première connexion.",
     'creds_auto_tmp_label' => 'Mot de passe temporaire pour <strong>:name</strong> :',
     'creds_btn_back' => 'Retour à la fiche',
 

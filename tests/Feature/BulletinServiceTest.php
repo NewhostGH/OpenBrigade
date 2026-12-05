@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * Bulletin de renseignement (#127, legacy pdf_bulletin.php).
+ * Bulletin de renseignement (legacy pdf_bulletin.php).
  */
 
 beforeEach(function () {

@@ -22,7 +22,7 @@
 
 @section('content')
 @php
-    // Locate on request (#122): permission 41 in the member's section, someone else, reachable.
+    // Locate on request: permission 41 in the member's section, someone else, reachable.
     $canLocate = auth()->id() !== $personnel->P_ID && auth()->user()->hasPermissionInSection(41, (int) $personnel->P_SECTION)
         && app(\App\Services\FeatureService::class)->isEnabled('geolocalize_enabled') && ($personnel->P_EMAIL || $personnel->P_PHONE);
 @endphp
@@ -1189,7 +1189,7 @@
 </div>
 
 {{-- ── Qualification modal ─────────────────────────────────────────────────── --}}
-{{-- ── Locate on request (#122): the dialog of the Géolocalisation folder ─── --}}
+{{-- ── Locate on request: the dialog of the Géolocalisation folder ─── --}}
 @if ($canLocate)
     @include('locate._ask-modal', ['member' => $personnel, 'action' => route('personnel.location-requests.store', $personnel)])
 @endif
