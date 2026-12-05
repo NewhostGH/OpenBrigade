@@ -105,7 +105,8 @@ Coverage is broad without per-controller churn:
 ### Retention
 
 `ob:logs:prune` (daily 03:10, `routes/console.php`) deletes `ob_log_entry`
-rows older than `obs_db_retention_days`. Run it manually:
+rows older than `obs_db_retention_days` (carried over from eBrigade's `days_log` on import).
+Administration ▸ Sécurité ▸ Sessions points here for the action log. Run it manually:
 
 ```bash
 php artisan ob:logs:prune

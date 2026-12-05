@@ -66,7 +66,7 @@ backup retention, map sources) is set in the interface, under Administration.
 | `QUEUE_CONNECTION`               | `sync`                  | `redis` with the queue worker, `sync` without                                            |
 | `CACHE_STORE`                    | `file`                  | `file`, `redis` or `database`                                                            |
 | `SESSION_DRIVER`                 | `database`              | Where sessions are kept (the tests use `array`)                                          |
-| `SESSION_LIFETIME`               | `120`                   | Minutes of inactivity before a session expires                                           |
+| `SESSION_LIFETIME`               | `120`                   | Minutes of inactivity before a session expires, until set in Administration ▸ Sécurité ▸ Sessions |
 | `SESSION_SECURE_COOKIE`          | not set                 | `true` when the site is served over HTTPS                                                |
 | `REDIS_HOST`                     | `127.0.0.1`             | Redis host (`redis` in Docker)                                                           |
 | `REDIS_PASSWORD`                 | none                    | Redis password                                                                           |

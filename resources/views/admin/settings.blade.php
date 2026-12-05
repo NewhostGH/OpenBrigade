@@ -114,16 +114,7 @@
                                     <tr>
                                         <td style="width:40%;vertical-align:middle;font-size:var(--font-size-sm);">
                                             <span title="{{ $row->DESCRIPTION ?? '' }}">{{ $label }}</span>
-                                            @if(isset($annotations[$row->ID]))
-                                                @php($ann = $annotations[$row->ID])
-                                                <span class="ms-1 ob-badge {{ $ann['type'] === 'obsolete' ? 'ob-badge-archive' : 'ob-badge-ext' }}"
-                                                      style="font-size:10px;" title="{{ $ann['note'] }}">
-                                                    {{ $ann['type'] === 'obsolete' ? __('admin.obsolete') : __('admin.not_implemented') }}
-                                                </span>
-                                                <div style="font-size:var(--font-size-xs);color:var(--ob-muted);margin-top:2px;">
-                                                    <i class="fas fa-info-circle me-1"></i>{{ $ann['note'] }}
-                                                </div>
-                                            @elseif($row->DESCRIPTION)
+                                            @if($row->DESCRIPTION)
                                                 <div class="text-muted" style="font-size:var(--font-size-xs);">
                                                     {{ Str::limit($row->DESCRIPTION, 120) }}
                                                 </div>

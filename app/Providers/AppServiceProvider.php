@@ -139,6 +139,7 @@ class AppServiceProvider extends ServiceProvider
         // Apply the administrable timezone (configuration row `timezone`),
         // falling back to the config/env default.
         $this->configureTimezone();
+        $this->configureSessionLifetime();
 
         // Application name (38) and public site URL (7): instantiated from
         // APP_NAME / APP_URL, overridden by the stored rows (Organisation tab).
@@ -334,6 +335,22 @@ class AppServiceProvider extends ServiceProvider
 
         Config::set('app.timezone', $timezone);
         date_default_timezone_set($timezone);
+    }
+
+    /**
+     * Apply the session timeout of Administration ▸ Sécurité (row `session_expiration`) before
+     * the session starts. Out-of-range or unreadable values keep SESSION_LIFETIME.
+     */
+    private function configureSessionLifetime(): void
+    {
+        try {
+            $minutes = app(GeneralSettingService::class)->sessionMinutes();
+            if ($minutes >= 5 && $minutes <= 1440) {
+                Config::set('session.lifetime', $minutes);
+            }
+        } catch (\Throwable) {
+            // Keep the config default.
+        }
     }
 
     /**

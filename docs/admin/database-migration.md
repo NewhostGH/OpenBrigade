@@ -48,7 +48,7 @@ they are. Then the release migration:
 | Groups and rights               | The admin group becomes Admin, the public and external groups become Guest. Rights are rebuilt in `ob_*` tables. |
 | Assignments, features, logs     | Copied to `ob_personnel_*`, `ob_feature` and `ob_log_entry`.                                                   |
 | Letterheads, badges, diplomas   | Section letterheads, badge backgrounds and diploma layouts become document models (`ob_document_model`).       |
-| Settings                        | New settings are added. The site name and URL take `APP_NAME` / `APP_URL`.                                    |
+| Settings                        | New settings are added. The site name and URL take `APP_NAME` / `APP_URL`. The action-log retention (`days_log`) becomes `obs_db_retention_days`; a switched-off action log (`log_actions`) keeps only warnings of the `activity` canal. |
 | `section_flat`                  | Removed (OpenBrigade walks the section tree).                                                                  |
 | Grades                          | An imported site keeps its own grades. New installs get the grade ladders.                                      |
 

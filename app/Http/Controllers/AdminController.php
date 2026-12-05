@@ -56,6 +56,23 @@ use Illuminate\View\View;
 
 class AdminController extends Controller
 {
+    /**
+     * Settings holding a number, with their bounds.
+     *
+     * @var array<string, array{0: int, 1: int}>
+     */
+    private const NUMBER_SETTINGS = ['session_expiration' => [5, 1440], 'days_audit' => [1, 365]];
+
+    /**
+     * eBrigade settings that no longer do anything, kept in the table but not shown on the Options
+     * page: maps without API keys, the fixed login URLs, bcrypt hashing, the scheduler and queues,
+     * the logo-derived icons, the security rows of Administration ▸ Sécurité, the import API (it
+     * receives data on /api/v1, it never fetches from a URL), and the like.
+     *
+     * @var list<int>
+     */
+    private const RETIRED_SETTINGS = [2, 13, 15, 16, 17, 20, 21, 25, 26, 33, 34, 36, 42, 43, 44, 48, 49, 50, 51, 54, 55, 57, 60, 63, 65, 67, 70, 73, 74, 79, 88, 96, 97, 102, 103, 104, 105, 106, 107];
+
     use FormModals;
     use UsesListSearch;
 
@@ -92,13 +109,13 @@ class AdminController extends Controller
                 // Uncaught on purpose: reported to Sentry/GlitchTip (when enabled)
                 // and logged to the `error` canal. Returns a 500 to the caller.
                 throw new \RuntimeException(
-                    'Incident simulé depuis le diagnostic d’observabilité - '.now()->toIso8601String()
+                    __('messages.admin.simulated_incident', ['time' => now()->toIso8601String()])
                 );
 
             case 'log':
                 Audit::write('error', 'simulated.error', [
                     'source' => 'diagnostics',
-                    'note' => 'Entrée de test générée manuellement.',
+                    'note' => __('messages.admin.entree_test_generee_manuellement'),
                 ], 'error');
                 break;
 
@@ -306,7 +323,7 @@ class AdminController extends Controller
 
         $domain = LdapDomain::create($data);
 
-        return redirect()->route('admin.security', ['tab' => 'authentication', 'modal' => 'edit', 'item' => $domain->id])->with('success', 'Domaine LDAP créé.');
+        return redirect()->route('admin.security', ['tab' => 'authentication', 'modal' => 'edit', 'item' => $domain->id])->with('success', __('messages.admin.domaine_ldap_cree'));
     }
 
     public function ldapEdit(int $id): View
@@ -320,8 +337,8 @@ class AdminController extends Controller
             : collect();
 
         $localFields = [
-            'P_NOM' => 'Nom',
-            'P_PRENOM' => 'Prénom',
+            'P_NOM' => __('messages.admin.nom'),
+            'P_PRENOM' => __('messages.admin.prenom'),
             'P_EMAIL' => 'Email',
             'P_CODE' => 'Matricule / Identifiant',
             'P_GRADE' => 'Grade',
@@ -364,14 +381,14 @@ class AdminController extends Controller
 
         $domain->update($data);
 
-        return back()->with('success', 'Domaine mis à jour.');
+        return back()->with('success', __('messages.admin.domaine_mis_jour'));
     }
 
     public function ldapDestroy(int $id): RedirectResponse
     {
         LdapDomain::findOrFail($id)->delete();
 
-        return redirect()->route('admin.security', ['tab' => 'authentication'])->with('success', 'Domaine LDAP supprimé.');
+        return redirect()->route('admin.security', ['tab' => 'authentication'])->with('success', __('messages.admin.domaine_ldap_supprime'));
     }
 
     public function ldapTest(int $id): JsonResponse
@@ -380,7 +397,7 @@ class AdminController extends Controller
         $error = app(LdapAuthService::class)->testDomain($domain);
 
         return $error === null
-            ? response()->json(['ok' => true,  'message' => 'Connexion réussie.'])
+            ? response()->json(['ok' => true,  'message' => __('messages.admin.connexion_reussie')])
             : response()->json(['ok' => false, 'message' => $error]);
     }
 
@@ -398,14 +415,14 @@ class AdminController extends Controller
 
         $domain->attributeMaps()->create($data);
 
-        return back()->with('success', 'Correspondance ajoutée.');
+        return back()->with('success', __('messages.admin.correspondance_ajoutee'));
     }
 
     public function ldapAttrDestroy(int $id, int $attrId): RedirectResponse
     {
         LdapAttributeMap::where('ldap_domain_id', $id)->findOrFail($attrId)->delete();
 
-        return back()->with('success', 'Correspondance supprimée.');
+        return back()->with('success', __('messages.admin.correspondance_supprimee'));
     }
 
     public function ldapOuStore(Request $request, int $id): RedirectResponse
@@ -424,14 +441,14 @@ class AdminController extends Controller
 
         $domain->ouRules()->create($data);
 
-        return back()->with('success', 'Règle OU ajoutée.');
+        return back()->with('success', __('messages.admin.regle_ou_ajoutee'));
     }
 
     public function ldapOuDestroy(int $id, int $ruleId): RedirectResponse
     {
         LdapOuRule::where('ldap_domain_id', $id)->findOrFail($ruleId)->delete();
 
-        return back()->with('success', 'Règle supprimée.');
+        return back()->with('success', __('messages.admin.regle_supprimee'));
     }
 
     public function testHibp(): JsonResponse
@@ -440,8 +457,8 @@ class AdminController extends Controller
             $response = Http::timeout(5)->withHeaders(['Add-Padding' => 'true'])->get('https://api.pwnedpasswords.com/range/00000');
 
             return $response->successful()
-                ? response()->json(['ok' => true,  'message' => 'Connexion réussie (HTTP '.$response->status().').'])
-                : response()->json(['ok' => false, 'message' => 'Réponse HTTP '.$response->status().'.']);
+                ? response()->json(['ok' => true,  'message' => __('messages.admin.connection_ok', ['status' => $response->status()])])
+                : response()->json(['ok' => false, 'message' => __('messages.admin.http_response', ['status' => $response->status()])]);
         } catch (\Throwable $e) {
             return response()->json(['ok' => false, 'message' => $e->getMessage()]);
         }
@@ -485,70 +502,14 @@ class AdminController extends Controller
             1 => ['label' => 'Options',          'icon' => 'sliders-h'],
             3 => ['label' => 'Technique',         'icon' => 'shield-alt'],
             4 => ['label' => 'Organisation',      'icon' => 'building'],
-            5 => ['label' => 'Avancé',            'icon' => 'wrench'],
+            5 => ['label' => __('messages.admin.avance'),            'icon' => 'wrench'],
             6 => ['label' => 'Localisation',      'icon' => 'globe'],
         ];
 
         $grouped = $rows->groupBy('TAB');
         $activeTab = (int) session('_settings_tab', 0);
 
-        // Settings whose behaviour has changed or is not yet wired in Laravel.
-        // ID => ['type' => 'obsolete'|'todo', 'note' => '...']
-        $annotations = [
-            88 => ['type' => 'obsolete', 'note' => 'Le logo dans la navbar ne sera plus utilisé. L\'icône de maison sera utilisée à la place. Ce réglage n\'a plus d\'effet.'],
-            57 => ['type' => 'obsolete', 'note' => 'Les cartes utilisent Leaflet + OpenStreetMap, sans clé d\'API. Ce réglage n\'a plus d\'effet.'],
-            60 => ['type' => 'obsolete', 'note' => 'Les cartes utilisent Leaflet + OpenStreetMap. Ce réglage n\'a plus d\'effet.'],
-            96 => ['type' => 'obsolete', 'note' => 'Le pays des victimes par défaut sera géré par la localisation de Laravel. Ce réglage n\'a plus d\'effet.'],
-            97 => ['type' => 'obsolete', 'note' => 'Le pays par défaut pour la géolocalisation sera géré par la localisation de Laravel. Ce réglage n\'a plus d\'effet.'],
-            102 => ['type' => 'obsolete', 'note' => 'Les nom de niveaux de hierarchie ne sont plus utilisés. Ce réglage n\'a plus d\'effet.'],
-            103 => ['type' => 'obsolete', 'note' => 'Les nom de niveaux de hierarchie ne sont plus utilisés. Ce réglage n\'a plus d\'effet.'],
-            104 => ['type' => 'obsolete', 'note' => 'Les nom de niveaux de hierarchie ne sont plus utilisés. Ce réglage n\'a plus d\'effet.'],
-            105 => ['type' => 'obsolete', 'note' => 'Les nom de niveaux de hierarchie ne sont plus utilisés. Ce réglage n\'a plus d\'effet.'],
-            106 => ['type' => 'obsolete', 'note' => 'Les nom de niveaux de hierarchie ne sont plus utilisés. Ce réglage n\'a plus d\'effet.'],
-            107 => ['type' => 'obsolete', 'note' => 'Les nom de niveaux de hierarchie ne sont plus utilisés. Ce réglage n\'a plus d\'effet.'],
-            25 => ['type' => 'obsolete', 'note' => 'Géré via Administration > Sécurité.'],
-            79 => ['type' => 'obsolete', 'note' => 'Le type d\'organisation se règle via Organisation > Type d\'organisation (assistant de configuration). Ne pas modifier ici.'],
-            8 => ['type' => 'todo',     'note' => 'Le mail de contact n\'est pas encore utilisé dans Laravel.'],
-            39 => ['type' => 'todo',     'note' => 'Le nom de l\'organsiation n\'est pas encore utilisé dans Laravel.'],
-            40 => ['type' => 'todo',     'note' => 'La description de l\'organisation n\'est pas encore utilisée dans Laravel.'],
-            74 => ['type' => 'obsolete', 'note' => 'Le logo IOS de l\'application sera géré automatiquement à partir du logo principal. Ce réglage n\'a plus d\'effet.'],
-            73 => ['type' => 'obsolete', 'note' => 'Le favicon de l\'application est géré par le logo principal. Ce réglage n\'a plus d\'effet.'],
-            75 => ['type' => 'todo',     'note' => 'L\'image de connexion n\'est pas encore utilisée dans Laravel.'],
-            2 => ['type' => 'obsolete', 'note' => 'Les sections ne sont plus limitées. Ce réglage n\'a plus d\'effet.'],
-            13 => ['type' => 'obsolete', 'note' => 'Les sauvegardes automatiques sont gérées dans l\'onglet Sauvegardes. Ce réglage n\'a plus d\'effet.'],
-            26 => ['type' => 'obsolete', 'note' => 'Les Cron Jobs sont gérés par Laravel Scheduler. Ce réglage n\'a plus d\'effet.'],
-            55 => ['type' => 'obsolete', 'note' => 'Les flocons de neige ne seront pas réimplémentés. Ce réglage n\'a plus d\'effet.'],
-            63 => ['type' => 'obsolete', 'note' => 'Les changements du personnel peuvent être bloqués par des permissions. Ce réglage n\'a plus d\'effet.'],
-            64 => ['type' => 'todo',     'note' => 'Réglage actif ; les points d\'entrée de l\'API d\'import arriveront avec l\'épopée API.'],
-            65 => ['type' => 'todo',     'note' => 'Réglage actif ; utilisée par la future API d\'import.'],
-            66 => ['type' => 'todo',     'note' => 'Réglage actif ; utilisé par la future API d\'import.'],
-            33 => ['type' => 'obsolete', 'note' => 'Géré via Administration > Sécurité.'],
-            42 => ['type' => 'obsolete', 'note' => 'Remplacé par le système de contrôle d\'accès des documents.'],
-            48 => ['type' => 'obsolete', 'note' => 'Géré via Administration > Sécurité.'],
-            15 => ['type' => 'obsolete', 'note' => 'Géré via Administration > Sécurité.'],
-            16 => ['type' => 'obsolete', 'note' => 'Géré via Administration > Sécurité.'],
-            17 => ['type' => 'obsolete', 'note' => 'Géré via Administration > Sécurité.'],
-            70 => ['type' => 'obsolete', 'note' => 'Géré via Administration > Sécurité.'],
-            34 => ['type' => 'obsolete', 'note' => 'Géré via Administration > Sécurité.'],
-            36 => ['type' => 'obsolete', 'note' => 'Géré via Administration > Sécurité.'],
-            49 => ['type' => 'obsolete', 'note' => 'Géré via Administration > Sécurité.'],
-            50 => ['type' => 'obsolete', 'note' => 'La clé du webservice n\'est plus utilisée. Ce réglage n\'a plus d\'effet.'],
-            20 => ['type' => 'obsolete', 'note' => 'L\'URL de la page d\'identification est désormais fixe. Ce réglage n\'a plus d\'effet.'],
-            51 => ['type' => 'obsolete', 'note' => 'L\'URL de redirection après connexion est désormais fixe. Ce réglage n\'a plus d\'effet.'],
-            43 => ['type' => 'obsolete', 'note' => 'L\'ordre des sections n\'est plus utilisé. Ce réglage n\'a plus d\'effet.'],
-            21 => ['type' => 'obsolete', 'note' => 'Les répertoires de stockage sont configurés dans config/filesystems.php. Ce réglage n\'a plus d\'effet.'],
-            44 => ['type' => 'obsolete', 'note' => 'Laravel utilise bcrypt automatiquement. Les anciens hachages MD5 sont migrés à la prochaine connexion. Ce réglage n\'a plus d\'effet.'],
-            54 => ['type' => 'obsolete', 'note' => 'L\'affichage des erreurs est contrôlé par APP_DEBUG dans .env. Ce réglage n\'a plus d\'effet.'],
-            67 => ['type' => 'obsolete', 'note' => 'Le verrou de crontab de mailing est géré par Laravel Queue. Ce réglage n\'a plus d\'effet.'],
-        ];
-
-        // Drop obsolete settings from the page entirely: they no longer have any
-        // effect. What replaced them is surfaced as informational notes in the
-        // views (e.g. the Organisation tab points to .env / the setup wizard).
-        $obsoleteIds = collect($annotations)
-            ->filter(fn ($a) => $a['type'] === 'obsolete')
-            ->keys();
-        $grouped = $rows->reject(fn ($r) => $obsoleteIds->contains($r->ID))->groupBy('TAB');
+        $grouped = $rows->reject(fn ($r) => in_array((int) $r->ID, self::RETIRED_SETTINGS, true))->groupBy('TAB');
 
         $orgTypeLabel = app(OrganisationSetupService::class)->typeLabel();
 
@@ -556,7 +517,7 @@ class AdminController extends Controller
         $mapSources = $maps->sources(null, false)->groupBy('type');
         $mapCache = $maps->cacheSize();
 
-        return view('admin.settings', compact('grouped', 'tabs', 'activeTab', 'annotations', 'orgTypeLabel', 'mapSources', 'mapCache'));
+        return view('admin.settings', compact('grouped', 'tabs', 'activeTab', 'orgTypeLabel', 'mapSources', 'mapCache'));
     }
 
     /**
@@ -595,6 +556,10 @@ class AdminController extends Controller
         $value = $request->boolean('toggle')
             ? ($request->input('VALUE', '0') === '1' ? '1' : '0')
             : $request->input('VALUE', '');
+        if (isset(self::NUMBER_SETTINGS[$row->NAME])) {
+            [$min, $max] = self::NUMBER_SETTINGS[$row->NAME];
+            $value = (string) $request->validate(['VALUE' => ['required', 'integer', "min:{$min}", "max:{$max}"]])['VALUE'];
+        }
 
         DB::table('configuration')
             ->where('ID', $id)
@@ -603,23 +568,23 @@ class AdminController extends Controller
         if ($request->input('_back') === 'security') {
             $secTab = $request->input('_tab', 'passwords');
 
-            return redirect()->route('admin.security', ['tab' => $secTab])->with('success', 'Paramètre mis à jour.');
+            return redirect()->route('admin.security', ['tab' => $secTab])->with('success', __('messages.admin.parametre_mis_jour'));
         }
 
         if ($request->input('_back') === 'monitoring') {
-            return redirect()->route('admin.monitoring', ['tab' => 'settings'])->with('success', 'Paramètre mis à jour.');
+            return redirect()->route('admin.monitoring', ['tab' => 'settings'])->with('success', __('messages.admin.parametre_mis_jour'));
         }
 
         if ($request->input('_back') === 'notifications') {
-            return redirect()->route('admin.notifications')->with('success', 'Paramètre mis à jour.');
+            return redirect()->route('admin.notifications')->with('success', __('messages.admin.parametre_mis_jour'));
         }
 
         if ($request->input('_back') === 'maintenance') {
-            return redirect()->route('admin.maintenance')->with('success', 'Paramètre mis à jour.');
+            return redirect()->route('admin.maintenance')->with('success', __('messages.admin.parametre_mis_jour'));
         }
 
         return redirect()->route('admin.settings')
-            ->with('success', 'Paramètre mis à jour.')
+            ->with('success', __('messages.admin.parametre_mis_jour'))
             ->with('_settings_tab', $tab);
     }
 
@@ -652,7 +617,7 @@ class AdminController extends Controller
         DB::table('configuration')->where('ID', $id)->update(['VALUE' => $path]);
 
         return redirect()->route('admin.settings')
-            ->with('success', 'Image mise à jour.')
+            ->with('success', __('messages.admin.image_mise_jour'))
             ->with('_settings_tab', $tab);
     }
 
@@ -671,7 +636,7 @@ class AdminController extends Controller
         DB::table('configuration')->where('ID', $id)->update(['VALUE' => '']);
 
         return redirect()->route('admin.settings')
-            ->with('success', 'Image supprimée.')
+            ->with('success', __('messages.admin.image_supprimee'))
             ->with('_settings_tab', $tab);
     }
 
@@ -719,7 +684,7 @@ class AdminController extends Controller
         $this->syncPolicyGroups($policy, $request->input('group_ids', []));
 
         return redirect()->route('admin.security', ['tab' => 'passwords'])
-            ->with('success', 'Politique créée.');
+            ->with('success', __('messages.admin.politique_creee'));
     }
 
     public function policyEdit(int $id): View
@@ -766,20 +731,20 @@ class AdminController extends Controller
         $this->syncPolicyGroups($policy, $request->input('group_ids', []));
 
         return redirect()->route('admin.security', ['tab' => 'passwords'])
-            ->with('success', 'Politique mise à jour.');
+            ->with('success', __('messages.admin.politique_mise_jour'));
     }
 
     public function policyDestroy(int $id): RedirectResponse
     {
         $policy = ObPasswordPolicy::findOrFail($id);
-        abort_if($policy->is_default, 422, 'La politique par défaut ne peut pas être supprimée.');
+        abort_if($policy->is_default, 422, __('messages.admin.politique_par_defaut_ne_peut'));
 
         // Detach groups before deleting (nullOnDelete FK handles it, but be explicit).
         ObGroup::where('password_policy_id', $id)->update(['password_policy_id' => null]);
         $policy->delete();
 
         return redirect()->route('admin.security', ['tab' => 'passwords'])
-            ->with('success', 'Politique supprimée.');
+            ->with('success', __('messages.admin.politique_supprimee'));
     }
 
     // ── LDAP ─────────────────────────────────────────────────────────────────

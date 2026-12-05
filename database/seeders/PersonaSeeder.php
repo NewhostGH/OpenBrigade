@@ -46,8 +46,11 @@ class PersonaSeeder extends Seeder
     public function run(): void
     {
         $now = now();
-        // Modules the workflows exercise that the demo leaves off.
-        DB::table('ob_feature')->whereIn('key', ['remplacements', 'consommables'])->update(['enabled' => 1]);
+        // Every feature on: the browser tests visit every module, and a run stopped half way
+        // (the « features off » test) must not leave modules switched off for the next one.
+        DB::table('ob_feature')->update(['enabled' => 1]);
+        // Browser runs reuse the personas' logins for hours: a day without activity before they end.
+        DB::table('configuration')->where('NAME', 'session_expiration')->update(['VALUE' => '1440']);
         $hash = Hash::make(DemoScenarioSeeder::PASSWORD);
         $user = (int) DB::table('ob_group')->where(['kind' => 'group', 'name' => 'User'])->value('id');
         $auditor = (int) DB::table('ob_group')->where(['kind' => 'group', 'name' => 'Auditor'])->value('id');

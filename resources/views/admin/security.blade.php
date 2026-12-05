@@ -322,23 +322,31 @@ document.addEventListener('DOMContentLoaded', function () {
         {{-- ── Sessions & audit ─────────────────────────────────────────────── --}}
         @if ($tab === 'sessions')
         <div class="ob-hab-toolbar px-3 pt-2 pb-0">
-            <span class="fw-semibold"><i class="fas {{ (($settings->get(25)?->VALUE ?? '0') == '1' && ($settings->get(33)?->VALUE ?? '0') == '1') ? 'fa-lock' : 'fa-lock-open' }} me-1 text-secondary" aria-hidden="true"></i> {{ __('admin.security.sessions_title') }}</span>
+            <span class="fw-semibold"><i class="fas {{ ($settings->get(33)?->VALUE ?? '0') == '1' ? 'fa-lock' : 'fa-lock-open' }} me-1 text-secondary" aria-hidden="true"></i> {{ __('admin.security.sessions_title') }}</span>
             <span class="text-muted" style="font-size:var(--font-size-xs);">{{ __('admin.security.sessions_hint') }}</span>
         </div>
         <table class="table table-sm table-hover mb-0">
             <tbody>
 
-                {{-- Session expiration (ID 49): WIP --}}
+                {{-- Session expiration (ID 49) --}}
                 @php($s = $settings->get(49))
-                <tr class="text-muted">
+                <tr>
                     <td class="ps-3" style="width:40%;vertical-align:middle;font-size:var(--font-size-sm);">
                         {{ __('admin.security.session_expiry_row') }} <span class="text-muted">{{ __('admin.security.session_expiry_unit') }}</span>
-                        <span class="ms-1 ob-badge ob-badge-ext" style="font-size:10px;">{{ __('admin.not_implemented') }}</span>
-                        <div style="font-size:var(--font-size-xs);">{{ __('admin.security.session_expiry_hint') }}</div>
+                        <div class="text-muted" style="font-size:var(--font-size-xs);">{{ __('admin.security.session_expiry_hint') }}</div>
                     </td>
                     <td style="vertical-align:middle;">
-                        <input type="number" value="{{ $s?->VALUE ?? '30' }}"
-                               class="form-control form-control-sm" style="max-width:100px;" disabled>
+                        <form method="POST" action="{{ route('admin.settings.save', 49) }}" class="d-flex align-items-center gap-2">
+                            @csrf @method('PATCH')
+                            <input type="hidden" name="_back" value="security">
+                            <input type="hidden" name="_tab" value="sessions">
+                            <input type="number" name="VALUE" min="5" max="1440"
+                                   value="{{ $s?->VALUE ?? '120' }}"
+                                   class="form-control form-control-sm" style="max-width:100px;">
+                            <button type="submit" class="btn btn-sm btn-outline-primary" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}">
+                                <i class="fas fa-save"></i>
+                            </button>
+                        </form>
                     </td>
                 </tr>
 
@@ -366,49 +374,36 @@ document.addEventListener('DOMContentLoaded', function () {
                     </td>
                 </tr>
 
-                {{-- Days log (ID 36): WIP --}}
-                @php($s = $settings->get(36))
-                <tr class="text-muted">
+                {{-- Action log: kept and filtered by the Monitoring settings --}}
+                <tr>
                     <td class="ps-3" style="vertical-align:middle;font-size:var(--font-size-sm);">
-                        {{ __('admin.security.log_days_row') }} <span class="text-muted">{{ __('admin.security.log_days_unit') }}</span>
-                        <span class="ms-1 ob-badge ob-badge-ext" style="font-size:10px;">{{ __('admin.not_implemented') }}</span>
-                        <div style="font-size:var(--font-size-xs);">{{ __('admin.security.log_days_hint') }}</div>
+                        {{ __('admin.security.log_row') }}
+                        <div class="text-muted" style="font-size:var(--font-size-xs);">{{ __('admin.security.log_hint') }}</div>
                     </td>
-                    <td style="vertical-align:middle;">
-                        <input type="number" value="{{ $s?->VALUE ?? '100' }}"
-                               class="form-control form-control-sm" style="max-width:100px;" disabled>
+                    <td style="vertical-align:middle;font-size:var(--font-size-sm);">
+                        <a href="{{ route('admin.monitoring', ['tab' => 'settings']) }}">{{ __('admin.security.log_link') }}</a>
                     </td>
                 </tr>
 
-                {{-- Log actions (ID 25): WIP --}}
-                @php($s = $settings->get(25))
-                <tr class="text-muted">
-                    <td class="ps-3" style="vertical-align:middle;font-size:var(--font-size-sm);">
-                        {{ __('admin.security.log_actions_row') }}
-                        <span class="ms-1 ob-badge ob-badge-ext" style="font-size:10px;">{{ __('admin.not_implemented') }}</span>
-                        <div style="font-size:var(--font-size-xs);">{{ __('admin.security.log_actions_hint') }}</div>
-                    </td>
-                    <td style="vertical-align:middle;">
-                        <x-ob-switch name="VALUE" value="1" disabled id="secLogActions"
-                                     :label="__('admin.security.switch_on')"
-                                     :checked="($s?->VALUE ?? '0') == '1'"/>
-                    </td>
-                </tr>
-
-                {{-- Confidential data (ID 33): WIP --}}
+                {{-- Confidential data (ID 33): victims' full names on the activity sheets --}}
                 @php($s = $settings->get(33))
-                <tr class="text-muted">
+                <tr>
                     <td class="ps-3" style="vertical-align:middle;font-size:var(--font-size-sm);">
                         {{ __('admin.security.confidential_row') }}
-                        <span class="ms-1 ob-badge ob-badge-ext" style="font-size:10px;">{{ __('admin.not_implemented') }}</span>
-                        <div style="font-size:var(--font-size-xs);">
+                        <div class="text-muted" style="font-size:var(--font-size-xs);">
                             {{ __('admin.security.confidential_hint') }}
                         </div>
                     </td>
                     <td style="vertical-align:middle;">
-                        <x-ob-switch name="VALUE" value="1" disabled id="secConfidential"
-                                     :label="__('admin.security.switch_on')"
-                                     :checked="($s?->VALUE ?? '0') == '1'"/>
+                        <form method="POST" action="{{ route('admin.settings.save', 33) }}">
+                            @csrf @method('PATCH')
+                            <input type="hidden" name="_back" value="security">
+                            <input type="hidden" name="_tab" value="sessions">
+                            <input type="hidden" name="toggle" value="1">
+                            <x-ob-switch name="VALUE" value="1" id="secConfidential" class="ob-sec-toggle"
+                                         :label="__('admin.security.switch_on')"
+                                         :checked="($s?->VALUE ?? '0') == '1'"/>
+                        </form>
                     </td>
                 </tr>
 
@@ -514,17 +509,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 </tbody>
             </table>
             @endif
-
-            {{-- SSO placeholder --}}
-            <div class="p-3 rounded" style="border:1px dashed var(--ob-divider);opacity:.6;">
-                <div class="fw-semibold mb-1" style="font-size:var(--font-size-sm);">
-                    <i class="fas fa-sign-in-alt me-1"></i> {{ __('admin.security.sso_title') }}
-                    <span class="ms-1 ob-badge ob-badge-ext" style="font-size:10px;">{{ __('admin.not_implemented') }}</span>
-                </div>
-                <div class="text-muted" style="font-size:var(--font-size-xs);">
-                    {{ __('admin.security.sso_hint') }}
-                </div>
-            </div>
 
         </div>
 
