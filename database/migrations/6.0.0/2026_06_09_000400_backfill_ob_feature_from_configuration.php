@@ -28,9 +28,8 @@ use Illuminate\Support\Facades\DB;
  * TAB 6 ("Modules"): i.e. YESNO = 1 and HIDDEN = 0. Hidden organisation-type
  * switches (army/sslia/hospital/sdis/syndicate/assoc) are intentionally skipped.
  *
- * Each feature is marked `native` when a Laravel implementation exists, or
- * `wip` otherwise (e.g. Animaux), so the admin screen can surface a WIP marker
- * and the `feature:` gate only ever blocks things that actually exist natively.
+ * Every feature is `native`: each one has its OpenBrigade implementation (Animaux
+ * became a plugin and leaves the table in a later step).
  *
  * The `group` column places each feature in its functional domain so the admin
  * screen can group by domain rather than the legacy TAB 1 / TAB 6 split.
@@ -95,7 +94,7 @@ return new class extends Migration
                     'name' => $name,
                     'description' => $row->DESCRIPTION ?: null,
                     'group' => $keyToGroup[$key] ?? null,
-                    'status' => 'wip',
+                    'status' => 'native',
                     'icon' => self::ICONS[$key] ?? null,
                     'enabled' => ((string) $row->VALUE === '1'),
                     'ordering' => (int) $row->ORDERING,
