@@ -16,7 +16,7 @@
     along with this program; if not, see <https://www.gnu.org/licenses/>.
 --}}
 {{--
-    ob-pagebar: the page's first row (UI migration plan §2). The breadcrumb names
+    ob-pagebar: the page's first row. The breadcrumb names
     the page (no duplicate title); page commands sit on the same row.
 
     Props

@@ -51,7 +51,7 @@ class PreferenceService
 
     public const SHOW_STATS = 16;
 
-    /** Theme variant: auto (follow the device), transition or nuit (UI migration plan §4). */
+    /** Theme variant: auto (follow the device), transition or nuit. */
     public const THEME = 17;
 
     /** Sidebar folded to an icon rail on desktop: '1' or '0'. */

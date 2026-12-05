@@ -17,7 +17,7 @@
  */
 
 /*
- * Motion (UI migration plan §2): every animation answers "where did this
+ * Motion: every animation answers "where did this
  * come from, where did it go". Nothing moves on load or on its own, except
  * live state. Durations and easings come from the --motion-* tokens;
  * prefers-reduced-motion turns it all off (bottom of this file).

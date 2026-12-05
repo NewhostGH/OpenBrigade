@@ -22,7 +22,7 @@
 @section('content')
 
 @php
-    // Dossier tabs: one per capability the activity shows (UI migration plan §4).
+    // Dossier tabs: one per capability the activity shows.
     $canManage = auth()->user()->hasPermission(15);
     $showEquipage = $requiredPositions->isNotEmpty() || $canManage || ! empty($seatBoard);
     $showBilan = ! empty($dps) || ($stats ?? null) !== null;

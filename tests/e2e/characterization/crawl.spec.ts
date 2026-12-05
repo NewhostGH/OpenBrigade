@@ -16,7 +16,7 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
-// Characterization of the current UI (migration plan §1 gate): every menu page
+// Characterization of the current UI: every menu page
 // each persona can reach loads, raises no JavaScript error and has no horizontal
 // overflow; its screenshot and axe report are archived as the "before" reference.
 // Axe violations are recorded, not asserted: the current UI predates the gate.

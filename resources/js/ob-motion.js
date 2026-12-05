@@ -16,7 +16,7 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
-// Motion that needs to know where things are (UI migration plan §2):
+// Motion that needs to know where things are:
 // a modal opens out of its trigger, a tab pane enters from the side of the
 // tab you came from. CSS in ob-motion.css; reduced motion zeroes both.
 

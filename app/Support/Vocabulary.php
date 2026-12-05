@@ -23,7 +23,7 @@ namespace App\Support;
 use App\Services\OrganisationSetupService;
 
 /**
- * Words that depend on the organisation type (UI migration plan §4): "Membres"
+ * Words that depend on the organisation type: "Membres"
  * in an association, "Effectifs" in the army… Read from
  * lang/fr/vocabulary/{family}.php, with sdis.php as the fallback. Use the
  * vocab('personnel') helper in views, menus and breadcrumbs.

@@ -16,7 +16,7 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
-// Shell workflows (UI migration plan §2/§4): theme and rail saved on
+// Shell workflows: theme and rail saved on
 // the server, menu search, one highlighted entry, groups fading with the role.
 import { test, expect, type Browser } from '@playwright/test';
 import { personas, stateFile, PASSWORD } from '../support/personas';

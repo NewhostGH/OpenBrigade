@@ -16,7 +16,7 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
-// Shell behaviors (UI migration plan §2/§4): sidebar rail, menu search,
+// Shell behaviors: sidebar rail, menu search,
 // section + role pill, theme slider. Markup: layout/sidebar and layout/navbar.
 
 const root = document.documentElement;

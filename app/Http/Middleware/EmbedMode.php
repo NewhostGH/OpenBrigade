@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\View;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * A page shown in a window (UI migration plan §4) is requested with
+ * A page shown in a window is requested with
  * ?embed=1: the layout drops the shell, and redirects keep the parameter so a
  * form posted in a window, its errors and its redirect stay in the window.
  * Links and forms rendered inside keep it through resources/js/ob-embed.js.

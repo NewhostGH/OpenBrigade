@@ -17,7 +17,7 @@
  */
 
 /*
- * Fieldset and sticky note (x-ob-fieldset, x-ob-note), UI migration plan §3.
+ * Fieldset and sticky note (x-ob-fieldset, x-ob-note).
  */
 @layer components {
     .ob-fieldset {

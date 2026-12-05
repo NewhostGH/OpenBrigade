@@ -40,7 +40,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Magnetic duty boards (UI migration plan §5): one view model for the
+ * Magnetic duty boards: one view model for the
  * Garde du jour / Journée board (vehicle seats + astreinte band), the week
  * whiteboard (days × shifts, no seats) and the month whiteboard (calendar
  * grid). Gardes are GAR activities (shifts, participants, seats); astreintes

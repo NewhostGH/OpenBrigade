@@ -17,7 +17,7 @@
  */
 
 import { setTab, tabParts } from './ob-url-state.js';
-// Desk object behaviors (UI migration plan phase 4), driven by data-*:
+// Desk object behaviors, driven by data-*:
 // split-flap digits flip when data-value changes, a local drawer brings the
 // chosen folder forward, an org-chart card folds its children.
 

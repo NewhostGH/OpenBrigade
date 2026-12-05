@@ -16,7 +16,7 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
-// Pages migrated to the Transition design (UI migration plan phase 5, §7
+// Pages migrated to the Transition design (§7
 // definition of done): each one loads without script errors, has no sideways
 // overflow, passes axe (no serious or critical issue) and is captured in both
 // variants at three widths for review (storage/e2e/pages/<project>/<slug>.png).

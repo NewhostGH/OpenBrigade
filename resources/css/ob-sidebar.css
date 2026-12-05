@@ -17,7 +17,7 @@
  */
 
 /*
- * Sidebar (UI migration plan §2, mockup shell): fixed column from lg up,
+ * Sidebar: fixed column from lg up,
  * folded to an icon rail on demand (html[data-rail="1"]), Bootstrap offcanvas
  * drawer below lg. Groups a role never uses fade (.ob-dim) but stay usable.
  */

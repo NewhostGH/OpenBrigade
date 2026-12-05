@@ -15,7 +15,7 @@
     You should have received a copy of the GNU General Public License
     along with this program; if not, see <https://www.gnu.org/licenses/>.
 --}}
-{{-- Windows (UI migration plan §4): pages opened over the desk, desktop only.
+{{-- Windows: pages opened over the desk, desktop only.
      resources/js/ob-windows.js builds them from this template; labels come from lang/fr/nav.php. --}}
 <div class="ob-winlayer d-none d-lg-block" id="obWindows" aria-live="polite"
      data-max="4" data-full="{{ __('nav.windows_full') }}" data-reopen="{{ __('nav.window_reopen') }}">

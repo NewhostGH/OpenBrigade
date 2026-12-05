@@ -16,7 +16,7 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
-// Accessibility safety net (UI migration plan §7, axe clean): a form control
+// Accessibility safety net: a form control
 // in a table row with no name of its own is named after its row and column
 // ("Lundi · Début"), else after its placeholder. New code labels its fields;
 // this only covers the older row-per-setting tables.

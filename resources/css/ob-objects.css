@@ -17,7 +17,7 @@
  */
 
 /*
- * Desk objects (UI migration plan phase 4): generic components drawn as the
+ * Desk objects: generic components drawn as the
  * real object they replace. Markup through Blade components (x-ob-stamp,
  * x-ob-flap, x-ob-gauge, x-ob-logbook, x-ob-drawer, x-ob-board, x-ob-cork,
  * x-ob-wallcal, x-ob-dossier); behaviors in resources/js/ob-objects.js.

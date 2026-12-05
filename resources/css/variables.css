@@ -21,8 +21,7 @@
 | Design tokens
 |--------------------------------------------------------------------------
 |
-| The single source of colours, sizes, fonts and motion (UI migration plan
-| §3). Two variants, chosen on <html data-theme>:
+| The single source of colours, sizes, fonts and motion. Two variants, chosen on <html data-theme>:
 |   - Transition (light, default) : :root, [data-theme="transition"]
 |   - Nuit (dark)                  : [data-theme="nuit"]
 | "auto" follows the device (public/js/ob-theme.js resolves it before paint).

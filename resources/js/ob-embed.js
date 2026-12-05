@@ -16,7 +16,7 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
-// Inside a window (html.ob-embed, UI migration plan §4): links and forms stay
+// Inside a window (html.ob-embed): links and forms stay
 // in the window (they carry embed=1), the host learns the page title and icon,
 // and the page follows the host's theme.
 

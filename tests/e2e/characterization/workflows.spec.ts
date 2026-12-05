@@ -16,7 +16,7 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
-// Characterization workflows on the current UI (migration plan §1 gate).
+// Characterization workflows on the current UI.
 // They pin today's behaviour so the redesign keeps it; selectors use field
 // names and visible French labels, which the new design keeps.
 import fs from 'node:fs';

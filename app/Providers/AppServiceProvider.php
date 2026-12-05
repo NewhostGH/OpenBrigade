@@ -244,7 +244,7 @@ class AppServiceProvider extends ServiceProvider
             $view->with($ctx);
         });
 
-        // Theme and sidebar rail on <html> before first paint (UI migration plan §4).
+        // Theme and sidebar rail on <html> before first paint.
         View::composer(['layout.app', 'layout.popup', 'auth.*', 'errors.standalone', 'setup.wizard'], function ($view): void {
             $user = auth()->user();
             if ($user === null) {

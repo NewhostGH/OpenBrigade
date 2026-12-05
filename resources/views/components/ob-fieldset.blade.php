@@ -16,7 +16,7 @@
     along with this program; if not, see <https://www.gnu.org/licenses/>.
 --}}
 {{--
-    ob-fieldset: printed-form group box, the legend sits on the frame (UI migration plan §3).
+    ob-fieldset: printed-form group box, the legend sits on the frame.
 
     Props
     ─────

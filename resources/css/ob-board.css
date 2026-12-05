@@ -17,7 +17,7 @@
  */
 
 /*
- * Duty boards (UI migration plan §5): the crew board of a garde shift
+ * Duty boards: the crew board of a garde shift
  * (vehicle columns, posts, people present, astreinte band) and the week and
  * month whiteboards. The enamel board, magnets and dots are in ob-objects.css;
  * behavior in resources/js/ob-board.js. Narrow pages show one vehicle at a time.

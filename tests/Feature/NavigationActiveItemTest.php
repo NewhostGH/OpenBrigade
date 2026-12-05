@@ -27,7 +27,7 @@ use Mockery\MockInterface;
 /**
  * The highlighted menu entry follows the route name: the most specific
  * `active` pattern wins, so two entries leading to related pages never light
- * up together (UI migration plan §4). Real navigation config, no database.
+ * up together. Real navigation config, no database.
  */
 function navActiveKey(string $routeName): ?string
 {
@@ -77,4 +77,14 @@ test('a plugin item with a plain url instead of a route neither crashes nor ligh
 
     app()->instance('request', Request::create('/plugins/animal/3'));
     expect(navActiveKey('plugin.animal.show'))->toBe('plugin.animal');
+});
+
+test('a menu label is a nav key, a plugin key, or a plugin plain text shown as written', function () {
+    /** @var FeatureService&MockInterface $features */
+    $features = Mockery::mock(FeatureService::class);
+    $label = new ReflectionMethod(NavigationService::class, 'label');
+    $nav = new NavigationService($features);
+
+    expect($label->invoke($nav, ['label' => 'items.calendar']))->toBe('Calendrier')
+        ->and($label->invoke($nav, ['label' => 'Animaux']))->toBe('Animaux');
 });
