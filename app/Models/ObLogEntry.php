@@ -27,7 +27,7 @@ use Illuminate\Support\Carbon;
 /**
  * One row of the unified observability log (ob_log_entry).
  *
- * Written by App\Logging\DatabaseLogHandler; read by the Journal d'activité
+ * Written by App\Logging\DatabaseLogHandler; read by the Monitoring page
  * admin screens. Entries are immutable: only `created_at` is tracked.
  *
  * @property int $id

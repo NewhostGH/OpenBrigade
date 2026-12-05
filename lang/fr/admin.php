@@ -281,7 +281,7 @@ return [
 
     // ── Monitoring ───────────────────────────────────────────────────────────
     'monitoring' => [
-        'title' => "Journal d'activité",
+        'title' => 'Monitoring',
         'all_types' => 'Tous les types',
         'all_levels' => 'Tous les niveaux',
         'all_channels' => 'Tous les canaux',
@@ -687,7 +687,7 @@ return [
 
     // ── Configuration ─────────────────────────────────────────────────────────
     'settings' => [
-        'title' => 'Configuration',
+        'title' => 'Options',
         'app_config' => "Configuration de l'application",
         'no_image' => 'Aucune image',
         'delete_image_confirm' => 'Supprimer cette image ?',
@@ -1209,7 +1209,7 @@ return [
         ],
     ],
 
-    // Configuration ▸ Localisation: map sources
+    // Options ▸ Localisation: map sources
     'maps' => [
         'title' => 'Fonds de carte',
         'intro' => 'Toutes les cartes utilisent ces sources. Pour chaque type, la première source qui couvre l’endroit affiché est utilisée ; les suivantes prennent le relais si elle ne répond pas. Les sources mises en cache passent par le serveur : chaque tuile est téléchargée une fois, puis servie depuis le stockage.',

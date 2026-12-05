@@ -28,7 +28,7 @@ class GdprPurge extends Command
 {
     protected $signature = 'ob:gdpr:purge';
 
-    protected $description = 'Anonymise former members and victims past the retention periods (Configuration ▸ Technique)';
+    protected $description = 'Anonymise former members and victims past the retention periods (Options ▸ Technique)';
 
     public function handle(PersonalDataService $data): int
     {

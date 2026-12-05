@@ -40,7 +40,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
 
-/** Administration ▸ Configuration ▸ Localisation: the map sources (main + fallbacks per type). */
+/** Administration ▸ Options ▸ Localisation: the map sources (main + fallbacks per type). */
 class MapSourceController extends Controller
 {
     private const TAB = 6;

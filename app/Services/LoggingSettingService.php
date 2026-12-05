@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Single source of truth for the observability settings shown under
- * Administration ▸ Journal d'activité ▸ Paramètres.
+ * Administration ▸ Monitoring ▸ Paramètres.
  *
  * Mirrors {@see SecuritySettingService}: values live as NAME/VALUE rows in the
  * legacy `configuration` table, reads are memoised per request and fall back to

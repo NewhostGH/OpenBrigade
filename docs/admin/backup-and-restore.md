@@ -3,7 +3,7 @@
 Manual and scheduled snapshots of the **database and uploads tree**, written
 to a storage disk with an optional **off-site mirror**, download, restore,
 retention, and a periodic **restore drill**. UI: **Administration ▸ Maintenance ▸ Sauvegarde**
-(`/admin/sauvegarde`, permission 14). Engine:
+(`/admin/maintenance?tab=backup`, permission 14). Engine:
 [`App\Services\BackupService`](../../app/Services/BackupService.php).
 
 ---

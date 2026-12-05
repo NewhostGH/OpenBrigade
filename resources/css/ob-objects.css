@@ -1146,7 +1146,7 @@
         outline-offset: 3px;
     }
 
-    /* Configuration ▸ Localisation: rank of a map source in its list (1 = main). */
+    /* Options ▸ Localisation: rank of a map source in its list (1 = main). */
     .ob-map-source-rank {
         display: inline-flex;
         flex-shrink: 0;

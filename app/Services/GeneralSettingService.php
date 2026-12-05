@@ -25,7 +25,7 @@ use Throwable;
 
 /**
  * Typed reader for the general-purpose settings of the legacy `configuration`
- * table (Administration ▸ Configuration) that are consumed across the app:
+ * table (Administration ▸ Options) that are consumed across the app:
  * timezone, currency, phone formatting, mandatory profile photo, maintenance
  * mode, telemetry opt-in, automatic database optimisation and the /api/v1
  * tokens.

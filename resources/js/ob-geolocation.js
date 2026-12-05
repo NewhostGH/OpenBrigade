@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
         map.setMinZoom(fill);
         map.setView(center, fill);
     }
-    if (world) leafletWorldBase(L, map); else leafletBase(L, map); // map sources of Configuration ▸ Localisation
+    if (world) leafletWorldBase(L, map); else leafletBase(L, map); // map sources of Options ▸ Localisation
 
     // Figurines stand above pins: a live position is what one looks for.
     markers.forEach((m) => {

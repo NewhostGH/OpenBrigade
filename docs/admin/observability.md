@@ -1,7 +1,7 @@
-# Observability (Journal d'activité)
+# Observability (Monitoring)
 
 Structured logging, error tracking, a health-check endpoint and performance
-monitoring, administrable from **Administration → Journal d'activité**
+monitoring, administrable from **Administration ▸ Monitoring**
 (`/admin/monitoring`, permission `49`), three tabs, plus « Connexions » (`?tab=connected-users`, permission `20`, who is online):
 
 | Tab            | Shows                                                                           |
@@ -121,7 +121,7 @@ Errors are reported through the official `sentry/sentry-laravel` SDK. Backend:
 
 Reporting is **opt-in twice over**: only when `obs_error_tracking` is on
 **and** a DSN is set. The **DSN is an admin setting** (`obs_sentry_dsn`,
-Journal d'activité ▸ Paramètres), not `.env`. When disabled,
+Monitoring ▸ Paramètres), not `.env`. When disabled,
 `AppServiceProvider` leaves the DSN empty, so
 [`Integration::handles()`](../../bootstrap/app.php) is a safe no-op.
 

@@ -168,7 +168,7 @@ class AppServiceProvider extends ServiceProvider
         Paginator::useBootstrapFive();
 
         // Reconcile the logging pipeline with the administrable observability
-        // settings (Journal d'activité ▸ Paramètres) before anything logs.
+        // settings (Monitoring ▸ Paramètres) before anything logs.
         $this->configureObservability();
 
         // Force URL root so redirects include the correct host:port when running
@@ -314,7 +314,7 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Apply the administrable timezone (Administration ▸ Configuration,
+     * Apply the administrable timezone (Administration ▸ Options,
      * row `timezone`) to the runtime. Invalid or unreadable values leave the
      * shipped config('app.timezone') default in place: a bad setting must
      * never break boot.

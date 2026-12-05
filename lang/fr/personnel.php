@@ -457,7 +457,7 @@ return [
     'geo_home' => 'Domicile',
     'geo_shared' => 'Position partagée',
     'geo_open' => 'Ouvrir',
-    'geo_off' => 'Le géocodage est désactivé : seules les positions déjà connues s\'affichent. Un administrateur peut l\'activer dans Administration ▸ Configuration ▸ Localisation.',
+    'geo_off' => 'Le géocodage est désactivé : seules les positions déjà connues s\'affichent. Un administrateur peut l\'activer dans Administration ▸ Options ▸ Localisation.',
 
     // ── Préférences ───────────────────────────────────────────────────────────
     'prefs_title' => 'Mes préférences',

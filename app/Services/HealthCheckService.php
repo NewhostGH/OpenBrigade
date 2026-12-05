@@ -32,7 +32,7 @@ use Throwable;
 
 /**
  * Aggregates the liveness/readiness probes surfaced by the `/health` endpoint
- * and the Journal d'activité ▸ Santé panel.
+ * and the Monitoring ▸ Santé panel.
  *
  * Each probe is isolated: a thrown probe degrades only its own entry, never the
  * whole report. The overall status is the worst individual status

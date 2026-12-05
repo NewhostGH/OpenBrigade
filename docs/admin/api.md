@@ -21,7 +21,7 @@ upgrade. New clients use `/api/v1`. All routes: 60 calls/minute per IP.
 
 ## Activation and tokens
 
-Set in **Administration ▸ Configuration** (legacy `configuration` rows):
+Set in **Administration ▸ Options** (legacy `configuration` rows):
 
 | Setting            | Row | Effect                                                   |
 | ------------------ | --- | -------------------------------------------------------- |

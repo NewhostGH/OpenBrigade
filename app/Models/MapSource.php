@@ -23,7 +23,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * One map source (Administration ▸ Configuration ▸ Localisation): a vector style, raster tiles,
+ * One map source (Administration ▸ Options ▸ Localisation): a vector style, raster tiles,
  * terrain-RGB tiles or building vector tiles, used in `position` order within its `type`.
  *
  * @property int $id

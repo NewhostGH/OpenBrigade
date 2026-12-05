@@ -19,7 +19,7 @@
  */
 
 // Maps (every map of the app: tactical map, wall maps, mini maps, SITAC). The sources themselves
-// are rows of `ob_map_source`, edited in Administration ▸ Configuration ▸ Localisation; `defaults`
+// are rows of `ob_map_source`, edited in Administration ▸ Options ▸ Localisation; `defaults`
 // seeds them on install. Sources with `cache` go through the server's caching proxy
 // (/maps/proxy/…): tiles, styles, fonts and icons are fetched once, then served from storage.
 

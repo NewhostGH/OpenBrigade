@@ -43,7 +43,7 @@ use Throwable;
  * Geocoding with OpenStreetMap Nominatim (replaces eBrigade's Google
  * geocoding in fonctions.php gelocalize()). Positions go to the legacy
  * geolocalisation table: TYPE E (activity), S (section), P (member home),
- * keyed by CODE. Off unless Administration ▸ Configuration ▸ Localisation
+ * keyed by CODE. Off unless Administration ▸ Options ▸ Localisation
  * enables it; only the address text is sent. Nominatim allows one request
  * per second: calls go through the queue (GeocodeAddress) and are spaced.
  */

@@ -15,7 +15,7 @@
     You should have received a copy of the GNU General Public License
     along with this program; if not, see <https://www.gnu.org/licenses/>.
 --}}
-{{-- Configuration ▸ Localisation: map sources, per type main first then fallbacks (MapSourceController). --}}
+{{-- Options ▸ Localisation: map sources, per type main first then fallbacks (MapSourceController). --}}
 <section class="ob-map-sources mt-4 pt-3 border-top" aria-labelledby="mapSourcesTitle">
     <h2 id="mapSourcesTitle" class="h6 mb-1"><i class="fas fa-map me-1" aria-hidden="true"></i>{{ __('admin.maps.title') }}</h2>
     <p class="text-muted mb-3" style="font-size:var(--font-size-sm);">{{ __('admin.maps.intro') }}</p>

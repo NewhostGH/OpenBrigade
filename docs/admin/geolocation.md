@@ -5,7 +5,7 @@ below. Positions come from addresses (geocoding) or from positions shared by mem
 
 ## Map sources
 
-Administration ▸ Configuration ▸ Localisation ▸ **Fonds de carte** (permission 14), table
+Administration ▸ Options ▸ Localisation ▸ **Fonds de carte** (permission 14), table
 `ob_map_source`, seeded from `config/maps.php` `defaults`.
 
 | Type               | Used by                                       | Formats                                         |
@@ -50,7 +50,7 @@ Administration ▸ Configuration ▸ Localisation ▸ **Fonds de carte** (permis
 
 ## Geocoding
 
-| Setting (Administration ▸ Configuration ▸ Localisation) | Default | Effect                                                                                |
+| Setting (Administration ▸ Options ▸ Localisation) | Default | Effect                                                                                |
 | ------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------- |
 | Géocodage des adresses                                  | off     | Sends the address text of activities, sections and members to OpenStreetMap Nominatim |
 | Géocodage : adresse de contact                          | empty   | E-mail passed to Nominatim, as its usage policy asks                                  |

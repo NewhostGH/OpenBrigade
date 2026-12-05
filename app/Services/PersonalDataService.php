@@ -43,7 +43,7 @@ use Illuminate\Support\Str;
 /**
  * GDPR tools: a member's data export (portability), anonymisation of
  * former members (erasure), and the retention purge of former members and
- * victim identities (Administration ▸ Configuration ▸ Technique, IDs 174-175).
+ * victim identities (Administration ▸ Options ▸ Technique, IDs 174-175).
  *
  * Anonymising keeps what the organisation must keep (participations,
  * competences, dues, expense notes, statistics) but removes every way to

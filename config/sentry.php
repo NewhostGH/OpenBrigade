@@ -29,10 +29,10 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
  *
  * GlitchTip is Sentry-API compatible, so the official sentry/sentry-laravel SDK
  * reports to it unchanged: paste the GlitchTip project DSN in Administration ▸
- * Journal d'activité ▸ Paramètres (setting `obs_sentry_dsn`).
+ * Monitoring ▸ Paramètres (setting `obs_sentry_dsn`).
  *
  * Reporting is gated at runtime by the `obs_error_tracking` setting
- * (Administration ▸ Journal d'activité ▸ Paramètres): when it is off, or no DSN
+ * (Administration ▸ Monitoring ▸ Paramètres): when it is off, or no DSN
  * is set, App\Providers\AppServiceProvider leaves the DSN empty so nothing is sent.
  */
 return [

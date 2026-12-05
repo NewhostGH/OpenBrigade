@@ -408,7 +408,7 @@ class ExpenseNoteService
         return $values['FS_CODE'];
     }
 
-    /** Administration ▸ Configuration: does a note need a second validation (legacy behaviour)? */
+    /** Administration ▸ Options: does a note need a second validation (legacy behaviour)? */
     public function doubleValidation(): bool
     {
         return app(GeneralSettingService::class)->int('notes_double_validation') === 1;

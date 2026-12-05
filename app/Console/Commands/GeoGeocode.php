@@ -41,7 +41,7 @@ class GeoGeocode extends Command
     public function handle(GeocodingService $geocoding): int
     {
         if (! $geocoding->enabled()) {
-            $this->error('Geocoding is off: enable it in Administration ▸ Configuration ▸ Localisation.');
+            $this->error('Geocoding is off: enable it in Administration ▸ Options ▸ Localisation.');
 
             return self::FAILURE;
         }

@@ -31,6 +31,6 @@ L.Icon.Default.mergeOptions({ iconRetinaUrl: markerIcon2x, iconUrl: markerIcon, 
 document.querySelectorAll('[data-mini-map]').forEach((el) => {
     const point = [Number(el.dataset.lat), Number(el.dataset.lng)];
     const map = L.map(el, { scrollWheelZoom: false }).setView(point, 15);
-    leafletBase(L, map); // map sources of Configuration ▸ Localisation
+    leafletBase(L, map); // map sources of Options ▸ Localisation
     L.marker(point).addTo(map);
 });

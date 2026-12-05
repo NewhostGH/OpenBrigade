@@ -270,7 +270,7 @@
             </div>
 
             @if ($plugins->hasPages())
-                {{-- Same footer treatment as the Journal d'activité tables --}}
+                {{-- Same footer treatment as the Monitoring tables --}}
                 <div class="ob-plugins-pagination d-flex justify-content-between align-items-center px-3 pb-3">
                     <span class="text-muted" style="font-size:var(--font-size-xs);">
                         {{ trans_choice('admin.plugins.count', $plugins->total(), ['count' => $plugins->total()]) }}

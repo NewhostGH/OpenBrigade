@@ -16,7 +16,7 @@
     along with this program; if not, see <https://www.gnu.org/licenses/>.
 --}}
 {{--
-    ob-map-sources: the map sources (Configuration ▸ Localisation) as JSON for the map scripts,
+    ob-map-sources: the map sources (Options ▸ Localisation) as JSON for the map scripts,
     once per page (js/ob-map-sources.js reads it). Put it next to any map.
 --}}
 @once
