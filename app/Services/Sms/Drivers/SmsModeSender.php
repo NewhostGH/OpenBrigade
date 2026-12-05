@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\Log;
 
 /**
  * smsmode© driver: sends through the smsmode REST API (api key auth).
- * Configure SMSMODE_API_KEY (stored as the SMS password); the optional
+ * The API key is the SMS password (Administration ▸ Notifications); the optional
  * sender id falls back to the message's `from`. See docs/admin/sms.md.
  *
  * This is the modern REST API, not the legacy HTTP 1.6 pseudo/pass endpoint

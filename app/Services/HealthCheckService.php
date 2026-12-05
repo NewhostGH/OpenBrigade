@@ -318,7 +318,7 @@ class HealthCheckService
     private function version(): string
     {
         $name = config('app.name', 'OpenBrigade');
-        $version = config('app.version');
+        $version = config('brigade.version');
 
         return $version ? "{$name} {$version}" : $name;
     }

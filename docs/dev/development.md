@@ -18,12 +18,12 @@ database, auth, seeding, frontend assets, quality tooling. See
 Requires [Docker](https://docs.docker.com/get-docker/) and Docker Compose.
 
 ```bash
-cp .env.example.dev .env    # adjust credentials if needed
+cp .env.example .env    # then the development values listed at its top
 docker compose --profile dev up -d
 ```
 
 The stack is split into nested Compose **profiles**: pass `--profile` (or set
-`COMPOSE_PROFILES` in `.env`, which `.env.example.dev` defaults to `dev`). With
+`COMPOSE_PROFILES` in `.env`: `dev` for development). With
 no profile, `docker compose up` starts nothing.
 
 | Profile   | Services                                       |
@@ -31,14 +31,14 @@ no profile, `docker compose up` starts nothing.
 | `app`     | app only                                       |
 | `minimal` | app + db                                       |
 | `full`    | app + db + clamav + GlitchTip (error tracking) |
-| `dev`     | full + DBGate                                  |
+| `dev`     | full + Mailpit + DBGate                        |
 
-| Service                         | URL / port              | Notes                                         |
-| ------------------------------- | ----------------------- | --------------------------------------------- |
-| Application (`openbrigade_app`) | <http://localhost:8080> | `APP_PORT`, Apache → port 80                  |
-| Database (`openbrigade_db`)     | `localhost:3306`        | MariaDB 11.4, `DB_PORT_EXTERNAL`: `minimal`+ |
-| GlitchTip (`..._glitchtip_web`) | <http://localhost:8000> | Error tracking, `GLITCHTIP_PORT`: `full`+    |
-| DBGate (`openbrigade_dbgate`)   | <http://localhost:8888> | Web DB browser, `DBGATE_PORT`: `dev` only    |
+| Service                         | URL / port              | Notes                                           |
+| ------------------------------- | ----------------------- | ----------------------------------------------- |
+| Application (`openbrigade_app`) | <http://localhost:8080> | `OB_APP_PORT`, Apache → port 80                 |
+| Database (`openbrigade_db`)     | `localhost:3306`        | MariaDB 11.4, `OB_DB_PORT_EXTERNAL`: `minimal`+ |
+| GlitchTip (`..._glitchtip_web`) | <http://localhost:8000> | Error tracking, `OB_GLITCHTIP_PORT`: `full`+    |
+| DBGate (`openbrigade_dbgate`)   | <http://localhost:8888> | Web DB browser, `OB_DBGATE_PORT`: `dev` only    |
 
 After the containers are up, run migrations and seed development data:
 
@@ -63,7 +63,7 @@ volume).
 ```bash
 composer install
 composer pdf-fonts   # once: generates the PDF fonts (needs network; Docker builds do it)
-cp .env.example.dev .env
+cp .env.example .env
 php artisan key:generate
 php artisan migrate --seed
 npm install
@@ -100,10 +100,10 @@ Authentication reads the **legacy `pompier` table directly**: no separate
 `users` table. The Laravel `User` model maps to `pompier`, so existing legacy
 accounts log in unchanged.
 
-| Concern             | Location                                                                                 |
-| ------------------- | ---------------------------------------------------------------------------------------- |
-| Auth provider model | `config/auth.php` → `App\Models\User`                                                    |
-| Table mapping       | `app/Models/User.php` → `protected $table = 'pompier'`                                   |
+| Concern             | Location                                                                                |
+| ------------------- | --------------------------------------------------------------------------------------- |
+| Auth provider model | `config/auth.php` → `App\Models\User`                                                   |
+| Table mapping       | `app/Models/User.php` → `protected $table = 'pompier'`                                  |
 | Login logic         | `app/Services/Auth/AuthService.php`: by `P_EMAIL` or `P_CODE`, requires `P_FIN IS NULL` |
 
 Password checking accepts **both** legacy MD5 hashes and modern `password_hash()`
@@ -195,9 +195,9 @@ bottom of `app.css`.
 | File                                                                                           | What goes there                                                        |
 | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `app.css`                                                                                      | Import hub only                                                        |
-| `variables.css`                                                                                | Design tokens (`--ob-*`, `--font-size-*`, `--motion-*`)  |
+| `variables.css`                                                                                | Design tokens (`--ob-*`, `--font-size-*`, `--motion-*`)                |
 | `base.css`                                                                                     | `body`, resets, global utilities                                       |
-| `ob-motion.css`                                                                                | Motion system: Bootstrap timings, enter animations, reduced motion    |
+| `ob-motion.css`                                                                                | Motion system: Bootstrap timings, enter animations, reduced motion     |
 | `ob-card.css`                                                                                  | `<x-ob-card>` / `ob-widget-card`                                       |
 | `ob-pagebar.css` / `ob-forms.css` / `ob-objects.css`                                           | Page bar and segmented tabs; fieldset and note; desk objects           |
 | `ob-navbar.css` / `ob-sidebar.css` / `ob-window.css`                                           | Shell: navbar, sidebar, rail, content offset (`.ob-content`), windows  |

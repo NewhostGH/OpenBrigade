@@ -11,7 +11,7 @@ is in [versioning.md](../dev/versioning.md). Environment setup is in
 - [ ] The release was deployed to **staging** first and checked there
       (same steps as below, same tag).
 - [ ] `CHANGELOG.md` was read for `Removed`, `BREAKING CHANGE` and new env vars;
-      new keys are added to the target `.env` (compare with `.env.example.prod`).
+      new keys are added to the target `.env` (compare with `.env.example`).
 - [ ] A maintenance window is announced if the release has slow migrations.
 
 ## 2. Deploy
@@ -31,7 +31,7 @@ with `docker compose exec app`.
 |     |                        | Manual: `php artisan migrate --force`                                                |
 | 7   | Rebuild caches         | `php artisan optimize:clear && php artisan optimize`                                 |
 | 8   | Restart workers        | Docker: done by step 5. Manual: `php artisan queue:restart`                          |
-| 9   | Verify                 | `RELEASE_EXPECTED_VERSION=X.Y.Z php artisan ob:release:verify --strict`              |
+| 9   | Verify                 | `OB_RELEASE_EXPECTED_VERSION=X.Y.Z php artisan ob:release:verify --strict`              |
 | 10  | Open the app           | `php artisan ob:maintenance:set off`                                                     |
 
 If step 9 fails, do **not** run step 10: fix forward or roll back (§4).

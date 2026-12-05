@@ -30,8 +30,8 @@ return [
     |
     */
 
-    'disk' => env('BACKUP_DISK', 'local'),
-    'path' => env('BACKUP_PATH', 'backups'),
+    'disk' => env('OB_BACKUP_DISK', 'local'),
+    'path' => 'backups',
 
     /*
     |--------------------------------------------------------------------------
@@ -42,7 +42,7 @@ return [
     |
     */
 
-    'keep' => env('BACKUP_KEEP', 30),
+    'keep' => 30,
 
     /*
     |--------------------------------------------------------------------------
@@ -59,10 +59,10 @@ return [
     |
     */
 
-    'include_files' => (bool) env('BACKUP_INCLUDE_FILES', true),
+    'include_files' => true,
 
     // Root of the stored-files tree included in the archive.
-    'files_path' => env('BACKUP_FILES_PATH', storage_path('app')),
+    'files_path' => storage_path('app'),
 
     /*
     |--------------------------------------------------------------------------
@@ -76,9 +76,9 @@ return [
     |
     */
 
-    'offsite_disk' => env('BACKUP_OFFSITE_DISK') ?: null,
+    'offsite_disk' => env('OB_BACKUP_OFFSITE_DISK') ?: null,
 
-    'offsite_path' => env('BACKUP_OFFSITE_PATH', 'backups'),
+    'offsite_path' => 'backups',
 
     /*
     |--------------------------------------------------------------------------
@@ -91,9 +91,9 @@ return [
     |
     */
 
-    'restore_drill' => (bool) env('BACKUP_RESTORE_DRILL', true),
+    'restore_drill' => true,
 
     // Scratch database used by the restore drill (created and dropped each run).
-    'drill_database' => env('BACKUP_DRILL_DATABASE', 'openbrigade_restore_drill'),
+    'drill_database' => 'openbrigade_restore_drill',
 
 ];

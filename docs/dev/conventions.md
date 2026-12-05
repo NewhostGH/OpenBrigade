@@ -136,7 +136,7 @@ module to catch it; fix by reverting just the variable name.
   `download()`); a list export is `TableExportService::toPdf()` on the same flat columns
   (controller: add a `pdf` branch and a route next to xls/csv, pass `:export-pdf-url`).
   Fonts are generated once (`composer pdf-fonts`, built into the Docker image) into
-  `vendor/tecnickcom/tc-lib-pdf-font/target/fonts` (`config/pdf.php`, `PDF_FONTS_PATH`).
+  `vendor/tecnickcom/tc-lib-pdf-font/target/fonts` (`config/pdf.php`).
 - **iCal** exports **MUST** use `App\Services\ICalExportService` (`toResponse()`).
   Never instantiate `Sabre\VObject` directly.
 - Export column definitions follow the flat `[[label, getter], …]` format understood

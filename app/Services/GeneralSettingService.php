@@ -78,7 +78,7 @@ class GeneralSettingService
 
     /**
      * Installed application version (configuration row 1: the SSOT, stamped
-     * by the release migrations; '' → keep the APP_VERSION default).
+     * by the release migrations; '' → keep the VERSION file default).
      */
     public function appVersion(): string
     {

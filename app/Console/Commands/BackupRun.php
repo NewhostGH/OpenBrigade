@@ -32,7 +32,7 @@ class BackupRun extends Command
 {
     protected $signature = 'ob:backup:run';
 
-    protected $description = 'Create a backup now (database, plus files when BACKUP_INCLUDE_FILES)';
+    protected $description = 'Create a backup now (database and stored files)';
 
     public function handle(BackupService $backups): int
     {

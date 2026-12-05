@@ -21,9 +21,7 @@ stay in the OpenBrigade database.
 4. A successful bind means the password is correct; the rest of the login
    flow (lockout checks, TOTP, session creation) continues as normal.
 
-With no domain configured in the database, `LdapAuthService` falls back to a
-single legacy connection defined by `LDAP_*` env vars (see
-[Legacy .env fallback](#legacy-env-fallback)).
+With no enabled domain, LDAP is off and the local password hashes are used.
 
 ---
 
@@ -50,65 +48,18 @@ Each domain has: `name`, `enabled`, `priority`, `host`, `port`, `base_dn`,
 
 ---
 
-## Legacy .env fallback
-
-Used only when no row exists in `ldap_domains`. All settings live in `.env`;
-see `config/ldap.php`.
-
-### Required variables
-
-```env
-LDAP_ENABLED=true
-LDAP_HOST=ldap.example.com
-LDAP_BASE_DN=dc=example,dc=com
-LDAP_USERNAME=cn=svc-openbrigade,ou=services,dc=example,dc=com
-LDAP_PASSWORD=<service-account-password>
-```
-
-### Optional variables
-
-```env
-# Port (default 389, use 636 for LDAPS)
-LDAP_PORT=389
-
-# Use TLS (LDAPS on port 636)
-LDAP_TLS=false
-
-# Use STARTTLS (upgrades plain connection, requires server support)
-LDAP_STARTTLS=false
-
-# Connection timeout in seconds
-LDAP_TIMEOUT=5
-
-# Auth method: 'bind' (default) or 'upn' (Active Directory)
-LDAP_AUTH_METHOD=bind
-
-# Search filter for 'bind' method. {login} is replaced with the submitted login.
-LDAP_USER_FILTER=(&(objectClass=person)(|(uid={login})(mail={login})))
-
-# UPN suffix for 'upn' method (Active Directory).
-# The bind DN will be: {login}@corp.example.com
-LDAP_UPN_SUFFIX=@corp.example.com
-
-# Log all LDAP operations to the app log (useful for debugging)
-LDAP_LOGGING=false
-```
-
----
-
 ## Authentication methods
 
 - **`bind`** (default, OpenLDAP/FreeIPA/generic): the service account
-  (`LDAP_USERNAME`/`LDAP_PASSWORD`, or the domain's) searches for the user's
+  (the domain's username and password) searches for the user's
   DN, then binds as that user. The filter must match exactly one entry per
   login; default tries `uid` and `mail`:
   `(&(objectClass=person)(|(uid={login})(mail={login})))`. For Active
   Directory:
-  `LDAP_USER_FILTER=(&(objectClass=user)(|(sAMAccountName={login})(userPrincipalName={login})))`
+  `(&(objectClass=user)(|(sAMAccountName={login})(userPrincipalName={login})))`
 - **`upn`** (Active Directory, no search needed): builds the bind DN as
   `{login}{upn_suffix}`; service-account credentials are only used for the
-  test-connection button. `LDAP_AUTH_METHOD=upn`,
-  `LDAP_UPN_SUFFIX=@corp.example.com`.
+  test-connection button. Example suffix: `@corp.example.com`.
 
 ---
 
@@ -117,11 +68,11 @@ LDAP_LOGGING=false
 Production deployments **must** use TLS or STARTTLS. LDAP over plain TCP
 exposes passwords in transit.
 
-| Option   | Env                                   | Notes                                           |
-| -------- | -------------------------------------- | ------------------------------------------------ |
-| LDAPS    | `LDAP_TLS=true`, `LDAP_PORT=636`       | Wraps the entire connection in TLS. Recommended. |
-| STARTTLS | `LDAP_STARTTLS=true`, `LDAP_PORT=389`  | Upgrades after connection. Check server support. |
-| None     | (default)                              | Suitable only for local dev / localhost.         |
+| Option   | Domain settings       | Notes                                            |
+| -------- | --------------------- | ------------------------------------------------ |
+| LDAPS    | TLS on, port 636      | Wraps the entire connection in TLS. Recommended. |
+| STARTTLS | STARTTLS on, port 389 | Upgrades after connection. Check server support. |
+| None     | both off              | Suitable only for local dev / localhost.         |
 
 ---
 
@@ -163,18 +114,10 @@ volumes:
   ldap_data:
 ```
 
-Corresponding `.env` (development only):
-
-```env
-LDAP_ENABLED=true
-LDAP_HOST=ldap                # Docker service name, resolved inside the network
-LDAP_PORT=1389
-LDAP_BASE_DN=dc=local,dc=com
-LDAP_USERNAME=cn=admin,dc=local,dc=com
-LDAP_PASSWORD=dev-secret
-LDAP_USER_FILTER=(&(objectClass=inetOrgPerson)(uid={login}))
-LDAP_LOGGING=true
-```
+Then add a domain in Administration → Sécurité → Authentification: host
+`ldap` (the Docker service name), port `1389`, base DN `dc=local,dc=com`, service
+account `cn=admin,dc=local,dc=com` / `dev-secret`, user filter
+`(&(objectClass=inetOrgPerson)(uid={login}))`.
 
 The Bitnami image creates users in `ou=users,dc=local,dc=com`
 (`inetOrgPerson`, `uid` = username). The login (`P_CODE`) in `pompier` must

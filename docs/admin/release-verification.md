@@ -27,7 +27,7 @@ individual one (`skipped` never worsens it), same vocabulary as
 | `infrastructure` | Any backing service the `/health` endpoint probes is down (DB, cache, storage, queue, mail) |
 | `migrations`     | Migrations on disk have not been applied: code and schema are out of sync                   |
 | `assets`         | The built Vite manifest is missing: `npm run build` never ran for this release              |
-| `configuration`  | `APP_KEY` missing, or `APP_DEBUG` on / `APP_ENV` wrong in production                         |
+| `configuration`  | `APP_KEY` missing, or `APP_DEBUG` on / `APP_ENV` wrong in production                        |
 | `version`        | The expected release version does not match the installed-version SSOT (see below)          |
 | `routes`         | A critical named route (`login`, `health`, `dashboard`) is not registered                   |
 
@@ -36,27 +36,27 @@ and the live health panel never disagree.
 
 ## Configuration
 
-Everything is in [`config/release.php`](../../config/release.php), driven by
-environment variables (see `.env.example.prod`):
+[`config/release.php`](../../config/release.php) reads two variables of `.env`:
 
-| Env var                        | Default                      | Purpose                                                          |
-| ------------------------------ | ---------------------------- | --------------------------------------------------------------- |
-| `RELEASE_VERIFY_STRICT`        | `false`                      | Treat `degraded` as a failure (same as `--strict`)              |
-| `RELEASE_EXPECTED_VERSION`     | *(empty → skip)*             | Assert the deployed version, set it to the tag being released    |
-| `RELEASE_VERIFY_WEBHOOK_URL`   | *(empty → skip)*             | POST the report here after every run (deploy tracker or uptime)   |
-| `RELEASE_VERIFY_WEBHOOK_TIMEOUT` | `5`                        | Webhook timeout in seconds                                       |
+| Env var                       | Default          | Purpose                                                         |
+| ----------------------------- | ---------------- | --------------------------------------------------------------- |
+| `OB_RELEASE_EXPECTED_VERSION` | *(empty → skip)* | Assert the deployed version, set it to the tag being released   |
+| `OB_RELEASE_WEBHOOK_URL`      | *(empty → skip)* | POST the report here after every run (deploy tracker or uptime) |
+
+`degraded` checks count as a failure only with `--strict`; the webhook times out
+after 5 seconds.
 
 ### Version assertion (SSOT)
 
 The deployed version is the **installed-version SSOT**: `configuration` row 1,
 surfaced as `config('brigade.version')`, stamped by the release migrations.
-Set `RELEASE_EXPECTED_VERSION` to the tag being released; verification fails
+Set `OB_RELEASE_EXPECTED_VERSION` to the tag being released; verification fails
 if the running app reports a different version, catching a half-applied
 deploy (code shipped, migrations didn't).
 
 ## Monitoring hook
 
-When `RELEASE_VERIFY_WEBHOOK_URL` is set, the report is POSTed after every run
+When `OB_RELEASE_WEBHOOK_URL` is set, the report is POSTed after every run
 as `{event: "release.verified", status, version, timestamp, checks}`.
 Best-effort: a failed/unreachable webhook is logged but never changes the exit
 code.

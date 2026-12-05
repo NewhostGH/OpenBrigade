@@ -10,18 +10,16 @@ retention, and a periodic **restore drill**. UI: **Administration ▸ Maintenanc
 
 ## Where backups are stored
 
-Backups are written through a Laravel filesystem disk, configured in
-`config/backup.php`:
+Backups are written through a Laravel filesystem disk (`config/backup.php`):
 
-| Setting           | `.env` variable          | Default                     | Meaning                                                |
-| ----------------- | ------------------------ | --------------------------- | ------------------------------------------------------ |
-| `disk`            | `BACKUP_DISK`            | `local`                     | Filesystem disk backups are written to                 |
-| `path`            | `BACKUP_PATH`            | `backups`                   | Directory on that disk                                 |
-| `keep`            | `BACKUP_KEEP`            | `30`                        | Files to keep; older ones are pruned after each backup |
-| `include_files`   | `BACKUP_INCLUDE_FILES`   | `true`                      | Bundle all stored files into the archive (see below)   |
-| `offsite_disk`    | `BACKUP_OFFSITE_DISK`    | *(none)*                    | Second disk each backup is copied to (e.g. `s3`)       |
-| `restore_drill`   | `BACKUP_RESTORE_DRILL`   | `true`                      | Enable the weekly restore-drill schedule               |
-| `drill_database`  | `BACKUP_DRILL_DATABASE`  | `openbrigade_restore_drill` | Scratch DB the drill restores into                     |
+| Setting          | Set by                                    | Default                     | Meaning                                          |
+| ---------------- | ----------------------------------------- | --------------------------- | ------------------------------------------------ |
+| `disk`           | `OB_BACKUP_DISK` in `.env`                | `local`                     | Filesystem disk backups are written to           |
+| `offsite_disk`   | `OB_BACKUP_OFFSITE_DISK` in `.env`        | *(none)*                    | Second disk each backup is copied to (e.g. `s3`) |
+| retention        | Administration ▸ Maintenance ▸ Sauvegarde | `30`                        | Backups kept; older ones are pruned              |
+| `path`           | `config/backup.php`                       | `backups`                   | Directory on that disk                           |
+| `include_files`  | `config/backup.php`                       | `true`                      | Bundle all stored files into the archive         |
+| `drill_database` | `config/backup.php`                       | `openbrigade_restore_drill` | Scratch DB the weekly restore drill uses         |
 
 With defaults, backups land in `storage/app/backups/` (via the `local` disk,
 which roots at `storage/app/private`).
@@ -42,9 +40,6 @@ which roots at `storage/app/private`).
 
 Database restore auto-detects `.zip` vs `.sql`; files restore by extracting the
 archive over the project root (see Restore).
-
-> Retention can also be set in the UI (`ob_backup_settings`); it takes
-> precedence over `BACKUP_KEEP`.
 
 ---
 
@@ -83,13 +78,13 @@ php artisan ob:backup:run-scheduled
 
 ### Off-site mirror
 
-Set `BACKUP_OFFSITE_DISK` to a configured disk (typically `s3`) and each
+Set `OB_BACKUP_OFFSITE_DISK` to a configured disk (typically `s3`) and each
 backup is copied there immediately (fill the `AWS_*` block in `.env`). A copy
 failure is logged as a warning and never voids the local backup.
 
 ### Restore drill
 
-When `BACKUP_RESTORE_DRILL=true`, the scheduler runs `ob:backup:restore-drill`
+The scheduler runs `ob:backup:restore-drill`
 weekly (Mondays 04:00): restores the **latest** backup into a scratch database
 (`drill_database`), asserts it loads, then drops it (never touching the live
 database). Logged to the observability log. Run it on demand:
@@ -99,15 +94,16 @@ php artisan ob:backup:restore-drill
 ```
 
 > **DB privileges:** the drill needs the application DB user to hold
-> `CREATE`/`DROP` on the scratch database. Grant it once:
+> `CREATE`/`DROP` on the scratch database. Docker grants it when the database
+> volume is first created (`docker/db-init/`); on a manual install, grant it once:
 >
 > ```sql
 > GRANT ALL PRIVILEGES ON `openbrigade_restore_drill`.* TO 'openbrigade'@'%';
 > FLUSH PRIVILEGES;
 > ```
 >
-> If the user cannot create databases, set `BACKUP_RESTORE_DRILL=false` and run
-> the drill manually against a maintenance connection instead.
+> Without it, the drill fails and logs the error; the backups themselves are not
+> affected.
 
 ---
 
@@ -147,7 +143,7 @@ php artisan optimize:clear
 ## Operational notes
 
 - Keep backups **off the app server** for disaster recovery: set
-  `BACKUP_OFFSITE_DISK=s3` so every backup is mirrored automatically.
+  `OB_BACKUP_OFFSITE_DISK=s3` so every backup is mirrored automatically.
 - The **restore drill** tests a restore for you weekly, but review its log and
   still rehearse a full recovery periodically; an untested backup is not a backup.
 - Backups contain personal data (and, with files bundled, member photos and

@@ -25,11 +25,8 @@ that names and compares them; nothing else should re-derive them.
 
 On a correctly released instance all three agree. **code** is the SSOT for the
 source; **installed** is the SSOT for a running instance and overlays
-`config('brigade.version')` / `config('app.version')` at boot (see
+`config('brigade.version')` at boot (see
 `GeneralSettingService::appVersion()`, `AppServiceProvider::configureAppIdentity()`).
-
-`APP_VERSION` in `.env` overrides the code version when set: a deploy-time
-escape hatch only; the `VERSION` file is the committed source of truth.
 
 ### Drift
 

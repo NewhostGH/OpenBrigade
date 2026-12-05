@@ -32,8 +32,7 @@ use LdapRecord\LdapRecordException;
  * Delegates password verification to one or more LDAP directories.
  *
  * Domains are configured via the admin UI (ldap_domains table) and tried in
- * priority order. Falls back to the legacy .env-based connection when no DB
- * domains exist and LDAP_ENABLED=true.
+ * priority order.
  *
  * For each domain, two auth methods are supported:
  *   bind: search for the user DN via the service account, then bind as that
@@ -49,11 +48,7 @@ class LdapAuthService
 {
     public function isEnabled(): bool
     {
-        if (LdapDomain::where('enabled', true)->exists()) {
-            return true;
-        }
-
-        return (bool) config('ldap.enabled', false);
+        return LdapDomain::where('enabled', true)->exists();
     }
 
     /**
@@ -64,15 +59,6 @@ class LdapAuthService
     public function authenticate(string $login, string $password, ?User $user = null): bool
     {
         $domains = LdapDomain::where('enabled', true)->orderBy('priority')->get();
-
-        if ($domains->isEmpty()) {
-            // Legacy fallback: single .env-based domain.
-            if (! config('ldap.enabled')) {
-                return false;
-            }
-
-            return $this->authenticateOnLegacy($login, $password);
-        }
 
         foreach ($domains as $domain) {
             if ($this->authenticateOnDomain($domain, $login, $password, $user)) {
@@ -92,22 +78,6 @@ class LdapAuthService
         try {
             $conn = $this->registerConnection($domain);
             $conn->connect();
-
-            return null;
-        } catch (LdapRecordException $e) {
-            return $e->getMessage();
-        } catch (\Throwable $e) {
-            return 'Erreur inattendue : '.$e->getMessage();
-        }
-    }
-
-    /**
-     * Test the legacy .env-based connection.
-     */
-    public function testConnection(): ?string
-    {
-        try {
-            Container::getDefaultConnection()->connect();
 
             return null;
         } catch (LdapRecordException $e) {
@@ -336,44 +306,5 @@ class LdapAuthService
         }
 
         return Container::getConnection($name);
-    }
-
-    private function authenticateOnLegacy(string $login, string $password): bool
-    {
-        try {
-            return config('ldap.auth_method') === 'upn'
-                ? $this->legacyUpn($login, $password)
-                : $this->legacyBind($login, $password);
-        } catch (LdapRecordException $e) {
-            logger()->warning('[LDAP] legacy auth failed', ['login' => $login, 'error' => $e->getMessage()]);
-
-            return false;
-        }
-    }
-
-    private function legacyBind(string $login, string $password): bool
-    {
-        $conn = Container::getDefaultConnection();
-        $rawFilter = config('ldap.user_filter', '(&(objectClass=person)(|(uid={login})(mail={login})))');
-        $filter = str_replace('{login}', ldap_escape($login, '', LDAP_ESCAPE_FILTER), $rawFilter);
-
-        $results = $conn->query()->rawFilter($filter)->setDn(config('ldap.connections.default.base_dn', ''))->select(['dn'])->get();
-        if (empty($results)) {
-            return false;
-        }
-
-        $userDn = $results[0]['dn'] ?? null;
-        if (! is_string($userDn) || $userDn === '') {
-            return false;
-        }
-
-        return $conn->auth()->attempt($userDn, $password);
-    }
-
-    private function legacyUpn(string $login, string $password): bool
-    {
-        $bindDn = $login.(string) config('ldap.upn_suffix', '');
-
-        return Container::getDefaultConnection()->auth()->attempt($bindDn, $password);
     }
 }

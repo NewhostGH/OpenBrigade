@@ -31,7 +31,7 @@
 ```bash
 git clone https://github.com/NewHostGH/OpenBrigade.git
 cd OpenBrigade
-cp .env.example.prod .env   # edit credentials as needed
+cp .env.example .env   # fill in every CHANGE_ME
 docker compose --profile minimal up -d   # app + db; use --profile full for clamav + error tracking
 ```
 

@@ -31,7 +31,7 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'default' => env('LOG_CHANNEL', 'stack'),
+    'default' => 'stack',
 
     /*
     |--------------------------------------------------------------------------
@@ -39,7 +39,7 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'deprecations' => env('LOG_DEPRECATIONS_CHANNEL', 'null'),
+    'deprecations' => 'null',
 
     /*
     |--------------------------------------------------------------------------
@@ -86,8 +86,8 @@ return [
 
         'slack' => [
             'driver' => 'slack',
-            'url' => env('LOG_SLACK_WEBHOOK_URL'),
-            'username' => env('LOG_SLACK_USERNAME', 'OpenBrigade Log'),
+            'url' => null,
+            'username' => 'OpenBrigade Log',
             'emoji' => ':boom:',
             'level' => env('LOG_LEVEL', 'critical'),
             'replace_placeholders' => true,
@@ -98,8 +98,8 @@ return [
             'level' => env('LOG_LEVEL', 'debug'),
             'handler' => SyslogUdpHandler::class,
             'handler_with' => [
-                'host' => env('PAPERTRAIL_URL'),
-                'port' => env('PAPERTRAIL_PORT'),
+                'host' => null,
+                'port' => null,
                 'facility' => LOG_USER,
                 'facility_names' => true,
             ],
@@ -110,7 +110,7 @@ return [
             'driver' => 'monolog',
             'level' => env('LOG_LEVEL', 'debug'),
             'handler' => StreamHandler::class,
-            'formatter' => env('LOG_STDERR_FORMATTER'),
+            'formatter' => null,
             'with' => [
                 'stream' => 'php://stderr',
             ],

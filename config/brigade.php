@@ -33,25 +33,22 @@ return [
 
     /*
      * Code version: the single source of truth is the root VERSION file
-     * (kept in sync with CHANGELOG.md; see docs/dev/versioning.md). APP_VERSION
-     * overrides it when set; '5.5' is the last-resort fallback if the file is
-     * unreadable. This is the *code* version; the *installed* version (what the
+     * (kept in sync with CHANGELOG.md; see docs/dev/versioning.md). This is the *code* version; the *installed* version (what the
      * DB has been migrated to) lives in configuration row `version` and overlays
      * this at boot: see App\Services\GeneralSettingService::appVersion().
      */
-    'version' => env('APP_VERSION')
-        ?: (trim((string) @file_get_contents(dirname(__DIR__).'/VERSION')) ?: '5.5'),
+    'version' => trim((string) @file_get_contents(dirname(__DIR__).'/VERSION')),
 
     /*
      * Maximum file upload size in megabytes.
      * Must align with upload_max_filesize / post_max_size in php.ini.
      */
-    'max_upload_mb' => (int) env('MAX_UPLOAD_MB', 20),
+    'max_upload_mb' => 20,
 
     /*
      * Maximum rows returned in list/table views.
      */
-    'max_list_rows' => (int) env('MAX_LIST_ROWS', 500),
+    'max_list_rows' => 500,
 
     /*
      * Geolocation map defaults (Leaflet).
@@ -70,7 +67,7 @@ return [
      * "Aider à améliorer" setting (configuration row 80) is enabled.
      * The payload is strictly anonymous: see ob:telemetry:ping.
      */
-    'telemetry_url' => env('OB_TELEMETRY_URL', 'https://telemetry.openbrigade.fr'),
+    'telemetry_url' => 'https://telemetry.openbrigade.fr',
 
     /*
      * Available organisation type pre-configurations.

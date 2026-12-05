@@ -32,7 +32,7 @@ the application stores.
 
 - **Encryption at rest** of individual columns is not applied: until the legacy cutover the
   eBrigade schema is shared. Use disk or database encryption (LUKS, MariaDB data-at-rest
-  encryption) and encrypted backups (`BACKUP_OFFSITE_DISK`, see
+  encryption) and encrypted backups (`OB_BACKUP_OFFSITE_DISK`, see
   [backup-and-restore.md](backup-and-restore.md)).
 - The legal bases, information notice, DPO contact and breach procedure belong to the
   organisation.

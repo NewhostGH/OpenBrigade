@@ -295,7 +295,7 @@ class AppServiceProvider extends ServiceProvider
             $general = app(GeneralSettingService::class);
 
             // Installed version (row 1) is the SSOT, stamped by the release
-            // migrations; APP_VERSION is only the DB-less fallback.
+            // migrations; the VERSION file is only the DB-less fallback.
             if (($version = $general->appVersion()) !== '') {
                 Config::set('brigade.version', $version);
                 Config::set('app.version', $version);
@@ -376,9 +376,8 @@ class AppServiceProvider extends ServiceProvider
      * Resolve the effective Sentry/GlitchTip DSN from the admin settings.
      *
      * Error tracking is opt-in: report only when the `obs_error_tracking` toggle
-     * is on AND a DSN is set. The DSN is an admin setting (`obs_sentry_dsn`), with
-     * the `SENTRY_LARAVEL_DSN` env (config/sentry.php) as a fallback for existing
-     * deployments. When disabled, the DSN is cleared so Sentry stays silent.
+     * is on AND a DSN is set. The DSN is an admin setting (`obs_sentry_dsn`).
+     * When disabled, the DSN stays empty so Sentry stays silent.
      *
      * Must run in register(): see the call site for why.
      */
@@ -387,7 +386,7 @@ class AppServiceProvider extends ServiceProvider
         try {
             $obs = $this->app->make(LoggingSettingService::class);
 
-            $dsn = $obs->string('obs_sentry_dsn') ?: (string) config('sentry.dsn');
+            $dsn = $obs->string('obs_sentry_dsn');
 
             Config::set('sentry.dsn', $obs->bool('obs_error_tracking') && $dsn !== '' ? $dsn : null);
 
