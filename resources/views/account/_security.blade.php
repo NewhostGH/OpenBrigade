@@ -271,6 +271,7 @@ $policyJs = [
 <script>
 (function () {
     const policy = @json($policyJs);
+    const text = @json(__('account.strength'));
 
     const input   = document.getElementById('new1');
     const meter   = document.getElementById('pw-meter');
@@ -296,25 +297,25 @@ $policyJs = [
 
         if (policy.minLength > 0) {
             items.push({
-                label: `Au moins ${policy.minLength} caractère${policy.minLength > 1 ? 's' : ''}`,
+                label: (policy.minLength > 1 ? text.minLengthMany : text.minLengthOne).replace(':n', policy.minLength),
                 pass: pw.length >= policy.minLength,
             });
         }
         if (policy.requireUppercase) {
-            items.push({ label: 'Au moins une majuscule', pass: /[A-Z]/.test(pw) });
+            items.push({ label: text.uppercase, pass: /[A-Z]/.test(pw) });
         }
         if (policy.requireLowercase) {
-            items.push({ label: 'Au moins une minuscule', pass: /[a-z]/.test(pw) });
+            items.push({ label: text.lowercase, pass: /[a-z]/.test(pw) });
         }
         if (policy.requireDigits) {
-            items.push({ label: 'Au moins un chiffre', pass: /[0-9]/.test(pw) });
+            items.push({ label: text.digit, pass: /[0-9]/.test(pw) });
         }
         if (policy.requireSpecial) {
-            items.push({ label: 'Au moins un caractère spécial', pass: /[\W_]/.test(pw) });
+            items.push({ label: text.special, pass: /[\W_]/.test(pw) });
         }
         if (policy.blocklist) {
             const trivial = /^(.)\1+$/.test(pw) || isConsecutive(lower);
-            items.push({ label: 'Pas de séquence triviale', pass: pw.length > 0 && !trivial });
+            items.push({ label: text.trivial, pass: pw.length > 0 && !trivial });
         }
 
         return items;
@@ -322,10 +323,10 @@ $policyJs = [
 
     const levels = [
         null,
-        { label: 'Très faible', color: '#dc3545' },
-        { label: 'Faible',      color: '#fd7e14' },
-        { label: 'Moyen',       color: '#ffc107' },
-        { label: 'Fort',        color: '#198754' },
+        { label: text.veryWeak, color: 'var(--ob-red-ink)' },
+        { label: text.weak,     color: 'var(--ob-red-ink)' },
+        { label: text.medium,   color: 'var(--ob-warn-ink)' },
+        { label: text.strong,   color: 'var(--ob-ok-ink)' },
     ];
 
     function computeLevel(pw, criteria) {
@@ -355,7 +356,7 @@ $policyJs = [
         // Bar
         const pct = level * 25;
         bar.style.width = pct + '%';
-        bar.style.backgroundColor = levels[level]?.color ?? '#ccc';
+        bar.style.backgroundColor = levels[level]?.color ?? 'var(--ob-divider)';
 
         // Label
         label.textContent = levels[level]?.label ?? '';

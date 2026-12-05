@@ -48,8 +48,6 @@
                 'label' => $label,
                 'icon' => $icon,
                 'text' => __('common.empty_value'),
-                'color' => '#64748b',
-                'bg' => '#f8fafc',
                 'sub' => ''
             ];
         }
@@ -64,8 +62,6 @@
                 'label' => $label,
                 'icon' => $icon,
                 'text' => $date->format('d/m/Y'),
-                'color' => '#b91c1c',
-                'bg' => '#fff1f2',
                 'sub' => $sub,
                 'stamp' => ['text' => __('vehicle.stamp_expired'), 'tone' => 'red'],
             ];
@@ -76,8 +72,6 @@
                 'label' => $label,
                 'icon' => $icon,
                 'text' => $date->format('d/m/Y'),
-                'color' => '#b45309',
-                'bg' => '#fffbeb',
                 'sub' => $sub,
                 'stamp' => ['text' => __('vehicle.stamp_renew'), 'tone' => 'ink'],
             ];
@@ -87,8 +81,6 @@
             'label' => $label,
             'icon' => $icon,
             'text' => $date->format('d/m/Y'),
-            'color' => '#15803d',
-            'bg' => '#f0fdf4',
             'sub' => $sub
         ];
     };

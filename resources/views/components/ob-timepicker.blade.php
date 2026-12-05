@@ -60,7 +60,7 @@
 
 <details {{ $attributes->class(['ob-timepicker']) }} data-ob-timepicker>
     <summary class="ob-timepicker-btn" title="{{ __('components.timepicker_label') }}">
-        <i class="far fa-clock" aria-hidden="true"></i>
+        <i class="fas fa-clock" aria-hidden="true"></i>
         <span class="ob-timepicker-range">{{ $yearMode ? $year.($periods !== null ? ' · '.($periods[$period] ?? $period) : '')
             : ($active !== false ? __('components.timepicker_'.$active)
             : ($from === $to ? $start->translatedFormat('j M Y') : $start->translatedFormat('j M Y').' → '.$end->translatedFormat('j M Y'))) }}</span>

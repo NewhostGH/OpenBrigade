@@ -163,6 +163,12 @@
         --ob-ink: #2b3a67;
         --ob-red-ink: #c8372d;
         --ob-ok-ink: #1d7440;
+        --ob-warn-ink: #a35f07;
+        /* Availability periods, in their order (Matin, Après-midi, Soir, Nuit). */
+        --ob-slot-1: #2563eb;
+        --ob-slot-2: #16a34a;
+        --ob-slot-3: #d97706;
+        --ob-slot-4: #7c3aed;
         --ob-stamp-blend: multiply;
         --ob-tape-text: #2b2620;
         --ob-tape-garde: #f4b8b0;
@@ -448,6 +454,11 @@
         --ob-ink: #a9c8ff;
         --ob-red-ink: #ff8f86;
         --ob-ok-ink: #6fd99a;
+        --ob-warn-ink: #f6c46b;
+        --ob-slot-1: #7aa7ff;
+        --ob-slot-2: #6fd99a;
+        --ob-slot-3: #f6c46b;
+        --ob-slot-4: #c4a1ff;
         --ob-stamp-blend: normal;
         --ob-enamel: linear-gradient(112deg, transparent 30%, rgb(255 255 255 / 7%) 38%, transparent 46%), linear-gradient(#202328, #16181c);
         --ob-board-frame: linear-gradient(#5a6069, #33373d 45%, #474c54 55%, #2b2e33);

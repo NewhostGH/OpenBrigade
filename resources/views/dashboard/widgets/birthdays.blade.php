@@ -44,12 +44,12 @@
     {{-- WhatsApp groups --}}
     @if (!empty($sectionLinks['links']))
         <p style="font-size:var(--font-size-xs);font-weight:600;color:var(--ob-muted);margin:12px 0 6px;">
-            <i class="fab fa-whatsapp me-1" style="color:var(--ob-whatsapp);"></i> {{ __('dashboard.birthdays.whatsapp_title') }}
+            <i class="fas fa-comment-dots me-1" style="color:var(--ob-whatsapp);" aria-hidden="true"></i> {{ __('dashboard.birthdays.whatsapp_title') }}
         </p>
         @foreach ($sectionLinks['links'] as $link)
             <div class="ob-dash-about-row" style="padding:5px 0;">
                 <div class="ob-dash-about-icon" style="background:var(--ob-whatsapp-bg);color:var(--ob-whatsapp-dark);">
-                    <i class="fab fa-whatsapp"></i>
+                    <i class="fas fa-comment-dots" aria-hidden="true"></i>
                 </div>
                 <span class="ob-dash-about-text">{{ $link['label'] }}</span>
                 <a href="{{ $sectionLinks['whatsappBase'] }}/{{ $link['whatsapp'] }}"
