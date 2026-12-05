@@ -62,9 +62,9 @@ beforeEach(function () {
         ['P_ID' => 8, 'P_NOM' => 'DURAND', 'P_PRENOM' => 'Paul'],
     ]);
     DB::table('note_de_frais')->insert([
-        ['NF_ID' => 1, 'NF_CODE3' => 1, 'P_ID' => 7, 'S_ID' => 1, 'FS_CODE' => 'REMB', 'TOTAL_AMOUNT' => 12.5, 'NF_CREATE_DATE' => '2026-11-01 10:00:00'],
-        ['NF_ID' => 2, 'NF_CODE3' => 2, 'P_ID' => 8, 'S_ID' => 1, 'FS_CODE' => 'CRE', 'TOTAL_AMOUNT' => 80, 'NF_CREATE_DATE' => '2026-11-02 10:00:00'],
-        ['NF_ID' => 3, 'NF_CODE3' => 3, 'P_ID' => 8, 'S_ID' => 2, 'FS_CODE' => 'CRE', 'TOTAL_AMOUNT' => 99, 'NF_CREATE_DATE' => '2026-11-03 10:00:00'],
+        ['NF_ID' => 1, 'NF_CODE1' => 2026, 'NF_CODE2' => 11, 'NF_CODE3' => 1, 'P_ID' => 7, 'S_ID' => 1, 'FS_CODE' => 'REMB', 'TOTAL_AMOUNT' => 12.5, 'NF_CREATE_DATE' => '2026-11-01 10:00:00'],
+        ['NF_ID' => 2, 'NF_CODE1' => 2026, 'NF_CODE2' => 11, 'NF_CODE3' => 2, 'P_ID' => 8, 'S_ID' => 1, 'FS_CODE' => 'CRE', 'TOTAL_AMOUNT' => 80, 'NF_CREATE_DATE' => '2026-11-02 10:00:00'],
+        ['NF_ID' => 3, 'NF_CODE1' => 2026, 'NF_CODE2' => 11, 'NF_CODE3' => 3, 'P_ID' => 8, 'S_ID' => 2, 'FS_CODE' => 'CRE', 'TOTAL_AMOUNT' => 99, 'NF_CREATE_DATE' => '2026-11-03 10:00:00'],
     ]);
     $this->withoutMiddleware([ValidateCsrfToken::class, RequireFeature::class, GateFeatureRoutes::class]);
 
@@ -100,14 +100,14 @@ afterEach(function () {
 test('the list shows stamps and only the notes the member may see', function () {
     $this->get('/personnel/expenses')->assertOk()->assertViewIs('expense.list')
         ->assertSee('data-ob-ls="expense"', false)
-        ->assertSee('0000 / 00 / 001')->assertSee('0000 / 00 / 002')->assertDontSee('0000 / 00 / 003')
+        ->assertSee('2026 / 11 / 001')->assertSee('2026 / 11 / 002')->assertDontSee('2026 / 11 / 003')
         ->assertSee('ob-stamp ob-stamp-ok', false);
 });
 
 test('a criterion narrows the list', function () {
     $this->get('/personnel/expenses?'.http_build_query(['c' => [['f' => 'statut', 'o' => 'is', 'v' => 'REMB']]]))
-        ->assertOk()->assertSee('0000 / 00 / 001')->assertDontSee('0000 / 00 / 002');
-    $this->get('/personnel/expenses?status=CRE')->assertOk()->assertSee('0000 / 00 / 002')->assertDontSee('0000 / 00 / 001');
+        ->assertOk()->assertSee('2026 / 11 / 001')->assertDontSee('2026 / 11 / 002');
+    $this->get('/personnel/expenses?status=CRE')->assertOk()->assertSee('2026 / 11 / 002')->assertDontSee('2026 / 11 / 001');
 });
 
 test('the CSV export follows the sort and stays within the visible notes', function () {

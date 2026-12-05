@@ -207,14 +207,13 @@ return [
 
     // ── Show: sections vides (futures fonctionnalités) ──────────────────────
     'section_documents' => 'Documents',
-    'feature_coming' => 'Fonctionnalité à venir',
     'empty_documents' => 'Aucun document enregistré.',
     'section_notes_frais' => 'Notes de frais',
     'empty_notes_frais' => 'Aucune note de frais enregistrée.',
+    'see_all_expenses' => 'Toutes ses notes de frais',
     'section_disponibilite' => 'Disponibilité',
-    'empty_disponibilite' => 'Aucune disponibilité enregistrée.',
+    'availability_hint' => 'Cliquez un créneau pour le déclarer disponible ou le retirer.',
     'section_calendrier' => 'Calendrier',
-    'empty_calendrier' => 'Aucune entrée de calendrier.',
     'section_absences' => 'Absences',
     'empty_absences' => 'Aucune absence enregistrée.',
     'section_historique' => 'Historique',

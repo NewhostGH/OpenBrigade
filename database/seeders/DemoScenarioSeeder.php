@@ -986,8 +986,11 @@ class DemoScenarioSeeder extends Seeder
                     ]);
                 }
                 if ($i < 2) {
+                    $created = $this->today->subDays(30);
                     DB::table('note_de_frais')->insert([
-                        'NF_CREATE_DATE' => $this->today->subDays(30), 'NF_CREATE_BY' => $pid, 'P_ID' => $pid, 'S_ID' => $section,
+                        'NF_CODE1' => $created->year, 'NF_CODE2' => $created->month,
+                        'NF_CODE3' => (int) DB::table('note_de_frais')->where(['NF_CODE1' => $created->year, 'NF_CODE2' => $created->month])->max('NF_CODE3') + 1,
+                        'NF_CREATE_DATE' => $created, 'NF_CREATE_BY' => $pid, 'P_ID' => $pid, 'S_ID' => $section,
                         'NF_NATIONAL' => 0, 'NF_DEPARTEMENTAL' => 0, 'TOTAL_AMOUNT' => 24.5 + 12 * $i, 'FS_CODE' => 'REMB', 'TM_CODE' => 'OP',
                         'NF_REMBOURSE_DATE' => $this->today->subDays(12)->setTime(9 + 3 * $i, 20), 'NF_REMBOURSE_BY' => $pid, 'NF_DON' => 0, 'NF_FRAIS_DEP' => 0,
                         'NF_JUSTIF_RECUS' => 1, 'NF_VERIFIED' => 0,

@@ -221,9 +221,12 @@ class UnavailabilityController extends Controller
             $this->coherence->syncAbsence((object) $row);
         }
 
-        return redirect()
-            ->route('unavailability.index', ['tab' => $personId === $self ? 'mine' : 'section'])
-            ->with('success', __('unavailability.saved'));
+        // Declared from a member file: back to its Absences folder.
+        $back = $request->input('return') === 'member'
+            ? route('personnel.show', [$personId, 'tab' => 'absences'])
+            : route('unavailability.index', ['tab' => $personId === $self ? 'mine' : 'section']);
+
+        return redirect($back)->with('success', __('unavailability.saved'));
     }
 
     /** Accept or reject a pending absence (permission 12). */

@@ -460,6 +460,11 @@ class ExpenseNoteService
 
     public function number(object $note): string
     {
+        // Notes carried over from eBrigade may have no number: their record id stands in.
+        if (empty($note->NF_CODE1)) {
+            return (string) $note->NF_ID;
+        }
+
         return sprintf('%04d / %02d / %03d', (int) $note->NF_CODE1, (int) $note->NF_CODE2, (int) $note->NF_CODE3);
     }
 

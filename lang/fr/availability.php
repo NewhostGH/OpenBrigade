@@ -67,4 +67,16 @@ return [
     // Bouton
     'declare_absence' => 'Déclarer une absence',
 
+    // Periods of a day, by number of periods (the dispo_periodes setting) and period id.
+    'period_1_1' => 'Journée',
+    'period_2_1' => 'Jour',
+    'period_2_4' => 'Nuit',
+    'period_3_1' => 'Matin',
+    'period_3_2' => 'Après-midi',
+    'period_3_4' => 'Nuit',
+    'period_4_1' => 'Matin',
+    'period_4_2' => 'Après-midi',
+    'period_4_3' => 'Soir',
+    'period_4_4' => 'Nuit',
+
 ];

@@ -20,7 +20,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\GeneralSettingService;
+use App\Services\AvailabilityMonthService;
 use App\Services\PdfService;
 use App\Services\PlanningSheetPdfService;
 use App\Services\SectionScopeService;
@@ -45,7 +45,7 @@ class AvailabilityController extends Controller
 {
     public function __construct(
         private readonly SectionScopeService $scope,
-        private readonly GeneralSettingService $settings,
+        private readonly AvailabilityMonthService $months,
         private readonly WorkAvailabilityService $coherence,
     ) {}
 
@@ -89,60 +89,11 @@ class AvailabilityController extends Controller
         $personnel = ($team ? $this->visiblePersonnel($request) : TeamView::self($request))->values();
         $pids = $personnel->pluck('P_ID')->map(fn ($id) => (int) $id)->all();
 
-        // Availability periods per 24h honour the `dispo_periodes` setting (1-4).
-        // Each mode maps to a specific set of period IDs with mode-specific
-        // names (mirrors the legacy day split), so the slots and legend change
-        // with the setting.
-        $count = $this->settings->int('dispo_periodes');
-        $count = ($count >= 1 && $count <= 4) ? $count : 4;
-        $sets = [1 => [1], 2 => [1, 4], 3 => [1, 2, 4], 4 => [1, 2, 3, 4]];
-        $names = [
-            1 => [1 => 'Journée'],
-            2 => [1 => 'Jour', 4 => 'Nuit'],
-            3 => [1 => 'Matin', 2 => 'Après-midi', 4 => 'Nuit'],
-            4 => [1 => 'Matin', 2 => 'Après-midi', 3 => 'Soir', 4 => 'Nuit'],
-        ];
-        $allowedPeriodIds = $sets[$count];
-        $periods = collect($allowedPeriodIds)->map(fn ($id) => (object) [
-            'DP_ID' => $id,
-            'DP_CODE' => [1 => 'M', 2 => 'AM', 3 => 'S', 4 => 'N'][$id],
-            'DP_NAME' => $names[$count][$id] ?? '',
-        ])->values();
-
-        // [P_ID][Y-m-d] => [PERIOD_ID, …] (only the allowed periods)
-        $byPersonDate = [];
-        if (! empty($pids)) {
-            foreach (DB::table('disponibilite')
-                ->whereIn('P_ID', $pids)
-                ->whereIn('PERIOD_ID', $allowedPeriodIds)
-                ->whereBetween('D_DATE', [$first->toDateString(), $end->toDateString()])
-                ->get(['P_ID', 'D_DATE', 'PERIOD_ID']) as $row) {
-                $byPersonDate[(int) $row->P_ID][$row->D_DATE][] = (int) $row->PERIOD_ID;
-            }
-        }
-
-        $days = [];
-        for ($d = $first->copy(); $d->lte($end); $d->addDay()) {
-            $days[] = [
-                'key' => $d->format('Y-m-d'),
-                'day' => (int) $d->day,
-                'weekday' => ucfirst($d->locale('fr')->isoFormat('ddd')),
-                'isWeekend' => $d->isWeekend(),
-                'isToday' => $d->isToday(),
-                'isPast' => $d->isPast() && ! $d->isToday(),
-            ];
-        }
-
-        // Slots locked because the person is absent, resting or already working.
-        $blocked = $this->coherence->blockedMap($pids, $first->toDateString(), $end->toDateString());
+        $slots = $this->months->forPeople($pids, $first, $end);
 
         return [
             'personnel' => $personnel,
-            'periods' => $periods,
-            'periodMap' => $periods->keyBy('DP_ID'),
-            'byPersonDate' => $byPersonDate,
-            'blocked' => $blocked,
-            'days' => $days,
+            ...$slots,
             'first' => $first,
             'end' => $end,
             'week' => $week,
@@ -159,17 +110,24 @@ class AvailabilityController extends Controller
     }
 
     /**
-     * Declare / withdraw the signed-in user's own availability for one day and
-     * period (toggles the `disponibilite` row). Only self, only today onward.
+     * Declare / withdraw the availability of the signed-in user, or of a member they are
+     * responsible for, for one day and period (toggles the `disponibilite` row), today onward.
      */
     public function toggle(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'date' => ['required', 'date', 'after_or_equal:today'],
             'period' => ['required', 'integer', 'exists:disponibilite_periode,DP_ID'],
+            'person' => ['nullable', 'integer'],
         ]);
 
-        $pid = (int) auth()->user()->P_ID;
+        // One's own slots, or those of a member one is responsible for (permission 10 in their section).
+        $pid = (int) ($validated['person'] ?? 0) ?: (int) auth()->user()->P_ID;
+        if ($pid !== (int) auth()->user()->P_ID) {
+            $section = DB::table('pompier')->where('P_ID', $pid)->value('P_SECTION');
+            abort_if($section === null, 404);
+            abort_unless(auth()->user()->hasPermissionInSection(10, (int) $section), 403);
+        }
         $period = (int) $validated['period'];
         $keys = ['P_ID' => $pid, 'D_DATE' => $validated['date'], 'PERIOD_ID' => $period];
 
