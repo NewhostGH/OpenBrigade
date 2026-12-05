@@ -168,7 +168,7 @@ class ConventionService
             'activite.convention' => (string) ($event->E_CONVENTION ?? ''),
             'activite.responsable' => $name($chief),
             'activite.responsable_tel' => (string) ($chief->P_PHONE ?? $event->E_TEL ?? ''),
-            'activite.contact' => trim(((string) ($event->E_CONTACT_LOCAL ?? '')).($event->E_CONTACT_TEL ? ' (tél. '.$event->E_CONTACT_TEL.')' : '')),
+            'activite.contact' => trim(((string) ($event->E_CONTACT_LOCAL ?? '')).($event->E_CONTACT_TEL ? ' '.__('messages.convention.phone', ['phone' => $event->E_CONTACT_TEL]) : '')),
             'activite.nb_intervenants' => (string) (int) $event->E_NB,
             'activite.nb_vpsp' => (string) ((int) ($event->E_NB_VPSP ?? 0) ?: $this->vehicles($code, true)),
             'activite.nb_autres_vehicules' => (string) ((int) ($event->E_NB_AUTRES_VEHICULES ?? 0) ?: $this->vehicles($code, false)),

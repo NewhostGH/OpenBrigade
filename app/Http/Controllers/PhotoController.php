@@ -93,7 +93,7 @@ class PhotoController extends Controller
 
         $album = $this->photos->createAlbum($sectionId, $v['name'], $v['description'] ?? null, (int) $request->user()->P_ID);
 
-        return redirect()->route('photo.album', $album)->with('success', 'Album créé.');
+        return redirect()->route('photo.album', $album)->with('success', __('messages.photo.album_cree'));
     }
 
     /** Rename / update description. */
@@ -108,7 +108,7 @@ class PhotoController extends Controller
 
         $this->photos->updateAlbum($album, $v['name'], $v['description'] ?? null);
 
-        return back()->with('success', 'Album mis à jour.');
+        return back()->with('success', __('messages.photo.album_mis_jour'));
     }
 
     /** Delete an album and all its photos. */
@@ -118,7 +118,7 @@ class PhotoController extends Controller
 
         $this->photos->deleteAlbum($album);
 
-        return redirect()->route('photo.index')->with('success', 'Album supprimé.');
+        return redirect()->route('photo.index')->with('success', __('messages.photo.album_supprime'));
     }
 
     /** Upload one or more photos into an album. */
@@ -138,7 +138,7 @@ class PhotoController extends Controller
             $this->photos->storeUpload((int) $album->S_ID, $album, $file, (int) $request->user()->P_ID);
         }
 
-        return back()->with('success', count($request->file('photos')).' photo(s) ajoutée(s).');
+        return back()->with('success', trans_choice('messages.photo.added', count($request->file('photos')), ['count' => count($request->file('photos'))]));
     }
 
     /** Update a photo caption. */
@@ -149,7 +149,7 @@ class PhotoController extends Controller
         $v = $request->validate(['caption' => ['nullable', 'string', 'max:255']]);
         $this->photos->updateCaption($photo, $v['caption'] ?? null);
 
-        return back()->with('success', 'Légende enregistrée.');
+        return back()->with('success', __('messages.photo.legende_enregistree'));
     }
 
     /** Persist a new photo order: expects JSON body {"ids":[…]}. */
@@ -186,7 +186,7 @@ class PhotoController extends Controller
             }
         }
 
-        return back()->with('success', "{$deleted} photo(s) supprimée(s).");
+        return back()->with('success', trans_choice('messages.photo.deleted', $deleted, ['count' => $deleted]));
     }
 
     /** Delete one photo. */
@@ -197,7 +197,7 @@ class PhotoController extends Controller
         $album = $photo->album;
         $this->photos->deletePhoto($photo);
 
-        return redirect()->route('photo.album', $album)->with('success', 'Photo supprimée.');
+        return redirect()->route('photo.album', $album)->with('success', __('messages.photo.photo_supprimee'));
     }
 
     /** Set a photo as the album cover. */
@@ -210,7 +210,7 @@ class PhotoController extends Controller
 
         $this->photos->setCover($album, $photo);
 
-        return back()->with('success', 'Couverture mise à jour.');
+        return back()->with('success', __('messages.photo.couverture_mise_jour'));
     }
 
     /** POST: create albums automatically from selected document-library folders. */
@@ -266,7 +266,7 @@ class PhotoController extends Controller
         }
 
         return redirect()->route('photo.index')
-            ->with('success', "{$created} album(s) créé(s) avec {$imported} photo(s) importée(s).");
+            ->with('success', __('messages.photo.albums_imported', ['albums' => $created, 'photos' => $imported]));
     }
 
     /** JSON list of image documents available to import from the doc library. */
@@ -333,8 +333,8 @@ class PhotoController extends Controller
         return back()->with(
             $count > 0 ? 'success' : 'warning',
             $count > 0
-                ? "{$count} photo(s) importée(s) depuis la bibliothèque."
-                : 'Aucun fichier importé (fichiers introuvables ou format non supporté).',
+                ? trans_choice('messages.photo.imported_from_library', $count, ['count' => $count])
+                : __('messages.photo.aucun_fichier_importe_fichiers_introuvables'),
         );
     }
 

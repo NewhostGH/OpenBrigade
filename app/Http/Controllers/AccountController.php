@@ -201,7 +201,7 @@ class AccountController extends Controller
         $this->authService->resetPasswordTo($personnel->P_ID, $newPass);
 
         $comment = ($mode === 'auto')
-            ? 'Envoi automatique à '.($personnel->P_EMAIL ?? __('common.empty_value'))
+            ? __('messages.account.auto_send_to', ['email' => $personnel->P_EMAIL ?? __('common.empty_value')])
             : 'Envoi manuel';
         $this->logHistory('REGENMDP', $authUser->P_ID, $personnel->P_ID, $comment);
 
@@ -271,13 +271,13 @@ class AccountController extends Controller
         $site = ($appTitle !== 'eBrigade') ? $appTitle : str_replace('www.', '', $cisurl);
 
         if ($nbsections === 0 && $syndicate === 1) {
-            $orgType = 'du syndicat';
-            $memberSuffix = ' et des adhérents ';
+            $orgType = __('messages.account.syndicat');
+            $memberSuffix = __('messages.account.adherents');
         } elseif ($nbsections === 0) {
             $orgType = "de l'association";
             $memberSuffix = '';
         } else {
-            $orgType = "du centre d'incendie et de secours";
+            $orgType = __('messages.account.centre_incendie_secours');
             $memberSuffix = '';
         }
 

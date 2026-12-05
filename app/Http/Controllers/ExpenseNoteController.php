@@ -180,7 +180,7 @@ class ExpenseNoteController extends Controller
 
         return $format === 'csv'
             ? $export->toCsv($this->notes->exportColumns(), $rows, $filename)
-            : $export->toXlsx($this->notes->exportColumns(), $rows, $filename, ['sheetTitle' => 'Notes de frais', 'freezeHeader' => true]);
+            : $export->toXlsx($this->notes->exportColumns(), $rows, $filename, ['sheetTitle' => __('messages.expense_note.notes_frais'), 'freezeHeader' => true]);
     }
 
     /** The note as PDF data for ob-pdf-expense.js. */

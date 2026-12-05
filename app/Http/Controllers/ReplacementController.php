@@ -221,8 +221,8 @@ class ReplacementController extends Controller
 
         return match ($format) {
             'csv' => $service->toCsv($columns, $items, $filename),
-            'pdf' => $service->toPdf($columns, $items, $filename, 'Remplacements'),
-            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Remplacements', 'freezeHeader' => true]),
+            'pdf' => $service->toPdf($columns, $items, $filename, __('messages.replacement.remplacements')),
+            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => __('messages.replacement.remplacements'), 'freezeHeader' => true]),
         };
     }
 

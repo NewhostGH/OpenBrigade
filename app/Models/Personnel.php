@@ -186,10 +186,10 @@ class Personnel extends Model
     public function getEtatAttribute(): string
     {
         if ((int) $this->GP_ID === -1) {
-            return 'Bloqué';
+            return __('messages.personnel.bloque');
         }
 
-        return (int) $this->P_OLD_MEMBER > 0 ? 'Archivé' : 'Actif';
+        return (int) $this->P_OLD_MEMBER > 0 ? __('messages.personnel.archive') : 'Actif';
     }
 
     /** Net cotisation total (reimbursements counted negative). */

@@ -27,6 +27,7 @@ import frLocale from '@fullcalendar/core/locales/fr';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import listPlugin from '@fullcalendar/list';
+import { t } from './ob-lang.js';
 
 function selectedIds(root) {
     return Array.from(root.querySelectorAll('[data-sp-person]:checked')).map((c) => c.value);
@@ -81,7 +82,7 @@ function mount(el) {
             center: 'title',
             right: 'dayGridMonth,listMonth',
         },
-        buttonText: { today: "Aujourd'hui", month: 'Mois', list: 'Liste' },
+        buttonText: { today: t('today'), month: t('month'), list: t('list') },
         eventDisplay: 'block',
         displayEventEnd: true,
         eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },

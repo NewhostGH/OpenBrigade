@@ -203,7 +203,7 @@ test('the agenda widget is registered with a label and a default position', func
     $keys = array_column(DashboardService::WIDGET_DEFAULTS, 'key');
 
     expect($keys)->toContain('agenda');
-    expect(DashboardService::WIDGET_LABELS)->toHaveKey('agenda');
+    expect(DashboardService::WIDGETS)->toContain('agenda');
 
     // Default positions within a column must stay unique.
     foreach ([1, 2, 3] as $col) {
@@ -217,7 +217,7 @@ test('the agenda widget is registered with a label and a default position', func
 
 test('the napkin widget is registered and unique in its column', function () {
     expect(array_column(DashboardService::WIDGET_DEFAULTS, 'key'))->toContain('napkin')
-        ->and(DashboardService::WIDGET_LABELS)->toHaveKey('napkin');
+        ->and(DashboardService::WIDGETS)->toContain('napkin');
 });
 
 test('the number of items applies to every list widget', function () {

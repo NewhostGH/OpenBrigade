@@ -87,7 +87,7 @@ class BackupController extends Controller
         BackupSetting::current()->update($data);
 
         return redirect()->route('admin.maintenance', ['tab' => 'backup'])
-            ->with('success', 'Préférences de sauvegarde mises à jour.');
+            ->with('success', __('messages.backup.preferences_sauvegarde_mises_jour'));
     }
 
     public function store(): RedirectResponse
@@ -96,11 +96,11 @@ class BackupController extends Controller
 
         if ($error !== null) {
             return redirect()->route('admin.maintenance', ['tab' => 'backup'])
-                ->with('error', 'Échec de la sauvegarde : '.$error);
+                ->with('error', __('messages.backup.run_failed', ['error' => $error]));
         }
 
         return redirect()->route('admin.maintenance', ['tab' => 'backup'])
-            ->with('success', "Sauvegarde créée : {$filename}");
+            ->with('success', __('messages.backup.created', ['file' => $filename]));
     }
 
     public function download(string $filename): StreamedResponse
@@ -119,7 +119,7 @@ class BackupController extends Controller
         Storage::disk($this->disk())->delete($path);
 
         return redirect()->route('admin.maintenance', ['tab' => 'backup'])
-            ->with('success', "Fichier supprimé : {$filename}");
+            ->with('success', __('messages.backup.deleted', ['file' => $filename]));
     }
 
     public function restore(Request $request): RedirectResponse
@@ -134,11 +134,11 @@ class BackupController extends Controller
 
         if ($error !== null) {
             return redirect()->route('admin.maintenance', ['tab' => 'backup'])
-                ->with('error', 'Échec de la restauration : '.$error);
+                ->with('error', __('messages.backup.restore_failed', ['error' => $error]));
         }
 
         return redirect()->route('admin.maintenance', ['tab' => 'backup'])
-            ->with('success', "Base restaurée depuis : {$filename}");
+            ->with('success', __('messages.backup.restored', ['file' => $filename]));
     }
 
     private function sanitize(string $filename): string

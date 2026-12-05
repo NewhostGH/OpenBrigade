@@ -58,7 +58,7 @@ class EnsureUserIsActive
             $request->session()->regenerateToken();
 
             return redirect()->route('login')
-                ->withErrors(['login' => 'Ce compte n\'a pas le droit de se connecter.']);
+                ->withErrors(['login' => __('messages.ensure_user_is_active.compte_pas_droit_se_connecter')]);
         }
 
         return $next($request);

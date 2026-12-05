@@ -173,8 +173,8 @@ class EventController extends Controller
 
         return match ($format) {
             'csv' => $service->toCsv($columns, $items, $filename),
-            'pdf' => $service->toPdf($columns, $items, $filename, 'Activités'),
-            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Événements', 'freezeHeader' => true]),
+            'pdf' => $service->toPdf($columns, $items, $filename, __('messages.event.activites')),
+            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => __('messages.event.evenements'), 'freezeHeader' => true]),
         };
     }
 
@@ -381,7 +381,7 @@ class EventController extends Controller
             ->map(function ($row) use ($code, $activeCount) {
                 if ($row->PS_ID == 0) {
                     $row->actual = $activeCount;
-                    $row->label = 'Total participants';
+                    $row->label = __('messages.event.total_participants');
                 } else {
                     $row->actual = DB::table('evenement_participation as ep')
                         ->where('ep.E_CODE', $code)
@@ -1412,11 +1412,11 @@ class EventController extends Controller
             ->get();
 
         $columns = [
-            ['Nom',         fn ($p) => mb_strtoupper($p->P_NOM)],
-            ['Prénom',      fn ($p) => Str::ucfirst(mb_strtolower($p->P_PRENOM))],
+            [__('messages.event.nom'),         fn ($p) => mb_strtoupper($p->P_NOM)],
+            [__('messages.event.prenom'),      fn ($p) => Str::ucfirst(mb_strtolower($p->P_PRENOM))],
             ['Grade',       fn ($p) => $p->P_GRADE ?? ''],
             ['Fonction',    fn ($p) => $p->TP_LIBELLE ?? ''],
-            ['Équipe',      fn ($p) => $p->EE_NAME ?? ''],
+            [__('messages.event.team'),      fn ($p) => $p->EE_NAME ?? ''],
             ['Commentaire', fn ($p) => $p->EP_COMMENT ?? ''],
             ['Absent',      fn ($p) => $p->EP_ABSENT ? 'Oui' : ''],
         ];
@@ -1449,7 +1449,7 @@ class EventController extends Controller
             ['Indicatif',       fn ($v) => $v->V_INDICATIF ?? ''],
             ['Immatriculation', fn ($v) => $v->V_IMMATRICULATION ?? ''],
             ['Type',            fn ($v) => $v->TV_LIBELLE ?? ''],
-            ['Modèle',          fn ($v) => $v->V_MODELE ?? ''],
+            [__('messages.event.modele'),          fn ($v) => $v->V_MODELE ?? ''],
             ['Km',              fn ($v) => $v->EV_KM ?? ''],
         ];
 
@@ -1457,7 +1457,7 @@ class EventController extends Controller
             $columns,
             $vehicules,
             'Activite_'.$event->E_CODE.'_Vehicules_'.date('Ymd'),
-            ['sheetTitle' => 'Véhicules', 'freezeHeader' => true]
+            ['sheetTitle' => __('messages.event.vehicules'), 'freezeHeader' => true]
         );
     }
 
@@ -1992,7 +1992,7 @@ class EventController extends Controller
         // Seed a default "Choisir…" entry for dropdown options.
         if ($data['EO_TYPE'] === 'dropdown') {
             DB::table('evenement_option_dropdown')->insert([
-                'EO_ID' => $optionId, 'EOD_ORDER' => 0, 'EOD_TEXTE' => 'Choisir une option',
+                'EO_ID' => $optionId, 'EOD_ORDER' => 0, 'EOD_TEXTE' => __('messages.event.choisir_option'),
             ]);
         }
 

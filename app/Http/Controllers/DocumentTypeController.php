@@ -70,7 +70,7 @@ class DocumentTypeController extends Controller
             'TD_SYNDICATE' => (int) ($v['syndicate'] ?? 0),
         ]);
 
-        return redirect()->route('admin.references.document-type')->with('success', 'Type créé.');
+        return redirect()->route('admin.references.document-type')->with('success', __('messages.document_type.type_cree'));
     }
 
     public function update(Request $request, DocumentType $type): RedirectResponse
@@ -87,19 +87,19 @@ class DocumentTypeController extends Controller
             'TD_SYNDICATE' => (int) ($v['syndicate'] ?? 0),
         ]);
 
-        return redirect()->route('admin.references.document-type')->with('success', 'Type mis à jour.');
+        return redirect()->route('admin.references.document-type')->with('success', __('messages.document_type.type_mis_jour'));
     }
 
     public function destroy(DocumentType $type): RedirectResponse
     {
         if ($this->documents->typeInUse($type->TD_CODE)) {
             return redirect()->route('admin.references.document-type')
-                ->with('error', 'Ce type est utilisé par des documents ou dossiers : suppression impossible.');
+                ->with('error', __('messages.document_type.type_utilise_par_documents_ou'));
         }
 
         $type->delete();
 
-        return redirect()->route('admin.references.document-type')->with('success', 'Type supprimé.');
+        return redirect()->route('admin.references.document-type')->with('success', __('messages.document_type.type_supprime'));
     }
 
     /**

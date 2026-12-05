@@ -114,7 +114,7 @@ class ReferenceController extends Controller
         ]);
 
         return redirect()->route('admin.references.event-type')
-            ->with('success', 'Type d\'événement créé.');
+            ->with('success', __('messages.reference.type_evenement_cree'));
     }
 
     public function eventTypeUpdate(Request $request, string $code): RedirectResponse
@@ -136,7 +136,7 @@ class ReferenceController extends Controller
         ]);
 
         return redirect()->route('admin.references.event-type')
-            ->with('success', 'Type d\'événement mis à jour.');
+            ->with('success', __('messages.reference.type_evenement_mis_jour'));
     }
 
     public function eventTypeDestroy(string $code): RedirectResponse
@@ -144,7 +144,7 @@ class ReferenceController extends Controller
         $used = DB::table('evenement')->where('TE_CODE', $code)->exists();
         if ($used) {
             return redirect()->route('admin.references.event-type')
-                ->with('error', 'Ce type est utilisé par des activités et ne peut pas être supprimé.');
+                ->with('error', __('messages.reference.type_utilise_par_activites_ne'));
         }
 
         DB::table('type_participation')->where('TE_CODE', $code)->delete();
@@ -152,7 +152,7 @@ class ReferenceController extends Controller
         DB::table('type_evenement')->where('TE_CODE', $code)->delete();
 
         return redirect()->route('admin.references.event-type')
-            ->with('success', 'Type d\'événement supprimé.');
+            ->with('success', __('messages.reference.type_evenement_supprime'));
     }
 
     // ── Type Participation ────────────────────────────────────────────────────
@@ -205,7 +205,7 @@ class ReferenceController extends Controller
         ]);
 
         return redirect()->route('admin.references.participation-type')
-            ->with('success', 'Fonction ajoutée.');
+            ->with('success', __('messages.reference.fonction_ajoutee'));
     }
 
     public function participationTypeUpdate(Request $request, int $id): RedirectResponse
@@ -226,7 +226,7 @@ class ReferenceController extends Controller
         ]);
 
         return redirect()->route('admin.references.participation-type')
-            ->with('success', 'Fonction mise à jour.');
+            ->with('success', __('messages.reference.fonction_mise_jour'));
     }
 
     public function participationTypeDestroy(int $id): RedirectResponse
@@ -234,7 +234,7 @@ class ReferenceController extends Controller
         DB::table('type_participation')->where('TP_ID', $id)->delete();
 
         return redirect()->route('admin.references.participation-type')
-            ->with('success', 'Fonction supprimée.');
+            ->with('success', __('messages.reference.fonction_supprimee'));
     }
 
     // ── Type Matériel ─────────────────────────────────────────────────────────
@@ -269,7 +269,7 @@ class ReferenceController extends Controller
         ]);
 
         return redirect()->route('admin.references.equipment-type')
-            ->with('success', 'Type de matériel créé.');
+            ->with('success', __('messages.reference.type_materiel_cree'));
     }
 
     public function equipmentTypeUpdate(Request $request, int $id): RedirectResponse
@@ -287,7 +287,7 @@ class ReferenceController extends Controller
         ]);
 
         return redirect()->route('admin.references.equipment-type')
-            ->with('success', 'Type de matériel mis à jour.');
+            ->with('success', __('messages.reference.type_materiel_mis_jour'));
     }
 
     public function equipmentTypeDestroy(int $id): RedirectResponse
@@ -295,13 +295,13 @@ class ReferenceController extends Controller
         $used = DB::table('materiel')->where('TM_ID', $id)->exists();
         if ($used) {
             return redirect()->route('admin.references.equipment-type')
-                ->with('error', 'Ce type est utilisé et ne peut pas être supprimé.');
+                ->with('error', __('messages.reference.type_utilise_ne_peut_pas'));
         }
 
         DB::table('type_materiel')->where('TM_ID', $id)->delete();
 
         return redirect()->route('admin.references.equipment-type')
-            ->with('success', 'Type de matériel supprimé.');
+            ->with('success', __('messages.reference.type_materiel_supprime'));
     }
 
     // ── Catégorie Matériel ───────────────────────────────────────────────────
@@ -452,7 +452,7 @@ class ReferenceController extends Controller
         ]);
 
         return redirect()->route('admin.references.consumable-type')
-            ->with('success', 'Type de consommable créé.');
+            ->with('success', __('messages.reference.type_consommable_cree'));
     }
 
     public function consumableTypeUpdate(Request $request, int $id): RedirectResponse
@@ -475,7 +475,7 @@ class ReferenceController extends Controller
         ]);
 
         return redirect()->route('admin.references.consumable-type')
-            ->with('success', 'Type de consommable mis à jour.');
+            ->with('success', __('messages.reference.type_consommable_mis_jour'));
     }
 
     public function consumableTypeDestroy(int $id): RedirectResponse
@@ -483,13 +483,13 @@ class ReferenceController extends Controller
         $used = DB::table('consommable')->where('TC_ID', $id)->exists();
         if ($used) {
             return redirect()->route('admin.references.consumable-type')
-                ->with('error', 'Ce type est utilisé et ne peut pas être supprimé.');
+                ->with('error', __('messages.reference.type_utilise_ne_peut_pas'));
         }
 
         DB::table('type_consommable')->where('TC_ID', $id)->delete();
 
         return redirect()->route('admin.references.consumable-type')
-            ->with('success', 'Type de consommable supprimé.');
+            ->with('success', __('messages.reference.type_consommable_supprime'));
     }
 
     // ── Catégorie Consommable ────────────────────────────────────────────────
@@ -529,7 +529,7 @@ class ReferenceController extends Controller
         ]);
 
         return redirect()->route('admin.references.consumable-category')
-            ->with('success', 'Catégorie créée.');
+            ->with('success', __('messages.reference.categorie_creee'));
     }
 
     public function consumableCategoryUpdate(Request $request, string $code): RedirectResponse
@@ -549,7 +549,7 @@ class ReferenceController extends Controller
         ]);
 
         return redirect()->route('admin.references.consumable-category')
-            ->with('success', 'Catégorie mise à jour.');
+            ->with('success', __('messages.reference.categorie_mise_jour'));
     }
 
     public function consumableCategoryDestroy(string $code): RedirectResponse
@@ -557,13 +557,13 @@ class ReferenceController extends Controller
         $used = DB::table('type_consommable')->where('CC_CODE', $code)->exists();
         if ($used) {
             return redirect()->route('admin.references.consumable-category')
-                ->with('error', 'Cette catégorie est utilisée par des types de consommable et ne peut pas être supprimée.');
+                ->with('error', __('messages.reference.categorie_utilisee_par_types_consommable'));
         }
 
         DB::table('categorie_consommable')->where('CC_CODE', $code)->delete();
 
         return redirect()->route('admin.references.consumable-category')
-            ->with('success', 'Catégorie supprimée.');
+            ->with('success', __('messages.reference.categorie_supprimee'));
     }
 
     // ── Véhicule types ────────────────────────────────────────────────────────
@@ -599,7 +599,7 @@ class ReferenceController extends Controller
         ]);
 
         return redirect()->route('admin.references.vehicle-type')
-            ->with('success', 'Type de véhicule créé.');
+            ->with('success', __('messages.reference.type_vehicule_cree'));
     }
 
     public function vehicleTypeUpdate(Request $request, string $code): RedirectResponse
@@ -617,7 +617,7 @@ class ReferenceController extends Controller
         ]);
 
         return redirect()->route('admin.references.vehicle-type')
-            ->with('success', 'Type de véhicule mis à jour.');
+            ->with('success', __('messages.reference.type_vehicule_mis_jour'));
     }
 
     /** Crew roles of a vehicle type (legacy type_vehicule_role), in seat order. */
@@ -641,13 +641,13 @@ class ReferenceController extends Controller
         $used = DB::table('vehicule')->where('TV_CODE', $code)->exists();
         if ($used) {
             return redirect()->route('admin.references.vehicle-type')
-                ->with('error', 'Ce type est utilisé par des véhicules et ne peut pas être supprimé.');
+                ->with('error', __('messages.reference.type_utilise_par_vehicules_ne'));
         }
 
         DB::table('type_vehicule')->where('TV_CODE', $code)->delete();
 
         return redirect()->route('admin.references.vehicle-type')
-            ->with('success', 'Type de véhicule supprimé.');
+            ->with('success', __('messages.reference.type_vehicule_supprime'));
     }
 
     // ── Vehicle function types ────────────────────────────────────────────────
@@ -677,7 +677,7 @@ class ReferenceController extends Controller
         ]);
 
         return redirect()->route('admin.references.vehicle-function')
-            ->with('success', 'Fonction véhicule créée.');
+            ->with('success', __('messages.reference.fonction_vehicule_creee'));
     }
 
     public function vehicleFunctionUpdate(Request $request, int $id): RedirectResponse
@@ -695,7 +695,7 @@ class ReferenceController extends Controller
         ]);
 
         return redirect()->route('admin.references.vehicle-function')
-            ->with('success', 'Fonction véhicule mise à jour.');
+            ->with('success', __('messages.reference.fonction_vehicule_mise_jour'));
     }
 
     public function vehicleFunctionDestroy(int $id): RedirectResponse
@@ -703,7 +703,7 @@ class ReferenceController extends Controller
         DB::table('type_fonction_vehicule')->where('TFV_ID', $id)->delete();
 
         return redirect()->route('admin.references.vehicle-function')
-            ->with('success', 'Fonction véhicule supprimée.');
+            ->with('success', __('messages.reference.fonction_vehicule_supprimee'));
     }
 
     // ── Grade categories ──────────────────────────────────────────────────────
@@ -736,7 +736,7 @@ class ReferenceController extends Controller
         ]);
 
         return redirect()->route('admin.references.grade-category')
-            ->with('success', 'Catégorie de grade créée.');
+            ->with('success', __('messages.reference.categorie_grade_creee'));
     }
 
     public function gradeCategoryUpdate(Request $request, string $code): RedirectResponse
@@ -751,7 +751,7 @@ class ReferenceController extends Controller
         ]);
 
         return redirect()->route('admin.references.grade-category')
-            ->with('success', 'Catégorie mise à jour.');
+            ->with('success', __('messages.reference.categorie_mise_jour'));
     }
 
     public function gradeCategoryDestroy(string $code): RedirectResponse
@@ -759,13 +759,13 @@ class ReferenceController extends Controller
         $nb = DB::table('grade')->where('G_CATEGORY', $code)->count();
         if ($nb > 0) {
             return redirect()->route('admin.references.grade-category')
-                ->with('error', "Cette catégorie contient {$nb} grade(s) et ne peut pas être supprimée.");
+                ->with('error', trans_choice('messages.reference.category_has_grades', $nb, ['count' => $nb]));
         }
 
         DB::table('categorie_grade')->where('CG_CODE', $code)->delete();
 
         return redirect()->route('admin.references.grade-category')
-            ->with('success', 'Catégorie supprimée.');
+            ->with('success', __('messages.reference.categorie_supprimee'));
     }
 
     // ── Grade icons ───────────────────────────────────────────────────────────
@@ -917,7 +917,7 @@ class ReferenceController extends Controller
         DB::table('grade')->where('G_GRADE', $grade)->update(['G_ICON' => $path]);
 
         return redirect()->route('admin.references.grade')
-            ->with('success', "Icône mise à jour pour {$grade}.");
+            ->with('success', __('messages.reference.icon_updated', ['grade' => $grade]));
     }
 
     public function gradeIconDestroy(string $grade): RedirectResponse
@@ -933,7 +933,7 @@ class ReferenceController extends Controller
         DB::table('grade')->where('G_GRADE', $grade)->update(['G_ICON' => null]);
 
         return redirect()->route('admin.references.grade')
-            ->with('success', "Icône supprimée pour {$grade}.");
+            ->with('success', __('messages.reference.icon_deleted', ['grade' => $grade]));
     }
 
     // ── Equipe (team / competence group) ──────────────────────────────────────
@@ -965,7 +965,7 @@ class ReferenceController extends Controller
         ]);
 
         return redirect()->route('admin.references.team')
-            ->with('success', 'Type de compétence créé.');
+            ->with('success', __('messages.reference.type_competence_cree'));
     }
 
     public function teamUpdate(Request $request, int $id): RedirectResponse
@@ -981,7 +981,7 @@ class ReferenceController extends Controller
         ]);
 
         return redirect()->route('admin.references.team')
-            ->with('success', 'Type de compétence mis à jour.');
+            ->with('success', __('messages.reference.type_competence_mis_jour'));
     }
 
     public function teamDestroy(int $id): RedirectResponse
@@ -989,13 +989,13 @@ class ReferenceController extends Controller
         $nb = DB::table('poste')->where('EQ_ID', $id)->count();
         if ($nb > 0) {
             return redirect()->route('admin.references.team')
-                ->with('error', 'Ce type contient des compétences et ne peut pas être supprimé.');
+                ->with('error', __('messages.reference.type_contient_competences_ne_peut'));
         }
 
         DB::table('equipe')->where('EQ_ID', $id)->delete();
 
         return redirect()->route('admin.references.team')
-            ->with('success', 'Type de compétence supprimé.');
+            ->with('success', __('messages.reference.type_competence_supprime'));
     }
 
     // ── Poste (position / competence definition) ───────────────────────────────
@@ -1053,7 +1053,7 @@ class ReferenceController extends Controller
         ]);
 
         return redirect()->route('admin.references.position', ['eq' => $v['EQ_ID']])
-            ->with('success', 'Compétence créée.');
+            ->with('success', __('messages.reference.competence_creee'));
     }
 
     public function positionUpdate(Request $request, int $id): RedirectResponse
@@ -1080,7 +1080,7 @@ class ReferenceController extends Controller
         ]);
 
         return redirect()->route('admin.references.position', ['eq' => $v['EQ_ID']])
-            ->with('success', 'Compétence mise à jour.');
+            ->with('success', __('messages.reference.competence_mise_jour'));
     }
 
     public function positionDestroy(int $id): RedirectResponse
@@ -1090,14 +1090,14 @@ class ReferenceController extends Controller
 
         if ($nb > 0) {
             return redirect()->route('admin.references.position')
-                ->with('error', 'Cette compétence est utilisée et ne peut pas être supprimée.');
+                ->with('error', __('messages.reference.competence_utilisee_ne_peut_pas'));
         }
 
         $eqId = DB::table('poste')->where('PS_ID', $id)->value('EQ_ID');
         DB::table('poste')->where('PS_ID', $id)->delete();
 
         return redirect()->route('admin.references.position', ['eq' => $eqId])
-            ->with('success', 'Compétence supprimée.');
+            ->with('success', __('messages.reference.competence_supprimee'));
     }
 
     // ── Contact types (contact handles referential) ───────────────────────────
@@ -1131,7 +1131,7 @@ class ReferenceController extends Controller
         ]);
 
         return redirect()->route('admin.references.contact-type')
-            ->with('success', 'Identifiant de contact créé.');
+            ->with('success', __('messages.reference.identifiant_contact_cree'));
     }
 
     public function contactTypeUpdate(Request $request, int $id): RedirectResponse
@@ -1149,7 +1149,7 @@ class ReferenceController extends Controller
         ]);
 
         return redirect()->route('admin.references.contact-type')
-            ->with('success', 'Identifiant de contact mis à jour.');
+            ->with('success', __('messages.reference.identifiant_contact_mis_jour'));
     }
 
     public function contactTypeDestroy(int $id): RedirectResponse
@@ -1159,13 +1159,13 @@ class ReferenceController extends Controller
         $used = DB::table('personnel_contact')->where('CT_ID', $id)->count();
         if ($used > 0) {
             return redirect()->route('admin.references.contact-type')
-                ->with('error', "Cet identifiant est renseigné par {$used} membre(s) et ne peut pas être supprimé.");
+                ->with('error', trans_choice('messages.reference.identifier_in_use', $used, ['count' => $used]));
         }
 
         DB::table('contact_type')->where('CT_ID', $id)->delete();
 
         return redirect()->route('admin.references.contact-type')
-            ->with('success', 'Identifiant de contact supprimé.');
+            ->with('success', __('messages.reference.identifiant_contact_supprime'));
     }
 
     // ── Hiérarchie de compétences (poste_hierarchie) ───────────────────────────
@@ -1222,7 +1222,7 @@ class ReferenceController extends Controller
         ]);
 
         return redirect()->route('admin.references.competence-hierarchy')
-            ->with('success', 'Hiérarchie de compétences créée.');
+            ->with('success', __('messages.reference.hierarchie_competences_creee'));
     }
 
     public function competenceHierarchyUpdate(Request $request, string $code): RedirectResponse
@@ -1257,7 +1257,7 @@ class ReferenceController extends Controller
         });
 
         return redirect()->route('admin.references.competence-hierarchy')
-            ->with('success', 'Hiérarchie de compétences mise à jour.');
+            ->with('success', __('messages.reference.hierarchie_competences_mise_jour'));
     }
 
     public function competenceHierarchyDestroy(string $code): RedirectResponse
@@ -1269,7 +1269,7 @@ class ReferenceController extends Controller
         });
 
         return redirect()->route('admin.references.competence-hierarchy')
-            ->with('success', 'Hiérarchie de compétences supprimée.');
+            ->with('success', __('messages.reference.hierarchie_competences_supprimee'));
     }
 
     public function competenceHierarchyMemberAdd(Request $request, string $code): RedirectResponse
@@ -1289,7 +1289,7 @@ class ReferenceController extends Controller
         ]);
 
         return redirect()->route('admin.references.competence-hierarchy')
-            ->with('success', 'Compétence ajoutée à la hiérarchie.');
+            ->with('success', __('messages.reference.competence_ajoutee_hierarchie'));
     }
 
     public function competenceHierarchyMemberRemove(string $code, int $psId): RedirectResponse
@@ -1300,6 +1300,6 @@ class ReferenceController extends Controller
             ->update(['PH_CODE' => null, 'PH_LEVEL' => null]);
 
         return redirect()->route('admin.references.competence-hierarchy')
-            ->with('success', 'Compétence retirée de la hiérarchie.');
+            ->with('success', __('messages.reference.competence_retiree_hierarchie'));
     }
 }

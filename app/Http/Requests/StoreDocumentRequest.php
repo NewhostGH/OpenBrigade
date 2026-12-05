@@ -52,7 +52,7 @@ class StoreDocumentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'userfile.*.extensions' => 'Type de fichier non autorisé.',
+            'userfile.*.extensions' => __('messages.store_document.type_fichier_non_autorise'),
             'userfile.*.max' => 'Fichier trop volumineux (max '.config('documents.max_size_mb').' Mo).',
         ];
     }

@@ -185,6 +185,6 @@ class GeolocationController extends Controller
             ]
         );
 
-        return back()->with('success', 'Position GPS mise à jour.');
+        return back()->with('success', __('messages.geolocation.position_gps_mise_jour'));
     }
 }

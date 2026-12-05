@@ -115,7 +115,7 @@ class VehicleController extends Controller
         return match ($format) {
             'csv' => $service->toCsv($columns, $items, $filename),
             'pdf' => $service->toPdf($columns, $items, $filename, __('vehicle.title')),
-            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Véhicules', 'freezeHeader' => true]),
+            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => __('messages.vehicle.vehicules'), 'freezeHeader' => true]),
         };
     }
 
@@ -266,7 +266,7 @@ class VehicleController extends Controller
         $v = Vehicle::create($data);
 
         return redirect()->route('vehicle.show', $v->V_ID)
-            ->with('success', 'Véhicule créé avec succès.');
+            ->with('success', __('messages.vehicle.vehicule_cree_avec_succes'));
     }
 
     // ── Edit / Update ─────────────────────────────────────────────────────────
@@ -289,7 +289,7 @@ class VehicleController extends Controller
         $vehicle->update($data);
 
         return redirect()->route('vehicle.show', $vehicle->V_ID)
-            ->with('success', 'Véhicule mis à jour.');
+            ->with('success', __('messages.vehicle.vehicule_mis_jour'));
     }
 
     // ── Delete ────────────────────────────────────────────────────────────────
@@ -302,7 +302,7 @@ class VehicleController extends Controller
         });
 
         return redirect()->route('vehicle.index')
-            ->with('success', 'Véhicule supprimé.');
+            ->with('success', __('messages.vehicle.vehicule_supprime'));
     }
 
     // ── Shared helpers ────────────────────────────────────────────────────────
@@ -495,13 +495,13 @@ class VehicleController extends Controller
 
         if (! $mat) {
             return redirect()->route('vehicle.show', $vehicle->V_ID)
-                ->with('error', 'Ce matériel n\'est pas disponible.');
+                ->with('error', __('messages.vehicle.materiel_pas_disponible'));
         }
 
         DB::table('materiel')->where('MA_ID', $mat->MA_ID)->update(['V_ID' => $vehicle->V_ID]);
 
         return redirect()->route('vehicle.show', $vehicle->V_ID)
-            ->with('success', 'Matériel embarqué.');
+            ->with('success', __('messages.vehicle.materiel_embarque'));
     }
 
     public function equipmentDetach(Vehicle $vehicle, int $maId): RedirectResponse
@@ -514,6 +514,6 @@ class VehicleController extends Controller
             ->update(['V_ID' => null]);
 
         return redirect()->route('vehicle.show', $vehicle->V_ID)
-            ->with('success', 'Matériel débarqué.');
+            ->with('success', __('messages.vehicle.materiel_debarque'));
     }
 }

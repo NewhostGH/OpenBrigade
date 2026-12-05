@@ -18,8 +18,9 @@
 
 import '@fontsource-variable/caveat';
 import { approx, approxPercent, bars, ring, onResize, palette, scribbles, token } from './ob-sketch.js';
+import { t } from './ob-lang.js';
 
-const MONTH_LABELS = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'];
+const MONTH_LABELS = t('months_short');
 
 function draw(id, render) {
     const el = document.getElementById(id);

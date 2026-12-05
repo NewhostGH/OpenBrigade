@@ -94,13 +94,13 @@ class DocumentAclController extends Controller
             default => 0,
         };
         if ($v['principal_type'] !== 'everyone' && $principalId <= 0) {
-            return back()->with('error', 'Sélectionnez un bénéficiaire.');
+            return back()->with('error', __('messages.document_acl.selectionnez_beneficiaire'));
         }
 
         $rights = array_sum(array_map('intval', $v['rights']));
         $this->acl->setAce($type, $id, $v['principal_type'], $principalId, $v['effect'], $rights, (int) $request->user()->P_ID);
 
-        return redirect()->route('document.acl', $this->backParams($request, $type, $id))->with('success', 'Autorisation enregistrée.');
+        return redirect()->route('document.acl', $this->backParams($request, $type, $id))->with('success', __('messages.document_acl.autorisation_enregistree'));
     }
 
     public function destroy(Request $request, int $ace): RedirectResponse
@@ -114,7 +114,7 @@ class DocumentAclController extends Controller
         $this->acl->removeAce($ace);
 
         return redirect()->route('document.acl', $this->backParams($request, $row->resource_type, (int) $row->resource_id))
-            ->with('success', 'Autorisation supprimée.');
+            ->with('success', __('messages.document_acl.autorisation_supprimee'));
     }
 
     /** Route params back to the ACL page, preserving the popup-window flag. */

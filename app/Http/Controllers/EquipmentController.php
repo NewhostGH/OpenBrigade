@@ -198,8 +198,8 @@ class EquipmentController extends Controller
 
         return match ($format) {
             'csv' => $service->toCsv($columns, $items, $filename),
-            'pdf' => $service->toPdf($columns, $items, $filename, 'Matériel'),
-            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Matériel', 'freezeHeader' => true]),
+            'pdf' => $service->toPdf($columns, $items, $filename, __('messages.equipment.materiel')),
+            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => __('messages.equipment.materiel'), 'freezeHeader' => true]),
         };
     }
 

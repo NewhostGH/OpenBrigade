@@ -37,6 +37,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -47,86 +48,28 @@ class OrganizationController extends Controller
     use FormModals;
 
     /**
-     * Fixed reference data for the Agréments & Médailles tab.
-     * 'type' => 'period' uses Début/Fin columns.
-     * 'type' => 'medal'  uses Délivrée le / Agrafe (A_DEBUT / A_COMMENT).
+     * Approvals and collective medals of the « Agréments » tab, from eBrigade's reference tables
+     * (categorie_agrement, type_agrement). Medals (TA_FLAG 2) have a delivery date and a clasp,
+     * the others a start and an end date. Medals come last.
+     *
+     * @return list<array{key: string, label: string, type: string, items: list<array{code: string, label: string}>}>
      */
-    private const AGREMENT_CATEGORIES = [
-        [
-            'key' => 'securite_civile', 'label' => 'Agréments de sécurité civile', 'type' => 'period',
-            'items' => [
-                ['code' => 'A-Aqua', 'label' => 'Sauvetage aquatique'],
-                ['code' => 'A1',     'label' => 'Opérations de secours à personnes et sauvetage'],
-                ['code' => 'A2',     'label' => 'Recherche cynophile'],
-                ['code' => 'B',      'label' => 'Actions de soutien aux populations sinistrées'],
-                ['code' => 'C',      'label' => 'Encadrement des bénévoles lors des actions de soutien'],
-                ['code' => 'D',      'label' => 'Dispositif prévisionnel de secours - agrément'],
-                ['code' => 'D-Aqua', 'label' => 'Sécurité de la pratique des activités aquatiques'],
-            ],
-        ],
-        [
-            'key' => 'conv_missions', 'label' => 'Conventions de missions', 'type' => 'period',
-            'items' => [
-                ['code' => '37', 'label' => 'Missions de secours d\'urgence aux personnes'],
-                ['code' => '38', 'label' => 'Actions de soutien aux populations et de formation'],
-            ],
-        ],
-        [
-            'key' => 'conv_specifiques', 'label' => 'Conventions spécifiques', 'type' => 'period',
-            'items' => [
-                ['code' => 'AUTRE', 'label' => 'Convention Spécifique autre'],
-                ['code' => 'CUMP',  'label' => 'Convention CUMP'],
-                ['code' => 'ERDF',  'label' => 'Convention avec ERDF'],
-                ['code' => 'PCS',   'label' => 'Convention Plans Communaux de Sauvegarde'],
-                ['code' => 'PREF',  'label' => 'Convention avec la Préfecture'],
-                ['code' => 'SNCF',  'label' => 'Convention avec la SNCF'],
-                ['code' => 'TRIP',  'label' => 'Convention tripartite'],
-            ],
-        ],
-        [
-            'key' => 'formation_entreprise', 'label' => 'Formation Entreprise', 'type' => 'period',
-            'items' => [
-                ['code' => 'APS-ASD', 'label' => 'Acteur Prévention Secours / Aide et soins à domicile'],
-                ['code' => 'PRAP',    'label' => 'Formation Prévention des Risques liés à l\'Activité Physique'],
-                ['code' => 'SST',     'label' => 'Formation Sauveteur Secouriste du Travail'],
-            ],
-        ],
-        [
-            'key' => 'formations_secourisme', 'label' => 'Formations au secourisme', 'type' => 'period',
-            'items' => [
-                ['code' => 'BNSSA',   'label' => 'Formations au B.N.S.S.A'],
-                ['code' => 'GQS',     'label' => 'Sensibilisation aux Gestes Qui Sauvent'],
-                ['code' => 'PAE-PS',  'label' => 'Formation de formateur aux Premiers Secours'],
-                ['code' => 'PAE-PSC', 'label' => 'Formation de formateur en Prévention et Secours Civiques de niveau 1'],
-                ['code' => 'PS',      'label' => 'Formation de formateur aux Premiers Secours'],
-                ['code' => 'PSC1',    'label' => 'Formation Prévention et Secours Civiques de niveau 1'],
-            ],
-        ],
-        [
-            'key' => 'formations_specifiques', 'label' => 'Formations spécifiques', 'type' => 'period',
-            'items' => [
-                ['code' => 'CE',   'label' => 'Chef d\'équipe'],
-                ['code' => 'CP',   'label' => 'Chef de poste'],
-                ['code' => 'PSSP', 'label' => 'Premiers Secours Socio-psychologiques'],
-                ['code' => 'SC',   'label' => 'Secourisme canin'],
-            ],
-        ],
-        [
-            'key' => 'infos_association', 'label' => 'Informations liées à l\'association', 'type' => 'period',
-            'items' => [
-                ['code' => 'AUT',   'label' => 'Autorisation d\'exercice'],
-                ['code' => 'CONTR', 'label' => 'Contribution fédérale'],
-                ['code' => 'COTIS', 'label' => 'Dues fédérale'],
-            ],
-        ],
-        [
-            'key' => 'medailles', 'label' => 'Médailles collectives', 'type' => 'medal',
-            'items' => [
-                ['code' => 'CD', 'label' => 'Acte de Courage et de Dévouement'],
-                ['code' => 'GO', 'label' => 'Médaille Grand Or de la Sécurité Civile'],
-            ],
-        ],
-    ];
+    private function approvalCategories(): array
+    {
+        if (! Schema::hasTable('type_agrement') || ! Schema::hasTable('categorie_agrement')) {
+            return [];
+        }
+        $types = DB::table('type_agrement')->orderBy('TA_CODE')->get()->groupBy('CA_CODE');
+
+        return DB::table('categorie_agrement')->orderByRaw("CA_CODE = '_MED'")->orderBy('CA_DESCRIPTION')->get()
+            ->filter(fn ($cat) => $types->has($cat->CA_CODE))
+            ->map(fn ($cat) => [
+                'key' => (string) $cat->CA_CODE,
+                'label' => (string) $cat->CA_DESCRIPTION,
+                'type' => $types[$cat->CA_CODE]->every(fn ($t) => (int) $t->TA_FLAG === 2) ? 'medal' : 'period',
+                'items' => $types[$cat->CA_CODE]->map(fn ($t) => ['code' => (string) $t->TA_CODE, 'label' => (string) $t->TA_DESCRIPTION])->values()->all(),
+            ])->values()->all();
+    }
 
     // ── Organization overview ─────────────────────────────────────────────────
 
@@ -188,7 +131,7 @@ class OrganizationController extends Controller
             ->get()
             ->keyBy('TA_CODE');
 
-        $agrementCategories = self::AGREMENT_CATEGORIES;
+        $agrementCategories = $this->approvalCategories();
 
         // RIB from compte_bancaire
         $rib = DB::table('compte_bancaire')
@@ -289,7 +232,7 @@ class OrganizationController extends Controller
         app(GeocodingService::class)->queue('S', (int) $section->S_ID);
 
         return redirect()->route('organization.sections.show', $section->S_ID)
-            ->with('success', 'Section créée.');
+            ->with('success', __('messages.organization.section_creee'));
     }
 
     public function editSection(Section $section): View
@@ -314,32 +257,32 @@ class OrganizationController extends Controller
         app(GeocodingService::class)->queue('S', (int) $section->S_ID);
 
         return redirect()->route('organization.sections.show', $section->S_ID)
-            ->with('success', 'Section mise à jour.');
+            ->with('success', __('messages.organization.section_mise_jour'));
     }
 
     public function destroySection(Section $section): RedirectResponse
     {
         if ((int) $section->S_ID === 0) {
             return redirect()->route('organization.sections')
-                ->with('error', 'La section racine de l\'organisation ne peut pas être supprimée.');
+                ->with('error', __('messages.organization.section_racine_organisation_ne_peut'));
         }
 
         $hasChildren = DB::table('section')->where('S_PARENT', $section->S_ID)->exists();
         if ($hasChildren) {
             return redirect()->route('organization.sections')
-                ->with('error', 'Cette section a des sous-sections. Déplacez-les d\'abord.');
+                ->with('error', __('messages.organization.section_sous_sections_deplacez_abord'));
         }
 
         $hasMembers = DB::table('pompier')->where('P_SECTION', $section->S_ID)->exists();
         if ($hasMembers) {
             return redirect()->route('organization.sections')
-                ->with('error', 'Cette section contient des membres. Réaffectez-les d\'abord.');
+                ->with('error', __('messages.organization.section_contient_membres_reaffectez_abord'));
         }
 
         $section->delete();
 
         return redirect()->route('organization.sections')
-            ->with('success', 'Section supprimée.');
+            ->with('success', __('messages.organization.section_supprimee'));
     }
 
     // ── Deactivation / radiation ──────────────────────────────────────────────
@@ -499,7 +442,7 @@ class OrganizationController extends Controller
         $section->update($data);
 
         return redirect()->route('organization.sections.show', [$section->S_ID, 'tab' => 'customization'])
-            ->with('success', 'Personnalisation enregistrée.');
+            ->with('success', __('messages.organization.personnalisation_enregistree'));
     }
 
     // ── Section PDF assets (letterhead / badge, used by client-side pdf-lib) ──
@@ -590,7 +533,7 @@ class OrganizationController extends Controller
         ]);
 
         return redirect()->route('organization.sections.show', [$section->S_ID, 'tab' => 'dues'])
-            ->with('success', 'RIB enregistré.');
+            ->with('success', __('messages.organization.rib_enregistre'));
     }
 
     /** Serve the stored RIB file for download. */
@@ -718,7 +661,7 @@ class OrganizationController extends Controller
                 }
 
                 if (! DB::table('section')->where('S_ID', (int) $value)->exists()) {
-                    $fail('La section parente sélectionnée n\'existe pas.');
+                    $fail(__('messages.organization.section_parente_selectionnee_existe_pas'));
 
                     return;
                 }
@@ -726,7 +669,7 @@ class OrganizationController extends Controller
                 // A section cannot be parented to itself or its own subtree.
                 if ($editing !== null
                     && in_array((int) $value, app(SectionScopeService::class)->descendantIds((int) $editing->S_ID), true)) {
-                    $fail('La section parente ne peut pas être la section elle-même ni l\'une de ses sous-sections.');
+                    $fail(__('messages.organization.section_parente_ne_peut_pas'));
                 }
             }],
             // Contact

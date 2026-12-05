@@ -313,9 +313,9 @@ class AnnualReportService
         $outcome = [
             __('bilan.vital_distress') => $victimsQuery()->where('v.VI_DETRESSE_VITALE', 1)->count(),
             __('bilan.transported') => $victimsQuery()->where('v.VI_TRANSPORT', 1)->count(),
-            'Soins sur place' => $victimsQuery()->where('v.VI_SOINS', 1)->count(),
+            __('bilan.on_site_care') => $victimsQuery()->where('v.VI_SOINS', 1)->count(),
             __('bilan.deaths') => $victimsQuery()->where('v.VI_DECEDE', 1)->count(),
-            'Refus de soins' => $victimsQuery()->where('v.VI_REFUS', 1)->count(),
+            __('bilan.care_refused') => $victimsQuery()->where('v.VI_REFUS', 1)->count(),
         ];
         $blocks[] = $this->distribution(__('bilan.prise_en_charge_des_victimes'), __('bilan.situation'), $outcome, __('bilan.une_victime_peut_relever_de_plusieur'));
 

@@ -185,8 +185,8 @@ class ConsumableController extends Controller
 
         return match ($format) {
             'csv' => $service->toCsv($columns, $items, $filename),
-            'pdf' => $service->toPdf($columns, $items, $filename, 'Consommables'),
-            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Consommables', 'freezeHeader' => true]),
+            'pdf' => $service->toPdf($columns, $items, $filename, __('messages.consumable.consommables')),
+            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => __('messages.consumable.consommables'), 'freezeHeader' => true]),
         };
     }
 

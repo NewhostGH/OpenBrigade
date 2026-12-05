@@ -84,11 +84,11 @@ class ObDocumentAcl extends Model
     {
         return [
             self::RIGHT_READ => 'Lecture',
-            self::RIGHT_DOWNLOAD => 'Téléchargement',
+            self::RIGHT_DOWNLOAD => __('messages.ob_document_acl.telechargement'),
             self::RIGHT_WRITE => 'Modification',
             self::RIGHT_DELETE => 'Suppression',
             self::RIGHT_SHARE => 'Partage',
-            self::RIGHT_FULL => 'Contrôle total',
+            self::RIGHT_FULL => __('messages.ob_document_acl.controle_total'),
         ];
     }
 

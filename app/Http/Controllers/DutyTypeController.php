@@ -119,7 +119,7 @@ class DutyTypeController extends Controller
         $this->saveCompetences($nextId, $request);
 
         return redirect()->route('duty.types.index')
-            ->with('success', 'Type de garde créé.');
+            ->with('success', __('messages.duty_type.type_garde_cree'));
     }
 
     public function update(Request $request, int $id): RedirectResponse
@@ -187,7 +187,7 @@ class DutyTypeController extends Controller
         $this->saveCompetences($id, $request);
 
         return redirect()->route('duty.types.index')
-            ->with('success', 'Type de garde mis à jour.');
+            ->with('success', __('messages.duty_type.type_garde_mis_jour'));
     }
 
     public function destroy(int $id): RedirectResponse
@@ -200,13 +200,13 @@ class DutyTypeController extends Controller
         $usedCount = DB::table('evenement')->where('E_EQUIPE', $id)->count();
         if ($usedCount > 0) {
             return redirect()->route('duty.types.index')
-                ->with('error', "Ce type de garde est utilisé par {$usedCount} garde(s) et ne peut pas être supprimé.");
+                ->with('error', trans_choice('messages.duty_type.in_use', $usedCount, ['count' => $usedCount]));
         }
 
         DB::table('type_garde')->where('EQ_ID', $id)->delete();
 
         return redirect()->route('duty.types.index')
-            ->with('success', 'Type de garde supprimé.');
+            ->with('success', __('messages.duty_type.type_garde_supprime'));
     }
 
     /** Replace the type's required competences per shift (garde_competences). */

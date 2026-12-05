@@ -242,4 +242,28 @@ return [
         'complete_link' => 'Compléter ma fiche &rarr;',
     ],
 
+    // Widget names (DashboardService::WIDGETS)
+    'widgets' => [
+        'welcome' => 'Mon profil',
+        'duty' => 'Astreinte',
+        'birthdays' => 'Anniversaires',
+        'horaires' => 'Horaires à valider',
+        'unpaid' => 'Activités non facturées',
+        'stats-missing' => 'Bilans manquants',
+        'my-activities' => 'Mes activités',
+        'agenda' => 'Agenda',
+        'cp' => 'Congés à valider',
+        'vehicles' => 'Véhicules',
+        'consumables' => 'Consommables',
+        'remplacements' => 'Remplacements',
+        'replacement-requests' => 'Demandes de remplacement',
+        'infos' => 'Consignes & Actualités',
+        'mc' => 'Main courante',
+        'expenses' => 'Notes de frais',
+        'events' => 'Activités de la section',
+        'training' => 'Formation',
+        'napkin' => 'La brigade en nombres',
+        'about' => 'À propos',
+    ],
+
 ];

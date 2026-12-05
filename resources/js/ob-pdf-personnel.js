@@ -17,6 +17,7 @@
  */
 
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import { t } from './ob-lang.js';
 
 // ── Constants ──────────────────────────────────────────────────────────────────
 const MM = 2.8346;
@@ -33,61 +34,21 @@ const C = {
 };
 
 const L = {
-    // Print line / header
-    imprime: 'Imprimé le ',
-    page: 'Page ',
-    passeportHeader: 'Passeport du bénévole - ',
-    passeportTitle: 'Passeport du bénévole',
-
-    // Identity block labels
-    identite: 'Identité:',
-    dateNaissance: 'Date de naissance:',
-    lieuNaissance: 'Lieu de naissance:',
-    adresse: 'Adresse:',
-    telephone: 'Téléphone:',
-    email: 'Email:',
-    departement: 'Département:',
-    antenne: 'Antenne:',
-    dateEngagement: 'Date engagement:',
-
-    // Section headers
-    shDecorations: 'Décorations collectives',
-    shMedailles: 'Médailles et Récompenses',
-    shDiplomes: 'Diplômes officiels',
-    shCompetences: 'Compétences valides au ',
-    shFormations: 'Formations depuis 1 an',
-    shSecours: 'Opérations de secours depuis 1 an',
-    shOperations: 'Activités opérationnelles depuis 1 an',
-    shBilan5y: 'Bilan participations bénévole sur 5 ans',
-
-    // Table column headers
-    medaille: 'Médaille',
-    date: 'Date',
-    agrafe: 'Agrafe',
-    decerneeA: 'Décernée à',
-    remiseA: 'Remise à',
-    code: 'Code',
-    qualification: 'Qualification',
-    nDiplome: 'N° diplôme',
-    delivrePar: 'Délivré par',
-    lieu: 'Lieu',
-    categorie: 'Catégorie',
-    type: 'Type',
-    description: 'Description',
-    expiration: 'Expiration',
-    illimitee: 'Illimitée',
-    activite: 'Activité',
-    pour: 'Pour',
-    role: 'Rôle',
-    h: 'H',
-    total: 'TOTAL',
-
-
-    // UI
-    generation: 'Génération...',
-    erreurPdf: 'Erreur lors de la génération du PDF.',
-    livretBtn: '<i class="fas fa-file-pdf me-2 text-danger"></i> Livret (PDF)',
-    erreurHttp: 'Erreur ',
+    imprime: t('passport.printed'), page: t('passport.page'), passeportHeader: t('passport.header'), passeportTitle: t('passport.title'),
+    identite: t('passport.identity'), dateNaissance: t('passport.birth_date'), lieuNaissance: t('passport.birth_place'),
+    adresse: t('passport.address'), telephone: t('passport.phone'), email: t('passport.email'), departement: t('passport.department'),
+    antenne: t('passport.antenna'), dateEngagement: t('passport.joined'),
+    shDecorations: t('passport.decorations'), shMedailles: t('passport.medals'), shDiplomes: t('passport.diplomas'),
+    shCompetences: t('passport.skills'), shFormations: t('passport.trainings'), shSecours: t('passport.rescues'),
+    shOperations: t('passport.operations'), shBilan5y: t('passport.five_years'),
+    medaille: t('passport.medal'), date: t('passport.date'), agrafe: t('passport.clasp'), decerneeA: t('passport.awarded_to'),
+    remiseA: t('passport.presented'), code: t('passport.code'), qualification: t('passport.qualification'),
+    nDiplome: t('passport.diploma_no'), delivrePar: t('passport.issued_by'), lieu: t('passport.place'),
+    categorie: t('passport.category'), type: t('passport.type'), description: t('passport.description'),
+    expiration: t('passport.expiry'), illimitee: t('passport.unlimited'), activite: t('passport.activity'), pour: t('passport.for'),
+    role: t('passport.role'), h: t('passport.hours'), total: t('passport.total'),
+    generation: t('passport.generating'), erreurPdf: t('passport.error'),
+    livretBtn: `<i class="fas fa-file-pdf me-2 text-danger"></i> ${t('passport.button')}`, erreurHttp: t('passport.http_error'),
 };
 
 function csrfToken() {

@@ -39,7 +39,7 @@ class MaintenanceController extends Controller
         $dbVersion = DB::selectOne('SELECT VERSION() as v')->v ?? __('common.empty_value');
         $appVersion = DB::table('configuration')->where('ID', 1)->value('VALUE') ?? __('common.empty_value');
         $env = app()->environment();
-        $debugMode = config('app.debug') ? 'Activé' : 'Désactivé';
+        $debugMode = config('app.debug') ? __('messages.maintenance.active') : __('messages.maintenance.desactive');
 
         $status = $this->migrationStatus();
         $pending = count(array_filter($status, fn ($m) => ! $m['ran']));

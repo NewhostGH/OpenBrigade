@@ -82,18 +82,18 @@ class PersonnelExportService
         ];
 
         if ($personnel->P_BIRTHDATE || $personnel->P_BIRTHPLACE) {
-            $born = $personnel->P_SEXE === 'F' ? 'Née' : 'Né';
+            $born = $personnel->P_SEXE === 'F' ? __('messages.personnel_export.nee') : __('messages.personnel_export.ne');
             if ($personnel->P_BIRTHDATE) {
                 $born .= ' le '.$personnel->P_BIRTHDATE->format('d-m-Y');
             }
             if ($personnel->P_BIRTHPLACE) {
-                $born .= ' à '.$personnel->P_BIRTHPLACE;
+                $born .= ' '.__('messages.personnel_export.born_in', ['place' => $personnel->P_BIRTHPLACE]);
             }
             $lines[] = $born;
         }
 
         if ($personnel->country?->NAME) {
-            $lines[] = 'Nationalité : '.$personnel->country->NAME;
+            $lines[] = __('messages.personnel_export.nationality', ['country' => $personnel->country->NAME]);
         }
         if ($personnel->section?->S_CODE) {
             $lines[] = 'Section : '.$personnel->section->S_CODE;
@@ -106,7 +106,7 @@ class PersonnelExportService
             $lines[] = 'Email : '.$personnel->P_EMAIL;
         }
         if ($personnel->P_PHONE) {
-            $lines[] = 'Téléphone : '.$personnel->P_PHONE;
+            $lines[] = __('messages.personnel_export.phone', ['phone' => $personnel->P_PHONE]);
         }
 
         return implode("\n", array_filter($lines, fn ($line) => trim($line) !== ''));
@@ -136,7 +136,7 @@ class PersonnelExportService
             ->join('poste as p', 'q.PS_ID', '=', 'p.PS_ID')
             ->join('equipe as e', 'p.EQ_ID', '=', 'e.EQ_ID')
             ->where('q.P_ID', $pid)
-            ->where('e.EQ_NOM', 'Médailles et Récompenses')
+            ->where('e.EQ_NOM', __('messages.personnel_export.medailles_recompenses'))
             ->where(function ($qb) {
                 $qb->whereNull('q.Q_EXPIRATION')->orWhere('q.Q_EXPIRATION', '>=', now());
             })
@@ -161,7 +161,7 @@ class PersonnelExportService
             ->join('poste as p', 'q.PS_ID', '=', 'p.PS_ID')
             ->join('equipe as e', 'p.EQ_ID', '=', 'e.EQ_ID')
             ->where('q.P_ID', $pid)
-            ->where('e.EQ_NOM', '<>', 'Médailles et Récompenses')
+            ->where('e.EQ_NOM', '<>', __('messages.personnel_export.medailles_recompenses'))
             ->where(function ($qb) {
                 $qb->whereNull('q.Q_EXPIRATION')->orWhere('q.Q_EXPIRATION', '>=', now());
             })
