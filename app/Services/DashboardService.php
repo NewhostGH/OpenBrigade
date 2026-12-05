@@ -54,6 +54,25 @@ class DashboardService
         'about' => 'À propos',
     ];
 
+    /** The feature a widget belongs to: the widget never shows while the feature is off. */
+    public const WIDGET_FEATURES = [
+        'duty' => 'gardes',
+        'horaires' => 'horaires',
+        'unpaid' => 'client',
+        'stats-missing' => 'activités',
+        'my-activities' => 'activités',
+        'agenda' => 'activités',
+        'cp' => 'disponibilites',
+        'vehicles' => 'vehicules',
+        'consumables' => 'consommables',
+        'remplacements' => 'remplacements',
+        'replacement-requests' => 'remplacements',
+        'mc' => 'main_courante',
+        'expenses' => 'notes',
+        'events' => 'activités',
+        'training' => 'competences',
+    ];
+
     public const WIDGET_DEFAULTS = [
         ['key' => 'welcome',              'col' => 1, 'position' => 1,  'visible' => 1],
         ['key' => 'duty',                 'col' => 1, 'position' => 2,  'visible' => 1],
@@ -90,9 +109,13 @@ class DashboardService
             ->get(['widget_key', 'col', 'position', 'visible'])
             ->keyBy('widget_key');
 
+        $features = app(FeatureService::class);
         $result = [];
         foreach (self::WIDGET_DEFAULTS as $default) {
             $key = $default['key'];
+            if (isset(self::WIDGET_FEATURES[$key]) && ! $features->isEnabled(self::WIDGET_FEATURES[$key])) {
+                continue;
+            }
             if ($saved->has($key)) {
                 $s = $saved[$key];
                 $result[] = [

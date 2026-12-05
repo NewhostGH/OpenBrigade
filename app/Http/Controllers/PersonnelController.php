@@ -355,26 +355,28 @@ class PersonnelController extends Controller
                 'default' => false,
                 'exportable' => true,
             ],
-            [
-                'key' => 'licence',
-                'sortField' => 'licence',
-                'label' => __('personnel.col_licence'),
-                'type' => 'text',
-                'value' => fn ($p) => $p->P_LICENCE ?? '',
+            ...(app(FeatureService::class)->isEnabled('licences') ? [
+                [
+                    'key' => 'licence',
+                    'sortField' => 'licence',
+                    'label' => __('personnel.col_licence'),
+                    'type' => 'text',
+                    'value' => fn ($p) => $p->P_LICENCE ?? '',
 
-                'default' => false,
-                'exportable' => true,
-            ],
-            [
-                'key' => 'licenceExpiry',
-                'sortField' => 'licenceExpiry',
-                'label' => __('personnel.col_licence_expiry'),
-                'type' => 'date',
-                'value' => fn ($p) => $p->P_LICENCE_EXPIRY,
+                    'default' => false,
+                    'exportable' => true,
+                ],
+                [
+                    'key' => 'licenceExpiry',
+                    'sortField' => 'licenceExpiry',
+                    'label' => __('personnel.col_licence_expiry'),
+                    'type' => 'date',
+                    'value' => fn ($p) => $p->P_LICENCE_EXPIRY,
 
-                'default' => false,
-                'exportable' => true,
-            ],
+                    'default' => false,
+                    'exportable' => true,
+                ],
+            ] : []),
             ...$this->customFieldColumns(),
         ];
     }

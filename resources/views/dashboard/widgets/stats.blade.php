@@ -29,7 +29,7 @@
             'tone' => 'ink',
             'legend' => [[__('dashboard.stats.done'), $pastParti], [__('dashboard.stats.upcoming'), $stats['partiIncoming']]],
         ],
-        [
+        app(\App\Services\FeatureService::class)->isEnabled('activités') ? [
             'href' => route('event.index'),
             'icon' => 'calendar-alt',
             'title' => __('dashboard.stats.activities_title'),
@@ -38,7 +38,7 @@
             'ring' => $stats['actQuarter'] > 0 ? round($stats['actMonth'] / $stats['actQuarter'] * 100) : 0,
             'tone' => 'ok',
             'legend' => [[__('dashboard.stats.this_month'), $stats['actMonth']], [__('dashboard.stats.quarter'), $stats['actQuarter']]],
-        ],
+        ] : null,
         [
             'href' => route('personnel.index'),
             'icon' => 'user-plus',
@@ -60,6 +60,7 @@
             'legend' => [[__('dashboard.stats.this_month'), $fmt($stats['hoursMonth']).' h'], [__('dashboard.stats.this_year'), $fmt($stats['hoursYear']).' h']],
         ],
     ];
+    $tiles = array_filter($tiles);
 @endphp
 <ul class="ob-dash-stats" aria-label="{{ __('dashboard.stats.label') }}">
     @foreach ($tiles as $t)

@@ -394,6 +394,7 @@
                                 @error('P_BIRTH_DEP')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
 
+                            @if (app(\App\Services\FeatureService::class)->isEnabled('licences'))
                             <div class="col-12">
                                 <p class="ob-form-label">{{ __('personnel.section_label_licence') }}</p>
                             </div>
@@ -419,6 +420,7 @@
                                        value="{{ $dateVal('P_LICENCE_EXPIRY') }}">
                                 @error('P_LICENCE_EXPIRY')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
+                            @endif
 
                             <div class="col-12">
                                 <p class="ob-form-label">{{ __('personnel.section_label_notes') }}</p>

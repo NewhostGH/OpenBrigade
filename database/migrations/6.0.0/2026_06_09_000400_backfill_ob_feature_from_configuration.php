@@ -41,11 +41,11 @@ return new class extends Migration
     private const KEY_GROUPS = [
         'logistique' => ['vehicules', 'materiel', 'consommables'],
         'personnel' => ['competences', 'externes', 'staff_assignment', 'licences', 'grades', 'matricule'],
-        'planning' => ['disponibilites', 'remplacements', 'gardes', 'activités'],
+        'planning' => ['disponibilites', 'remplacements', 'gardes', 'activités', 'repos'],
         'operations' => ['main_courante', 'client', 'victime', 'renfort', 'animaux'],
         'finances' => ['cotisations', 'bank_accounts', 'bilan', 'notes'],
         'geographie' => ['geolocalize_enabled', 'carte'],
-        'systeme' => ['chat', 'multi_site'],
+        'systeme' => ['chat', 'multi_site', 'whatsapp', 'notification'],
     ];
 
     /** Optional Font Awesome glyph per feature key (sidebar / admin screen). */
@@ -61,6 +61,7 @@ return new class extends Migration
         'licences' => 'id-card', 'victime' => 'first-aid', 'renfort' => 'people-carry',
         'matricule' => 'hashtag', 'gardes' => 'shield-alt', 'grades' => 'star',
         'multi_site' => 'sitemap', 'staff_assignment' => 'users-cog',
+        'repos' => 'bed', 'whatsapp' => 'comment-dots', 'notification' => 'bell',
     ];
 
     public function up(): void

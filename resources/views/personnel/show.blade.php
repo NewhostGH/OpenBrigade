@@ -49,6 +49,10 @@
         'namesakes' => $homonyms->isNotEmpty() ? ['label' => __('personnel.dossier_homonymes'), 'count' => $homonyms->count()] : null,
         'history' => ['label' => __('personnel.dossier_historique')],
     ]);
+    // A tab whose feature is switched off never shows, nor does its pane.
+    $tabFeatures = ['skills' => 'competences', 'dues' => 'cotisations', 'participation' => 'activités', 'issued-items' => 'materiel',
+        'expenses' => 'notes', 'availability' => 'disponibilites', 'calendar' => 'activités', 'absences' => 'disponibilites', 'geo' => 'geolocalize_enabled'];
+    $dossierTabs = array_filter($dossierTabs, fn ($tab, $key) => ! isset($tabFeatures[$key]) || app(\App\Services\FeatureService::class)->isEnabled($tabFeatures[$key]), ARRAY_FILTER_USE_BOTH);
 @endphp
 
 <x-ob-pagebar :items="[
@@ -212,7 +216,7 @@
                             <dt>{{ __('personnel.field_profession') }}</dt>
                             <dd>{{ $personnel->P_PROFESSION ?: __('common.empty_value') }}</dd>
                         </div>
-                        @if ($personnel->P_LICENCE)
+                        @if ($personnel->P_LICENCE && app(\App\Services\FeatureService::class)->isEnabled('licences'))
                         <div class="ob-info-item">
                             <dt>{{ __('personnel.field_licence') }}</dt>
                             <dd>
@@ -260,6 +264,7 @@
             </div>{{-- /section-info --}}
 
             {{-- ▸ Compétences ─────────────────────────────────────────────── --}}
+            @if (isset($dossierTabs['skills']))
             <div id="section-skills" data-folder-pane="skills" hidden>
                 <x-ob-card class="mb-3" icon="certificate" body-class="ob-widget-card-body p-0">
                     <x-slot:title>{{ __('personnel.section_competences') }}
@@ -347,6 +352,7 @@
                     @endif
                 </x-ob-card>
             </div>{{-- /section-skills --}}
+            @endif
 
             {{-- ▸ Formations ──────────────────────────────────────────────── --}}
             <div id="section-training" data-folder-pane="training" hidden>
@@ -453,6 +459,7 @@
             </div>{{-- /section-training --}}
 
             {{-- ▸ Cotisations ────────────────────────────────────────────── --}}
+            @if (isset($dossierTabs['dues']))
             <div id="section-dues" data-folder-pane="dues" hidden>
                 <x-ob-card class="mb-3" icon="euro-sign" body-class="ob-widget-card-body p-0">
                     <x-slot:title>{{ __('personnel.section_cotisations') }}
@@ -617,8 +624,10 @@
                 @endif
                 @endfeature
             </div>{{-- /section-dues --}}
+            @endif
 
             {{-- ▸ Participation ───────────────────────────────────────────── --}}
+            @if (isset($dossierTabs['participation']))
             <div id="section-participation" data-folder-pane="participation" hidden>
                 <x-ob-card class="mb-3" icon="calendar-check" body-class="ob-widget-card-body p-0">
                     <x-slot:title>{{ __('personnel.section_participation') }}
@@ -688,8 +697,10 @@
                     @endif
                 </x-ob-card>
             </div>{{-- /section-participation --}}
+            @endif
 
             {{-- ▸ Dotation ───────────────────────────────────────────────── --}}
+            @if (isset($dossierTabs['issued-items']))
             <div id="section-issued-items" data-folder-pane="issued-items" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_dotation')" icon="box" body-class="ob-widget-card-body p-0">
                     <x-slot:actions>
@@ -729,6 +740,7 @@
                     @endif
                 </x-ob-card>
             </div>{{-- /section-issued-items --}}
+            @endif
 
             {{-- ▸ Documents ──────────────────────────────────────────────── --}}
             <div id="section-documents" data-folder-pane="documents" hidden>
@@ -738,6 +750,7 @@
             </div>{{-- /section-documents --}}
 
             {{-- ▸ Notes de frais ─────────────────────────────────────────── --}}
+            @if (isset($dossierTabs['expenses']))
             <div id="section-expenses" data-folder-pane="expenses" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_notes_frais')" icon="receipt">
                     <x-slot:actions>
@@ -748,8 +761,10 @@
                     <p class="ob-widget-empty mb-0">{{ __('personnel.empty_notes_frais') }}</p>
                 </x-ob-card>
             </div>{{-- /section-expenses --}}
+            @endif
 
             {{-- ▸ Disponibilité ──────────────────────────────────────────── --}}
+            @if (isset($dossierTabs['availability']))
             <div id="section-availability" data-folder-pane="availability" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_disponibilite')" icon="calendar-day">
                     <x-slot:actions>
@@ -760,15 +775,19 @@
                     <p class="ob-widget-empty mb-0">{{ __('personnel.empty_disponibilite') }}</p>
                 </x-ob-card>
             </div>{{-- /section-availability --}}
+            @endif
 
             {{-- ▸ Calendrier ─────────────────────────────────────────────── --}}
+            @if (isset($dossierTabs['calendar']))
             <div id="section-calendar" data-folder-pane="calendar" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_calendrier')" icon="calendar">
                     <p class="ob-widget-empty mb-0">{{ __('personnel.empty_calendrier') }}</p>
                 </x-ob-card>
             </div>{{-- /section-calendar --}}
+            @endif
 
             {{-- ▸ Absences ───────────────────────────────────────────────── --}}
+            @if (isset($dossierTabs['absences']))
             <div id="section-absences" data-folder-pane="absences" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_absences')" icon="user-times">
                     <x-slot:actions>
@@ -779,8 +798,10 @@
                     <p class="ob-widget-empty mb-0">{{ __('personnel.empty_absences') }}</p>
                 </x-ob-card>
             </div>{{-- /section-absences --}}
+            @endif
 
             {{-- ▸ Géolocalisation ────────────────────────────────────────── --}}
+            @if (isset($dossierTabs['geo']))
             <div id="section-geo" data-folder-pane="geo" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_geo')" icon="map-marker-alt">
                     <x-slot:actions>
@@ -813,6 +834,7 @@
                     @endif
                 </x-ob-card>
             </div>{{-- /section-geo --}}
+            @endif
 
             {{-- ▸ Accès ─────────────────────────────────────────────────── --}}
             <div id="section-access" data-folder-pane="access" hidden>
