@@ -22,6 +22,7 @@ use App\Models\Section;
 use App\Services\DocumentModelService;
 use App\Services\PdfService;
 use App\Services\PersonnelExportService;
+use App\Support\Documents\DocumentTypes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -121,4 +122,20 @@ test('the browser PDFs get the section\'s letterhead model and its margins', fun
     expect(app(PersonnelExportService::class)->letterheadConfig($section))->toMatchArray([
         'pdf_url' => route('organization.sections.letterhead', 11), 'marge_left' => 18.0, 'texte_top' => 50.0, 'texte_bottom' => 30.0,
     ])->and(app(PersonnelExportService::class)->letterheadConfig(null)['pdf_url'])->toEndWith('pdf/pdf_page.pdf');
+});
+
+test('a member card is drawn even when its background and photo are not readable images', function () {
+    $models = app(DocumentModelService::class);
+    $id = $models->save(DocumentTypes::BADGE, 11, ['name' => 'Carte', 'page' => DocumentTypes::PAGE_CARD,
+        'items' => [['kind' => 'photo', 'x' => 3, 'y' => 3, 'w' => 20, 'h' => 25]]], 1);
+    Storage::disk('local')->put("document-models/{$id}/background.png", 'not an image');
+    DB::table('ob_document_model')->where('id', $id)->update(['background' => 'background.png']);
+    $photo = tempnam(sys_get_temp_dir(), 'photo');
+    file_put_contents($photo, 'not a photo either');
+
+    $pdf = $models->renderCards([['model' => $models->resolve(DocumentTypes::BADGE, 11), 'tags' => [], 'photo' => $photo, 'qr' => 'x']], 'single');
+
+    expect($pdf)->toStartWith('%PDF');
+    unlink($photo);
+    Storage::disk('local')->deleteDirectory("document-models/{$id}");
 });
