@@ -48,3 +48,23 @@ test('every literal translation key exists in lang/fr', function () {
 
     expect(array_values(array_unique($missing)))->toBe([]);
 });
+
+test('no sentence is written in a translation call: the text lives in lang/fr', function () {
+    $found = [];
+    foreach ([app_path(), resource_path('views')] as $dir) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS)) as $file) {
+            if ($file->getExtension() !== 'php') {
+                continue;
+            }
+            // A key has no space; a quoted string with one is a sentence.
+            preg_match_all('/(?:__|trans|@lang)\(\s*(?:\'((?:[^\'\\\\]|\\\\.)* (?:[^\'\\\\]|\\\\.)*)\'|"([^"]* [^"]*)")/', (string) file_get_contents($file->getPathname()), $m, PREG_SET_ORDER);
+            foreach ($m as $match) {
+                $text = $match[1] !== '' ? $match[1] : ($match[2] ?? '');
+                if (! str_contains($text, '::')) {
+                    $found[] = str_replace(base_path().'/', '', $file->getPathname()).': '.$text;
+                }
+            }
+        }
+    }
+    expect($found)->toBe([]);
+});

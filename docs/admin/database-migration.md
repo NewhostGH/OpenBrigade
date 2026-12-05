@@ -111,7 +111,7 @@ Docker runs `migrate` when the `app` container starts (`AUTO_RUN_MIGRATIONS=1`).
 | `user-data/diplomes/<code>.jpg`, `diplome.jpg`   | diploma model backgrounds                               |
 | `images/user-specific/trombi/`                   | `private/profile_pictures/`                             |
 | `images/user-specific/` letterhead, badge, signature | section document models, `private/sections/<id>/images/` |
-| `images/user-specific/` grade icons              | `public/grades/` (the grade's icon path is rewritten)   |
+| `images/user-specific/` grade icons              | `public/grades/` (icon path rewritten)                  |
 | other files in `images/user-specific/`           | Documents library of the organisation, folder « Import eBrigade » |
 
 Files a row names but the disk does not have are listed as « missing on disk ».

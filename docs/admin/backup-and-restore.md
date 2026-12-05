@@ -21,7 +21,7 @@ Backups are written through a Laravel filesystem disk (`config/backup.php`):
 | `include_files`  | `config/backup.php`                       | `true`                      | Bundle all stored files into the archive         |
 | `drill_database` | `config/backup.php`                       | `openbrigade_restore_drill` | Scratch DB the weekly restore drill uses         |
 
-With defaults, backups land in `storage/app/backups/` (via the `local` disk,
+With defaults, backups land in `storage/app/private/backups/` (via the `local` disk,
 which roots at `storage/app/private`).
 
 ### Archive format

@@ -56,11 +56,11 @@ class AccountController extends Controller
         $current = (string) $request->input('current', '');
         // Always asked, first login included: whoever holds an open session must not change it alone.
         if (! $this->authService->verifyPassword($current, (string) $user->P_MDP)) {
-            return back()->withErrors(['current' => __('Le mot de passe actuel est incorrect.')]);
+            return back()->withErrors(['current' => __('account.password_current_wrong')]);
         }
 
         if ($new1 !== $new2) {
-            return back()->withErrors(['new2' => __('Les deux mots de passe ne correspondent pas.')]);
+            return back()->withErrors(['new2' => __('account.password_mismatch')]);
         }
 
         $error = $this->policyService->validate($new1, (string) ($user->P_CODE ?? ''), $this->policyService->policyForUser($user));
@@ -73,14 +73,14 @@ class AccountController extends Controller
 
         if ($this->charteActive() && empty($user->P_ACCEPT_DATE)) {
             return redirect()->route('account.charter')
-                ->with('success', __('Mot de passe modifié avec succès.'));
+                ->with('success', __('account.password_changed'));
         }
 
         // Home, not back to the form: after a forced change (expired password,
         // first login) the user's journey continues from the root: which the
         // middlewares re-route to the setup wizard when appropriate.
         return redirect('/')
-            ->with('success', __('Mot de passe modifié avec succès.'));
+            ->with('success', __('account.password_changed'));
     }
 
     // ── Charter acceptance ─────────────────────────────────────────────────────
@@ -134,9 +134,9 @@ class AccountController extends Controller
 
         $this->logHistory('CHARTE_EDIT', $user->P_ID, $user->P_ID);
 
-        $msg = __('Charte mise à jour.');
+        $msg = __('account.charter_updated');
         if ($forceReaccept) {
-            $msg .= ' '.__('Les utilisateurs devront réaccepter.');
+            $msg .= ' '.__('account.charter_reaccept');
         }
 
         return redirect()->route('admin.security', ['tab' => 'charter'])->with('success', $msg);
@@ -151,7 +151,7 @@ class AccountController extends Controller
         $this->logHistory('ACCEPT', $user->P_ID, $user->P_ID);
 
         return redirect()->route('dashboard')
-            ->with('success', __("Conditions d'utilisation acceptées."));
+            ->with('success', __('account.charter_accepted'));
     }
 
     public function rejectCharter(Request $request): RedirectResponse
@@ -159,7 +159,7 @@ class AccountController extends Controller
         $this->authService->logout();
 
         return redirect()->route('login')
-            ->with('error', __("Vous avez refusé les conditions d'utilisation. Vous avez été déconnecté."));
+            ->with('error', __('account.charter_refused'));
     }
 
     public function resetCharter(Request $request): RedirectResponse
@@ -171,7 +171,7 @@ class AccountController extends Controller
         DB::table('pompier')->update(['P_ACCEPT_DATE' => null]);
 
         return redirect()->route('admin.security', ['tab' => 'charter'])
-            ->with('success', __("Tous les utilisateurs devront de nouveau accepter les conditions d'utilisation."));
+            ->with('success', __('account.charter_reset'));
     }
 
     // ── Send credentials ───────────────────────────────────────────────────────

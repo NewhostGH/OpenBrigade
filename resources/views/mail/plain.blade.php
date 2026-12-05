@@ -19,6 +19,6 @@
 {!! nl2br(e($bodyText)) !!}
 
 @component('mail::subcopy')
-{{ __('Ce message vous est adressé par :app.', ['app' => config('app.name')]) }}
+{{ __('notification.mail_footer', ['app' => config('app.name')]) }}
 @endcomponent
 @endcomponent

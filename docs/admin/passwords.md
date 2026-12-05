@@ -1,8 +1,13 @@
 # Password reset (admin guide)
 
-There is currently no self-service password-reset flow in the UI. Until one is
-implemented, an administrator with shell access can reset any account's
-password using the Artisan command below.
+Members reset their own password from the login page (« Mot de passe oublié ? »): they
+give their login or e-mail address, confirm with the link they get by e-mail (valid
+24 hours), and receive a temporary password to change at their next login. This needs
+e-mail sending switched on (Administration ▸ Notifications).
+
+A manager sends new credentials from the member file (Accès tab, « Identifiants » button). Without
+e-mail, or for an account nobody can open, an administrator with shell access resets
+the password with the Artisan command below.
 
 ---
 

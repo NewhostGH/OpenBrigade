@@ -185,7 +185,7 @@ Asset structure and the build pipeline are documented in
 
 - `logs/`: application logs
 - `framework/`: cache, sessions, compiled views
-- `app/backups/`: database dumps written by the backup feature
+- `app/private/backups/`: backups (database dump and stored files) on the default `local` disk
 - `app/private/documents/{S_ID}/{DF_ID}/`: document-library files (auth-gated via `DocumentController`)
 - `app/private/profile_pictures/`: personnel portrait photos (auth-gated via `PersonnelController::photo()`)
 - `app/private/document-models/{id}/`: background (image or PDF) of a document model; the old `sections/{S_ID}/pdf/` letterheads were copied there

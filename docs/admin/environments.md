@@ -77,6 +77,8 @@ backup retention, map sources) is set in the interface, under Administration.
 | `MAIL_USERNAME`                  | none                    | SMTP user at first boot                                                                  |
 | `MAIL_PASSWORD`                  | none                    | SMTP password at first boot                                                              |
 | `LOG_LEVEL`                      | `debug`                 | Lowest level written to the logs                                                         |
+| `SECURITY_UPLOAD_SCAN`           | `false`                 | ClamAV scan of uploads; `docker-compose.yml` sets it to `1`                              |
+| `PHP_FPM_MAX_CHILDREN`           | `20`                    | PHP-FPM workers of the Docker image                                                      |
 | `OB_BACKUP_DISK`                 | `local`                 | Disk the backups are written to                                                          |
 | `OB_BACKUP_OFFSITE_DISK`         | empty                   | `s3` to copy every backup off-site                                                       |
 | `AWS_ACCESS_KEY_ID`              | none                    | S3 access key                                                                            |

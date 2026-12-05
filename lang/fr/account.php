@@ -73,4 +73,14 @@ return [
 
     // About 2FA sidebar
 
+    'password_current_wrong' => 'Le mot de passe actuel est incorrect.',
+    'password_mismatch' => 'Les deux mots de passe ne correspondent pas.',
+    'password_changed' => 'Mot de passe modifié avec succès.',
+    'charter_updated' => 'Charte mise à jour.',
+    'charter_reaccept' => 'Les utilisateurs devront réaccepter.',
+
+    'charter_accepted' => 'Conditions d\'utilisation acceptées.',
+    'charter_refused' => 'Vous avez refusé les conditions d\'utilisation. Vous avez été déconnecté.',
+    'charter_reset' => 'Tous les utilisateurs devront de nouveau accepter les conditions d\'utilisation.',
+
 ];

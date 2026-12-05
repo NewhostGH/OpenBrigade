@@ -298,4 +298,7 @@ return [
     'queue_purge_confirm' => 'Supprimer les e-mails envoyés il y a plus de 30 jours ?',
     'queue_purged' => '{0} Aucun e-mail à purger.|{1} 1 e-mail supprimé.|[2,*] :count e-mails supprimés.',
     'queue_error' => 'Erreur',
+
+    'mail_footer' => 'Ce message vous est adressé par :app.',
+
 ];
