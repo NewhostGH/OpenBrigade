@@ -1,0 +1,98 @@
+# OpenBrigade: production stack from the release image (docs/admin/installation.md, Docker).
+#
+#   curl -LO https://github.com/NewhostGH/OpenBrigade/releases/latest/download/compose.yml
+#   curl -L -o .env https://github.com/NewhostGH/OpenBrigade/releases/latest/download/env.example
+#   sed -i "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" .env
+#   (fill in every CHANGE_ME and APP_URL in .env)
+#   docker compose up -d
+#
+# Profiles: none = app, queue worker, scheduler, MariaDB and Redis; « clamav » adds upload
+# scanning (COMPOSE_PROFILES=clamav, about 2 GB of memory).
+# The development stack is the repository's docker-compose.yml, not this file.
+
+x-openbrigade: &openbrigade
+  image: ghcr.io/newhostgh/openbrigade:${OB_VERSION:-latest}
+  restart: unless-stopped
+  # Laravel reads .env itself (no env_file: a variable set in the environment would win over it).
+  volumes:
+    - storage:/var/www/html/storage
+    - plugins:/var/www/html/plugins
+    - ./.env:/var/www/html/.env:ro
+
+services:
+  app:
+    <<: *openbrigade
+    ports:
+      - "${OB_APP_PORT:-8080}:80"
+    environment:
+      AUTO_RUN_MIGRATIONS: 1
+      SECURITY_UPLOAD_SCAN: "${OB_UPLOAD_SCAN:-0}"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  queue-worker:
+    <<: *openbrigade
+    user: www-data
+    environment:
+      AUTO_RUN_MIGRATIONS: 0
+    command: php artisan queue:work redis --queue=default --sleep=3 --tries=3 --max-time=3600 --backoff=10
+    depends_on:
+      app:
+        condition: service_started
+
+  # The only scheduler: backups, reminders, purges (routes/console.php).
+  scheduler:
+    <<: *openbrigade
+    user: www-data
+    environment:
+      AUTO_RUN_MIGRATIONS: 0
+    command: php artisan schedule:work
+    depends_on:
+      app:
+        condition: service_started
+
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: "${OB_DB_ROOT_PASSWORD:?set OB_DB_ROOT_PASSWORD in .env}"
+      MARIADB_DATABASE: "${DB_DATABASE:-openbrigade}"
+      MARIADB_USER: "${DB_USERNAME:-openbrigade}"
+      MARIADB_PASSWORD: "${DB_PASSWORD:?set DB_PASSWORD in .env}"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+
+  clamav:
+    image: clamav/clamav:1.4
+    restart: unless-stopped
+    profiles: [clamav]
+    volumes:
+      - clamav_db:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 6
+      start_period: 180s
+
+volumes:
+  storage:
+  plugins:
+  db_data:
+  redis_data:
+  clamav_db:

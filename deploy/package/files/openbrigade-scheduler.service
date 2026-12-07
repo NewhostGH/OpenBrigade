@@ -1,0 +1,14 @@
+[Unit]
+Description=OpenBrigade scheduler (backups, reminders, purges)
+After=network.target mariadb.service mysql.service
+
+[Service]
+User=openbrigade
+Group=openbrigade
+WorkingDirectory=/usr/share/openbrigade
+ExecStart=/usr/bin/php artisan schedule:work
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,13 @@
+#!/bin/sh
+# OpenBrigade's artisan, run as the openbrigade user: openbrigade migrate --force,
+# openbrigade ob:version:show, openbrigade ob:legacy:import <dump> --files=<folder>, …
+set -e
+cd /usr/share/openbrigade
+if [ "$(id -u)" = 0 ]; then
+	exec runuser -u openbrigade -- php artisan "$@"
+fi
+if [ "$(id -un)" = openbrigade ]; then
+	exec php artisan "$@"
+fi
+echo "openbrigade: run as root or as the openbrigade user (sudo openbrigade $*)." >&2
+exit 1

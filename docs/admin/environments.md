@@ -53,7 +53,7 @@ backup retention, map sources) is set in the interface, under Administration.
 | `APP_KEY`                        | none (required)         | Encryption key: `php artisan key:generate`                                               |
 | `APP_DEBUG`                      | `false`                 | Error details in pages; never `true` in production                                       |
 | `APP_URL`                        | `http://localhost`      | Address of the site, used in mails and links                                             |
-| `COMPOSE_PROFILES`               | none (required)         | Services to start: `app`, `minimal`, `full` or `dev`                                     |
+| `COMPOSE_PROFILES`               | none (required)         | Services to start: `app`, `minimal`, `full` or `dev`, plus `ldap` for a test Samba AD   |
 | `OB_APP_PORT`                    | `8080`                  | Port of the application on the host                                                      |
 | `DB_CONNECTION`                  | `mariadb`               | Database driver (the tests use `sqlite`)                                                 |
 | `DB_HOST`                        | `127.0.0.1`             | Database host (`db` in Docker, set by compose)                                           |
@@ -95,6 +95,7 @@ backup retention, map sources) is set in the interface, under Administration.
 | `OB_GLITCHTIP_OPEN_REGISTRATION` | `true`                  | `false` once your GlitchTip account exists                                               |
 | `OB_MAILPIT_PORT`                | `8025`                  | Port of Mailpit on the host (profile `dev`)                                              |
 | `OB_DBGATE_PORT`                 | `8888`                  | Port of DbGate on the host (profile `dev`)                                               |
+| `OB_SAMBA_ADMIN_PASSWORD`        | a dev-only default      | Administrator password of the test Samba AD (profile `ldap`, never in production)        |
 
 ## Staging data
 

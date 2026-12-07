@@ -1,9 +1,10 @@
 name: Release
 
-# Build a release archive from a tag and deploy it: staging first, then
-# production (gate production with required reviewers on its GitHub
-# environment). Manual runs deploy one ref to one environment.
-# Procedure and server setup: docs/admin/release-runbook.md §5.
+# Build a release from a tag: the archive, the .deb and .rpm, the Docker image on GHCR; deploy
+# the archive to staging, then production (gate production with required reviewers on its
+# GitHub environment); publish the GitHub release with compose.yml and env.example.
+# Manual runs deploy one ref to one environment. Procedure and server setup:
+# docs/admin/release-runbook.md §5; what each way installs: docs/admin/installation.md.
 
 on:
   push:
@@ -89,12 +90,16 @@ jobs:
           npm ci
           npm run build
 
-      - name: Package
+      # The repository as committed (storage/ and bootstrap/cache keep their skeleton), with the
+      # production dependencies and the built assets.
+      - name: Archive
         run: |
-          tar -czf "openbrigade-${{ steps.meta.outputs.name }}.tar.gz" \
-            --exclude=./.git --exclude=./.github --exclude=./node_modules \
-            --exclude=./tests --exclude=./storage --exclude=./.env \
-            --exclude="./openbrigade-*.tar.gz" .
+          mkdir -p build/archive
+          git archive HEAD | tar -x -C build/archive
+          rm -rf build/archive/tests build/archive/.github build/archive/.husky
+          cp -a vendor build/archive/vendor
+          cp -a public/build build/archive/public/build
+          tar -czf "openbrigade-${{ steps.meta.outputs.name }}.tar.gz" -C build/archive .
 
       - name: Upload archive
         uses: actions/upload-artifact@v5
@@ -102,6 +107,75 @@ jobs:
           name: openbrigade-${{ steps.meta.outputs.name }}
           path: openbrigade-${{ steps.meta.outputs.name }}.tar.gz
           retention-days: 30
+
+      - name: Packages (.deb, .rpm)
+        if: github.ref_type == 'tag'
+        run: |
+          docker run --rm --entrypoint cat goreleaser/nfpm:v2.49.0 /usr/bin/nfpm > "$RUNNER_TEMP/nfpm"
+          chmod +x "$RUNNER_TEMP/nfpm"
+          NFPM="$RUNNER_TEMP/nfpm" deploy/package/build.sh
+
+      - name: Release files (compose.yml, env.example)
+        if: github.ref_type == 'tag'
+        run: |
+          cp deploy/docker/compose.yml dist/compose.yml
+          deploy/docker/env-example.sh "${{ steps.meta.outputs.version }}" > dist/env.example
+
+      - name: Upload packages
+        if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@v5
+        with:
+          name: release-files
+          path: dist/
+          retention-days: 30
+
+  # The release image, ghcr.io/<owner>/openbrigade:<version> (Dockerfile, target production);
+  # « latest » only for a final release, not for a release candidate.
+  image:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Image name and tags
+        id: image
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/openbrigade"
+          tags="${image}:${{ needs.build.outputs.version }}"
+          case "${{ needs.build.outputs.version }}" in
+            *-*) ;;
+            *) tags="${tags},${image}:latest" ;;
+          esac
+          echo "tags=${tags}" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: production
+          push: true
+          tags: ${{ steps.image.outputs.tags }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.version=${{ needs.build.outputs.version }}
+            org.opencontainers.image.licenses=GPL-2.0-or-later
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
   deploy-staging:
     needs: build
@@ -129,8 +203,10 @@ jobs:
     secrets: inherit
 
   publish:
-    needs: [build, deploy-production]
-    if: always() && github.ref_type == 'tag' && needs.build.result == 'success'
+    needs: [build, image, deploy-production]
+    if: |
+      always() && github.ref_type == 'tag' &&
+      needs.build.result == 'success' && needs.image.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -140,12 +216,20 @@ jobs:
         with:
           name: openbrigade-${{ needs.build.outputs.name }}
 
-      - name: Attach the archive to the GitHub release
+      - name: Download packages and release files
+        uses: actions/download-artifact@v6
+        with:
+          name: release-files
+          path: dist
+
+      - name: Create the GitHub release and attach its files
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          prerelease=""
+          case "${{ needs.build.outputs.version }}" in *-*) prerelease="--prerelease" ;; esac
           gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
-            || gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
-                 --title "$GITHUB_REF_NAME" --notes "See CHANGELOG.md."
-          gh release upload "$GITHUB_REF_NAME" "openbrigade-${{ needs.build.outputs.name }}.tar.gz" \
-            --repo "$GITHUB_REPOSITORY" --clobber
+            || gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag $prerelease \
+                 --title "$GITHUB_REF_NAME" --notes "See CHANGELOG.md. Installation: docs/admin/installation.md."
+          gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber \
+            "openbrigade-${{ needs.build.outputs.name }}.tar.gz" dist/*

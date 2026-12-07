@@ -124,8 +124,9 @@ exposes passwords in transit.
 `docker-compose.yml` has a Samba AD domain controller in the `ldap` profile
 (`COMPOSE_PROFILES=dev,ldap docker compose up -d`): realm `OPENBRIGADE.TEST`, NetBIOS domain
 `OPENBRIGADE`, administrator password `OB_SAMBA_ADMIN_PASSWORD` (a dev-only default otherwise).
-It runs `privileged`: Samba keeps the AD ACLs in `security.*` extended attributes, which an
-unprivileged container cannot write. Never start it on a production host.
+It needs `SYS_ADMIN` and keeps the AD ACLs in the `user.NTACL` extended attribute, so it also
+runs on a Docker host that is itself an unprivileged LXC container. Never start it on a
+production host.
 
 Create a member's directory account (the login must be a member's `P_CODE`):
 

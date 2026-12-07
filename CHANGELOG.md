@@ -75,6 +75,10 @@ way.
   Active Directory to try directory logins) with Redis queues, a scheduler, ClamAV and GlitchTip
   error tracking. Backups of the database and every stored file,
   copied off-site to S3, with a weekly restore drill. `ob:release:verify` checks a deploy.
+- **Installation.** Three ways to install a release (`docs/admin/installation.md`): the Docker
+  image `ghcr.io/newhostgh/openbrigade` with its `compose.yml` (recommended), `.deb` and `.rpm`
+  packages for Debian, Ubuntu, Fedora and RHEL with their systemd services, or the archive behind
+  Nginx or Apache.
 - **Versioning.** The `VERSION` file, this changelog, `ob:version:show`, and one migration per
   release (`database/migrations/<version>/`).
 

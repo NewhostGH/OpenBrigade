@@ -1,0 +1,14 @@
+[Unit]
+Description=OpenBrigade queue worker (mail, SMS, exports)
+After=network.target mariadb.service mysql.service redis.service redis-server.service valkey.service
+
+[Service]
+User=openbrigade
+Group=openbrigade
+WorkingDirectory=/usr/share/openbrigade
+ExecStart=/usr/bin/php artisan queue:work --sleep=3 --tries=3 --max-time=3600 --backoff=10
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

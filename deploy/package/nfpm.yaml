@@ -1,0 +1,121 @@
+# OpenBrigade .deb and .rpm (nfpm, https://nfpm.goreleaser.com), built by deploy/package/build.sh
+# from the repository root: the application with its production vendor/ and public/build.
+# Layout and install steps: docs/admin/installation.md « Package ».
+#
+#   /usr/share/openbrigade        the application (root-owned, read-only)
+#   /etc/openbrigade/openbrigade.env   its .env (kept on upgrade)
+#   /var/lib/openbrigade/storage  uploads, logs, backups;  /var/lib/openbrigade/plugins
+#   /var/cache/openbrigade        bootstrap/cache
+#   /usr/bin/openbrigade          artisan, run as the openbrigade user
+
+name: openbrigade
+arch: all
+platform: linux
+version: ${OB_VERSION}
+version_schema: semver
+section: web
+priority: optional
+maintainer: OpenBrigade <noreply@users.noreply.github.com>
+description: |
+  Management of volunteer fire and rescue associations.
+  Members, activities, duty rosters, planning, vehicles, equipment, documents and statistics,
+  the successor of eBrigade, on Laravel and PHP 8.4.
+vendor: OpenBrigade
+homepage: https://github.com/NewhostGH/OpenBrigade
+license: GPL-2.0-or-later
+
+overrides:
+  deb:
+    depends:
+      - php8.4-cli
+      - php8.4-fpm
+      - php8.4-curl
+      - php8.4-gd
+      - php8.4-intl
+      - php8.4-ldap
+      - php8.4-mbstring
+      - php8.4-mysql
+      - php8.4-opcache
+      - php8.4-xml
+      - php8.4-zip
+      - default-mysql-client | mariadb-client
+    recommends:
+      - nginx | apache2
+      - mariadb-server | default-mysql-server
+      - redis-server
+  rpm:
+    depends:
+      - php-cli >= 8.4
+      - php-fpm
+      - php-gd
+      - php-intl
+      - php-ldap
+      - php-mbstring
+      - php-mysqlnd
+      - php-opcache
+      - php-xml
+      - php-pecl-zip
+      - (mariadb or mysql)
+      # runuser: /usr/bin/openbrigade and the install script run artisan as openbrigade.
+      - util-linux
+    recommends:
+      - (nginx or httpd)
+      - (mariadb-server or mysql-server)
+      - (valkey or redis)
+
+contents:
+  - src: build/package/tree/
+    dst: /usr/share/openbrigade
+    type: tree
+    file_info:
+      owner: root
+      group: root
+
+  # Runtime data lives outside the application folder.
+  - src: /etc/openbrigade/openbrigade.env
+    dst: /usr/share/openbrigade/.env
+    type: symlink
+  - src: /var/lib/openbrigade/storage
+    dst: /usr/share/openbrigade/storage
+    type: symlink
+  - src: /var/lib/openbrigade/plugins
+    dst: /usr/share/openbrigade/plugins
+    type: symlink
+  - src: /var/cache/openbrigade
+    dst: /usr/share/openbrigade/bootstrap/cache
+    type: symlink
+
+  - src: build/package/tree/.env.example
+    dst: /etc/openbrigade/openbrigade.env
+    type: config|noreplace
+    file_info:
+      mode: 0640
+
+  - src: deploy/package/files/openbrigade
+    dst: /usr/bin/openbrigade
+    file_info:
+      mode: 0755
+  - src: deploy/package/files/openbrigade-queue.service
+    dst: /usr/lib/systemd/system/openbrigade-queue.service
+  - src: deploy/package/files/openbrigade-scheduler.service
+    dst: /usr/lib/systemd/system/openbrigade-scheduler.service
+  - src: deploy/package/files/tmpfiles.conf
+    dst: /usr/lib/tmpfiles.d/openbrigade.conf
+  - src: deploy/package/files/nginx.conf
+    dst: /usr/share/doc/openbrigade/examples/nginx.conf
+  - src: deploy/package/files/apache.conf
+    dst: /usr/share/doc/openbrigade/examples/apache.conf
+
+  - src: deploy/package/files/php-fpm-pool.conf
+    dst: /etc/php/8.4/fpm/pool.d/openbrigade.conf
+    type: config|noreplace
+    packager: deb
+  - src: deploy/package/files/php-fpm-pool.conf
+    dst: /etc/php-fpm.d/openbrigade.conf
+    type: config|noreplace
+    packager: rpm
+
+scripts:
+  preinstall: deploy/package/scripts/preinstall.sh
+  postinstall: deploy/package/scripts/postinstall.sh
+  preremove: deploy/package/scripts/preremove.sh

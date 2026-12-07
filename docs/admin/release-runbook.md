@@ -98,13 +98,16 @@ of production until a fixed patch release is tagged.
 
 ## 5. Automated deploys (CD)
 
-`.github/workflows/release.yml` runs §2 for **manual (non-Docker) installs**.
-Docker installs follow §2 by hand.
+`.github/workflows/release.yml` builds every way of installing a release
+([installation.md](installation.md)) and runs §2 for **manual (non-Docker) installs**.
+Docker and package installs follow §2 by hand.
 
-| Trigger                          | Does                                                                                                       |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Push a tag `vX.Y.Z`              | CI → build archive → deploy **staging** → deploy **production** → attach the archive to the GitHub release |
-| Actions ▸ Release ▸ Run workflow | CI → build archive from a ref → deploy to the chosen environment                                           |
+| Trigger                          | Does                                                                                                                                                                                         |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Push a tag `vX.Y.Z`              | CI → build the archive, the `.deb` and `.rpm` → push the image `ghcr.io/<owner>/openbrigade:X.Y.Z` → deploy **staging** → deploy **production** → GitHub release with the archive, the packages, `compose.yml` and `env.example` |
+| Actions ▸ Release ▸ Run workflow | CI → build the archive from a ref → deploy to the chosen environment                                                                                                                         |
+
+A tag with a suffix (`v6.0.0-rc.1`) makes a pre-release: the image gets no `latest` tag.
 
 The build fails if the tag does not match `VERSION`. Each deploy copies the
 archive and `scripts/deploy.sh` to the server and runs it:
