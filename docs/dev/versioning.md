@@ -70,14 +70,18 @@ Keep a Changelog group (`Added` / `Changed` / `Deprecated` / `Removed` / `Fixed`
 ## Cutting a release
 
 1. **Pick the version** per the SemVer policy above from the `Unreleased` entries.
-2. **Bump the code version**: write the new version to [`VERSION`](../../VERSION).
-3. **Roll the changelog**: rename `## [Unreleased]` to `## [x.y.z] - YYYY-MM-DD`,
-   add a fresh empty `## [Unreleased]`, and update the compare/tag links at the
-   bottom of `CHANGELOG.md`.
-4. **Close the release migration**: the release has one migration,
-   `database/migrations/<date>_openbrigade_<x>_<y>_<z>.php`, with its steps in
-   `database/migrations/<x>.<y>.<z>/`; it ends with `ReleaseVersion::stamp('<x.y.z>')`, the
-   single place that writes `configuration.version`. Rules:
+2. **Set it everywhere** with `php artisan ob:version:set <x.y.z> [--date=YYYY-MM-DD]`. It
+   writes [`VERSION`](../../VERSION), rolls the changelog (the `Unreleased` notes go under
+   `## [x.y.z] - date`, a fresh empty `## [Unreleased]` goes on top, and the compare / tag
+   links at the bottom follow), and makes the release migration stamp the version. A
+   pre-release and its final version share one migration (`6.0.0-rc.1` and `6.0.0` both live in
+   `…_openbrigade_6_0_0.php`); a version without one gets a new release migration and an empty
+   steps folder `database/migrations/<x>.<y>.<z>/`. Running it twice changes nothing more.
+3. **Read the result**: edit the release notes under the new heading; `ob:version:show` shows the
+   three versions, and the release lint (`tests/Lint/Release/VersionFilesTest.php`) fails when
+   VERSION, the changelog and the migration's stamp disagree.
+4. **The release migration** ends with `ReleaseVersion::stamp('<x.y.z>')`, the single place
+   that writes `configuration.version`. Rules:
    [database-migration.md](../admin/database-migration.md#one-migration-per-release).
 5. **Commit** with a `chore(release): x.y.z` message, **tag** `vX.Y.Z`, and push
    the tag. The tag is the immutable release marker referenced from `CHANGELOG.md`.

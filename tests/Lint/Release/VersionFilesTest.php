@@ -19,6 +19,7 @@
  */
 
 use App\Services\VersionService;
+use App\Support\ReleaseFiles;
 
 /*
  * The release files agree: VERSION holds a semantic version, the config reads it, and the CHANGELOG
@@ -37,4 +38,12 @@ test('CHANGELOG.md keeps an Unreleased section and its latest release is VERSION
 
     expect((string) file_get_contents(base_path('CHANGELOG.md')))->toContain('## [Unreleased]')
         ->and(app(VersionService::class)->changelogLatest())->toBe($version);
+});
+
+test('the release migration stamps VERSION', function () {
+    $files = new ReleaseFiles(base_path());
+    $migration = $files->migration($files->version());
+
+    expect($migration)->not->toBeNull('no database/migrations/*_openbrigade_x_y_z.php for '.$files->version())
+        ->and($files->stamped((string) $migration))->toBe($files->version());
 });
