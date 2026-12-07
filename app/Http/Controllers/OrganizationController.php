@@ -649,7 +649,6 @@ class OrganizationController extends Controller
             'S_EMAIL' => ['nullable', 'email', 'max:60'],
             'S_EMAIL2' => ['nullable', 'email', 'max:60'],
             'S_EMAIL3' => ['nullable', 'email', 'max:60'],
-            'S_WHATSAPP' => ['nullable', 'string', 'max:30'],
             'S_ID_RADIO' => ['nullable', 'string', 'max:5'],
             // Informations facultatives
             'S_ADDRESS' => ['nullable', 'string', 'max:150'],

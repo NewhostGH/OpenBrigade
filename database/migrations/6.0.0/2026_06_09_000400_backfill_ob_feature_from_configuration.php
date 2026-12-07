@@ -44,7 +44,7 @@ return new class extends Migration
         'operations' => ['main_courante', 'client', 'victime', 'renfort', 'animaux'],
         'finances' => ['cotisations', 'bank_accounts', 'bilan', 'notes'],
         'geographie' => ['geolocalize_enabled', 'carte'],
-        'systeme' => ['chat', 'multi_site', 'whatsapp', 'notification'],
+        'systeme' => ['chat', 'multi_site', 'notification'],
     ];
 
     /** Optional Font Awesome glyph per feature key (sidebar / admin screen). */
@@ -60,8 +60,11 @@ return new class extends Migration
         'licences' => 'id-card', 'victime' => 'first-aid', 'renfort' => 'people-carry',
         'matricule' => 'hashtag', 'gardes' => 'shield-alt', 'grades' => 'star',
         'multi_site' => 'sitemap', 'staff_assignment' => 'users-cog',
-        'repos' => 'bed', 'whatsapp' => 'comment-dots', 'notification' => 'bell',
+        'repos' => 'bed', 'notification' => 'bell',
     ];
+
+    /** eBrigade switches of features OpenBrigade does not have (WhatsApp groups). */
+    private const NOT_PORTED = ['whatsapp'];
 
     public function up(): void
     {
@@ -82,7 +85,7 @@ return new class extends Migration
 
         foreach ($rows as $row) {
             $key = trim((string) $row->NAME);
-            if ($key === '') {
+            if ($key === '' || in_array($key, self::NOT_PORTED, true)) {
                 continue;
             }
 

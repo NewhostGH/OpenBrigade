@@ -110,7 +110,6 @@ function dashboardPayloads(User $user): array
         'getReplacementsAlerts' => ['count' => 0, 'type' => ''],
         'getTraining' => ['asTrainee' => [], 'asTrainer' => [], 'year' => date('Y')],
         'getMcEvents' => ['events' => []],
-        'getSectionLinks' => ['links' => [], 'whatsappBase' => ''],
         'getAbout' => ['version' => '1.0.0', 'supportEmail' => ''],
         'getWidgetLayout' => ['columns' => [1 => [], 2 => [], 3 => []], 'hidden' => []],
     ];
@@ -158,7 +157,7 @@ test('dashboard passes all required view variables', function () {
         'stats', 'passwordExpiry', 'competenceAlerts', 'welcome',
         'events', 'duty', 'infos', 'birthdays', 'vehicles', 'consumables',
         'cp', 'horaires', 'remplacements', 'training', 'mc',
-        'sectionLinks', 'about', 'numberEvents',
+        'about', 'numberEvents',
     ]);
 });
 

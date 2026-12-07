@@ -68,13 +68,13 @@ it('lets a page through when its links are all on', function () {
 });
 
 it('finds the field markers of a switched-off feature', function () {
-    featuresOff(['whatsapp']);
+    featuresOff(['licences']);
     $middleware = app(DetectFeatureLeaks::class);
     $request = Request::create('/dashboard', server: ['HTTP_X_OB_FEATURE_CHECK' => '1']);
 
-    $response = $middleware->handle($request, fn () => new Response('<input name="E_WHATSAPP">', 200, ['Content-Type' => 'text/html']));
+    $response = $middleware->handle($request, fn () => new Response('<input name="P_LICENCE">', 200, ['Content-Type' => 'text/html']));
 
-    expect($response->headers->get(DetectFeatureLeaks::LEAKS))->toContain('(whatsapp)');
+    expect($response->headers->get(DetectFeatureLeaks::LEAKS))->toContain('(licences)');
 });
 
 it('leaves requests without the check header alone', function () {

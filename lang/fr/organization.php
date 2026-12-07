@@ -132,7 +132,6 @@ return [
     'field_email_ops' => 'Email opérationnel',
     'field_email_secretary' => 'Email secrétariat',
     'field_email_training' => 'Email formation',
-    'field_whatsapp' => 'Groupe WhatsApp',
     'field_radio_id' => 'ID Radio',
     'field_address' => 'Adresse',
     'field_address_complement' => 'Complément d\'adresse',

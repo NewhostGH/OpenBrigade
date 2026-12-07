@@ -22,7 +22,6 @@ namespace App\Services;
 
 use App\Models\Personnel;
 use App\Models\User;
-use App\Support\Typography;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -809,44 +808,6 @@ class DashboardService
             ->get()->toArray();
 
         return ['events' => $rows];
-    }
-
-    // ── Ma section (WhatsApp + birthdays wrapper) ───────────────────────────
-
-    public function getSectionLinks(User $user): array
-    {
-        $sectionId = (int) $user->P_SECTION;
-        $links = [];
-
-        $section = DB::table('section as s')
-            ->leftJoin('section as p', 'p.S_ID', '=', 's.S_PARENT')
-            ->where('s.S_ID', $sectionId)
-            ->select(
-                's.S_ID', 's.S_CODE', 's.S_DESCRIPTION', 's.S_WHATSAPP', 's.S_PARENT',
-                'p.S_CODE as P_CODE', 'p.S_DESCRIPTION as P_DESCRIPTION', 'p.S_WHATSAPP as P_WHATSAPP'
-            )
-            ->first();
-
-        if ($section) {
-            if (! empty($section->P_WHATSAPP)) {
-                $label = $section->P_CODE;
-                if ($section->P_DESCRIPTION && $section->P_DESCRIPTION !== $section->P_CODE) {
-                    $label .= Typography::dash().$section->P_DESCRIPTION;
-                }
-                $links[] = ['label' => $label, 'whatsapp' => $section->P_WHATSAPP, 'sectionId' => (int) $section->S_PARENT];
-            }
-            if (! empty($section->S_WHATSAPP)) {
-                $label = $section->S_CODE;
-                if ($section->S_DESCRIPTION && $section->S_DESCRIPTION !== $section->S_CODE) {
-                    $label .= Typography::dash().$section->S_DESCRIPTION;
-                }
-                $links[] = ['label' => $label, 'whatsapp' => $section->S_WHATSAPP, 'sectionId' => $sectionId];
-            }
-        }
-
-        $whatsappBase = config('brigade.whatsapp_url', 'https://chat.whatsapp.com');
-
-        return ['links' => $links, 'whatsappBase' => $whatsappBase];
     }
 
     // ── My personal upcoming events ────────────────────────────────────────

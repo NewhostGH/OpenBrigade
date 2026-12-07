@@ -36,7 +36,7 @@ final class NotificationCatalogue
     private const ACTIVITY_TAGS = [
         'activite.type', 'activite.libelle', 'activite.section', 'activite.lieu', 'activite.principale',
         'activite.personnes_requises', 'activite.rdv_heure', 'activite.rdv_lieu', 'activite.commentaire',
-        'activite.whatsapp', 'activite.exterieur', 'activite.lien',
+        'activite.exterieur', 'activite.lien',
     ];
 
     private const ACTIVITY_ROLES = [
@@ -184,7 +184,7 @@ final class NotificationCatalogue
                 'activite.section' => 'D26 - Délégation de la Drôme', 'activite.lieu' => 'Livron-sur-Drôme',
                 'activite.principale' => 'Crue de la Drôme (VR)', 'activite.personnes_requises' => '20',
                 'activite.rdv_heure' => '06:30', 'activite.rdv_lieu' => 'Caserne de Livron',
-                'activite.commentaire' => 'Prévoir bottes et vêtements de pluie.', 'activite.whatsapp' => '+33600000000',
+                'activite.commentaire' => 'Prévoir bottes et vêtements de pluie.',
                 'activite.exterieur' => '', 'activite.lien' => url('/operations/events/960001'), 'activite.motif' => 'décrue',
                 'activite.date' => now()->addDay()->format('d/m/Y').' 07:00',
                 'personne.nom' => 'Léa FAURE', 'personne.section' => 'D26-VAL', 'personne.e' => 'e', 'participation.commentaire' => 'Apporter le sac lot A.',

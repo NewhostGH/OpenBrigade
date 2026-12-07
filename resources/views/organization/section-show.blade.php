@@ -124,7 +124,6 @@
                             __('organization.field_email_ops')      => $section->S_EMAIL,
                             __('organization.field_email_secretary') => $section->S_EMAIL2,
                             __('organization.field_email_training') => $section->S_EMAIL3,
-                            __('organization.field_whatsapp')       => $section->S_WHATSAPP,
                             __('organization.field_radio_id')       => $section->S_ID_RADIO,
                         ] as $label => $value)
                             @if ($value)

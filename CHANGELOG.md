@@ -91,6 +91,10 @@ way.
 - eBrigade's own PHP pages: every screen is native. Other eBrigade addresses answer 404.
 - The old flags and traces of eBrigade's SITAC.
 - The SMS credit display: check the balance on the provider's site.
+- WhatsApp groups (eBrigade's « Envoi de messages WhatsApp aux membres » switch, the group of a
+  section or an activity and their dashboard links) are not ported. The group identifiers already
+  entered stay in the database (`section.S_WHATSAPP`, `evenement.E_WHATSAPP`); a member's own
+  WhatsApp contact stays among their contact identifiers.
 - Not ported yet: the victim / intervention sheet and the PSE assessment PDF, the intervention and
   victim figures of the activity report, the per-trainee training invoice, the SST national
   template sheets, a global print stylesheet, and the PHP extensions on the maintenance page. The

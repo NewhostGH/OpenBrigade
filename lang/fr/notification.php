@@ -87,7 +87,6 @@ return [
         'activite.rdv_heure' => 'Heure de rendez-vous',
         'activite.rdv_lieu' => 'Lieu de rendez-vous',
         'activite.commentaire' => 'Commentaire',
-        'activite.whatsapp' => 'Groupe WhatsApp',
         'activite.exterieur' => '« hors département » si coché',
         'activite.lien' => 'Lien vers l\'activité',
         'activite.motif' => 'Motif d\'annulation',

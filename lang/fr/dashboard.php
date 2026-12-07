@@ -81,8 +81,6 @@ return [
         'title' => 'Ma section',
         'section_title' => 'Anniversaires à souhaiter',
         'none' => 'Aucun anniversaire dans les 3 prochains jours.',
-        'whatsapp_title' => 'Mes groupes WhatsApp',
-        'whatsapp_join' => 'Rejoindre le groupe WhatsApp',
     ],
 
     // ── Widget : Consommables ───────────────────────────────────────────────
