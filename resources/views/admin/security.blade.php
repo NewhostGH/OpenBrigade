@@ -644,10 +644,10 @@ document.addEventListener('DOMContentLoaded', function () {
                     });
                     const data = await r.json();
                     resultEl.className = 'mt-1 p-1 rounded ' + (data.ok ? 'text-success' : 'text-danger');
-                    resultEl.innerHTML = (data.ok ? '✓ ' : '✗ ') + data.message;
+                    resultEl.textContent = (data.ok ? '✓ ' : '✗ ') + data.message;
                 } catch (e) {
                     resultEl.className = 'mt-1 p-1 rounded text-danger';
-                    resultEl.innerHTML = '✗ Erreur réseau.';
+                    resultEl.textContent = '✗ ' + @json(__('admin.security.net.test_failed'));
                 } finally {
                     btn.disabled = false;
                     btn.innerHTML = orig;

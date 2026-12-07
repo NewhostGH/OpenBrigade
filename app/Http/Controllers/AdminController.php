@@ -451,6 +451,15 @@ class AdminController extends Controller
         return back()->with('success', __('messages.admin.regle_supprimee'));
     }
 
+    /** « Tester » of one outbound flow of Sécurité ▸ Réseau (map tiles, geocoding, SMTP, SMS…). */
+    public function testFlow(string $flow, NetworkInventoryService $network): JsonResponse
+    {
+        $result = $network->test($flow);
+        abort_if($result === null, 404);
+
+        return response()->json($result);
+    }
+
     public function testHibp(): JsonResponse
     {
         try {

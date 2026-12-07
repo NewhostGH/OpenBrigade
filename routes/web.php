@@ -369,6 +369,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/security/ldap/{id}/ou', [AdminController::class, 'ldapOuStore'])->name('admin.ldap.ou.store')->middleware('permission:14');
     Route::delete('/admin/security/ldap/{id}/ou/{ruleId}', [AdminController::class, 'ldapOuDestroy'])->name('admin.ldap.ou.destroy')->middleware('permission:14');
     Route::post('/admin/security/network/test-hibp', [AdminController::class, 'testHibp'])->name('admin.network.test-hibp')->middleware('permission:14');
+    Route::post('/admin/security/network/test/{flow}', [AdminController::class, 'testFlow'])->where('flow', '[a-z0-9-]+')->name('admin.network.test')->middleware(['permission:14', 'throttle:30,1']);
     // Security hardening (Renforcement): CSP/HSTS, auth throttling, upload safety.
     // Toggle/value rows save via the generic admin.settings.save endpoint (per-row,
     // keyed by configuration ID), exactly like the other security tabs.

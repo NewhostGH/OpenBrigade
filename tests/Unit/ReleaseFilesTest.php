@@ -25,11 +25,18 @@ use Illuminate\Support\Facades\File;
  * ob:version:set: VERSION, the CHANGELOG and the release migration move together.
  */
 
+/** A scratch repository: VERSION, CHANGELOG.md and the 6.0.0 release migration. */
+function releaseRoot(): string
+{
+    static $root = null;
+
+    return $root ??= storage_path('framework/testing/release-'.uniqid());
+}
+
 beforeEach(function () {
-    $this->root = storage_path('framework/testing/release-'.uniqid());
-    File::ensureDirectoryExists($this->root.'/database/migrations/6.0.0');
-    File::put($this->root.'/VERSION', "6.0.0-rc.1\n");
-    File::put($this->root.'/CHANGELOG.md', <<<'MD'
+    File::ensureDirectoryExists(releaseRoot().'/database/migrations/6.0.0');
+    File::put(releaseRoot().'/VERSION', "6.0.0-rc.1\n");
+    File::put(releaseRoot().'/CHANGELOG.md', <<<'MD'
         # Changelog
 
         ## [Unreleased]
@@ -46,15 +53,15 @@ beforeEach(function () {
         [6.0.0-rc.1]: https://github.com/example/OpenBrigade/releases/tag/v6.0.0-rc.1
 
         MD);
-    File::copy(base_path('database/migrations/2026_11_19_000000_openbrigade_6_0_0.php'), $this->root.'/database/migrations/2026_11_19_000000_openbrigade_6_0_0.php');
+    File::copy(base_path('database/migrations/2026_11_19_000000_openbrigade_6_0_0.php'), releaseRoot().'/database/migrations/2026_11_19_000000_openbrigade_6_0_0.php');
 });
 
-afterEach(fn () => File::deleteDirectory($this->root));
+afterEach(fn () => File::deleteDirectory(releaseRoot()));
 
 test('the final version takes the Unreleased notes and the rc migration', function () {
-    $files = new ReleaseFiles($this->root);
+    $files = new ReleaseFiles(releaseRoot());
     $migration = $files->setVersion('6.0.0', '2027-01-15');
-    $changelog = File::get($this->root.'/CHANGELOG.md');
+    $changelog = File::get(releaseRoot().'/CHANGELOG.md');
 
     expect($files->version())->toBe('6.0.0')
         ->and($files->changelogVersion())->toBe('6.0.0')
@@ -65,16 +72,16 @@ test('the final version takes the Unreleased notes and the rc migration', functi
 });
 
 test('a new release gets its own migration and steps folder; running it twice changes nothing', function () {
-    $files = new ReleaseFiles($this->root);
+    $files = new ReleaseFiles(releaseRoot());
     $files->setVersion('6.0.1', '2027-02-01');
-    $once = File::get($this->root.'/CHANGELOG.md');
+    $once = File::get(releaseRoot().'/CHANGELOG.md');
     $migration = $files->setVersion('6.0.1', '2027-02-01');
 
     expect($migration)->toEndWith('2027_02_01_000000_openbrigade_6_0_1.php')
         ->and($files->stamped($migration))->toBe('6.0.1')
-        ->and(File::exists($this->root.'/database/migrations/6.0.1/.gitkeep'))->toBeTrue()
+        ->and(File::exists(releaseRoot().'/database/migrations/6.0.1/.gitkeep'))->toBeTrue()
         ->and(File::get($migration))->toStartWith("<?php\n\n/*\n * OpenBrigade")
-        ->and(File::get($this->root.'/CHANGELOG.md'))->toBe($once)
+        ->and(File::get(releaseRoot().'/CHANGELOG.md'))->toBe($once)
         ->and(substr_count($once, '## [6.0.1]'))->toBe(1);
     exec('php -l '.escapeshellarg($migration), $out, $code);
     expect($code)->toBe(0);
