@@ -87,7 +87,7 @@
         <br><p style="font-size:11pt;">{{ $p['placeDate'] }}</p>
     @endif
     @if (! empty($p['signatory']))
-        <p style="text-align:right;font-size:10pt;font-weight:bold;">{!! implode('<br>', array_map('e', $p['signatory'])) !!}<br>##signature##</p>
+        <p style="text-align:right;font-size:10pt;font-weight:bold;">{!! implode('<br>', array_map('e', $p['signatory'])) !!}<br>##signature##</p>{{-- i18n-ignore: the letterhead's signature token --}}
     @endif
     @if (! empty($p['reference']))
         <p style="font-size:7pt;font-style:italic;color:{{ $c['muted'] }};">{{ $p['reference'] }}</p>

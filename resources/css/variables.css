@@ -164,6 +164,7 @@
         --ob-red-ink: #c8372d;
         --ob-ok-ink: #1d7440;
         --ob-warn-ink: #a35f07;
+
         /* Availability periods, in their order (Matin, Après-midi, Soir, Nuit). */
         --ob-slot-1: #2563eb;
         --ob-slot-2: #16a34a;
@@ -366,6 +367,7 @@
     /* Nuit: dark Transition for night shifts. Tokens only. */
     [data-theme="nuit"] {
         --ob-logo: url("/images/logo-dark.svg");
+
         color-scheme: dark;
 
         --ob-page-bg:
