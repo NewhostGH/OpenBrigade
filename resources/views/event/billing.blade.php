@@ -55,11 +55,15 @@
                     };
                 @endphp
                 @foreach ($pdfDocs as $doc)
-                    <button type="button" class="btn btn-sm btn-outline-secondary" @disabled(! $pdfReady)
-                            data-billing-pdf="{{ route('event.billing.pdf', [$event->E_CODE, 'doc' => $doc]) }}" data-error="{{ __('billing.pdf.error') }}"
-                            @unless ($pdfReady) title="{{ __('billing.pdf_not_ready') }}" @endunless>
-                        <i class="fas fa-file-pdf me-1 text-danger"></i>{{ __('billing.pdf_button.'.$doc) }}
-                    </button>
+                    @if ($pdfReady)
+                        <a class="btn btn-sm btn-outline-secondary" href="{{ route('event.billing.pdf', [$event->E_CODE, 'doc' => $doc]) }}">
+                            <i class="fas fa-file-pdf me-1 text-danger"></i>{{ __('billing.pdf_button.'.$doc) }}
+                        </a>
+                    @else
+                        <button type="button" class="btn btn-sm btn-outline-secondary" disabled title="{{ __('billing.pdf_not_ready') }}">
+                            <i class="fas fa-file-pdf me-1 text-danger"></i>{{ __('billing.pdf_button.'.$doc) }}
+                        </button>
+                    @endif
                 @endforeach
                 <a href="{{ route('event.show', $event->E_CODE) }}" class="btn btn-sm btn-light"><i class="fas fa-arrow-left me-1"></i>{{ __('billing.back') }}</a>
             </div>
@@ -253,7 +257,6 @@
 @endsection
 
 @push('scripts')
-<script type="module" src="{{ Vite::asset('resources/js/ob-pdf-billing.js') }}"></script>
 <script>
     (function () {
         var form = document.getElementById('billingLines');

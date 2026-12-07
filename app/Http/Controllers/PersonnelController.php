@@ -1590,11 +1590,13 @@ class PersonnelController extends Controller
         ]);
     }
 
-    public function logbookData(Personnel $personnel)
+    /** Volunteer passport (legacy livret): the member, or a member of a section the user sees. */
+    public function logbook(Personnel $personnel, PdfService $pdf): Response
     {
+        abort_unless($this->mayPrintCard((int) $personnel->P_ID, (int) $personnel->P_SECTION), 403);
         $personnel->load('section');
 
-        return response()->json((new PersonnelExportService)->logbookData($personnel));
+        return $pdf->download((new PersonnelExportService)->logbook($personnel), 'livret-'.Str::slug((string) $personnel->P_NOM));
     }
 
     /**

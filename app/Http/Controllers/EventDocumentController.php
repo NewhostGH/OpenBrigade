@@ -34,14 +34,16 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\AttestationService;
 use App\Services\EventDocumentService;
-use Illuminate\Http\JsonResponse;
+use App\Services\PdfService;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Documents of an activity (legacy pdf_document.php) as JSON for
- * ob-pdf-attestation.js. Kinds and their audience come from
+ * Documents of an activity (legacy pdf_document.php) as PDFs on the
+ * section letterhead. Kinds and their audience come from
  * EventDocumentService::KINDS.
  */
 class EventDocumentController extends Controller
@@ -53,7 +55,7 @@ class EventDocumentController extends Controller
      * every page, or ?pid= one; a participant gets their own page of the
      * kinds open to members.
      */
-    public function show(Request $request, int $code, string $kind): JsonResponse
+    public function show(Request $request, int $code, string $kind): Response
     {
         $event = DB::table('evenement')->where('E_CODE', $code)->first();
         abort_if($event === null || ! in_array($kind, $this->documents->kinds($event), true), 404);
@@ -67,7 +69,7 @@ class EventDocumentController extends Controller
         $data = $this->documents->document($kind, $event, $pid);
         abort_if($data['pages'] === [], 404);
 
-        return response()->json($data);
+        return app(PdfService::class)->download(app(AttestationService::class)->pdf($data), (string) $data['filename']);
     }
 
     /**

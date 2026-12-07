@@ -887,17 +887,19 @@ test('W22b documents: membership receipt, dues invoice and welcome letter from t
     expect(pid).toMatch(/^\d+$/);
     await page.goto(`/personnel/${pid}?tab=dues`);
 
-    const receipt = page.locator('[data-attestation-pdf$="/attestations/membership"]');
+    // Server PDFs on the section letterhead.
+    const receipt = page.locator('a[href$="/attestations/membership"]');
     await expect(receipt).toHaveCount(1);
-    // The button may sit in a folded profile section: click it in the page.
-    const [download] = await Promise.all([page.waitForEvent('download'), receipt.evaluate((b) => (b as HTMLButtonElement).click())]);
-    expect(download.suggestedFilename()).toBe(`recu-adhesion-${pid}.pdf`);
+    const receiptPdf = await page.request.get((await receipt.getAttribute('href')) ?? '');
+    expect(receiptPdf.headers()['content-type']).toContain('application/pdf');
+    expect(receiptPdf.headers()['content-disposition']).toContain(`recu-adhesion-${pid}.pdf`);
+    expect((await receiptPdf.body()).subarray(0, 5).toString()).toBe('%PDF-');
 
-    const invoice = page.locator('[data-attestation-pdf$="/invoice"]').first();
+    const invoice = page.locator('a[href$="/invoice"]').first();
     if (await invoice.count()) {
-        const data = await (await page.request.get((await invoice.getAttribute('data-attestation-pdf')) ?? '')).json();
-        expect(data.pages[0].title).toBe('FACTURE DE COTISATION');
-        expect(data.pages[0].lines).toHaveLength(1);
+        const invoicePdf = await page.request.get((await invoice.getAttribute('href')) ?? '');
+        expect(invoicePdf.headers()['content-type']).toContain('application/pdf');
+        expect((await invoicePdf.body()).subarray(0, 5).toString()).toBe('%PDF-');
     }
 
     // The letter to a new member comes from its template (Modèles de documents).

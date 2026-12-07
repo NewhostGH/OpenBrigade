@@ -129,7 +129,10 @@ class DocumentModelService
     public function backgroundPath(stdClass $model): ?string
     {
         if (! $model->id) {
-            return null;
+            // The built-in letterhead is the OpenBrigade page shipped with the app.
+            $page = public_path('pdf/pdf_page.pdf');
+
+            return $model->type === DocumentTypes::LETTERHEAD && is_file($page) ? $page : null;
         }
         $path = $model->background ? "document-models/{$model->id}/".basename((string) $model->background) : null;
 
@@ -145,6 +148,16 @@ class DocumentModelService
     public function pdf(string $type, int $sectionId, array $tags = [], array $lists = [], string $title = ''): string
     {
         return $this->render($this->resolve($type, $sectionId), $sectionId, $tags, $lists, $title);
+    }
+
+    /**
+     * A document written in HTML (a Blade view of resources/views/pdf) on the section's
+     * letterhead: its background, header, footer and margins. A horizontal rule starts a new
+     * page; ##signature## becomes the $signature image.
+     */
+    public function onLetterhead(int $sectionId, string $html, string $title = '', ?string $signature = null): string
+    {
+        return $this->render($this->resolve(DocumentTypes::LETTERHEAD, $sectionId), $sectionId, [], [], $title, $html, $signature);
     }
 
     /**

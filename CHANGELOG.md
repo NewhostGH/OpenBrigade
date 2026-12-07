@@ -49,7 +49,9 @@ way.
   member cards (PDF, ten to an A4 sheet), dues with SEPA direct-debit files, expense claims and
   their approval, letters to new members.
 - **Documents.** One editor for every printed document (letterhead, conventions, letters,
-  diplomas, badges), with a model per section inherited down the tree, drawn as PDF on the server.
+  diplomas, badges), with a model per section inherited down the tree. Every PDF (attestations,
+  activity documents, expense claims, quotes and invoices, the volunteer passport) is drawn on the
+  server on the section's letterhead; the built-in letterhead is an OpenBrigade page.
 - **Maps.** Map sources per type (plan, satellite, relief, 3D buildings) from OpenStreetMap and
   IGN, with fallbacks and a caching tile proxy (`ob:maps:prefetch` prepares an area). Geocoding
   with Nominatim and a postal-code autocomplete. A member located on request through OwnTracks,

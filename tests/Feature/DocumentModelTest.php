@@ -18,10 +18,8 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
-use App\Models\Section;
 use App\Services\DocumentModelService;
 use App\Services\PdfService;
-use App\Services\PersonnelExportService;
 use App\Support\Documents\DocumentTypes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -113,15 +111,47 @@ test('a PDF background (an old letterhead) is drawn under every page', function 
     Storage::disk('local')->deleteDirectory("document-models/{$id}");
 });
 
-test('the browser PDFs get the section\'s letterhead model and its margins', function () {
-    $models = app(DocumentModelService::class);
-    $models->save('letterhead', 11, ['name' => 'En-tête', 'page' => ['format' => 'A4', 'orientation' => 'P', 'margins' => ['top' => 50, 'right' => 18, 'bottom' => 30, 'left' => 18]]], 1);
-    $section = new Section(['S_ID' => 11]);
-    $section->S_ID = 11;
+test('a document written in HTML is drawn on the letterhead, the OpenBrigade page when the section has none', function () {
+    $pdf = app(DocumentModelService::class)->onLetterhead(11, '<p>Bonjour</p><hr><p>Page 2</p>', 'Essai');
 
-    expect(app(PersonnelExportService::class)->letterheadConfig($section))->toMatchArray([
-        'pdf_url' => route('organization.sections.letterhead', 11), 'marge_left' => 18.0, 'texte_top' => 50.0, 'texte_bottom' => 30.0,
-    ])->and(app(PersonnelExportService::class)->letterheadConfig(null)['pdf_url'])->toEndWith('pdf/pdf_page.pdf');
+    expect(substr($pdf, 0, 5))->toBe('%PDF-')
+        ->and(substr_count($pdf, '/Subtype /Form'))->toBeGreaterThanOrEqual(1);
+});
+
+test('the PDFs written in HTML render on the letterhead with their sample data', function () {
+    $models = app(DocumentModelService::class);
+    $activity = (object) ['datedeb' => '01-12-2026', 'TE_LIBELLE' => 'DPS', 'TF_CODE' => 'PSE1', 'E_LIBELLE' => 'Marché de Noël', 'E_LIEU' => 'Valence', 'EP_DUREE' => 0, 'EH_DUREE' => 6, 'TP_LIBELLE' => 'Équipier'];
+    $views = [
+        'pdf.expense' => ['title' => 'Note de frais', 'number' => '2026 / 001', 'status' => 'Validée', 'motif' => 'Formation',
+            'rows' => [['Bénéficiaire', 'Anne DURAND']], 'total' => 12.5, 'filename' => 'x',
+            'lines' => [['date' => '01/12/2026', 'place' => 'Valence', 'type' => 'Repas', 'description' => 'Déjeuner', 'qty' => '1', 'amount' => 12.5]],
+            'steps' => [['Création', 'Le 01/12/2026 par Anne DURAND'], ['Validation', '']],
+            'labels' => ['date' => 'Date', 'place' => 'Lieu', 'type' => 'Type', 'description' => 'Description', 'qty' => 'Qté', 'amount' => 'Montant', 'total' => 'Total', 'signature' => 'Signature']],
+        'pdf.billing' => ['title' => 'FACTURE', 'number' => '2026-0001', 'date' => '01/12/2026', 'issuer' => ['name' => 'Valence', 'lines' => ['1 rue Haute']],
+            'client' => ['Mairie'], 'activity' => ['label' => 'DPS', 'place' => 'Valence', 'dates' => '01/12/2026'], 'intro' => '', 'closing' => 'Merci.',
+            'lines' => [['label' => 'Poste', 'qty' => 2, 'price' => 300.0, 'discount' => 0.0, 'vat' => 0.0, 'total' => 600.0]],
+            'totals' => ['ht' => 600.0, 'tva' => 0.0, 'ttc' => 600.0, 'deposit' => 100.0, 'due' => 500.0], 'vatMention' => 'TVA non applicable, art. 293 B du CGI',
+            'comment' => '', 'reminder' => ['number' => 1, 'comment' => 'Rappel', 'invoiceDate' => '20/11/2026'], 'paid' => '01/12/2026', 'labels' => __('billing.pdf')],
+        'pdf.attestation' => ['pages' => [
+            ['title' => 'ATTESTATION', 'subtitle' => 'de formation', 'info' => [['Stage', 'PSE1']], 'person' => 'DURAND Anne', 'personDetail' => 'née le 1/1/2000',
+                'lines' => [['Cotisation 2026', '60,00 €']], 'paragraphs' => ['A suivi la formation.'], 'placeDate' => 'Fait à Valence', 'signatory' => ['Le président'], 'reference' => 'Réf. 1'],
+            ['title' => 'FICHE DE PRÉSENCE', 'table' => ['headers' => ['Nom', 'Signature'], 'rows' => [['DURAND Anne', '']], 'widths' => [2, 1], 'rowHeight' => 30]],
+        ]],
+        'pdf.logbook' => ['nom' => 'DURAND', 'prenom' => 'Anne', 'civilite' => 'Mme', 'code' => 'adurand', 'grade' => null, 'birthdate' => '01/01/2000',
+            'birthplace' => 'Valence', 'address' => '1 rue Haute', 'zip_city' => '26000 Valence', 'phone' => null, 'email' => 'a@example.org',
+            'date_engagement' => '01-03-2020', 'section' => 'Valence', 'antenne' => 'Valence', 'departement' => 'Drôme', 'photo' => null,
+            'medals' => [(object) ['TA_DESCRIPTION' => 'Médaille', 'A_DEBUT' => '01-01-2025', 'A_COMMENT' => '', 'S_DESCRIPTION' => 'Drôme']],
+            'indiv_medals' => [(object) ['DESCRIPTION' => 'Reconnaissance']],
+            'diplomes' => [(object) ['TYPE' => 'PSE1', 'DESCRIPTION' => 'Premiers secours', 'PF_DATE' => '01-01-2024', 'PF_DIPLOME' => '123', 'PF_RESPONSABLE' => 'X', 'PF_LIEU' => 'Valence']],
+            'qualifications' => [(object) ['EQ_NOM' => 'Secourisme', 'TYPE' => 'PSE1', 'DESCRIPTION' => 'Premiers secours', 'Q_EXPIRATION' => null]],
+            'formations' => [$activity], 'secours' => [$activity], 'operations' => [],
+            'summary_5y' => ['categories' => [['code' => 'C_SEC', 'label' => 'Secours']], 'data' => ['C_SEC' => [(int) date('Y') => 6]]]],
+    ];
+
+    foreach ($views as $view => $data) {
+        $pdf = $models->onLetterhead(11, view($view, $data)->render(), $view);
+        expect(substr($pdf, 0, 5))->toBe('%PDF-', $view);
+    }
 });
 
 test('a member card is drawn even when its background and photo are not readable images', function () {

@@ -92,10 +92,9 @@
                 </li>
                 @endif
                 <li>
-                    <button type="button" class="dropdown-item" data-livret-btn
-                        onclick="window.__downloadLivretPdf && window.__downloadLivretPdf({{ $personnel->P_ID }})">
+                    <a class="dropdown-item" href="{{ route('personnel.logbook', $personnel->P_ID) }}">
                         <i class="fas fa-file-pdf me-2 text-danger"></i> {{ __('personnel.export_livret') }}
-                    </button>
+                    </a>
                 </li>
                 <li>
                     <a class="dropdown-item" href="{{ route('personnel.card', $personnel) }}">
@@ -403,11 +402,11 @@
                                                 <small class="text-muted">- {{ $pf->PS_DESC }}</small>
                                             @endif
                                             @if($canAttest ?? false)
-                                                <button type="button" class="btn btn-xs btn-light py-0 px-1 ms-1 noprint"
-                                                        data-attestation-pdf="{{ route('attestation.record', $pf->PF_ID) }}" data-error="{{ __('attestation.error') }}"
+                                                <a class="btn btn-xs btn-light py-0 px-1 ms-1 noprint"
+                                                        href="{{ route('attestation.record', $pf->PF_ID) }}"
                                                         title="{{ __('attestation.button_one') }}" aria-label="{{ __('attestation.button_one') }}">
                                                     <i class="fas fa-file-pdf text-danger"></i>
-                                                </button>
+                                                </a>
                                             @endif
                                             @if($pf->E_CODE && in_array((int) $pf->E_CODE, $duplicatas ?? [], true))
                                                 <a class="btn btn-xs btn-light py-0 px-1 ms-1 noprint" href="{{ route('personnel.diploma', [$personnel->P_ID, $pf->E_CODE]) }}"
@@ -468,22 +467,22 @@
                             @endif</x-slot:title>
                     <x-slot:actions>
                         @if($fiscalYear ?? null)
-                            <button type="button" class="btn btn-sm btn-outline-secondary noprint me-1"
-                                    data-attestation-pdf="{{ route('attestation.fiscal', [$personnel->P_ID, 'year' => $fiscalYear]) }}" data-error="{{ __('attestation.error') }}"
+                            <a class="btn btn-sm btn-outline-secondary noprint me-1"
+                                    href="{{ route('attestation.fiscal', [$personnel->P_ID, 'year' => $fiscalYear]) }}"
                                     title="{{ __('attestation.button_fiscal_hint', ['year' => $fiscalYear]) }}">
                                 <i class="fas fa-file-pdf me-1 text-danger"></i>{{ __('attestation.button_fiscal', ['year' => $fiscalYear]) }}
-                            </button>
+                            </a>
                         @endif
                         @if($duesDocuments ?? false)
                             <a class="btn btn-sm btn-outline-secondary noprint me-1" href="{{ route('attestation.welcome-letter', $personnel->P_ID) }}"
                                title="{{ __('convention.member_letter.button_hint') }}">
                                 <i class="fas fa-envelope-open-text me-1" aria-hidden="true"></i>{{ __('convention.member_letter.button') }}
                             </a>
-                            <button type="button" class="btn btn-sm btn-outline-secondary noprint me-1"
-                                    data-attestation-pdf="{{ route('attestation.membership', $personnel->P_ID) }}" data-error="{{ __('attestation.error') }}"
+                            <a class="btn btn-sm btn-outline-secondary noprint me-1"
+                                    href="{{ route('attestation.membership', $personnel->P_ID) }}"
                                     title="{{ __('attestation.button_membership_hint') }}">
                                 <i class="fas fa-file-pdf me-1 text-danger" aria-hidden="true"></i>{{ __('attestation.button_membership') }}
-                            </button>
+                            </a>
                         @endif
                         <button type="button" class="btn btn-sm btn-success noprint"
                                 data-bs-toggle="modal" data-bs-target="#cotisModal"
@@ -520,11 +519,11 @@
                                         <td class="text-muted">{{ $cotis->COMMENTAIRE ?: '' }}</td>
                                         <td class="text-end pe-3 noprint">
                                             @if(($duesDocuments ?? false) && ! $cotis->REMBOURSEMENT)
-                                                <button type="button" class="btn btn-xs btn-light py-0 px-1 me-1"
-                                                        data-attestation-pdf="{{ route('attestation.dues-invoice', [$personnel->P_ID, $cotis->PC_ID]) }}" data-error="{{ __('attestation.error') }}"
+                                                <a class="btn btn-xs btn-light py-0 px-1 me-1"
+                                                        href="{{ route('attestation.dues-invoice', [$personnel->P_ID, $cotis->PC_ID]) }}"
                                                         title="{{ __('attestation.button_invoice') }}" aria-label="{{ __('attestation.button_invoice') }}">
                                                     <i class="fas fa-file-pdf text-danger" aria-hidden="true"></i>
-                                                </button>
+                                                </a>
                                             @endif
                                             <button type="button" class="btn btn-xs btn-light py-0 px-1 me-1"
                                                     data-bs-toggle="modal" data-bs-target="#cotisModal"
@@ -1526,5 +1525,5 @@ function openEditTrainingModal(data) {
 
 @push('scripts')
 <script>window.PERS_SHOW_CONFIG = { cotisUrl: '{{ url('personnel/' . $personnel->P_ID . '/personnel/dues') }}', qualUrl: '{{ url('personnel/' . $personnel->P_ID . '/personnel/qualifications') }}' };</script>
-@vite(['resources/js/ob-personnel-show.js', 'resources/js/ob-pdf-personnel.js', 'resources/js/ob-pdf-attestation.js', 'resources/js/ob-availability.js', 'resources/js/ob-section-planning.js'])
+@vite(['resources/js/ob-personnel-show.js', 'resources/js/ob-availability.js', 'resources/js/ob-section-planning.js'])
 @endpush

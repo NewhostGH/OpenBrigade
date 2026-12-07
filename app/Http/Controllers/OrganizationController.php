@@ -24,14 +24,12 @@ use App\Http\Controllers\Concerns\FormModals;
 use App\Models\Section;
 use App\Models\SectionStopEvenement;
 use App\Models\User;
-use App\Services\DocumentModelService;
 use App\Services\GeocodingService;
 use App\Services\OrganizationService;
 use App\Services\SectionRoleService;
 use App\Services\SectionScopeService;
 use App\Services\UploadSecurityService;
 use App\Support\Audit;
-use App\Support\Documents\DocumentTypes;
 use App\Support\Typography;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -444,35 +442,6 @@ class OrganizationController extends Controller
         return redirect()->route('organization.sections.show', [$section->S_ID, 'tab' => 'customization'])
             ->with('success', __('messages.organization.personnalisation_enregistree'));
     }
-
-    // ── Section PDF assets (letterhead / badge, used by client-side pdf-lib) ──
-
-    /** The section's letterhead model as a one-page PDF, put under the browser-drawn PDFs. */
-    public function sectionLetterhead(Section $section, DocumentModelService $models)
-    {
-        $model = $models->resolve(DocumentTypes::LETTERHEAD, (int) $section->S_ID);
-        abort_unless((bool) $model->id, 404);
-        $model->body_html = '';
-
-        return response($models->render($model, (int) $section->S_ID), 200, ['Content-Type' => 'application/pdf', 'Cache-Control' => 'private, max-age=300']);
-    }
-
-    /** "Signature" image of the section, stamped on its attestations. */
-    public function sectionSignature(Section $section)
-    {
-        $file = basename(trim((string) $section->S_IMAGE_SIGNATURE));
-        abort_if($file === '', 404);
-
-        $path = Storage::disk('local')->path("sections/{$section->S_ID}/images/{$file}");
-        abort_unless(file_exists($path), 404);
-
-        return response()->file($path);
-    }
-
-    /**
-     * Remove the section's custom letterhead so PDFs fall back to the
-     * generic public/pdf/pdf_page.pdf template.
-     */
 
     // ── Dues / RIB tab ──────────────────────────────────────────────────
 

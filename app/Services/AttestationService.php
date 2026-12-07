@@ -42,8 +42,8 @@ use Illuminate\Support\Facades\Storage;
 /**
  * Attestations (legacy pdf_attestation_formation.php,
  * pdf_attestation_fiscale.php, pdf_document.php modes 19 and 20: membership
- * receipt and dues invoice) as page descriptions rendered in the browser
- * (resources/js/ob-pdf-attestation.js) on the section letterhead.
+ * receipt and dues invoice) as page descriptions, drawn by pdf() from
+ * resources/views/pdf/attestation.blade.php on the section letterhead.
  *
  * A page: title, optional subtitle, paragraphs, the person's name in bold,
  * optional lines (label, amount) ruled like an invoice,
@@ -52,8 +52,6 @@ use Illuminate\Support\Facades\Storage;
  */
 class AttestationService
 {
-    public function __construct(private readonly PersonnelExportService $export) {}
-
     // ── Training ─────────────────────────────────────────────────────────────
 
     /**
@@ -94,7 +92,7 @@ class AttestationService
             );
         }
 
-        return $this->document(Section::find((int) $event->S_ID), $pages, 'attestations-'.$code.'.pdf');
+        return $this->document(Section::find((int) $event->S_ID), $pages, 'attestations-'.$code);
     }
 
     /** Attestation of one training record of a member's profile (personnel_formation). @return array<string, mixed> */
@@ -118,7 +116,7 @@ class AttestationService
         $page = $this->trainingPage($r, (string) $r->TF_CODE, (string) $r->PS_DESC, $r->PF_DATE, $r->PF_DATE,
             (string) ($r->PF_LIEU ?? ''), $r, $section, __('attestation.reference_record', ['id' => $recordId]));
 
-        return $this->document(Section::find($section), [$page], 'attestation-'.$recordId.'.pdf');
+        return $this->document(Section::find($section), [$page], 'attestation-'.$recordId);
     }
 
     /** @return array<string, mixed> */
@@ -207,7 +205,7 @@ class AttestationService
             'reference' => __('attestation.reference_fiscal', ['year' => $year, 'id' => $personId]),
         ];
 
-        return $this->document(Section::find($section), [$page], 'attestation-fiscale-'.$year.'-'.$personId.'.pdf');
+        return $this->document(Section::find($section), [$page], 'attestation-fiscale-'.$year.'-'.$personId);
     }
 
     // ── Membership and dues ──────────────────────────────────────────────────
@@ -247,7 +245,7 @@ class AttestationService
             'reference' => __('attestation.reference_membership', ['id' => $personId]),
         ];
 
-        return $this->document(Section::find($section), [$page], 'recu-adhesion-'.$personId.'.pdf');
+        return $this->document(Section::find($section), [$page], 'recu-adhesion-'.$personId);
     }
 
     /**
@@ -297,7 +295,7 @@ class AttestationService
             'reference' => __('attestation.reference_invoice', ['year' => $pay->ANNEE, 'id' => $paymentId]),
         ];
 
-        return $this->document(Section::find($section), [$page], 'facture-cotisation-'.$pay->ANNEE.'-'.$paymentId.'.pdf');
+        return $this->document(Section::find($section), [$page], 'facture-cotisation-'.$pay->ANNEE.'-'.$paymentId);
     }
 
     private function member(int $personId): ?object
@@ -336,22 +334,44 @@ class AttestationService
 
     // ── Helpers ──────────────────────────────────────────────────────────────
 
-    /** @param  list<array<string, mixed>>  $pages @return array<string, mixed> */
-    public function document(?Section $section, array $pages, string $filename = 'attestation.pdf'): array
+    /**
+     * A document: its pages, the section whose letterhead and signature it is drawn with,
+     * and the file name (without .pdf).
+     *
+     * @param  list<array<string, mixed>>  $pages
+     * @return array{section: int, signature: ?string, pages: list<array<string, mixed>>, filename: string}
+     */
+    public function document(?Section $section, array $pages, string $filename = 'attestation'): array
     {
         $signature = null;
         $file = basename(trim((string) $section?->S_IMAGE_SIGNATURE));
         if ($section !== null && $file !== '' && Storage::disk('local')->exists("sections/{$section->S_ID}/images/{$file}")) {
-            $signature = route('organization.sections.signature', $section->S_ID);
+            $signature = Storage::disk('local')->path("sections/{$section->S_ID}/images/{$file}");
         }
 
         return [
-            'letterhead' => $this->export->letterheadConfig($section),
+            'section' => (int) ($section->S_ID ?? 0),
             'signature' => $signature,
             'pages' => $pages,
             'filename' => $filename,
-            'labels' => ['generating' => __('attestation.generating'), 'error' => __('attestation.error')],
         ];
+    }
+
+    /**
+     * Draw a document() on the section's letterhead.
+     *
+     * @param  array<string, mixed>  $document
+     */
+    public function pdf(array $document): string
+    {
+        $pages = (array) $document['pages'];
+
+        return app(DocumentModelService::class)->onLetterhead(
+            (int) $document['section'],
+            view('pdf.attestation', ['pages' => $pages])->render(),
+            (string) ($pages[0]['title'] ?? ''),
+            isset($document['signature']) ? (string) $document['signature'] : null,
+        );
     }
 
     /**

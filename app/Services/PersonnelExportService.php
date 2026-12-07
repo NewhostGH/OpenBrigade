@@ -112,7 +112,7 @@ class PersonnelExportService
         return implode("\n", array_filter($lines, fn ($line) => trim($line) !== ''));
     }
 
-    // ── Livret data (client-side PDF) ─────────────────────────────────────────
+    // ── Livret ────────────────────────────────────────────────────────────────
 
     public function logbookData(Personnel $personnel): array
     {
@@ -215,8 +215,7 @@ class PersonnelExportService
             'section' => $section?->S_DESCRIPTION,
             'antenne' => $section?->S_DESCRIPTION,
             'departement' => $departement,
-            'letterhead' => $this->letterheadConfig($section),
-            'photo_url' => $this->resolvePhotoUrl($personnel),
+            'photo' => $this->photoPath($personnel),
             'medals' => $medals,
             'indiv_medals' => $indivMedals,
             'diplomes' => $diplomes,
@@ -231,7 +230,7 @@ class PersonnelExportService
         ];
     }
 
-    // ── Carte data (client-side PDF) ──────────────────────────────────────────
+    // ── Member card ───────────────────────────────────────────────────────────
 
     /**
      * A member card for DocumentModelService::renderCards(): the badge model of the member's
@@ -262,36 +261,25 @@ class PersonnelExportService
 
     // ── Private helpers ───────────────────────────────────────────────────────
 
-    /**
-     * Letterhead ("Papier à entête") config for client-side pdf-lib rendering.
-     * Falls back to the generic public/pdf/pdf_page.pdf when the section has
-     * no custom letterhead. Margins follow the legacy eBrigade defaults.
-     * Public: also used by the bilan annuel PDFs (StatisticsController).
-     */
-    public function letterheadConfig(?Section $section): array
+    /** The member's photo file, when there is a readable one. */
+    private function photoPath(Personnel $personnel): ?string
     {
-        // The section's « Papier à en-tête » model (unified editor), drawn as a one-page PDF
-        // the browser generators put under their text; else the generic page.
-        $sid = (int) ($section->S_ID ?? 0);
-        $model = app(DocumentModelService::class)->resolve(DocumentTypes::LETTERHEAD, $sid);
-        $m = $model->page['margins'];
+        $photo = trim((string) $personnel->P_PHOTO);
+        $path = $photo !== '' ? storage_path('app/private/profile_pictures/'.basename($photo)) : null;
 
-        return [
-            'pdf_url' => $model->id ? route('organization.sections.letterhead', $sid) : asset('pdf/pdf_page.pdf'),
-            'marge_top' => 15.0,
-            'marge_left' => (float) $m['left'],
-            'texte_top' => (float) $m['top'],
-            'texte_bottom' => (float) $m['bottom'],
-        ];
+        return $path !== null && is_file($path) ? $path : null;
     }
 
-    private function resolvePhotoUrl(Personnel $personnel): ?string
+    /** The volunteer passport (legacy livret) as PDF bytes on the section's letterhead. */
+    public function logbook(Personnel $personnel): string
     {
-        if (! $personnel->P_PHOTO) {
-            return null;
-        }
+        $data = $this->logbookData($personnel);
 
-        return route('personnel.photo', $personnel->P_ID);
+        return app(DocumentModelService::class)->onLetterhead(
+            (int) $personnel->P_SECTION,
+            view('pdf.logbook', $data)->render(),
+            __('personnel.passport.title').' '.$data['nom'].' '.$data['prenom'],
+        );
     }
 
     private function getActivities(int $pid, string $cevCode, string $from, string $to)

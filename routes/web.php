@@ -248,7 +248,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/operations/events/{code}/billing/{part}', [EventBillingController::class, 'savePart'])->whereIn('part', ['devis', 'facture', 'relance', 'paiement'])->name('event.billing.part')->middleware(['permission:0']);
     Route::put('/operations/events/{code}/billing/lines/{type}', [EventBillingController::class, 'saveLines'])->whereIn('type', ['devis', 'facture'])->name('event.billing.lines')->middleware(['permission:0']);
     Route::post('/operations/events/{code}/billing/copy', [EventBillingController::class, 'copyQuote'])->name('event.billing.copy')->middleware(['permission:0']);
-    Route::get('/operations/events/{code}/billing/pdf-data', [EventBillingController::class, 'pdfData'])->name('event.billing.pdf')->middleware(['permission:0']);
+    Route::get('/operations/events/{code}/billing/pdf', [EventBillingController::class, 'pdf'])->name('event.billing.pdf')->middleware(['permission:0']);
     Route::delete('/operations/events/{code}/vehicles/{vehicle}', [EventController::class, 'vehicleDetach'])->name('event.vehicle.detach')->middleware('permission:15');
     // Matériel: assign/update-qty/detach equipment (permission 15)
     Route::post('/operations/events/{code}/equipment', [EventController::class, 'equipmentAttach'])->name('event.equipment.attach')->middleware('permission:15');
@@ -669,8 +669,6 @@ Route::middleware('auth')->group(function () {
     Route::delete('/organization/sections/{section}/interdictions/{interdiction}', [OrganizationController::class, 'destroyInterdiction'])->name('organization.sections.interdictions.destroy')->middleware('permission:52');
     Route::patch('/organization/sections/{section}/personalisation', [OrganizationController::class, 'updatePersonalisation'])->name('organization.sections.personalisation')->middleware('permission:52');
     // PDF assets: permission:0 because any member generating a livret/carte needs them
-    Route::get('/organization/sections/{section}/letterhead', [OrganizationController::class, 'sectionLetterhead'])->name('organization.sections.letterhead')->middleware('permission:0');
-    Route::get('/organization/sections/{section}/signature', [OrganizationController::class, 'sectionSignature'])->name('organization.sections.signature')->middleware('permission:0');
     // Attestations (replaces pdf_attestation_formation.php / pdf_attestation_fiscale.php); access checked in the controller
     Route::get('/operations/events/{code}/attestations', [AttestationController::class, 'event'])->name('attestation.event')->middleware('permission:0');
     Route::get('/attestations/training/{record}', [AttestationController::class, 'record'])->whereNumber('record')->name('attestation.record')->middleware('permission:0');
@@ -767,7 +765,7 @@ Route::middleware('auth')->group(function () {
         ->name('personnel.qr-code')->middleware('permission:0');
     Route::get('personnel/{personnel}/export/meetings', [PersonnelController::class, 'exportMeetingsXls'])
         ->name('personnel.export.meetings')->middleware('permission:0');
-    Route::get('personnel/{personnel}/logbook-data', [PersonnelController::class, 'logbookData'])
+    Route::get('personnel/{personnel}/logbook', [PersonnelController::class, 'logbook'])
         ->name('personnel.logbook')->middleware('permission:0');
     Route::get('personnel/{personnel}/card', [PersonnelController::class, 'card'])
         ->name('personnel.card')->middleware('permission:0');

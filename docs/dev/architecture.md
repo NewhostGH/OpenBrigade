@@ -88,12 +88,12 @@ app/
   | `VehicleSeatService`      | Crew seats per shift (`evenement_piquets_feu`): roles per vehicle type, one seat per person, automatic seating |
   | `EventBillingService`     | Activity billing (`evenement_facturation*`): quote, invoice, reminder, payment, lines with optional VAT, numbering, stage |
   | `BillingReportService`    | Statistiques ▸ Bilan financier ▸ Facturation (tab, `/statistics/financial-report?tab=billing`): the legacy export-sql.php billing reports (typed columns, money totals) |
-  | `AttestationService`      | Training and fiscal attestations, membership receipt and dues invoice as page texts for `ob-pdf-attestation.js` (letterhead, section signature) |
+  | `AttestationService`      | Training and fiscal attestations, membership receipt and dues invoice as page texts, drawn by `pdf()` from `resources/views/pdf/attestation.blade.php` (letterhead, section signature) |
   | `MemberLetterService`     | Letter to a new member from its model (unified editor), server PDF |
-  | `EventDocumentService`    | Documents printed from an activity (attendance sheet, call-ups…): one method per kind in `KINDS`, pages for `ob-pdf-attestation.js` |
+  | `EventDocumentService`    | Documents printed from an activity (attendance sheet, call-ups…): one method per kind in `KINDS`, pages for `AttestationService::pdf()` |
   | `VehicleKeyService`       | Key board of Véhicules: vehicles out on a running activity or taken by hand (`ob_vehicle_checkout`), take / hang back |
   | `BulletinService`         | Bulletin de renseignement: operational summary of a period as tables, rendered by `PdfService` |
-  | `ExpenseNoteService`      | Expense notes (`note_de_frais*`): lines, numbering, workflow CRE→ATTV→VAL/VAL1→VAL2→REMB, rejection, receipts, engine notifications, report filters and export columns, PDF data for `ob-pdf-expense.js` |
+  | `ExpenseNoteService`      | Expense notes (`note_de_frais*`): lines, numbering, workflow CRE→ATTV→VAL/VAL1→VAL2→REMB, rejection, receipts, engine notifications, report filters and export columns, PDF (`resources/views/pdf/expense.blade.php`) |
   | `PostalCodeService`       | Postal codes (`ob_postal_code`): GeoNames import per country, suggestions for the address fields |
   | `GeocodingService`        | Nominatim geocoding of activities, sections and members (`geolocalisation`), queued `GeocodeAddress` job, 1 request/s, `ob:geo:geocode` |
   | `EquipmentService`        | Equipment add / edit / delete: lots and their contents, vehicle placement, position stamp, rights (70, 24, 19) |
@@ -102,7 +102,7 @@ app/
   | `CompanyService`          | Clients add / edit / delete and responsables (`company_role`), rights 29 / 45 / 19+37, Particulier (C_ID 0) protected |
   | `ConsumableService`       | Consumable stocks add / edit / delete (71), best-before for expiring types, activity movements kept |
   | `ReportBuilderService`    | Statistiques ▸ Rapports: query builder in plain French: validates and runs version-2 definitions (fields with a calculation, AND/OR filters, any number of groupings, several sort keys, limit, panel) over `App\Support\Reports\ReportCatalogue` (subjects: base query, whitelisted column expressions, preset filters, section and date columns) and `ReportVocabulary` (calculations and operators by type). No user text reaches SQL: values are bound, `sql()` only renders a read-only copy for display. Saved reports `ob_report`. New report data: add a subject or a column there, labels in `lang/fr/reports.php` (`col.*`, `agg.*`, `op.*`). UI: `js/ob-report-builder.js` draws the rows from a blueprint (no French in the script) |
-  | `DiplomaService`          | Diplomas: layout per competence and level (`diplome_param`), background image, print modes, page texts for `ob-pdf-diploma.js` |
+  | `DiplomaService`          | Diplomas: layout per competence and level (`diplome_param`), background image, print modes, server PDF through `DocumentModelService` |
   | `TrainingResultService`   | Training results: trainees, passed / diploma number / validity, `personnel_formation` + `qualification`, hierarchy prolongation, notifications |
   | `ConventionService`       | Activity conventions: template per type, ##tags## of the activity, editable copy (`ob_event_convention`), server PDF on the section's convention model (`DocumentModelService`) |
   | `MessageComposerService` | Communication ▸ Écrire un message and Alerte: recipients in visible sections (alert filters: section tree, competence, availability), e-mail via `NotificationEngine::compose`, SMS + `smslog` |
@@ -119,7 +119,7 @@ app/
   | `PrintPdfService`        | Printable documents as PDFs: Horaires week, calendar, monthly on-call report, event report |
   | `TableExportService`     | Universal XLSX / CSV / PDF export                                                                                                                |
   | `ICalExportService`      | iCal export                                                                                                                                |
-  | `PersonnelExportService` | vCard / PDF data (livret: rendered client-side with pdf-lib + section letterhead); member card records for the server card PDF (`DocumentModelService::renderCards`)                                         |
+  | `PersonnelExportService` | vCard, the livret PDF (`resources/views/pdf/logbook.blade.php` on the section letterhead); member card records for the server card PDF (`DocumentModelService::renderCards`)                                         |
 
 ## `config/`
 

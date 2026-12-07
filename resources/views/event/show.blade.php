@@ -105,11 +105,11 @@
                 </a></li>
             @endif
             @if ($event->TE_CODE === 'FOR' && auth()->user()->hasPermissionInSection(15, (int) $event->S_ID))
-                <li><button type="button" class="dropdown-item" data-attestation-pdf="{{ route('attestation.event', $event->E_CODE) }}" data-error="{{ __('attestation.error') }}" title="{{ __('attestation.button_event_hint') }}"><i class="fas fa-file-pdf fa-fw me-2 text-danger" aria-hidden="true"></i>{{ __('attestation.button_event') }}</button></li>
+                <li><a class="dropdown-item" href="{{ route('attestation.event', $event->E_CODE) }}" title="{{ __('attestation.button_event_hint') }}"><i class="fas fa-file-pdf fa-fw me-2 text-danger" aria-hidden="true"></i>{{ __('attestation.button_event') }}</a></li>
             @endif
             {{-- Documents of the activity (EventDocumentService::KINDS). --}}
             @foreach ($eventDocuments ?? [] as $doc)
-                <li><button type="button" class="dropdown-item" data-attestation-pdf="{{ $doc['url'] }}" data-error="{{ __('attestation.error') }}" data-event-document="{{ $doc['kind'] }}"><i class="fas {{ $doc['icon'] }} fa-fw me-2" aria-hidden="true"></i>{{ $doc['label'] }}</button></li>
+                <li><a class="dropdown-item" href="{{ $doc['url'] }}" data-event-document="{{ $doc['kind'] }}"><i class="fas {{ $doc['icon'] }} fa-fw me-2" aria-hidden="true"></i>{{ $doc['label'] }}</a></li>
             @endforeach
             @if (auth()->user()->hasPermission(43))
                 <li><a class="dropdown-item" href="{{ route('communication.compose', ['event' => $event->E_CODE]) }}"><i class="fas fa-paper-plane fa-fw me-2" aria-hidden="true"></i>{{ __('message.compose_write_participants') }}</a></li>
@@ -1060,7 +1060,7 @@
 
 @push('scripts')
 <script>window.EVT_SHOW_CONFIG = { participantsUrl: @json(url('/operations/events/' . $event->E_CODE . '/participants')), equipesUrl: @json(url('/operations/events/' . $event->E_CODE . '/teams')) };</script>
-@vite(['resources/js/ob-event-show.js', 'resources/js/ob-pdf-attestation.js', 'resources/js/ob-mini-map.js'])
+@vite(['resources/js/ob-event-show.js', 'resources/js/ob-mini-map.js'])
 @if(auth()->user()->hasPermission(15))
 <script>
 function openEditLogModal(log) {

@@ -33,15 +33,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Section;
 use App\Models\User;
+use App\Services\DocumentModelService;
 use App\Services\EventBillingService;
 use App\Services\FeatureService;
-use App\Services\PersonnelExportService;
+use App\Services\PdfService;
 use Carbon\Carbon;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use stdClass;
@@ -161,11 +161,23 @@ class EventBillingController extends Controller
     }
 
     /**
-     * Data for the PDF documents rendered in the browser (pdf-lib): quote,
-     * invoice, reminder and paid invoice (legacy pdf.php?pdf=devis|facture|
-     * relance|facturepayee), on the section's letterhead.
+     * Quote, invoice, reminder or paid invoice as a PDF on the section's letterhead (legacy
+     * pdf.php?pdf=devis|facture|relance|facturepayee).
      */
-    public function pdfData(Request $request, string $code, PersonnelExportService $export): JsonResponse
+    public function pdf(Request $request, string $code, DocumentModelService $documents, PdfService $pdf): Response
+    {
+        $data = $this->documentData($request, $code);
+        $bytes = $documents->onLetterhead($data['section'], view('pdf.billing', $data)->render(), $data['title'].' '.$data['number']);
+
+        return $pdf->download($bytes, $data['filename']);
+    }
+
+    /**
+     * What the billing document of ?doc= shows.
+     *
+     * @return array<string, mixed>
+     */
+    public function documentData(Request $request, string $code): array
     {
         $event = $this->event($request, (int) $code);
         $doc = (string) $request->query('doc', 'devis');
@@ -176,16 +188,15 @@ class EventBillingController extends Controller
         $part = $doc === 'devis' ? 'devis' : 'facture';
         $lines = $this->billing->lines((int) $code, $part);
         $totals = $this->billing->totals($lines);
-        $section = Section::find((int) $event->S_ID);
         $sec = DB::table('section')->where('S_ID', $event->S_ID)->first();
         $deposit = (float) ($record->{$part.'_acompte'} ?? 0);
 
-        return response()->json([
+        return [
+            'section' => (int) $event->S_ID,
             'doc' => $doc,
             'title' => __('billing.pdf_title.'.$doc),
             'number' => (string) ($record->{$part.'_numero'} ?? ''),
             'date' => $this->frDate($doc === 'relance' ? ($record->relance_date ?? now()) : ($record->{$part.'_date'} ?? now())),
-            'letterhead' => $export->letterheadConfig($section),
             'issuer' => [
                 'name' => (string) ($sec->S_DESCRIPTION ?? ''),
                 'lines' => array_values(array_filter([
@@ -225,8 +236,8 @@ class EventBillingController extends Controller
             ] : null,
             'paid' => $doc === 'acquittee' ? $this->frDate($record->paiement_date ?? null) : null,
             'labels' => __('billing.pdf'),
-            'filename' => $doc.'-'.($record->{$part.'_numero'} ?: $code).'.pdf',
-        ]);
+            'filename' => $doc.'-'.($record->{$part.'_numero'} ?: $code),
+        ];
     }
 
     private function frDate(mixed $date): string

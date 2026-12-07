@@ -22,9 +22,10 @@ or the built-in one. « Modifier » opens the editor (`?modal=edit&item=<type>`)
 
 - **Papier à en-tête** (`letterhead`) replaces Organisation ▸ section ▸ Personnalisation's PDF
   page and margins: its background (an image, or the first page of a PDF; the built-in one is
-  `public/pdf/pdf_page.pdf`), header, footer and margins frame every document drawn on it. The
-  browser-drawn PDFs (attestations, expense notes, billing, member file) get it as a one-page PDF
-  from `/organization/sections/{id}/letterhead` and its margins from `letterheadConfig()`.
+  `public/pdf/pdf_page.pdf`, the OpenBrigade page), header, footer and margins frame every
+  document drawn on it, including the PDFs written in HTML (`resources/views/pdf/`: attestations,
+  activity documents, expense notes, billing, the livret) through
+  `DocumentModelService::onLetterhead()`.
   Sections that had their own PDF page or margins got a letterhead model with them.
 - **Carte de membre** (`badge`, ID-1 card) replaces Personnalisation's « Image de fond du badge »:
   background, text items with the member's tags (name, first name, grade, number, section,
