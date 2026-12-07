@@ -184,8 +184,13 @@ cache, storage writability, free disk, ClamAV (when upload scanning is
 enabled), Redis, the queue and the mail transport, via
 [`App\Services\HealthCheckService`](../../app/Services/HealthCheckService.php).
 
+The database, cache, storage, disk, Redis and the queue are **core**: one of them `down` makes
+the report `down`. ClamAV and the mail transport are **optional** (`"optional": true` in their
+entry, « facultatif » on Monitoring ▸ Santé): the application serves its pages without them, so
+one of them `down` makes the report `degraded` at worst.
+
 - **200**: overall `ok` or `degraded`.
-- **503**: at least one probe is `down`.
+- **503**: a core probe is `down`.
 
 ```json
 {

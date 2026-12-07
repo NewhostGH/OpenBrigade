@@ -36,10 +36,15 @@ use Throwable;
  *
  * Each probe is isolated: a thrown probe degrades only its own entry, never the
  * whole report. The overall status is the worst individual status
- * (ok < degraded < down); `skipped` probes don't affect it.
+ * (ok < degraded < down); `skipped` probes don't affect it, and an optional
+ * service (virus scanner, mail) that is down only makes the report `degraded`:
+ * the application still serves its pages without it.
  */
 class HealthCheckService
 {
+    /** Services the application runs without: down, they degrade the report. */
+    public const OPTIONAL = ['clamav', 'mail'];
+
     public function __construct(
         private readonly SecuritySettingService $security,
     ) {}
@@ -61,6 +66,10 @@ class HealthCheckService
             'queue' => $this->checkQueue(),
             'mail' => $this->checkMail(),
         ];
+
+        foreach (self::OPTIONAL as $name) {
+            $checks[$name]['optional'] = true;
+        }
 
         return [
             'status' => $this->overall($checks),
@@ -329,7 +338,8 @@ class HealthCheckService
         $rank = ['ok' => 0, 'skipped' => 0, 'degraded' => 1, 'down' => 2];
         $worst = 0;
         foreach ($checks as $check) {
-            $worst = max($worst, $rank[$check['status']] ?? 0);
+            $level = $rank[$check['status']] ?? 0;
+            $worst = max($worst, empty($check['optional']) ? $level : min($level, 1));
         }
 
         return ['ok', 'degraded', 'down'][$worst];

@@ -136,3 +136,27 @@ it('treats a non-down report as healthy', function () {
     expect($svc->isHealthy($report))->toBeTrue()
         ->and($report['status'])->not->toBe('down');
 });
+
+it('reports degraded, not down, when only an optional service is down', function () {
+    $security = new class extends SecuritySettingService
+    {
+        public function get(string $name): string
+        {
+            return (string) $this->default($name);
+        }
+    };
+    $svc = new class($security) extends HealthCheckService
+    {
+        protected function smtpHandshake(string $host, int $port, float $timeout = 3.0): bool
+        {
+            throw new RuntimeException('connection refused');
+        }
+    };
+    config(['mail.default' => 'smtp']);
+    $report = $svc->report();
+
+    expect($report['checks']['mail']['status'])->toBe('down')
+        ->and($report['checks']['mail']['optional'])->toBeTrue()
+        ->and($report['status'])->toBe('degraded')
+        ->and($svc->isHealthy($report))->toBeTrue();
+});

@@ -305,6 +305,8 @@ return [
         // Santé & performance
         'health_title' => 'État des services',
         'health_json' => 'Voir le rapport JSON',
+        'optional' => 'facultatif',
+        'optional_hint' => 'Hors service, ce service rend l’état « dégradé » et non « en panne » : l’application fonctionne sans lui.',
         'checks' => [
             'database' => 'Base de données',
             'cache' => 'Cache',

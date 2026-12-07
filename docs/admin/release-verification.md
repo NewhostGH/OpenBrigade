@@ -24,7 +24,7 @@ individual one (`skipped` never worsens it), same vocabulary as
 
 | Check            | Fails (`down`) when…                                                                        |
 | ---------------- | ------------------------------------------------------------------------------------------- |
-| `infrastructure` | Any backing service the `/health` endpoint probes is down (DB, cache, storage, queue, mail) |
+| `infrastructure` | A core service the `/health` endpoint probes is down (DB, cache, storage, disk, Redis, queue); ClamAV or mail down only degrades it |
 | `migrations`     | Migrations on disk have not been applied: code and schema are out of sync                   |
 | `assets`         | The built Vite manifest is missing: `npm run build` never ran for this release              |
 | `configuration`  | `APP_KEY` missing, or `APP_DEBUG` on / `APP_ENV` wrong in production                        |
