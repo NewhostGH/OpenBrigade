@@ -97,12 +97,8 @@ fi
 # Start PHP-FPM in background
 php-fpm -D
 
-# Run the Laravel scheduler every minute (drives automatic backups, etc.)
-# Runs as www-data for the same file-ownership reason as migrations above.
-( while true; do
-	runuser -u www-data -- php artisan schedule:run >> /dev/null 2>&1
-	sleep 60
-done ) &
+# The scheduler runs in its own container (docker-compose.yml « scheduler »), never here:
+# two schedulers would send every reminder twice.
 
 # Start Nginx in the foreground (keeps the container alive)
 exec nginx -g 'daemon off;'

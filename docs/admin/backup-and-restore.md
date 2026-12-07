@@ -63,7 +63,7 @@ from the same page.
    `->everyMinute()`; `BackupRunScheduled` checks whether it's due.
 
 The Laravel scheduler must be running. Docker ships a **`scheduler`** service
-(`minimal`/`full`/`dev` profiles, `php artisan schedule:work`), no host cron
+(every profile that runs the app, `php artisan schedule:work`; the app container runs none), no host cron
 needed. Outside Docker, add a cron entry:
 
 ```cron
