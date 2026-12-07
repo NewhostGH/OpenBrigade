@@ -21,7 +21,36 @@ stay in the OpenBrigade database.
 4. A successful bind means the password is correct; the rest of the login
    flow (lockout checks, TOTP, session creation) continues as normal.
 
+Each directory answers one of three things (`LdapAuthService::authenticate()`):
+
+| Answer | When | Login |
+| --- | --- | --- |
+| accepted | a domain binds the user and its OU rules allow the account | in |
+| denied | a domain knows the account but refuses the password, or its OU rules deny the account | refused, **whatever the local password** |
+| unknown | no domain knows the login (the search finds nothing), or no domain answers | the local password (`pompier.P_MDP`) decides |
+
+In `upn` mode Active Directory refuses an unknown account and a wrong password alike (« data
+52e »): after a refused bind the service account looks the login up. Without a service account,
+only « data 525 » (user not found) counts as unknown, so give UPN domains a service account if
+local-only accounts must keep logging in.
+
+So a directory account never logs in with an old OpenBrigade password, and accounts that live
+only in OpenBrigade (a local administrator, an external trainer) keep their local password. If
+every directory is unreachable, the local passwords work: keep the local hashes of directory
+accounts blank or unknown when that is not acceptable.
+
 With no enabled domain, LDAP is off and the local password hashes are used.
+
+---
+
+## The login screen
+
+One « Identifiant » field and one password, as in eBrigade; **no directory choice and no option
+for one**. Members do not know which directory holds them, and the answer already comes from the
+account: the domains are tried in priority order and the first that knows the login decides. A
+member's login (`P_CODE`) or e-mail must match the directory's search filter (`sAMAccountName`,
+`userPrincipalName`, `uid` or `mail`). Two directories that both know the same login are told
+apart by priority, or by OU rules (`deny` on one side).
 
 ---
 
@@ -78,8 +107,9 @@ exposes passwords in transit.
 
 ## Notes on local accounts
 
-- Password hashes in `pompier.P_MDP` are **not** consulted when LDAP is
-  enabled. Disabling LDAP falls back to local hashes automatically.
+- Password hashes in `pompier.P_MDP` are consulted only for the accounts no
+  directory knows (see the table above). Disabling LDAP falls back to the local
+  hashes for everyone.
 - Password history and expiry (`P_MDP_EXPIRY`) still come from the password
   policy, not from LDAP attributes.
 - Changing a password from within OpenBrigade does **not** push the change to
@@ -89,50 +119,43 @@ exposes passwords in transit.
 
 ---
 
-## Development: emulating LDAP with Docker
+## Testing against Active Directory
 
-For local development without a real directory, run a lightweight Bitnami
-OpenLDAP container. Add to `docker-compose.override.yml` (never commit
-credentials):
+`docker-compose.yml` has a Samba AD domain controller in the `ldap` profile
+(`COMPOSE_PROFILES=dev,ldap docker compose up -d`): realm `OPENBRIGADE.TEST`, NetBIOS domain
+`OPENBRIGADE`, administrator password `OB_SAMBA_ADMIN_PASSWORD` (a dev-only default otherwise).
+It runs `privileged`: Samba keeps the AD ACLs in `security.*` extended attributes, which an
+unprivileged container cannot write. Never start it on a production host.
 
-```yaml
-services:
-  ldap:
-    image: bitnami/openldap:latest
-    ports:
-      - "389:1389"
-    environment:
-      LDAP_ROOT: dc=local,dc=com
-      LDAP_ADMIN_USERNAME: admin
-      LDAP_ADMIN_PASSWORD: dev-secret
-      LDAP_USERS: "dev1,dev2"
-      LDAP_PASSWORDS: "DevPass1!,DevPass2!"
-    volumes:
-      - ldap_data:/bitnami/openldap
-
-volumes:
-  ldap_data:
-```
-
-Then add a domain in Administration → Sécurité → Authentification: host
-`ldap` (the Docker service name), port `1389`, base DN `dc=local,dc=com`, service
-account `cn=admin,dc=local,dc=com` / `dev-secret`, user filter
-`(&(objectClass=inetOrgPerson)(uid={login}))`.
-
-The Bitnami image creates users in `ou=users,dc=local,dc=com`
-(`inetOrgPerson`, `uid` = username). The login (`P_CODE`) in `pompier` must
-match the `uid` attribute. Add extra users with `ldapadd` (needs an ldif
-file); verify a bind manually:
+Create a member's directory account (the login must be a member's `P_CODE`):
 
 ```bash
-ldapsearch -x -H ldap://localhost:389 \
-  -D "uid=dev1,ou=users,dc=local,dc=com" -w "DevPass1!" \
-  -b "dc=local,dc=com" "(uid=dev1)"
+docker exec openbrigade_samba_ad samba-tool user create jdupont 'Ad-Secret-1!' \
+  --given-name=Jean --surname=Dupont --mail-address=jean.dupont@openbrigade.test
 ```
 
-A non-zero exit code means the bind failed (wrong DN, wrong password, or
-unreachable server).
+Then add a domain in Administration → Sécurité → Authentification:
 
-**Alternative**: [glauth](https://github.com/glauth/glauth) is a single
-static binary reading users from a TOML file, useful for CI. User filter:
-`(&(objectClass=*)(uid={login}))`.
+| Field | Value |
+| --- | --- |
+| Hôte / port | `samba-ad` / `636`, TLS on (LDAPS) |
+| Base DN | `DC=openbrigade,DC=test` |
+| Compte de service | `Administrator@openbrigade.test` and the administrator password |
+| Méthode | `upn`, suffix `@openbrigade.test` (or `bind` with the filter below) |
+| Filtre | `(&(objectClass=user)(\|(sAMAccountName={login})(userPrincipalName={login})))` |
+
+`tests/Feature/LdapDirectoryTest.php` runs against this directory (it creates and removes its own
+account) and skips itself where `samba-ad:636` does not answer.
+
+The service carries two adjustments for a Docker host that is itself an unprivileged container
+(LXC on Proxmox): the AD ACLs are kept in `user.NTACL` and account IDs start at 30000, inside the
+65536 mapped IDs (above them, provisioning panics on a failed `chown`).
+
+Active Directory refuses simple binds over plain LDAP (`ldap server require strong auth`), hence
+LDAPS. Samba's certificate is self-signed: the test stack sets `LDAPTLS_REQCERT=never` on the app
+container. In production, trust the directory's CA instead (mount it and set `LDAPTLS_CACERT`).
+
+**Lighter alternative** (OpenLDAP, no AD specifics): the Bitnami image in a
+`docker-compose.override.yml`, `bitnami/openldap` with `LDAP_ROOT=dc=local,dc=com`, users in
+`ou=users,dc=local,dc=com`, filter `(&(objectClass=inetOrgPerson)(uid={login}))`, port `1389`,
+no TLS.

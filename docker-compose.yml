@@ -303,6 +303,44 @@ services:
       REDIS_URL: "redis://glitchtip-redis:6379/0"
       SECRET_KEY: "${OB_GLITCHTIP_SECRET_KEY:-CHANGE_ME_GLITCHTIP_SECRET_KEY}"
 
+  # ── Active Directory (tests) ─────────────────────────────────────────────
+  # A Samba AD domain controller, to try LDAP / AD login against a real directory
+  # (docs/security/ldap.md « Testing against Active Directory »). Profile « ldap »:
+  # COMPOSE_PROFILES=dev,ldap. Realm OPENBRIGADE.TEST, LDAPS on samba-ad:636 (self-signed).
+  samba-ad:
+    image: diegogslomp/samba-ad-dc:4.25.2
+    container_name: openbrigade_samba_ad
+    restart: unless-stopped
+    profiles: [ldap]
+    hostname: dc1
+    # Runs on a Docker host that is itself an unprivileged container (LXC, Proxmox): the AD ACLs
+    # go in user.NTACL (security.* attributes are out of reach there) and account IDs start at
+    # 30000 instead of 3000000 (only 65536 IDs are mapped, a chown above them fails).
+    cap_add: [SYS_ADMIN]
+    command:
+      - /bin/bash
+      - -c
+      - >-
+        sed -i 's/^lowerBound: .*/lowerBound: 30000/; s/^upperBound: .*/upperBound: 60000/'
+        /usr/local/samba/share/setup/idmap_init.ldif;
+        [ -e /usr/local/samba/private/secrets.keytab ] ||
+        samba-tool domain provision --server-role=dc --use-rfc2307 --dns-backend=SAMBA_INTERNAL
+        --realm="$$REALM" --domain="$$DOMAIN" --adminpass="$$ADMIN_PASS"
+        --option="dns forwarder=$$DNS_FORWARDER" --option="acl_xattr:security_acl_name=user.NTACL";
+        update-etc-files && samba -F
+    environment:
+      REALM: OPENBRIGADE.TEST
+      DOMAIN: OPENBRIGADE
+      ADMIN_PASS: "${OB_SAMBA_ADMIN_PASSWORD:-Dev-Only-Adm1n!}"
+      DNS_FORWARDER: 127.0.0.11
+    expose:
+      - "389"
+      - "636"
+    volumes:
+      - samba_etc:/usr/local/samba/etc
+      - samba_private:/usr/local/samba/private
+      - samba_var:/usr/local/samba/var
+
   dbgate:
     image: dbgate/dbgate:7.2.0
     container_name: openbrigade_dbgate
@@ -334,3 +372,6 @@ volumes:
   glitchtip_pg:
   glitchtip_redis:
   glitchtip_uploads:
+  samba_etc:
+  samba_private:
+  samba_var:

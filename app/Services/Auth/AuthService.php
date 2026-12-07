@@ -73,18 +73,16 @@ class AuthService implements ServiceInterface
             return false;
         }
 
-        $ldap = app(LdapAuthService::class);
-        $passwordOk = $ldap->isEnabled() && $ldap->authenticate($login, $plainPassword, $user)
-            ?: $this->validateLegacyPassword($plainPassword, (string) $user->P_MDP);
+        $checkedBy = $this->checkPassword($user, $login, $plainPassword);
 
-        if (! $passwordOk) {
+        if ($checkedBy === null) {
             $this->incrementPasswordFailure($user);
 
             return false;
         }
 
         $this->resetPasswordFailure($user);
-        if (! app(LdapAuthService::class)->isEnabled()) {
+        if ($checkedBy === 'local') {
             $this->refreshLegacyHashIfNeeded($user, $plainPassword);
 
             // If the current password violates the resolved policy (e.g. admin
@@ -202,6 +200,25 @@ class AuthService implements ServiceInterface
             'P_LAST_CONNECT' => now(),
             'P_NB_CONNECT' => (int) ($user->P_NB_CONNECT ?? 0) + 1,
         ])->save();
+    }
+
+    /**
+     * Who accepted the password: 'directory' (an LDAP / AD directory), 'local' (the hash in
+     * pompier.P_MDP) or null (refused). A directory that knows the account decides alone; the
+     * local password serves only the accounts no directory knows, or when no directory answers.
+     *
+     * @return 'directory'|'local'|null
+     */
+    public function checkPassword(User $user, string $login, string $plainPassword): ?string
+    {
+        $ldap = app(LdapAuthService::class);
+        $directory = $ldap->isEnabled() ? $ldap->authenticate($login, $plainPassword, $user) : LdapAuthService::UNKNOWN;
+
+        return match (true) {
+            $directory === LdapAuthService::ACCEPTED => 'directory',
+            $directory === LdapAuthService::UNKNOWN && $this->validateLegacyPassword($plainPassword, (string) $user->P_MDP) => 'local',
+            default => null,
+        };
     }
 
     private function validateLegacyPassword(string $plainPassword, string $hash): bool

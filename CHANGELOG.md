@@ -71,8 +71,9 @@ way.
   headers and a content security policy, rate limiting, upload checks and ClamAV scanning, an
   audit of who opened a member's file, and the GDPR tools (data export, anonymisation, retention
   purge).
-- **Operations.** Docker Compose profiles (`app`, `minimal`, `full`, `dev`) with Redis queues, a
-  scheduler, ClamAV and GlitchTip error tracking. Backups of the database and every stored file,
+- **Operations.** Docker Compose profiles (`app`, `minimal`, `full`, `dev`, and `ldap`, a Samba
+  Active Directory to try directory logins) with Redis queues, a scheduler, ClamAV and GlitchTip
+  error tracking. Backups of the database and every stored file,
   copied off-site to S3, with a weekly restore drill. `ob:release:verify` checks a deploy.
 - **Versioning.** The `VERSION` file, this changelog, `ob:version:show`, and one migration per
   release (`database/migrations/<version>/`).
@@ -105,6 +106,10 @@ way.
 - The last super-administrator who can still log in cannot be removed, ended or merged away.
 - A member's competences change only with the competence's own permission in the member's section,
   or by the member when the competence allows it.
+- With LDAP or Active Directory on, a directory that knows the account decides alone: a refused
+  directory password no longer falls back on the member's old local password. The local password
+  serves only accounts no directory knows, or when no directory answers. The login screen keeps
+  one login field; the directories are tried in priority order.
 
 [Unreleased]: https://github.com/NewhostGH/OpenBrigade/compare/v6.0.0-rc.1...HEAD
 [6.0.0-rc.1]: https://github.com/NewhostGH/OpenBrigade/releases/tag/v6.0.0-rc.1
