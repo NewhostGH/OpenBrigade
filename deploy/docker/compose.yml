@@ -17,7 +17,8 @@ x-openbrigade: &openbrigade
   volumes:
     - storage:/var/www/html/storage
     - plugins:/var/www/html/plugins
-    - ./.env:/var/www/html/.env:ro
+    # z: on SELinux hosts (Fedora, RHEL) the container may read the file; ignored elsewhere.
+    - ./.env:/var/www/html/.env:ro,z
 
 services:
   app:
