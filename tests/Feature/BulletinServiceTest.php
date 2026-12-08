@@ -99,7 +99,7 @@ test('important interventions are listed with the worst victim state, and big op
     DB::table('victime')->insert(array_map(fn ($i) => ['EL_ID' => $log, 'VI_DETRESSE_VITALE' => $i === 0 ? 1 : 0], range(0, 9)));
 
     $b = bulletin();
-    expect($b['Interventions marquantes']['rows'])->toBe([['05/11/2026 14:30', 'VAL', 'Valence', 'Détresse vitale - Malaise tribune nord']])
+    expect($b['Interventions marquantes']['rows'])->toBe([['05/11/2026 14:30', 'VAL', 'Valence', 'Détresse vitale – Malaise tribune nord']])
         ->and($b['Opérations de secours importantes (10 victimes ou plus)']['rows'])->toBe([['05/11/2026', 'VAL', 'Activité 1', 10]]);
 });
 

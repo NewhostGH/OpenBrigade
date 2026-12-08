@@ -53,6 +53,12 @@ return [
     'all' => 'Tous',
     'none' => 'Aucun',
     'empty_value' => '-', // placeholder for an empty cell / field value
+    // Typography of joined values (App\Support\Typography): each UI language sets its own.
+    'typography' => [
+        'dash' => ' – ',   // between two labels: « D26 – Drôme »
+        'range' => '–',    // between the ends of a range: « 08:00–12:00 »
+        'range_spaced' => ' – ', // when an end holds a space: « 3 nov. – 9 nov. 2026 »
+    ],
     'loading' => 'Chargement…',
     'no_results' => 'Aucun résultat.',
 

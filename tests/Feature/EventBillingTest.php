@@ -153,7 +153,7 @@ test('a new record takes the client company and the activity dates', function ()
 
     expect($defaults['devis_orga'])->toBe('Mairie de Valence')
         ->and($defaults['facture_contact'])->toBe('M. Durand')
-        ->and($defaults['devis_date_heure'])->toBe('14/11/2026 09:00 - 17:00');
+        ->and($defaults['devis_date_heure'])->toBe('14/11/2026 09:00–17:00');
 });
 
 test('lines total with discount and optional VAT, and the amount due includes VAT', function () {

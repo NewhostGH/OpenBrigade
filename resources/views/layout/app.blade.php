@@ -37,21 +37,19 @@
         <main class="ob-content ob-space-left" id="ob-space-left">
             <x-ob-flash class="mx-3 mt-2"/>
 
-            @yield('content')
-
-            {{-- ?modal=add / ?modal=edit: the form of the page, opened on load (Concerns\FormModals). --}}
+            {{-- ?modal=add / ?modal=edit: the form of the page, shown as the page itself (Concerns\FormModals);
+                 the URL keeps naming it, « Retour » goes back to the page without it. --}}
             @isset($obFormModal)
-                <div class="modal fade" id="obFormModal" tabindex="-1" aria-hidden="true"
-                     aria-label="{{ ['add' => __('common.add'), 'edit' => __('common.edit')][request()->query('modal')] ?? __('common.form') }}" data-ob-url="{{ $obFormModal['spec'] }}">
-                    <div class="modal-dialog modal-xl modal-dialog-scrollable">
-                        <div class="modal-content">
-                            <div class="modal-header py-2">
-                                <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="{{ __('common.close') }}"></button>
-                            </div>
-                            <div class="modal-body p-0">{!! $obFormModal['html'] !!}</div>
-                        </div>
-                    </div>
+                <div class="ob-form-page" id="obFormModal">
+                    <x-ob-pagebar :items="[['label' => ['add' => __('common.add'), 'edit' => __('common.edit')][request()->query('modal')] ?? __('common.form')]]">
+                        <a href="{{ request()->fullUrlWithoutQuery(['modal', 'item']) }}" class="btn btn-sm btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-1" aria-hidden="true"></i>{{ __('common.back') }}
+                        </a>
+                    </x-ob-pagebar>
+                    {!! $obFormModal['html'] !!}
                 </div>
+            @else
+                @yield('content')
             @endisset
         </main>
     @else

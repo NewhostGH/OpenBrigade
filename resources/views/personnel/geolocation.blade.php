@@ -34,13 +34,13 @@
         <option value="" {{ $sectionId === null ? 'selected' : '' }}>{{ __('personnel.geo_all_sections') }}</option>
         @foreach ($sections as $sec)
             <option value="{{ $sec->S_ID }}" {{ $sectionId === (int) $sec->S_ID ? 'selected' : '' }}>
-                {{ $sec->S_CODE }}{{ $sec->S_DESCRIPTION ? ' - ' . $sec->S_DESCRIPTION : '' }}
+                {{ $sec->S_CODE }}{{ $sec->S_DESCRIPTION ? \App\Support\Typography::dash() . $sec->S_DESCRIPTION : '' }}
             </option>
         @endforeach
     </select>
     @endfeature
     @if ($tab === 'activities')
-        <input type="date" class="form-control" value="{{ $date }}" onchange="updateParam('date', this.value)" aria-label="{{ __('personnel.geo_date') }}" style="max-width:170px;">
+        <x-ob-timepicker :from="$from" :to="$to" :action="route('geolocation.activities')" near />
         <select class="form-select" onchange="updateParam('type', this.value)" aria-label="{{ __('personnel.geo_all_types') }}">
             <option value="">{{ __('personnel.geo_all_types') }}</option>
             @foreach ($types as $category => $list)
@@ -53,6 +53,11 @@
             @endforeach
         </select>
     @endif
+    @if ($tab === 'members' && $locatable->isNotEmpty())
+        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#locateModal">
+            <i class="fas fa-satellite-dish me-1" aria-hidden="true"></i>{{ __('locate.ask_any') }}
+        </button>
+    @endif
     <span class="ob-geo-stat">
         <i class="fas fa-map-marker-alt me-1"></i>
         {{ trans_choice($tab === 'activities' ? 'personnel.geo_activity_count' : 'personnel.geo_member_count', $count, ['count' => $count]) }}
@@ -60,6 +65,9 @@
     </x-slot:bar>
 </x-ob-wallmap>
 
+@if ($tab === 'members' && $locatable->isNotEmpty())
+    @include('locate._ask-modal', ['members' => $locatable, 'action' => route('personnel.location-requests.store-chosen')])
+@endif
 @endsection
 
 @push('scripts')

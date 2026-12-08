@@ -11,12 +11,19 @@
     year    int     the chosen one (`?year=`); no from / to dates.
     periods array   Year mode with periods (Cotisations): [code => label] listed as « Périodes courantes »,
     period  string  next to the years; the chosen code, sent as `?periode=`.
+    near    bool    Ranges around today first (today, tomorrow, this week, next 7 days), for screens
+                    of current activity such as the activities map.
 --}}
-@props(['from' => null, 'to' => null, 'action', 'years' => null, 'year' => null, 'periods' => null, 'period' => null])
+@props(['from' => null, 'to' => null, 'action', 'years' => null, 'year' => null, 'periods' => null, 'period' => null, 'near' => false])
 
 @php
     $today = \Illuminate\Support\Carbon::today();
-    $presets = [
+    $presets = ($near ? [
+        'today' => [$today->copy(), $today->copy()],
+        'tomorrow' => [$today->copy()->addDay(), $today->copy()->addDay()],
+        'this_week' => [$today->copy()->startOfWeek(), $today->copy()->endOfWeek()],
+        'next_7' => [$today->copy(), $today->copy()->addDays(6)],
+    ] : []) + [
         'this_month' => [$today->copy()->startOfMonth(), $today->copy()->endOfMonth()],
         'last_month' => [$today->copy()->subMonthNoOverflow()->startOfMonth(), $today->copy()->subMonthNoOverflow()->endOfMonth()],
         'this_quarter' => [$today->copy()->startOfQuarter(), $today->copy()->endOfQuarter()],
@@ -37,7 +44,9 @@
 <details {{ $attributes->class(['ob-timepicker']) }} data-ob-timepicker>
     <summary class="ob-timepicker-btn" title="{{ __('components.timepicker_label') }}">
         <i class="far fa-clock" aria-hidden="true"></i>
-        <span class="ob-timepicker-range">{{ $yearMode ? $year.($periods !== null ? ' · '.($periods[$period] ?? $period) : '') : $start->translatedFormat('j M Y').' → '.$end->translatedFormat('j M Y') }}</span>
+        <span class="ob-timepicker-range">{{ $yearMode ? $year.($periods !== null ? ' · '.($periods[$period] ?? $period) : '')
+            : ($active !== false ? __('components.timepicker_'.$active)
+            : ($from === $to ? $start->translatedFormat('j M Y') : $start->translatedFormat('j M Y').' → '.$end->translatedFormat('j M Y'))) }}</span>
         <i class="fas fa-caret-down" aria-hidden="true"></i>
     </summary>
 

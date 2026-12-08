@@ -5,64 +5,54 @@
 @section('content')
 <x-ob-breadcrumb :items="[['label' => __('about.title')]]"/>
 
-@php
-    $repo = 'https://github.com/NewhostGH/OpenBrigade';
-    $credits = [
-        ['eBrigade', 'https://ebrigade.app', 'GPL-2.0'],
-        ['Laravel', 'https://laravel.com', 'MIT'],
-        ['Bootstrap', 'https://getbootstrap.com', 'MIT'],
-        ['Font Awesome Free', 'https://fontawesome.com', 'CC BY 4.0 / SIL OFL / MIT'],
-        ['Leaflet', 'https://leafletjs.com', 'BSD-2-Clause'],
-        ['OpenStreetMap', 'https://www.openstreetmap.org/copyright', 'ODbL'],
-        ['GeoNames', 'https://www.geonames.org', 'CC BY 4.0'],
-        ['pdf-lib', 'https://pdf-lib.js.org', 'MIT'],
-        ['TipTap', 'https://tiptap.dev', 'MIT'],
-        ['Chart.js', 'https://www.chartjs.org', 'MIT'],
-    ];
-@endphp
+{{-- A magazine brochure: masthead, lede, then the text flows in columns. --}}
+<article class="ob-brochure mx-3 mt-3 mb-4">
+    <header class="ob-brochure-masthead">
+        <span class="ob-brochure-kicker">{{ __('about.kicker') }}</span>
+        <h1 class="ob-brochure-title">{{ config('app.name') }}</h1>
+        <span class="ob-brochure-issue">{{ __('about.issue', ['version' => config('brigade.version')]) }}</span>
+    </header>
 
-<div class="mx-3 mt-3" style="max-width:900px;">
-    <x-ob-card :title="config('app.name')" icon="info-circle" class="mb-3">
-        <p class="fw-semibold mb-1">{{ __('about.version', ['version' => config('brigade.version')]) }}</p>
-        <p>{{ __('about.tagline') }}</p>
-        <p class="text-muted mb-0" style="font-size:var(--font-size-sm);">{{ __('about.origin') }}</p>
-    </x-ob-card>
+    <p class="ob-brochure-lede">{{ __('about.tagline') }}</p>
 
-    <div class="row g-3">
-        <div class="col-md-6">
-            <x-ob-card :title="__('about.licence')" icon="balance-scale" class="h-100">
-                <p style="font-size:var(--font-size-sm);">{{ __('about.licence_text') }}</p>
-                <a href="{{ $repo }}/blob/main/LICENSE" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary"><i class="fas fa-file-alt me-1"></i>{{ __('about.licence_link') }}</a>
-            </x-ob-card>
-        </div>
-        <div class="col-md-6">
-            <x-ob-card :title="__('about.links')" icon="link" class="h-100">
-                <ul class="list-unstyled mb-0" style="font-size:var(--font-size-sm);">
-                    <li class="mb-2"><i class="fas fa-code me-2"></i><a href="{{ $repo }}" target="_blank" rel="noopener">{{ __('about.source') }}</a></li>
-                    <li><i class="fas fa-bug me-2"></i><a href="{{ $repo }}/issues" target="_blank" rel="noopener">{{ __('about.issues') }}</a></li>
-                </ul>
-            </x-ob-card>
-        </div>
-        <div class="col-md-6">
-            <x-ob-card :title="__('about.credits')" icon="heart">
-                <ul class="list-unstyled mb-0" style="font-size:var(--font-size-sm);">
+    <div class="ob-brochure-columns">
+        <p class="ob-brochure-dropcap">{{ __('about.origin') }}</p>
+
+        <section>
+            <h2>{{ __('about.licence') }}</h2>
+            <p>{{ __('about.licence_text') }}</p>
+            <p><a href="{{ config('about.repo') }}/blob/main/LICENSE" target="_blank" rel="noopener"><i class="fas fa-file-alt me-1" aria-hidden="true"></i>{{ __('about.licence_link') }}</a></p>
+        </section>
+
+        <section>
+            <h2>{{ __('about.links') }}</h2>
+            <p><a href="{{ config('about.repo') }}" target="_blank" rel="noopener"><i class="fas fa-code me-1" aria-hidden="true"></i>{{ __('about.source') }}</a></p>
+            <p><a href="{{ config('about.repo') }}/issues" target="_blank" rel="noopener"><i class="fas fa-bug me-1" aria-hidden="true"></i>{{ __('about.issues') }}</a></p>
+        </section>
+
+        @if (auth()->user()->hasPermission(14))
+            <aside class="ob-brochure-box">
+                <h2>{{ __('about.technical') }}</h2>
+                <dl>
+                    <dt>{{ __('about.php') }}</dt><dd>{{ PHP_VERSION }}</dd>
+                    <dt>{{ __('about.framework') }}</dt><dd>{{ app()->version() }}</dd>
+                    <dt>{{ __('about.installed') }}</dt><dd>{{ app(\App\Services\GeneralSettingService::class)->appVersion() ?: __('common.empty_value') }}</dd>
+                </dl>
+            </aside>
+        @endif
+
+        <section class="ob-brochure-credits">
+            <h2>{{ __('about.credits') }}</h2>
+            <p class="fst-italic">{{ __('about.credits_lede') }}</p>
+            @foreach (config('about.credits') as $family => $credits)
+                <h3>{{ __('about.family.' . $family) }}</h3>
+                <ul>
                     @foreach ($credits as [$name, $url, $licence])
-                        <li class="d-flex justify-content-between border-bottom py-1"><a href="{{ $url }}" target="_blank" rel="noopener">{{ $name }}</a><span class="text-muted">{{ $licence }}</span></li>
+                        <li><a href="{{ $url }}" target="_blank" rel="noopener">{{ $name }}</a><span>{{ $licence }}</span></li>
                     @endforeach
                 </ul>
-            </x-ob-card>
-        </div>
-        @if (auth()->user()->hasPermission(14))
-            <div class="col-md-6">
-                <x-ob-card :title="__('about.technical')" icon="server">
-                    <dl class="row mb-0" style="font-size:var(--font-size-sm);">
-                        <dt class="col-6">{{ __('about.php') }}</dt><dd class="col-6">{{ PHP_VERSION }}</dd>
-                        <dt class="col-6">{{ __('about.framework') }}</dt><dd class="col-6">{{ app()->version() }}</dd>
-                        <dt class="col-6">{{ __('about.installed') }}</dt><dd class="col-6">{{ app(\App\Services\GeneralSettingService::class)->appVersion() ?: '—' }}</dd>
-                    </dl>
-                </x-ob-card>
-            </div>
-        @endif
+            @endforeach
+        </section>
     </div>
-</div>
+</article>
 @endsection

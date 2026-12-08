@@ -81,7 +81,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'demande_renfort.php', LegacyBridgeController::to('event.show', ['evenement', 'E_CODE', 'event'], 'event.index'))->middleware('permission:41')->name('legacy_bridge.demande_renfort');
     Route::match(['GET', 'POST'], 'departement.php', fn () => redirect()->route('organization.sections'))->name('legacy_bridge.departement');
     Route::match(['GET', 'POST'], 'destinataires.php', LegacyBridgeController::to('communication.compose', []))->middleware('permission:0')->name('legacy_bridge.destinataires');
-    Route::match(['GET', 'POST'], 'diplome_edit.php', LegacyBridgeController::to('admin.diplomas', []))->middleware('permission:54')->name('legacy_bridge.diplome_edit');
+    Route::match(['GET', 'POST'], 'diplome_edit.php', LegacyBridgeController::to('admin.document-templates.index', []))->middleware('permission:54')->name('legacy_bridge.diplome_edit');
     Route::match(['GET', 'POST'], 'dispo.php', fn () => redirect()->route('availability.index'))->name('legacy_bridge.dispo');
     Route::match(['GET', 'POST'], 'document_modal.php', LegacyBridgeController::to('document.index', []))->middleware('permission:0')->name('legacy_bridge.document_modal');
     Route::match(['GET', 'POST'], 'documents.php', fn () => redirect()->route('document.index'))->name('legacy_bridge.documents');

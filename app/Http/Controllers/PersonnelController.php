@@ -38,11 +38,14 @@ use App\Services\Auth\SecurityTabService;
 use App\Services\CompetenceHierarchyService;
 use App\Services\CustomFieldService;
 use App\Services\DiplomaService;
+use App\Services\DocumentModelService;
 use App\Services\FeatureService;
 use App\Services\GeocodingService;
 use App\Services\ListSearch\Lists\PersonnelList;
 use App\Services\ListSearch\Lists\QualificationList;
+use App\Services\LocationShareService;
 use App\Services\NotificationSubscriptionService;
+use App\Services\PdfService;
 use App\Services\PermissionResolver;
 use App\Services\PersonnelExportService;
 use App\Services\PreferenceService;
@@ -52,10 +55,10 @@ use App\Services\SectionScopeService;
 use App\Services\TableExportService;
 use App\Services\UploadSecurityService;
 use App\Support\Audit;
+use App\Support\Typography;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -674,7 +677,7 @@ class PersonnelController extends Controller
             ->get(['a.id', 'a.section_id', 'g.name as role_name', 's.S_CODE as section_code', 's.S_DESCRIPTION as section_name'])
             ->each(fn ($r) => $r->section_name = $r->section_id < 0
                 ? '(global)'
-                : ($r->section_code ? $r->section_code.($r->section_name ? ' - '.$r->section_name : '') : 'Section '.$r->section_id));
+                : ($r->section_code ? Typography::join($r->section_code, $r->section_name) : 'Section '.$r->section_id));
 
         $cotisations = $personnel->cotisations->sortByDesc('ANNEE');
         $today = now()->toDateString();
@@ -1597,32 +1600,31 @@ class PersonnelController extends Controller
         return $out;
     }
 
-    public function cardData(Personnel $personnel)
+    /** The member card as a server PDF (badge model of the member's section, #118). */
+    public function card(Personnel $personnel, DocumentModelService $models, PdfService $pdf): Response
     {
         abort_unless($this->mayPrintCard((int) $personnel->P_ID, (int) $personnel->P_SECTION), 403);
         $personnel->load('section');
+        $bytes = $models->renderCards([(new PersonnelExportService)->cardRecord($personnel)], 'cards', __('personnel.export_carte'));
 
-        return response()->json((new PersonnelExportService)->cardData($personnel));
+        return $pdf->download($bytes, 'carte-'.Str::slug((string) $personnel->P_NOM).'.pdf');
     }
 
     /**
-     * Personnel ▸ Badges (#10, legacy pdf.php?pdf=badge): card data of the
-     * selected members of the sections the user sees, for ob-pdf-personnel.js.
+     * Personnel ▸ Badges (#10, legacy pdf.php?pdf=badge): the cards of the selected members of
+     * the sections the user sees, as a server PDF: ten to an A4 sheet, or one per page (#118).
      */
-    public function badgesData(Request $request): JsonResponse
+    public function badges(Request $request, DocumentModelService $models, PdfService $pdf): Response
     {
         $ids = collect((array) $request->input('ids', []))->map(fn ($id) => (int) $id)->filter()->unique()->take(500)->values()->all();
         $export = new PersonnelExportService;
         $cards = Personnel::with('section')->whereIn('P_ID', $ids)->orderBy('P_NOM')->orderBy('P_PRENOM')->get()
             ->filter(fn (Personnel $p) => $this->mayPrintCard((int) $p->P_ID, (int) $p->P_SECTION))
-            ->map(fn (Personnel $p) => $export->cardData($p))
-            ->values();
+            ->map(fn (Personnel $p) => $export->cardRecord($p))
+            ->values()->all();
+        $layout = $request->input('layout') === 'cards' ? 'cards' : 'sheet';
 
-        return response()->json([
-            'cards' => $cards,
-            'filename' => now()->format('Ymd').'-badges.pdf',
-            'empty' => __('personnel.badges_empty'),
-        ]);
+        return $pdf->download($models->renderCards($cards, $layout, __('personnel.bulk_badge_label'), __('personnel.badges_empty')), now()->format('Ymd').'-badges.pdf');
     }
 
     /** Own card, or a member of a section the user sees. */
@@ -2235,15 +2237,15 @@ class PersonnelController extends Controller
     // ── User preferences (legacy personnel_preferences.php) ──────────────────
 
     /** Mes préférences tabs (UI plan D1.3); « general » is the old name of « appearance ». */
-    private const PREFERENCE_TABS = ['appearance', 'notifications', 'security'];
+    private const PREFERENCE_TABS = ['appearance', 'notifications', 'security', 'location'];
 
     private function preferenceTab(mixed $tab, Personnel $personnel): string
     {
         $tab = $tab === 'general' ? 'appearance' : $tab;
         $tab = in_array($tab, self::PREFERENCE_TABS, true) ? $tab : 'appearance';
 
-        // Password and 2FA belong to the signed-in member only.
-        return $tab === 'security' && auth()->id() !== $personnel->P_ID ? 'appearance' : $tab;
+        // Password, 2FA and position sharing belong to the signed-in member only.
+        return in_array($tab, ['security', 'location'], true) && auth()->id() !== $personnel->P_ID ? 'appearance' : $tab;
     }
 
     public function preferences(
@@ -2273,8 +2275,10 @@ class PersonnelController extends Controller
             : [];
         $securityData = $tab === 'security' ? $security->data($viewer, $request->query('part'), $request->boolean('expired')) : [];
 
+        $locationShares = $tab === 'location' ? app(LocationShareService::class)->openFor($pid) : collect();
+
         return view('personnel.preferences', array_merge($securityData, compact(
-            'personnel', 'tab', 'isSelf', 'values', 'favorite', 'favoriteOptions', 'timezone', 'notificationTypes',
+            'personnel', 'tab', 'isSelf', 'values', 'favorite', 'favoriteOptions', 'timezone', 'notificationTypes', 'locationShares',
         )));
     }
 
@@ -2330,7 +2334,7 @@ class PersonnelController extends Controller
         $out = [];
         foreach ($scope->options(ignoreChosen: true) as $opt) {
             if ($wide || isset($branch[$opt['S_ID']])) {
-                $label = trim((string) $opt['S_CODE'].' - '.(string) $opt['S_DESCRIPTION'], ' -');
+                $label = Typography::join($opt['S_CODE'], $opt['S_DESCRIPTION']);
                 $out[] = ['id' => $opt['S_ID'], 'label' => $label, 'depth' => $opt['depth']];
             }
         }

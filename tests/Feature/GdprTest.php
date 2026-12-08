@@ -4,7 +4,6 @@ use App\Models\User;
 use App\Services\GeneralSettingService;
 use App\Services\PersonalDataService;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 
 /*
@@ -118,9 +117,6 @@ test('the purge anonymises members and victims past their retention', function (
         ->and(app(PersonalDataService::class)->purge())->toBe(['members' => 0, 'victims' => 0]);
 });
 
-test('GDPR routes exist and need a login', function () {
-    foreach (['account.data', 'personnel.data', 'personnel.anonymise'] as $name) {
-        expect(Route::has($name))->toBeTrue("missing route {$name}");
-    }
+test('GDPR pages need a login', function () {
     $this->get('/account/data')->assertRedirect('/login');
 });

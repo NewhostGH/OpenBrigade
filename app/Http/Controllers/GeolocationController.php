@@ -11,10 +11,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Personnel;
 use App\Models\Section;
+use App\Models\User;
 use App\Services\GeocodingService;
 use App\Services\SectionScopeService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -45,10 +47,12 @@ class GeolocationController extends Controller
         $scope = app(SectionScopeService::class);
         $sectionId = $scope->sectionFilter($request);
         $canActivities = $user->hasPermission(41);
-        $date = is_string($request->query('date')) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $request->query('date')) === 1 ? (string) $request->query('date') : now()->toDateString();
+        $day = fn (string $key) => is_string($request->query($key)) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $request->query($key)) === 1 ? (string) $request->query($key) : null;
+        $from = $day('from') ?? now()->toDateString();
+        $to = max($from, $day('to') ?? $from);
         $type = $request->filled('type') ? (string) $request->query('type') : null;
 
-        $markers = $tab === 'activities' ? $this->activityMarkers($date, $type, $sectionId) : $this->memberMarkers($sectionId);
+        $markers = $tab === 'activities' ? $this->activityMarkers($from, $to, $type, $sectionId) : $this->memberMarkers($sectionId);
 
         return view('personnel.geolocation', [
             'tab' => $tab,
@@ -56,18 +60,21 @@ class GeolocationController extends Controller
             'markers' => $markers,
             'sections' => Section::query()->orderBy('S_CODE')->get(['S_ID', 'S_CODE', 'S_DESCRIPTION']),
             'sectionId' => $sectionId,
-            'date' => $date,
+            'from' => $from,
+            'to' => $to,
             'type' => $type,
             'types' => DB::table('type_evenement as te')->leftJoin('categorie_evenement as ce', 'ce.CEV_CODE', '=', 'te.CEV_CODE')
                 ->where('te.TE_CODE', '<>', 'MC')->orderBy('ce.CEV_DESCRIPTION')->orderBy('te.TE_LIBELLE')
                 ->get(['te.TE_CODE', 'te.TE_LIBELLE', 'ce.CEV_CODE', 'ce.CEV_DESCRIPTION'])->groupBy('CEV_DESCRIPTION'),
             'count' => count($markers),
             'geocoding' => app(GeocodingService::class)->enabled(),
+            // Locate on request (#122): members of the sections one may ask in, reachable by SMS or e-mail.
+            'locatable' => $tab === 'members' ? $this->locatable($user) : collect(),
         ]);
     }
 
-    /** Activities in progress on $date with a known position. @return list<array<string, mixed>> */
-    private function activityMarkers(string $date, ?string $type, ?int $sectionId): array
+    /** Activities that overlap $from..$to (Y-m-d) with a known position. @return list<array<string, mixed>> */
+    private function activityMarkers(string $from, string $to, ?string $type, ?int $sectionId): array
     {
         $query = DB::table('evenement as e')
             ->joinSub(DB::table('evenement_horaire')->groupBy('E_CODE')
@@ -76,7 +83,7 @@ class GeolocationController extends Controller
             ->leftJoin('type_evenement as te', 'te.TE_CODE', '=', 'e.TE_CODE')
             ->leftJoin('section as s', 's.S_ID', '=', 'e.S_ID')
             ->where('e.E_CANCELED', 0)->where('e.TE_CODE', '<>', 'MC')
-            ->where('hh.d1', '<=', $date)->where('hh.d2', '>=', $date)
+            ->where('hh.d1', '<=', $to.' 23:59:59')->where('hh.d2', '>=', $from)
             ->when($type !== null, fn ($q) => $q->where(fn ($w) => $w->where('e.TE_CODE', $type)->orWhere('te.CEV_CODE', $type)))
             ->select('e.E_CODE', 'e.E_LIBELLE', 'e.E_LIEU', 'te.TE_LIBELLE', 'te.CEV_CODE', 's.S_CODE', 'hh.d1', 'hh.d2', 'g.LAT', 'g.LNG');
         app(SectionScopeService::class)->apply($query, 'e.S_ID', $sectionId);
@@ -91,6 +98,21 @@ class GeolocationController extends Controller
             ])),
             'url' => route('event.show', $e->E_CODE),
         ])->values()->all();
+    }
+
+    /** @return Collection<int, \stdClass> */
+    private function locatable(User $user): Collection
+    {
+        if (! $user->hasPermission(41)) {
+            return collect();
+        }
+        $query = DB::table('pompier')->where('P_OLD_MEMBER', 0)->where('GP_ID', '<>', -1)->where('P_ID', '<>', $user->P_ID)
+            ->where(fn ($q) => $q->where('P_PHONE', '<>', '')->orWhere('P_EMAIL', '<>', ''))
+            ->orderBy('P_NOM')->orderBy('P_PRENOM');
+        app(SectionScopeService::class)->apply($query, 'P_SECTION', null);
+
+        return $query->get(['P_ID', 'P_NOM', 'P_PRENOM', 'P_SECTION'])
+            ->filter(fn ($p) => $user->hasPermissionInSection(41, (int) $p->P_SECTION))->values();
     }
 
     /** Members at their shared position (newer) or geocoded home. @return list<array<string, mixed>> */

@@ -9,14 +9,16 @@
     }
 
     // The panel hangs from the button's right edge; when the button is near the left edge of the
-    // screen that would push it out of view, so it hangs from the left edge instead.
+    // content (the sidebar sits beside it) that would hide it, so it hangs from the left edge instead.
     document.addEventListener('toggle', function (e) {
         var d = e.target;
         if (!d.matches || !d.matches('[data-ob-timepicker]') || !d.open) return;
         var panel = d.querySelector('.ob-timepicker-panel');
         if (!panel) return;
+        var content = d.closest('.ob-content');
+        var min = (content ? content.getBoundingClientRect().left : 0) + 8;
         d.classList.remove('is-left');
-        if (panel.getBoundingClientRect().left < 8) d.classList.add('is-left');
+        if (panel.getBoundingClientRect().left < min) d.classList.add('is-left');
     }, true);
 
     document.addEventListener('click', function (e) {

@@ -19,6 +19,12 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- Modèles de documents: one editor for printed documents (#118). Each document can have a model per section (else the parent section's, up to the root section), with page format and margins, a header and footer on every page, the text, texts placed at a fixed spot and a background image; « Aperçu PDF » shows the result. Starts with the letterhead, the conventions and the new-member letter.
+- Papier à en-tête: set in Modèles de documents (background image or PDF, margins, header and footer) instead of the section's Personnalisation tab; existing letterheads and margins were carried over, and every PDF drawn on the letterhead uses it.
+- Conventions and the letter to a new member are drawn on the server from their model (section's own or inherited) and download directly; the signed copy carries the section's signature.
+- Diplômes: each diploma is a model of Modèles de documents (fields placed on the page, background, print settings), with its own per section as before; diplomas and duplicatas download as server PDFs. Existing layouts and backgrounds were converted.
+- Carte de membre and Personnel ▸ Badges: the card is a model of Modèles de documents per section (background, texts, photo, QR code to the member's file) and prints as a server PDF, alone or ten to an A4 sheet with cut marks; the section's badge image moved into it.
+- Locate a member on request (#122): from the Géolocalisation folder of the member file, or from the members map with « Demander une position », a manager asks for the member's position for a period; the member gets an SMS or e-mail to install OwnTracks and accept, then the app's setup (button, QR code). Positions show on the members map for 24 hours; the member can withdraw at any time from the link or Mon compte ▸ Position, and the app is then told to stop.
 - Remplacements: the status column shows rubber stamps (Validé, Refusé, Accepté, En attente), and a manager opens the list on « Ma section » instead of an empty « Mine ».
 - Compétences: the list sits on a ring-binder sheet, and the expiry column shows an « Expirée » or « À renouveler » stamp.
 - Notes de frais: the list uses the search bar (criteria, columns, saved searches) with XLS, CSV and PDF exports, and the status shows as a stamp.
@@ -36,6 +42,19 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Changed
 
+- French typography in every label and joined value: an en dash for ranges (« 0–14 ans », « 08:00–17:00 ») and between labels (« D26 – Drôme »), a space before « : », guillemets instead of straight quotes. The separators come from the language file, so another UI language can set its own.
+
+- Tests: lint rules moved to `tests/Lint/<kind>/` (Blade, Html, I18n, Navigation, Release, Text, Url), with a new check that every literal translation key exists; tests that checked how code is written (source greps, route-exists loops, view names, mock-only calls) and the legacy-link rules are gone.
+
+- Modèles de documents: the section list is shown as the section tree, starting at the root section; the separate « Organisation » entry is gone (the root section is the organisation).
+- Default rights: the base group User now only gives what a member needs for themselves (own absences, availability, sign-ups and expense claims, views, messaging); entering every absence, accounting, expense validation, SMS, audit, duty roster editing and full read access come from section roles. Applies to new installs and reseeds; existing groups keep their grants.
+- Time range picker: its panel no longer slides under the side menu when the button is near the left edge of the page (activities map).
+
+- Add and edit forms (`?modal=add`, `?modal=edit`, members, vehicles…) show as a full page with a « Retour » button instead of a dialog; the URLs stay the same. Dialogs opened inside a page no longer show a breadcrumb.
+- Sécurité ▸ Réseau lists every outbound connection (map sources, place lookup, geocoding, SMTP, SMS, postal codes, telemetry, plugin catalogues, release webhook) with where it leaves from, and reads well on a phone.
+- À propos is a full-width brochure, with the up-to-date list of free components and open data.
+- Vehicle types show the same icons as the vehicle list.
+- Carte des activités: the day field is now the period picker used elsewhere (Aujourd’hui, Demain, Cette semaine, 7 prochains jours, months…); the map shows every activity that overlaps the period.
 - Addresses: one rule for every screen, in English. A tab or a part of a page is `?tab=` (several open folders: `?tab=info,skills`), a dialog is `?modal=` (`add`, `edit`, `add-intervention`…) with `&item=` for the row it is about, and nothing is kept after a `#` any more. Creation and edit forms open as a dialog over their list or record instead of a page of their own (`/logistics/vehicles?modal=add`, `/personnel/9040?modal=edit`). A dialog closes once its form is saved and opens again with its errors when the form is refused; the « saved » message is kept. The activity's tactical map, victims, billing and reinforcement request are tabs of the activity (`?tab=tactical-map`), French words left the addresses (`/operations/logbook`, `/personnel/{id}/uniforms`, `?view=team`), and changing the section or the role is no longer a link that can be bookmarked.
 - The reinforcement request of an activity sits in the « Renforts » panel and is edited in a dialog, not on a page of its own.
 - Organisation map: the whole world on OpenStreetMap with every country outlined, and the departments or regions of the countries that hold a section; one pin per section with a position, without the « Sections » button. Planning permanences month: gardes read « Garde de jour / de nuit », astreintes carry their own caption, and a member comes off by dropping it back on the list (the sponge is gone; the pen tray sponge is dark in Transition, white in Nuit). Calendar: the « Liste » button and uncoloured events show in the day theme. Sections: one card per section on a phone, no eye button. Horaires: team overview on two lines per person on a phone. Switches keep a gap before their label; the permissions sheet keeps its text off the margin line on a phone; the main courante flagged rows are readable in Nuit.
@@ -105,6 +124,8 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Fixed
 
+- Message and alert: the default text greets with a plain « Bonjour ##destinataire.prenom## » instead of raw conditional markers.
+- Types de consommables: packaging and unit are read from their reference tables, so the edit form shows the stored values.
 - Names: surnames with accented letters (é, è, ç…) are now fully upper-cased in lists, calendars, exports and mails (R2).
 - Plugins: an error raised by a plugin (its page, view or controller) now shows a « Ce module a rencontré une erreur » page (status 424) in the app shell instead of a 500; it is still logged.
 - Plugins: activating a plugin whose menu entry gives a `url` instead of a route name no longer breaks every page (« Undefined array key "route" »).

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Personnel;
 use App\Models\User;
+use App\Support\Typography;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -809,14 +810,14 @@ class DashboardService
             if (! empty($section->P_WHATSAPP)) {
                 $label = $section->P_CODE;
                 if ($section->P_DESCRIPTION && $section->P_DESCRIPTION !== $section->P_CODE) {
-                    $label .= ' - '.$section->P_DESCRIPTION;
+                    $label .= Typography::dash().$section->P_DESCRIPTION;
                 }
                 $links[] = ['label' => $label, 'whatsapp' => $section->P_WHATSAPP, 'sectionId' => (int) $section->S_PARENT];
             }
             if (! empty($section->S_WHATSAPP)) {
                 $label = $section->S_CODE;
                 if ($section->S_DESCRIPTION && $section->S_DESCRIPTION !== $section->S_CODE) {
-                    $label .= ' - '.$section->S_DESCRIPTION;
+                    $label .= Typography::dash().$section->S_DESCRIPTION;
                 }
                 $links[] = ['label' => $label, 'whatsapp' => $section->S_WHATSAPP, 'sectionId' => $sectionId];
             }

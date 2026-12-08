@@ -22,6 +22,7 @@ use App\Models\User;
 use App\Support\Audit;
 use App\Support\Notifications\EmailHtmlSanitizer;
 use App\Support\Notifications\TemplateRenderer;
+use App\Support\Typography;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -31,7 +32,7 @@ use stdClass;
  * Editable conventions (#14, legacy pdf_document.php modes 6 and 26 with the
  * texts of config_doc.php): the activity's convention is its own copy of the
  * template (Administration ▸ Modèles de documents) with the ##tags## filled
- * in; it can be edited before printing, and drawn as PDF by ob-pdf-convention.js.
+ * in; it can be edited before printing, and drawn as PDF on the server (DocumentModelService).
  */
 class ConventionService
 {
@@ -48,8 +49,6 @@ class ConventionService
         'date.jour', 'signature',
     ];
 
-    public function __construct(private readonly PersonnelExportService $export) {}
-
     /** Whether the activity's type prints a convention (type flag CONVENTION, main activity only). */
     public function applies(stdClass $event): bool
     {
@@ -63,9 +62,10 @@ class ConventionService
         return $event->TE_CODE === 'FOR' ? 'convention_formation' : 'convention_dps';
     }
 
-    public function template(string $key): ?stdClass
+    /** The section's model of the convention (unified editor, #118): name and body_html. */
+    public function template(string $key, int $sectionId = 0): ?stdClass
     {
-        return DB::table('ob_document_template')->where('key', $key)->first();
+        return app(DocumentModelService::class)->resolve($key, $sectionId);
     }
 
     /** The saved copy of the activity, if any. */
@@ -88,7 +88,7 @@ class ConventionService
      */
     public function fill(stdClass $event, ?string $text = null): string
     {
-        $template = $text ?? (string) ($this->template($this->templateKey($event))->body_html ?? '');
+        $template = $text ?? (string) ($this->template($this->templateKey($event), (int) $event->S_ID)->body_html ?? '');
         [$tags, $lists] = $this->tags($event);
 
         return TemplateRenderer::render($template, $tags + ['signature' => '##signature##'], $lists, true);
@@ -135,7 +135,7 @@ class ConventionService
             : $shifts->map(function ($h): string {
                 $from = Carbon::parse($h->EH_DATE_DEBUT);
                 $to = Carbon::parse($h->EH_DATE_FIN ?: $h->EH_DATE_DEBUT);
-                $hours = $h->EH_DEBUT ? ' '.substr((string) $h->EH_DEBUT, 0, 5).' - '.substr((string) $h->EH_FIN, 0, 5) : '';
+                $hours = $h->EH_DEBUT ? ' '.Typography::range(substr((string) $h->EH_DEBUT, 0, 5), substr((string) $h->EH_FIN, 0, 5)) : '';
 
                 return ($from->isSameDay($to) ? $from->format('d/m/Y') : $from->format('d/m/Y').' au '.$to->format('d/m/Y')).$hours;
             })->implode(', ');
@@ -198,28 +198,30 @@ class ConventionService
     }
 
     /**
-     * The convention as PDF data for ob-pdf-convention.js: section letterhead,
-     * the HTML and, for the signed copy, the section signature image.
+     * The convention as a server PDF (#118): the section's convention model (page, letterhead,
+     * header, footer) around the activity's text; the signed copy carries the section's signature.
      *
-     * @return array<string, mixed>
+     * @return array{bytes: string, filename: string}
      */
-    public function pdfData(stdClass $event, bool $signed): array
+    public function pdf(stdClass $event, bool $signed): array
     {
-        $section = Section::find((int) $event->S_ID);
-        $signature = null;
-        $file = basename(trim((string) $section?->S_IMAGE_SIGNATURE));
-        if ($signed && $section !== null && $file !== '' && Storage::disk('local')->exists("sections/{$section->S_ID}/images/{$file}")) {
-            $signature = route('organization.sections.signature', $section->S_ID);
-        }
+        $sid = (int) $event->S_ID;
+        $models = app(DocumentModelService::class);
 
         return [
-            'letterhead' => $this->export->letterheadConfig($section),
-            'html' => $this->body($event),
-            'signature' => $signature,
-            'title' => __('convention.title').' '.$event->E_LIBELLE,
+            'bytes' => $models->render($models->resolve($this->templateKey($event), $sid), $sid, [], [],
+                __('convention.title').' '.$event->E_LIBELLE, $this->body($event), $signed ? $this->signaturePath($sid) : null),
             'filename' => 'convention-'.$event->E_CODE.($signed ? '-signee' : '').'.pdf',
-            'labels' => ['generating' => __('convention.generating')],
         ];
+    }
+
+    /** The section's signature image file, if it has one. */
+    public function signaturePath(int $sectionId): ?string
+    {
+        $file = basename(trim((string) DB::table('section')->where('S_ID', $sectionId)->value('S_IMAGE_SIGNATURE')));
+
+        return $file !== '' && Storage::disk('local')->exists("sections/{$sectionId}/images/{$file}")
+            ? Storage::disk('local')->path("sections/{$sectionId}/images/{$file}") : null;
     }
 
     /** Whether the section has a signature image (for the "signed" button). */

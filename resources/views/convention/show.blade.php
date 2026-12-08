@@ -16,14 +16,14 @@
                 <x-ob-card :title="__('convention.title').' · '.$event->E_LIBELLE" icon="file-signature">
                     <x-slot:actions>
                         <div class="d-flex gap-2 flex-wrap">
-                            <button type="button" class="btn btn-sm btn-outline-secondary" data-convention-pdf="{{ route('event.convention.pdf', $event->E_CODE) }}" data-error="{{ __('convention.error') }}">
-                                <i class="fas fa-file-pdf me-1"></i>{{ __('convention.pdf') }}
-                            </button>
+                            <a class="btn btn-sm btn-outline-secondary" href="{{ route('event.convention.pdf', $event->E_CODE) }}">
+                                <i class="fas fa-file-pdf me-1" aria-hidden="true"></i>{{ __('convention.pdf') }}
+                            </a>
                             @if ($hasSignature)
-                                <button type="button" class="btn btn-sm btn-outline-secondary" title="{{ __('convention.pdf_signed_hint') }}"
-                                        data-convention-pdf="{{ route('event.convention.pdf', ['code' => $event->E_CODE, 'signed' => 1]) }}" data-error="{{ __('convention.error') }}">
-                                    <i class="fas fa-signature me-1"></i>{{ __('convention.pdf_signed') }}
-                                </button>
+                                <a class="btn btn-sm btn-outline-secondary" title="{{ __('convention.pdf_signed_hint') }}"
+                                   href="{{ route('event.convention.pdf', ['code' => $event->E_CODE, 'signed' => 1]) }}">
+                                    <i class="fas fa-signature me-1" aria-hidden="true"></i>{{ __('convention.pdf_signed') }}
+                                </a>
                             @endif
                             <a href="{{ route('event.show', [$event->E_CODE, 'modal' => 'edit']) }}" class="btn btn-sm btn-light"><i class="fas fa-pen me-1"></i>{{ __('convention.edit_activity') }}</a>
                             <a href="{{ route('event.show', $event->E_CODE) }}" class="btn btn-sm btn-light"><i class="fas fa-arrow-left me-1"></i>{{ __('common.back') }}</a>
@@ -63,5 +63,4 @@
 
 @push('scripts')
 <script type="module" src="{{ Vite::asset('resources/js/ob-notification-editor.js') }}"></script>
-<script type="module" src="{{ Vite::asset('resources/js/ob-pdf-convention.js') }}"></script>
 @endpush

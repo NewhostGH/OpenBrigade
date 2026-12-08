@@ -47,6 +47,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Legacy\LegacyBridgeController;
 use App\Http\Controllers\ListBulkController;
 use App\Http\Controllers\ListSearchController;
+use App\Http\Controllers\LocationShareController;
 use App\Http\Controllers\LoginBannerController;
 use App\Http\Controllers\MainCouranteController;
 use App\Http\Controllers\MaintenanceController;
@@ -136,6 +137,11 @@ Route::middleware('guest')->group(function () {
     Route::post('/password/reset', [PasswordResetController::class, 'sendResetToken'])->name('password.email')->middleware('throttle:auth');
     Route::get('/password/reset/{token}', [PasswordResetController::class, 'confirmToken'])->name('password.reset');
 });
+
+// Locate a member on request (#122): the consent page of the message link, signed in or not
+// (the token is the key). docs/admin/geolocation.md.
+Route::get('/locate/{token}', [LocationShareController::class, 'show'])->where('token', '[A-Za-z0-9]{40}')->name('locate.show')->middleware('throttle:30,1');
+Route::post('/locate/{token}', [LocationShareController::class, 'answer'])->where('token', '[A-Za-z0-9]{40}')->name('locate.answer')->middleware('throttle:10,1');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -364,20 +370,13 @@ Route::middleware('auth')->group(function () {
         Route::delete('/cache', 'clearCache')->name('cache');
     });
     Route::get('/admin/settings', [AdminController::class, 'settings'])->name('admin.settings')->middleware('permission:14');
-    // Modèles de documents: conventions (permission 14) and diplomas (54), checked in the controllers.
+    // Modèles de documents (#118): every printed document; each type's permission (14, diplomas 54) is checked in the controller.
     Route::get('/admin/document-templates', [DocumentTemplateController::class, 'index'])->name('admin.document-templates.index')->middleware('permission:0');
-    Route::middleware('permission:54')->prefix('/admin/document-templates/diplomas')->name('admin.diplomas')->controller(DiplomaController::class)->group(function (): void {
-        Route::get('/', 'edit');
-        Route::put('/{qualification}', 'update')->whereNumber('qualification')->name('.update');
-        Route::post('/{qualification}/reset', 'reset')->whereNumber('qualification')->name('.reset');
-        Route::post('/{qualification}/background', 'backgroundStore')->whereNumber('qualification')->name('.background.store');
-        Route::delete('/{qualification}/background', 'backgroundDestroy')->whereNumber('qualification')->name('.background.destroy');
-    });
-    Route::get('/admin/document-templates/diplomas/{qualification}/background', [DiplomaController::class, 'background'])->whereNumber('qualification')->name('admin.diplomas.background')->middleware('permission:0');
-    Route::middleware('permission:14')->prefix('/admin/document-templates')->name('admin.document-templates.')->controller(DocumentTemplateController::class)->group(function (): void {
-        Route::get('/{key}', 'edit')->name('edit');
-        Route::put('/{key}', 'update')->name('update');
-        Route::post('/{key}/reset', 'reset')->name('reset');
+    // One editor for every printed document (#118): ?section=<id>&modal=edit&item=<type> on the list.
+    Route::middleware('permission:0')->prefix('/admin/document-templates')->name('admin.document-templates.')->controller(DocumentTemplateController::class)->group(function (): void {
+        Route::put('/{type}', 'update')->where('type', '[a-z0-9_:-]+')->name('update');
+        Route::post('/{type}/reset', 'reset')->where('type', '[a-z0-9_:-]+')->name('reset');
+        Route::get('/{type}/preview', 'preview')->where('type', '[a-z0-9_:-]+')->name('preview');
     });
     Route::get('/admin/notifications', TabbedPageController::class)->name('admin.notifications')->middleware('permission:14'); // tabs: routes/redirects.php
     // Notification engine (#116): notifications, templates, layout, mail queue (forms: ?modal=add|edit of their tab).
@@ -659,8 +658,6 @@ Route::middleware('auth')->group(function () {
     Route::patch('/organization/sections/{section}/personalisation', [OrganizationController::class, 'updatePersonalisation'])->name('organization.sections.personalisation')->middleware('permission:52');
     // PDF assets: permission:0 because any member generating a livret/carte needs them
     Route::get('/organization/sections/{section}/letterhead', [OrganizationController::class, 'sectionLetterhead'])->name('organization.sections.letterhead')->middleware('permission:0');
-    Route::delete('/organization/sections/{section}/letterhead', [OrganizationController::class, 'resetLetterhead'])->name('organization.sections.letterhead.reset')->middleware('permission:52');
-    Route::get('/organization/sections/{section}/badge', [OrganizationController::class, 'sectionBadge'])->name('organization.sections.badge')->middleware('permission:0');
     Route::get('/organization/sections/{section}/signature', [OrganizationController::class, 'sectionSignature'])->name('organization.sections.signature')->middleware('permission:0');
     // Attestations (replaces pdf_attestation_formation.php / pdf_attestation_fiscale.php); access checked in the controller
     Route::get('/operations/events/{code}/attestations', [AttestationController::class, 'event'])->name('attestation.event')->middleware('permission:0');
@@ -669,7 +666,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/personnel/{personnel}/attestations/membership', [AttestationController::class, 'membership'])->whereNumber('personnel')->name('attestation.membership')->middleware('permission:0');
     Route::get('/personnel/{personnel}/welcome-letter', [AttestationController::class, 'welcomeLetter'])->whereNumber('personnel')->name('attestation.welcome-letter')->middleware('permission:0');
     Route::get('/personnel/{personnel}/dues/{payment}/invoice', [AttestationController::class, 'duesInvoice'])->whereNumber(['personnel', 'payment'])->name('attestation.dues-invoice')->middleware('permission:0');
-    Route::delete('/organization/sections/{section}/badge', [OrganizationController::class, 'resetBadge'])->name('organization.sections.badge.reset')->middleware('permission:52');
     Route::patch('/organization/sections/{section}/rib', [OrganizationController::class, 'updateRib'])->name('organization.sections.rib')->middleware('permission:52');
     Route::get('/organization/sections/{section}/rib/download', [OrganizationController::class, 'downloadRib'])->name('organization.sections.rib.download')->middleware('permission:52');
     Route::put('/organization/sections/{section}/agrement/{code}', [OrganizationController::class, 'upsertAgrement'])->name('organization.sections.agrement.upsert')->middleware('permission:52');
@@ -711,7 +707,7 @@ Route::middleware('auth')->group(function () {
         ->name('personnel.export.emails')->middleware('permission:0');
     Route::post('personnel/export/contacts', [PersonnelController::class, 'exportContactsCsv'])
         ->name('personnel.export.contacts')->middleware('permission:0');
-    Route::post('personnel/badges-data', [PersonnelController::class, 'badgesData'])
+    Route::post('personnel/badges', [PersonnelController::class, 'badges'])
         ->name('personnel.badges')->middleware('permission:0');
     Route::post('personnel', [PersonnelController::class, 'store'])
         ->name('personnel.store')->middleware('permission:1');
@@ -761,7 +757,7 @@ Route::middleware('auth')->group(function () {
         ->name('personnel.export.meetings')->middleware('permission:0');
     Route::get('personnel/{personnel}/logbook-data', [PersonnelController::class, 'logbookData'])
         ->name('personnel.logbook')->middleware('permission:0');
-    Route::get('personnel/{personnel}/card-data', [PersonnelController::class, 'cardData'])
+    Route::get('personnel/{personnel}/card', [PersonnelController::class, 'card'])
         ->name('personnel.card')->middleware('permission:0');
     // Homonym merge
     Route::get('personnel/{personnel}/merge/{duplicate}', [PersonnelController::class, 'homonymMerge'])
@@ -777,6 +773,12 @@ Route::middleware('auth')->group(function () {
         ->name('personnel.preferences')->middleware('permission:0');
     Route::patch('personnel/{personnel}/preferences', [PersonnelController::class, 'preferencesUpdate'])
         ->name('personnel.preferences.update')->middleware('permission:0');
+    Route::post('personnel/location-requests', [LocationShareController::class, 'storeChosen'])
+        ->name('personnel.location-requests.store-chosen')->middleware(['permission:41', 'feature:geolocalize_enabled']);
+    Route::post('personnel/{personnel}/location-requests', [LocationShareController::class, 'store'])
+        ->name('personnel.location-requests.store')->middleware(['permission:41', 'feature:geolocalize_enabled']);
+    Route::post('personnel/{personnel}/location-requests/{share}/withdraw', [LocationShareController::class, 'withdraw'])
+        ->whereNumber('share')->name('personnel.location-requests.withdraw')->middleware('permission:0');
     // Géolocalisation
     Route::get('/postal-codes', PostalCodeController::class)->name('postal-codes')->middleware(['permission:0', 'throttle:120,1']);
     Route::get('/operations/map', [GeolocationController::class, 'activities'])

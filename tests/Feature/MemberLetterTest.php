@@ -2,7 +2,6 @@
 
 use App\Services\MemberLetterService;
 use App\Services\OrganisationSetupService;
-use App\Support\Documents\DefaultDocumentTemplates;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -41,15 +40,6 @@ beforeEach(function () {
     });
     Schema::create('ob_user_assignment', fn ($t) => [$t->integer('person_id'), $t->integer('section_id'), $t->integer('group_id')]);
     Schema::create('ob_group', fn ($t) => [$t->integer('id')->primary(), $t->string('name'), $t->string('kind'), $t->integer('ordering')->default(50)]);
-    Schema::create('ob_document_template', function ($t): void {
-        $t->id();
-        $t->string('key', 40)->unique();
-        $t->string('name', 100);
-        $t->longText('body_html');
-        $t->unsignedInteger('updated_by')->nullable();
-        $t->timestamps();
-    });
-    DefaultDocumentTemplates::install();
 
     DB::table('section')->insert([['S_ID' => 1, 'S_PARENT' => 0, 'S_DESCRIPTION' => 'Fédération', 'S_CITY' => 'Lyon'], ['S_ID' => 10, 'S_PARENT' => 1, 'S_DESCRIPTION' => 'Antenne de Valence', 'S_CITY' => 'Valence']]);
     DB::table('section_cotisation')->insert(['S_ID' => 1, 'TP_CODE' => 'SPV', 'MONTANT' => 120]);
@@ -70,23 +60,24 @@ beforeEach(function () {
 });
 
 afterEach(function () {
-    foreach (['pompier', 'type_civilite', 'type_paiement', 'personnel_cotisation', 'section_cotisation', 'section', 'ob_user_assignment', 'ob_group', 'ob_document_template'] as $table) {
+    foreach (['pompier', 'type_civilite', 'type_paiement', 'personnel_cotisation', 'section_cotisation', 'section', 'ob_user_assignment', 'ob_group', 'ob_document_model'] as $table) {
         Schema::dropIfExists($table);
     }
 });
 
 test('the letter fills the template with the member, the dues of the parent section and the signatory', function () {
-    $data = app(MemberLetterService::class)->pdfData(1);
+    $pdf = app(MemberLetterService::class)->pdf(1);
+    $data = ['html' => app(MemberLetterService::class)->body(1)];
 
-    expect($data['filename'])->toBe('courrier-nouvel-adherent-1.pdf')
+    expect($pdf['filename'])->toBe('courrier-nouvel-adherent-1.pdf')
+        ->and($pdf['bytes'])->toStartWith('%PDF')
         ->and($data['html'])->toContain('Mme Sophie LAMBERT<br>3 rue Haute<br>26000 Valence')
         ->and($data['html'])->toContain('bienvenue au sein de Brigade régionale')
         ->and($data['html'])->toContain('Votre adhésion prend effet le 01/10/2026.')
         ->and($data['html'])->toContain('Votre identifiant : slambert')
         ->and($data['html'])->toContain('Montant mensuel : 10,00 €') // 120 € a year at the parent section
         ->and($data['html'])->toContain('Sophie LAMBERT<br>Présidente')
-        ->and($data['html'])->toContain('##signature##')
-        ->and($data['signature'])->toBeNull();
+        ->and($data['html'])->toContain('##signature##');
 });
 
 test('without direct debit the SEPA paragraph is left out, and the first payment dates the membership', function () {
@@ -95,11 +86,15 @@ test('without direct debit the SEPA paragraph is left out, and the first payment
 
     expect($service->body(2))->not->toContain('prélèvement SEPA')
         ->and($service->tags(2)['membre.date_adhesion'])->toBe('02/03/2026')
-        ->and($service->pdfData(99))->toBeNull();
+        ->and($service->pdf(99))->toBeNull();
 });
 
 test('an edited template is used as saved', function () {
-    DB::table('ob_document_template')->where('key', MemberLetterService::TEMPLATE)->update(['body_html' => '<p>Bonjour ##membre.prenom##, cotisation ##cotisation.montant## €.</p>']);
+    // The root section's model of the unified editor (#118).
+    DB::table('ob_document_model')->insert([
+        'type' => MemberLetterService::TEMPLATE, 'section_id' => 0, 'name' => 'Courrier', 'page' => '{}', 'items' => '[]', 'letterhead' => true,
+        'body_html' => '<p>Bonjour ##membre.prenom##, cotisation ##cotisation.montant## €.</p>', 'created_at' => now(), 'updated_at' => now(),
+    ]);
 
     expect(app(MemberLetterService::class)->body(1))->toBe('<p>Bonjour Sophie, cotisation 120,00 €.</p>');
 });

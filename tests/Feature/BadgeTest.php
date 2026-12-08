@@ -3,6 +3,10 @@
 use App\Http\Controllers\PersonnelController;
 use App\Models\Personnel;
 use App\Models\User;
+use App\Services\DocumentModelService;
+use App\Services\OrganisationSetupService;
+use App\Services\PdfService;
+use App\Services\PersonnelExportService;
 use App\Services\SectionScopeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +30,7 @@ beforeEach(function () {
     Schema::create('section', function ($t): void {
         $t->integer('S_ID')->primary();
         $t->string('S_DESCRIPTION')->nullable();
-        $t->string('S_PDF_BADGE')->nullable();
+        $t->integer('S_PARENT')->nullable();
     });
     DB::table('section')->insert([['S_ID' => 10, 'S_DESCRIPTION' => 'Valence'], ['S_ID' => 20, 'S_DESCRIPTION' => 'Grenoble']]);
     DB::table('pompier')->insert([
@@ -35,6 +39,10 @@ beforeEach(function () {
         ['P_ID' => 3, 'P_NOM' => 'Bernard', 'P_PRENOM' => 'Luc', 'P_CODE' => 'lbernard', 'P_SECTION' => 10],
         ['P_ID' => 4, 'P_NOM' => 'Ailleurs', 'P_PRENOM' => 'Zoé', 'P_CODE' => 'zailleurs', 'P_SECTION' => 20],
     ]);
+
+    $setup = Mockery::mock(OrganisationSetupService::class);
+    $setup->shouldReceive('identity')->andReturn(['organisation_name' => 'Brigade test']);
+    app()->instance(OrganisationSetupService::class, $setup);
 
     // The user sees section 10 only (and always their own card).
     $scope = Mockery::mock(SectionScopeService::class);
@@ -50,23 +58,36 @@ afterEach(function () {
     Schema::dropIfExists('section');
 });
 
-test('badges are made for the selected members of the visible sections, sorted by name', function () {
-    $response = app(PersonnelController::class)->badgesData(Request::create('/', 'POST', ['ids' => ['2', '3', '4', '1', 'x']]));
-    $data = $response->getData(true);
+test('cards are made for the selected members of the visible sections, sorted by name, ten to a sheet', function () {
+    $response = app(PersonnelController::class)->badges(
+        Request::create('/', 'POST', ['ids' => ['2', '3', '4', '1', 'x'], 'layout' => 'sheet']),
+        app(DocumentModelService::class), app(PdfService::class));
 
-    expect(array_column($data['cards'], 'nom'))->toBe(['BERNARD', 'DURAND', 'MOI']) // 4 is outside the user's sections
-        ->and($data['cards'][1]['prenom'])->toBe('Anne')
-        ->and($data['cards'][1]['section'])->toBe('Valence')
-        ->and($data['filename'])->toEndWith('-badges.pdf');
+    expect($response->headers->get('content-type'))->toContain('application/pdf')
+        ->and($response->headers->get('content-disposition'))->toContain('-badges.pdf')
+        ->and((string) $response->getContent())->toStartWith('%PDF')
+        ->and(preg_match_all('/\/Type\s*\/Page[^s]/', (string) $response->getContent()))->toBe(1); // three cards on one A4 sheet
 });
 
-test('a member card is refused outside the visible sections', function () {
+test('a card carries the member\'s tags, from the badge model of their section', function () {
+    $card = (new PersonnelExportService)->cardRecord(Personnel::with('section')->find(2));
+
+    expect($card['tags'])->toMatchArray(['membre.nom' => 'DURAND', 'membre.prenom' => 'Anne', 'membre.numero' => 'adurand', 'membre.section' => 'Valence', 'organisation.nom' => 'Brigade test'])
+        ->and($card['model']->type)->toBe('badge')
+        ->and(collect($card['model']->items)->pluck('kind')->all())->toContain('photo', 'qr')
+        ->and($card['qr'])->toEndWith('/personnel/2')
+        ->and($card['photo'])->toBeNull();
+});
+
+test('one card per page for card printers; a card is refused outside the visible sections', function () {
     $controller = app(PersonnelController::class);
+    $one = $controller->card(Personnel::find(2), app(DocumentModelService::class), app(PdfService::class));
 
-    expect($controller->cardData(Personnel::find(2))->getData(true)['nom'])->toBe('DURAND')
-        ->and(fn () => $controller->cardData(Personnel::find(4)))->toThrow(HttpException::class);
+    expect((string) $one->getContent())->toStartWith('%PDF')
+        ->and(fn () => $controller->card(Personnel::find(4), app(DocumentModelService::class), app(PdfService::class)))->toThrow(HttpException::class);
 });
 
-test('the badges route is registered', function () {
-    expect(route('personnel.badges'))->toEndWith('/personnel/badges-data');
+test('the card routes are registered', function () {
+    expect(route('personnel.badges'))->toEndWith('/personnel/badges')
+        ->and(route('personnel.card', 2))->toEndWith('/personnel/2/card');
 });

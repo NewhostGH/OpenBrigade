@@ -605,119 +605,21 @@ document.addEventListener('DOMContentLoaded', function () {
                 </span>
             </div>
 
-            <table class="table table-sm table-hover mb-0">
-                <thead>
-                    <tr style="font-size:var(--font-size-xs);text-transform:uppercase;color:var(--ob-muted);">
-                        <th class="ps-2">{{ __('admin.security.col_service') }}</th>
-                        <th>{{ __('admin.security.col_dest') }}</th>
-                        <th>{{ __('admin.security.col_condition') }}</th>
-                        <th>{{ __('admin.security.col_sent') }}</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-
-                    {{-- HIBP --}}
-                    <tr>
-                        <td class="ps-2" style="vertical-align:middle;font-size:var(--font-size-sm);">
-                            Have I Been Pwned
-                            <span class="ob-badge ob-badge-int ms-1" style="font-size:10px;">{{ __('admin.active') }}</span>
-                        </td>
-                        <td style="vertical-align:middle;font-size:var(--font-size-xs);"><code>api.pwnedpasswords.com:443</code> HTTPS</td>
-                        <td style="vertical-align:middle;font-size:var(--font-size-xs);">{{ __('admin.security.hibp_condition') }}</td>
-                        <td style="vertical-align:middle;font-size:var(--font-size-xs);">{{ __('admin.security.hibp_sent') }}</td>
-                        <td style="vertical-align:middle;">
-                            <button type="button" class="btn btn-xs btn-outline-secondary net-test-btn"
-                                    data-url="{{ route('admin.network.test-hibp') }}"
-                                    data-result="hibp-result"
-                                    style="font-size:var(--font-size-xs);">
-                                <i class="fas fa-plug me-1"></i> {{ __('admin.test') }}
-                            </button>
-                            <div id="hibp-result" class="d-none mt-1" style="font-size:var(--font-size-xs);"></div>
-                        </td>
-                    </tr>
-
-                    {{-- LDAP domains --}}
-                    @foreach ($ldapDomains as $dom)
-                    <tr>
-                        <td class="ps-2" style="vertical-align:middle;font-size:var(--font-size-sm);">
-                            LDAP - {{ $dom->name }}
-                            @if ($dom->enabled)
-                                <span class="ob-badge ob-badge-int ms-1" style="font-size:10px;">{{ __('admin.active') }}</span>
-                            @else
-                                <span class="ob-badge ms-1" style="font-size:10px;background:var(--bs-secondary-bg);">{{ __('admin.disabled') }}</span>
-                            @endif
-                        </td>
-                        <td style="vertical-align:middle;font-size:var(--font-size-xs);">
-                            <code>{{ $dom->host }}:{{ $dom->port }}</code> {{-- i18n-ignore --}}
-                            @if ($dom->use_tls) LDAPS @elseif ($dom->use_starttls) STARTTLS @else <span class="text-danger">{{ __('admin.security.network_unencrypted') }}</span> @endif
-                        </td>
-                        <td style="vertical-align:middle;font-size:var(--font-size-xs);">{{ __('admin.security.ldap_condition') }}</td>
-                        <td style="vertical-align:middle;font-size:var(--font-size-xs);">{{ __('admin.security.ldap_sent') }}</td>
-                        <td style="vertical-align:middle;">
-                            <button type="button" class="btn btn-xs btn-outline-secondary net-test-btn"
-                                    data-url="{{ route('admin.ldap.test', $dom->id) }}"
-                                    data-result="ldap-net-result-{{ $dom->id }}"
-                                    style="font-size:var(--font-size-xs);">
-                                <i class="fas fa-plug me-1"></i> {{ __('admin.test') }}
-                            </button>
-                            <div id="ldap-net-result-{{ $dom->id }}" class="d-none mt-1" style="font-size:var(--font-size-xs);"></div>
-                        </td>
-                    </tr>
-                    @endforeach
-
-                    @if ($ldapDomains->isEmpty())
-                    <tr class="text-muted">
-                        <td class="ps-2" style="font-size:var(--font-size-sm);">LDAP</td>
-                        <td colspan="3" style="font-size:var(--font-size-xs);">{{ __('admin.security.ldap_no_config') }}</td>
-                        <td></td>
-                    </tr>
-                    @endif
-
-                    {{-- ClamAV (analyse antivirus des téléversements) --}}
-                    <tr>
-                        <td class="ps-2" style="vertical-align:middle;font-size:var(--font-size-sm);">
-                            ClamAV
-                            @if ($clamav['enabled'])
-                                <span class="ob-badge ob-badge-int ms-1" style="font-size:10px;">{{ __('admin.active') }}</span>
-                            @else
-                                <span class="ob-badge ms-1" style="font-size:10px;background:var(--bs-secondary-bg);">{{ __('admin.disabled') }}</span>
-                            @endif
-                        </td>
-                        <td style="vertical-align:middle;font-size:var(--font-size-xs);">
-                            <code>{{ $clamav['host'] }}:{{ $clamav['port'] }}</code> TCP
-                        </td>
-                        <td style="vertical-align:middle;font-size:var(--font-size-xs);">{{ __('admin.security.clamav_condition') }}</td>
-                        <td style="vertical-align:middle;font-size:var(--font-size-xs);">{{ __('admin.security.clamav_sent') }}</td>
-                        <td style="vertical-align:middle;">
-                            <button type="button" class="btn btn-xs btn-outline-secondary net-test-btn"
-                                    data-url="{{ route('admin.security.test-clamav') }}"
-                                    data-result="clamav-net-result"
-                                    style="font-size:var(--font-size-xs);">
-                                <i class="fas fa-plug me-1"></i> {{ __('admin.test') }}
-                            </button>
-                            <div id="clamav-net-result" class="d-none mt-1" style="font-size:var(--font-size-xs);"></div>
-                        </td>
-                    </tr>
-
-                    {{-- SMTP --}}
-                    <tr class="text-muted">
-                        <td class="ps-2" style="vertical-align:middle;font-size:var(--font-size-sm);">
-                            SMTP
-                            <span class="ob-badge ob-badge-ext ms-1" style="font-size:10px;">{{ __('admin.not_implemented') }}</span>
-                        </td>
-                        <td style="vertical-align:middle;font-size:var(--font-size-xs);"><code>MAIL_HOST:MAIL_PORT</code></td>
-                        <td style="vertical-align:middle;font-size:var(--font-size-xs);">{{ __('admin.security.smtp_condition') }}</td>
-                        <td style="vertical-align:middle;font-size:var(--font-size-xs);">{{ __('common.empty_value') }}</td>
-                        <td></td>
-                    </tr>
-
-                </tbody>
-            </table>
+            <x-ob-table tableId="netFlows" storageKey="obNetFlowsCols" :items="collect($flows)->map(fn ($f) => (object) $f)" :columns="[
+                ['key' => 'service', 'label' => __('admin.security.col_service'), 'type' => 'text', 'alwaysVisible' => true, 'cardShow' => true, 'value' => fn ($f) => $f->service],
+                ['key' => 'state', 'label' => __('admin.security.net.col_state'), 'type' => 'badge', 'cardShow' => true, 'value' => fn ($f) => $f->active ? 'on' : 'off',
+                    'badgeMap' => ['on' => [__('admin.active'), 'ob-badge-int'], 'off' => [__('admin.disabled'), 'ob-badge-archive']]],
+                ['key' => 'dest', 'label' => __('admin.security.col_dest'), 'type' => 'text', 'cardShow' => true, 'value' => fn ($f) => implode(', ', $f->destinations)],
+                ['key' => 'from', 'label' => __('admin.security.net.col_from'), 'type' => 'text', 'cardShow' => true, 'value' => fn ($f) => $f->from],
+                ['key' => 'condition', 'label' => __('admin.security.col_condition'), 'type' => 'text', 'cardShow' => true, 'value' => fn ($f) => $f->condition],
+                ['key' => 'sent', 'label' => __('admin.security.col_sent'), 'type' => 'text', 'cardShow' => true, 'value' => fn ($f) => $f->sent],
+                ['key' => 'test', 'label' => __('admin.test'), 'type' => 'html', 'exportable' => false, 'cardShow' => true,
+                    'value' => fn ($f) => $f->test === null ? '' : view('admin.partials.net-test-button', ['test' => $f->test])->render()],
+            ]"/>
 
             <div class="alert alert-info mt-3 mb-0" style="font-size:var(--font-size-xs);">
                 <i class="fas fa-info-circle me-1"></i>
-                {{ __('admin.security.network_no_cdn') }}
+                {{ __('admin.security.net.no_cdn') }}
             </div>
 
         </div>

@@ -173,7 +173,7 @@ test('a training activity gives one page per present trainee, with result and di
         ->and($data['pages'][0]['person'])->toBe('GIRARD Thomas')
         ->and($data['pages'][0]['personDetail'])->toBe('né(e) le 04/05/2000')
         ->and($data['pages'][0]['paragraphs'][0])->toBe('a suivi avec succès la formation « Premiers secours en équipe 1 » du 09/11/2026 au 10/11/2026 à Valence et a obtenu le diplôme n° D-2026-7.')
-        ->and($data['pages'][0]['intro'])->toContain('Sophie LAMBERT, Chef de section - Antenne de Valence')
+        ->and($data['pages'][0]['intro'])->toContain('Sophie LAMBERT, Chef de section – Antenne de Valence')
         ->and($data['pages'][0]['placeDate'])->toStartWith('Fait à Valence, le');
 });
 

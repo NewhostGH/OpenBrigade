@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Services\ListSearch\Lists\SmsHistoryList;
 use App\Services\SectionScopeService;
 use App\Services\SmsHistoryService;
+use App\Support\Typography;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -61,7 +62,7 @@ class SmsHistoryController extends Controller
             ['key' => 'nb', 'sortField' => 'nb', 'label' => __('communication.sms_col_nb'), 'type' => 'text',
                 'value' => fn ($r) => (int) $r->S_NB],
             ['key' => 'account', 'sortField' => 'account', 'label' => __('communication.sms_col_account'), 'type' => 'text',
-                'value' => fn ($r) => trim(($r->account_code ?? '').' - '.($r->S_PROVIDER ?? ''), ' -') ?: __('common.empty_value')],
+                'value' => fn ($r) => Typography::join($r->account_code ?? '', $r->S_PROVIDER ?? '') ?: __('common.empty_value')],
             ['key' => 'text', 'sortField' => 'text', 'label' => __('communication.sms_col_text'), 'type' => 'text',
                 'value' => fn ($r) => $r->S_TEXTE ?? ''],
         ];

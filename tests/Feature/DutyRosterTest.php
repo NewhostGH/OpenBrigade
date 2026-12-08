@@ -239,7 +239,7 @@ test('publishing shows the activities and mails each person their shifts; deleti
     expect($roster->status(7, 2026, 11))->toBe('READY')
         ->and(DB::table('evenement')->where('E_VISIBLE_INSIDE', 1)->count())->toBe(2)
         ->and($mails)->toBe(1)
-        ->and(DB::table('ob_mail_queue')->value('body_text'))->toContain('Nuit (20:00 - 08:00)');
+        ->and(DB::table('ob_mail_queue')->value('body_text'))->toContain('Nuit (20:00–08:00)');
 
     expect($roster->delete(7, 2026, 11))->toBe(2)
         ->and(DB::table('evenement')->count())->toBe(0)

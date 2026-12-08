@@ -126,7 +126,7 @@ return [
     // ── Send credentials ──────────────────────────────────────────────────────
     'creds_breadcrumb_personnel' => 'Personnel',
     'creds_page_title' => 'Envoyer identifiants',
-    'creds_card_title' => 'Identifiants - :name',
+    'creds_card_title' => 'Identifiants – :name',
     'creds_intro' => 'Un nouveau mot de passe temporaire va être généré pour <strong>:name</strong>. L\'utilisateur devra le changer à sa prochaine connexion.',
     'creds_field_login' => 'Identifiant',
     'creds_field_email' => 'E-mail enregistré',

@@ -32,7 +32,7 @@
                             <label class="form-label form-label-sm" for="msection">{{ __('message.board_section') }}</label>
                             <select id="msection" name="section" class="form-select form-select-sm" required>
                                 @foreach ($sections as $s)
-                                    <option value="{{ $s['S_ID'] }}" @selected((int) old('section', auth()->user()->P_SECTION) === (int) $s['S_ID'])>{{ str_repeat('  ', (int) $s['depth']) }}{{ $s['S_CODE'] }}{{ ! empty($s['S_DESCRIPTION']) ? ' - ' . $s['S_DESCRIPTION'] : '' }}</option>
+                                    <option value="{{ $s['S_ID'] }}" @selected((int) old('section', auth()->user()->P_SECTION) === (int) $s['S_ID'])>{{ str_repeat('  ', (int) $s['depth']) }}{{ $s['S_CODE'] }}{{ ! empty($s['S_DESCRIPTION']) ? \App\Support\Typography::dash() . $s['S_DESCRIPTION'] : '' }}</option>
                                 @endforeach
                             </select>
                         </div>

@@ -6,7 +6,6 @@ use App\Services\UploadSecurityService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 
 /*
@@ -120,9 +119,6 @@ test('the owner of a document is found from its legacy column; library documents
         ->and($service->owner((object) ['P_ID' => 0, 'V_ID' => 0, 'M_ID' => 0, 'E_CODE' => 0, 'DF_ID' => 3]))->toBe([null, 0]);
 });
 
-test('attachment routes exist and legacy showfile links need a login', function () {
-    foreach (['attachment.store', 'attachment.download', 'attachment.update', 'attachment.destroy'] as $name) {
-        expect(Route::has($name))->toBeTrue("missing route {$name}");
-    }
+test('attachment legacy showfile links need a login', function () {
     $this->get('/legacy/showfile.php?vehicule=1&file=x.pdf')->assertRedirect('/login');
 });

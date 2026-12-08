@@ -547,7 +547,7 @@
                                                     @foreach ($sections as $s)
                                                         <option value="{{ $s->S_ID }}"
                                                                 @selected($ra['section_id'] === (int)$s->S_ID)>
-                                                            {{ $s->S_CODE }}{{ $s->S_DESCRIPTION ? ' - '.$s->S_DESCRIPTION : '' }}
+                                                            {{ $s->S_CODE }}{{ $s->S_DESCRIPTION ? \App\Support\Typography::dash() . $s->S_DESCRIPTION : '' }}
                                                         </option>
                                                     @endforeach
                                                 </select>
@@ -584,7 +584,7 @@
                                                     <option value="-1">{{ __('personnel.option_global') }}</option>
                                                     @foreach ($sections as $s)
                                                         <option value="{{ $s->S_ID }}">
-                                                            {{ $s->S_CODE }}{{ $s->S_DESCRIPTION ? ' - '.$s->S_DESCRIPTION : '' }}
+                                                            {{ $s->S_CODE }}{{ $s->S_DESCRIPTION ? \App\Support\Typography::dash() . $s->S_DESCRIPTION : '' }}
                                                         </option>
                                                     @endforeach
                                                 </select>

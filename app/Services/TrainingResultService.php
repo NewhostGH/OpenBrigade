@@ -19,6 +19,7 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Support\Audit;
+use App\Support\Typography;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use stdClass;
@@ -210,7 +211,7 @@ class TrainingResultService
         $fresh = DB::table('evenement')->where('E_CODE', $event->E_CODE)->first();
         $context = $this->eventNotifications->context($fresh, $by)
             ->tags([
-                'formation.competence' => trim($training->TYPE.' - '.$training->DESCRIPTION, ' -'),
+                'formation.competence' => Typography::join($training->TYPE, $training->DESCRIPTION),
                 'formation.type' => (string) $training->TF_LIBELLE,
             ])
             ->list('resultats', array_map(fn ($n) => ['resultat.texte' => $n], $passedNames))

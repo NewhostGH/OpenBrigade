@@ -23,6 +23,7 @@ use App\Services\NotificationEngine;
 use App\Services\NotificationService;
 use App\Services\SectionScopeService;
 use App\Support\Notifications\EmailHtmlSanitizer;
+use App\Support\Typography;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -67,7 +68,7 @@ class AlertController extends Controller
                 ? collect(range(0, self::DAYS - 1))->map(fn ($i) => now()->addDays($i))
                 : collect(),
             'count' => count($this->composer->alertRecipients($section)),
-            'body' => '<p>Bonjour##IF destinataire.prenom## ##destinataire.prenom####ENDIF destinataire.prenom##,</p><p></p><p>'
+            'body' => '<p>Bonjour ##destinataire.prenom##,</p><p></p><p>'
                 .e(__('message.compose_signature', ['name' => trim($user->P_PRENOM.' '.mb_strtoupper((string) $user->P_NOM))])).'</p>',
             'canSms' => $user->hasPermission(23) && $notifications->isSmsAllowed(),
             'mailAllowed' => $notifications->isMailAllowed(),
@@ -127,12 +128,12 @@ class AlertController extends Controller
         if ($options === []) {
             $root = DB::table('section')->where('S_ID', 0)->first(['S_ID', 'S_CODE', 'S_DESCRIPTION']);
 
-            return $root === null ? [] : [['S_ID' => 0, 'label' => trim($root->S_CODE.' - '.$root->S_DESCRIPTION, ' -'), 'depth' => 0]];
+            return $root === null ? [] : [['S_ID' => 0, 'label' => Typography::join($root->S_CODE, $root->S_DESCRIPTION), 'depth' => 0]];
         }
 
         return array_map(fn ($o) => [
             'S_ID' => (int) $o['S_ID'],
-            'label' => trim($o['S_CODE'].' - '.$o['S_DESCRIPTION'], ' -'),
+            'label' => Typography::join($o['S_CODE'], $o['S_DESCRIPTION']),
             'depth' => (int) $o['depth'],
         ], $options);
     }

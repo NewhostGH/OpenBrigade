@@ -6,7 +6,7 @@
 // Run on demand only: E2E_REVIEW=1 .remote/e2e.sh --workers=4 --project='*-desktop' --project='*-phone' review.spec
 import { test, type Page } from '@playwright/test';
 import { PASSWORD, personas, stateFile } from '../support/personas';
-import { capture, claimUrl, slugOf } from '../support/shots';
+import { capture, claimUrl, landedPath, slugOf } from '../support/shots';
 import * as fs from 'node:fs';
 
 const logins = [...new Set(Object.values(personas))];
@@ -27,19 +27,19 @@ type Link = { href: string; group: string; own?: boolean };
  */
 type Extra = { slug: string; login: keyof typeof personas; url: string; click?: string; row?: boolean; shoot?: string; at?: string; kind: string; parent: string; label: string };
 const EXTRAS: Extra[] = [
-    { slug: 'dashboard--edit', login: 'chefCentre', url: '/dashboard', click: '#ob-dash-edit-toggle', at: '/dashboard?mode=edit', kind: 'tab', parent: 'dashboard', label: 'Mode modification' },
+    { slug: 'dashboard--edit', login: 'chefCentre', url: '/dashboard', click: '#ob-dash-edit-toggle', kind: 'tab', parent: 'dashboard', label: 'Mode modification' },
     { slug: 'personnel-credentials', login: 'superadmin', url: '/personnel/9005/send-credentials', kind: 'page', parent: 'personnel-show', label: 'Identifiants' },
     { slug: 'timesheet-team', login: 'chefCentre', url: '/planning/timesheet?view=team', kind: 'page', parent: 'timesheet', label: 'Mon équipe' },
     { slug: 'chat-general', login: 'superadmin', url: '/communication/chat?room=all', kind: 'page', parent: 'chat', label: 'Salon général' },
-    { slug: 'documents-open', login: 'superadmin', url: '/documents', click: '[data-cab-toggle]', at: '/documents?drawer=open', kind: 'tab', parent: 'documents', label: 'Dossiers ouverts' },
+    { slug: 'documents-open', login: 'superadmin', url: '/documents', click: '[data-cab-toggle]', kind: 'tab', parent: 'documents', label: 'Dossiers ouverts' },
     { slug: 'dues-sepa', login: 'superadmin', url: '/personnel/dues/sepa', kind: 'page', parent: 'dues', label: 'SEPA' },
     { slug: 'company-show', login: 'superadmin', url: '/clients/companies', row: true, kind: 'page', parent: 'companies', label: 'Fiche client' },
     { slug: 'section-show', login: 'superadmin', url: '/organization/sections/911', kind: 'page', parent: 'sections', label: 'Fiche section' },
     { slug: 'annual-report-activities', login: 'superadmin', url: '/statistics/annual-report?tab=activities', kind: 'tab', parent: 'annual-report', label: 'Activités' },
     { slug: 'annual-report-training', login: 'superadmin', url: '/statistics/annual-report?tab=training', kind: 'tab', parent: 'annual-report', label: 'Formations' },
-    { slug: 'reports-drawer', login: 'superadmin', url: '/statistics/reports', click: '[data-cab-toggle]', at: '/statistics/reports?drawer=open', kind: 'tab', parent: 'reports', label: 'Tiroir ouvert' },
+    { slug: 'reports-drawer', login: 'superadmin', url: '/statistics/reports', click: '[data-cab-toggle]', kind: 'tab', parent: 'reports', label: 'Tiroir ouvert' },
     { slug: 'reports-open', login: 'superadmin', url: '/statistics/reports', click: '.ob-rfolder-open', kind: 'page', parent: 'reports', label: 'Rapport ouvert' },
-    { slug: 'calendar-list', login: 'chefCentre', url: '/planning/calendar?view=me', click: '.fc-listMonth-button', at: '/planning/calendar?view=me&mode=list', kind: 'tab', parent: 'planning-calendar', label: 'Mode liste' },
+    { slug: 'calendar-list', login: 'chefCentre', url: '/planning/calendar?view=me', click: '.fc-listMonth-button', kind: 'tab', parent: 'planning-calendar', label: 'Mode liste' },
 ];
 
 /** Pages of the page gate this persona owns (desk documents, reference tables…): explored too, they are not all in the menu. */
@@ -71,7 +71,7 @@ async function menuLinks(page: Page): Promise<Link[]> {
 /** Sample record of each route parameter (demo data, DemoScenarioSeeder); other parameters are skipped. */
 const SAMPLES: Record<string, string> = { code: '960008', personnel: '9005', vehicule: '9001', section: '911', document: '1' };
 /** GET routes that are not screens: files, feeds, data for scripts, actions. */
-const NOT_A_SCREEN = /sitac\.(board|snapshots)|export|pdf|print|-data$|\.data$|file|download|serve|proxy|lookup|legacy|feed|health|login|logout|password|totp|setup|search|columns|rooms|messages$|\.events$|photo$|qr-code|vcard|preview|badges|ical|attachment|logbook|merge|duplicata|diploma|attestation|welcome-letter|invoice|sepa\.download|maps\./;
+const NOT_A_SCREEN = /sitac\.(board|snapshots)|postal-codes|export|pdf|print|-data$|\.data$|file|download|serve|proxy|lookup|legacy|feed|health|login|logout|password|totp|setup|search|columns|rooms|messages$|\.events$|photo$|qr-code|vcard|preview|badges|ical|attachment|logbook|merge|duplicata|diploma|attestation|welcome-letter|invoice|sepa\.download|maps\./;
 
 /**
  * Every GET screen of the app, from the route table (.remote/review.sh writes storage/e2e/routes.json
@@ -181,17 +181,23 @@ for (const login of logins) {
             }
 
             const links = [...(await menuLinks(page)), ...gateLinks(login), ...(login === personas.superadmin ? routeLinks() : [])];
-            for (const { href: path, group, own } of links) {
-                if (!own && shardOf(path) !== shard) continue;
+            for (const { href: asked, group, own } of links) {
+                if (!own && shardOf(asked) !== shard) continue;
                 // Explored once (tabs, forms, modals); the page itself only when the gate did not capture it.
-                if (!claimUrl(project, `@explore${path}`)) continue;
-                const slug = `p-${slugOf(path)}`;
-                const gated = !claimUrl(project, path);
-                const response = await go(page, path, login).catch(() => null);
+                if (!claimUrl(project, `@explore${asked}`)) continue;
+                const response = await go(page, asked, login).catch(() => null);
                 if (!response || response.status() >= 400) continue;
+                // A JSON feed (calendar events…) or a file is not a screen.
+                if (!(response.headers()['content-type'] ?? '').includes('text/html')) continue;
                 await page.waitForLoadState('load').catch(() => {});
                 await page.waitForTimeout(250);
                 if (new URL(page.url()).pathname.startsWith('/login')) continue;
+                // The screen is where the page settles: a redirect (/admin/maintenance → ?tab=general) is the
+                // same screen, so it is explored and shot once, under the URL it lands on.
+                const path = landedPath(page);
+                if (path !== asked && !claimUrl(project, `@explore${path}`)) continue;
+                const slug = `p-${slugOf(path)}`;
+                const gated = !claimUrl(project, path);
                 if (!gated) await shot({ slug, url: path, kind: 'page', ...(group ? { component: group } : {}) });
                 // A list: its first record is a screen too (explored like the others).
                 const firstRow = page.locator('tbody tr[data-href]').first();
@@ -250,14 +256,19 @@ for (const login of logins) {
                     // by script only when nothing opens it. Its URL (js/ob-url-state.js) names the screen.
                     const shown = await f.evaluate((mid) => {
                         const el = document.getElementById(mid);
-                        const b = (window as unknown as { bootstrap?: { Modal: { getOrCreateInstance: (e: Element) => { show: () => void } } } }).bootstrap;
-                        if (!el || !b) return false;
+                        if (!el) return false;
+                        // Only a modal this screen can open: one with a visible opener (the modals of other
+                        // tabs of the same record stay in the page, hidden).
                         const opener = [...document.querySelectorAll<HTMLElement>(`[data-bs-target="#${mid}"], [href="#${mid}"], tr[data-row-modal="#${mid}"], [data-ob-opens="${mid}"]`)]
                             .find((o) => o.offsetParent !== null);
-                        if (opener) opener.click(); else b.Modal.getOrCreateInstance(el).show();
+                        if (!opener) return false;
+                        opener.click();
                         return true;
                     }, id).catch(() => false);
                     if (!shown) continue;
+                    // Shot only once it is open and filled (a failed open must not shoot the page under it).
+                    const open = await f.locator(`[id="${id}"].show .modal-content`).waitFor({ state: 'visible', timeout: 3000 }).then(() => true).catch(() => false);
+                    if (!open) continue;
                     await page.waitForTimeout(450);
                     const at = new URL(f.url());
                     await shot({ slug: `${slug}--modal-${slugOf(id)}`, url: at.pathname + at.search + at.hash, kind: 'modal', parent: slug, ...(group ? { component: group } : {}), label: id }, { fullPage: false });

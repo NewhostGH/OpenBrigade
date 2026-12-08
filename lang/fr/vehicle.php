@@ -11,7 +11,7 @@ return [
     // Titres / breadcrumb
     'title' => 'Véhicules',
     'new_vehicle' => 'Nouveau véhicule',
-    'edit_title' => 'Modifier - :name',
+    'edit_title' => 'Modifier – :name',
     'breadcrumb_edit' => 'Modifier',
     'breadcrumb_new' => 'Nouveau véhicule',
 
@@ -155,11 +155,11 @@ return [
     'empty_documents' => 'Aucun document associé à ce véhicule.',
 
     // Index page
-    'index_title' => 'Véhicules - :app',
+    'index_title' => 'Véhicules – :app',
 
     // Form page
-    'form_edit_title' => 'Modifier - :app',
-    'form_new_title' => 'Nouveau véhicule - :app',
+    'form_edit_title' => 'Modifier – :app',
+    'form_new_title' => 'Nouveau véhicule – :app',
     'placeholder_inventaire' => 'N° inventaire',
     'unit_km' => 'km',
     'option_other' => 'Autre',
@@ -167,7 +167,7 @@ return [
     'attach_btn_title' => 'Embarquer',
 
     // Show page
-    'show_title' => ':vehicle - :app',
+    'show_title' => ':vehicle – :app',
     'nav_label_info' => 'Informations',
     'btn_unload_title' => 'Débarquer',
 

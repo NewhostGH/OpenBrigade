@@ -87,8 +87,8 @@ return [
     'toggle_all_cols' => 'Tout basculer',
     'card_view_title' => 'Vue carte / tableau',
     'card_view_label' => 'Vue carte',
-    'export_xls_title' => 'Exporter Excel (.xlsx) - colonnes visibles',
-    'export_csv_title' => 'Exporter CSV - colonnes visibles',
+    'export_xls_title' => 'Exporter Excel (.xlsx) – colonnes visibles',
+    'export_csv_title' => 'Exporter CSV – colonnes visibles',
 
     // « Moi / Mon équipe » switch (Mon planning)
     'team_switch_label' => 'Afficher',
@@ -119,6 +119,10 @@ return [
     'timepicker_apply' => 'Appliquer',
     'timepicker_year' => 'Année',
     'timepicker_quick' => 'Périodes courantes',
+    'timepicker_today' => 'Aujourd’hui',
+    'timepicker_tomorrow' => 'Demain',
+    'timepicker_this_week' => 'Cette semaine',
+    'timepicker_next_7' => '7 prochains jours',
     'timepicker_this_month' => 'Ce mois-ci',
     'timepicker_last_month' => 'Le mois dernier',
     'timepicker_this_quarter' => 'Ce trimestre',

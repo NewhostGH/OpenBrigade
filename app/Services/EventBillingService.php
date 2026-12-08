@@ -20,6 +20,7 @@ namespace App\Services;
 use App\Models\User;
 use App\Support\Audit;
 use App\Support\Notifications\NotificationContext;
+use App\Support\Typography;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use stdClass;
@@ -59,7 +60,7 @@ class EventBillingService
         $e = DB::table('evenement')->where('E_CODE', $code)->first(['E_LIEU', 'C_ID']);
         $c = $e && $e->C_ID ? DB::table('company')->where('C_ID', $e->C_ID)->first() : null;
         $dates = DB::table('evenement_horaire')->where('E_CODE', $code)->orderBy('EH_ID')->get()
-            ->map(fn ($h) => Carbon::parse($h->EH_DATE_DEBUT)->format('d/m/Y').' '.substr((string) $h->EH_DEBUT, 0, 5).' - '.substr((string) $h->EH_FIN, 0, 5))
+            ->map(fn ($h) => Carbon::parse($h->EH_DATE_DEBUT)->format('d/m/Y').' '.Typography::range(substr((string) $h->EH_DEBUT, 0, 5), substr((string) $h->EH_FIN, 0, 5)))
             ->implode(', ');
 
         $client = [

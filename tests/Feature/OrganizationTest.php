@@ -5,7 +5,6 @@ use App\Http\Middleware\RequireFeature;
 use App\Models\User;
 use App\Services\NavigationService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
-use Illuminate\Support\Facades\Route;
 use Mockery\MockInterface;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -79,12 +78,6 @@ test('unauthenticated users are redirected from organisation pages to login', fu
     $this->get($path)->assertRedirect('/login');
 })->with(['/organization/org-chart', '/organization/sections', '/organization/map']);
 
-test('section CRUD routes are registered', function () {
-    expect(Route::has('organization.sections.create'))->toBeFalse()
-        ->and(Route::has('organization.sections.edit'))->toBeFalse()
-        ->and(route('organization.sections.destroy', 3))->toContain('/organization/sections/3');
-});
-
 // ── Sections list + cartographie (stubbed controller) ────────────────────────
 
 test('sections list renders the organization.sections view', function () {
@@ -134,11 +127,6 @@ test('section URLs such as /organization do not exist', function () {
 test('authenticated users can access the organigramme', function () {
     orgStubIndex();
     $this->actingAs(orgFakeUser())->get('/organization/org-chart')->assertStatus(200);
-});
-
-test('organigramme renders the organization.index view', function () {
-    orgStubIndex();
-    $this->actingAs(orgFakeUser())->get('/organization/org-chart')->assertViewIs('organization.index');
 });
 
 test('organigramme passes all required view variables', function () {

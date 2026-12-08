@@ -57,4 +57,32 @@
     font-size:  var(--font-size-sm);
     font-weight: 600;
 }
+
+/* Unified document editor (#118): the page drawn to scale with its margins and placed items. */
+.ob-dm-page {
+    position:   relative;
+    flex:       none;
+    background: var(--ob-sheet-bg);
+    border:     1px solid var(--ob-ink);
+    box-shadow: var(--ob-surface-shadow);
+}
+
+.ob-dm-margin {
+    position: absolute;
+    border:   1px dashed var(--ob-ink);
+    opacity:  0.35;
+}
+
+.ob-dm-item {
+    position:      absolute;
+    min-height:    14px;
+    padding:       0 2px;
+    font-size:     var(--font-size-xs);
+    line-height:   14px;
+    color:         var(--ob-on-ink);
+    background:    var(--ob-ink);
+    border-radius: 2px;
+    cursor:        grab;
+    touch-action:  none;
+}
 }

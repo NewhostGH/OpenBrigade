@@ -27,9 +27,8 @@
                             <ul class="dropdown-menu dropdown-menu-end">
                                 @foreach ($printModes as $mode)
                                     <li>
-                                        <button type="button" class="dropdown-item" title="{{ __('diploma.mode_hint.'.$mode) }}"
-                                                data-diploma-pdf="{{ route('event.diplomas', [$event->E_CODE, $mode]) }}"
-                                                data-error="{{ __('diploma.error') }}" data-generating="{{ __('diploma.generating') }}">{{ __('diploma.mode.'.$mode) }}</button>
+                                        <a class="dropdown-item" title="{{ __('diploma.mode_hint.'.$mode) }}"
+                                           href="{{ route('event.diplomas', [$event->E_CODE, $mode]) }}">{{ __('diploma.mode.'.$mode) }}</a>
                                     </li>
                                 @endforeach
                             </ul>
@@ -40,7 +39,7 @@
             </x-slot:actions>
             <x-ob-form-errors />
 
-            <p style="font-size:var(--font-size-sm);">{{ __('training.intro', ['type' => ucfirst((string) $training->TF_LIBELLE), 'competence' => trim($training->TYPE.' - '.$training->DESCRIPTION, ' -')]) }}</p>
+            <p style="font-size:var(--font-size-sm);">{{ __('training.intro', ['type' => ucfirst((string) $training->TF_LIBELLE), 'competence' => \App\Support\Typography::join($training->TYPE, $training->DESCRIPTION)]) }}</p>
             @if (! $editable)
                 <div class="alert alert-info py-2" style="font-size:var(--font-size-sm);">
                     <i class="fas fa-info-circle me-1"></i>{{ (int) $event->E_CLOSED !== 1 ? __('training.not_closed') : __('training.read_only') }}
@@ -130,7 +129,6 @@
 @endsection
 
 @push('scripts')
-<script type="module" src="{{ Vite::asset('resources/js/ob-pdf-diploma.js') }}"></script>
 <script>
     // Legacy change_date_exp: a passed trainee gets 31/12 of the year as validity by default.
     (function () {

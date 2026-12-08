@@ -68,7 +68,7 @@ return [
         ]],
         'organization.sections.show' => ['tabs' => ['info', 'org-chart', 'customization', 'approvals', 'dues', 'restrictions']],
         'personnel.show' => ['tabs' => ['info', 'skills', 'training', 'dues', 'participation', 'issued-items', 'documents', 'expenses', 'availability', 'calendar', 'absences', 'geo', 'access', 'contacts', 'custom-fields', 'employment', 'namesakes', 'history']],
-        'personnel.preferences' => ['tabs' => ['appearance', 'notifications', 'security']],
+        'personnel.preferences' => ['tabs' => ['appearance', 'notifications', 'security', 'location']],
         'personnel.qualifications' => ['tabs' => [
             'list' => [PersonnelController::class, 'qualifications'],
             'bulk' => [QualificationBulkController::class, 'edit'],

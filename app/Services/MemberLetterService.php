@@ -21,13 +21,12 @@ use App\Models\Section;
 use App\Support\Notifications\TemplateRenderer;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Letter to a new member (#127, legacy pdf_courrier_nouvel_adherent.php): the
  * template « Courrier au nouvel adhérent » (Administration ▸ Modèles de
  * documents) with the member's ##tags## filled in, drawn on the section
- * letterhead by ob-pdf-convention.js.
+ * letterhead by DocumentModelService (server PDF).
  */
 class MemberLetterService
 {
@@ -43,7 +42,6 @@ class MemberLetterService
     ];
 
     public function __construct(
-        private readonly PersonnelExportService $export,
         private readonly AttestationService $attestations,
         private readonly DirectDebitService $debits,
     ) {}
@@ -102,37 +100,31 @@ class MemberLetterService
         if ($tags === null) {
             return null;
         }
-        $template = (string) DB::table('ob_document_template')->where('key', self::TEMPLATE)->value('body_html');
+        $section = (int) DB::table('pompier')->where('P_ID', $personId)->value('P_SECTION');
+        $template = (string) app(DocumentModelService::class)->resolve(self::TEMPLATE, $section)->body_html;
 
         return TemplateRenderer::render($template, $tags + ['signature' => '##signature##'], [], true);
     }
 
     /**
-     * The letter as PDF data for ob-pdf-convention.js, signed with the section's
+     * The letter as a server PDF (#118) on the member's section model, signed with the section's
      * signature image when it has one.
      *
-     * @return array<string, mixed>|null
+     * @return array{bytes: string, filename: string}|null
      */
-    public function pdfData(int $personId): ?array
+    public function pdf(int $personId): ?array
     {
         $html = $this->body($personId);
         if ($html === null) {
             return null;
         }
-        $section = Section::find((int) DB::table('pompier')->where('P_ID', $personId)->value('P_SECTION'));
-        $signature = null;
-        $file = basename(trim((string) $section?->S_IMAGE_SIGNATURE));
-        if ($section !== null && $file !== '' && Storage::disk('local')->exists("sections/{$section->S_ID}/images/{$file}")) {
-            $signature = route('organization.sections.signature', $section->S_ID);
-        }
+        $sid = (int) DB::table('pompier')->where('P_ID', $personId)->value('P_SECTION');
+        $models = app(DocumentModelService::class);
 
         return [
-            'letterhead' => $this->export->letterheadConfig($section),
-            'html' => $html,
-            'signature' => $signature,
-            'title' => __('convention.member_letter.title'),
+            'bytes' => $models->render($models->resolve(self::TEMPLATE, $sid), $sid, [], [], __('convention.member_letter.title'),
+                $html, app(ConventionService::class)->signaturePath($sid)),
             'filename' => 'courrier-nouvel-adherent-'.$personId.'.pdf',
-            'labels' => ['generating' => __('convention.generating')],
         ];
     }
 }

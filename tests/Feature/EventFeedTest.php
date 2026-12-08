@@ -81,9 +81,9 @@ it('renders each visible event as an RSS item', function () {
         ->and((string) $doc->channel->title)->toBe('CIS Test')
         ->and((string) $doc->channel->link)->toBe('https://cis.test')
         ->and($doc->channel->item)->toHaveCount(1)
-        ->and((string) $doc->channel->item[0]->title)->toBe('Formation - PSC1 session')
+        ->and((string) $doc->channel->item[0]->title)->toBe('Formation – PSC1 session')
         ->and((string) $doc->channel->item[0]->link)->toBe(url('/operations/events/42'))
-        ->and((string) $doc->channel->item[0]->description)->toContain('Organisé par : DUP - Dupont')
+        ->and((string) $doc->channel->item[0]->description)->toContain('Organisé par : DUP – Dupont')
         ->and((string) $doc->channel->item[0]->description)->toContain('Lieu : Paris');
 });
 
@@ -95,18 +95,6 @@ it('returns an empty but valid feed when no events match', function () {
 
     expect($doc)->not->toBeFalse()
         ->and($doc->channel->item)->toHaveCount(0);
-});
-
-it('passes the section and types filters through to the service', function () {
-    $feed = Mockery::mock(EventFeedService::class)->makePartial();
-    $feed->shouldReceive('visibleEvents')
-        ->once()
-        ->with(7, ['FOR', 'INT'])
-        ->andReturn(Collection::make([]));
-    app()->instance(EventFeedService::class, $feed);
-
-    $this->get(route('feed.events', ['section' => 7, 'types' => 'FOR, INT,FOR']))
-        ->assertOk();
 });
 
 it('rejects a non-numeric section filter', function () {

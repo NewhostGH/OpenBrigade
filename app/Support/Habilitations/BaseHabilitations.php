@@ -125,8 +125,8 @@ class BaseHabilitations
             'admin' => $pick(fn ($p) => ! $p['is_critical']),
             // Look-but-don't-touch: the read-oriented permissions.
             'auditor' => $pick(fn ($p) => $p['is_read']),
-            // Operational data domain (no config), non-critical.
-            'user' => $pick(fn ($p) => $p['domain'] === 'data' && ! $p['is_critical']),
+            // Self-service only (own data, sign-ups, member views); roles add management.
+            'user' => $pick(fn ($p) => in_array($p['id'], array_map('intval', config('habilitations.self_features', [])), true) && ! $p['is_critical']),
             // Minimal read of the data domain.
             'guest' => $pick(fn ($p) => $p['domain'] === 'data' && $p['is_read']),
             default => [],

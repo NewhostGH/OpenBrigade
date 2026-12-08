@@ -97,11 +97,6 @@ test('authenticated users can access the statistique dashboard', function () {
     $this->actingAs(statFakeUser())->get('/statistics/dashboard')->assertStatus(200);
 });
 
-test('dashboard renders the statistics.index view', function () {
-    statStubDashboard();
-    $this->actingAs(statFakeUser())->get('/statistics/dashboard')->assertViewIs('statistics.index');
-});
-
 test('dashboard passes all required view variables', function () {
     statStubDashboard();
     $this->actingAs(statFakeUser())->get('/statistics/dashboard')

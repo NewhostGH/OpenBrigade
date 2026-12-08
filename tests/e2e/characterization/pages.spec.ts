@@ -5,7 +5,7 @@
 import { test, expect, type Browser } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { personas, stateFile } from '../support/personas';
-import { capture, claimUrl } from '../support/shots';
+import { capture, claimUrl, landedPath } from '../support/shots';
 
 const as = async (browser: Browser, login: string) => {
     const context = await browser.newContext({ storageState: stateFile(login) });
@@ -23,9 +23,13 @@ export const MIGRATED: [string, string, string][] = [
     ['prefs-appearance', '/personnel/9006/preferences?tab=appearance', personas.membre],
     ['prefs-notifications', '/personnel/9006/preferences?tab=notifications', personas.membre],
     ['prefs-security', '/personnel/9006/preferences?tab=security', personas.membre],
+    ['prefs-location', '/personnel/9006/preferences?tab=location', personas.membre],
+    ['personnel-locate', '/personnel/9005?modal=add-location-request', personas.superadmin],
+    ['members-map-locate', '/personnel/map?modal=add-location-request', personas.superadmin],
     ['personnel-skills', '/personnel/qualifications', personas.chefCentre],
     ['personnel-skills-bulk', '/personnel/qualifications?tab=bulk&competence=20', personas.chefCentre],
     ['events-list', '/operations/events', personas.chefCentre],
+    ['activities-map', '/operations/map', personas.superadmin],
     // The fully stocked activity (DemoScenarioSeeder::fullActivity): every desk object filled.
     ['event-show-full', '/operations/events/960008', personas.superadmin],
     ...['programme', 'participants', 'crews', 'resources', 'log', 'reinforcements', 'options', 'documents', 'summary'].map((tab): [string, string, string] =>
@@ -76,6 +80,7 @@ export const MIGRATED: [string, string, string][] = [
     ['companies', '/clients/companies', personas.superadmin],
     ['billable', '/clients/billable-elements', personas.superadmin],
     ['sections', '/organization/sections', personas.superadmin],
+    ['section-customization', '/organization/sections/911?tab=customization', personas.superadmin],
     ['org-chart', '/organization/org-chart', personas.superadmin],
     ['organization-map', '/organization/map', personas.superadmin],
     ['stats-dashboard', '/statistics/dashboard', personas.superadmin],
@@ -105,6 +110,10 @@ export const MIGRATED: [string, string, string][] = [
     ['ref-equipment-type', '/admin/references/equipment-type', personas.superadmin],
     ['ref-consumable-type', '/admin/references/consumable-type', personas.superadmin],
     ['admin-templates', '/admin/document-templates', personas.superadmin],
+    ['document-model-edit', '/admin/document-templates?section=0&modal=edit&item=convention_dps', personas.superadmin],
+    ['document-model-letterhead', '/admin/document-templates?section=911&modal=edit&item=letterhead', personas.superadmin],
+    ['document-model-diploma', '/admin/document-templates?section=0&modal=edit&item=diploma:17', personas.superadmin],
+    ['document-model-badge', '/admin/document-templates?section=911&modal=edit&item=badge', personas.superadmin],
     ['admin-notifications', '/admin/notifications', personas.superadmin],
     ['admin-security', '/admin/security', personas.superadmin],
     ['admin-permissions', '/admin/permissions', personas.superadmin],
@@ -114,7 +123,8 @@ export const MIGRATED: [string, string, string][] = [
     ['admin-monitoring', '/admin/monitoring', personas.superadmin],
     ['connected-users', '/admin/monitoring?tab=connected-users', personas.superadmin],
     ['admin-backup', '/admin/maintenance?tab=backup', personas.superadmin],
-    ['admin-maintenance', '/admin/maintenance', personas.superadmin],
+    // /admin/maintenance redirects to this tab: the screen is the tab, not the bare URL.
+    ['admin-maintenance', '/admin/maintenance?tab=general', personas.superadmin],
     ['admin-plugins', '/admin/plugins', personas.superadmin],
 ];
 
@@ -193,8 +203,10 @@ for (const [slug, firstUrl, login] of MIGRATED) {
         const axe = await new AxeBuilder({ page }).analyze();
         const serious = axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
             .map((v) => `${v.id} (${v.nodes.length}): ${v.nodes.slice(0, 2).map((n) => `${n.target.join(' ')} ${(n.failureSummary ?? '').split('\n').slice(1, 2).join('')}`).join(' | ')}`);
-        claimUrl(info.project.name, url);
-        await capture(page, info.project.name, { slug, url, persona: login, kind: 'page' }, { force: true });
+        // The screen as shown (after any redirect): the crawl claims the same key and skips it.
+        const at = landedPath(page);
+        claimUrl(info.project.name, at);
+        await capture(page, info.project.name, { slug, url: at, persona: login, kind: 'page' }, { force: true });
         expect(serious, `${url} axe`).toEqual([]);
         expect(errors, `${url} script errors`).toEqual([]);
         await context.close();

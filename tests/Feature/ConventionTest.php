@@ -3,7 +3,6 @@
 use App\Http\Controllers\EventConventionController;
 use App\Models\User;
 use App\Services\ConventionService;
-use App\Support\Documents\DefaultDocumentTemplates;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
@@ -103,6 +102,7 @@ beforeEach(function () {
 
 afterEach(function () {
     (require database_path('migrations/2026_11_01_000500_create_document_templates.php'))->down();
+    (require database_path('migrations/2026_11_18_000200_create_ob_document_model.php'))->down();
     foreach (['evenement', 'type_evenement', 'section', 'company', 'evenement_horaire', 'pompier', 'evenement_participation', 'type_participation', 'poste',
         'type_formation', 'evenement_facturation', 'evenement_vehicule', 'vehicule', 'type_vehicule', 'evenement_chef', 'ob_group', 'ob_user_assignment'] as $table) {
         Schema::dropIfExists($table);
@@ -124,12 +124,10 @@ function conventionUser(int $pid, bool $canEdit): User
     return $user;
 }
 
-test('the default templates are installed once and each type picks its own', function () {
-    DefaultDocumentTemplates::install();
+test('each event type picks its own convention model', function () {
     $service = app(ConventionService::class);
 
-    expect(DB::table('ob_document_template')->count())->toBe(count(DefaultDocumentTemplates::KEYS))
-        ->and($service->templateKey(conventionEvent(12)))->toBe('convention_dps')
+    expect($service->templateKey(conventionEvent(12)))->toBe('convention_dps')
         ->and($service->templateKey(conventionEvent(11)))->toBe('convention_formation')
         ->and($service->applies(conventionEvent(12)))->toBeTrue();
 
@@ -158,7 +156,7 @@ test('the training convention lists trainees and trainers and totals the fee', f
         ->toContain('Léo BLANC, Ana NOIR</li>')
         ->toContain('Intervenants prévus : Claire ROUX</li>')
         ->toContain('120,00 €')
-        ->toContain('14/11/2026 09:00 - 17:00');
+        ->toContain('14/11/2026 09:00–17:00');
 });
 
 test('an adapted text is kept for the activity, still fills typed tags, and can go back to the template', function () {
@@ -176,8 +174,9 @@ test('only the activity responsable or permission 15 prepares the convention; th
         ->and(EventConventionController::allowed(conventionUser(2, false), conventionEvent(12)))->toBeFalse()
         ->and(EventConventionController::allowed(conventionUser(2, true), conventionEvent(12)))->toBeTrue();
 
-    $data = app(ConventionService::class)->pdfData(conventionEvent(12), signed: true);
-    expect($data['signature'])->toBeNull()
-        ->and($data['filename'])->toBe('convention-12-signee.pdf')
-        ->and($data['html'])->toContain('Trail des Monts');
+    $pdf = app(ConventionService::class)->pdf(conventionEvent(12), signed: true);
+    expect(app(ConventionService::class)->signaturePath(920))->toBeNull()
+        ->and($pdf['filename'])->toBe('convention-12-signee.pdf')
+        ->and($pdf['bytes'])->toStartWith('%PDF')
+        ->and(app(ConventionService::class)->body(conventionEvent(12)))->toContain('Trail des Monts');
 });

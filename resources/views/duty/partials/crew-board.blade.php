@@ -6,9 +6,9 @@
 @php
     $cols = count($b['vehicles']);
     $pool = ['kind' => 'pool', 'code' => $b['code'], 'shift' => $b['shift']];
-    $span = __('duty.board_shift') . ' ' . $b['start']->format('H:i') . ' - ' . $b['end']->format('H:i');
+    $span = __('duty.board_shift') . ' ' . \App\Support\Typography::range($b['start']->format('H:i'), $b['end']->format('H:i'));
 @endphp
-<x-ob-board :title="$b['type'] . ' · ' . $b['start']->format('H:i') . ' - ' . $b['end']->format('H:i')"
+<x-ob-board :title="$b['type'] . ' · ' . \App\Support\Typography::range($b['start']->format('H:i'), $b['end']->format('H:i'))"
             :hint="($b['canSeat'] || $b['canOnCall']) ? __('duty.board_hint_drag') : null"
             data-ob-board="{{ route('duty.board.move') }}" data-failed="{{ __('duty.board_failed') }}">
     <x-slot:actions>

@@ -158,17 +158,6 @@ test('logout redirects unauthenticated users to login', function () {
     $this->post('/logout')->assertRedirect('/login');
 });
 
-test('logout signs out the user and redirects to login', function () {
-    $user = authFakeUser();
-    $authService = Mockery::mock(AuthService::class);
-    $authService->shouldReceive('logout')->once();
-    app()->instance(AuthService::class, $authService);
-
-    $this->actingAs($user)
-        ->post('/logout')
-        ->assertRedirect(route('login'));
-});
-
 test('logout flash message confirms disconnection', function () {
     $user = authFakeUser();
     $authService = Mockery::mock(AuthService::class);

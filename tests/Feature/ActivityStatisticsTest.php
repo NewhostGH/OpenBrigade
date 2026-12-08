@@ -6,7 +6,6 @@ use App\Services\EventConsumableService;
 use App\Services\SectionScopeService;
 use App\Support\Reports\ReportCatalogue;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 
 /*
@@ -198,14 +197,9 @@ test('a consumable can be recorded by type alone, and reinforcement lines are li
         ->and($service->choices()['stocks'])->toHaveCount(1);
 });
 
-test('reporting offers the statistics and consumables subjects, and the routes exist', function () {
+test('reporting offers the statistics and consumables subjects', function () {
     $subjects = ReportCatalogue::subjects();
     expect($subjects)->toHaveKeys(['statistiques', 'consommations'])
         ->and(__('reports.subjects.statistiques'))->toBe('Statistiques des activités');
 
-    foreach (['event.statistics.save', 'event.consumable.store', 'event.consumable.update', 'event.consumable.destroy',
-        'admin.references.event-type.statistics', 'admin.references.event-type.statistics.store',
-        'admin.references.event-type.statistics.update', 'admin.references.event-type.statistics.destroy'] as $name) {
-        expect(Route::has($name))->toBeTrue("missing route {$name}");
-    }
 });

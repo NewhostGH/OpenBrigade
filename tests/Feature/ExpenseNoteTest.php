@@ -256,7 +256,7 @@ test('the PDF data carries the lines, the total and who did each step', function
     expect($d['lines'])->toHaveCount(2)
         ->and($d['lines'][0]['qty'])->toBe('120 km')
         ->and($d['total'])->toBe(56.9)
-        ->and($d['rows'][0][1])->toBe('Thomas GIRARD (VAL - Valence)')
+        ->and($d['rows'][0][1])->toBe('Thomas GIRARD (VAL – Valence)')
         ->and($d['steps'][1][1])->toContain('Un VALIDE')
         ->and($d['steps'][2][0])->toBe('Deuxième validation')
         ->and($d['steps'][3][1])->toBe('')

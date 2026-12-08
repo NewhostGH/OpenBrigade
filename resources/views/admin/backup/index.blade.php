@@ -206,7 +206,7 @@
 <script>
 document.getElementById('restoreModal').addEventListener('show.bs.modal', function (e) {
     var btn = e.relatedTarget;
-    document.getElementById('restoreFilename').textContent = btn.dataset.filename + ' - ' + btn.dataset.date;
+    document.getElementById('restoreFilename').textContent = btn.dataset.filename + @json(__('common.typography.dash')) + btn.dataset.date;
     document.getElementById('restoreFilenameInput').value = btn.dataset.filename;
     this.querySelector('[name="confirm"]').value = '';
 });

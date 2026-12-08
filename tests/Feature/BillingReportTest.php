@@ -117,7 +117,7 @@ test('turnover by type can leave out reinforcements', function () {
 test('collections add the participants who paid their price', function () {
     $result = billingReport('encaissements', type: 'FOR');
 
-    expect(collect($result['rows'])->pluck('label')->all())->toBe(['PSC1 mairie', 'PSE1 entreprise - Anne MARTIN'])
+    expect(collect($result['rows'])->pluck('label')->all())->toBe(['PSC1 mairie', 'PSE1 entreprise – Anne MARTIN'])
         ->and($result['sums']['invoice_amount'])->toEqual(560);
 });
 

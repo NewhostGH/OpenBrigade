@@ -11,6 +11,7 @@ use App\Services\ListSearch\Lists\VehicleList;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
 use App\Services\VehicleKeyService;
+use App\Support\VehicleTypeIcon;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -110,7 +111,7 @@ class VehicleController extends Controller
             [
                 'key' => 'type', 'label' => __('vehicle.col_type'), 'sortField' => 'type', 'type' => 'html',
                 'value' => fn ($v) => $v->TV_CODE
-                    ? '<i class="'.self::tvIcon($v->TV_CODE).' fa-lg" title="'.e($v->TV_LIBELLE ?? $v->TV_CODE).'"></i>'
+                    ? '<i class="'.VehicleTypeIcon::for($v->TV_CODE).' fa-lg" title="'.e($v->TV_LIBELLE ?? $v->TV_CODE).'"></i>'
                     : __('common.empty_value'),
                 'exportValue' => fn ($v) => $v->TV_LIBELLE ?? $v->TV_CODE ?? '',
                 'default' => true,
@@ -287,30 +288,6 @@ class VehicleController extends Controller
     }
 
     // ── Shared helpers ────────────────────────────────────────────────────────
-
-    /** Map TV_CODE → Font Awesome 5 icon class (free tier). */
-    private static function tvIcon(string $code): string
-    {
-        return match ($code) {
-            'ASSU', 'VSAV', 'VPS', 'MPS' => 'fas fa-ambulance',
-            'CTU', 'VTU', 'VPI' => 'fas fa-truck',
-            'ERS' => 'fas fa-ship',
-            'GER' => 'fas fa-bolt',
-            'MOTO', 'QUAD' => 'fas fa-motorcycle',
-            'PCM' => 'fas fa-satellite-dish',
-            'REM' => 'fas fa-trailer',
-            'VCYN' => 'fas fa-dog',
-            'VELO' => 'fas fa-bicycle',
-            'VL', 'VLC', 'SSV' => 'fas fa-car',
-            'VLHR' => 'fas fa-truck-monster',
-            'VSR' => 'fas fa-truck-pickup',
-            'VTD' => 'fas fa-hard-hat',
-            'VTH' => 'fas fa-bed',
-            'VTI' => 'fas fa-boxes',
-            'VTP' => 'fas fa-bus',
-            default => 'fas fa-car-side',
-        };
-    }
 
     private function formLookups(): array
     {

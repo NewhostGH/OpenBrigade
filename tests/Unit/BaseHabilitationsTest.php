@@ -44,7 +44,9 @@ test('Auditor gets only the read-oriented permissions', function () {
     expect(fakeBaseHabilitations()->defaultGrantsFor('auditor'))->toEqualCanonicalizing([2, 4, 6]);
 });
 
-test('User gets the non-critical data domain and no config', function () {
+test('User gets only the listed self-service permissions, never a critical one', function () {
+    config(['habilitations.self_features' => [1, 2, 5]]);
+
     expect(fakeBaseHabilitations()->defaultGrantsFor('user'))->toEqualCanonicalizing([1, 2]);
 });
 

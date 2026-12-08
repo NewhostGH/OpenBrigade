@@ -18,6 +18,7 @@
 namespace App\Services;
 
 use App\Models\Section;
+use App\Support\Typography;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -485,7 +486,7 @@ class EventDocumentService
         return $shifts->map(function ($h): string {
             $from = Carbon::parse($h->EH_DATE_DEBUT);
             $to = Carbon::parse($h->EH_DATE_FIN ?: $h->EH_DATE_DEBUT);
-            $hours = ! empty($h->EH_DEBUT) ? ' '.substr((string) $h->EH_DEBUT, 0, 5).' - '.substr((string) ($h->EH_FIN ?? ''), 0, 5) : '';
+            $hours = ! empty($h->EH_DEBUT) ? ' '.Typography::range(substr((string) $h->EH_DEBUT, 0, 5), substr((string) ($h->EH_FIN ?? ''), 0, 5)) : '';
 
             return ($from->isSameDay($to) ? $from->format('d/m/Y') : $from->format('d/m/Y').' au '.$to->format('d/m/Y')).$hours;
         })->implode(', ');

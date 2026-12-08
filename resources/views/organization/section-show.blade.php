@@ -344,76 +344,19 @@
 
             <x-ob-form-errors first class="mb-3"/>
 
-            {{-- Papier à entête --}}
-            <x-ob-card class="mb-3" :title="__('organization.card_letterhead')" icon="file-alt">
-                <div class="row g-2">
-                    <div class="col-md-6">
-                        <label class="form-label form-label-sm">{{ __('organization.label_pdf_model') }}</label>
-                        <input type="file" name="S_PDF_PAGE" accept=".pdf" class="form-control form-control-sm">
-                        @if ($section->S_PDF_PAGE)
-                            <div class="mt-1 d-flex align-items-center gap-2" style="font-size:var(--font-size-xs); color:var(--ob-muted);">
-                                <span><i class="fas fa-file-pdf text-danger me-1"></i>{{ $section->S_PDF_PAGE }}</span>
-                                <button type="submit" form="letterhead-reset-form"
-                                        class="btn btn-sm btn-outline-secondary py-0"
-                                        data-confirm="{{ __('organization.confirm_reset_lh') }}">
-                                    <i class="fas fa-undo me-1"></i>{{ __('organization.label_reset_letterhead') }}
-                                </button>
-                            </div>
-                        @else
-                            <div class="mt-1" style="font-size:var(--font-size-xs); color:var(--ob-muted);">
-                                {{ __('organization.label_default_model') }}
-                            </div>
-                        @endif
+            {{-- Letterhead and member card: models of the unified document editor (#118). --}}
+            <x-ob-card class="mb-3" :title="__('organization.card_documents')" icon="file-alt">
+                <p class="mb-2" style="font-size:var(--font-size-sm);">{{ __('organization.documents_moved') }}</p>
+                @if (auth()->user()->hasPermission(14))
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{{ route('admin.document-templates.index', ['section' => $section->S_ID, 'modal' => 'edit', 'item' => 'letterhead']) }}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-file-alt me-1" aria-hidden="true"></i>{{ __('organization.letterhead_edit') }}
+                        </a>
+                        <a href="{{ route('admin.document-templates.index', ['section' => $section->S_ID, 'modal' => 'edit', 'item' => 'badge']) }}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-id-badge me-1" aria-hidden="true"></i>{{ __('organization.badge_edit') }}
+                        </a>
                     </div>
-                    <div class="col-md-3">
-                        <label class="form-label form-label-sm" for="S_PDF_MARGE_TOP">{{ __('organization.label_margin_top') }}</label>
-                        <input type="number" id="S_PDF_MARGE_TOP" name="S_PDF_MARGE_TOP"
-                               min="0" max="999" class="form-control form-control-sm"
-                               value="{{ old('S_PDF_MARGE_TOP', $section->S_PDF_MARGE_TOP ?? 15) }}">
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label form-label-sm" for="S_PDF_MARGE_LEFT">{{ __('organization.label_margin_lr') }}</label>
-                        <input type="number" id="S_PDF_MARGE_LEFT" name="S_PDF_MARGE_LEFT"
-                               min="0" max="999" class="form-control form-control-sm"
-                               value="{{ old('S_PDF_MARGE_LEFT', $section->S_PDF_MARGE_LEFT ?? 15) }}">
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label form-label-sm" for="S_PDF_TEXTE_TOP">{{ __('organization.label_text_top') }}</label>
-                        <input type="number" id="S_PDF_TEXTE_TOP" name="S_PDF_TEXTE_TOP"
-                               min="0" max="9999" class="form-control form-control-sm"
-                               value="{{ old('S_PDF_TEXTE_TOP', $section->S_PDF_TEXTE_TOP ?? 40) }}">
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label form-label-sm" for="S_PDF_TEXTE_BOTTOM">{{ __('organization.label_text_bottom') }}</label>
-                        <input type="number" id="S_PDF_TEXTE_BOTTOM" name="S_PDF_TEXTE_BOTTOM"
-                               min="0" max="9999" class="form-control form-control-sm"
-                               value="{{ old('S_PDF_TEXTE_BOTTOM', $section->S_PDF_TEXTE_BOTTOM ?? 25) }}">
-                    </div>
-                </div>
-            </x-ob-card>
-
-            {{-- Badge --}}
-            <x-ob-card class="mb-3" :title="__('organization.card_badge')" icon="id-badge">
-                <div class="row g-2 align-items-start">
-                    <div class="col-md-4">
-                        <label class="form-label form-label-sm">{{ __('organization.label_badge_bg') }}</label>
-                        <input type="file" name="S_PDF_BADGE" accept="image/*" class="form-control form-control-sm">
-                        @if ($section->S_PDF_BADGE)
-                            <div class="mt-1 d-flex align-items-center gap-2" style="font-size:var(--font-size-xs); color:var(--ob-muted);">
-                                <span><i class="fas fa-image me-1"></i>{{ $section->S_PDF_BADGE }}</span>
-                                <button type="submit" form="badge-reset-form"
-                                        class="btn btn-sm btn-outline-secondary py-0"
-                                        data-confirm="{{ __('organization.confirm_reset_badge') }}">
-                                    <i class="fas fa-undo me-1"></i>{{ __('organization.label_reset_badge') }}
-                                </button>
-                            </div>
-                        @else
-                            <div class="mt-1" style="font-size:var(--font-size-xs); color:var(--ob-muted);">
-                                {{ __('organization.label_no_badge_bg') }}
-                            </div>
-                        @endif
-                    </div>
-                </div>
+                @endif
             </x-ob-card>
 
             {{-- Interdire les modifications --}}
@@ -421,7 +364,7 @@
                 @php $lockDays = (int) ($section->NB_DAYS_BEFORE_BLOCK ?? 0); @endphp
                 <div class="row g-2 align-items-end">
                     <div class="col-auto">
-                        <label class="form-label form-label-sm d-block">{{ __('organization.label_lock_mode') }}</label>
+                        <label class="form-label form-label-sm d-block" for="lock_mode">{{ __('organization.label_lock_mode') }}</label>
                         <select id="lock_mode" class="form-select form-select-sm" style="width:auto;"
                                 onchange="document.getElementById('lock_days_wrap').style.display = this.value === 'days' ? 'inline-flex' : 'none'">
                             <option value="never" {{ $lockDays === 0 ? 'selected' : '' }}>{{ __('organization.lock_never') }}</option>
@@ -467,7 +410,7 @@
                                 <i class="fas fa-image me-1"></i>{{ $section->S_IMAGE_SIGNATURE }}
                             </div>
                         @endif
-                        <input type="file" name="S_IMAGE_SIGNATURE" accept="image/*" class="form-control form-control-sm">
+                        <input type="file" id="S_IMAGE_SIGNATURE" name="S_IMAGE_SIGNATURE" aria-label="{{ __('organization.card_president_sig') }}" accept="image/*" class="form-control form-control-sm">
                     </div>
                 </div>
             </x-ob-card>
@@ -475,20 +418,6 @@
             <div class="mb-4">
                 <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>{{ __('common.save') }}</button>
             </div>
-        </form>
-
-        {{-- Reset letterhead to the default template (button lives in the card above) --}}
-        <form id="letterhead-reset-form" method="POST"
-              action="{{ route('organization.sections.letterhead.reset', $section->S_ID) }}">
-            @csrf
-            @method('DELETE')
-        </form>
-
-        {{-- Reset badge background image (button lives in the card above) --}}
-        <form id="badge-reset-form" method="POST"
-              action="{{ route('organization.sections.badge.reset', $section->S_ID) }}">
-            @csrf
-            @method('DELETE')
         </form>
 
     {{-- ════════════════════════════════════════════════════════════════════════

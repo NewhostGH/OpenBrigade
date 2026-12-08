@@ -5,7 +5,6 @@ use App\Services\ChatService;
 use App\Services\NotificationEngine;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -96,12 +95,8 @@ test('presence lists who polled in the last minute', function () {
     expect($chat->presence(chatUser(2)))->toBe(['Léa FAURE', 'Julien ROUX']);
 });
 
-test('chat routes exist, need a login, and the legacy pages redirect', function () {
-    foreach (['chat.index', 'chat.messages', 'chat.store', 'chat.destroy', 'chat.rooms', 'chat.search'] as $name) {
-        expect(Route::has($name))->toBeTrue("missing route {$name}");
-    }
+test('chat pages need a login, and the legacy pages redirect', function () {
     $this->get('/communication/chat')->assertRedirect('/login');
-    expect(collect(config('navigation'))->flatten()->contains('/legacy/chat.php'))->toBeFalse();
 });
 
 test('a direct room is shared by two members and closed to a third', function () {

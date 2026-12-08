@@ -112,7 +112,7 @@ return [
 
     // Types modal titles
     'modal_create_title' => 'Nouveau type de garde',
-    'modal_edit_title' => 'Modifier - :name',
+    'modal_edit_title' => 'Modifier – :name',
     'confirm_delete_type' => 'Supprimer le type « :name » ?',
 
     // Type form labels
@@ -189,7 +189,7 @@ return [
     'roster_mailed' => '{0} Aucun e-mail envoyé.|{1} 1 e-mail envoyé.|[2,*] :count e-mails envoyés.',
     'roster_hidden_done' => 'Tableau masqué.',
     'roster_deleted' => '{0} Aucune garde supprimée.|{1} Tableau supprimé (1 garde).|[2,*] Tableau supprimé (:count gardes).',
-    'roster_mail_shift' => ':date, :shift (:start - :end)',
+    'roster_mail_shift' => ':date, :shift (:start–:end)',
     'roster_fill' => 'Remplir',
     'roster_fill_hint' => 'Compléter les places libres avec les membres disponibles, à partir d\'aujourd\'hui.',
     'roster_fill_confirm' => 'Compléter automatiquement les places libres de ce mois avec les membres disponibles ? Les inscriptions existantes sont conservées.',

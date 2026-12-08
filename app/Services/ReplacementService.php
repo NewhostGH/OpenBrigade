@@ -19,6 +19,7 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Support\Audit;
+use App\Support\Typography;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -219,7 +220,7 @@ class ReplacementService
 
     public function shiftLabel(stdClass $h): string
     {
-        return trim(Carbon::parse($h->EH_DATE_DEBUT)->format('d/m/Y').' '.($h->EH_DEBUT ? substr((string) $h->EH_DEBUT, 0, 5).' - '.substr((string) $h->EH_FIN, 0, 5) : '')
+        return trim(Carbon::parse($h->EH_DATE_DEBUT)->format('d/m/Y').' '.($h->EH_DEBUT ? Typography::range(substr((string) $h->EH_DEBUT, 0, 5), substr((string) $h->EH_FIN, 0, 5)) : '')
             .($h->EH_DESCRIPTION ? ' · '.$h->EH_DESCRIPTION : ''));
     }
 

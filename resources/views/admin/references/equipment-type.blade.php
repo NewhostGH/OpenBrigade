@@ -5,7 +5,7 @@
 @section('content')
 
 @php
-    $usages = $categories->mapWithKeys(fn ($c) => [$c->TM_USAGE => $c->TM_USAGE.' - '.$c->CM_DESCRIPTION])->all() ?: ['DIVERS' => 'DIVERS'];
+    $usages = $categories->mapWithKeys(fn ($c) => [$c->TM_USAGE => \App\Support\Typography::join($c->TM_USAGE, $c->CM_DESCRIPTION)])->all() ?: ['DIVERS' => 'DIVERS'];
 @endphp
 
 <x-ob-ref-crud id="etTable"

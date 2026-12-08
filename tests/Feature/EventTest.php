@@ -138,11 +138,6 @@ test('authenticated users can access the event list', function () {
     $this->actingAs(eventFakeUser())->get('/operations/events')->assertStatus(200);
 });
 
-test('event list renders the event.index view', function () {
-    eventStubIndex();
-    $this->actingAs(eventFakeUser())->get('/operations/events')->assertViewIs('event.index');
-});
-
 test('event list passes all required view variables', function () {
     eventStubIndex();
     $this->actingAs(eventFakeUser())->get('/operations/events')

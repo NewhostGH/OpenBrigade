@@ -20,8 +20,10 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Services\AttestationService;
 use App\Services\MemberLetterService;
+use App\Services\PdfService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -100,13 +102,13 @@ class AttestationController extends Controller
     }
 
     /** Letter to a new member, from the template of Modèles de documents; same access (legacy pdf_courrier_nouvel_adherent.php). */
-    public function welcomeLetter(Request $request, int $personnel, MemberLetterService $letters): JsonResponse
+    public function welcomeLetter(Request $request, int $personnel, MemberLetterService $letters): Response
     {
         $this->authorizeDues($request->user(), $personnel);
-        $data = $letters->pdfData($personnel);
-        abort_if($data === null, 404);
+        $document = $letters->pdf($personnel);
+        abort_if($document === null, 404);
 
-        return response()->json($data);
+        return app(PdfService::class)->download($document['bytes'], $document['filename']);
     }
 
     private function authorizeDues(User $user, int $personId): void

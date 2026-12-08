@@ -4,8 +4,8 @@ namespace App\Services;
 
 use App\Models\Personnel;
 use App\Models\Section;
+use App\Support\Documents\DocumentTypes;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Sabre\VObject\Component\VCard;
 
@@ -215,17 +215,30 @@ class PersonnelExportService
 
     // ── Carte data (client-side PDF) ──────────────────────────────────────────
 
-    public function cardData(Personnel $personnel): array
+    /**
+     * A member card for DocumentModelService::renderCards() (#118): the badge model of the member's
+     * section, the tags, the photo file and the QR code (the member's profile address).
+     *
+     * @return array{model: \stdClass, tags: array<string, string>, photo: ?string, qr: string}
+     */
+    public function cardRecord(Personnel $personnel): array
     {
+        $photo = trim((string) $personnel->P_PHOTO);
+        $path = $photo !== '' ? storage_path('app/private/profile_pictures/'.basename($photo)) : null;
+
         return [
-            'nom' => mb_strtoupper($personnel->P_NOM),
-            'prenom' => Str::ucfirst(mb_strtolower($personnel->P_PRENOM)),
-            'grade' => $personnel->P_GRADE,
-            'code' => $personnel->P_CODE,
-            'section' => $personnel->section?->S_DESCRIPTION,
-            'photo_url' => $this->resolvePhotoUrl($personnel),
-            'badge_url' => $this->badgeUrl($personnel->section),
-            'app_name' => config('app.name', 'OpenBrigade'),
+            'model' => app(DocumentModelService::class)->resolve(DocumentTypes::BADGE, (int) $personnel->P_SECTION),
+            'tags' => [
+                'membre.nom' => mb_strtoupper((string) $personnel->P_NOM),
+                'membre.prenom' => Str::ucfirst(mb_strtolower((string) $personnel->P_PRENOM)),
+                'membre.grade' => (string) $personnel->P_GRADE,
+                'membre.numero' => (string) $personnel->P_CODE,
+                'membre.section' => (string) $personnel->section?->S_DESCRIPTION,
+                'organisation.nom' => (string) (app(OrganisationSetupService::class)->identity()['organisation_name'] ?? '') ?: (string) config('app.name'),
+                'annee' => (string) now()->year,
+            ],
+            'photo' => $path !== null && is_file($path) ? $path : null,
+            'qr' => route('personnel.show', $personnel->P_ID),
         ];
     }
 
@@ -239,34 +252,19 @@ class PersonnelExportService
      */
     public function letterheadConfig(?Section $section): array
     {
-        $url = asset('pdf/pdf_page.pdf');
-        $file = basename(trim((string) $section?->S_PDF_PAGE));
-
-        if ($section && $file !== ''
-            && Storage::disk('local')->exists("sections/{$section->S_ID}/pdf/{$file}")) {
-            $url = route('organization.sections.letterhead', $section->S_ID);
-        }
+        // The section's « Papier à en-tête » model (unified editor, #118), drawn as a one-page PDF
+        // the browser generators put under their text; else the generic page.
+        $sid = (int) ($section->S_ID ?? 0);
+        $model = app(DocumentModelService::class)->resolve(DocumentTypes::LETTERHEAD, $sid);
+        $m = $model->page['margins'];
 
         return [
-            'pdf_url' => $url,
-            'marge_top' => (float) ($section->S_PDF_MARGE_TOP ?? 15) ?: 15,
-            'marge_left' => (float) ($section->S_PDF_MARGE_LEFT ?? 15) ?: 15,
-            'texte_top' => (float) ($section->S_PDF_TEXTE_TOP ?? 40) ?: 40,
-            'texte_bottom' => (float) ($section->S_PDF_TEXTE_BOTTOM ?? 25) ?: 25,
+            'pdf_url' => $model->id ? route('organization.sections.letterhead', $sid) : asset('pdf/pdf_page.pdf'),
+            'marge_top' => 15.0,
+            'marge_left' => (float) $m['left'],
+            'texte_top' => (float) $m['top'],
+            'texte_bottom' => (float) $m['bottom'],
         ];
-    }
-
-    /** "Image de fond du badge" URL when the section has one. */
-    private function badgeUrl(?Section $section): ?string
-    {
-        $file = basename(trim((string) $section?->S_PDF_BADGE));
-
-        if ($section && $file !== ''
-            && Storage::disk('local')->exists("sections/{$section->S_ID}/images/{$file}")) {
-            return route('organization.sections.badge', $section->S_ID);
-        }
-
-        return null;
     }
 
     private function resolvePhotoUrl(Personnel $personnel): ?string

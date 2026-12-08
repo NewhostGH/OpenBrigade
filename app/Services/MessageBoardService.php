@@ -20,6 +20,7 @@ namespace App\Services;
 use App\Models\User;
 use App\Support\Audit;
 use App\Support\Notifications\NotificationContext;
+use App\Support\Typography;
 use Carbon\Carbon;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
@@ -189,7 +190,7 @@ class MessageBoardService
             ->tags([
                 'information.titre' => (string) $m->M_OBJET,
                 'information.texte' => self::toText($m->M_TEXTE),
-                'information.section' => trim($m->S_CODE.' - '.$m->S_DESCRIPTION, ' -'),
+                'information.section' => Typography::join($m->S_CODE, $m->S_DESCRIPTION),
                 'information.lien' => route('news.index', ['tab' => $m->M_TYPE]),
             ])
             ->role('emetteur', [(int) $by->P_ID])

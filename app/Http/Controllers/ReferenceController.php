@@ -23,7 +23,7 @@ class ReferenceController extends Controller
         if (! $user->hasPermission(5)) {
             abort_unless($user->hasPermission(14) || $user->hasPermission(54), 403);
 
-            return redirect()->route($user->hasPermission(14) ? 'admin.document-templates.index' : 'admin.diplomas');
+            return redirect()->route('admin.document-templates.index');
         }
 
         $counts = [
@@ -407,8 +407,11 @@ class ReferenceController extends Controller
             ->orderBy('CC_CODE')
             ->orderBy('TC_DESCRIPTION')
             ->get();
+        // Packaging and unit come from their legacy lookup tables (codes such as BO, cl, li).
+        $packagings = DB::table('type_conditionnement')->orderBy('TCO_ORDER')->pluck('TCO_DESCRIPTION', 'TCO_CODE')->all();
+        $units = DB::table('type_unite_mesure')->orderBy('TUM_ORDER')->pluck('TUM_DESCRIPTION', 'TUM_CODE')->all();
 
-        return view('admin.references.consumable-type', compact('items'));
+        return view('admin.references.consumable-type', compact('items', 'packagings', 'units'));
     }
 
     public function consumableTypeStore(Request $request): RedirectResponse
@@ -416,8 +419,8 @@ class ReferenceController extends Controller
         $v = $request->validate([
             'TC_DESCRIPTION' => ['required', 'string', 'max:60'],
             'CC_CODE' => ['required', 'string', 'max:12'],
-            'TC_CONDITIONNEMENT' => ['required', 'string', 'max:2'],
-            'TC_UNITE_MESURE' => ['required', 'string', 'max:2'],
+            'TC_CONDITIONNEMENT' => ['required', 'string', 'exists:type_conditionnement,TCO_CODE'],
+            'TC_UNITE_MESURE' => ['required', 'string', 'exists:type_unite_mesure,TUM_CODE'],
             'TC_QUANTITE_PAR_UNITE' => ['required', 'numeric', 'min:0'],
         ]);
 
@@ -439,8 +442,8 @@ class ReferenceController extends Controller
         $v = $request->validate([
             'TC_DESCRIPTION' => ['required', 'string', 'max:60'],
             'CC_CODE' => ['required', 'string', 'max:12'],
-            'TC_CONDITIONNEMENT' => ['required', 'string', 'max:2'],
-            'TC_UNITE_MESURE' => ['required', 'string', 'max:2'],
+            'TC_CONDITIONNEMENT' => ['required', 'string', 'exists:type_conditionnement,TCO_CODE'],
+            'TC_UNITE_MESURE' => ['required', 'string', 'exists:type_unite_mesure,TUM_CODE'],
             'TC_QUANTITE_PAR_UNITE' => ['required', 'numeric', 'min:0'],
         ]);
 

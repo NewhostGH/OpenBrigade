@@ -11,8 +11,8 @@
     :columns="[
         ['key' => 'cat', 'label' => __('admin.references.col_category'), 'type' => 'text', 'value' => fn ($i) => $i->CC_CODE],
         ['key' => 'desc', 'label' => __('admin.references.col_description'), 'type' => 'text', 'value' => fn ($i) => $i->TC_DESCRIPTION],
-        ['key' => 'cond', 'label' => __('admin.references.consumable_type.col_cond'), 'type' => 'text', 'value' => fn ($i) => $i->TC_CONDITIONNEMENT],
-        ['key' => 'unit', 'label' => __('admin.references.consumable_type.col_unit'), 'type' => 'text', 'value' => fn ($i) => $i->TC_UNITE_MESURE],
+        ['key' => 'cond', 'label' => __('admin.references.consumable_type.col_cond'), 'type' => 'text', 'value' => fn ($i) => $packagings[$i->TC_CONDITIONNEMENT] ?? $i->TC_CONDITIONNEMENT],
+        ['key' => 'unit', 'label' => __('admin.references.consumable_type.col_unit'), 'type' => 'text', 'value' => fn ($i) => $units[$i->TC_UNITE_MESURE] ?? $i->TC_UNITE_MESURE],
         ['key' => 'qty', 'label' => __('admin.references.consumable_type.col_qty'), 'type' => 'text', 'value' => fn ($i) => $i->TC_QUANTITE_PAR_UNITE],
         ['key' => 'expiry', 'label' => __('admin.references.consumable_type.col_expiry'), 'type' => 'badge', 'value' => fn ($i) => $i->TC_PEREMPTION ? 'oui' : 'non',
             'badgeMap' => ['oui' => [__('list_search.yes'), 'ob-badge-pres'], 'non' => [__('list_search.no'), 'ob-badge-archive']]],
@@ -20,8 +20,8 @@
     :fields="[
         ['name' => 'TC_DESCRIPTION', 'label' => __('admin.references.col_description'), 'maxlength' => 100, 'required' => true],
         ['name' => 'CC_CODE', 'label' => __('admin.references.col_category'), 'maxlength' => 12, 'required' => true],
-        ['name' => 'TC_CONDITIONNEMENT', 'label' => __('admin.references.consumable_type.label_cond'), 'type' => 'select', 'required' => true, 'options' => ['UN' => 'UN', 'LT' => 'LT', 'KG' => 'KG', 'BT' => 'BT', 'BO' => 'BO']],
-        ['name' => 'TC_UNITE_MESURE', 'label' => __('admin.references.consumable_type.label_unit'), 'type' => 'select', 'required' => true, 'options' => ['UN' => 'UN', 'LT' => 'LT', 'KG' => 'KG', 'ML' => 'ML']],
+        ['name' => 'TC_CONDITIONNEMENT', 'label' => __('admin.references.consumable_type.label_cond'), 'type' => 'select', 'required' => true, 'options' => $packagings],
+        ['name' => 'TC_UNITE_MESURE', 'label' => __('admin.references.consumable_type.label_unit'), 'type' => 'select', 'required' => true, 'options' => $units],
         ['name' => 'TC_QUANTITE_PAR_UNITE', 'label' => __('admin.references.consumable_type.label_qty'), 'type' => 'number', 'min' => 0, 'step' => '0.01', 'required' => true, 'default' => 1],
         ['name' => 'TC_PEREMPTION', 'label' => __('admin.references.consumable_type.label_expiry'), 'type' => 'checkbox'],
     ]"

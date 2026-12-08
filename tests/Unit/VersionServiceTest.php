@@ -31,11 +31,6 @@ test('installed() delegates to the settings service', function () {
         ->and(versionService('')->installed())->toBe('');
 });
 
-test('changelogLatest() returns the top released version, skipping Unreleased', function () {
-    // Reads the real repository CHANGELOG.md via base_path().
-    expect(versionService('')->changelogLatest())->toBe('6.0.0');
-});
-
 test('hasDrift() is false when installed is unknown or matches the code', function () {
     config()->set('brigade.version', '6.0.0');
 

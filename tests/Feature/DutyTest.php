@@ -5,7 +5,6 @@ use App\Models\User;
 use App\Services\NavigationService;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
-use Illuminate\Support\Facades\Route;
 use Mockery\MockInterface;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -111,13 +110,6 @@ test('authenticated users can access the garde roster', function () {
     $this->actingAs($user)->get('/operations/duty/weekly')->assertStatus(200);
 });
 
-test('garde index renders the garde.index view', function () {
-    $user = gardeFakeUser();
-    gardeStubIndex($user);
-
-    $this->actingAs($user)->get('/operations/duty/weekly')->assertViewIs('duty.index');
-});
-
 test('garde index passes all required view variables', function () {
     $user = gardeFakeUser();
     gardeStubIndex($user);
@@ -188,14 +180,12 @@ test('authenticated users can view the garde du jour', function () {
 
 // ── Tableau de garde tabs ────────────────────────────────────────────────────
 
-test('the Journée tab and the board move endpoint are registered; the calendar is gone', function () {
-    expect(route('duty.day'))->toEndWith('/operations/duty')
-        ->and(route('duty.board.move'))->toContain('/operations/duty/board/move')
-        ->and(Route::has('duty.calendar'))->toBeFalse();
+test('the Journée tab and the board move need a login; the calendar is gone', function () {
     $this->get('/operations/duty')->assertRedirect('/login');
     $this->post('/operations/duty/board/move')->assertRedirect('/login');
+    $this->get('/operations/duty/calendar')->assertNotFound();
 });
 
-test('the on-call print route is registered (the monthly view links to it)', function () {
-    expect(route('duty.on-call.print'))->toContain('/operations/duty/monthly/print');
+test('the on-call print page needs a login', function () {
+    $this->get('/operations/duty/monthly/print')->assertRedirect('/login');
 });

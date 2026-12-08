@@ -8,6 +8,8 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function initCasefile(root) {
     if (!root) return null;
+    // Once per folder: a form shown in place of its record page (?modal=edit) runs both pages' scripts.
+    if (root.obCasefile) return root.obCasefile;
     const tabs = [...root.querySelectorAll('[data-folder]')];
     const pane = (key) => root.querySelector(`[data-folder-pane="${CSS.escape(key)}"]`);
     const tabOf = (key) => tabs.find((t) => t.dataset.folder === key);
@@ -163,5 +165,6 @@ export function initCasefile(root) {
     if (pages) new ResizeObserver(() => requestAnimationFrame(align)).observe(pages);
     requestAnimationFrame(align);
 
-    return { open: (key) => show(key, true), tabOf };
+    root.obCasefile = { open: (key) => show(key, true), tabOf };
+    return root.obCasefile;
 }

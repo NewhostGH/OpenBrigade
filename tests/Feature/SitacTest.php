@@ -3,7 +3,6 @@
 use App\Models\User;
 use App\Services\SitacService;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -122,9 +121,6 @@ test('teams of the activity and its reinforcements are placed and change status;
     expect(fn () => $sitac->move(1, 'Q', 3, 1.0, 1.0))->toThrow(HttpException::class);
 });
 
-test('SITAC routes exist and need a login', function () {
-    foreach (['event.sitac.board', 'event.sitac.action', 'event.sitac.features.store', 'event.sitac.features.update', 'event.sitac.features.destroy', 'event.sitac.features.restore', 'event.sitac.snapshots', 'event.sitac.snapshots.store', 'event.sitac.snapshots.show'] as $name) {
-        expect(Route::has($name))->toBeTrue("missing route {$name}");
-    }
+test('SITAC pages need a login', function () {
     $this->get('/operations/events/1?tab=tactical-map&embed=1')->assertRedirect('/login');
 });

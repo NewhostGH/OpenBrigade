@@ -92,7 +92,7 @@ app/
   | `EventBillingService`     | Activity billing (`evenement_facturation*`): quote, invoice, reminder, payment, lines with optional VAT, numbering, stage |
   | `BillingReportService`    | Statistiques ▸ Bilan financier ▸ Facturation (tab, `/statistics/financial-report?tab=billing`): the legacy export-sql.php billing reports (typed columns, money totals) |
   | `AttestationService`      | Training and fiscal attestations, membership receipt and dues invoice as page texts for `ob-pdf-attestation.js` (letterhead, section signature) |
-  | `MemberLetterService`     | Letter to a new member from its editable template, for `ob-pdf-convention.js` |
+  | `MemberLetterService`     | Letter to a new member from its model (unified editor), server PDF |
   | `EventDocumentService`    | Documents printed from an activity (attendance sheet, call-ups…): one method per kind in `KINDS`, pages for `ob-pdf-attestation.js` |
   | `VehicleKeyService`       | Key board of Véhicules: vehicles out on a running activity or taken by hand (`ob_vehicle_checkout`), take / hang back |
   | `BulletinService`         | Bulletin de renseignement: operational summary of a period as tables, rendered by `PdfService` |
@@ -107,7 +107,7 @@ app/
   | `ReportBuilderService`    | Statistiques ▸ Rapports: query builder in plain French: validates and runs version-2 definitions (fields with a calculation, AND/OR filters, any number of groupings, several sort keys, limit, panel) over `App\Support\Reports\ReportCatalogue` (subjects: base query, whitelisted column expressions, preset filters, section and date columns) and `ReportVocabulary` (calculations and operators by type). No user text reaches SQL: values are bound, `sql()` only renders a read-only copy for display. Saved reports `ob_report`. New report data: add a subject or a column there, labels in `lang/fr/reports.php` (`col.*`, `agg.*`, `op.*`). UI: `js/ob-report-builder.js` draws the rows from a blueprint (no French in the script) |
   | `DiplomaService`          | Diplomas: layout per competence and level (`diplome_param`), background image, print modes, page texts for `ob-pdf-diploma.js` |
   | `TrainingResultService`   | Training results: trainees, passed / diploma number / validity, `personnel_formation` + `qualification`, hierarchy prolongation, notifications |
-  | `ConventionService`       | Activity conventions: template per type, ##tags## of the activity, editable copy (`ob_event_convention`), PDF data for `ob-pdf-convention.js` |
+  | `ConventionService`       | Activity conventions: template per type, ##tags## of the activity, editable copy (`ob_event_convention`), server PDF on the section's convention model (`DocumentModelService`) |
   | `MessageComposerService` | Communication ▸ Écrire un message and Alerte: recipients in visible sections (alert filters: section tree, competence, availability), e-mail via `NotificationEngine::compose`, SMS + `smslog` |
   | `EventNotificationService` | When activity notifications are raised (legacy `evenement_notify.php`) and their context; content and recipients come from the engine |
   | `NotificationSubscriptionService`| Member opt-outs per notification type (`notification_block`): senders call `wants(P_ID, F_ID)` before mailing                      |
@@ -122,7 +122,7 @@ app/
   | `PrintPdfService`        | Printable documents as PDFs: Horaires week, calendar, monthly on-call report, event report |
   | `TableExportService`     | Universal XLSX / CSV / PDF export                                                                                                                |
   | `ICalExportService`      | iCal export                                                                                                                                |
-  | `PersonnelExportService` | vCard / PDF data (livret, carte adhérent: rendered client-side with pdf-lib + section letterhead)                                         |
+  | `PersonnelExportService` | vCard / PDF data (livret: rendered client-side with pdf-lib + section letterhead); member card records for the server card PDF (`DocumentModelService::renderCards`)                                         |
 
 ## `config/`
 
@@ -207,7 +207,7 @@ Asset structure and the build pipeline are documented in
 - `app/backups/`: database dumps written by the backup feature
 - `app/private/documents/{S_ID}/{DF_ID}/`: document-library files (auth-gated via `DocumentController`)
 - `app/private/profile_pictures/`: personnel portrait photos (auth-gated via `PersonnelController::photo()`)
-- `app/private/sections/{S_ID}/pdf/`: section letterhead PDFs (auth-gated via `OrganizationController`)
+- `app/private/document-models/{id}/`: background (image or PDF) of a document model (#118); the old `sections/{S_ID}/pdf/` letterheads were copied there
 - `app/private/sections/{S_ID}/images/`: section badge images (auth-gated via `OrganizationController`)
 - `app/photos/{S_ID}/{album_id}/`: photo-album images (auth-gated via `PhotoController::photoServe()`)
 
@@ -262,8 +262,8 @@ is reached through:
 - `app/Http/Controllers/Legacy/LegacyBridgeController.php`: executes the legacy script
 - `config/legacy_bridge.php`: the allow-list of bridged pages
 
-When a page is migrated: move its route to `web.php`, remove its bridge entry,
-flag remaining references per [conventions.md](conventions.md) §7. Phase 4
+When a page is migrated: move its route to `web.php`, remove its bridge entry
+([conventions.md](conventions.md) §7: no screen links to legacy). Phase 4
 deletes `archive/legacy_app/` and the bridge entirely. Status:
 [TODO.md](../../.github/TODO.md); full file map: [legacy-mapping.md](legacy-mapping.md).
 

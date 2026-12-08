@@ -1,13 +1,16 @@
 {{-- Tag picker: inserts ##tag## at the cursor of the editor (ob-notification-editor.js). $tags: [names, lists], default the convention's. --}}
 @php
     [$tagNames, $tagLists] = $tags ?? app(\App\Services\ConventionService::class)->tagNames();
+    // Tag names hold dots (section.nom): read the label array, not a dotted translation key.
+    $tagLabels = (array) __('convention.tag');
+    $listLabels = (array) __('convention.list');
 @endphp
 <x-ob-card :title="__('convention.tags_title')" icon="tags" class="mb-3">
     <p class="text-muted mb-2" style="font-size:var(--font-size-xs);">{{ __('convention.tags_hint') }}</p>
     <div class="d-flex flex-wrap gap-1 mb-2" style="max-height:260px; overflow:auto;">
         @foreach ($tagNames as $tag)
             <button type="button" class="btn btn-sm btn-outline-secondary py-0" data-ob-tag="##{{ $tag }}##" title="##{{ $tag }}##"
-                    style="font-size:var(--font-size-xs);">{{ __('convention.tag.'.$tag) }}</button>
+                    style="font-size:var(--font-size-xs);">{{ $tagLabels[$tag] ?? $tag }}</button>
         @endforeach
     </div>
     @if ($tagLists !== [])
@@ -16,7 +19,7 @@
         @foreach ($tagLists as $list => $rowTags)
             <button type="button" class="btn btn-sm btn-outline-primary py-0" style="font-size:var(--font-size-xs);"
                     data-ob-tag="##FOREACH {{ $list }}####{{ $rowTags[0] }}##, ##ENDFOREACH {{ $list }}##">
-                <i class="fas fa-redo-alt me-1"></i>{{ __('convention.list.'.$list) }}
+                <i class="fas fa-redo-alt me-1"></i>{{ $listLabels[$list] ?? $list }}
             </button>
         @endforeach
     </div>

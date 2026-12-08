@@ -318,7 +318,7 @@ return [
 
     // ── Form (create / edit) ─────────────────────────────────────────────────
     'form_new_title' => 'Nouveau personnel',
-    'form_edit_title' => 'Modifier - :name',
+    'form_edit_title' => 'Modifier – :name',
     'breadcrumb_modifier' => 'Modifier',
     'btn_voir_fiche' => 'Voir la fiche',
     'photo_click_label' => 'Cliquer pour changer',
@@ -419,7 +419,7 @@ return [
 
     // ── Tenues ───────────────────────────────────────────────────────────────
     'tenues_title' => 'Dotation habillement',
-    'tenues_header' => 'Habillement en dotation - :name',
+    'tenues_header' => 'Habillement en dotation – :name',
     'tenues_articles_badge' => ':count article(s)',
     'tenue_nb_zero_hint' => 'Mettre Nb à 0 pour supprimer',
     'tenue_nb_zero_title' => '0 = supprimer',
@@ -434,7 +434,6 @@ return [
     'geo_tab_activities' => 'Activités en cours',
     'geo_tab_members' => 'Membres',
     'geo_activity_count' => ':count activité placée|:count activités placées',
-    'geo_date' => 'Le',
     'geo_all_types' => 'Tous les types',
     'geo_shared_at' => 'Position partagée le :date',
     'geo_home' => 'Domicile',
@@ -444,10 +443,11 @@ return [
 
     // ── Préférences ───────────────────────────────────────────────────────────
     'prefs_title' => 'Mes préférences',
-    'prefs_title_other' => 'Préférences - :name',
+    'prefs_title_other' => 'Préférences – :name',
     'prefs_saved' => 'Préférences enregistrées.',
     'prefs_tab_appearance' => 'Apparence',
     'prefs_tab_security' => 'Sécurité',
+    'prefs_tab_location' => 'Position',
     'prefs_theme' => 'Thème',
     'prefs_theme_hint' => 'Appliqué tout de suite. « Système » suit le réglage clair ou sombre de votre appareil.',
     'prefs_rail' => 'Menu latéral replié (icônes seules, sur ordinateur)',
@@ -510,7 +510,7 @@ return [
     'merge_cb_competences' => 'Compétences',
     'merge_cb_formations' => 'Formations',
     'merge_cb_participations' => 'Participations aux activités',
-    'merge_cb_radier' => 'Radier la fiche doublon N°:id (passer à "Ancien membre")',
+    'merge_cb_radier' => 'Radier la fiche doublon N°:id (passer à « Ancien membre »)',
     'merge_cb_supprimer' => 'Supprimer définitivement la fiche doublon N°:id',
     'merge_btn' => 'Fusionner',
     'merge_confirm' => 'Confirmer la fusion des fiches N°:principal et N°:doublon ?',

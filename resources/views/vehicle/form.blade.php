@@ -92,7 +92,7 @@
                             @php $currentUsage = $t->TV_USAGE; @endphp
                         @endif
                         <option value="{{ $t->TV_CODE }}" {{ $val('TV_CODE') === $t->TV_CODE ? 'selected' : '' }}>
-                            {{ $t->TV_CODE }}{{ $t->TV_LIBELLE ? ' - ' . $t->TV_LIBELLE : '' }}
+                            {{ $t->TV_CODE }}{{ $t->TV_LIBELLE ? \App\Support\Typography::dash() . $t->TV_LIBELLE : '' }}
                         </option>
                     @endforeach
                     @if($currentUsage !== null) </optgroup> @endif

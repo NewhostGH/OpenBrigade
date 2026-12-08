@@ -4,6 +4,11 @@
 @section('title', $personnel->P_NOM . ' ' . $personnel->P_PRENOM . ' | Personnel | ' . config('app.name'))
 
 @section('content')
+@php
+    // Locate on request (#122): permission 41 in the member's section, someone else, reachable.
+    $canLocate = auth()->id() !== $personnel->P_ID && auth()->user()->hasPermissionInSection(41, (int) $personnel->P_SECTION)
+        && app(\App\Services\FeatureService::class)->isEnabled('geolocalize_enabled') && ($personnel->P_EMAIL || $personnel->P_PHONE);
+@endphp
 
 @php
     // Dossier tabs: one per section the file shows (same rules as the panes below).
@@ -72,10 +77,9 @@
                     </button>
                 </li>
                 <li>
-                    <button type="button" class="dropdown-item" data-carte-btn
-                        onclick="window.__downloadCartePdf && window.__downloadCartePdf({{ $personnel->P_ID }})">
-                        <i class="fas fa-id-card me-2 text-danger"></i> {{ __('personnel.export_carte') }}
-                    </button>
+                    <a class="dropdown-item" href="{{ route('personnel.card', $personnel) }}">
+                        <i class="fas fa-id-card me-2 text-danger" aria-hidden="true"></i> {{ __('personnel.export_carte') }}
+                    </a>
                 </li>
             </ul>
         </div>
@@ -302,7 +306,7 @@
                                                         ps_id: {{ $qual->PS_ID }},
                                                         q_val: {{ json_encode($qual->Q_VAL ?? '') }},
                                                         q_exp: {{ json_encode($qual->Q_EXPIRATION?->format('Y-m-d') ?? '') }},
-                                                        label: {{ json_encode(($qual->poste?->TYPE ?? '') . ($qual->poste?->DESCRIPTION ? ' - ' . $qual->poste->DESCRIPTION : '')) }}
+                                                        label: {{ json_encode(\App\Support\Typography::join($qual->poste?->TYPE, $qual->poste?->DESCRIPTION)) }}
                                                     })" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}">
                                                 <i class="fas fa-pen" aria-hidden="true"></i>
                                             </button>
@@ -383,12 +387,10 @@
                                                 </button>
                                             @endif
                                             @if($pf->E_CODE && in_array((int) $pf->E_CODE, $duplicatas ?? [], true))
-                                                <button type="button" class="btn btn-xs btn-light py-0 px-1 ms-1 noprint"
-                                                        data-diploma-pdf="{{ route('personnel.diploma', [$personnel->P_ID, $pf->E_CODE]) }}"
-                                                        data-error="{{ __('diploma.error') }}" data-generating="{{ __('diploma.generating') }}"
-                                                        title="{{ __('diploma.duplicata_button') }}" aria-label="{{ __('diploma.duplicata_button') }}">
-                                                    <i class="fas fa-certificate text-primary"></i>
-                                                </button>
+                                                <a class="btn btn-xs btn-light py-0 px-1 ms-1 noprint" href="{{ route('personnel.diploma', [$personnel->P_ID, $pf->E_CODE]) }}"
+                                                   title="{{ __('diploma.duplicata_button') }}" aria-label="{{ __('diploma.duplicata_button') }}">
+                                                    <i class="fas fa-certificate text-primary" aria-hidden="true"></i>
+                                                </a>
                                             @endif
                                         </td>
                                         <td>{{ $pf->TF_LIBELLE }}</td>
@@ -449,11 +451,10 @@
                             </button>
                         @endif
                         @if($duesDocuments ?? false)
-                            <button type="button" class="btn btn-sm btn-outline-secondary noprint me-1"
-                                    data-convention-pdf="{{ route('attestation.welcome-letter', $personnel->P_ID) }}" data-error="{{ __('attestation.error') }}"
-                                    title="{{ __('convention.member_letter.button_hint') }}">
+                            <a class="btn btn-sm btn-outline-secondary noprint me-1" href="{{ route('attestation.welcome-letter', $personnel->P_ID) }}"
+                               title="{{ __('convention.member_letter.button_hint') }}">
                                 <i class="fas fa-envelope-open-text me-1" aria-hidden="true"></i>{{ __('convention.member_letter.button') }}
-                            </button>
+                            </a>
                             <button type="button" class="btn btn-sm btn-outline-secondary noprint me-1"
                                     data-attestation-pdf="{{ route('attestation.membership', $personnel->P_ID) }}" data-error="{{ __('attestation.error') }}"
                                     title="{{ __('attestation.button_membership_hint') }}">
@@ -766,6 +767,11 @@
             <div id="section-geo" data-folder-pane="geo" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_geo')" icon="map-marker-alt">
                     <x-slot:actions>
+                        @if ($canLocate)
+                            <button type="button" class="btn btn-sm btn-outline-primary noprint" data-bs-toggle="modal" data-bs-target="#locateModal">
+                                <i class="fas fa-satellite-dish me-1" aria-hidden="true"></i>{{ __('locate.ask') }}
+                            </button>
+                        @endif
                         <a href="{{ route('geolocation.members') }}" class="btn btn-sm btn-light noprint">
                             <i class="fas fa-map-marked-alt me-1"></i> {{ __('personnel.btn_carte_globale') }}
                         </a>
@@ -874,7 +880,7 @@
                     </div>
                     <div class="ob-widget-card-body">
                         @forelse ($personnelSections as $s)
-                            <span class="ob-badge ob-badge-int me-1 mb-1">{{ $s->S_CODE }}{{ $s->S_DESCRIPTION ? ' - '.$s->S_DESCRIPTION : '' }}</span>
+                            <span class="ob-badge ob-badge-int me-1 mb-1">{{ $s->S_CODE }}{{ $s->S_DESCRIPTION ? \App\Support\Typography::dash() . $s->S_DESCRIPTION : '' }}</span>
                         @empty
                             <span class="text-muted" style="font-size:var(--font-size-sm);">{{ __('personnel.no_section_attribuee') }}</span>
                         @endforelse
@@ -1144,6 +1150,11 @@
 </div>
 
 {{-- ── Qualification modal ─────────────────────────────────────────────────── --}}
+{{-- ── Locate on request (#122): the dialog of the Géolocalisation folder ─── --}}
+@if ($canLocate)
+    @include('locate._ask-modal', ['member' => $personnel, 'action' => route('personnel.location-requests.store', $personnel)])
+@endif
+
 <div class="modal fade" id="qualModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=add-qualification">
     <div class="modal-dialog modal-sm">
         <div class="modal-content">
@@ -1163,7 +1174,7 @@
                             <option value="">{{ __('personnel.modal_choisir') }}</option>
                             @foreach ($postes->whereIn('PS_ID', $editableCompetences) as $poste)
                                 <option value="{{ $poste->PS_ID }}">
-                                    {{ $poste->TYPE }}{{ $poste->DESCRIPTION ? ' - ' . $poste->DESCRIPTION : '' }}
+                                    {{ $poste->TYPE }}{{ $poste->DESCRIPTION ? \App\Support\Typography::dash() . $poste->DESCRIPTION : '' }}
                                 </option>
                             @endforeach
                         </select>
@@ -1275,7 +1286,7 @@
                             <select name="PS_ID" class="form-select form-select-sm" required>
                                 <option value="">{{ __('personnel.modal_choisir') }}</option>
                                 @foreach($postes->filter(fn($p) => $p->PS_DIPLOMA || $p->PS_RECYCLE) as $p)
-                                    <option value="{{ $p->PS_ID }}">{{ $p->TYPE }}{{ $p->DESCRIPTION ? ' - ' . $p->DESCRIPTION : '' }}</option>
+                                    <option value="{{ $p->PS_ID }}">{{ $p->TYPE }}{{ $p->DESCRIPTION ? \App\Support\Typography::dash() . $p->DESCRIPTION : '' }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -1387,5 +1398,5 @@ function openEditTrainingModal(data) {
 
 @push('scripts')
 <script>window.PERS_SHOW_CONFIG = { cotisUrl: '{{ url('personnel/' . $personnel->P_ID . '/personnel/dues') }}', qualUrl: '{{ url('personnel/' . $personnel->P_ID . '/personnel/qualifications') }}' };</script>
-@vite(['resources/js/ob-personnel-show.js', 'resources/js/ob-pdf-personnel.js', 'resources/js/ob-pdf-attestation.js', 'resources/js/ob-pdf-convention.js', 'resources/js/ob-pdf-diploma.js'])
+@vite(['resources/js/ob-personnel-show.js', 'resources/js/ob-pdf-personnel.js', 'resources/js/ob-pdf-attestation.js'])
 @endpush

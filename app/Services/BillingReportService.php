@@ -17,6 +17,7 @@
 
 namespace App\Services;
 
+use App\Support\Typography;
 use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
@@ -148,7 +149,7 @@ class BillingReportService
             ->get(['e.E_CODE', 'e.TE_CODE', 'e.E_LIBELLE', 'eh.EH_DATE_DEBUT', 'eh.EH_DATE_FIN', 'ep.EP_TARIF', 'p.P_NOM', 'p.P_PRENOM', 'e.E_TARIF'])
             ->map(fn ($r) => (object) [
                 'E_CODE' => $r->E_CODE, 'TE_CODE' => $r->TE_CODE,
-                'E_LIBELLE' => $r->E_LIBELLE.' - '.$r->P_PRENOM.' '.mb_strtoupper((string) $r->P_NOM),
+                'E_LIBELLE' => $r->E_LIBELLE.Typography::dash().$r->P_PRENOM.' '.mb_strtoupper((string) $r->P_NOM),
                 'EH_DATE_DEBUT' => $r->EH_DATE_DEBUT, 'paiement_date' => $r->EH_DATE_FIN,
                 'devis_montant' => $r->EP_TARIF ?? $r->E_TARIF, 'facture_montant' => $r->EP_TARIF ?? $r->E_TARIF,
             ]);

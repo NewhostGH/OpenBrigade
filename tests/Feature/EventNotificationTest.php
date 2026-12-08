@@ -194,7 +194,7 @@ test('creation mails the section notification holders who did not opt out, the c
     expect(sentMails()->pluck('to')->sort()->values()->all())->toBe(['p1@test', 'p3@test', 'secretariat@d26.test'])
         ->and($sent)->toBe(3)
         ->and(sentMails()->first()['subject'])->toBe('Création : Renfort : Crue de la Drôme')
-        ->and(sentMails()->first()['body'])->toContain('Bonjour Hélène,')->toContain('Organisée par : D26 - Drôme');
+        ->and(sentMails()->first()['body'])->toContain('Bonjour Hélène,')->toContain('Organisée par : D26 – Drôme');
 });
 
 test('a hidden activity is not announced', function () {

@@ -19,6 +19,15 @@ export type ShotMeta = {
 export const slugOf = (path: string) => path.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '').toLowerCase() || 'root';
 const dirOf = (project: string) => `storage/e2e/shots/${project}`;
 
+/**
+ * The screen the browser is on, as path + query. A screen is named by where it lands, not by the URL
+ * asked for: /admin/maintenance redirects to /admin/maintenance?tab=general, one screen, one shot.
+ */
+export const landedPath = (page: Page) => {
+    const u = new URL(page.url());
+    return u.pathname + u.search;
+};
+
 /** True when a crawl already visited this URL (any persona). Claims it otherwise. */
 export function claimUrl(project: string, url: string): boolean {
     const dir = `${dirOf(project)}/_urls`;
