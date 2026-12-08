@@ -722,6 +722,12 @@ return [
 
     // ── Références ────────────────────────────────────────────────────────────
     'references' => [
+        'vehicle_roles_title' => 'Rôles de l\'équipage',
+        'vehicle_roles_hint' => 'Dans l\'ordre des places : par exemple chef d\'agrès, conducteur, équipier. Une compétence requise limite le rôle aux personnes qui la détiennent.',
+        'vehicle_roles_name' => 'Rôle',
+        'vehicle_roles_competence' => 'Compétence requise',
+        'vehicle_roles_any' => 'Aucune compétence requise',
+        'vehicle_roles_saved' => 'Rôles de l\'équipage enregistrés.',
         'title' => 'Paramétrage',
 
         // Index

@@ -12,6 +12,7 @@ use App\Services\ICalExportService;
 use App\Services\ReinforcementTransmissionService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
+use App\Services\VehicleSeatService;
 use App\Support\Audit;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
@@ -414,8 +415,11 @@ class EventController extends Controller
         $competences = app(CompetenceHierarchyService::class)
             ->eventCompetences($participants->pluck('P_ID')->map(fn ($id) => (int) $id)->all(), $event->TE_CODE);
 
+        $seatBoard = app(VehicleSeatService::class)->board((int) $code);
+        $canSeat = EventSeatController::canSeat(auth()->user(), (int) $event->S_ID);
+
         return view('event.show', compact(
-            'event', 'typeLabel', 'participants', 'candidates', 'vehicules', 'allVehicles',
+            'event', 'typeLabel', 'participants', 'candidates', 'vehicules', 'allVehicles', 'seatBoard', 'canSeat',
             'functions', 'equipes', 'renforts', 'materiels', 'allMateriels',
             'requiredPositions', 'availablePositions', 'activeCount',
             'renfortRequest', 'renfortVehicleTypes', 'renfortMaterials', 'renfortCandidates',

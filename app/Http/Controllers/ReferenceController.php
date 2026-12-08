@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\UploadSecurityService;
+use App\Services\VehicleSeatService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -533,7 +534,11 @@ class ReferenceController extends Controller
             ->orderBy('TV_CODE')
             ->get();
 
-        return view('admin.references.vehicle-type', compact('items'));
+        $roles = DB::table('type_vehicule_role')->orderBy('ROLE_ID')->get()->groupBy('TV_CODE');
+        $postes = DB::table('poste as p')->join('equipe as e', 'e.EQ_ID', '=', 'p.EQ_ID')
+            ->orderBy('e.EQ_ORDER')->orderBy('p.PS_ORDER')->get(['p.PS_ID', 'p.TYPE', 'p.DESCRIPTION', 'e.EQ_NOM'])->groupBy('EQ_NOM');
+
+        return view('admin.references.vehicle-type', compact('items', 'roles', 'postes'));
     }
 
     public function vehicleTypeStore(Request $request): RedirectResponse
@@ -572,6 +577,22 @@ class ReferenceController extends Controller
 
         return redirect()->route('admin.references.vehicle-type')
             ->with('success', 'Type de véhicule mis à jour.');
+    }
+
+    /** Crew roles of a vehicle type (legacy type_vehicule_role), in seat order. */
+    public function vehicleTypeRoles(Request $request, string $code, VehicleSeatService $seats): RedirectResponse
+    {
+        abort_unless(DB::table('type_vehicule')->where('TV_CODE', $code)->exists(), 404);
+        $request->validate(['roles' => ['nullable', 'array'], 'roles.*.name' => ['nullable', 'string', 'max:40'], 'roles.*.ps' => ['nullable', 'integer']]);
+
+        $known = DB::table('poste')->pluck('PS_ID')->map(fn ($v) => (int) $v)->all();
+        $roles = collect((array) $request->input('roles', []))
+            ->filter(fn ($r) => trim((string) ($r['name'] ?? '')) !== '')
+            ->map(fn ($r) => ['name' => trim((string) $r['name']), 'ps' => in_array((int) ($r['ps'] ?? 0), $known, true) ? (int) $r['ps'] : 0])
+            ->values()->all();
+        $seats->saveRoles($code, $roles);
+
+        return redirect()->route('admin.references.vehicle-type')->with('success', __('admin.references.vehicle_roles_saved'));
     }
 
     public function vehicleTypeDestroy(string $code): RedirectResponse

@@ -290,13 +290,13 @@ module names only; `images/` mapped at folder granularity.
 | `astreintes_updates.php`   | `DutyController.php`                                                                                     |
 | `feuille_garde.php`        | `DutyController.php` (`index`) + `duty/index.blade.php`                                                  |
 | `save_garde.php`           | `DutyController.php`                                                                                     |
-| `tableau_garde.php`        | `DutyController.php` (`index`): bridge redirects to `duty.index`                                        |
-| `tableau_garde_create.php` | **WIP**                                                                                                  |
-| `tableau_garde_status.php` | **WIP**                                                                                                  |
+| `tableau_garde.php`        | `DutyRosterController::index` + `DutyRosterService::grid`; bridge redirect |
+| `tableau_garde_create.php` | `DutyRosterController::store` + `DutyRosterService::create` (rotation: `sectionOnDuty`) |
+| `tableau_garde_status.php` | `DutyRosterController` (`publish`, `hide`, `destroy`); publish mail: `garde.tableau_publie` |
 | `tableau_garde_xls.php`    | `DutyController.php` (monthly on-call/astreinte roster XLS/CSV)                                          |
-| `auto_garde.php`           | **WIP** (automatic guard generation)                                                                    |
-| `automaticPiquet.php`      | **WIP**                                                                                                  |
-| `save_piquet.php`          | **WIP**                                                                                                  |
+| `auto_garde.php`           | `DutyRosterController::fill` + `DutyAutoFillService` ("Remplir") |
+| `automaticPiquet.php`      | `EventSeatController::auto` + `VehicleSeatService::autoAssign` |
+| `save_piquet.php`          | `EventSeatController::assign` + `VehicleSeatService::assign` (Équipages section) |
 | `type_garde.php`           | `DutyTypeController.php` (`index`) + `duty/types.blade.php`                                              |
 | `save_type_garde.php`      | `DutyTypeController.php` (`store`/`update`)                                                              |
 | `del_type_garde.php`       | `DutyTypeController.php` (`destroy`: blocked if guards exist)                                           |
@@ -317,8 +317,8 @@ module names only; `images/` mapped at folder granularity.
 | `remplacements.php`     | `app/Http/Controllers/ReplacementController.php` + `resources/views/replacement/index.blade.php`   |
 | `remplacement_edit.php` | `ReplacementController.php` (+ list XLS/CSV export)                                                |
 | `intervention_edit.php` | **WIP**                                                                                            |
-| `repos_saisie.php`      | **WIP**                                                                                            |
-| `repos_save.php`        | **WIP**                                                                                            |
+| `repos_saisie.php`      | `ReposController` (`index`) + `ReposSuggestionService`; bridge redirect |
+| `repos_save.php`        | `ReposController::save` + `WorkAvailabilityService::syncDutyRest` (excuses the matching garde shift); bridge redirect |
 
 ## Planning / calendar
 
@@ -510,7 +510,7 @@ rather than ported as standalone files.
 | `fonctions_infos.php`       | `DashboardController.php` (widgets)                                   |
 | `fonctions_chart.php`       | `StatisticsController.php`                                            |
 | `fonctions_gardes.php`      | `DutyController.php`                                                  |
-| `fonctions_gardes_auto.php` | **WIP**                                                               |
+| `fonctions_gardes_auto.php` | `DutyAutoFillService` (slots, availability, scoring) |
 | `fonctions_documents.php`   | `DocumentController.php`                                              |
 | `fonctions_map.php`         | `GeolocationController.php`                                           |
 | `fonctions_bank.php`        | `DuesController.php` (partial)                                        |

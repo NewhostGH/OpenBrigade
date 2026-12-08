@@ -40,6 +40,7 @@ final class NotificationCatalogue
         'vehicules' => ['vehicule.nom'],
         'vehicules_demandes' => ['vehicule.nombre', 'vehicule.type'],
         'competences' => ['competence.libelle', 'competence.date'],
+        'gardes' => ['garde.texte'],
     ];
 
     /**
@@ -79,6 +80,14 @@ final class NotificationCatalogue
                 'roles' => ['responsables_section_cible'],
                 'addresses' => [],
                 'scopes' => ['section_cible'],
+            ],
+            'garde.tableau_publie' => [
+                'group' => 'garde',
+                'tags' => ['garde.type', 'garde.mois', 'garde.lien'],
+                'lists' => ['gardes'],
+                'roles' => ['personne'],
+                'addresses' => [],
+                'scopes' => [],
             ],
             'competence.expiration' => [
                 'group' => 'competence',
@@ -120,12 +129,14 @@ final class NotificationCatalogue
                 'renfort.nb_vehicules' => '2', 'renfort.materiel' => 'Motopompes, groupes électrogènes',
                 'renfort.point' => 'Parking du gymnase de Livron', 'renfort.demande_specifique' => 'Équipe avec permis bateau.',
                 'renfort.message' => 'Merci de répondre avant 18 h.',
+                'garde.type' => 'Garde week-end', 'garde.mois' => 'novembre 2026', 'garde.lien' => url('/duty/roster'),
             ],
             'lists' => [
                 'horaires' => [['horaire.texte' => 'Le lundi 2 novembre 2026, de 07:00 à 19:00'], ['horaire.texte' => 'Le mardi 3 novembre 2026, de 07:00 à 19:00']],
                 'participants' => [['participant.nom' => 'GIRARD Thomas'], ['participant.nom' => 'LAMBERT Sophie']],
                 'vehicules' => [['vehicule.nom' => 'VPSP 26-1 (GB-261-VR)'], ['vehicule.nom' => 'BLS 26 (BAT-26-01)']],
                 'vehicules_demandes' => [['vehicule.nombre' => '2', 'vehicule.type' => 'VPSP']],
+                'gardes' => [['garde.texte' => 'Samedi 7 novembre, jour (07:30 - 19:30)'], ['garde.texte' => 'Dimanche 15 novembre, nuit (19:30 - 07:30)']],
                 'competences' => [['competence.libelle' => 'Premiers secours en équipe 1', 'competence.date' => now()->addDays(20)->format('d/m/Y')]],
             ],
         ];

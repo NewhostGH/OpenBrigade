@@ -12,6 +12,8 @@
 <div class="mx-3 mt-3">
     <x-duty-period-nav active="day" />
 
+    @include('duty.partials.roster-shifts', ['rosterShifts' => $rosterShifts ?? [], 'showDate' => false])
+
     <x-ob-card class="mb-3" icon="calendar-day">
         <x-slot:title>{{ __('duty.today_for_date', ['date' => ucfirst($day->locale('fr')->isoFormat('dddd D MMMM YYYY'))]) }}
                 <span class="ob-badge ob-badge-archive ms-1">{{ __('duty.today_count', ['count' => $slots->count()]) }}</span></x-slot:title>

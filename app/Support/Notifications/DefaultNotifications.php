@@ -76,6 +76,9 @@ HTML;
                 .'##IF renfort.message##<p>Message : ##renfort.message##</p>##ENDIF renfort.message##'
                 .'<p>Pour répondre, créez un renfort et rattachez-le à l\'activité : <a href="##activite.lien##">##activite.lien##</a></p>',
                 [['permission', '15@section_cible'], ['item_role', 'responsables_section_cible']]],
+            'garde.tableau_publie' => ['Tableau de garde publié', 'Vos gardes : ##garde.type## (##garde.mois##)',
+                '<p>Le tableau de garde « ##garde.type## » de ##garde.mois## est publié. Vous êtes de garde :</p><ul>##FOREACH gardes##<li>##garde.texte##</li>##ENDFOREACH gardes##</ul><p><a href="##garde.lien##">Voir le tableau de garde</a></p>',
+                [['item_role', 'personne']]],
             'competence.expiration' => ['Compétences à renouveler', 'Compétences à renouveler',
                 '<p>Les compétences suivantes arrivent à échéance :</p><ul>##FOREACH competences##<li>##competence.libelle## : expire le ##competence.date##</li>##ENDFOREACH competences##</ul><p>Merci de prendre contact avec votre responsable pour les renouveler.</p>',
                 [['item_role', 'personne']]],

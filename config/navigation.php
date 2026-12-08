@@ -56,6 +56,8 @@ return [
                 ['key' => 'duty.board',    'label' => 'Garde de la semaine', 'url' => '/duty/weekly',   'icon' => 'calendar-week',  'permission' => 61],
                 ['key' => 'duty.on-call',  'label' => 'Garde du mois',       'url' => '/duty/monthly',  'icon' => 'calendar-alt',   'permission' => 52],
                 ['key' => 'duty.calendar', 'label' => 'Calendrier',          'url' => '/duty/calendar', 'icon' => 'calendar',       'permission' => 61],
+                ['key' => 'duty.roster',   'label' => 'Tableau de garde',    'url' => '/duty/roster',   'icon' => 'th',             'permission' => 61],
+                ['key' => 'duty.types',    'label' => 'Types de garde',      'url' => '/garde/types',   'icon' => 'cogs',           'permission' => 5],
             ],
         ],
 

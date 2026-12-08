@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\ReposSuggestionService;
 use App\Services\SectionScopeService;
 use App\Services\WorkAvailabilityService;
+use App\Support\Audit;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -65,11 +66,13 @@ class ReposController extends Controller
                     continue;
                 }
 
-                DB::table('indisponibilite')
+                $existing = DB::table('indisponibilite')
                     ->where('P_ID', $pid)
                     ->where('TI_CODE', self::TYPE)
-                    ->whereBetween('I_DEBUT', [$first->toDateString(), $last->toDateString()])
-                    ->delete();
+                    ->whereBetween('I_DEBUT', [$first->toDateString(), $last->toDateString()]);
+                $before = $existing->clone()->get(['I_DEBUT', 'I_TYPE_PERIODE'])
+                    ->map(fn ($r) => Carbon::parse($r->I_DEBUT)->toDateString().'|'.(int) $r->I_TYPE_PERIODE)->all();
+                $existing->delete();
 
                 $rows = [];
                 foreach ($this->cleanDates($validated['jour'][$pid] ?? [], $first, $last) as $date) {
@@ -85,8 +88,12 @@ class ReposController extends Controller
                         $this->coherence->syncAbsence((object) $row);
                     }
                 }
+
+                $after = array_map(fn ($r) => $r['I_DEBUT'].'|'.$r['I_TYPE_PERIODE'], $rows);
+                $this->coherence->syncDutyRest($pid, array_values(array_diff($after, $before)), array_values(array_diff($before, $after)));
             }
         });
+        Audit::activity('repos.saved', ['month' => $first->format('Y-m'), 'persons' => count($validated['persons'])]);
 
         return redirect()
             ->route('repos.index', ['month' => (int) $validated['month']])

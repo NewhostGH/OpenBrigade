@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\DutyRosterService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
 use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -72,7 +74,47 @@ class DutyController extends Controller
             ];
         });
 
-        return response()->json($events);
+        return response()->json($events->concat($this->rosterShifts($request, $from, $to))->values());
+    }
+
+    /**
+     * Duty roster shifts (Garde ▸ Tableau de garde) in the range, for the
+     * calendar: green when staffed, red when short, linked to the activity.
+     *
+     * @return list<array{title: string, start: string, end: string, url: string, color: string}>
+     */
+    private function rosterShifts(Request $request, string $from, string $to): array
+    {
+        $shifts = app(DutyRosterService::class)->shiftsBetween(
+            CarbonImmutable::parse(substr($from, 0, 10))->subDay(), CarbonImmutable::parse(substr($to, 0, 10)),
+            $request->user(), $this->rosterSections($request),
+        );
+
+        return array_map(fn (array $s) => [
+            'title' => $s['type'].' · '.__($s['shift'] === 2 ? 'duty.roster_night' : 'duty.roster_day')
+                .' · '.__('duty.roster_staffing', ['filled' => $s['filled'], 'required' => $s['required'] ?: '-'])
+                .($s['published'] ? '' : ' ('.__('duty.roster_status_hidden').')'),
+            'start' => $s['start']->toIso8601String(),
+            'end' => $s['end']->toIso8601String(),
+            'url' => route('event.show', $s['code']),
+            'color' => $s['required'] > 0 && $s['filled'] < $s['required'] ? '#C0392B' : '#2E7D32',
+        ], $shifts);
+    }
+
+    /**
+     * Sections whose rosters the duty pages show: the requested section filter
+     * (with subsections), or every section the member can see.
+     *
+     * @return list<int>|null
+     */
+    private function rosterSections(Request $request): ?array
+    {
+        $filter = $this->sectionScope->sectionFilter($request);
+        if ($filter !== null && $filter > 0) {
+            return $this->sectionScope->descendantIds($filter);
+        }
+
+        return $this->sectionScope->visibleSectionIds();
     }
 
     /**
@@ -148,8 +190,12 @@ class DutyController extends Controller
             ->pluck('g.GP_DESCRIPTION')
             ->toArray();
 
+        $rosterShifts = app(DutyRosterService::class)->shiftsBetween(
+            CarbonImmutable::parse($monday->toDateString()), CarbonImmutable::parse($sunday->toDateString()),
+            $request->user(), $this->rosterSections($request));
+
         return view('duty.index', compact(
-            'days', 'monday', 'sunday', 'prevWeek', 'nextWeek', 'weekOffset', 'roles'
+            'days', 'monday', 'sunday', 'prevWeek', 'nextWeek', 'weekOffset', 'roles', 'rosterShifts'
         ));
     }
 
@@ -185,7 +231,13 @@ class DutyController extends Controller
 
         $byRole = $slots->groupBy('GP_DESCRIPTION');
 
-        return view('duty.today', compact('slots', 'byRole', 'day'));
+        // Shifts starting today, plus last night's still running this morning.
+        $rosterShifts = array_values(array_filter(
+            app(DutyRosterService::class)->shiftsBetween(CarbonImmutable::today()->subDay(), CarbonImmutable::today(), $request->user(), $this->rosterSections($request)),
+            fn (array $s) => $s['start']->isToday() || $s['end']->isAfter(CarbonImmutable::today()),
+        ));
+
+        return view('duty.today', compact('slots', 'byRole', 'day', 'rosterShifts'));
     }
 
     /**
@@ -202,8 +254,11 @@ class DutyController extends Controller
         $nextMonth = $month === 12 ? 1 : $month + 1;
         $nextYear = $month === 12 ? $year + 1 : $year;
 
+        $firstDay = CarbonImmutable::create($year, $month, 1);
+        $rosterShifts = app(DutyRosterService::class)->shiftsBetween($firstDay, $firstDay->endOfMonth(), $request->user(), $this->rosterSections($request));
+
         return view('duty.on-call', compact(
-            'slots', 'month', 'year', 'first',
+            'slots', 'month', 'year', 'first', 'rosterShifts',
             'prevMonth', 'prevYear', 'nextMonth', 'nextYear'
         ) + ['columns' => $this->onCallColumns()]);
     }

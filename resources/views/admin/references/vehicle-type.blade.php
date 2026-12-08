@@ -91,10 +91,52 @@
                     </td>
                     <td class="align-middle" style="font-size:var(--font-size-sm);">{{ $item->TV_USAGE }}</td>
                     <td class="text-center align-middle" style="font-size:var(--font-size-sm);">{{ $item->TV_NB ?? 0 }}</td>
-                    <td class="align-middle text-end">
+                    <td class="align-middle text-end text-nowrap">
+                        @php $typeRoles = $roles[$item->TV_CODE] ?? collect(); @endphp
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#roles-{{ $item->TV_CODE }}"
+                                title="{{ __('admin.references.vehicle_roles_title') }}">
+                            <i class="fas fa-user-astronaut me-1"></i>{{ $typeRoles->count() }}
+                        </button>
                         <x-ob-delete-button :action="route('admin.references.vehicle-type.destroy', $item->TV_CODE)" :confirm="__('admin.references.vehicle_type.delete_confirm', ['code' => $item->TV_CODE])"/>
                     </td>
                 </tr>
+                @push('modals')
+                <div class="modal fade" id="roles-{{ $item->TV_CODE }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <form method="POST" action="{{ route('admin.references.vehicle-type.roles', $item->TV_CODE) }}" class="modal-content">
+                            @csrf @method('PUT')
+                            <div class="modal-header">
+                                <h5 class="modal-title"><i class="fas fa-user-astronaut me-2"></i>{{ __('admin.references.vehicle_roles_title') }} · {{ $item->TV_CODE }}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('common.close') }}"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p class="text-muted" style="font-size:var(--font-size-sm);">{{ __('admin.references.vehicle_roles_hint') }}</p>
+                                @for ($i = 0; $i < max(4, $typeRoles->count() + 2); $i++)
+                                    @php $r = $typeRoles->values()[$i] ?? null; @endphp
+                                    <div class="d-flex gap-2 mb-2">
+                                        <input type="text" name="roles[{{ $i }}][name]" value="{{ $r->ROLE_NAME ?? '' }}" maxlength="40" class="form-control form-control-sm"
+                                               placeholder="{{ __('admin.references.vehicle_roles_name') }}" aria-label="{{ __('admin.references.vehicle_roles_name') }}">
+                                        <select name="roles[{{ $i }}][ps]" class="form-select form-select-sm" aria-label="{{ __('admin.references.vehicle_roles_competence') }}">
+                                            <option value="0">{{ __('admin.references.vehicle_roles_any') }}</option>
+                                            @foreach ($postes as $family => $list)
+                                                <optgroup label="{{ $family }}">
+                                                    @foreach ($list as $p)
+                                                        <option value="{{ $p->PS_ID }}" @selected($r && (int) $r->PS_ID === (int) $p->PS_ID)>{{ $p->TYPE }} - {{ $p->DESCRIPTION }}</option>
+                                                    @endforeach
+                                                </optgroup>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                @endfor
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('common.cancel') }}</button>
+                                <button type="submit" class="btn btn-success"><i class="fas fa-save me-1"></i>{{ __('common.save') }}</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                @endpush
             @empty
                 <tr><td colspan="5" class="text-center text-muted py-4">{{ __('admin.references.vehicle_type.empty') }}</td></tr>
             @endforelse
@@ -103,4 +145,5 @@
     </x-ob-card>
 </div>
 
+@stack('modals')
 @endsection

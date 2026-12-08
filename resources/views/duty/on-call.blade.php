@@ -13,6 +13,10 @@
     <x-duty-period-nav active="month" />
 </div>
 
+<div class="mx-3 mt-3">
+    @include('duty.partials.roster-shifts', ['rosterShifts' => $rosterShifts ?? [], 'showDate' => true])
+</div>
+
 <div class="mx-3 d-flex flex-wrap align-items-center gap-2 gap-md-3">
     @if(auth()->user()->hasPermission(26))
         {{-- TODO: Migrate code --}}

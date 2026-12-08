@@ -88,10 +88,77 @@
         </div>
     </div>
 
+    {{-- Required competences per shift (garde_competences) --}}
+    @php($uid = $isEdit ? $item->EQ_ID : 'new')
+    <div class="col-12">
+        <hr class="my-1">
+        <div class="fw-semibold mb-1" style="font-size:var(--font-size-sm);">{{ __('duty.form_competences') }}</div>
+        <div class="form-text mt-0 mb-2">{{ __('duty.form_competences_hint') }}</div>
+        <div class="row g-3">
+            @foreach ([1 => 'duty.roster_day', 2 => 'duty.roster_night'] as $shift => $label)
+                @php($existing = $isEdit ? ($item->competences[$shift] ?? collect())->values() : collect())
+                <div class="col-md-6">
+                    <div class="text-muted mb-1" style="font-size:var(--font-size-xs);"><i class="fas fa-{{ $shift === 2 ? 'moon' : 'sun' }} me-1"></i>{{ __($label) }}</div>
+                    @for ($i = 0; $i < max(3, $existing->count() + 1); $i++)
+                        @php($row = $existing[$i] ?? null)
+                        <div class="d-flex gap-1 mb-1">
+                            <select name="comp[{{ $shift }}][{{ $i }}][ps]" class="form-select form-select-sm" aria-label="{{ __('duty.form_competence') }}">
+                                <option value="">{{ __('duty.form_competence_none') }}</option>
+                                @foreach ($postes as $family => $list)
+                                    <optgroup label="{{ $family }}">
+                                        @foreach ($list as $p)
+                                            <option value="{{ $p->PS_ID }}" @selected($row && (int) $row->PS_ID === (int) $p->PS_ID)>{{ $p->TYPE }} - {{ $p->DESCRIPTION }}</option>
+                                        @endforeach
+                                    </optgroup>
+                                @endforeach
+                            </select>
+                            <input type="number" name="comp[{{ $shift }}][{{ $i }}][nb]" value="{{ $row->NB ?? 1 }}" min="1" max="99"
+                                   class="form-control form-control-sm" style="width:4.5rem;" aria-label="{{ __('duty.form_competence_nb') }}">
+                        </div>
+                    @endfor
+                </div>
+            @endforeach
+        </div>
+    </div>
+
+    {{-- Rotation of the section on duty (legacy ASSURE_PAR / régime de travail) --}}
+    <div class="col-12">
+        <hr class="my-1">
+        <div class="fw-semibold mb-1" style="font-size:var(--font-size-sm);">{{ __('duty.form_rotation') }}</div>
+        <div class="form-text mt-0 mb-2">{{ __('duty.form_rotation_hint') }}</div>
+        <div class="row g-2">
+            <div class="col-md-3">
+                <label class="form-label form-label-sm" for="eq_reg_{{ $uid }}">{{ __('duty.form_rotation_teams') }}</label>
+                <input type="number" name="EQ_REGIME_TRAVAIL" id="eq_reg_{{ $uid }}" value="{{ $f('EQ_REGIME_TRAVAIL', 0) }}" min="0" max="9" class="form-control form-control-sm">
+            </div>
+            @foreach (['ASSURE_PAR1' => 'duty.form_rotation_day', 'ASSURE_PAR2' => 'duty.form_rotation_night'] as $field => $label)
+                <div class="col-md-3">
+                    <label class="form-label form-label-sm" for="eq_{{ $field }}_{{ $uid }}">{{ __($label) }}</label>
+                    <select name="{{ $field }}" id="eq_{{ $field }}_{{ $uid }}" class="form-select form-select-sm">
+                        <option value="0">{{ __('duty.form_rotation_none') }}</option>
+                        @foreach ($sections as $s)
+                            <option value="{{ $s->S_ID }}" @selected((int) $f($field, 0) === (int) $s->S_ID)>{{ $s->S_CODE }} - {{ $s->S_DESCRIPTION }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            @endforeach
+            <div class="col-md-3">
+                <label class="form-label form-label-sm" for="eq_date_{{ $uid }}">{{ __('duty.form_rotation_date') }}</label>
+                <input type="date" name="ASSURE_PAR_DATE" id="eq_date_{{ $uid }}" value="{{ substr((string) $f('ASSURE_PAR_DATE', ''), 0, 10) }}" class="form-control form-control-sm">
+            </div>
+        </div>
+    </div>
+
     {{-- Options --}}
     <div class="col-12">
         <hr class="my-1">
         <div class="d-flex gap-4 flex-wrap">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="EQ_SPP" id="eq_spp_{{ $uid }}" value="1" {{ $f('EQ_SPP', 0) ? 'checked' : '' }}>
+                <label class="form-check-label" for="eq_spp_{{ $uid }}" style="font-size:var(--font-size-sm);">
+                    <i class="fas fa-user-tie me-1"></i> {{ __('duty.form_salaried') }}
+                </label>
+            </div>
             <div class="form-check">
                 <input class="form-check-input" type="checkbox" name="EQ_VEHICULES"
                        id="eq_veh_{{ $isEdit ? $item->EQ_ID : 'new' }}"

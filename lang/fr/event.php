@@ -399,6 +399,15 @@ return [
     'competence_status_expired' => 'Expirée',
 
     // ── Notifications (legacy evenement_notify.php) ────────────────────────
+    'section_seats' => 'Équipages',
+    'seats_empty' => 'Non affecté',
+    'seats_required_competence' => 'Compétence requise pour ce rôle',
+    'seats_auto' => 'Affectation automatique',
+    'seats_auto_hint' => 'Compléter les rôles vides avec les participants présents qui ont la compétence requise, en répartissant les places.',
+    'seats_saved' => 'Équipage mis à jour.',
+    'seats_refused' => 'Cette personne ne peut pas occuper ce rôle : elle n\'est pas présente sur ce créneau ou n\'a pas la compétence requise.',
+    'seats_auto_done' => '{0} Aucun rôle affecté.|{1} 1 rôle affecté.|[2,*] :count rôles affectés.',
+    'seats_auto_missing' => '{1} 1 rôle reste vide faute de participant qualifié.|[2,*] :count rôles restent vides faute de participants qualifiés.',
     'participant_absent' => 'Absent(e)',
     'participant_absent_m' => 'Absent',
     'participant_absent_f' => 'Absente',

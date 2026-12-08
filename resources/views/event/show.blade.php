@@ -656,6 +656,67 @@
         </div>
     </div>
 
+    {{-- ── Section: Équipages (vehicle seats per shift) ─────────────────────── --}}
+    @if(! empty($seatBoard))
+    <div id="section-equipages" data-evt-section data-nav-icon="fas fa-user-astronaut" data-nav-label="{{ __('event.section_seats') }}" class="ob-widget-card mb-3">
+        <div class="ob-widget-card-header">
+            <div class="ob-widget-card-title"><i class="fas fa-user-astronaut"></i> {{ __('event.section_seats') }}</div>
+            @if($canSeat && !$event->E_CANCELED)
+                <form method="POST" action="{{ route('event.seat.auto', $event->E_CODE) }}">
+                    @csrf
+                    <button type="submit" class="btn btn-sm btn-outline-primary" title="{{ __('event.seats_auto_hint') }}">
+                        <i class="fas fa-magic me-1"></i>{{ __('event.seats_auto') }}
+                    </button>
+                </form>
+            @endif
+        </div>
+        <div class="ob-widget-card-body">
+            @foreach($seatBoard as $shift)
+                <div class="fw-semibold mb-2 {{ $loop->first ? '' : 'mt-3' }}" style="font-size:var(--font-size-sm);">
+                    <i class="fas fa-clock me-1 text-muted"></i>{{ $shift['label'] }}
+                </div>
+                <div class="row g-2">
+                    @foreach($shift['vehicles'] as $vehicle)
+                        <div class="col-md-6 col-xl-4">
+                            <div class="border rounded p-2 h-100">
+                                <div class="fw-semibold mb-1" style="font-size:var(--font-size-sm);"><i class="fas fa-truck me-1 text-muted"></i>{{ $vehicle['name'] }}</div>
+                                @foreach($vehicle['roles'] as $role)
+                                    <div class="d-flex align-items-center gap-2 mb-1" style="font-size:var(--font-size-sm);">
+                                        <span class="text-nowrap" style="min-width:7rem;">
+                                            {{ ucfirst($role['name']) }}
+                                            @if($role['competence'] !== '')
+                                                <span class="ob-badge ob-badge-int ms-1" title="{{ __('event.seats_required_competence') }}">{{ $role['competence'] }}</span>
+                                            @endif
+                                        </span>
+                                        @if($canSeat && !$event->E_CANCELED)
+                                            <form method="POST" action="{{ route('event.seat.assign', $event->E_CODE) }}" class="flex-grow-1">
+                                                @csrf
+                                                <input type="hidden" name="EH_ID" value="{{ $shift['shift'] }}">
+                                                <input type="hidden" name="V_ID" value="{{ $vehicle['id'] }}">
+                                                <input type="hidden" name="ROLE_ID" value="{{ $role['id'] }}">
+                                                <select name="P_ID" class="form-select form-select-sm" onchange="this.form.submit()"
+                                                        aria-label="{{ $vehicle['name'] }} · {{ $role['name'] }}">
+                                                    <option value="">{{ __('event.seats_empty') }}</option>
+                                                    @foreach($role['candidates'] as $c)
+                                                        <option value="{{ $c['id'] }}" @selected($role['holder'] === $c['id'])>{{ $c['name'] }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </form>
+                                        @else
+                                            @php $holder = collect($role['candidates'])->firstWhere('id', $role['holder']); @endphp
+                                            <span class="{{ $holder ? '' : 'text-muted' }}">{{ $holder['name'] ?? __('event.seats_empty') }}</span>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @endforeach
+        </div>
+    </div>
+    @endif
+
     {{-- ── Section: Matériel ─────────────────────────────────────────────── --}}
     <div id="section-materiels" data-evt-section data-nav-icon="fas fa-box" data-nav-label="Matériel" data-nav-badge="{{ count($materiels) ?: '' }}" class="ob-widget-card mb-3">
         <div class="ob-widget-card-header">
