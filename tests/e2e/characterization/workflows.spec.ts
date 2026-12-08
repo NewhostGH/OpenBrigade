@@ -1,3 +1,21 @@
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 // Characterization workflows on the current UI (migration plan §1 gate, §6).
 // They pin today's behaviour so the redesign keeps it; selectors use field
 // names and visible French labels, which the new design keeps.
@@ -176,10 +194,10 @@ test('U14 direct URL to a page the menu hides: refused', async ({ browser }) => 
     await context.close();
 });
 
-test('U15 old legacy bookmark: redirected to the native page', async ({ browser }) => {
+test('U15 eBrigade bookmark: a signed-in member lands on the dashboard', async ({ browser }) => {
     const { context, page } = await as(browser, personas.membre);
-    await page.goto('/legacy/chat.php');
-    await expect(page).toHaveURL(/\/chat$/);
+    await page.goto('/index.php');
+    await expect(page).toHaveURL(/\/dashboard/);
     await context.close();
 });
 
@@ -1074,7 +1092,7 @@ test('W37 SITAC: the army map loads the drawing (read-only, full screen on a pho
     await page.locator('dialog.ob-dialog[open] [data-dialog-ok]').click();
     await expect(page.locator('[data-list="snapshots"]')).toContainText('Test e2e');
 
-    // Replay (H13): the seeded timeline starts with only the PC and the PRV, read-only.
+    // Replay: the seeded timeline starts with only the PC and the PRV, read-only.
     await expect(page.locator('[data-replay]')).toBeVisible();
     await page.locator('[data-replay-range]').fill('0');
     await expect(page.locator('[data-sitac]')).toHaveClass(/is-replay/);

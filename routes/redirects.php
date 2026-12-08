@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\BillingReportController;
@@ -17,8 +35,8 @@ use App\Services\FeatureService;
 use Illuminate\Http\Request;
 
 /*
- * The only redirects of the app outside routes/web_legacy_bridge.php (docs/dev/conventions.md
- * §11 URLs), read by App\Routing\TabbedPages:
+ * The redirects of the app (docs/dev/conventions.md §11 URLs), read by App\Routing\TabbedPages.
+ * The only others are the two eBrigade bookmarks of routes/web.php (`ebrigade.*`):
  *
  * - `home`: the site root / opens the dashboard, or the login page when signed out.
  * - `tabs`: every page with tabs, by route name. A tab is ?tab=<key> of its page, never a path

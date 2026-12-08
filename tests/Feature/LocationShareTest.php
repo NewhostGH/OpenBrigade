@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 use App\Http\Controllers\LocationShareController;
 use App\Mail\LocateMessage;
 use App\Models\User;
@@ -33,7 +51,7 @@ beforeEach(function () {
         $t->float('LNG');
         $t->string('ADDRESS');
     });
-    (require database_path('migrations/2026_11_18_000100_create_ob_location_request.php'))->up();
+    (require database_path('migrations/6.0.0/2026_11_18_000100_create_ob_location_request.php'))->up();
     DB::table('pompier')->insert([
         ['P_ID' => 1, 'P_NOM' => 'Roux', 'P_PRENOM' => 'Ana', 'P_EMAIL' => 'ana@example.test', 'P_PHONE' => '0601020304'],
         ['P_ID' => 2, 'P_NOM' => 'Blanc', 'P_PRENOM' => 'Léo', 'P_EMAIL' => null, 'P_PHONE' => null],

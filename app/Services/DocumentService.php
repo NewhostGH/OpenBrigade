@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 namespace App\Services;
 
 use App\Models\Document;
@@ -331,29 +349,12 @@ class DocumentService implements ServiceInterface
         return $this->fileDir($sectionId, $folderId).'/'.basename($name);
     }
 
-    /** Old on-disk path under the legacy app, kept as a read-only fallback. */
-    public function legacyFilePath(int $sectionId, int $folderId, string $name): string
-    {
-        $root = base_path(config('legacy_bridge.legacy_root').'/'.config('documents.legacy_subpath'));
-        $dir = $folderId > 0 ? $root.'/'.$sectionId.'/'.$folderId : $root.'/'.$sectionId;
-
-        return $dir.'/'.basename($name);
-    }
-
-    /**
-     * Where the file actually lives: the canonical path if present, else the
-     * legacy fallback, else null (missing). Used by every read/move.
-     */
+    /** Where the file lives, or null when it is missing. Used by every read and move. */
     public function existingFilePath(int $sectionId, int $folderId, string $name): ?string
     {
-        $canonical = $this->filePath($sectionId, $folderId, $name);
-        if (File::exists($canonical)) {
-            return $canonical;
-        }
+        $path = $this->filePath($sectionId, $folderId, $name);
 
-        $legacy = $this->legacyFilePath($sectionId, $folderId, $name);
-
-        return File::exists($legacy) ? $legacy : null;
+        return File::exists($path) ? $path : null;
     }
 
     /** Sanitise an uploaded filename like the legacy upload helper. */
@@ -440,13 +441,10 @@ class DocumentService implements ServiceInterface
         $document->update(['D_NAME' => $name, 'TD_CODE' => $typeCode, 'DF_ID' => $newFolderId]);
     }
 
-    /** Delete a document's file (canonical and/or legacy) and its row. */
+    /** Delete a document's file and its row. */
     public function deleteDocument(Document $document): void
     {
-        foreach ([
-            $this->filePath((int) $document->S_ID, (int) $document->DF_ID, $document->D_NAME),
-            $this->legacyFilePath((int) $document->S_ID, (int) $document->DF_ID, $document->D_NAME),
-        ] as $path) {
+        foreach ([$this->filePath((int) $document->S_ID, (int) $document->DF_ID, $document->D_NAME)] as $path) {
             if (File::exists($path)) {
                 File::delete($path);
             }

@@ -1,3 +1,20 @@
+{{--
+    OpenBrigade
+    Copyright (C) 2026 Maximilian NEU
+
+    This program is free software; you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation; either version 2 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program; if not, see <https://www.gnu.org/licenses/>.
+--}}
 <!DOCTYPE html>
 <html lang="fr" data-theme="transition" data-theme-pref="{{ $themePref ?? 'auto' }}">
 
@@ -16,7 +33,7 @@
 
             <aside
                 class="col-lg-8 d-flex flex-column justify-content-center align-items-center ob-login-left px-4 py-5">
-                <img src="{{ asset('images/logo.png') }}" alt="{{ config('app.name') }}"
+                <img class="ob-logo" src="{{ asset('images/logo.svg') }}" alt="{{ config('app.name') }}"
                     style="max-height:80px; max-width:90%;" onerror="this.style.display='none'">
                 <p class="ob-login-left-title mt-4">
                     {{ __('auth_views.login_tagline', ['org' => config('app.name')]) }}

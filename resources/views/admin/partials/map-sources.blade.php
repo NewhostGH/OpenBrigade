@@ -1,3 +1,20 @@
+{{--
+    OpenBrigade
+    Copyright (C) 2026 Maximilian NEU
+
+    This program is free software; you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation; either version 2 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program; if not, see <https://www.gnu.org/licenses/>.
+--}}
 {{-- Configuration ▸ Localisation: map sources, per type main first then fallbacks (MapSourceController). --}}
 <section class="ob-map-sources mt-4 pt-3 border-top" aria-labelledby="mapSourcesTitle">
     <h2 id="mapSourcesTitle" class="h6 mb-1"><i class="fas fa-map me-1" aria-hidden="true"></i>{{ __('admin.maps.title') }}</h2>
@@ -59,5 +76,5 @@
         <span><i class="fas fa-hdd me-1" aria-hidden="true"></i>{{ __('admin.maps.cache_size', ['files' => number_format($mapCache['files'], 0, ',', ' '), 'size' => \Illuminate\Support\Number::fileSize($mapCache['bytes'], 1)]) }}</span>
         <x-ob-delete-button :action="route('admin.maps.cache')" :confirm="__('admin.maps.confirm_clear')" :label="__('admin.maps.clear_cache')" />
     </div>
-    <p class="text-muted small mt-2 mb-0">{{ __('admin.maps.prefetch_hint') }} <code>php artisan maps:prefetch 4.85 44.90 4.95 44.96 --max=17</code></p> {{-- i18n-ignore: a shell command, not text --}}
+    <p class="text-muted small mt-2 mb-0">{{ __('admin.maps.prefetch_hint') }} <code>php artisan ob:maps:prefetch 4.85 44.90 4.95 44.96 --max=17</code></p> {{-- i18n-ignore: a shell command, not text --}}
 </section>

@@ -1,4 +1,22 @@
 /*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
+/*
  * Page bar (x-ob-pagebar, UI migration plan §2): the breadcrumb as a raised
  * pill strip names the page; the page commands share its row. Segmented tabs
  * (.ob-segmented, Bootstrap .nav-tabs, .ob-subnav): one inset track, the
@@ -37,7 +55,7 @@
         display: none;
     }
 
-    /* Phone: a page command with an icon shows the icon only (R31). The text stays in the
+    /* Phone: a page command with an icon shows the icon only. The text stays in the
        accessible name: it is shrunk to nothing, not removed. */
     @container main (width < 576px) {
         .ob-pagebar-actions > :where(a.btn, button.btn):has(> i.fas) {

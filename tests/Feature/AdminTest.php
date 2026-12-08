@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\MaintenanceController;
@@ -158,7 +176,7 @@ test('plugin lifecycle and registry actions are forbidden without permission 14'
 
 test('monitoring page renders the admin.monitoring view', function () {
     if (! Schema::hasTable('ob_list_columns')) {
-        (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+        (include database_path('migrations/6.0.0/2026_11_08_000100_create_list_search_tables.php'))->up();
     }
     adminStubView(AdminController::class, 'monitoring', 'admin.monitoring', [
         'tab' => 'logs',
@@ -324,27 +342,6 @@ test('maintenance index renders the admin.maintenance.index view', function () {
         ->assertOk()
         ->assertViewIs('admin.maintenance.index');
 });
-
-// ── Legacy bridge redirects (cutover) ────────────────────────────────────────
-
-test('legacy admin pages redirect to their native routes', function (string $legacy, string $route, array $params = []) {
-    $this->actingAs(adminFakeUser())
-        ->get($legacy)
-        ->assertRedirect(route($route, $params));
-})->with([
-    ['/legacy/configuration.php',              'admin.settings'],
-    ['/legacy/save_configuration.php',         'admin.settings'],
-    ['/legacy/configuration_theme.php',        'admin.settings'],
-    ['/legacy/configuration_icone_grade.php',  'admin.references.grade'],
-    ['/legacy/parametrage.php',                'admin.references'],
-    ['/legacy/habilitations.php',              'admin.permissions'],
-    ['/legacy/save_habilitations.php',         'admin.permissions'],
-    ['/legacy/upd_habilitations.php',          'admin.permissions'],
-    ['/legacy/audit.php',                      'admin.monitoring'],
-    ['/legacy/history.php',                    'admin.monitoring'],
-    ['/legacy/backup.php',                     'admin.maintenance', ['tab' => 'backup']],
-    ['/legacy/upgrade.php',                    'admin.maintenance'],
-]);
 
 // ── Team (types de compétence) store ─────────────────────────────────────────
 

@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 namespace App\Services\ListSearch\Lists;
 
 use App\Models\User;
@@ -29,7 +47,7 @@ class ReplacementList implements HasBulkActions, HasDefaultCriteria, ListDefinit
             new ListField('remplacant', 'p2.P_NOM', 'replacement.col_substitute'),
             new ListField('demande', 'r.REQUEST_DATE', 'replacement.col_requested', ListField::DATE),
             new ListField('statut', 'r.APPROVED', 'replacement.col_status', sortable: false, searchable: false),
-            // Former « Mes remplacements / Ma section » tabs (D2.7).
+            // Former « Mes remplacements / Ma section » tabs.
             ListField::custom('concerne', 'replacement.field_concerns', ListField::ENUM, [
                 'mine' => 'replacement.tab_mine', 'section' => 'replacement.tab_section',
             ], function ($q, string $op, string $value): void {

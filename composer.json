@@ -62,6 +62,7 @@
             "@php artisan migrate --graceful --ansi"
         ],
         "pint": "vendor/bin/pint",
+        "license": "php scripts/license-header.php",
         "test": "vendor/bin/pest",
         "analyse": "vendor/bin/phpstan analyse --memory-limit=512M",
         "pdf-fonts": [

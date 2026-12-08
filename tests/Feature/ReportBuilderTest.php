@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 use App\Models\User;
 use App\Services\FeatureService;
 use App\Services\ReportBuilderService;
@@ -51,7 +69,7 @@ beforeEach(function () {
     Schema::create('qualification', fn ($t) => [$t->integer('P_ID'), $t->integer('PS_ID'), $t->date('Q_EXPIRATION')->nullable()]);
     Schema::create('poste', fn ($t) => [$t->integer('PS_ID'), $t->string('TYPE'), $t->string('DESCRIPTION'), $t->integer('EQ_ID')->nullable()]);
     Schema::create('equipe', fn ($t) => [$t->integer('EQ_ID'), $t->string('EQ_NOM')]);
-    (require database_path('migrations/2026_11_01_000700_create_reports_table.php'))->up();
+    (require database_path('migrations/6.0.0/2026_11_01_000700_create_reports_table.php'))->up();
 
     DB::table('section')->insert([['S_ID' => 10, 'S_PARENT' => 0, 'S_CODE' => 'D26', 'S_DESCRIPTION' => 'Drôme'], ['S_ID' => 20, 'S_PARENT' => 0, 'S_CODE' => 'D38', 'S_DESCRIPTION' => 'Isère']]);
     DB::table('statut')->insert([['S_STATUT' => 'BEN', 'S_DESCRIPTION' => 'Bénévole'], ['S_STATUT' => 'SAL', 'S_DESCRIPTION' => 'Salarié']]);
@@ -85,13 +103,13 @@ beforeEach(function () {
     $scope->shouldReceive('visibleSectionIds')->andReturn([10]);
     $scope->shouldReceive('descendantIds')->andReturnUsing(fn (int $id) => [$id]);
     app()->instance(SectionScopeService::class, $scope);
-    $features = Mockery::mock(FeatureService::class);
+    $features = Mockery::mock(FeatureService::class)->makePartial();
     $features->shouldReceive('isEnabled')->andReturn(false);
     app()->instance(FeatureService::class, $features);
 });
 
 afterEach(function () {
-    (require database_path('migrations/2026_11_01_000700_create_reports_table.php'))->down();
+    (require database_path('migrations/6.0.0/2026_11_01_000700_create_reports_table.php'))->down();
     foreach (['pompier', 'section', 'statut', 'grade', 'evenement', 'evenement_horaire', 'evenement_participation', 'type_evenement', 'categorie_evenement',
         'type_participation', 'qualification', 'poste', 'equipe'] as $table) {
         Schema::dropIfExists($table);

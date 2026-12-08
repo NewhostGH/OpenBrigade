@@ -1,4 +1,21 @@
 {{--
+    OpenBrigade
+    Copyright (C) 2026 Maximilian NEU
+
+    This program is free software; you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation; either version 2 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program; if not, see <https://www.gnu.org/licenses/>.
+--}}
+{{--
     ob-commandbar: Table card wrapper + footer bar.
 
     Renders the outer card (ob-commandbar-wrap), a <form> for bulk actions,
@@ -18,7 +35,7 @@
     total        int|null Total row count shown next to pagination
     totalLabel   string   Singular label, e.g. 'personne' → 'personnes'
 
-    perPage      int|null Lines per page: shows the per-page select at the far right (D2.9)
+    perPage      int|null Lines per page: shows the per-page select at the far right
     perPageOptions array  Choices for it (default 25, 50, 100, 200, 500)
 
     Slots

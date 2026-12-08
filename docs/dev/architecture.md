@@ -1,8 +1,7 @@
 # Architecture & project structure
 
-**Single source of truth for where things live.** Standard Laravel 12 app;
-legacy eBrigade pages are migrated in menu by menu, served through the legacy
-bridge until ported (see §Legacy bridge).
+**Single source of truth for where things live.** Standard Laravel 12 app on the
+eBrigade 5.5 schema (eBrigade tables keep their names, native tables are `ob_*`).
 
 Companion docs: [conventions.md](conventions.md) (how to write code),
 [development.md](development.md) (how to run it).
@@ -15,26 +14,24 @@ Companion docs: [conventions.md](conventions.md) (how to write code),
 app/            Application code (HTTP, models, services, console)
 bootstrap/      Framework bootstrap (app.php, cache)
 config/         Configuration (see below)
-database/       Migrations, seeders, factories, legacy baseline
+database/       Release migrations, seeders, factories, eBrigade 5.5 schema
 docs/           Documentation (dev/, admin/, user/)
 public/         Web root; Vite build output in public/build/
 resources/      Blade views, CSS and JS source (bundled by Vite)
-routes/         web.php, api.php, console.php, web_legacy_bridge.php
+routes/         web.php, api.php, console.php, redirects.php
 storage/        Logs, cache, sessions, uploaded files, DB backups
 tests/          Pest tests (Feature/, Unit/)
-archive/        Frozen legacy eBrigade app (archive/legacy_app/): read-only
-.github/        CI, issue/PR templates, CONTRIBUTING, TODO
+.github/        CI, issue/PR templates, CONTRIBUTING
 ```
 
 ## `app/`
 
 ```files
 app/
-├── Console/Commands/      Artisan commands (e.g. RunAutomaticBackup)
+├── Console/Commands/      Artisan commands (e.g. BackupRunScheduled)
 ├── Exceptions/            Custom exceptions / handler
 ├── Http/
 │   ├── Controllers/       Request handlers, one per domain (PersonnelController, …)
-│   │   └── Legacy/        LegacyBridgeController: serves not-yet-migrated pages
 │   ├── Middleware/        e.g. permission middleware
 │   └── Requests/          Form Request validation (e.g. Auth/LoginRequest)
 ├── Models/
@@ -75,7 +72,7 @@ app/
   | `DutyAutoFillService`     | "Remplir" a duty roster: competence slots, availability per half-day, legacy select_pid scoring |
   | `ActivityStatisticsService` | Activity statistics: fields per activity type (`type_bilan`, numbered, last one deletable), values per main activity (`bilan_evenement`), rights (15, chief, AH participants) |
   | `EventConsumableService`  | Consumables used on an activity (`evenement_consommable`): from a stock (decrement, capped, returned on removal) or by type alone, reinforcement lines included |
-  | `PersonalDataService`     | GDPR: member data export (JSON), anonymisation of former members, retention purge of members and victim identities (`gdpr:purge`, config 174-175), see [../admin/gdpr.md](../admin/gdpr.md) |
+  | `PersonalDataService`     | GDPR: member data export (JSON), anonymisation of former members, retention purge of members and victim identities (`ob:gdpr:purge`, config 174-175), see [../admin/gdpr.md](../admin/gdpr.md) |
   | `VictimService`           | Victims (`victime`, numbered per activity, initials unless `store_confidential_data`), interventions (`evenement_log` I + `intervention_equipe`), reception centres (`centre_accueil_victime`), PSE/PSSP assessment from `bilan_victime_*`, statistics raised from `type_bilan.VICTIME_DETAIL` (never lowered) |
   | `SelfRegistrationService` | A member registers himself to an activity or unregisters (permission 39): type takes personnel, not closed/cancelled/over, section family or open to all, not already registered on the activity family, photo rule |
   | `EventDeletionService`    | Deleting an activity removes every row keyed by its number (training records and expense notes detached); `nextCode()` skips numbers still used by orphan rows |
@@ -98,7 +95,7 @@ app/
   | `BulletinService`         | Bulletin de renseignement: operational summary of a period as tables, rendered by `PdfService` |
   | `ExpenseNoteService`      | Expense notes (`note_de_frais*`): lines, numbering, workflow CRE→ATTV→VAL/VAL1→VAL2→REMB, rejection, receipts, engine notifications, report filters and export columns, PDF data for `ob-pdf-expense.js` |
   | `PostalCodeService`       | Postal codes (`ob_postal_code`): GeoNames import per country, suggestions for the address fields |
-  | `GeocodingService`        | Nominatim geocoding of activities, sections and members (`geolocalisation`), queued `GeocodeAddress` job, 1 request/s, `geo:geocode` |
+  | `GeocodingService`        | Nominatim geocoding of activities, sections and members (`geolocalisation`), queued `GeocodeAddress` job, 1 request/s, `ob:geo:geocode` |
   | `EquipmentService`        | Equipment add / edit / delete: lots and their contents, vehicle placement, position stamp, rights (70, 24, 19) |
   | `ReplacementService`      | Replacements: request / accept / refuse / approve / reject, candidates, swap on approval (participation, crew seats), notification |
   | `OnCallService`           | On-call periods (`astreinte`) add / edit / delete, role from the section roles (`ob_group`), permission 26 |
@@ -137,9 +134,8 @@ app/
 | `brigade.php`                                             | Brigade-specific settings (version, features)                                                     |
 | `personnel.php`                                           | Personnel lookup maps (statuts, badges, civilités): SSOT for those                               |
 | `navigation.php`                                          | Top-level menu definition (rendered by `NavigationService`)                                       |
-| `legacy_bridge.php`                                       | Which legacy `.php` pages the bridge still serves                                                 |
 | `backup.php`                                              | Backup destination, schedule, retention                                                           |
-| `database.php`                                            | Connections (default + optional `legacy` for parity validation)                                   |
+| `database.php`                                            | Database connections                                                                              |
 | `cache.php` / `queue.php` / `session.php` / `logging.php` | Framework subsystems                                                                              |
 
 > New lookup maps and external URLs belong in `config/` (SSOT, rule 1): never inline.
@@ -149,40 +145,25 @@ app/
 ```files
 database/
 ├── migrations/
-│   ├── 2026_05_06_..._migrate_legacy_5_5_to_openbrigade_6_0_0.php   Baseline import
-│   ├── 2026_05_07_..._create_sessions_table.php
-│   ├── 2026_05_12_..._convert_database_to_utf8.php
-│   ├── 2026_05_28_..._create_user_shortcuts_table.php  (ob_user_shortcuts)
-│   ├── 2026_06_04_..._alter_qualification_q_val_to_varchar.php
-│   ├── 2026_06_08_..._create_ob_backup_settings_table.php
-│   ├── 2026_06_08_..._create_ob_habilitation_tables.php + ..._backfill_ob_habilitations_from_legacy.php
-│   ├── 2026_06_09_..._create_ob_personnel_assignments.php + ..._backfill_ob_personnel_assignments.php
-│   ├── 2026_06_09_..._add_urgence_person_id_to_pompier.php
-│   ├── 2026_06_09_..._create_ob_feature.php + ..._backfill_ob_feature_from_configuration.php
-│   ├── 2026_06_11_..._create_ob_dashboard_layout_table.php + ..._extend_ob_acl.php
-│   ├── 2026_06_12_..._create_ob_document_acl.php
-│   ├── 2026_06_13_..._create_ob_password_policy_table.php
-│   ├── 2026_06_13_..._add_totp_support.php
-│   ├── 2026_06_13_..._create_ldap_domains.php
-│   └── legacy/
-│       └── reference.sql        Legacy schema reference (parity validation source)
-├── seeders/                     DatabaseSeeder, DevelopmentDataSeeder
-└── factories/                   Model factories
+│   ├── <date>_openbrigade_<x>_<y>_<z>.php   One release migration per release
+│   ├── <x>.<y>.<z>/                         Its steps, run in file-name order
+│   └── legacy/reference.sql                 eBrigade 5.5 schema (first step of 6.0.0)
+├── seeders/                                 CoreSeeder, demo data, personas
+└── factories/                               Model factories
 ```
 
-- The schema is **forward-only** after the baseline. Native tables are prefixed `ob_`
-  (rule 2); legacy tables keep their original names.
-- See [../admin/database-migration.md](../admin/database-migration.md) for the
-  migration workflow and `legacy:migration:validate` parity command.
+- Native tables are prefixed `ob_` (rule 2); eBrigade tables keep their names.
+- Release migrations, steps and the eBrigade import:
+  [../admin/database-migration.md](../admin/database-migration.md).
 
 ## `routes/`
 
 | File                    | Responses                                                          |
 | ----------------------- | ------------------------------------------------------------------ |
-| `web.php`               | Native HTML routes (the migrated app)                              |
+| `web.php`               | HTML routes                                                        |
 | `api.php`               | JSON API routes                                                    |
-| `console.php`           | Closure-based Artisan commands (incl. `legacy:migration:validate`) |
-| `web_legacy_bridge.php` | Bridge routes for pages not yet migrated                           |
+| `console.php`           | The schedule of the Artisan commands                               |
+| `redirects.php`         | The app's redirects (bare tabbed pages, home), read by `TabbedPages` |
 
 ## `resources/`
 
@@ -224,8 +205,7 @@ default avatars, app-bundled PDFs):
 
 **Everything user-uploaded goes into `storage/app/private/…`** and is served exclusively
 through an authenticated controller action. Direct URL guessing must not grant access to
-any user data. Run `php artisan storage:migrate` (see `MigrateStorage` command) to
-relocate files from legacy public paths into the canonical private tree.
+any user data. Files of an eBrigade site arrive there through `ob:legacy:import --files`.
 
 ---
 
@@ -241,31 +221,18 @@ the two legacy `configuration` buckets (TAB 1 "Fonctionnalités", TAB 6 "Modules
   un-migrated code keeps working.
 - **`FeatureService`**: per-request-cached `isEnabled(key)` / `all()` /
   `setEnabled()`. The single read/write point; never query `ob_feature` directly.
-- **Route gate**: `Route::…->middleware('feature:vehicules')` responds **404**
-  when the flag is off.
-- **Nav gate**: add `'feature' => 'key'` to a `config/navigation.php` entry.
-- **Admin UI**: Administration ▸ **Fonctionnalités** (`/admin/fonctionnalites`)
+- **What a feature owns**: `config/features.php`: route-name patterns, and CSS markers for
+  parts of shared pages (form fields). `GateFeatureRoutes` answers **404** on those routes
+  when the feature is off; the menu hides entries whose route it owns. Tabs and dialogs
+  carry `feature:<key>` themselves (`routes/redirects.php`, form modals).
+- **Leak check**: on requests sent with `X-OB-Feature-Check: 1`, `DetectFeatureLeaks` fails a
+  page that links to a switched-off feature's route or tab or holds one of its markers; the
+  e2e « features off » run (`features-off.spec.ts`) crawls every page with every feature off.
+- **Admin UI**: Administration ▸ **Fonctionnalités** (`/admin/features`)
   lists every capability with a toggle; `status = wip` shows a **WIP** marker
   but stays toggleable.
 
-To gate a newly-migrated screen: add `feature:<key>` to its route(s) and a
-`'feature' => '<key>'` hook to its nav entry, then flip the row to `status = native`.
-
----
-
-## Legacy bridge
-
-Until every menu is migrated, legacy eBrigade (`archive/legacy_app/`, read-only)
-is reached through:
-
-- `routes/web_legacy_bridge.php`: `/legacy/...` route entries
-- `app/Http/Controllers/Legacy/LegacyBridgeController.php`: executes the legacy script
-- `config/legacy_bridge.php`: the allow-list of bridged pages
-
-When a page is migrated: move its route to `web.php`, remove its bridge entry
-([conventions.md](conventions.md) §7: no screen links to legacy). Phase 4
-deletes `archive/legacy_app/` and the bridge entirely. Status:
-[TODO.md](../../.github/TODO.md); full file map: [legacy-mapping.md](legacy-mapping.md).
+A new screen of a feature: add its route names to the feature in `config/features.php`.
 
 ---
 
@@ -273,4 +240,3 @@ deletes `archive/legacy_app/` and the bridge entirely. Status:
 
 - [conventions.md](conventions.md): binding coding rules and UI patterns
 - [development.md](development.md): setup, database, auth, assets, tooling
-- [legacy-mapping.md](legacy-mapping.md): legacy file → new implementation map

@@ -21,7 +21,7 @@ Be respectful and constructive. We follow the [Contributor Covenant](https://www
 
 ## Development environment
 
-Full setup (Docker Compose, VS Code Dev Container, manual install) is in
+Full setup (Docker Compose or manual install) is in
 **[docs/dev/development.md](../docs/dev/development.md)**. Short version:
 
 ```bash
@@ -99,6 +99,20 @@ Bypass in an emergency: `git commit --no-verify -m "chore: emergency hotfix"`
 `HUSKY=0 git commit -m "..."`. Test a message without committing:
 `echo "feat: my message" | npx commitlint`.
 
+## Keeping the docs up to date
+
+A change is not done until the docs match the code.
+
+1. **Update the owning doc in the same PR** (one owner per topic, see
+   [docs/README.md](../docs/README.md)) when you change a route, permission, config key, env
+   variable, artisan command, setting, convention, folder layout, UI pattern or admin procedure.
+2. **Add a doc only** when no existing doc owns the topic, and list it in the index.
+3. **Fix stale docs you run into**, and mention them in the PR description.
+4. **Delete, don't archive** docs about removed or finished work. Git keeps history.
+5. **Keep docs short**: reference tables and bullets over prose, no duplicated content.
+6. **Write to the brand** ([brand-identity.md §3](../docs/dev/brand-identity.md#3-english-code-docs-commits)).
+7. **User-visible changes** get a `CHANGELOG.md` entry under `Unreleased`.
+
 ## Submitting a pull request
 
 Fill in the PR template (problem, changes, how tested). Before submitting:
@@ -106,6 +120,8 @@ Fill in the PR template (problem, changes, how tested). Before submitting:
 - [ ] `composer pint -- --test` passes (formatting).
 - [ ] `composer analyse` passes (PHPStan / Larastan).
 - [ ] `composer test` passes (Pest, including the lint rules in `tests/Lint/`).
+- [ ] `composer license` passes: every source file starts with the GNU GPL v2 notice
+      (`php scripts/license-header.php --fix` adds it to new files).
 - [ ] Existing features are not broken.
 - [ ] A line was added under `## [Unreleased]` in [`CHANGELOG.md`](../CHANGELOG.md) if user-visible (see [versioning.md](../docs/dev/versioning.md)).
 - [ ] No secrets or credentials are included.
@@ -128,12 +144,13 @@ repository security advisories page.
 
 ### Quality gates
 
-Run before pushing; CI runs the same three and fails on any error:
+Run before pushing; CI runs the same checks and fails on any error:
 
 ```bash
 composer pint -- --test     # code style (drop --test to auto-fix)
 composer analyse            # PHPStan / Larastan, level 5
 composer test               # Pest test suite
+composer license            # GNU GPL v2 notice on every source file
 ```
 
 ### PHP / Laravel

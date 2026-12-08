@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 namespace App\Services\ListSearch\Lists;
 
 use App\Models\User;
@@ -30,7 +48,7 @@ class QualificationList implements HasBulkActions, ListDefinition
             new ListField('type', 'q.PS_ID', 'personnel.qual_col_type', ListField::ENUM, $postes),
             new ListField('valeur', 'q.Q_VAL', 'personnel.qual_col_value'),
             new ListField('expiration', 'q.Q_EXPIRATION', 'personnel.qual_col_expiry', ListField::DATE),
-            // Former « Expirant bientôt » / « Expirées » tabs (D2.7).
+            // Former « Expirant bientôt » / « Expirées » tabs.
             ListField::custom('statut', 'personnel.qual_col_status', ListField::ENUM, [
                 'ok' => 'personnel.qual_status_ok', 'expiring' => 'personnel.qual_status_expiring', 'expired' => 'personnel.qual_status_expired',
             ], function ($q, string $op, string $value): void {

@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 use App\Http\Controllers\EventBillingController;
 use App\Models\User;
 use App\Services\EventBillingService;
@@ -126,12 +144,12 @@ beforeEach(function () {
     $mailer = Mockery::mock(NotificationService::class);
     $mailer->shouldReceive('isMailAllowed')->andReturn(true);
     app()->instance(NotificationService::class, $mailer);
-    (require database_path('migrations/2026_10_31_000300_create_notification_engine_tables.php'))->up();
+    (require database_path('migrations/6.0.0/2026_10_31_000300_create_notification_engine_tables.php'))->up();
     Bus::fake();
 });
 
 afterEach(function () {
-    (require database_path('migrations/2026_10_31_000300_create_notification_engine_tables.php'))->down();
+    (require database_path('migrations/6.0.0/2026_10_31_000300_create_notification_engine_tables.php'))->down();
     foreach (['evenement', 'evenement_horaire', 'company', 'evenement_facturation', 'evenement_facturation_detail', 'section',
         'type_evenement', 'evenement_chef', 'pompier', 'ob_personnel_section', 'ob_user_assignment', 'notification_block'] as $table) {
         Schema::dropIfExists($table);
@@ -202,7 +220,7 @@ test('issuing a quote amount notifies the accounting holders once', function () 
 });
 
 test('the billing page needs the client feature, a client type, and a responsable or permission 29', function () {
-    $features = Mockery::mock(FeatureService::class);
+    $features = Mockery::mock(FeatureService::class)->makePartial();
     $features->shouldReceive('isEnabled')->with('client')->andReturn(true);
     app()->instance(FeatureService::class, $features);
 
@@ -224,7 +242,7 @@ test('the billing page needs the client feature, a client type, and a responsabl
 });
 
 test('the PDF data carries the client, lines, totals with deposit and the paid date', function () {
-    $features = Mockery::mock(FeatureService::class);
+    $features = Mockery::mock(FeatureService::class)->makePartial();
     $features->shouldReceive('isEnabled')->andReturn(true);
     app()->instance(FeatureService::class, $features);
     $billing = app(EventBillingService::class);

@@ -1,3 +1,21 @@
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 // Activité ▸ SITAC (#55, H11-H12): an army planning map. The activity's drawing follows the
 // graphic chart of the operational tools (js/ob-sitac-symbols.js): pick a symbol on the stencil,
 // click the map (lines and areas: one click per vertex, double-click or « Terminer »). Select an
@@ -16,7 +34,7 @@ const root = document.querySelector('[data-sitac]');
 const mapEl = document.getElementById('sitacMap');
 if (root && mapEl) {
     const t = JSON.parse(root.dataset.i18n);
-    // Phones (S35): full screen and read-only, no data card on a map click.
+    // Phones: full screen and read-only, no data card on a map click.
     const small = window.matchMedia('(max-width: 575.98px)').matches;
     const editable = root.dataset.edit === '1' && !small;
     let edit = editable; // false while a frozen situation is replayed
@@ -647,7 +665,7 @@ if (root && mapEl) {
         });
     });
 
-    // ── Phones (S35): the map only; « Résumé » opens a sheet with the names / icons switches,
+    // ── Phones: the map only; « Résumé » opens a sheet with the names / icons switches,
     // the engaged means and the frozen situations. A tap on the map closes it.
     const summaryBtn = root.querySelector('[data-summary]');
     const showSummary = (open) => {

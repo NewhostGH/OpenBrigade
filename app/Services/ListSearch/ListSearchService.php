@@ -1,12 +1,30 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 namespace App\Services\ListSearch;
 
 use Illuminate\Contracts\Database\Query\Builder as BuilderContract;
 use Illuminate\Http\Request;
 
 /**
- * Turns list-search criteria rows into query clauses (D2).
+ * Turns list-search criteria rows into query clauses.
  *
  * Request shape: `c[i][f]` field key, `c[i][o]` operator, `c[i][v]` value,
  * `c[i][l]` link to the previous row (`and` | `or`); `sort` field key and
@@ -194,7 +212,7 @@ class ListSearchService
     }
 
     /**
-     * Full name of a field for criteria and « Colonnes » (D2.6): the entry of
+     * Full name of a field for criteria and « Colonnes »: the entry of
      * `lang/fr/list_fields.php`, else its (short) header label.
      */
     public function fieldName(ListDefinition $list, ListField $field): string

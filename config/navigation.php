@@ -1,6 +1,24 @@
 <?php
 
 /*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
+/*
 |--------------------------------------------------------------------------
 | Application navigation (UI migration plan §4, information architecture §3)
 |--------------------------------------------------------------------------
@@ -20,11 +38,13 @@
 |   permission  same permission as the route's middleware (an int, or a list
 |               where any one is enough); tests/Feature/NavigationAlignmentTest
 |               checks it
-|   feature     ob_feature flag the route also requires
+|
+| An entry whose route belongs to a switched-off feature is hidden
+| (config/features.php).
 |
 | Group `owners`: role archetypes that use the group. When the user acts as
 | one role (navbar "Tous mes rôles"), the groups it never uses fade out but
-| stay clickable (user decision, 2026-11-01). No owners: never faded.
+| stay clickable. No owners: never faded.
 |
 */
 
@@ -40,11 +60,11 @@ return [
             'icon' => 'calendar-check',
             'items' => [
                 ['key' => 'planning.calendar',     'label' => 'items.calendar',      'route' => 'planning.index',       'active' => ['planning.*'],       'icon' => 'calendar'],
-                ['key' => 'planning.availability', 'label' => 'items.availability',  'route' => 'availability.index',   'active' => ['availability.*'],   'icon' => 'calendar-check', 'permission' => 38, 'feature' => 'disponibilites'],
-                ['key' => 'planning.absences',     'label' => 'items.absences',      'route' => 'unavailability.index', 'active' => ['unavailability.*'], 'icon' => 'user-times',     'permission' => 11, 'feature' => 'disponibilites'],
-                ['key' => 'planning.rest',         'label' => 'items.rest',          'route' => 'repos.index',          'active' => ['repos.*'],          'icon' => 'bed',            'permission' => 11, 'feature' => 'disponibilites'],
-                ['key' => 'planning.timesheet',    'label' => 'items.timesheet',     'route' => 'timesheet.index',      'active' => ['timesheet.*'],      'icon' => 'clock',                                'feature' => 'horaires'],
-                ['key' => 'planning.replacement',  'label' => 'items.replacements',  'route' => 'replacement.index',    'active' => ['replacement.*'],    'icon' => 'exchange-alt',   'permission' => 41, 'feature' => 'remplacements'],
+                ['key' => 'planning.availability', 'label' => 'items.availability',  'route' => 'availability.index',   'active' => ['availability.*'],   'icon' => 'calendar-check', 'permission' => 38],
+                ['key' => 'planning.absences',     'label' => 'items.absences',      'route' => 'unavailability.index', 'active' => ['unavailability.*'], 'icon' => 'user-times',     'permission' => 11],
+                ['key' => 'planning.rest',         'label' => 'items.rest',          'route' => 'repos.index',          'active' => ['repos.*'],          'icon' => 'bed',            'permission' => 11],
+                ['key' => 'planning.timesheet',    'label' => 'items.timesheet',     'route' => 'timesheet.index',      'active' => ['timesheet.*'],      'icon' => 'clock'],
+                ['key' => 'planning.replacement',  'label' => 'items.replacements',  'route' => 'replacement.index',    'active' => ['replacement.*'],    'icon' => 'exchange-alt',   'permission' => 41],
             ],
         ],
 
@@ -58,8 +78,8 @@ return [
                 ['key' => 'activities.list', 'vocab' => 'activities',    'route' => 'event.index',            'active' => ['event.*', 'victim.*', 'training.*', 'attestation.*'], 'icon' => 'calendar-alt', 'permission' => 41],
                 ['key' => 'duty.today',      'vocab' => 'duty_today',    'route' => 'duty.today',             'active' => ['duty.today'],                                       'icon' => 'calendar-day', 'permission' => 61],
                 ['key' => 'duty.board',      'vocab' => 'duty_board',    'route' => 'duty.day',               'active' => ['duty.index', 'duty.day', 'duty.roster*', 'duty.on-call*', 'duty.staffing*'], 'icon' => 'th', 'permission' => 61],
-                ['key' => 'activities.mc',   'vocab' => 'main_courante', 'route' => 'logbook.index',    'active' => ['logbook.*'],                                  'icon' => 'clipboard-list', 'permission' => 52, 'feature' => 'main_courante'],
-                ['key' => 'activities.map',  'label' => 'items.activity_map', 'route' => 'geolocation.activities', 'active' => ['geolocation.activities'],                       'icon' => 'map-marked-alt', 'permission' => 41, 'feature' => 'geolocalize_enabled'],
+                ['key' => 'activities.mc',   'vocab' => 'main_courante', 'route' => 'logbook.index',    'active' => ['logbook.*'],                                  'icon' => 'clipboard-list', 'permission' => 52],
+                ['key' => 'activities.map',  'label' => 'items.activity_map', 'route' => 'geolocation.activities', 'active' => ['geolocation.activities'],                       'icon' => 'map-marked-alt', 'permission' => 41],
             ],
         ],
 
@@ -72,10 +92,10 @@ return [
             'items' => [
                 ['key' => 'personnel.list',        'label' => 'items.directory',     'route' => 'personnel.index',          'active' => ['personnel.*', 'attachment.*'],  'icon' => 'address-book'],
                 ['key' => 'personnel.photos',      'label' => 'items.photo_directory', 'route' => 'personnel.photo-directory', 'active' => ['personnel.photo-directory'], 'icon' => 'id-card'],
-                ['key' => 'personnel.skills',      'label' => 'items.skills',        'route' => 'personnel.qualifications', 'active' => ['personnel.qualifications*'], 'icon' => 'certificate',  'permission' => 56, 'feature' => 'competences'],
-                ['key' => 'personnel.dues',        'label' => 'items.dues',          'route' => 'dues.index',               'active' => ['dues.*'],                     'icon' => 'receipt',      'permission' => 53, 'feature' => 'cotisations'],
-                ['key' => 'personnel.expenses',    'label' => 'items.expenses',      'route' => 'expense.index',            'active' => ['expense.*'],                  'icon' => 'file-invoice', 'permission' => [77, 73, 74, 75], 'feature' => 'notes'],
-                ['key' => 'personnel.geolocation', 'label' => 'items.geolocation',   'route' => 'geolocation.members',      'active' => ['geolocation.members'],        'icon' => 'map-marker-alt', 'permission' => 76, 'feature' => 'geolocalize_enabled'],
+                ['key' => 'personnel.skills',      'label' => 'items.skills',        'route' => 'personnel.qualifications', 'active' => ['personnel.qualifications*'], 'icon' => 'certificate',  'permission' => 56],
+                ['key' => 'personnel.dues',        'label' => 'items.dues',          'route' => 'dues.index',               'active' => ['dues.*'],                     'icon' => 'receipt',      'permission' => 53],
+                ['key' => 'personnel.expenses',    'label' => 'items.expenses',      'route' => 'expense.index',            'active' => ['expense.*'],                  'icon' => 'file-invoice', 'permission' => [77, 73, 74, 75]],
+                ['key' => 'personnel.geolocation', 'label' => 'items.geolocation',   'route' => 'geolocation.members',      'active' => ['geolocation.members'],        'icon' => 'map-marker-alt', 'permission' => 76],
             ],
         ],
 
@@ -86,9 +106,9 @@ return [
             'icon' => 'truck',
             'owners' => ['logistique', 'chef', 'adjoint'],
             'items' => [
-                ['key' => 'logistics.vehicles',    'vocab' => 'vehicles',          'route' => 'vehicle.index',    'active' => ['vehicle.*'],    'icon' => 'truck',   'permission' => 42, 'feature' => 'vehicules'],
-                ['key' => 'logistics.equipment',   'label' => 'items.equipment',   'route' => 'equipment.index',  'active' => ['equipment.*'],  'icon' => 'toolbox', 'permission' => 42, 'feature' => 'materiel'],
-                ['key' => 'logistics.consumables', 'label' => 'items.consumables', 'route' => 'consumable.index', 'active' => ['consumable.*'], 'icon' => 'boxes',   'permission' => 42, 'feature' => 'consommables'],
+                ['key' => 'logistics.vehicles',    'vocab' => 'vehicles',          'route' => 'vehicle.index',    'active' => ['vehicle.*'],    'icon' => 'truck',   'permission' => 42],
+                ['key' => 'logistics.equipment',   'label' => 'items.equipment',   'route' => 'equipment.index',  'active' => ['equipment.*'],  'icon' => 'toolbox', 'permission' => 42],
+                ['key' => 'logistics.consumables', 'label' => 'items.consumables', 'route' => 'consumable.index', 'active' => ['consumable.*'], 'icon' => 'boxes',   'permission' => 42],
             ],
         ],
 
@@ -101,7 +121,7 @@ return [
             'items' => [
                 ['key' => 'comm.message',     'label' => 'items.message',     'route' => 'communication.compose',     'active' => ['communication.compose*'], 'icon' => 'paper-plane', 'permission' => 43],
                 ['key' => 'comm.alert',       'label' => 'items.alert',       'route' => 'communication.alert',       'active' => ['communication.alert*'],   'icon' => 'bell',        'permission' => 43],
-                ['key' => 'comm.chat',        'label' => 'items.chat',        'route' => 'chat.index',                'active' => ['chat.*'],                 'icon' => 'comments',    'permission' => 51, 'feature' => 'chat'],
+                ['key' => 'comm.chat',        'label' => 'items.chat',        'route' => 'chat.index',                'active' => ['chat.*'],                 'icon' => 'comments',    'permission' => 51],
                 ['key' => 'comm.news',        'label' => 'items.news',        'route' => 'news.index',                'active' => ['news.*', 'message.*'],     'icon' => 'newspaper',   'permission' => 44],
                 ['key' => 'comm.sms_history', 'label' => 'items.sms_history', 'route' => 'communication.sms-history', 'active' => ['communication.sms-history*'], 'icon' => 'sms',     'permission' => 23],
             ],
@@ -125,8 +145,8 @@ return [
             'icon' => 'user-circle',
             'owners' => ['secretariat', 'chef'],
             'items' => [
-                ['key' => 'companies.list',     'label' => 'items.clients',  'route' => 'company.index',          'active' => ['company.*'],          'icon' => 'building',   'permission' => 29, 'feature' => 'client'],
-                ['key' => 'companies.billable', 'label' => 'items.billable', 'route' => 'billable-element.index', 'active' => ['billable-element.*'], 'icon' => 'file-invoice-dollar', 'permission' => 29, 'feature' => 'client'],
+                ['key' => 'companies.list',     'label' => 'items.clients',  'route' => 'company.index',          'active' => ['company.*'],          'icon' => 'building',   'permission' => 29],
+                ['key' => 'companies.billable', 'label' => 'items.billable', 'route' => 'billable-element.index', 'active' => ['billable-element.*'], 'icon' => 'file-invoice-dollar', 'permission' => 29],
             ],
         ],
 
@@ -138,8 +158,8 @@ return [
             'owners' => ['chef', 'secretariat'],
             'items' => [
                 ['key' => 'org.sections',  'vocab' => 'sections',       'route' => 'organization.sections',  'active' => ['organization.sections*', 'organization.section*'], 'icon' => 'building',        'permission' => 52],
-                ['key' => 'org.org-chart', 'label' => 'items.org_chart', 'route' => 'organization.org-chart', 'active' => ['organization.org-chart*'],                       'icon' => 'project-diagram', 'permission' => 52, 'feature' => 'multi_site'],
-                ['key' => 'org.map',       'label' => 'items.map',       'route' => 'organization.map',       'active' => ['organization.map*'],                             'icon' => 'map',             'permission' => 27, 'feature' => 'carte'],
+                ['key' => 'org.org-chart', 'label' => 'items.org_chart', 'route' => 'organization.org-chart', 'active' => ['organization.org-chart*'],                       'icon' => 'project-diagram', 'permission' => 52],
+                ['key' => 'org.map',       'label' => 'items.map',       'route' => 'organization.map',       'active' => ['organization.map*'],                             'icon' => 'map',             'permission' => 27],
             ],
         ],
 

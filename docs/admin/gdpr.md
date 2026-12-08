@@ -24,7 +24,7 @@ the application stores.
 | --- | --- |
 | Access / portability | *Mon compte ▸ Charte* ▸ **Télécharger mes données** (JSON); for a request received by the organisation: member page ▸ export button (permission 2) |
 | Erasure | Member page of a **former** member ▸ **Anonymiser** (permission 2 in the member's section). Identity, contact details, emergency contact, photo, bank details, custom fields, attached files, map position and login are erased; participations, competences, dues and statistics are kept anonymously. Irreversible. |
-| Retention | Administration ▸ Configuration ▸ Technique: *anonymiser les anciens membres après (années)* (counted from the end date) and *effacer l'identité des victimes après (années)*. `php artisan gdpr:purge` runs monthly (1st, 03:20); 0 disables each period. |
+| Retention | Administration ▸ Configuration ▸ Technique: *anonymiser les anciens membres après (années)* (counted from the end date) and *effacer l'identité des victimes après (années)*. `php artisan ob:gdpr:purge` runs monthly (1st, 03:20); 0 disables each period. |
 | Consent | Charter and GDPR notice acceptance (date stored per member, Sécurité ▸ Charte). |
 | Access logging | Opening another member's record, exporting data and anonymising are written to the activity log (`personnel.viewed`, `personnel.data_exported`, `personnel.anonymised`). |
 

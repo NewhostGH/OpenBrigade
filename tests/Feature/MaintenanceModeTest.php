@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 use App\Models\User;
 use App\Services\GeneralSettingService;
 use App\Services\NavigationService;
@@ -73,11 +91,10 @@ test('legacy br tags in the maintenance text are not rendered as markup', functi
 test('administrators bypass maintenance mode', function () {
     maintEnabled();
 
-    // Dashboard needs a DB; any admin page proves the pass-through. Use the
-    // legacy bridge redirect route which needs none.
+    // The dashboard needs a database: the site root's redirect proves the pass-through.
     $this->actingAs(maintFakeUser(admin: true))
-        ->get('/legacy/configuration.php')
-        ->assertRedirect(route('admin.settings'));
+        ->get('/')
+        ->assertRedirect(route('dashboard'));
 });
 
 test('non-admins can still log out during maintenance', function () {
@@ -99,6 +116,6 @@ test('guests see the login page with the maintenance notice', function () {
 test('everything passes through when maintenance mode is off', function () {
     // TestCase's default GeneralSettingService mock has the mode disabled.
     $this->actingAs(maintFakeUser(admin: false))
-        ->get('/legacy/configuration.php')
-        ->assertRedirect(route('admin.settings'));
+        ->get('/')
+        ->assertRedirect(route('dashboard'));
 });

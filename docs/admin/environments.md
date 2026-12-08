@@ -7,7 +7,7 @@ differs, and where secrets live. Deploying to them: [release-runbook.md](release
 
 | Environment    | Purpose                                      | Start from          | `APP_ENV`     | Compose profile |
 | -------------- | -------------------------------------------- | ------------------- | ------------- | --------------- |
-| **local**      | Development on a laptop or devcontainer      | `.env.example.dev`  | `development` | `dev`           |
+| **local**      | Development on a laptop                      | `.env.example.dev`  | `development` | `dev`           |
 | **staging**    | Acceptance testing (UAT) of the next release | `.env.example.prod` | `staging`     | `full`          |
 | **production** | The live instance                            | `.env.example.prod` | `production`  | `full`          |
 

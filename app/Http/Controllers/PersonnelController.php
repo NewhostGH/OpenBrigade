@@ -1,6 +1,22 @@
 <?php
 
-// project: OpenBrigade
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
 
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -464,7 +480,7 @@ class PersonnelController extends Controller
     public function qualifications(Request $request, QualificationList $list): View
     {
         $items = $this->buildQualificationsQuery($request, $list)->paginate($this->perPage($request))->withQueryString();
-        // Row key for the mass actions (D2.10): member and competence.
+        // Row key for the mass actions: member and competence.
         $items->getCollection()->each(fn ($q) => $q->QKEY = $q->P_ID.':'.$q->PS_ID);
 
         return view('personnel.qualifications', [
@@ -576,9 +592,7 @@ class PersonnelController extends Controller
             'Expires' => '0',
         ];
 
-        // Profile pictures live only in private storage (see the security
-        // rename to profile_pictures + MigrateStorage). Anything not found
-        // there falls back to the inline default avatar below.
+        // Profile pictures live in private storage; a missing one shows the default avatar below.
         if ($filename !== '') {
             $path = storage_path('app/private/profile_pictures/'.basename($filename));
             if (File::exists($path)) {

@@ -71,7 +71,6 @@ storage/framework
 storage/public
 storage/logs
 public/images/user-specific
-archive/legacy_app/user-data/
 storage/app/private
 storage/app/public/theme
 storage/app/photos

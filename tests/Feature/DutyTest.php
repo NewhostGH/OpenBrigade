@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 use App\Http\Controllers\DutyController;
 use App\Models\User;
 use App\Services\NavigationService;
@@ -88,18 +106,6 @@ test('the on-call export routes are registered', function () {
 });
 
 // ── Legacy bridge redirects ──────────────────────────────────────────────────
-
-test('legacy tableau_garde.php redirects to the duty roster', function () {
-    $this->actingAs(gardeFakeUser())
-        ->get('/legacy/tableau_garde.php')
-        ->assertRedirect(route('duty.roster'));
-});
-
-test('legacy feuille_garde.php redirects to garde.index', function () {
-    $this->actingAs(gardeFakeUser())
-        ->get('/legacy/feuille_garde.php')
-        ->assertRedirect(route('duty.index'));
-});
 
 // ── Duty index (stubbed controller) ─────────────────────────────────────────
 

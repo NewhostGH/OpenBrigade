@@ -7,8 +7,7 @@ The lint tests in `tests/Lint/` enforce the most mechanical rules in CI.
 Run `composer test` before pushing.
 
 Companion docs: [architecture.md](architecture.md) (where things live),
-[development.md](development.md) (how to run it), [TODO.md](../../.github/TODO.md)
-(migration tracker).
+[development.md](development.md) (how to run it).
 
 ---
 
@@ -186,33 +185,11 @@ Route `list-search.bulk` (`POST /lists/{list}/bulk`, ids: numbers, short codes o
 Operator labels: `lang/fr/list_search.php`. Field names in criteria and « Colonnes »: `lang/fr/list_fields.php`
 (list key → field key → full name; table headers keep their short `label`).
 
-## 7. The legacy app is closed
+## 7. eBrigade URLs
 
-Screens never link to the legacy app. Old legacy URLs reach only the bridge
-(`routes/web_legacy_bridge.php`), which redirects them to the native page until it is
-removed at the cutover.
-
-### Quick reference: legacy URL → native route
-
-| Legacy URL                                | Native route                                                    |
-| ----------------------------------------- | --------------------------------------------------------------- |
-| `evenement_display.php?evenement={code}`  | `route('event.show', $code)`                                    |
-| `evenement_choice.php`                    | `route('event.index')`                                          |
-| `personnel.php`                           | `route('personnel.index')`                                      |
-| `upd_personnel.php?pompier={id}`          | `route('personnel.show', $id)` / `route('personnel.edit', $id)` |
-| `upd_personnel.php?tab=2` (formations)    | `route('personnel.qualifications', $id)`                        |
-| `vehicule.php`                            | `route('vehicle.index')`                                        |
-| `consommable.php`                         | `route('consumable.index')`                                     |
-| `remplacements.php`                       | `route('replacement.index')`                                    |
-| `tableau_garde.php`                       | `route('duty.index')`                                           |
-| `message.php`                             | `route('news.index')`                                        |
-| `documents.php`                           | `route('document.index')`                                       |
-| `upd_document.php` / `save_documents.php` | `route('document.index')` (upload/edit modals)                  |
-| `showfile.php` (library doc)              | `route('document.download', $id)`                               |
-| `bilans.php`                              | `route('statistics.index')`                                     |
-
-The complete legacy-file → new-implementation map is in
-[legacy-mapping.md](legacy-mapping.md).
+The app holds no eBrigade code. eBrigade's entry points `/index.php` and `/login.php`
+open the login page (`ebrigade.*` routes in `routes/web.php`, so bookmarks keep working);
+every other eBrigade URL is a 404. Moving a site: [database-migration.md](../admin/database-migration.md).
 
 ---
 
@@ -496,8 +473,8 @@ path only: `App\Services\FeatureService` (the `ob_feature` registry), never a ra
 
 ```php
 app(FeatureService::class)->isEnabled('vehicules');     // read a flag
-->middleware('feature:vehicules')                        // RequireFeature gate (404 when off)
-'feature' => 'vehicules'                                 // nav hook (NavigationService hides it)
+'vehicules' => ['vehicle.*', …]                          // config/features.php: routes 404 and leave the menu when off
+['feature:vehicules']                                    // a tab (routes/redirects.php) or dialog of a shared page
 ```
 
 Toggle flags only via `FeatureService::setEnabled()` (it keeps the legacy
@@ -625,8 +602,8 @@ list is `config/urls.php`: add a word only when it is plain English.
 
 **Redirects.** None, except `routes/redirects.php`: the site root `/`, and a bare tabbed page to
 its default tab (`App\Http\Middleware\DefaultTab`, which keeps the flash message; `'default' => null` when the bare URL is a
-view of its own, the activity desk). A moved URL is deleted, never redirected; old eBrigade
-`.php` addresses keep `routes/web_legacy_bridge.php` (routes named `legacy_bridge.*`).
+view of its own, the activity desk). A moved URL is deleted, never redirected; of the eBrigade
+addresses only `/index.php` and `/login.php` remain (§7).
 
 **Tabs.** Every tabbed page is listed in `routes/redirects.php` with its keys; an unknown key is a
 404. A tab handled by its own controller action is `key => [Controller::class, 'method', [middleware]]`
@@ -700,6 +677,4 @@ carries a domain prefix (`photo.album`, not bare); the standard verb set
 - [architecture.md](architecture.md): directory structure and layer responsibilities
 - [brand-identity.md](brand-identity.md): user-facing copy, colors, icons, images
 - [development.md](development.md): running the app, assets, tooling
-- [legacy-mapping.md](legacy-mapping.md): full legacy → Laravel file map
-- [TODO.md](../../.github/TODO.md): migration strategy and per-menu tracker
 - [CONTRIBUTING.md](../../.github/CONTRIBUTING.md): branching, commits, PR process

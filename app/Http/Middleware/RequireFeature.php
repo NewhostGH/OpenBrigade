@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 namespace App\Http\Middleware;
 
 use App\Services\FeatureService;
@@ -8,13 +26,9 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Gates a route behind a feature/module flag (the `ob_feature` registry).
- *
- * Usage in routes:
- *   Route::get(...)->middleware('feature:vehicules');
- *
- * A disabled feature responds 404 so the screen behaves as if it does not
- * exist. Unknown keys are treated as enabled (see FeatureService::isEnabled).
+ * Gates a tab or a dialog behind a feature (`feature:<key>` in routes/redirects.php or a
+ * form modal). Whole routes are gated from config/features.php by GateFeatureRoutes.
+ * A disabled feature answers 404; unknown keys count as enabled.
  */
 class RequireFeature
 {

@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 use App\Models\User;
 use App\Services\NavigationService;
 use App\Services\SectionScopeService;
@@ -52,7 +70,7 @@ function smsFixtureRow(): object
 function smsStubServices(): void
 {
     if (! Schema::hasTable('ob_list_columns')) {
-        (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+        (include database_path('migrations/6.0.0/2026_11_08_000100_create_list_search_tables.php'))->up();
     }
     $scope = Mockery::mock(SectionScopeService::class);
     $scope->shouldReceive('sectionFilter')->andReturn(null);
@@ -90,12 +108,6 @@ test('the SMS history route is registered', function () {
 });
 
 // ── Legacy bridge redirect ─────────────────────────────────────────────────────
-
-test('legacy histo_sms.php redirects to the native SMS history', function () {
-    $this->actingAs(smsFakeUser())
-        ->get('/legacy/histo_sms.php')
-        ->assertRedirect(route('communication.sms-history'));
-});
 
 // ── Rendering (service stubbed) ────────────────────────────────────────────────
 

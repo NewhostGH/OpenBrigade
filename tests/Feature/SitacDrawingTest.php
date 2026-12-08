@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 use App\Models\SitacFeature;
 use App\Models\SitacSnapshot;
 use App\Models\User;
@@ -23,7 +41,7 @@ beforeEach(function () {
     Schema::create('evenement_equipe', fn ($t) => [$t->integer('E_CODE'), $t->integer('EE_ID'), $t->string('EE_NAME'), $t->integer('EE_ORDER')->default(0), $t->string('EE_ADDRESS')->nullable(), $t->integer('IS_ID')->default(1)]);
     Schema::create('intervention_status', fn ($t) => [$t->integer('IS_ID')->primary(), $t->string('IS_DESCRIPTION'), $t->string('IS_COLOR')]);
     Schema::create('evenement_log', fn ($t) => [$t->integer('EL_ID')->primary(), $t->integer('E_CODE'), $t->string('TEL_CODE'), $t->string('EL_TITLE')->nullable(), $t->string('EL_ADDRESS')->nullable(), $t->dateTime('EL_DEBUT'), $t->dateTime('EL_FIN')->nullable()]);
-    (include database_path('migrations/2026_11_14_000200_create_sitac_tables.php'))->up();
+    (include database_path('migrations/6.0.0/2026_11_14_000200_create_sitac_tables.php'))->up();
     DB::table('type_evenement')->insert(['TE_CODE' => 'DPS', 'TE_MAP' => 1]);
     DB::table('evenement')->insert(['E_CODE' => 1, 'TE_CODE' => 'DPS', 'S_ID' => 30]);
     DB::table('evenement_equipe')->insert(['E_CODE' => 1, 'EE_ID' => 1, 'EE_NAME' => 'Alpha']);

@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 use App\Models\User;
 use App\Services\AttachmentService;
 use App\Services\UploadSecurityService;
@@ -117,8 +135,4 @@ test('the owner of a document is found from its legacy column; library documents
 
     expect($service->owner((object) ['P_ID' => ATT_MEMBER, 'V_ID' => 0, 'M_ID' => 0, 'E_CODE' => 0]))->toBe(['personnel', ATT_MEMBER])
         ->and($service->owner((object) ['P_ID' => 0, 'V_ID' => 0, 'M_ID' => 0, 'E_CODE' => 0, 'DF_ID' => 3]))->toBe([null, 0]);
-});
-
-test('attachment legacy showfile links need a login', function () {
-    $this->get('/legacy/showfile.php?vehicule=1&file=x.pdf')->assertRedirect('/login');
 });

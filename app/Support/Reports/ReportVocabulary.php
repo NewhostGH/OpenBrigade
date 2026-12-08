@@ -1,6 +1,22 @@
 <?php
 
-// project: OpenBrigade
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
 
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -18,7 +34,7 @@
 namespace App\Support\Reports;
 
 /**
- * What the report builder lets a user say (H8): the calculations of a field and the
+ * What the report builder lets a user say: the calculations of a field and the
  * operators of a filter, by column type. Codes only; the French words are the keys
  * `reports.agg.*` and `reports.op.*`. Nothing here ever reaches SQL as text: the service
  * maps each code to a fixed expression.

@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/images/logo-dark.svg">
+    <img src="public/images/logo.svg" alt="OpenBrigade" width="160">
+  </picture>
+</p>
+
 # OpenBrigade
 
 **OpenBrigade** is a free, open-source fork of eBrigade, based on the last available open-source release (5.3.2). It is a web application for managing volunteer emergency-response organizations (fire brigades, rescue teams, associations, etc.).
@@ -34,7 +41,7 @@ Open `http://localhost:8080` and follow the setup wizard. Frontend assets are
 built with Vite during the Docker image build (no CDN). For local (non-Docker)
 builds: `npm install && npm run build`.
 
-See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for full setup (incl. VS Code Dev Container).
+See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for full setup.
 
 Documentation:
 
@@ -42,17 +49,13 @@ Documentation:
 - [Developer setup](docs/dev/development.md): environment, database, auth, assets, tooling
 - [Database Migration Guide](docs/admin/database-migration.md): schema, migrations, parity
 
-### Data migration validation
+### Moving from eBrigade
 
 ```bash
-php artisan legacy:migration:validate                                    # checks legacy tables exist + row counts
-php artisan legacy:migration:validate --strict                           # compare against a live legacy DB (needs LEGACY_DB_* in .env)
-php artisan legacy:migration:validate --table=personnel --table=evenement  # scope to specific tables
+php artisan ob:legacy:import ebrigade.sql --files=/path/to/ebrigade
 ```
 
-Reads `database/migrations/legacy/reference.sql`. For `--strict`, set
-`LEGACY_DB_HOST`, `LEGACY_DB_PORT`, `LEGACY_DB_DATABASE`, `LEGACY_DB_USERNAME`,
-`LEGACY_DB_PASSWORD` in `.env`.
+See the [Database Migration Guide](docs/admin/database-migration.md#moving-an-ebrigade-site-to-openbrigade).
 
 ---
 
@@ -72,4 +75,6 @@ GNU General Public License v2.0 or later. See [LICENSE](LICENSE) for details ([v
 ## Credits
 
 Originally developed as **eBrigade** by Nicolas MARCHE (eBrigade Technologies), Copyright © 2004-2021.  
-See [README-eBrigade 5.3.2.txt](archive/legacy_app/README-eBrigade%205.3.2.txt) for the original release notes.
+See [the eBrigade release notes](docs/legal/ebrigade-5.3.2-readme.txt).
+
+The logo is CC BY-SA 4.0, built from a fleur-de-lys by Bluebear2 and a sword by Archimatth (Wikimedia Commons): see [docs/legal/logo.md](docs/legal/logo.md).

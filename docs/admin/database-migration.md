@@ -1,125 +1,125 @@
 # Database and migrations (admin guide)
 
-Schema creation, evolution and validation against legacy eBrigade. Dev setup:
-[../dev/development.md](../dev/development.md).
+How the schema is built and upgraded, and how to move an eBrigade site to OpenBrigade. Dev
+setup: [../dev/development.md](../dev/development.md).
 
 ---
 
-## How the schema is owned
+## One migration per release
 
-Schema is owned **entirely by Laravel migrations** under `database/migrations/`
-(no PHP setup wizard, no manual SQL import).
+Each release has **one** migration, named after it:
+`database/migrations/<date>_openbrigade_<x>_<y>_<z>.php`. Its steps live in
+`database/migrations/<x>.<y>.<z>/` and run in file-name order. Laravel only sees the release
+file, so `migrate:status` shows one line per release.
 
-1. **Baseline**: `2026_05_06_..._migrate_legacy_5_5_to_openbrigade_6_0_0.php`
-   imports the full legacy eBrigade 5.5 schema as the 6.0.0 starting point.
-2. **Forward-only changes**: every later migration is additive. Migrations are
-   never edited after they ship; corrections are new migrations.
+| Release | Migration                               | Steps                                 |
+| ------- | --------------------------------------- | ------------------------------------- |
+| 6.0.0   | `2026_11_19_000000_openbrigade_6_0_0`   | `database/migrations/6.0.0/` (83)     |
+
+Rules:
+
+- The release migration ends with `ReleaseVersion::stamp('<x.y.z>')`
+  ([versioning.md](../dev/versioning.md)).
+- While a release is in development, add a step file to its folder and rebuild your database
+  (`php artisan migrate:fresh --seed`): a database that already ran the release migration does
+  not see new steps.
+- Once the release is tagged, its folder is frozen. Changes go into the next release's folder.
+- Steps never assume an empty database: they must also run on imported eBrigade data
+  (`config('database.legacy_import')` is `true` during an import, for steps that only make sense
+  on a new install, such as seeded catalogues).
+
+### What 6.0.0 does
+
+On an empty database, the first step builds the eBrigade 5.5 schema from
+`database/migrations/legacy/reference.sql`. On an imported eBrigade 5.5 database it skips that
+step and upgrades the data in place. An older eBrigade is refused: upgrade it to 5.5 with
+eBrigade first.
+
+The steps run in eBrigade's SQL mode (`NO_ENGINE_SUBSTITUTION`), so legacy rows convert as
+they are. Then the release migration:
+
+| Change                          | Effect on eBrigade data                                                                                      |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Character set                   | Every table becomes `utf8mb4`. Text is kept byte for byte, including built-in rows the eBrigade installer stored double-encoded (« accÃ¨s interdit »): fix those in the reference screens. |
+| Zero dates                      | `0000-00-00` becomes `NULL` in nullable date columns. NOT NULL columns keep it.                                |
+| Groups and rights               | The admin group becomes Admin, the public and external groups become Guest. Rights are rebuilt in `ob_*` tables. |
+| Assignments, features, logs     | Copied to `ob_personnel_*`, `ob_feature` and `ob_log_entry`.                                                   |
+| Letterheads, badges, diplomas   | Section letterheads, badge backgrounds and diploma layouts become document models (`ob_document_model`).       |
+| Settings                        | New settings are added. The site name and URL take `APP_NAME` / `APP_URL`.                                    |
+| `section_flat`                  | Removed (OpenBrigade walks the section tree).                                                                  |
+| Grades                          | An imported site keeps its own grades. New installs get the grade ladders.                                      |
 
 ### Table naming
 
 | Kind                              | Rule                         | Example                                            |
 | --------------------------------- | ---------------------------- | -------------------------------------------------- |
-| Legacy tables (from the baseline) | Keep original eBrigade names | `pompier`, `configuration`, `personnel_cotisation` |
+| Legacy tables (from eBrigade 5.5) | Keep original eBrigade names | `pompier`, `configuration`, `personnel_cotisation` |
 | Native OpenBrigade tables         | Prefixed `ob_`               | `ob_backup_settings`, `ob_user_shortcuts`          |
 
-The `ob_` prefix makes it immediately clear which tables are inherited vs. native. See
-[../dev/conventions.md](../dev/conventions.md) §2.
+See [../dev/conventions.md](../dev/conventions.md) §2.
 
 ---
 
 ## Running migrations
 
-Local (project root):
-
 ```bash
-php artisan migrate            # apply pending migrations
-php artisan migrate:status     # list applied / pending
-php artisan migrate --seed     # migrate, then seed development data
-php artisan migrate:rollback   # roll back the last batch
-php artisan migrate:fresh --seed   # DROP all tables and rebuild (DESTRUCTIVE)
+php artisan migrate            # apply pending release migrations
+php artisan migrate:status     # one line per release
+php artisan migrate:fresh --seed   # DROP everything and rebuild (DESTRUCTIVE, dev only)
 ```
 
-Docker: prefix each command with `docker compose exec app`, e.g.:
+Docker runs `migrate` when the `app` container starts (`AUTO_RUN_MIGRATIONS=1`). By hand:
+`docker compose exec app php artisan migrate`.
 
-```bash
-docker compose exec app php artisan migrate --seed
-```
-
-> `migrate:fresh` and `migrate:rollback` are destructive. Take a backup first
-> (see [backup-and-restore.md](backup-and-restore.md)).
-
-**First run**: `.env` configured → `migrate` → `migrate:status` (confirm
-applied) → `legacy:migration:validate` (confirm baseline tables exist).
+> Production never rolls back: restore the backup instead
+> ([backup-and-restore.md](backup-and-restore.md)).
 
 ---
 
-## Legacy parity validation
+## Moving an eBrigade site to OpenBrigade
 
-`legacy:migration:validate` (in `routes/console.php`) reads
-`database/migrations/legacy/reference.sql`, checks each legacy table exists,
-and reports row counts.
+1. In eBrigade, upgrade to **5.5** if needed, then dump the database:
+   `mysqldump --single-transaction ebrigade > ebrigade.sql`.
+2. Copy the eBrigade folder that holds `user-data/` and `images/user-specific/` to the
+   OpenBrigade server (only these two folders are read).
+3. Point OpenBrigade's `.env` at a **new, empty** database.
+4. Run the import:
 
-```bash
-php artisan legacy:migration:validate
-```
+   ```bash
+   php artisan ob:legacy:import ebrigade.sql --files=/path/to/ebrigade
+   ```
 
-### Options
+   It loads the dump, copies the files, runs the 6.0.0 migration and prints the row count of
+   every table before and after. It stops with an error when a table lost rows; then drop the
+   database, fix the cause and run it again. `--force` skips the confirmation.
+5. Set a password for an administrator: `php artisan ob:user:reset-password <login>`.
+6. Optional: group the main courante into day logs (one per section and day):
+   `php artisan ob:main-courante:group --dry-run`, then without `--dry-run`. `--rollback`
+   undoes it.
 
-| Option           | Effect                                                           |
-| ---------------- | ---------------------------------------------------------------- |
-| `--table=<name>` | Validate only the named table(s); repeatable                     |
-| `--strict`       | Also fail on row-count mismatches against a live legacy database |
+### Where the files go
 
-```bash
-# Validate specific tables only
-php artisan legacy:migration:validate --table=pompier --table=evenement
+| eBrigade                                         | OpenBrigade (`storage/app/…`)                           |
+| ------------------------------------------------ | ------------------------------------------------------- |
+| `user-data/files_personnel/<member>/`            | `private/attachments/personnel/<member>/`               |
+| `user-data/files/<activity>/`, `files_interventions/<log>/` | `private/attachments/evenement/<activity>/`  |
+| `user-data/files_vehicule/`, `files_materiel/`, `files_victime/` | `private/attachments/{vehicule,materiel,victime}/<id>/` |
+| `user-data/files_note/<note>/`                   | `private/notes/<note>/`                                 |
+| `user-data/files_section/<section>[/<folder>]/`  | `private/documents/<section>[/<folder>]/`               |
+| `user-data/files_message/<message>/`             | `private/messages/<message>/`                           |
+| `user-data/charte/`                              | `private/charte/`                                       |
+| `user-data/diplomes/<code>.jpg`, `diplome.jpg`   | diploma model backgrounds                               |
+| `images/user-specific/trombi/`                   | `private/profile_pictures/`                             |
+| `images/user-specific/` letterhead, badge, signature | section document models, `private/sections/<id>/images/` |
+| `images/user-specific/` grade icons              | `public/grades/` (the grade's icon path is rewritten)   |
+| other files in `images/user-specific/`           | Documents library of the organisation, folder « Import eBrigade » |
 
-# Strict row-count parity against a live legacy DB
-php artisan legacy:migration:validate --strict
-```
-
-### Strict mode: legacy source connection
-
-`--strict` compares row counts against a **live legacy database**. Configure
-the optional `legacy` connection in `.env`:
-
-```env
-LEGACY_DB_HOST=legacy-db-host
-LEGACY_DB_PORT=3306
-LEGACY_DB_DATABASE=ebrigade_legacy
-LEGACY_DB_USERNAME=legacy_user
-LEGACY_DB_PASSWORD=legacy_password
-```
-
-Without these variables, run the command without `--strict` for an existence-only
-check.
-
----
-
-## Migrating from an existing eBrigade installation
-
-To move a production eBrigade 5.x database into OpenBrigade:
-
-1. **Back up** the legacy database (`mysqldump`).
-2. Point `.env` at a **fresh, empty** database, run `php artisan migrate`
-   (builds the schema from the baseline).
-3. Import legacy data into the matching tables (baseline preserves legacy
-   table/column names, so a straight load works for shared tables).
-4. Set `LEGACY_DB_*` to the old database and run
-   `php artisan legacy:migration:validate --strict` to confirm row-count parity.
-5. Reset an admin password ([../dev/development.md](../dev/development.md) §3)
-   and verify login.
-6. Group the main courante into day logs (one MC activity per section and day):
-   `php artisan ob:main-courante:group --dry-run` shows the moves and counts,
-   then run it without `--dry-run`. Entries with engaged teams or victims stay
-   in their activity. `--rollback` puts every moved entry back and removes the
-   day logs the command opened (moves are kept in `ob_mc_regroup`).
+Files a row names but the disk does not have are listed as « missing on disk ».
 
 ---
 
 ## See also
 
-- [backup-and-restore.md](backup-and-restore.md): taking and restoring backups
-- [installation.md](installation.md): deploying OpenBrigade
-- [../dev/development.md](../dev/development.md): local setup, seeding, auth
-- [../dev/architecture.md](../dev/architecture.md): `database/` layout
+- [backup-and-restore.md](backup-and-restore.md): backups and restores
+- [release-runbook.md](release-runbook.md): shipping a release
+- [../dev/versioning.md](../dev/versioning.md): version numbers and the release migration

@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 return [
     // First-run wizard
     'wizard_title' => 'Configuration initiale',
@@ -65,5 +83,5 @@ return [
     'postal_import' => 'Importer les codes postaux pour l\'aide à la saisie des adresses',
     'postal_countries' => 'Pays des codes postaux',
     'postal_countries_placeholder' => 'FR, BE, CH',
-    'postal_help' => 'Codes pays à deux lettres (ex. FR, BE). La liste GeoNames est téléchargée en arrière-plan ; vous pourrez aussi l\'importer plus tard (php artisan postal-codes:import FR).',
+    'postal_help' => 'Codes pays à deux lettres (ex. FR, BE). La liste GeoNames est téléchargée en arrière-plan ; vous pourrez aussi l\'importer plus tard (php artisan ob:postal-codes:import FR).',
 ];

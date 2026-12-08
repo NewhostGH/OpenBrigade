@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 use App\Http\Controllers\ExpenseTypeController;
 use App\Models\User;
 use App\Services\ExpenseNoteService;
@@ -112,14 +130,14 @@ beforeEach(function () {
     $mailer = Mockery::mock(NotificationService::class);
     $mailer->shouldReceive('isMailAllowed')->andReturn(true);
     app()->instance(NotificationService::class, $mailer);
-    (require database_path('migrations/2026_10_31_000300_create_notification_engine_tables.php'))->up();
+    (require database_path('migrations/6.0.0/2026_10_31_000300_create_notification_engine_tables.php'))->up();
     // TestCase mocks every general setting to '0'; read this test's configuration table instead.
     app()->instance(GeneralSettingService::class, new GeneralSettingService);
     Bus::fake();
 });
 
 afterEach(function () {
-    (require database_path('migrations/2026_10_31_000300_create_notification_engine_tables.php'))->down();
+    (require database_path('migrations/6.0.0/2026_10_31_000300_create_notification_engine_tables.php'))->down();
     foreach (['note_de_frais', 'note_de_frais_detail', 'note_de_frais_type_frais', 'note_de_frais_type_statut', 'note_de_frais_type_motif',
         'pompier', 'section', 'configuration', 'evenement', 'ob_personnel_section', 'ob_user_assignment', 'notification_block'] as $table) {
         Schema::dropIfExists($table);

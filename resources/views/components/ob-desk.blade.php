@@ -1,5 +1,22 @@
 {{--
-    ob-desk: the activity seen from above (D8). An oak desk with every document
+    OpenBrigade
+    Copyright (C) 2026 Maximilian NEU
+
+    This program is free software; you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation; either version 2 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program; if not, see <https://www.gnu.org/licenses/>.
+--}}
+{{--
+    ob-desk: the activity seen from above. An oak desk with every document
     scattered over it; a click lifts one on top, full size (« sur le dessus »),
     Esc or « Remettre sur le bureau » puts it back. The desk keeps its shape
     and scales as one picture; it can go full screen. Behaviour in ob-desk.js.

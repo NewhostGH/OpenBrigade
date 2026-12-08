@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 namespace App\Services\ListSearch\Lists;
 
 use App\Models\User;
@@ -46,7 +64,7 @@ class ConsumableList implements HasBulkActions, ListDefinition
             new ListField('lieu', 'c.C_LIEU_STOCKAGE', 'consumable.col_place'),
             new ListField('peremption', 'c.C_DATE_PEREMPTION', 'consumable.col_expiry', ListField::DATE),
             new ListField('statut', 'alert_level', 'consumable.col_status', searchable: false),
-            // Former « Alertes seulement » switch (D2.7): expiring within 90 days or under the minimum.
+            // Former « Alertes seulement » switch: expiring within 90 days or under the minimum.
             ListField::custom('alerte', 'consumable.field_alert', ListField::BOOL, [], function ($q, string $op, string $value): void {
                 $soon = now()->addDays(90)->toDateString();
                 $alert = fn ($w) => $w->where(fn ($d) => $d->whereNotNull('c.C_DATE_PEREMPTION')->where('c.C_DATE_PEREMPTION', '<=', $soon))

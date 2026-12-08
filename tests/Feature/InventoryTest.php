@@ -1,7 +1,26 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 use App\Http\Controllers\ConsumableController;
 use App\Http\Controllers\EquipmentController;
+use App\Http\Middleware\GateFeatureRoutes;
 use App\Http\Middleware\RequireFeature;
 use App\Models\User;
 use App\Services\NavigationService;
@@ -48,7 +67,7 @@ function inventaireFakeUser(): User
 function materielStubIndex(): void
 {
     if (! Schema::hasTable('ob_list_columns')) {
-        (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+        (include database_path('migrations/6.0.0/2026_11_08_000100_create_list_search_tables.php'))->up();
     }
     app()->bind(EquipmentController::class, function () {
         $ctrl = Mockery::mock(EquipmentController::class)->makePartial();
@@ -74,7 +93,7 @@ function materielStubIndex(): void
 function consommableStubIndex(): void
 {
     if (! Schema::hasTable('ob_list_columns')) {
-        (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+        (include database_path('migrations/6.0.0/2026_11_08_000100_create_list_search_tables.php'))->up();
     }
     app()->bind(ConsumableController::class, function () {
         $ctrl = Mockery::mock(ConsumableController::class)->makePartial();
@@ -96,19 +115,13 @@ function consommableStubIndex(): void
 
 beforeEach(function () {
     inventaireStubNav();
-    $this->withoutMiddleware([ValidateCsrfToken::class, RequireFeature::class]);
+    $this->withoutMiddleware([ValidateCsrfToken::class, RequireFeature::class, GateFeatureRoutes::class]);
 });
 
 // ── Matériels ────────────────────────────────────────────────────────────────
 
 test('unauthenticated users are redirected from /logistics/equipment to login', function () {
     $this->get('/logistics/equipment')->assertRedirect('/login');
-});
-
-test('legacy materiel.php redirects to equipment.index', function () {
-    $this->actingAs(inventaireFakeUser())
-        ->get('/legacy/materiel.php')
-        ->assertRedirect(route('equipment.index'));
 });
 
 test('authenticated users can access the materiel list', function () {
@@ -120,12 +133,6 @@ test('authenticated users can access the materiel list', function () {
 
 test('unauthenticated users are redirected from /logistics/consumables to login', function () {
     $this->get('/logistics/consumables')->assertRedirect('/login');
-});
-
-test('legacy consommable.php redirects to consumable.index', function () {
-    $this->actingAs(inventaireFakeUser())
-        ->get('/legacy/consommable.php')
-        ->assertRedirect(route('consumable.index'));
 });
 
 test('authenticated users can access the consommable list', function () {

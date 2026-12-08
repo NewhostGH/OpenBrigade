@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 namespace App\Services\ListSearch\Lists;
 
 use App\Models\User;
@@ -41,7 +59,7 @@ class DuesList implements HasBulkActions, HasDefaultCriteria, ListDefinition
                 : null,
             new ListField('entree', 'p.P_DATE_ENGAGEMENT', 'dues.col_entry', ListField::DATE),
             new ListField('fin', 'p.P_FIN', 'dues.col_exit', ListField::DATE),
-            // Former footer selects (D2.7): payment mode, paid, archived members.
+            // Former footer selects: payment mode, paid, archived members.
             new ListField('mode', 'p.TP_ID', 'dues.mode_label', ListField::ENUM,
                 DB::table('type_paiement')->orderBy('TP_DESCRIPTION')->pluck('TP_DESCRIPTION', 'TP_ID')->map(fn ($l) => (string) $l)->all(),
                 searchable: true),

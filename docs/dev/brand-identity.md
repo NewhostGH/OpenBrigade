@@ -84,6 +84,12 @@ download `fa-download`, print `fa-print`.
 ## 7. Images
 
 - Static images in `public/images/`. SVG for logos, icons, insignia; PNG/WebP for photos.
+- **Logo**: a roundel, a sword in front of a fleur-de-lys on an eight-pointed star (CC BY-SA 4.0,
+  credits in [../legal/logo.md](../legal/logo.md)). `images/logo.svg` (Transition) and
+  `images/logo-dark.svg` (Nuit). Show it as `<img class="ob-logo" src="{{ asset('images/logo.svg') }}">`:
+  the `--ob-logo` token swaps the file with the theme. Favicon: `public/favicon.svg`
+  (follows the device's dark mode), `favicon.ico`, `apple-touch-icon.png`, linked from
+  `layout/_theme.blade.php`.
 - Meaningful images get a short French `alt`; decorative ones `alt=""`. Never omit `alt`.
 - Avatars via `HasAvatar::getAvatarUrl()`. No hotlinking; external URLs go through `config/`.
 - Nothing above 500 KB in the repo.

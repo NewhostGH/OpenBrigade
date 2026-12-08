@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 use App\Jobs\SendQueuedMail;
 use App\Services\NotificationEngine;
 use App\Services\NotificationService;
@@ -58,7 +76,7 @@ beforeEach(function () {
     $mailer->shouldReceive('isMailAllowed')->andReturn(true)->byDefault();
     app()->instance(NotificationService::class, $mailer);
 
-    (require database_path('migrations/2026_10_31_000300_create_notification_engine_tables.php'))->up();
+    (require database_path('migrations/6.0.0/2026_10_31_000300_create_notification_engine_tables.php'))->up();
     DB::table('ob_notification')->delete();
     $templateId = DB::table('ob_notification_template')->insertGetId([
         'name' => 'Test', 'subject' => 'Bonjour ##destinataire.prenom##', 'body_html' => '<p>Salut ##destinataire.prenom## : ##x.valeur##</p>',
@@ -69,7 +87,7 @@ beforeEach(function () {
 });
 
 afterEach(function () {
-    (require database_path('migrations/2026_10_31_000300_create_notification_engine_tables.php'))->down();
+    (require database_path('migrations/6.0.0/2026_10_31_000300_create_notification_engine_tables.php'))->down();
     foreach (['section', 'pompier', 'ob_personnel_group', 'ob_user_assignment', 'notification_block'] as $table) {
         Schema::dropIfExists($table);
     }

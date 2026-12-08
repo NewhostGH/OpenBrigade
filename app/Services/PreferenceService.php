@@ -1,6 +1,22 @@
 <?php
 
-// project: OpenBrigade
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
 
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -41,7 +57,7 @@ class PreferenceService
     /** Sidebar folded to an icon rail on desktop: '1' or '0'. */
     public const SIDEBAR_RAIL = 18;
 
-    /** Lines per page set in Mes préférences ('' = none); wins over the last choice (D2.9). */
+    /** Lines per page set in Mes préférences ('' = none); wins over the last choice. */
     public const LIST_PER_PAGE = 19;
 
     /** Lines per page last chosen in any table footer, remembered for every table. */
@@ -134,7 +150,7 @@ class PreferenceService
 
     /**
      * Lines per page for a table: the preference when set, else the last
-     * footer choice, else $default (D2.9).
+     * footer choice, else $default.
      */
     public function listPerPage(int $personId, int $default): int
     {

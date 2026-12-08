@@ -55,7 +55,7 @@ archive over the project root (see Restore).
 prunes to the retention limit. Backups can be **downloaded** and **deleted**
 from the same page.
 
-**CLI:** `php artisan backup:now` does the same (run before every deploy by the
+**CLI:** `php artisan ob:backup:run` does the same (run before every deploy by the
 [release runbook](release-runbook.md)).
 
 ---
@@ -64,8 +64,8 @@ from the same page.
 
 1. **Settings** (`ob_backup_settings`, edited in the UI): `auto_enabled`, frequency
    (hourly / daily / weekly / monthly), time of day, `start_date`, retention.
-2. **Scheduler**: `routes/console.php` schedules `backup:run-scheduled`
-   `->everyMinute()`; `RunAutomaticBackup` checks whether it's due.
+2. **Scheduler**: `routes/console.php` schedules `ob:backup:run-scheduled`
+   `->everyMinute()`; `BackupRunScheduled` checks whether it's due.
 
 The Laravel scheduler must be running. Docker ships a **`scheduler`** service
 (`minimal`/`full`/`dev` profiles, `php artisan schedule:work`), no host cron
@@ -78,7 +78,7 @@ needed. Outside Docker, add a cron entry:
 You can trigger the due-check manually at any time:
 
 ```bash
-php artisan backup:run-scheduled
+php artisan ob:backup:run-scheduled
 ```
 
 ### Off-site mirror
@@ -89,13 +89,13 @@ failure is logged as a warning and never voids the local backup.
 
 ### Restore drill
 
-When `BACKUP_RESTORE_DRILL=true`, the scheduler runs `backup:restore-drill`
+When `BACKUP_RESTORE_DRILL=true`, the scheduler runs `ob:backup:restore-drill`
 weekly (Mondays 04:00): restores the **latest** backup into a scratch database
 (`drill_database`), asserts it loads, then drops it (never touching the live
 database). Logged to the observability log. Run it on demand:
 
 ```bash
-php artisan backup:restore-drill
+php artisan ob:backup:restore-drill
 ```
 
 > **DB privileges:** the drill needs the application DB user to hold

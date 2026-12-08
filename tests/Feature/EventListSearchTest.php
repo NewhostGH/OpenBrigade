@@ -1,5 +1,24 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
+use App\Http\Middleware\GateFeatureRoutes;
 use App\Http\Middleware\RequireFeature;
 use App\Models\User;
 use App\Services\FeatureService;
@@ -16,7 +35,7 @@ use Mockery\MockInterface;
  */
 
 beforeEach(function () {
-    (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+    (include database_path('migrations/6.0.0/2026_11_08_000100_create_list_search_tables.php'))->up();
     Schema::create('evenement', function ($t): void {
         $t->integer('E_CODE')->primary();
         $t->string('E_LIBELLE')->nullable();
@@ -82,7 +101,7 @@ beforeEach(function () {
     $user->shouldReceive('hasPermission')->andReturn(true);
     $user->shouldReceive('hasPermissionInSection')->andReturn(true);
     $this->actingAs($user);
-    $this->withoutMiddleware([ValidateCsrfToken::class, RequireFeature::class]);
+    $this->withoutMiddleware([ValidateCsrfToken::class, RequireFeature::class, GateFeatureRoutes::class]);
 });
 
 afterEach(function () {

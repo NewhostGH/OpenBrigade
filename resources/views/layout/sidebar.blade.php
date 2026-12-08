@@ -1,3 +1,20 @@
+{{--
+    OpenBrigade
+    Copyright (C) 2026 Maximilian NEU
+
+    This program is free software; you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation; either version 2 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program; if not, see <https://www.gnu.org/licenses/>.
+--}}
 {{-- Sidebar: fixed column from lg up (collapsible to a rail), offcanvas drawer below. --}}
 <div class="offcanvas-lg offcanvas-start ob-sidebar noprint" id="obSidebar" tabindex="-1" aria-label="{{ __('nav.main_menu') }}">
     <div class="offcanvas-header">
@@ -5,7 +22,7 @@
             @if (isset($appIdentity) && $appIdentity->logoUrl())
                 <img height="28" width="28" src="{{ $appIdentity->logoUrl() }}" alt="">
             @else
-                <img height="28" width="28" src="{{ asset('images/logo.png') }}" alt="">
+                <img class="ob-logo" height="28" width="28" src="{{ asset('images/logo.svg') }}" alt="">
             @endif
             <span>{{ isset($appIdentity) ? $appIdentity->shortName() : config('app.name') }}</span>
         </span>
@@ -16,7 +33,7 @@
             @if (isset($appIdentity) && $appIdentity->logoUrl())
                 <img height="28" width="28" src="{{ $appIdentity->logoUrl() }}" alt="">
             @else
-                <img height="28" width="28" src="{{ asset('images/logo.png') }}" alt="">
+                <img class="ob-logo" height="28" width="28" src="{{ asset('images/logo.svg') }}" alt="">
             @endif
             <span class="ob-side-label">{{ isset($appIdentity) ? $appIdentity->shortName() : config('app.name') }}</span>
         </a>

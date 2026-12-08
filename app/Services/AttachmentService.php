@@ -1,6 +1,22 @@
 <?php
 
-// project: OpenBrigade
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
 
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -33,18 +49,17 @@ use stdClass;
  * Rows live in the legacy `document` table (P_ID / V_ID / M_ID / E_CODE), with
  * a security level (`document_security.F_ID`: permission needed in the
  * record's section, 0 = public). Files are stored under
- * storage/app/private/attachments/{kind}/{id}; eBrigade's folders
- * (user-data/files_*) are read as a fallback, never written.
+ * storage/app/private/attachments/{kind}/{id}.
  */
 class AttachmentService
 {
     /** kind => document column, legacy folder, managing permissions */
     public const KINDS = [
-        'personnel' => ['column' => 'P_ID', 'legacy' => 'files_personnel', 'manage' => [2]],
-        'vehicule' => ['column' => 'V_ID', 'legacy' => 'files_vehicule', 'manage' => [17]],
-        'materiel' => ['column' => 'M_ID', 'legacy' => 'files_materiel', 'manage' => [70]],
-        'evenement' => ['column' => 'E_CODE', 'legacy' => 'files', 'manage' => [15, 47]],
-        'victime' => ['column' => 'VI_ID', 'legacy' => 'files_victime', 'manage' => [15]],
+        'personnel' => ['column' => 'P_ID', 'manage' => [2]],
+        'vehicule' => ['column' => 'V_ID', 'manage' => [17]],
+        'materiel' => ['column' => 'M_ID', 'manage' => [70]],
+        'evenement' => ['column' => 'E_CODE', 'manage' => [15, 47]],
+        'victime' => ['column' => 'VI_ID', 'manage' => [15]],
     ];
 
     public const EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'heic', 'doc', 'docx', 'xls', 'xlsx', 'odt', 'ods', 'txt', 'csv', 'zip'];
@@ -196,7 +211,7 @@ class AttachmentService
         Audit::activity('attachment.deleted', ['document' => (int) $doc->D_ID, 'name' => $doc->D_NAME]);
     }
 
-    /** Where the file is: the native folder, else eBrigade's, else null. */
+    /** Where the file is, or null when it is missing. */
     public function path(stdClass $doc): ?string
     {
         [$kind, $id] = $this->owner($doc);
@@ -204,13 +219,9 @@ class AttachmentService
             return null;
         }
         $name = basename((string) $doc->D_NAME);
-        foreach ([$this->dir($kind, $id), base_path(config('legacy_bridge.legacy_root').'/user-data/'.self::KINDS[$kind]['legacy'].'/'.$id)] as $dir) {
-            if (File::exists($dir.'/'.$name)) {
-                return $dir.'/'.$name;
-            }
-        }
+        $path = $this->dir($kind, $id).'/'.$name;
 
-        return null;
+        return File::exists($path) ? $path : null;
     }
 
     /** Route of the record's page, to come back after an action. */

@@ -1,3 +1,20 @@
+{{--
+    OpenBrigade
+    Copyright (C) 2026 Maximilian NEU
+
+    This program is free software; you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation; either version 2 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program; if not, see <https://www.gnu.org/licenses/>.
+--}}
 {{-- Files attached to a record (#125). Expects $attachments = AttachmentService::panel(). --}}
 <x-ob-card class="mb-3" :title="__('attachments.title') . ($attachments['files']->isNotEmpty() ? ' (' . $attachments['files']->count() . ')' : '')" icon="paperclip" body-class="ob-widget-card-body p-0">
     @if ($attachments['canManage'])

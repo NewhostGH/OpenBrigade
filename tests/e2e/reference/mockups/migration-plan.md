@@ -176,7 +176,7 @@ Membre bénévole · Salarié (horaires) · Auditeur. One dataset per organisati
 | Users lost in the new menu | Legacy redirects, a one-time "what moved" notice listing the coverage table |
 | Drag and drop on phones | Tap-then-tap is the phone path, tested at 390 px |
 | Pages cramped in a window | Container queries (§3) and the 560 px layout guard; a page that cannot work narrow sets a minimum window width |
-| Clickjacking through the embed layout | `frame-ancestors 'self'` on every response, tested (U24) |
+| Clickjacking through the embed layout | `frame-ancestors 'self'` on every response, tested |
 | Four live pages at once | Limit of 4 windows; a reduced window keeps its frame but polls nothing visible (live widgets pause when hidden) |
 
 ## 9. Decisions still needed

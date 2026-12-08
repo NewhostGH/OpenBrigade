@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 use App\Models\User;
 use App\Services\ChatService;
 use App\Services\NotificationEngine;
@@ -36,8 +54,8 @@ beforeEach(function () {
         $t->integer('person_id');
         $t->integer('section_id');
     });
-    (require database_path('migrations/2026_11_01_001200_create_chat_read_table.php'))->up();
-    (require database_path('migrations/2026_11_15_000100_chat_rooms.php'))->up();
+    (require database_path('migrations/6.0.0/2026_11_01_001200_create_chat_read_table.php'))->up();
+    (require database_path('migrations/6.0.0/2026_11_15_000100_chat_rooms.php'))->up();
     DB::table('pompier')->insert([['P_ID' => 1, 'P_NOM' => 'Faure', 'P_PRENOM' => 'Léa'], ['P_ID' => 2, 'P_NOM' => 'Roux', 'P_PRENOM' => 'Julien'], ['P_ID' => 3, 'P_NOM' => 'Martin', 'P_PRENOM' => 'Zoé']]);
     DB::table('section')->insert([['S_ID' => 10, 'S_CODE' => 'VR', 'S_DESCRIPTION' => 'Valence'], ['S_ID' => 20, 'S_CODE' => 'IS', 'S_DESCRIPTION' => 'Isère']]);
 

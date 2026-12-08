@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 namespace App\Services\ListSearch\Lists;
 
 use App\Models\User;
@@ -38,7 +56,7 @@ class UnavailabilityList implements HasBulkActions, HasDefaultCriteria, ListDefi
                 'ANN' => 'unavailability.state_cancelled',
             ]),
             new ListField('commentaire', 'i.I_COMMENT', 'unavailability.col_comment'),
-            // Former « Ma section / Mes absences » tabs (D2.7).
+            // Former « Ma section / Mes absences » tabs.
             ListField::custom('concerne', 'unavailability.field_concerns', ListField::ENUM, [
                 'section' => 'unavailability.tab_section', 'mine' => 'unavailability.tab_mine',
             ], function ($q, string $op, string $value): void {

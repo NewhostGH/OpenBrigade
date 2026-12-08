@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 use App\Http\Middleware\SecurityHeaders;
 use App\Models\MapSource;
 use App\Models\User;
@@ -15,7 +33,7 @@ use Mockery\MockInterface;
 use Symfony\Component\HttpFoundation\Response;
 
 beforeEach(function () {
-    (include database_path('migrations/2026_11_14_000100_create_map_source_table.php'))->up();
+    (include database_path('migrations/6.0.0/2026_11_14_000100_create_map_source_table.php'))->up();
     Storage::fake('local');
     Cache::flush();
     $nav = Mockery::mock(NavigationService::class);
@@ -163,17 +181,17 @@ test('Localisation lists the sources; an admin adds, edits, moves and deletes on
     expect(MapSource::query()->whereKey($new->id)->exists())->toBeFalse();
 });
 
-test('maps:prefetch downloads the tiles of an area for the sources that allow it', function () {
+test('ob:maps:prefetch downloads the tiles of an area for the sources that allow it', function () {
     Http::fake(['*' => Http::response('T', 200, ['Content-Type' => 'image/png'])]);
     MapSource::query()->whereNotIn('name', ['Orthophotos IGN', 'OpenStreetMap'])->update(['enabled' => false]);
 
-    $this->artisan('maps:prefetch', ['west' => 4.88, 'south' => 44.92, 'east' => 4.90, 'north' => 44.94, '--min' => 14, '--max' => 15])
+    $this->artisan('ob:maps:prefetch', ['west' => 4.88, 'south' => 44.92, 'east' => 4.90, 'north' => 44.94, '--min' => 14, '--max' => 15])
         ->expectsOutputToContain('tiles in the map cache')->assertSuccessful();
 
     // OpenStreetMap forbids bulk downloads (prefetch off): only the IGN orthophotos were fetched.
     Http::assertNotSent(fn ($r) => str_contains($r->url(), 'openstreetmap'));
     Http::assertSent(fn ($r) => str_contains($r->url(), 'TILEMATRIX=15'));
-    $this->artisan('maps:prefetch', ['west' => 5, 'south' => 45, 'east' => 4, 'north' => 46])->assertExitCode(2);
+    $this->artisan('ob:maps:prefetch', ['west' => 5, 'south' => 45, 'east' => 4, 'north' => 46])->assertExitCode(2);
 });
 
 test('the OpenStreetMap lookup goes through the server and is kept', function () {

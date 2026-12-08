@@ -1,6 +1,25 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 use App\Http\Controllers\OrganizationController;
+use App\Http\Middleware\GateFeatureRoutes;
 use App\Http\Middleware\RequireFeature;
 use App\Models\User;
 use App\Services\NavigationService;
@@ -69,7 +88,7 @@ function orgStubView(string $method, string $view, array $data): void
 
 beforeEach(function () {
     orgStubNav();
-    $this->withoutMiddleware([ValidateCsrfToken::class, RequireFeature::class]);
+    $this->withoutMiddleware([ValidateCsrfToken::class, RequireFeature::class, GateFeatureRoutes::class]);
 });
 
 // ── Access control ───────────────────────────────────────────────────────────
@@ -93,30 +112,6 @@ test('cartographie renders the organization.map view', function () {
 });
 
 // ── Legacy bridge redirects ──────────────────────────────────────────────────
-
-test('legacy section.php redirects to organization.sections', function () {
-    $this->actingAs(orgFakeUser())
-        ->get('/legacy/section.php')
-        ->assertRedirect(route('organization.sections'));
-});
-
-test('legacy organigramme.php redirects to organization.org-chart', function () {
-    $this->actingAs(orgFakeUser())
-        ->get('/legacy/organigramme.php')
-        ->assertRedirect(route('organization.org-chart'));
-});
-
-test('legacy departement.php redirects to organization.sections', function () {
-    $this->actingAs(orgFakeUser())
-        ->get('/legacy/departement.php')
-        ->assertRedirect(route('organization.sections'));
-});
-
-test('legacy jvectormap.php redirects to organization.map', function () {
-    $this->actingAs(orgFakeUser())
-        ->get('/legacy/jvectormap.php')
-        ->assertRedirect(route('organization.map'));
-});
 
 // ── Organization index / organigramme (stubbed controller) ───────────────────
 

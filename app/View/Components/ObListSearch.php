@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 namespace App\View\Components;
 
 use App\Services\ListSearch\ListDefinition;
@@ -35,7 +53,7 @@ class ObListSearch extends Component
     /** @var list<array{f: string, o: string, v: string, l: string}> */
     public array $rows = [];
 
-    /** @var list<string> active criteria in words, for the folded card (D2.8) */
+    /** @var list<string> active criteria in words, for the folded card */
     public array $summary = [];
 
     /** @var list<array{key: string, label: string, shown: bool}> */

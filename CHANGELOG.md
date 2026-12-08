@@ -19,6 +19,8 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- `php artisan ob:legacy:import <dump> --files=<eBrigade folder>`: moves an eBrigade 5.5 site (database and files) to OpenBrigade in one command, with a before / after row count of every table.
+
 - Modèles de documents: one editor for printed documents (#118). Each document can have a model per section (else the parent section's, up to the root section), with page format and margins, a header and footer on every page, the text, texts placed at a fixed spot and a background image; « Aperçu PDF » shows the result. Starts with the letterhead, the conventions and the new-member letter.
 - Papier à en-tête: set in Modèles de documents (background image or PDF, margins, header and footer) instead of the section's Personnalisation tab; existing letterheads and margins were carried over, and every PDF drawn on the letterhead uses it.
 - Conventions and the letter to a new member are drawn on the server from their model (section's own or inherited) and download directly; the signed copy carries the section's signature.
@@ -41,6 +43,10 @@ _Changes landing after 6.0.0 are listed here._
 - Cotisations ▸ « Enregistrer les prélèvements »: one payment by direct debit for every active member paying by debit who has not paid the period, at the section tariff share (own section, else the parent's) plus any pending regularisation, on the chosen debit day (#127).
 
 ### Changed
+
+- New OpenBrigade logo (a sword in front of a fleur-de-lys on an eight-pointed star, in a roundel), in a light and a dark version that follow the theme, and the matching favicon. CC BY-SA 4.0, see docs/legal/logo.md.
+
+- Every Artisan command is named `ob:<area>:<verb>` (e.g. `ob:backup:run`, `ob:user:reset-password`, `ob:version:show`); the list is in docs/admin/maintenance.md.
 
 - French typography in every label and joined value: an en dash for ranges (« 0–14 ans », « 08:00–17:00 ») and between labels (« D26 – Drôme »), a space before « : », guillemets instead of straight quotes. The separators come from the language file, so another UI language can set its own.
 
@@ -118,6 +124,9 @@ _Changes landing after 6.0.0 are listed here._
 - The napkin folds no longer show as white bands in the Nuit theme.
 
 ### Removed
+
+- The eBrigade bridge and the eBrigade source copy: every screen is native. eBrigade's `/index.php` and `/login.php` bookmarks open the login page; other eBrigade addresses are 404. Not ported: #128-#133 and the federation-specific letters and exports.
+- `legacy:migration:validate`, the `LEGACY_DB_*` settings and `storage:migrate`: `ob:legacy:import` replaces them.
 
 - Addresses that only redirected to another screen: `/admin/connected-users`, `/documents/types`, `/legacy`, `/geolocation`, `/account/authentification`, `/statistics` and the bare menu groups (`/admin`, `/planning`, `/operations`, `/logistics`, `/communication`, `/clients`, `/organization`). Old addresses now answer « page introuvable »; the old eBrigade `.php` addresses still lead to the new pages.
 - « Mes droits » (`/account/permissions`): a member no longer sees their own permissions page.

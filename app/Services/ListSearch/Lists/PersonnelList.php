@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 namespace App\Services\ListSearch\Lists;
 
 use App\Models\User;
@@ -47,7 +65,7 @@ class PersonnelList implements HasBulkActions, HasDefaultCriteria, ListDefinitio
                 : null,
             new ListField('entree', 'pompier.P_DATE_ENGAGEMENT', 'personnel.col_entry', ListField::DATE),
             new ListField('statut', 'pompier.P_STATUT', 'personnel.col_status', ListField::ENUM, (array) config('personnel.statuts')),
-            // Former « Position » select (D2.7): active, archived or blocked account.
+            // Former « Position » select: active, archived or blocked account.
             ListField::custom('etat', 'personnel.col_position', ListField::ENUM, [
                 'actif' => 'personnel.pos_actif', 'archive' => 'personnel.pos_archive', 'bloqued' => 'personnel.pos_bloqued',
             ], function ($q, string $op, string $value): void {

@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\MessageController;
 use App\Models\User;
@@ -26,7 +44,7 @@ function docMsgStubNav(): void
 
     // The document index renders <x-ob-section-select>, whose component reads
     // the multi_site flag: stub it off so the view renders DB-free.
-    $features = Mockery::mock(FeatureService::class);
+    $features = Mockery::mock(FeatureService::class)->makePartial();
     $features->shouldReceive('isEnabled')->andReturn(false);
     app()->instance(FeatureService::class, $features);
 }
@@ -55,7 +73,7 @@ function docMsgFakeUser(bool $can = true): User
 function docStubIndex(): void
 {
     if (! Schema::hasTable('ob_list_columns')) {
-        (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+        (include database_path('migrations/6.0.0/2026_11_08_000100_create_list_search_tables.php'))->up();
     }
     app()->bind(DocumentController::class, function () {
         $ctrl = Mockery::mock(DocumentController::class)->makePartial();
@@ -124,12 +142,6 @@ test('unauthenticated users are redirected from /documents to login', function (
     $this->get('/documents')->assertRedirect('/login');
 });
 
-test('legacy documents.php redirects to document.index', function () {
-    $this->actingAs(docMsgFakeUser())
-        ->get('/legacy/documents.php')
-        ->assertRedirect(route('document.index'));
-});
-
 test('authenticated users can access the document library', function () {
     docStubIndex();
     $this->actingAs(docMsgFakeUser())->get('/documents')->assertStatus(200);
@@ -190,18 +202,6 @@ test('uploading a document is forbidden without library rights', function () {
 
 test('unauthenticated users are redirected from /communication/news to login', function () {
     $this->get('/communication/news')->assertRedirect('/login');
-});
-
-test('legacy message.php redirects to news.index preserving category', function () {
-    $this->actingAs(docMsgFakeUser())
-        ->get('/legacy/message.php?catmessage=amicale')
-        ->assertRedirect(route('news.index', ['tab' => 'news']));
-});
-
-test('legacy message.php without category defaults to consigne', function () {
-    $this->actingAs(docMsgFakeUser())
-        ->get('/legacy/message.php')
-        ->assertRedirect(route('news.index', ['tab' => 'instructions']));
 });
 
 test('authenticated users can access the message board', function () {

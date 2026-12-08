@@ -1,4 +1,22 @@
 /*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
+/*
  * Desk objects (UI migration plan phase 4): generic components drawn as the
  * real object they replace. Markup through Blade components (x-ob-stamp,
  * x-ob-flap, x-ob-gauge, x-ob-logbook, x-ob-drawer, x-ob-board, x-ob-cork,
@@ -673,7 +691,7 @@
     }
 
     @container main (width < 576px) {
-        /* No red margin line on a phone: the rows run full width (R35). */
+        /* No red margin line on a phone: the rows run full width. */
         .ob-logbook {
             padding-left: 2.6rem;
             background:

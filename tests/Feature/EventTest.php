@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 use App\Http\Controllers\EventController;
 use App\Models\Event;
 use App\Models\User;
@@ -52,7 +70,7 @@ function eventFakeUser(array $attrs = []): User
 function eventStubIndex(): void
 {
     if (! Schema::hasTable('ob_list_columns')) {
-        (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+        (include database_path('migrations/6.0.0/2026_11_08_000100_create_list_search_tables.php'))->up();
     }
     app()->bind(EventController::class, function () {
         $ctrl = Mockery::mock(EventController::class)->makePartial();
@@ -106,30 +124,6 @@ test('the per-event vehicle export route is registered', function () {
 });
 
 // ── Legacy bridge redirects ──────────────────────────────────────────────────
-
-test('legacy evenements.php redirects to event.index', function () {
-    $this->actingAs(eventFakeUser())
-        ->get('/legacy/evenements.php')
-        ->assertRedirect(route('event.index'));
-});
-
-test('legacy evenement_display.php redirects to event.index', function () {
-    $this->actingAs(eventFakeUser())
-        ->get('/legacy/evenement_display.php')
-        ->assertRedirect(route('event.index'));
-});
-
-test('legacy evenement_detail.php with evenement param redirects to show', function () {
-    $this->actingAs(eventFakeUser())
-        ->get('/legacy/evenement_detail.php?evenement=EVT042')
-        ->assertRedirect(route('event.show', 'EVT042'));
-});
-
-test('legacy evenement_detail.php without param redirects to index', function () {
-    $this->actingAs(eventFakeUser())
-        ->get('/legacy/evenement_detail.php')
-        ->assertRedirect(route('event.index'));
-});
 
 // ── Event index (stubbed controller) ─────────────────────────────────────
 
@@ -257,12 +251,6 @@ test('unauthenticated users are redirected from the event report to login', func
 
 test('the event report route is registered', function () {
     expect(route('event.report', 'EVT001'))->toContain('/operations/events/EVT001/report');
-});
-
-test('legacy evenement_rapport.php redirects to the native report', function () {
-    $this->actingAs(eventFakeUser())
-        ->get('/legacy/evenement_rapport.php?evenement=EVT042')
-        ->assertRedirect(route('event.report', 'EVT042'));
 });
 
 // ── Reinforcement request transmission (#24) ─────────────────────────────────

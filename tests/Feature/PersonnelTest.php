@@ -1,5 +1,23 @@
 <?php
 
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
 use App\Http\Controllers\PersonnelController;
 use App\Models\User;
 use App\Services\NavigationService;
@@ -50,7 +68,7 @@ function personnelFakeUser(array $attrs = []): User
 function personnelStubIndex(): void
 {
     if (! Schema::hasTable('ob_list_columns')) {
-        (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+        (include database_path('migrations/6.0.0/2026_11_08_000100_create_list_search_tables.php'))->up();
     }
     app()->bind(PersonnelController::class, function () {
         $ctrl = Mockery::mock(PersonnelController::class)->makePartial();
@@ -102,30 +120,6 @@ test('the qualifications export routes are registered', function () {
 });
 
 // ── Legacy bridge redirects ──────────────────────────────────────────────────
-
-test('legacy personnel.php redirects to personnel.index', function () {
-    $this->actingAs(personnelFakeUser())
-        ->get('/legacy/personnel.php')
-        ->assertRedirect(route('personnel.index'));
-});
-
-test('legacy upd_personnel.php with pompier param redirects to personnel.show', function () {
-    $this->actingAs(personnelFakeUser())
-        ->get('/legacy/upd_personnel.php?pompier=42')
-        ->assertRedirect(route('personnel.show', 42));
-});
-
-test('legacy upd_personnel.php with id param redirects to personnel.show', function () {
-    $this->actingAs(personnelFakeUser())
-        ->get('/legacy/upd_personnel.php?id=99')
-        ->assertRedirect(route('personnel.show', 99));
-});
-
-test('legacy upd_personnel.php without params redirects to personnel.index', function () {
-    $this->actingAs(personnelFakeUser())
-        ->get('/legacy/upd_personnel.php')
-        ->assertRedirect(route('personnel.index'));
-});
 
 // ── Personnel index (stubbed controller) ─────────────────────────────────────
 
