@@ -67,11 +67,12 @@ class AdminController extends Controller
      * eBrigade settings that no longer do anything, kept in the table but not shown on the Options
      * page: maps without API keys, the fixed login URLs, bcrypt hashing, the scheduler and queues,
      * the logo-derived icons, the security rows of Administration ▸ Sécurité, the import API (it
-     * receives data on /api/v1, it never fetches from a URL), and the like.
+     * receives data on /api/v1, it never fetches from a URL), eBrigade's WhatsApp switch (the
+     * feature is not ported), and the like.
      *
      * @var list<int>
      */
-    private const RETIRED_SETTINGS = [2, 13, 15, 16, 17, 20, 21, 25, 26, 33, 34, 36, 42, 43, 44, 48, 49, 50, 51, 54, 55, 57, 60, 63, 65, 67, 70, 73, 74, 79, 88, 96, 97, 102, 103, 104, 105, 106, 107];
+    private const RETIRED_SETTINGS = [2, 13, 15, 16, 17, 20, 21, 25, 26, 33, 34, 36, 42, 43, 44, 48, 49, 50, 51, 54, 55, 57, 60, 63, 65, 67, 70, 73, 74, 79, 88, 94, 96, 97, 102, 103, 104, 105, 106, 107];
 
     use FormModals;
     use UsesListSearch;
