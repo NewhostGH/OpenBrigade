@@ -76,6 +76,17 @@ class AppIdentityService
         return $this->values['cisname'] ?: config('app.name', 'OpenBrigade');
     }
 
+    /**
+     * Name beside the logo (side menu, login page): the application name set in Administration,
+     * else the short organisation name.
+     */
+    public function brandName(): string
+    {
+        $title = app(GeneralSettingService::class)->appName();
+
+        return $title !== '' ? $title : $this->shortName();
+    }
+
     /** Long organisation name (e.g. "Croix-Rouge Française - UL Dupont"). */
     public function longName(): string
     {

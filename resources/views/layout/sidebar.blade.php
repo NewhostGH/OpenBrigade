@@ -24,7 +24,7 @@
             @else
                 <img class="ob-logo" height="28" width="28" src="{{ asset('images/logo.svg') }}" alt="">
             @endif
-            <span>{{ isset($appIdentity) ? $appIdentity->shortName() : config('app.name') }}</span>
+            <span>{{ isset($appIdentity) ? $appIdentity->brandName() : config('app.name') }}</span>
         </span>
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#obSidebar" aria-label="{{ __('nav.close_menu') }}"></button>
     </div>
@@ -35,7 +35,7 @@
             @else
                 <img class="ob-logo" height="28" width="28" src="{{ asset('images/logo.svg') }}" alt="">
             @endif
-            <span class="ob-side-label">{{ isset($appIdentity) ? $appIdentity->shortName() : config('app.name') }}</span>
+            <span class="ob-side-label">{{ isset($appIdentity) ? $appIdentity->brandName() : config('app.name') }}</span>
         </a>
 
         <div class="ob-side-search">

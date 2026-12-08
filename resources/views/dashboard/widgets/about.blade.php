@@ -52,7 +52,7 @@
             <i class="fas fa-info"></i>
         </div>
         <span class="ob-dash-about-text">
-            {{ config('app.name') }} · {{ __('dashboard.about.version') }} <strong>{{ $about['version'] }}</strong>
+            {{ config('brigade.product') }} · {{ __('dashboard.about.version') }} <strong>{{ $about['version'] }}</strong>
         </span>
         <i class="fas fa-arrow-right ob-dash-about-arrow"></i>
     </a>
