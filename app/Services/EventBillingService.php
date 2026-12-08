@@ -220,7 +220,7 @@ class EventBillingService
         $context = (new NotificationContext($by, 'evenement', $code))
             ->tags([
                 'activite.libelle' => (string) $e->E_LIBELLE,
-                'activite.lien' => route('event.billing', $code),
+                'activite.lien' => route('event.show', [$code, 'tab' => 'billing']),
                 'devis.montant' => number_format($amount, 2, ',', ' ').' €',
             ])
             ->scope('section', $sections, $sid);

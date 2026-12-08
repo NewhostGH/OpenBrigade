@@ -3,6 +3,8 @@
 use App\Exceptions\UploadRejectedException;
 use App\Http\Middleware\ApplyFavoriteSection;
 use App\Http\Middleware\AuditRequests;
+use App\Http\Middleware\CloseModalAfterSave;
+use App\Http\Middleware\DefaultTab;
 use App\Http\Middleware\EmbedMode;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\MaintenanceMode;
@@ -18,9 +20,11 @@ use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\TrackPerformance;
 use App\Http\Middleware\TrackSession;
 use App\Support\Audit;
+use App\Support\PluginFailure;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 use Sentry\Laravel\Integration;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -49,6 +53,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Automatically applied to all auth-guarded web routes
         $middleware->appendToGroup('web', MaintenanceMode::class);
+        $middleware->appendToGroup('web', DefaultTab::class); // routes/redirects.php
+        $middleware->appendToGroup('web', CloseModalAfterSave::class);
         $middleware->appendToGroup('web', EnsureUserIsActive::class);
         $middleware->appendToGroup('web', RequireCharterAcceptance::class);
         $middleware->appendToGroup('web', RequireLoginBannerAcknowledgement::class);
@@ -93,5 +99,19 @@ return Application::configure(basePath: dirname(__DIR__))
             ], 'warning');
 
             throw $e->toValidationException();
+        });
+
+        // A plugin must never take a page down with a 500: an error raised by plugin code (its
+        // route, controller or views) shows a 424 page in the app shell instead. The exception
+        // is still reported (log, error tracking) as usual.
+        $exceptions->render(function (Throwable $e, Request $request) {
+            if (! PluginFailure::causedBy($e, $request)) {
+                return null;
+            }
+            if ($request->expectsJson()) {
+                return response()->json(['message' => __('errors.424.title')], 424);
+            }
+
+            return response()->view('errors.424', ['exception' => $e], 424);
         });
     })->create();

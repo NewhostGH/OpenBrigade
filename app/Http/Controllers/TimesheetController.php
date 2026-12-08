@@ -99,7 +99,7 @@ class TimesheetController extends Controller
 
                 return (object) [
                     'P_ID' => (int) $p->P_ID,
-                    'name' => strtoupper($p->P_NOM).' '.$p->P_PRENOM,
+                    'name' => mb_strtoupper($p->P_NOM).' '.$p->P_PRENOM,
                     'total' => $this->fmtDuration($this->sumMinutes((int) $p->P_ID, $monday, $sunday)),
                     'pending' => $status === self::STATUS_PENDING,
                     'statusLabel' => $this->statusLabel($status),

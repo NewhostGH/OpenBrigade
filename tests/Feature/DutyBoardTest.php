@@ -109,7 +109,7 @@ function dutyBoardUser(bool $allowed = true): User
 /** @param  array<string, mixed>  $body */
 function dutyBoardMove(array $body, ?User $user = null): array
 {
-    $request = Request::create('/duty/board/move', 'POST', $body);
+    $request = Request::create('/operations/duty/board/move', 'POST', $body);
     $request->setUserResolver(fn () => $user ?? dutyBoardUser());
     $response = app(DutyBoardController::class)->move($request);
 

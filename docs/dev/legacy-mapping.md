@@ -77,7 +77,7 @@ module names only; `images/` mapped at folder granularity.
 | `evenement_xls.php`                | `EventController.php` (`exportListXls`/`exportListCsv`)                                      |
 | `evenement_vehicule_xls.php`       | `EventController.php` (per-event vehicle XLS)                                                |
 | `evenement_competences.php`        | `EventController.php` (`Postes requis`: required positions vs enrolled headcount)          |
-| `evenement_diplome.php`            | `TrainingResultController` + `TrainingResultService` (Activité ▸ Résultats, `/events/{code}/results`; with `evenement_display.php` tab 5) |
+| `evenement_diplome.php`            | `TrainingResultController` + `TrainingResultService` (Activité ▸ Résultats, `/operations/events/{code}/results`; with `evenement_display.php` tab 5) |
 | `evenement_options.php`            | `EventController.php` (`optionGroupStore/Update/Destroy`, `optionStore/Update/Destroy`, `dropdownChoiceStore/Destroy`) + `event/show.blade.php` (Options d'inscription card + modals) |
 | `evenement_option_choix.php`       | `EventController.php` (`participantChoicesSave`) + `event/show.blade.php` (`#choicesModal-{P_ID}` per participant)                                                                    |
 | `evenement_log` (inline in `evenement_display.php`) | `EventController.php` (`logStore/Update/Destroy`) + `event/show.blade.php` (Main courante tab); day log of a section: `MainCouranteController` + `MainCouranteService` + `main-courante/index.blade.php` |
@@ -208,8 +208,8 @@ module names only; `images/` mapped at folder granularity.
 | --------------------------- | ------------------------------------------------------------------------------------------- |
 | `materiel.php`              | `app/Http/Controllers/EquipmentController.php` + `resources/views/equipment/index.blade.php` |
 | `materiel_load.php`         | `EquipmentController.php`                                                                   |
-| `ins_materiel.php`          | `EquipmentController::create` / `store` + `EquipmentService` (`/equipment/create`) |
-| `upd_materiel.php`          | `EquipmentController::edit` / `update` (`/equipment/{id}`; lot contents panel, `removeFromLot`) |
+| `ins_materiel.php`          | `EquipmentController::create` / `store` + `EquipmentService` (`/logistics/equipment/create`) |
+| `upd_materiel.php`          | `EquipmentController::edit` / `update` (`/logistics/equipment/{id}`; lot contents panel, `removeFromLot`) |
 | `upd_materiel_selector.php` | `EquipmentController.php`                                                                   |
 | `save_materiel.php`         | `EquipmentService::save` (lot rules, non-operational position stamp, clothing size) |
 | `del_materiel.php`          | `EquipmentController::destroy` + `EquipmentService::delete` (24 h with 70, then 19) |
@@ -228,7 +228,7 @@ module names only; `images/` mapped at folder granularity.
 | `consommable.php`                     | `app/Http/Controllers/ConsumableController.php` + `resources/views/consumable/index.blade.php`    |
 | `consommable_load.php`                | `ConsumableController.php`                                                                        |
 | `save_consommable.php`                | `ConsumableService::save` (best-before only for expiring types) |
-| `upd_consommable.php`                 | `ConsumableController::create` / `edit` (`/consumables/create`, `/consumables/{id}`) |
+| `upd_consommable.php`                 | `ConsumableController::create` / `edit` (`/logistics/consumables/create`, `/logistics/consumables/{id}`) |
 | `del_consommable.php`                 | `ConsumableController::destroy` (activity movements kept, unlinked) |
 | `consommable_xls.php`                 | `ConsumableController.php` (XLS/CSV export)                                                       |
 | `type_consommable.php`                | `ReferenceController.php` (`typeConsommable*`) + `admin/references/type-consommable.blade.php`    |
@@ -255,7 +255,7 @@ module names only; `images/` mapped at folder granularity.
 | `save_element_facturable.php` | `BillableElementController` (`store` / `update`)                                                |
 | `del_element_facturable.php`  | `BillableElementController` (`destroy`)                                                         |
 | `save_detail_facture.php`     | `EventBillingController::saveLines` / `copyQuote` |
-| `note_frais_edit.php`         | `ExpenseNoteController` (`/expenses`, show/create/update/action) + `ExpenseNoteService` |
+| `note_frais_edit.php`         | `ExpenseNoteController` (`/personnel/expenses`, show/create/update/action) + `ExpenseNoteService` |
 | `note_frais_save.php`         | `ExpenseNoteController` (store, update, action, receipts)                                    |
 | `edit_categorie.php`          | Equipment categories (not payments): `ReferenceController` (`equipmentCategory*`) + `admin/references/equipment-category.blade.php`; bridge redirects |
 | `save_edit_categorie.php`     | `ReferenceController` (`equipmentCategoryStore` / `Update`, rename carries over to `type_materiel`) |
@@ -283,7 +283,7 @@ module names only; `images/` mapped at folder granularity.
 | Legacy file                | New implementation                                                                                       |
 | -------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `astreintes.php`           | `DutyController::onCall` (Tableau de garde ▸ Mois whiteboard + list) + `duty/on-call.blade.php`           |
-| `astreinte_edit.php`       | `OnCallController` + `OnCallService` (`/duty/monthly/create`, `/duty/monthly/{id}/edit`; role = OpenBrigade section role, eBrigade groups still shown) |
+| `astreinte_edit.php`       | `OnCallController` + `OnCallService` (`/operations/duty/monthly/create`, `/operations/duty/monthly/{id}/edit`; role = OpenBrigade section role, eBrigade groups still shown) |
 | `astreinte_save.php`       | `OnCallService::save` / `delete` (permission 26 in the section); bridge redirects |
 | `astreintes_updates.php`   | `DutyController.php`                                                                                     |
 | `feuille_garde.php`        | `DutyController.php` (`index`, week whiteboard) + `duty/index.blade.php`; Garde du jour / Journée: `today` / `day` + `duty/day.blade.php`; moves: `DutyBoardController` |
@@ -348,7 +348,7 @@ module names only; `images/` mapped at folder granularity.
 | Legacy file             | New implementation                                                                       |
 | ----------------------- | ---------------------------------------------------------------------------------------- |
 | `message.php`           | `MessageController` + `MessageBoardService` + `message/index`, `message/form` (create, edit, attachment, e-mail) |
-| `delete_message.php`    | `MessageController::destroy` (bridge redirects to `message.index`) |
+| `delete_message.php`    | `MessageController::destroy` (bridge redirects to `news.index`) |
 | `mail_create.php`       | `MessageComposeController` (`create`, `send`) + `MessageComposerService`; bridge redirect |
 | `mail_create_input.php` | `MessageComposeController::search` (recipient autocomplete); bridge redirect |
 | `mail_send.php`         | `MessageComposeController::send`; bridge redirect |
@@ -404,8 +404,8 @@ module names only; `images/` mapped at folder granularity.
 | `parametrage.php`         | `app/Http/Controllers/ReferenceController.php` (`index`) + `admin/references/index.blade.php`        |
 | `company.php`             | `app/Http/Controllers/CompanyController.php` + `resources/views/company/index.blade.php`             |
 | `save_company.php`        | `CompanyService::save`; bridge redirects |
-| `upd_company.php`         | `CompanyController::edit` / `update` + `CompanyService` (`/companies/{id}`; 29 in the section, 45 for one's own client) |
-| `ins_company.php`         | `CompanyController::create` / `store` (`/companies/create`; C_ID = max + 1) |
+| `upd_company.php`         | `CompanyController::edit` / `update` + `CompanyService` (`/clients/companies/{id}`; 29 in the section, 45 for one's own client) |
+| `ins_company.php`         | `CompanyController::create` / `store` (`/clients/companies/create`; C_ID = max + 1) |
 | `del_company.php`         | `CompanyController::destroy` (19 and 37; members become private persons, activities lose the client) |
 | `upd_company_role.php`    | `CompanyController::roles` + `CompanyService::saveRoles` (responsables, permission 37) |
 | `company_xls.php`         | `CompanyController.php` (client list XLS/CSV export)                                                  |
@@ -463,7 +463,7 @@ module names only; `images/` mapped at folder granularity.
 | ----------------------- | ----------------------------------------------------------------------------------------------- |
 | `export.php`            | `ReportController` + `ReportBuilderService` (Statistiques ▸ Rapports, `/statistics/reports`): report builder over `ReportCatalogue` subjects, saved and ready-made reports (`ob_report`) |
 | `export-html.php`       | Rapports ▸ Imprimer (browser print of the result) and the PDF export tab (`reports.export` format `pdf`) |
-| `export-sql.php`        | Partly: "facturation" group → `BillingReportController` + `BillingReportService`; `1note_*` / `1notN_*` → Bilan financier ▸ Notes de frais (tab, `/statistics/financial-report/expenses`, `ExpenseNoteController::report` / `export`); other generic reports → report builder subjects (`ReportCatalogue`); organisation-specific ones (union, Protection Civile, SOAP) not ported |
+| `export-sql.php`        | Partly: "facturation" group → `BillingReportController` + `BillingReportService`; `1note_*` / `1notN_*` → Bilan financier ▸ Notes de frais (tab, `/statistics/financial-report?tab=expenses`, `ExpenseNoteController::report` / `export`); other generic reports → report builder subjects (`ReportCatalogue`); organisation-specific ones (union, Protection Civile, SOAP) not ported |
 | `export-sql-liste.php`  | Replaced by the report builder: subject, columns, filters, grouping instead of a fixed list     |
 | `export-tcd.php`        | Rapports grouping (up to two "regrouper par" columns with count and sums) + XLS export          |
 | `export-txt.php`        | Rapports ▸ CSV                                                                                  |
@@ -477,9 +477,9 @@ module names only; `images/` mapped at folder granularity.
 | `dps.php`               | `EventDpsController` + `DpsSizingService` + `event/_dps` (section Dimensionnement DPS of the activity page) |
 | `dps_calc.php`          | `EventDpsController::preview` (`DpsSizingService::calculate`, port of CalcRIS) |
 | `dps_save.php`          | `EventDpsController::save` |
-| `sitac.php`             | `SitacController` + `SitacService` + `event/sitac` + `resources/js/ob-sitac.js` (Leaflet/OSM) |
-| `sitac_options.php`     | `event/sitac` toolbar (flags, traces, teams, interventions) |
-| `sitac_save.php`        | `SitacController::action` (JSON) |
+| `sitac.php`             | `SitacController` + `SitacService` + `SitacDrawingService` + `event/sitac` + `resources/js/ob-sitac.js` (tactical map, MapLibre) |
+| `sitac_options.php`     | `event/sitac` toolbar (drawing tools: point, line, area, text; teams, interventions, centres); legacy flags and traces not carried over |
+| `sitac_save.php`        | `SitacController::action` (live positions) and `featureStore` / `featureUpdate` / `featureDestroy` / `featureRestore` (drawing), `snapshotStore` (JSON) |
 | `victimes.php`          | `VictimController` (`edit`, `saveAssessment`) + `VictimService` + `victim/form`, `victim/_assessment` (PSE / PSSP) |
 | `liste_victimes.php`    | `VictimController::index` + `victim/index` (filters, centres, interventions) |
 | `scan_victime.php`      | `VictimController::scan` + `resources/js/ob-victim-scan.js` (BarcodeDetector, typed fallback) |

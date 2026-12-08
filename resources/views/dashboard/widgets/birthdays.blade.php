@@ -1,3 +1,4 @@
+@use('Illuminate\Support\Str')
 @php /* i18n-ignore */ $hasBirthdays = collect($birthdays['days'])->contains(fn($d) => !empty($d['rows'])); @endphp
 <x-ob-card :title="__('dashboard.birthdays.title')" icon="birthday-cake">
     {{-- Anniversaires --}}
@@ -11,7 +12,7 @@
                     <img src="{{ $p->avatarSrc }}" class="ob-dash-birthday-avatar"
                          onerror="this.src='{{ asset('images/autre.png') }}'">
                     <div class="ob-dash-birthday-name">
-                        {{ ucfirst(strtolower($p->P_PRENOM)) }} {{ strtoupper($p->P_NOM) }}
+                        {{ Str::ucfirst(mb_strtolower($p->P_PRENOM)) }} {{ mb_strtoupper($p->P_NOM) }}
                     </div>
                     <span class="ob-dash-day-label day-label-{{ $day['color'] }}">
                         {{ $day['label'] }}

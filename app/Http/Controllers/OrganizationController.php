@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FormModals;
 use App\Models\Section;
 use App\Models\SectionStopEvenement;
 use App\Models\User;
@@ -22,6 +23,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class OrganizationController extends Controller
 {
+    use FormModals;
+
     /**
      * Fixed reference data for the Agréments & Médailles tab.
      * 'type' => 'period' uses Début/Fin columns.
@@ -119,6 +122,7 @@ class OrganizationController extends Controller
 
     public function sections(): View
     {
+        $this->formModal(request(), add: [fn () => $this->createSection(), ['permission:52']]);
         $sections = DB::table('section as s')
             ->leftJoin('section as p', 'p.S_ID', '=', 's.S_PARENT')
             ->orderBy('s.S_ORDER')
@@ -146,6 +150,7 @@ class OrganizationController extends Controller
 
     public function showSection(Section $section): View
     {
+        $this->formModal(request(), edit: [fn () => $this->editSection($section), ['permission:52']]);
         $section->load('parent');
 
         // Organigramme: every offered role with its holders in this section.
@@ -219,7 +224,7 @@ class OrganizationController extends Controller
         ]);
         $roles->assign($sId, (int) $data['group_id'], (int) $data['person_id']);
 
-        return redirect()->route('organization.sections.show', [$section, 'tab' => 'organigramme'])
+        return redirect()->route('organization.sections.show', [$section, 'tab' => 'org-chart'])
             ->with('success', __('organization.role_assigned'));
     }
 
@@ -228,7 +233,7 @@ class OrganizationController extends Controller
         abort_unless($this->canManageRoles($section), 403);
         $roles->revoke((int) $section->S_ID, $group, $person);
 
-        return redirect()->route('organization.sections.show', [$section, 'tab' => 'organigramme'])
+        return redirect()->route('organization.sections.show', [$section, 'tab' => 'org-chart'])
             ->with('success', __('organization.role_revoked'));
     }
 
@@ -438,7 +443,7 @@ class OrganizationController extends Controller
 
     private function backToInterdictions(Section $section, string $message): RedirectResponse
     {
-        return redirect()->route('organization.sections.show', [$section->S_ID, 'tab' => 'interdictions'])
+        return redirect()->route('organization.sections.show', [$section->S_ID, 'tab' => 'restrictions'])
             ->with('success', $message);
     }
 
@@ -478,7 +483,7 @@ class OrganizationController extends Controller
 
         $section->update($data);
 
-        return redirect()->route('organization.sections.show', [$section->S_ID, 'tab' => 'personalisation'])
+        return redirect()->route('organization.sections.show', [$section->S_ID, 'tab' => 'customization'])
             ->with('success', 'Personnalisation enregistrée.');
     }
 
@@ -531,7 +536,7 @@ class OrganizationController extends Controller
 
         $section->update(['S_PDF_PAGE' => '']);
 
-        return redirect()->route('organization.sections.show', [$section->S_ID, 'tab' => 'personalisation'])
+        return redirect()->route('organization.sections.show', [$section->S_ID, 'tab' => 'customization'])
             ->with('success', 'Papier à entête réinitialisé. Le modèle par défaut sera utilisé.');
     }
 
@@ -544,7 +549,7 @@ class OrganizationController extends Controller
 
         $section->update(['S_PDF_BADGE' => '']);
 
-        return redirect()->route('organization.sections.show', [$section->S_ID, 'tab' => 'personalisation'])
+        return redirect()->route('organization.sections.show', [$section->S_ID, 'tab' => 'customization'])
             ->with('success', 'Image de fond du badge réinitialisée.');
     }
 
@@ -606,7 +611,7 @@ class OrganizationController extends Controller
             'UPDATE_DATE' => now(),
         ]);
 
-        return redirect()->route('organization.sections.show', [$section->S_ID, 'tab' => 'cotisation'])
+        return redirect()->route('organization.sections.show', [$section->S_ID, 'tab' => 'dues'])
             ->with('success', 'RIB enregistré.');
     }
 
@@ -665,42 +670,24 @@ class OrganizationController extends Controller
 
     // ── Cartographie ──────────────────────────────────────────────────────────
 
+    /** Choropleth of the departments: the more sections a department holds, the darker it is. */
+    /** Organisation ▸ Carte: every geocoded section as a pin on the world map (OpenStreetMap tiles). */
     public function map(): View
     {
-        $rows = DB::table('gps as g')
-            ->join('pompier as p', 'g.P_ID', '=', 'p.P_ID')
-            ->leftJoin('section as s', 'p.P_SECTION', '=', 's.S_ID')
-            ->where('p.P_OLD_MEMBER', 0)
-            ->where('p.GP_ID', '<>', -1)
-            ->whereNotNull('g.LAT')->whereNotNull('g.LNG')
-            ->where('g.LAT', '<>', 0)->where('g.LNG', '<>', 0)
-            ->groupBy('p.P_SECTION', 's.S_CODE', 's.S_DESCRIPTION')
-            ->select(
-                'p.P_SECTION',
-                's.S_CODE',
-                's.S_DESCRIPTION',
-                DB::raw('AVG(g.LAT) as lat'),
-                DB::raw('AVG(g.LNG) as lng'),
-                DB::raw('COUNT(*) as cnt')
-            )
-            ->get();
-
-        $markers = $rows->map(function ($r) {
-            $label = ($r->S_CODE ? $r->S_CODE.' - ' : '').($r->S_DESCRIPTION ?: 'Section '.$r->P_SECTION);
-
-            return [
-                'kind' => 'section',
-                'lat' => (float) $r->lat,
-                'lng' => (float) $r->lng,
-                'title' => $label,
-                'lines' => [trans_choice('organization.geolocated_members', (int) $r->cnt, ['count' => (int) $r->cnt])],
-                'url' => route('geolocation.index', ['section' => $r->P_SECTION]),
-            ];
-        })->values()->toArray();
+        $sections = DB::table('section as s')
+            ->join('geolocalisation as g', fn ($j) => $j->on('g.CODE', '=', 's.S_ID')->where('g.TYPE', 'S')->where('g.CODE2', 0))
+            ->where('s.S_INACTIVE', 0)->where('s.S_ID', '>', 0)
+            ->get(['s.S_ID', 's.S_CODE', 's.S_DESCRIPTION', 's.S_CITY', 'g.LAT', 'g.LNG']);
+        $markers = $sections->filter(fn ($s) => (float) $s->LAT !== 0.0 || (float) $s->LNG !== 0.0)->map(fn ($s) => [
+            'kind' => 'section', 'lat' => (float) $s->LAT, 'lng' => (float) $s->LNG,
+            'title' => trim(($s->S_CODE ? $s->S_CODE.' - ' : '').$s->S_DESCRIPTION),
+            'lines' => $s->S_CITY ? [(string) $s->S_CITY] : [],
+            'url' => route('organization.sections.show', $s->S_ID),
+        ])->values()->all();
 
         return view('organization.map', [
             'markers' => $markers,
-            'count' => count($markers),
+            'outside' => DB::table('section')->where('S_INACTIVE', 0)->where('S_ID', '>', 0)->count() - count($markers),
         ]);
     }
 

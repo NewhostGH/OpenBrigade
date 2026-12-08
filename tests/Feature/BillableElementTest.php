@@ -6,17 +6,17 @@ use Illuminate\Support\Facades\Validator;
 // ── Access control ───────────────────────────────────────────────────────────
 
 test('unauthenticated users are redirected from the billable elements page to login', function () {
-    $this->get('/billable-elements')->assertRedirect('/login');
-    $this->post('/billable-elements')->assertRedirect('/login');
+    $this->get('/clients/billable-elements')->assertRedirect('/login');
+    $this->post('/clients/billable-elements')->assertRedirect('/login');
 });
 
 // ── Routes & navigation ──────────────────────────────────────────────────────
 
 test('the billable element routes are registered', function () {
-    expect(route('billable-element.index'))->toEndWith('/billable-elements')
-        ->and(route('billable-element.store'))->toEndWith('/billable-elements')
-        ->and(route('billable-element.update', 7))->toEndWith('/billable-elements/7')
-        ->and(route('billable-element.destroy', 7))->toEndWith('/billable-elements/7');
+    expect(route('billable-element.index'))->toEndWith('/clients/billable-elements')
+        ->and(route('billable-element.store'))->toEndWith('/clients/billable-elements')
+        ->and(route('billable-element.update', 7))->toEndWith('/clients/billable-elements/7')
+        ->and(route('billable-element.destroy', 7))->toEndWith('/clients/billable-elements/7');
 });
 
 test('the Clients menu links to the billable elements page', function () {
@@ -30,7 +30,7 @@ test('the Clients menu links to the billable elements page', function () {
 /** Run the request's normalisation + rules on raw input, without the DB-backed exists rule. */
 function billableValidate(array $input): Illuminate\Validation\Validator
 {
-    $request = SaveBillableElementRequest::create('/billable-elements', 'POST', $input);
+    $request = SaveBillableElementRequest::create('/clients/billable-elements', 'POST', $input);
     (fn () => $this->prepareForValidation())->call($request);
 
     $rules = $request->rules();

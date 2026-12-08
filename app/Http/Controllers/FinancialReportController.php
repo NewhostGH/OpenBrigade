@@ -45,11 +45,11 @@ class FinancialReportController extends Controller
             // The menu entry is shared by the three tabs: land on the first one this person may open.
             $features = app(FeatureService::class);
             if ($request->user()->hasPermission(29) && $features->isEnabled('client')) {
-                return redirect()->route('statistics.financial-report.billing');
+                return redirect()->route('statistics.financial-report', ['tab' => 'billing']);
             }
             abort_unless($features->isEnabled('notes') && collect([59, 73, 74, 75])->contains(fn ($fid) => $request->user()->hasPermission($fid)), 403);
 
-            return redirect()->route('statistics.financial-report.expenses');
+            return redirect()->route('statistics.financial-report', ['tab' => 'expenses']);
         }
 
         [$sectionId, $subsections, $from, $to, $hidden] = $this->parseFilters($request);

@@ -10,6 +10,7 @@ return [
 
     'title' => 'Planning',
     'breadcrumb' => 'Planning',
+    'me' => 'Moi',
 
     // Navigation mensuelle
     'this_month' => 'Ce mois-ci',

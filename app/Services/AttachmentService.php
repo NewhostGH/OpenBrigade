@@ -217,11 +217,11 @@ class AttachmentService
     public function recordUrl(string $kind, int $id): string
     {
         return match ($kind) {
-            'personnel' => route('personnel.show', $id).'#documents',
-            'vehicule' => route('vehicle.show', $id).'#documents',
-            'materiel' => route('equipment.edit', $id).'#documents',
-            'victime' => route('victim.edit', $id).'#documents',
-            default => route('event.show', $id).'#section-documents',
+            'personnel' => route('personnel.show', [$id, 'tab' => 'documents']),
+            'vehicule' => route('vehicle.show', $id),
+            'materiel' => route('equipment.edit', $id),
+            'victime' => route('victim.edit', [$id, 'tab' => 'documents']),
+            default => route('event.show', [$id, 'tab' => 'documents']),
         };
     }
 

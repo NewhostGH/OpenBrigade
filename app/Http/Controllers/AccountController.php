@@ -29,18 +29,6 @@ class AccountController extends Controller
     // ── Authentication page: now Mes préférences ▸ Sécurité (UI plan D1.3) ─────
 
     /** Old address and target of the setup redirects: send to the Sécurité tab, keep the flash. */
-    public function showAuth(Request $request): RedirectResponse
-    {
-        $request->session()->reflash();
-
-        return redirect()->route('personnel.preferences', array_filter([
-            'personnel' => $request->user()->P_ID,
-            'tab' => 'security',
-            'part' => $request->input('tab') === '2fa' ? '2fa' : null,
-            'expired' => $request->boolean('expired') ? 1 : null,
-        ]));
-    }
-
     public function changePassword(Request $request): RedirectResponse
     {
         /** @var User $user */
@@ -49,12 +37,9 @@ class AccountController extends Controller
         $new1 = (string) $request->input('new1', '');
         $new2 = (string) $request->input('new2', '');
         $current = (string) $request->input('current', '');
-        $isFirstLogin = ((int) ($user->P_NB_CONNECT ?? 0)) <= 1;
-
-        if (! $isFirstLogin) {
-            if (! $this->authService->verifyPassword($current, (string) $user->P_MDP)) {
-                return back()->withErrors(['current' => __('Le mot de passe actuel est incorrect.')]);
-            }
+        // Always asked, first login included: whoever holds an open session must not change it alone.
+        if (! $this->authService->verifyPassword($current, (string) $user->P_MDP)) {
+            return back()->withErrors(['current' => __('Le mot de passe actuel est incorrect.')]);
         }
 
         if ($new1 !== $new2) {
@@ -215,30 +200,6 @@ class AccountController extends Controller
     }
 
     // ── Connected users ────────────────────────────────────────────────────────
-
-    public function connectedUsers(): View
-    {
-        $daysAudit = (int) (DB::table('configuration')->where('NAME', 'days_audit')->value('VALUE') ?? 100);
-
-        $connected = DB::table('audit as a')
-            ->join('pompier as p', 'p.P_ID', '=', 'a.P_ID')
-            ->join('section as s', 's.S_ID', '=', 'p.P_SECTION')
-            ->select([
-                'p.P_ID', 'p.P_NOM', 'p.P_PRENOM', 'p.P_PHOTO', 'p.P_SEXE',
-                's.S_CODE', 's.S_ID as sect_id',
-                'a.A_DEBUT', 'a.A_FIN', 'a.A_OS', 'a.A_BROWSER', 'a.A_IP',
-            ])
-            ->where(function ($q) {
-                $q->where('a.A_DEBUT', '>', now()->subMinutes(10))
-                    ->orWhere('a.A_FIN', '>', now()->subMinutes(3));
-            })
-            ->whereNotNull('a.A_FIN')
-            ->whereRaw('TIME_TO_SEC(TIMEDIFF(NOW(), a.A_DEBUT)) < ?', [24 * 3600 * $daysAudit])
-            ->orderByDesc('a.A_DEBUT')
-            ->get();
-
-        return view('auth.connected-users', compact('connected'));
-    }
 
     // ── Helpers ────────────────────────────────────────────────────────────────
 

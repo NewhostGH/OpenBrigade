@@ -55,17 +55,6 @@ test('a fresh install redirects an admin to the setup wizard', function () {
         ->assertRedirect(route('setup.show'));
 });
 
-test('the authentication page stays reachable on a fresh install', function () {
-    // Regression: with an expired super-admin password, RequireAuthSetup sends
-    // every request to the Sécurité tab while RequireSetup sent it to /setup:
-    // an infinite redirect loop on a freshly created install.
-    setupNotCompleted();
-
-    $this->actingAs(setupFakeAdmin())
-        ->get('/account/authentification?tab=2fa')
-        ->assertRedirect(route('personnel.preferences', ['personnel' => 1, 'tab' => 'security', 'part' => '2fa']));
-});
-
 test('both gates let through the Sécurité tab of one\'s own preferences only', function () {
     $user = setupFakeAdmin();
     $allows = function (string $uri) use ($user): bool {
@@ -79,6 +68,5 @@ test('both gates let through the Sécurité tab of one\'s own preferences only',
     expect($allows('/personnel/1/preferences?tab=security'))->toBeTrue()
         ->and($allows('/personnel/1/preferences?tab=appearance'))->toBeFalse()
         ->and($allows('/personnel/2/preferences?tab=security'))->toBeFalse()
-        ->and($allows('/account/authentification'))->toBeTrue()
         ->and($allows('/dashboard'))->toBeFalse();
 });

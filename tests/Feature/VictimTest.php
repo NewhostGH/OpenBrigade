@@ -265,9 +265,9 @@ test('identification codes are unique; deleting a centre removes its victims', f
 });
 
 test('victim routes exist and need a login', function () {
-    foreach (['victim.index', 'victim.create', 'victim.store', 'victim.scan', 'victim.edit', 'victim.update', 'victim.assessment', 'victim.destroy',
-        'victim.cav.create', 'victim.cav.store', 'victim.intervention.create', 'victim.intervention.edit'] as $name) {
+    foreach (['victim.store', 'victim.scan', 'victim.edit', 'victim.update', 'victim.assessment', 'victim.destroy',
+        'victim.cav.store', 'victim.intervention.store', 'victim.intervention.update'] as $name) {
         expect(Route::has($name))->toBeTrue("missing route {$name}");
     }
-    $this->get('/events/1/victims')->assertRedirect('/login');
+    $this->get('/operations/events/1?tab=victims&embed=1')->assertRedirect('/login');
 });

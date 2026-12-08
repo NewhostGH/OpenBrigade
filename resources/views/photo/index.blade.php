@@ -100,7 +100,7 @@
 
 @if ($canManage)
     {{-- Create album --}}
-    <div class="modal fade" id="albumCreateModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="albumCreateModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=add-album">
         <div class="modal-dialog">
             <form method="POST" action="{{ route('photo.album.store') }}" class="modal-content">
                 @csrf
@@ -129,7 +129,7 @@
     </div>
 
     {{-- Edit album (filled by JS) --}}
-    <div class="modal fade" id="albumEditModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="albumEditModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=edit-album">
         <div class="modal-dialog">
             <form method="POST" id="albumEditForm" class="modal-content">
                 @csrf @method('PATCH')
@@ -157,7 +157,7 @@
 
     @if ($imageFolders->isNotEmpty())
         {{-- Auto-album from document folders --}}
-        <div class="modal fade" id="autoAlbumModal" tabindex="-1" aria-hidden="true">
+        <div class="modal fade" id="autoAlbumModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=import-photos">
             <div class="modal-dialog modal-lg">
                 <form method="POST" action="{{ route('photo.auto-albums') }}" class="modal-content">
                     @csrf
@@ -206,7 +206,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Album edit modal: fill form from data-* attributes.
     var editModalEl = document.getElementById('albumEditModal');
     var editForm    = document.getElementById('albumEditForm');
-    var base        = '{{ url("/photos") }}';
+    var base        = '{{ url("/documents/photos") }}';
 
     document.querySelectorAll('[data-album-edit]').forEach(function (btn) {
         btn.addEventListener('click', function () {

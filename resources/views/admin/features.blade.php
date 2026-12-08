@@ -43,10 +43,6 @@
                                     @if($feature->icon)
                                         <i class="fas fa-{{ $feature->icon }} me-1" aria-hidden="true"></i>
                                     @endif
-                                    @if($feature->status === 'wip')
-                                        <span class="ob-badge ob-badge-ext me-1"
-                                            title="{{ __('admin.features.wip_title') }}">WIP</span>
-                                    @endif
                                     {{ $feature->description }}
                                 </div>
                             </div>

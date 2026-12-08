@@ -8,87 +8,58 @@
     ['label' => __('admin.administration')],
     ['label' => __('admin.references.title'), 'url' => route('admin.references')],
     ['label' => __('admin.references.custom_field.title')],
-]"/>
+]">
+    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#cfCreate">
+        <i class="fas fa-plus me-1" aria-hidden="true"></i> {{ __('admin.references.custom_field.new_title') }}
+    </button>
+</x-ob-breadcrumb>
 
-<div class="mx-3 mt-3">
+@if ($errors->any())
+    <div class="mx-3 mt-3"><x-ob-form-errors/></div>
+@endif
 
-    <p class="text-muted small mb-3">{{ __('admin.references.custom_field.intro') }}</p>
 
-    {{-- Add form --}}
-    <x-ob-card class="mb-3" :title="__('admin.references.custom_field.new_title')" icon="plus" body-class="p-3">
-        <form method="POST" action="{{ route('admin.references.custom-field.store') }}">
+<x-ob-commandbar table-id="cfTable" :total="$items->count()" :total-label="__('admin.references.item')">
+    <x-ob-table table-id="cfTable" storage-key="cfColsV1" :items="$items" empty-text="{{ __('admin.references.custom_field.empty') }}" :columns="[
+        ['key' => 'order', 'label' => __('admin.references.custom_field.col_order'), 'type' => 'text', 'value' => fn ($i) => $i->CF_ORDER],
+        ['key' => 'entity', 'label' => __('admin.references.custom_field.col_entity'), 'type' => 'text', 'value' => fn ($i) => $entities[$i->CF_ENTITY] ?? $i->CF_ENTITY],
+        ['key' => 'title', 'label' => __('admin.references.custom_field.col_title'), 'type' => 'html', 'value' => fn ($i) => '<span class=\'fw-semibold\'>'.e($i->CF_TITLE).'</span>'.($i->CF_COMMENT ? '<div class=\'text-muted\'>'.e($i->CF_COMMENT).'</div>' : ''), 'exportValue' => fn ($i) => $i->CF_TITLE],
+        ['key' => 'type', 'label' => __('admin.references.custom_field.col_type'), 'type' => 'text', 'value' => fn ($i) => __('admin.references.custom_field.type_'.$i->CF_TYPE)],
+        ['key' => 'options', 'label' => __('admin.references.custom_field.col_options'), 'type' => 'html', 'value' => fn ($i) => view('admin.references.partials.custom-field-badges', ['item' => $i])->render(), 'exportable' => false],
+        ['key' => 'usage', 'label' => __('admin.references.custom_field.col_usage'), 'type' => 'text', 'value' => fn ($i) => __('admin.references.custom_field.usage', ['count' => $i->nb_used])],
+    ]" :row-modal="fn ($i) => ['target' => '#cfEdit'.(int) $i->CF_ID]"/>
+</x-ob-commandbar>
+
+<div class="modal fade" id="cfCreate" tabindex="-1" aria-hidden="true" data-ob-url="modal=add-field">
+    <div class="modal-dialog modal-lg">
+        <form method="POST" action="{{ route('admin.references.custom-field.store') }}" class="modal-content">
             @csrf
-            <x-ob-form-errors class="mb-3"/>
-            @include('admin.references.partials.custom-field-form', ['field' => null])
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-plus me-2" aria-hidden="true"></i>{{ __('admin.references.custom_field.new_title') }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('common.close') }}"></button>
+            </div>
+            <div class="modal-body">@include('admin.references.partials.custom-field-form', ['field' => null])</div>
         </form>
-    </x-ob-card>
-
-    {{-- List; each row opens its own edit form below it --}}
-    <x-ob-card :title="__('admin.references.custom_field.list_title', ['count' => $items->count()])" icon="list-alt" body-class="table-responsive">
-        <table class="table table-sm table-hover mb-0 align-middle small">
-            <thead class="table-light">
-                <tr>
-                    <th class="text-center">{{ __('admin.references.custom_field.col_order') }}</th>
-                    <th>{{ __('admin.references.custom_field.col_entity') }}</th>
-                    <th>{{ __('admin.references.custom_field.col_title') }}</th>
-                    <th>{{ __('admin.references.custom_field.col_type') }}</th>
-                    <th>{{ __('admin.references.custom_field.col_options') }}</th>
-                    <th>{{ __('admin.references.custom_field.col_usage') }}</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-            @forelse ($items as $item)
-                <tr>
-                    <td class="text-center text-muted">{{ $item->CF_ORDER }}</td>
-                    <td>{{ $entities[$item->CF_ENTITY] ?? $item->CF_ENTITY }}</td>
-                    <td>
-                        <span class="fw-semibold">{{ $item->CF_TITLE }}</span>
-                        @if ($item->CF_COMMENT)
-                            <div class="text-muted">{{ $item->CF_COMMENT }}</div>
-                        @endif
-                    </td>
-                    <td>{{ __('admin.references.custom_field.type_'.$item->CF_TYPE) }}</td>
-                    <td>
-                        @if (! $item->CF_USER_VISIBLE)
-                            <span class="ob-badge ob-badge-bloqued">{{ __('admin.references.custom_field.badge_hidden') }}</span>
-                        @elseif (! $item->CF_USER_MODIFIABLE)
-                            <span class="ob-badge ob-badge-int">{{ __('admin.references.custom_field.badge_readonly') }}</span>
-                        @else
-                            <span class="ob-badge ob-badge-actif">{{ __('admin.references.custom_field.badge_editable') }}</span>
-                        @endif
-                        @if ($item->CF_NUMERIC)
-                            <span class="ob-badge ob-badge-int">{{ __('admin.references.custom_field.badge_numeric') }}</span>
-                        @endif
-                        @if ($item->CF_TYPE !== 'checkbox' && $item->CF_MAXLENGTH > 0)
-                            <span class="text-muted ms-1">{{ __('admin.references.custom_field.badge_max', ['n' => $item->CF_MAXLENGTH]) }}</span>
-                        @endif
-                    </td>
-                    <td class="text-muted">{{ __('admin.references.custom_field.usage', ['count' => $item->nb_used]) }}</td>
-                    <td class="text-end text-nowrap">
-                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse"
-                                data-bs-target="#cf-edit-{{ $item->CF_ID }}" aria-expanded="false"
-                                title="{{ __('admin.references.custom_field.edit') }}" aria-label="{{ __('admin.references.custom_field.edit') }}">
-                            <i class="fas fa-pen"></i>
-                        </button>
-                        <x-ob-delete-button :action="route('admin.references.custom-field.destroy', $item->CF_ID)"
-                            :confirm="__('admin.references.custom_field.delete_confirm', ['name' => $item->CF_TITLE, 'count' => $item->nb_used])"/>
-                    </td>
-                </tr>
-                <tr class="collapse" id="cf-edit-{{ $item->CF_ID }}">
-                    <td colspan="7" class="ob-inset p-3">
-                        <form method="POST" action="{{ route('admin.references.custom-field.update', $item->CF_ID) }}">
-                            @csrf @method('PATCH')
-                            @include('admin.references.partials.custom-field-form', ['field' => $item])
-                        </form>
-                    </td>
-                </tr>
-            @empty
-                <tr><td colspan="7" class="text-center text-muted py-4">{{ __('admin.references.custom_field.empty') }}</td></tr>
-            @endforelse
-            </tbody>
-        </table>
-    </x-ob-card>
+    </div>
 </div>
+
+@foreach ($items as $item)
+<div class="modal fade" id="cfEdit{{ $item->CF_ID }}" tabindex="-1" aria-hidden="true" data-ob-url="modal=edit-field&item={{ $item->CF_ID }}">
+    <div class="modal-dialog modal-lg">
+        <form method="POST" action="{{ route('admin.references.custom-field.update', $item->CF_ID) }}" class="modal-content">
+            @csrf @method('PATCH')
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-pen me-2" aria-hidden="true"></i>{{ $item->CF_TITLE }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('common.close') }}"></button>
+            </div>
+            <div class="modal-body">@include('admin.references.partials.custom-field-form', ['field' => $item])</div>
+        </form>
+        <form id="cfDelete{{ $item->CF_ID }}" method="POST" action="{{ route('admin.references.custom-field.destroy', $item->CF_ID) }}" data-confirm="{{ __('admin.references.custom_field.delete_confirm', ['name' => $item->CF_TITLE, 'count' => $item->nb_used]) }}">
+            @csrf
+            @method('DELETE')
+        </form>
+    </div>
+</div>
+@endforeach
 
 @endsection

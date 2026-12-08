@@ -18,7 +18,7 @@
                 <a class="ob-dash-event-title" href="{{ route('event.show', $e->E_CODE) }}">
                     {{ $e->E_LIBELLE }}{{ $sess }}
                 </a>
-                <div class="ob-dash-event-meta">{{ $e->TE_LIBELLE }}@if($e->E_LIEU) &mdash; {{ $e->E_LIEU }}@endif</div>
+                <div class="ob-dash-event-meta">{{ $e->TE_LIBELLE }}@if($e->E_LIEU) · {{ $e->E_LIEU }}@endif</div>
             </div>
             <div class="ob-dash-event-date">
                 {{ $e->FORMDATE1 }}<br>

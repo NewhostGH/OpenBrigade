@@ -17,10 +17,13 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\MapSourceService;
 use App\Services\SecuritySettingService;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 /**
  * Adds security response headers to every web response:
@@ -49,7 +52,8 @@ class SecurityHeaders
 
         // CSP: allow self, Bootstrap/FA CDN fallback, no inline scripts except those using nonce
         // Kept permissive for legacy-migrated pages that may use inline JS; tighten per-domain during migration.
-        // img-src / connect-src include OpenStreetMap tile servers used by the Leaflet map (géolocalisation page).
+        // Maps load through the map proxy ('self'); map sources set without the cache add their
+        // origins (MapSourceService::directOrigins). MapLibre also needs blob: workers.
         // A response that sets its own, stricter policy (e.g. a stored e-mail
         // shown in a sandboxed frame) keeps it.
         if ($this->settings->bool('sec_csp_enabled') && ! $response->headers->has('Content-Security-Policy')) {
@@ -59,13 +63,14 @@ class SecurityHeaders
 
             // The plugin marketplace renders icons/screenshots hosted by the
             // configured registries: any https image, on that page only.
+            $mapHosts = implode(' ', $this->tacmapOrigins());
             $imgSrc = $request->routeIs('admin.plugins')
                 ? "'self' data: https:"
-                : "'self' data: https://*.tile.openstreetmap.org";
+                : "'self' data: blob: {$mapHosts}";
 
             $response->headers->set(
                 $header,
-                "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src {$imgSrc}; font-src 'self' data:; connect-src 'self' https://*.tile.openstreetmap.org; object-src 'none'; frame-ancestors 'self';"
+                "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src {$imgSrc}; font-src 'self' data:; connect-src 'self' {$mapHosts}; worker-src 'self' blob:; object-src 'none'; frame-ancestors 'self';"
             );
         }
 
@@ -84,5 +89,15 @@ class SecurityHeaders
         }
 
         return $response;
+    }
+
+    /** @return list<string> Origins of the map sources the browser loads directly (not through the map proxy). */
+    private function tacmapOrigins(): array
+    {
+        try {
+            return Cache::remember('maps.direct_origins', 300, fn () => app(MapSourceService::class)->directOrigins());
+        } catch (Throwable) {
+            return []; // before the migrations
+        }
     }
 }

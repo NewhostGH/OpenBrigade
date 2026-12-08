@@ -53,7 +53,7 @@ class MaintenanceMode
         }
 
         // Non-admins may still leave.
-        if ($request->routeIs('logout') || $request->routeIs('logout.compat')) {
+        if ($request->routeIs('logout') || $request->routeIs('legacy_bridge.logout')) {
             return $next($request);
         }
 

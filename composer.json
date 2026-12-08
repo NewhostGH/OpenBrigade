@@ -12,7 +12,6 @@
         "laravel/tinker": "^2.10",
         "league/flysystem-aws-s3-v3": "^3.35",
         "monolog/monolog": "^3.0",
-        "phpmailer/phpmailer": "^6.9",
         "phpoffice/phpspreadsheet": "^3.0",
         "predis/predis": "^3.5",
         "sabre/vobject": "^4.5",

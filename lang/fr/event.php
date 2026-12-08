@@ -31,7 +31,6 @@ return [
     'status_closed' => 'Clôturée',
     'per_page_label' => 'Lignes par page',
     'per_page_suffix' => '/ page',
-    'row_action_view' => 'Voir le détail',
 
     // ── show: statuses ────────────────────────────────────────────────────
     'status_canceled' => 'Annulé',
@@ -75,6 +74,7 @@ return [
     'desk_summary_documents' => '{0} Aucun document|{1} 1 document|[2,*] :count documents',
     'desk_more' => '+ :count autre(s)',
     'desk_mission' => 'Ordre de mission',
+    'desk_mission_remarks' => 'Observations',
     'desk_mission_object' => 'Objet',
     'desk_mission_place' => 'Lieu',
     'desk_mission_lead' => 'Responsable',
@@ -169,6 +169,7 @@ return [
     'equipes_empty' => 'Aucune équipe définie pour cette activité.',
     'team_personnel_label' => 'Personnel',
     'team_materiel_label' => 'Matériel',
+    'team_add_quantity' => 'Quantité',
     'team_add_placeholder' => '+ Ajouter…',
     'team_remove_title' => 'Retirer de l\'équipe',
     'unassigned_count' => ':count participant(s) sans équipe',

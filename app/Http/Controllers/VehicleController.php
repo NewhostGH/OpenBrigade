@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FormModals;
 use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Models\Vehicle;
 use App\Services\AttachmentService;
@@ -19,6 +20,8 @@ use Illuminate\View\View;
 
 class VehicleController extends Controller
 {
+    use FormModals;
+
     /** Keys read for the board (the searched vehicles; the list below pages through all of them). */
     private const BOARD_KEYS = 300;
 
@@ -26,6 +29,7 @@ class VehicleController extends Controller
 
     public function index(Request $request, VehicleList $list): View
     {
+        $this->formModal($request, add: [fn () => $this->create(), ['permission:17']]);
         $query = $this->buildFilteredQuery($request, $list);
         $items = (clone $query)->paginate($this->perPage($request, 25))->withQueryString();
 
@@ -248,34 +252,34 @@ class VehicleController extends Controller
 
     // ── Edit / Update ─────────────────────────────────────────────────────────
 
-    public function edit(Vehicle $vehicule): View
+    public function edit(Vehicle $vehicle): View
     {
         [$types, $positions] = $this->formLookups();
 
         return view('vehicle.form', [
-            'vehicule' => $vehicule,
+            'vehicule' => $vehicle,
             'types' => $types,
             'positions' => $positions,
-            'userSection' => (int) $vehicule->S_ID,
+            'userSection' => (int) $vehicle->S_ID,
         ]);
     }
 
-    public function update(Request $request, Vehicle $vehicule): RedirectResponse
+    public function update(Request $request, Vehicle $vehicle): RedirectResponse
     {
         $data = $this->validateVehicle($request);
-        $vehicule->update($data);
+        $vehicle->update($data);
 
-        return redirect()->route('vehicle.show', $vehicule->V_ID)
+        return redirect()->route('vehicle.show', $vehicle->V_ID)
             ->with('success', 'Véhicule mis à jour.');
     }
 
     // ── Delete ────────────────────────────────────────────────────────────────
 
-    public function destroy(Vehicle $vehicule): RedirectResponse
+    public function destroy(Vehicle $vehicle): RedirectResponse
     {
-        DB::transaction(function () use ($vehicule) {
-            DB::table('evenement_vehicule')->where('V_ID', $vehicule->V_ID)->delete();
-            $vehicule->delete();
+        DB::transaction(function () use ($vehicle) {
+            DB::table('evenement_vehicule')->where('V_ID', $vehicle->V_ID)->delete();
+            $vehicle->delete();
         });
 
         return redirect()->route('vehicle.index')
@@ -382,18 +386,19 @@ class VehicleController extends Controller
         return $raw;
     }
 
-    public function show(Vehicle $vehicule): View
+    public function show(Vehicle $vehicle): View
     {
-        $vehicule->load(['section']);
+        $this->formModal(request(), edit: [fn () => $this->edit($vehicle), ['permission:17']]);
+        $vehicle->load(['section']);
 
         // Position / operational status
         $position = DB::table('vehicule_position')
-            ->where('VP_ID', $vehicule->VP_ID)
+            ->where('VP_ID', $vehicle->VP_ID)
             ->first();
 
         // Vehicle type details (for icon tooltip on show page)
         $vehicleType = DB::table('type_vehicule')
-            ->where('TV_CODE', $vehicule->TV_CODE)
+            ->where('TV_CODE', $vehicle->TV_CODE)
             ->first();
 
         // Event history with year filter
@@ -406,7 +411,7 @@ class VehicleController extends Controller
                     ->on('eh.EH_ID', '=', 'ev.EH_ID');
             })
             ->leftJoin('type_fonction_vehicule as tfv', 'tfv.TFV_ID', '=', 'ev.TFV_ID')
-            ->where('ev.V_ID', $vehicule->V_ID)
+            ->where('ev.V_ID', $vehicle->V_ID)
             ->whereRaw('YEAR(eh.EH_DATE_DEBUT) = ?', [$year])
             ->orderByDesc('eh.EH_DATE_DEBUT')
             ->select('e.E_CODE', 'e.E_LIBELLE', 'eh.EH_DATE_DEBUT', 'ev.EV_KM', 'tfv.TFV_NAME')
@@ -427,7 +432,7 @@ class VehicleController extends Controller
                 $j->on('eh.E_CODE', '=', 'ev.E_CODE')
                     ->on('eh.EH_ID', '=', 'ev.EH_ID');
             })
-            ->where('ev.V_ID', $vehicule->V_ID)
+            ->where('ev.V_ID', $vehicle->V_ID)
             ->selectRaw('COUNT(DISTINCT ev.E_CODE) as total_events, SUM(NULLIF(ev.EV_KM, 0)) as total_km')
             ->first();
 
@@ -437,7 +442,7 @@ class VehicleController extends Controller
                 $j->on('eh.E_CODE', '=', 'ev.E_CODE')
                     ->on('eh.EH_ID', '=', 'ev.EH_ID');
             })
-            ->where('ev.V_ID', $vehicule->V_ID)
+            ->where('ev.V_ID', $vehicle->V_ID)
             ->whereNotNull('eh.EH_DATE_DEBUT')
             ->selectRaw('YEAR(eh.EH_DATE_DEBUT) as y')
             ->groupByRaw('YEAR(eh.EH_DATE_DEBUT)')
@@ -447,7 +452,7 @@ class VehicleController extends Controller
         // Materials assigned to this vehicle
         $materiels = DB::table('materiel as m')
             ->leftJoin('type_materiel as tm', 'm.TM_ID', '=', 'tm.TM_ID')
-            ->where('m.V_ID', $vehicule->V_ID)
+            ->where('m.V_ID', $vehicle->V_ID)
             ->orderBy('tm.TM_DESCRIPTION')
             ->orderBy('m.MA_MODELE')
             ->select(
@@ -461,7 +466,7 @@ class VehicleController extends Controller
         $availableEquipment = auth()->user()->hasPermission(17)
             ? DB::table('materiel as m')
                 ->leftJoin('type_materiel as tm', 'm.TM_ID', '=', 'tm.TM_ID')
-                ->where('m.S_ID', $vehicule->S_ID)
+                ->where('m.S_ID', $vehicle->S_ID)
                 ->whereNull('m.V_ID')
                 ->where(fn ($q) => $q->whereNull('tm.TM_USAGE')->orWhere('tm.TM_USAGE', '<>', 'Habillement'))
                 ->orderBy('tm.TM_DESCRIPTION')
@@ -471,16 +476,16 @@ class VehicleController extends Controller
             : collect();
 
         // Files attached to this vehicle (#125).
-        $attachments = app(AttachmentService::class)->panel(auth()->user(), 'vehicule', (int) $vehicule->V_ID);
+        $attachments = app(AttachmentService::class)->panel(auth()->user(), 'vehicule', (int) $vehicle->V_ID);
 
-        return view('vehicle.show', compact(
-            'vehicule', 'position', 'vehicleType',
+        return view('vehicle.show', ['vehicule' => $vehicle] + compact(
+            'position', 'vehicleType',
             'eventHistory', 'vehicleStats', 'eventYears', 'year',
             'materiels', 'availableEquipment', 'attachments', 'logbook'
         ));
     }
 
-    public function equipmentAttach(Request $request, Vehicle $vehicule): RedirectResponse
+    public function equipmentAttach(Request $request, Vehicle $vehicle): RedirectResponse
     {
         abort_unless(auth()->user()->hasPermission(17), 403);
 
@@ -489,31 +494,31 @@ class VehicleController extends Controller
         // Verify the equipment belongs to the same section and isn't already on a vehicle.
         $mat = DB::table('materiel')
             ->where('MA_ID', $v['MA_ID'])
-            ->where('S_ID', $vehicule->S_ID)
+            ->where('S_ID', $vehicle->S_ID)
             ->whereNull('V_ID')
             ->first();
 
         if (! $mat) {
-            return redirect()->route('vehicle.show', $vehicule->V_ID)
+            return redirect()->route('vehicle.show', $vehicle->V_ID)
                 ->with('error', 'Ce matériel n\'est pas disponible.');
         }
 
-        DB::table('materiel')->where('MA_ID', $mat->MA_ID)->update(['V_ID' => $vehicule->V_ID]);
+        DB::table('materiel')->where('MA_ID', $mat->MA_ID)->update(['V_ID' => $vehicle->V_ID]);
 
-        return redirect()->route('vehicle.show', $vehicule->V_ID)
+        return redirect()->route('vehicle.show', $vehicle->V_ID)
             ->with('success', 'Matériel embarqué.');
     }
 
-    public function equipmentDetach(Vehicle $vehicule, int $maId): RedirectResponse
+    public function equipmentDetach(Vehicle $vehicle, int $maId): RedirectResponse
     {
         abort_unless(auth()->user()->hasPermission(17), 403);
 
         DB::table('materiel')
             ->where('MA_ID', $maId)
-            ->where('V_ID', $vehicule->V_ID)
+            ->where('V_ID', $vehicle->V_ID)
             ->update(['V_ID' => null]);
 
-        return redirect()->route('vehicle.show', $vehicule->V_ID)
+        return redirect()->route('vehicle.show', $vehicle->V_ID)
             ->with('success', 'Matériel débarqué.');
     }
 }

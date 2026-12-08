@@ -1,17 +1,18 @@
+@use('Illuminate\Support\Str')
 @extends('layout.app')
 
-@section('title', strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM . ' | Dotation | ' . config('app.name'))
+@section('title', mb_strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM . ' | Dotation | ' . config('app.name'))
 
 @section('content')
 
 <x-ob-breadcrumb :items="[
     ['label' => __('personnel.title'), 'url' => route('personnel.index')],
-    ['label' => strtoupper($personnel->P_NOM).' '.ucfirst(mb_strtolower($personnel->P_PRENOM)), 'url' => route('personnel.show', $personnel)],
+    ['label' => mb_strtoupper($personnel->P_NOM).' '.Str::ucfirst(mb_strtolower($personnel->P_PRENOM)), 'url' => route('personnel.show', $personnel)],
     ['label' => __('personnel.tenues_title')],
 ]"/>
 
 <div class="mx-3 mt-3">
-    <form method="POST" action="{{ route('personnel.tenues.update', $personnel) }}">
+    <form method="POST" action="{{ route('personnel.uniforms.update', $personnel) }}">
         @csrf
 
         {{-- ▸ Dotation existante ──────────────────────────────────────────── --}}
@@ -19,7 +20,7 @@
             <div class="ob-widget-card-header">
                 <div class="ob-widget-card-title">
                     <i class="fas fa-box me-1"></i>
-                    {{ __('personnel.tenues_header', ['name' => strtoupper($personnel->P_NOM) . ' ' . ucfirst(mb_strtolower($personnel->P_PRENOM))]) }}
+                    {{ __('personnel.tenues_header', ['name' => mb_strtoupper($personnel->P_NOM) . ' ' . Str::ucfirst(mb_strtolower($personnel->P_PRENOM))]) }}
                 </div>
                 <div class="ob-widget-card-actions">
                     <span class="badge bg-secondary me-2">{{ __('personnel.tenues_articles_badge', ['count' => $assigned->count()]) }}</span>

@@ -22,18 +22,18 @@ beforeEach(function () {
 
 // ── Access control ───────────────────────────────────────────────────────────
 
-test('unauthenticated users are redirected from /equipment to login', function () {
-    $this->get('/equipment')->assertRedirect('/login');
+test('unauthenticated users are redirected from /logistics/equipment to login', function () {
+    $this->get('/logistics/equipment')->assertRedirect('/login');
 });
 
 test('unauthenticated users are redirected from the equipment exports to login', function () {
-    $this->get('/equipment/export/xls')->assertRedirect('/login');
-    $this->get('/equipment/export/csv')->assertRedirect('/login');
+    $this->get('/logistics/equipment/export/xls')->assertRedirect('/login');
+    $this->get('/logistics/equipment/export/csv')->assertRedirect('/login');
 });
 
 // ── Route registration ───────────────────────────────────────────────────────
 
 test('the equipment export routes are registered', function () {
-    expect(route('equipment.export.xls'))->toContain('/equipment/export/xls');
-    expect(route('equipment.export.csv'))->toContain('/equipment/export/csv');
+    expect(route('equipment.export.xls'))->toContain('/logistics/equipment/export/xls');
+    expect(route('equipment.export.csv'))->toContain('/logistics/equipment/export/csv');
 });

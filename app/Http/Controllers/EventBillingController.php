@@ -112,7 +112,7 @@ class EventBillingController extends Controller
 
         $this->billing->savePart((int) $code, $part, $values, $request->user());
 
-        return redirect()->route('event.billing', [$code, 'part' => $part])->with('success', __('billing.saved'));
+        return redirect()->route('event.show', [$code, 'tab' => 'billing', 'part' => $part])->with('success', __('billing.saved'));
     }
 
     public function saveLines(Request $request, string $code, string $type): RedirectResponse
@@ -141,7 +141,7 @@ class EventBillingController extends Controller
 
         $this->billing->saveLines((int) $code, $type, $rows);
 
-        return redirect()->route('event.billing', [$code, 'part' => $type])->with('success', __('billing.lines_saved'));
+        return redirect()->route('event.show', [$code, 'tab' => 'billing', 'part' => $type])->with('success', __('billing.lines_saved'));
     }
 
     /**
@@ -223,7 +223,7 @@ class EventBillingController extends Controller
         $this->event($request, (int) $code);
         $this->billing->copyQuoteToInvoice((int) $code);
 
-        return redirect()->route('event.billing', [$code, 'part' => 'facture'])->with('success', __('billing.copied'));
+        return redirect()->route('event.show', [$code, 'tab' => 'billing', 'part' => 'facture'])->with('success', __('billing.copied'));
     }
 
     /** @return array<string, list<string>> */

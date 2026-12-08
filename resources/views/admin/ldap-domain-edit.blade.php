@@ -1,4 +1,4 @@
-@extends('layout.app')
+@extends($obLayout ?? 'layout.app')
 
 @section('title', 'LDAP | ' . $domain->name . ' | ' . config('app.name'))
 
@@ -6,7 +6,7 @@
 
 <x-ob-breadcrumb :items="[
     ['label' => __('admin.administration')], {{-- i18n-ignore --}}
-    ['label' => __('admin.security.title'), 'url' => route('admin.security', ['tab' => 'auth'])],
+    ['label' => __('admin.security.title'), 'url' => route('admin.security', ['tab' => 'authentication'])],
     ['label' => $domain->name],
 ]"/>
 

@@ -1,6 +1,6 @@
 <x-ob-card :title="__('dashboard.mc.title')" icon="ambulance">
     <x-slot:actions>
-        <a class="ob-widget-card-link" href="{{ route('main-courante.index') }}" aria-label="{{ __('dashboard.open_page') }}">
+        <a class="ob-widget-card-link" href="{{ route('logbook.index') }}" aria-label="{{ __('dashboard.open_page') }}">
             <i class="fas fa-external-link-alt" aria-hidden="true"></i>
         </a>
     </x-slot:actions>

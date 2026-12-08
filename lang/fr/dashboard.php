@@ -52,7 +52,7 @@ return [
     'about' => [
         'title' => 'À propos',
         'doc_online' => 'Documentation en ligne',
-        'community' => 'Communauté eBrigade',
+        'community' => 'Communauté OpenBrigade',
         'support' => 'Support - :email',
         'version' => 'version',
     ],
@@ -171,15 +171,16 @@ return [
     // ── Widget : Stats KPI bar ───────────────────────────────────────────────
 
     'stats' => [
+        'label' => 'Ma situation',
         'participations_title' => 'Mes participations',
-        'total' => 'Total',
+        'done' => 'Effectuées',
         'upcoming' => 'À venir',
         'activities_title' => 'Activités',
         'this_month' => 'Ce mois',
         'quarter' => 'Trimestre',
         'new_members_title' => 'Nouveaux membres',
-        'tasks_title' => 'Tâches',
-        'my_alarms' => 'Mes alarmes',
+        'hours_title' => 'Mes heures',
+        'this_year' => 'Année',
     ],
 
     // ── Widget : Formations ──────────────────────────────────────────────────
@@ -206,6 +207,7 @@ return [
 
     'vehicles' => [
         'title' => 'Véhicules',
+        'borrowed' => 'Emprunts (clé sortie)',
     ],
 
     'napkin' => [

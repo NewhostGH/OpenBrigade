@@ -1,4 +1,4 @@
-@extends('layout.app')
+@extends($obLayout ?? 'layout.app')
 
 @section('title', ($victim ? __('victim.title_victim', ['num' => $victim->VI_NUMEROTATION]) : __('victim.new')) . ' | ' . config('app.name'))
 
@@ -6,7 +6,7 @@
 
 <x-ob-breadcrumb :items="[
     ['label' => $event->E_LIBELLE, 'url' => route('event.show', $event->E_CODE)],
-    ['label' => __('victim.title'), 'url' => route('victim.index', $event->E_CODE)],
+    ['label' => __('victim.title'), 'url' => route('event.show', [$event->E_CODE, 'tab' => 'victims'])],
     ['label' => $victim ? __('victim.title_victim', ['num' => $victim->VI_NUMEROTATION]) : __('victim.new')],
 ]"/>
 
@@ -19,16 +19,19 @@
     $timePart = fn ($dt) => $dt ? substr((string) $dt, 11, 5) : '';
 @endphp
 
-<ul class="nav nav-tabs mx-3 mt-3 noprint">
-    @foreach (['fiche' => __('victim.sheet'), 'pse' => __('victim.tab_pse'), 'pssp' => __('victim.tab_pssp'), 'documents' => __('victim.tab_documents')] as $key => $label)
+@include('victim._bar', ['title' => $v ? __('victim.title_victim', ['num' => $v->VI_NUMEROTATION]) . ($v->VI_NOM ? ' · ' . mb_strtoupper((string) $v->VI_NOM) . ' ' . ucfirst((string) $v->VI_PRENOM) : '') : __('victim.new'), 'icon' => 'user-injured', 'url' => route('event.show', [$event->E_CODE, 'tab' => 'victims'])])
+
+<ul class="nav nav-tabs mx-3 mt-2 noprint">
+    @foreach (array_flip(\App\Http\Controllers\VictimController::TABS) as $key => $urlKey)
+        @php $label = $key === 'fiche' ? __('victim.sheet') : __('victim.tab_'.$key); @endphp
         <li class="nav-item">
             <a class="nav-link {{ $tab === $key ? 'active' : '' }} {{ ! $v && $key !== 'fiche' ? 'disabled' : '' }}"
-               href="{{ $v ? route('victim.edit', [$v->VI_ID, 'tab' => $key]) : '#' }}">{{ $label }}</a>
+               href="{{ $v ? route('victim.edit', [$v->VI_ID, 'tab' => $urlKey]) : '#' }}">{{ $label }}</a>
         </li>
     @endforeach
 </ul>
 
-<div class="mx-3 mt-3 mb-3" style="max-width:1000px;">
+<div class="mx-3 mt-3 mb-3">
     @if ($tab === 'pse' || $tab === 'pssp')
         <x-ob-card :title="__('victim.tab_' . $tab)" icon="notes-medical" body-class="p-0">
             @include('victim._assessment', ['page' => $tab, 'sections' => $tab === 'pse' ? $pse : $pssp])
@@ -37,7 +40,7 @@
         <div id="documents">@include('attachments._panel', ['attachments' => $attachments])</div>
     @else
         <div class="alert alert-info py-2" style="font-size:var(--font-size-sm);"><i class="fas fa-user-shield me-1"></i>{{ __('victim.cnil') }}</div>
-        <form method="POST" action="{{ $v ? route('victim.update', $v->VI_ID) : route('victim.store', $event->E_CODE) }}">
+        <form id="victimForm" method="POST" action="{{ $v ? route('victim.update', $v->VI_ID) : route('victim.store', $event->E_CODE) }}">
             @csrf
             @if ($v) @method('PUT') @endif
             <x-ob-form-errors class="mb-3"/>
@@ -180,19 +183,18 @@
                     </div>
                 </x-ob-card>
             </fieldset>
-            @if ($canManage)
-                <div class="d-flex justify-content-end gap-2 mt-3">
-                    <a href="{{ route('victim.index', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary">{{ __('common.cancel') }}</a>
-                    <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-save me-1"></i>{{ __('common.save') }}</button>
-                </div>
-            @endif
         </form>
-        @if ($v && $canManage)
-            <form method="POST" action="{{ route('victim.destroy', $v->VI_ID) }}" class="mt-2" data-confirm="{{ __('victim.delete_confirm', ['num' => $v->VI_NUMEROTATION]) }}">
-                @csrf @method('DELETE')
-                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash me-1"></i>{{ __('common.delete') }}</button>
-            </form>
-        @endif
+    @endif
+    @if ($v && $canManage)
+        <form id="victimDelete" method="POST" action="{{ route('victim.destroy', $v->VI_ID) }}" hidden data-confirm="{{ __('victim.delete_confirm', ['num' => $v->VI_NUMEROTATION]) }}">
+            @csrf @method('DELETE')
+        </form>
+    @endif
+    @if ($canManage)
+        @include('victim._foot', [
+            'save' => $tab === 'pse' || $tab === 'pssp' ? ($v ? 'victimAssessForm' : null) : ($tab === 'documents' && $attachments ? null : 'victimForm'),
+            'delete' => $v ? 'victimDelete' : null,
+        ])
     @endif
 </div>
 

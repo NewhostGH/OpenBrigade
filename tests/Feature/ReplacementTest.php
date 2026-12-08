@@ -22,18 +22,18 @@ beforeEach(function () {
 
 // ── Access control ───────────────────────────────────────────────────────────
 
-test('unauthenticated users are redirected from /replacements to login', function () {
-    $this->get('/replacements')->assertRedirect('/login');
+test('unauthenticated users are redirected from /planning/replacements to login', function () {
+    $this->get('/planning/replacements')->assertRedirect('/login');
 });
 
 test('unauthenticated users are redirected from the replacement exports to login', function () {
-    $this->get('/replacements/export/xls')->assertRedirect('/login');
-    $this->get('/replacements/export/csv')->assertRedirect('/login');
+    $this->get('/planning/replacements/export/xls')->assertRedirect('/login');
+    $this->get('/planning/replacements/export/csv')->assertRedirect('/login');
 });
 
 // ── Route registration ───────────────────────────────────────────────────────
 
 test('the replacement export routes are registered', function () {
-    expect(route('replacement.export.xls'))->toContain('/replacements/export/xls');
-    expect(route('replacement.export.csv'))->toContain('/replacements/export/csv');
+    expect(route('replacement.export.xls'))->toContain('/planning/replacements/export/xls');
+    expect(route('replacement.export.csv'))->toContain('/planning/replacements/export/csv');
 });

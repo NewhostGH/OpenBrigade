@@ -1,8 +1,9 @@
 // Open personnel folder (personnel/show, personnel/form): each divider tab pulls its
 // sheet out of the folder or files it back, so several sheets can lie open side by
-// side. [data-folder] tabs, [data-folder-pane] sheets. With data-casefile-hash the
-// open sheets are in the URL (#info,cotisations); a hash naming an element inside a
-// sheet (#section-cotisations, as redirects use) opens that sheet.
+// side. [data-folder] tabs, [data-folder-pane] sheets. With data-casefile-url the
+// open sheets are in the URL (?tab=info,dues, docs/dev/conventions.md §11 URLs).
+import { setTabParts, tabParts } from './ob-url-state.js';
+
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function initCasefile(root) {
@@ -10,7 +11,7 @@ export function initCasefile(root) {
     const tabs = [...root.querySelectorAll('[data-folder]')];
     const pane = (key) => root.querySelector(`[data-folder-pane="${CSS.escape(key)}"]`);
     const tabOf = (key) => tabs.find((t) => t.dataset.folder === key);
-    const useHash = root.hasAttribute('data-casefile-hash');
+    const useUrl = root.hasAttribute('data-casefile-url');
     const label = root.dataset.closeLabel || '';
     const memo = `ob-casefile:${location.pathname}`;
     const all = root.querySelector('[data-casefile-all]');
@@ -60,7 +61,7 @@ export function initCasefile(root) {
         requestAnimationFrame(align);
         root.classList.toggle('is-alone', openKeys().length === 1);
         root.classList.toggle('is-single', single());
-        if (useHash) history.replaceState(null, '', `#${openKeys().join(',')}`);
+        if (useUrl) setTabParts(openKeys());
     };
 
     const toggle = (key, on) => {
@@ -132,20 +133,9 @@ export function initCasefile(root) {
         tabs[(next + tabs.length) % tabs.length].focus();
     });
 
-    const fromHash = () => {
-        const ids = decodeURIComponent(location.hash.slice(1)).split(',').filter(Boolean);
-        const keys = [];
-        ids.forEach((id) => {
-            if (pane(id)) {
-                keys.push(id);
-                return;
-            }
-            const p = document.getElementById(id)?.closest('[data-folder-pane]');
-            if (p && root.contains(p)) keys.push(p.dataset.folderPane);
-        });
-        if (keys.length === 0) return;
-        only(keys);
-        if (!pane(ids[0])) document.getElementById(ids[0])?.scrollIntoView();
+    const fromUrl = () => {
+        const keys = useUrl ? tabParts().filter((k) => pane(k)) : [];
+        if (keys.length) only(keys);
     };
 
     // Controllers answer a form with back(): on any submit, remember the open
@@ -155,8 +145,8 @@ export function initCasefile(root) {
     });
     const kept = sessionStorage.getItem(memo);
     sessionStorage.removeItem(memo);
-    if (!location.hash && kept) only(kept.split(',').filter((k) => pane(k)));
-    fromHash();
+    if (!(useUrl && tabParts().length) && kept) only(kept.split(',').filter((k) => pane(k)));
+    fromUrl();
     if (single() && openKeys().length > 1) only(openKeys().slice(0, 1));
     root.classList.toggle('is-alone', openKeys().length === 1);
     root.classList.toggle('is-single', single());
@@ -172,10 +162,6 @@ export function initCasefile(root) {
     const pages = root.querySelector('.ob-casefile-pages');
     if (pages) new ResizeObserver(() => requestAnimationFrame(align)).observe(pages);
     requestAnimationFrame(align);
-    window.addEventListener('hashchange', () => {
-        fromHash();
-        root.classList.toggle('is-alone', openKeys().length === 1);
-    });
 
     return { open: (key) => show(key, true), tabOf };
 }

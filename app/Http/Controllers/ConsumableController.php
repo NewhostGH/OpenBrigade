@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FormModals;
 use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Models\Section;
 use App\Services\ConsumableService;
@@ -19,6 +20,7 @@ use stdClass;
 
 class ConsumableController extends Controller
 {
+    use FormModals;
     use UsesListSearch;
 
     public function __construct(
@@ -100,6 +102,7 @@ class ConsumableController extends Controller
 
     public function index(Request $request, ConsumableList $list): View
     {
+        $this->formModal($request, add: [fn () => $this->create($request), ['permission:71', 'feature:consommables']]);
         $items = $this->buildFilteredQuery($request, $list)->paginate($this->perPage($request))->withQueryString();
 
         return view('consumable.index', [
@@ -169,6 +172,17 @@ class ConsumableController extends Controller
         };
     }
 
+    /** Bin gauge: full at twice the alert threshold; empty string without threshold. */
+    private function levelGauge(int $stock, int $threshold): string
+    {
+        if ($threshold <= 0) {
+            return '';
+        }
+        $level = (int) round(min(100, max(0, $stock) / max(1, 2 * $threshold) * 100));
+
+        return '<span class="ob-level'.($stock <= $threshold ? ' is-low' : '').'" style="--level: '.$level.'%" aria-hidden="true"><span></span></span>';
+    }
+
     private function consommableColumns(): array
     {
         $empty = __('common.empty_value');
@@ -188,7 +202,7 @@ class ConsumableController extends Controller
                 'value' => fn ($c) => $c->S_CODE ?? $empty, 'exportValue' => fn ($c) => $c->S_CODE ?? ''],
             ['key' => 'qte_min', 'label' => __('consumable.col_quantity_min'), 'sortField' => 'qte_min', 'type' => 'html',
                 'value' => fn ($c) => (($c->C_MINIMUM > 0 && $c->C_NOMBRE < $c->C_MINIMUM) ? '<span class="text-danger fw-semibold">'.e($c->C_NOMBRE).'</span>' : e($c->C_NOMBRE))
-                    .($c->C_MINIMUM > 0 ? ' <span class="text-muted">/ '.e($c->C_MINIMUM).'</span>' : ''),
+                    .($c->C_MINIMUM > 0 ? ' <span class="text-muted">/ '.e($c->C_MINIMUM).'</span>'.$this->levelGauge((int) $c->C_NOMBRE, (int) $c->C_MINIMUM) : ''),
                 'exportValue' => fn ($c) => $c->C_NOMBRE],
             ['key' => 'minimum', 'label' => __('consumable.col_minimum'), 'sortField' => 'minimum', 'type' => 'text',
                 'value' => fn ($c) => $c->C_MINIMUM ?? $empty, 'exportValue' => fn ($c) => $c->C_MINIMUM ?? ''],

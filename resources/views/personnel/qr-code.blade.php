@@ -1,12 +1,12 @@
 @extends('layout.app')
 
-@section('title', __('personnel.qr_title') . ' | ' . strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM . ' | ' . config('app.name'))
+@section('title', __('personnel.qr_title') . ' | ' . mb_strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM . ' | ' . config('app.name'))
 
 @section('content')
 
 <x-ob-breadcrumb :items="[
     ['label' => __('personnel.title'), 'url' => route('personnel.index')],
-    ['label' => strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM, 'url' => route('personnel.show', $personnel)],
+    ['label' => mb_strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM, 'url' => route('personnel.show', $personnel)],
     ['label' => __('personnel.qr_title')],
 ]"/>
 
@@ -22,7 +22,7 @@
             </div>
         </x-slot:actions>
         <p class="text-muted mb-3">
-            {{ __('personnel.qr_desc', ['name' => strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM]) }}
+            {{ __('personnel.qr_desc', ['name' => mb_strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM]) }}
         </p>
 
         <div class="ob-pers-qr d-inline-block">

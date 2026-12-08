@@ -19,7 +19,11 @@ if (form) {
     async function refreshCount() {
         const params = new URLSearchParams();
         form.querySelectorAll('[data-alert-filter]').forEach((f) => params.set(f.name, f.value));
-        const response = await fetch(`${d.countUrl}?${params}`, { headers: { Accept: 'application/json' } });
+        const response = await fetch(d.countUrl, {
+            method: 'POST',
+            body: params,
+            headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content ?? '' },
+        });
         if (response.ok) showCount((await response.json()).count);
     }
 

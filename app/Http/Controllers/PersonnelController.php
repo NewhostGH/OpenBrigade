@@ -17,6 +17,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FormModals;
 use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Models\Dues;
 use App\Models\ObGroup;
@@ -70,6 +71,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class PersonnelController extends Controller
 {
+    use FormModals;
     use UsesListSearch;
 
     public function __construct(
@@ -80,6 +82,7 @@ class PersonnelController extends Controller
 
     public function index(Request $request, PersonnelList $list): View
     {
+        $this->formModal($request, add: [fn () => $this->create(), ['permission:1']]);
         $perPage = $this->perPage($request, 100);
 
         $items = $this->listSearch($this->scopedQuery($request), $list, $request, fn ($q) => $q->orderBy('pompier.P_NOM'))
@@ -161,21 +164,21 @@ class PersonnelController extends Controller
                 'label' => __('personnel.col_name'),
                 'type' => 'html',
                 'value' => fn ($p) => '<strong>'
-                                          .e(strtoupper($p->P_NOM)).' '
-                                          .e(ucfirst(mb_strtolower($p->P_PRENOM)))
+                                          .e(mb_strtoupper($p->P_NOM)).' '
+                                          .e(Str::ucfirst(mb_strtolower($p->P_PRENOM)))
                                           .'</strong>',
                 'cardShow' => true,
 
                 'alwaysVisible' => true,
                 'exportable' => true,
-                'exportValue' => fn ($p) => strtoupper($p->P_NOM).' '.ucfirst(mb_strtolower($p->P_PRENOM)),
+                'exportValue' => fn ($p) => mb_strtoupper($p->P_NOM).' '.Str::ucfirst(mb_strtolower($p->P_PRENOM)),
             ],
             [
                 'key' => 'prenom',
                 'sortField' => 'prenom',
                 'label' => __('personnel.col_first_name'),
                 'type' => 'text',
-                'value' => fn ($p) => ucfirst(mb_strtolower($p->P_PRENOM)),
+                'value' => fn ($p) => Str::ucfirst(mb_strtolower($p->P_PRENOM)),
 
                 'default' => false,
                 'exportable' => true,
@@ -539,7 +542,7 @@ class PersonnelController extends Controller
 
         return [
             ['key' => 'personnel', 'sortField' => 'personnel', 'label' => __('personnel.qual_col_member'), 'type' => 'html',
-                'value' => fn ($q) => '<a href="'.route('personnel.show', $q->P_ID).'" class="text-decoration-none">'.e($q->P_PRENOM.' '.strtoupper($q->P_NOM)).'</a>',
+                'value' => fn ($q) => '<a href="'.route('personnel.show', $q->P_ID).'" class="text-decoration-none">'.e($q->P_PRENOM.' '.mb_strtoupper($q->P_NOM)).'</a>',
                 'exportValue' => fn ($q) => $q->P_PRENOM.' '.$q->P_NOM],
             ['key' => 'type', 'sortField' => 'type', 'label' => __('personnel.qual_col_type'), 'type' => 'text',
                 'value' => fn ($q) => $q->PS_TYPE ?? __('common.empty_value'), 'exportValue' => fn ($q) => $q->PS_TYPE ?? ''],
@@ -587,6 +590,7 @@ class PersonnelController extends Controller
 
     public function show(Personnel $personnel): View
     {
+        $this->formModal(request(), edit: [fn () => $this->edit($personnel)]);
         $personnel->load(['section', 'groupe', 'groupe2', 'qualifications.poste', 'cotisations.typePaiement']);
 
         // Linked company
@@ -794,7 +798,7 @@ class PersonnelController extends Controller
      */
     public function updateBankAccount(Request $request, Personnel $personnel): RedirectResponse
     {
-        $back = route('personnel.show', $personnel).'#section-cotisations';
+        $back = route('personnel.show', [$personnel, 'tab' => 'dues']);
         $validator = Validator::make($request->all(), [
             'IBAN' => ['nullable', 'string', 'max:42', new Iban],
             'BIC' => ['nullable', 'string', 'regex:/^[A-Za-z]{6}[A-Za-z0-9]{2}([A-Za-z0-9]{3})?$/'],
@@ -848,7 +852,7 @@ class PersonnelController extends Controller
             abort_unless($user->hasPermission(2), 403);
         }
 
-        $back = route('personnel.show', $personnel).'#section-custom-fields';
+        $back = route('personnel.show', [$personnel, 'tab' => 'custom-fields']);
         $validator = Validator::make(
             $request->all(),
             $customFields->rules($personnel, $user),
@@ -1301,7 +1305,7 @@ class PersonnelController extends Controller
             ['Commentaire',     fn ($r) => $r->PF_COMMENT ?? ''],
         ];
 
-        $name = 'Formations_'.strtoupper($personnel->P_NOM).'_'.$personnel->P_PRENOM.'_'.date('Ymd');
+        $name = 'Formations_'.mb_strtoupper($personnel->P_NOM).'_'.$personnel->P_PRENOM.'_'.date('Ymd');
 
         return (new TableExportService)->toXlsx($columns, $rows, $name, [
             'sheetTitle' => 'Formations',
@@ -1355,7 +1359,7 @@ class PersonnelController extends Controller
             ->select('P_NOM', 'P_PRENOM', 'P_EMAIL')
             ->get();
 
-        $lines = $people->map(fn ($p) => '"'.ucfirst(mb_strtolower($p->P_PRENOM)).' '.strtoupper($p->P_NOM).'" <'.$p->P_EMAIL.'>')->implode("\r\n");
+        $lines = $people->map(fn ($p) => '"'.Str::ucfirst(mb_strtolower($p->P_PRENOM)).' '.mb_strtoupper($p->P_NOM).'" <'.$p->P_EMAIL.'>')->implode("\r\n");
 
         return response($lines, 200, [
             'Content-Type' => 'text/plain; charset=UTF-8',
@@ -1380,7 +1384,7 @@ class PersonnelController extends Controller
 
         $csv = "Prénom,Nom,Adresse de messagerie\r\n";
         foreach ($people as $p) {
-            $csv .= ucfirst(mb_strtolower($p->P_PRENOM)).','.strtoupper($p->P_NOM).','.$p->P_EMAIL."\r\n";
+            $csv .= Str::ucfirst(mb_strtolower($p->P_PRENOM)).','.mb_strtoupper($p->P_NOM).','.$p->P_EMAIL."\r\n";
         }
 
         return response($csv, 200, [
@@ -1442,8 +1446,8 @@ class PersonnelController extends Controller
             ORDER BY eh.EH_DATE_DEBUT DESC, eh.EH_DEBUT DESC
         ", [$personnel->P_ID]);
 
-        $nom = strtoupper($personnel->P_NOM);
-        $prenom = ucfirst(mb_strtolower($personnel->P_PRENOM));
+        $nom = mb_strtoupper($personnel->P_NOM);
+        $prenom = Str::ucfirst(mb_strtolower($personnel->P_PRENOM));
         $city = $personnel->P_CITY ?? '';
 
         $totKmAller = 0.0;
@@ -1533,7 +1537,7 @@ class PersonnelController extends Controller
         $service = new PersonnelExportService;
         $vcf = $service->buildVcard($personnel);
 
-        $filename = Str::ascii(strtoupper($personnel->P_NOM).'_'.$personnel->P_PRENOM).'.vcf';
+        $filename = Str::ascii(mb_strtoupper($personnel->P_NOM).'_'.$personnel->P_PRENOM).'.vcf';
 
         return response($vcf, 200, [
             'Content-Type' => 'text/vcard; charset=UTF-8',
@@ -2039,59 +2043,59 @@ class PersonnelController extends Controller
     /**
      * Show the homonym merge form comparing two personnel records side-by-side.
      */
-    public function homonymMerge(Personnel $personnel, Personnel $doublon): View
+    public function homonymMerge(Personnel $personnel, Personnel $duplicate): View
     {
         abort_unless(auth()->user()->hasPermission(2), 403);
-        abort_if($personnel->P_ID === $doublon->P_ID, 422, 'Impossible de fusionner une fiche avec elle-même.');
+        abort_if($personnel->P_ID === $duplicate->P_ID, 422, 'Impossible de fusionner une fiche avec elle-même.');
 
         $nb = [
-            'competences' => DB::table('qualification')->where('P_ID', $doublon->P_ID)->count(),
-            'formations' => DB::table('personnel_formation')->where('P_ID', $doublon->P_ID)->count(),
+            'competences' => DB::table('qualification')->where('P_ID', $duplicate->P_ID)->count(),
+            'formations' => DB::table('personnel_formation')->where('P_ID', $duplicate->P_ID)->count(),
             'participations' => DB::table('evenement_participation as ep')
                 ->join('evenement as e', 'ep.E_CODE', '=', 'e.E_CODE')
-                ->where('ep.P_ID', $doublon->P_ID)
+                ->where('ep.P_ID', $duplicate->P_ID)
                 ->where('e.E_CANCELED', 0)
                 ->count(),
         ];
 
         $mainSection = DB::table('section')->where('S_ID', $personnel->P_SECTION)->first(['S_CODE', 'S_DESCRIPTION']);
-        $doublonSection = DB::table('section')->where('S_ID', $doublon->P_SECTION)->first(['S_CODE', 'S_DESCRIPTION']);
+        $doublonSection = DB::table('section')->where('S_ID', $duplicate->P_SECTION)->first(['S_CODE', 'S_DESCRIPTION']);
 
-        return view('personnel.merge', compact('personnel', 'doublon', 'nb', 'mainSection', 'doublonSection'));
+        return view('personnel.merge', ['doublon' => $duplicate] + compact('personnel', 'nb', 'mainSection', 'doublonSection'));
     }
 
     /**
      * Execute the homonym merge: move selected records from doublon to main,
      * optionally radiate or delete the doublon.
      */
-    public function doMerge(Request $request, Personnel $personnel, Personnel $doublon): RedirectResponse
+    public function doMerge(Request $request, Personnel $personnel, Personnel $duplicate): RedirectResponse
     {
         abort_unless(auth()->user()->hasPermission(2), 403);
-        abort_if($personnel->P_ID === $doublon->P_ID, 422, 'Impossible de fusionner une fiche avec elle-même.');
+        abort_if($personnel->P_ID === $duplicate->P_ID, 422, 'Impossible de fusionner une fiche avec elle-même.');
 
         if (($request->boolean('radier') || $request->boolean('supprimer'))
-            && $this->resolver->isLastSuperAdmin((int) $doublon->P_ID)) {
+            && $this->resolver->isLastSuperAdmin((int) $duplicate->P_ID)) {
             return back()->with('error', __('personnel.last_superadmin'));
         }
 
         if ($request->boolean('competences')) {
-            DB::table('qualification')->where('P_ID', $doublon->P_ID)->update(['P_ID' => $personnel->P_ID]);
+            DB::table('qualification')->where('P_ID', $duplicate->P_ID)->update(['P_ID' => $personnel->P_ID]);
         }
 
         if ($request->boolean('formations')) {
-            DB::table('personnel_formation')->where('P_ID', $doublon->P_ID)->update(['P_ID' => $personnel->P_ID]);
+            DB::table('personnel_formation')->where('P_ID', $duplicate->P_ID)->update(['P_ID' => $personnel->P_ID]);
         }
 
         if ($request->boolean('participations')) {
-            DB::table('evenement_participation')->where('P_ID', $doublon->P_ID)->update(['P_ID' => $personnel->P_ID]);
+            DB::table('evenement_participation')->where('P_ID', $duplicate->P_ID)->update(['P_ID' => $personnel->P_ID]);
         }
 
         if ($request->boolean('radier')) {
-            DB::table('pompier')->where('P_ID', $doublon->P_ID)->update(['P_OLD_MEMBER' => 1]);
+            DB::table('pompier')->where('P_ID', $duplicate->P_ID)->update(['P_OLD_MEMBER' => 1]);
         }
 
         if ($request->boolean('supprimer') && auth()->user()->hasPermission(3)) {
-            DB::table('pompier')->where('P_ID', $doublon->P_ID)->delete();
+            DB::table('pompier')->where('P_ID', $duplicate->P_ID)->delete();
         }
 
         return redirect()->route('personnel.show', $personnel)

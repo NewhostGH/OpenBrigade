@@ -1,4 +1,4 @@
-@extends('layout.app')
+@extends($obLayout ?? 'layout.app')
 
 @section('title', ($cav ? __('victim.cav_edit') : __('victim.cav_new')) . ' | ' . config('app.name'))
 
@@ -6,13 +6,15 @@
 
 <x-ob-breadcrumb :items="[
     ['label' => $event->E_LIBELLE, 'url' => route('event.show', $event->E_CODE)],
-    ['label' => __('victim.title'), 'url' => route('victim.index', $event->E_CODE)],
+    ['label' => __('victim.title'), 'url' => route('event.show', [$event->E_CODE, 'tab' => 'victims'])],
     ['label' => $cav ? $cav->CAV_NAME : __('victim.cav_new')],
 ]"/>
 
-<div class="mx-3 mt-3" style="max-width:720px;">
-    <x-ob-card :title="$cav ? __('victim.cav_edit') : __('victim.cav_new')" icon="hospital" body-class="p-3">
-        <form method="POST" action="{{ $cav ? route('victim.cav.update', [$event->E_CODE, $cav->CAV_ID]) : route('victim.cav.store', $event->E_CODE) }}">
+@include('victim._bar', ['title' => $cav ? $cav->CAV_NAME : __('victim.cav_new'), 'icon' => 'hospital', 'url' => route('event.show', [$event->E_CODE, 'tab' => 'victims'])])
+
+<div class="mx-3 mt-3">
+    <x-ob-card body-class="p-3">
+        <form id="cavForm" method="POST" action="{{ $cav ? route('victim.cav.update', [$event->E_CODE, $cav->CAV_ID]) : route('victim.cav.store', $event->E_CODE) }}">
             @csrf
             @if ($cav) @method('PUT') @endif
             <x-ob-form-errors class="mb-3"/>
@@ -46,17 +48,13 @@
                     <textarea id="cComment" name="comment" rows="3" maxlength="500" class="form-control form-control-sm">{{ old('comment', $cav->CAV_COMMENTAIRE ?? '') }}</textarea>
                 </div>
             </div>
-            <div class="d-flex justify-content-end gap-2 mt-3">
-                <a href="{{ route('victim.index', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary">{{ __('common.cancel') }}</a>
-                <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-save me-1"></i>{{ __('common.save') }}</button>
-            </div>
         </form>
         @if ($cav)
-            <form method="POST" action="{{ route('victim.cav.destroy', [$event->E_CODE, $cav->CAV_ID]) }}" class="mt-2" data-confirm="{{ __('victim.cav_delete_confirm', ['name' => $cav->CAV_NAME]) }}">
+            <form id="cavDelete" method="POST" action="{{ route('victim.cav.destroy', [$event->E_CODE, $cav->CAV_ID]) }}" hidden data-confirm="{{ __('victim.cav_delete_confirm', ['name' => $cav->CAV_NAME]) }}">
                 @csrf @method('DELETE')
-                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash me-1"></i>{{ __('common.delete') }}</button>
             </form>
         @endif
+        @include('victim._foot', ['save' => 'cavForm', 'delete' => $cav ? 'cavDelete' : null])
     </x-ob-card>
 </div>
 

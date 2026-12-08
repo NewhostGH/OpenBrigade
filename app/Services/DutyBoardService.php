@@ -133,10 +133,7 @@ class DutyBoardService
                 'date' => $d,
                 'today' => $d->isToday(),
                 'outside' => $d->month !== $first->month,
-                'shifts' => ($shifts[$d->toDateString()] ?? collect())->map(fn ($s) => [
-                    'code' => $s['code'], 'shift' => $s['shift'], 'type' => $s['type'],
-                    'filled' => $s['filled'], 'required' => $s['required'], 'published' => $s['published'],
-                ])->values()->all(),
+                'shifts' => ($shifts[$d->toDateString()] ?? collect())->map(fn ($s) => $this->shiftCell($s, $viewer))->values()->all(),
                 'onCall' => ($onCall[$d->toDateString()] ?? collect())->values()->all(),
             ];
         }

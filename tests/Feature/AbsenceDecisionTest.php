@@ -36,7 +36,7 @@ test('a member holding permission 12 cannot decide their own absence', function 
     $user->forceFill(['P_ID' => 5]);
     $user->shouldReceive('hasPermissionInSection')->andReturn(true);
     $this->actingAs($user);
-    $request = Request::create('/unavailability/1/decide', 'POST', ['decision' => 'accept']);
+    $request = Request::create('/planning/absences/1/decide', 'POST', ['decision' => 'accept']);
     $request->setUserResolver(fn () => $user);
 
     expect(fn () => app(UnavailabilityController::class)->decide($request, 1, app(AbsenceDecisionService::class)))->toThrow(HttpException::class)

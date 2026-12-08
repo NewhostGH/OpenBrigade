@@ -63,11 +63,6 @@
         font-size: 1.25rem;
     }
 
-    .ob-cg-actions {
-        display: flex;
-        gap: 0.4rem;
-    }
-
     .ob-cg-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
@@ -386,5 +381,28 @@
         border-color: var(--cg-line);
         background-color: transparent;
         color: inherit;
+    }
+
+    /* Phone: the history is a plain list, date over title, no ruled lines. */
+    @container main (width < 768px) {
+        .ob-cg .ob-veh-logbook {
+            background-image: none;
+        }
+
+        .ob-cg .ob-veh-logbook .ob-log-row {
+            display: flex;
+            flex-direction: column;
+            gap: 0.1rem;
+            padding: 0.5rem 0.7rem;
+            border-bottom: 1px dotted var(--cg-line);
+        }
+
+        .ob-cg .ob-veh-logbook .ob-log-time {
+            padding-left: 0;
+        }
+
+        .ob-cg .ob-veh-logbook :where(.ob-log-text, .ob-log-time) {
+            line-height: 1.4;
+        }
     }
 }

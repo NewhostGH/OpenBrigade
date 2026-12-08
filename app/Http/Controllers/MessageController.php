@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\UploadRejectedException;
+use App\Http\Controllers\Concerns\FormModals;
 use App\Services\MessageBoardService;
 use App\Services\SectionScopeService;
 use Illuminate\Http\RedirectResponse;
@@ -18,26 +19,33 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  */
 class MessageController extends Controller
 {
+    use FormModals;
+
     public function __construct(
         private readonly SectionScopeService $sectionScope,
         private readonly MessageBoardService $board,
     ) {}
 
+    /** Tab key (routes/redirects.php) => message kind (M_TYPE). */
+    public const TABS = ['news' => 'amicale', 'instructions' => 'consigne', 'all' => 'all'];
+
+    /** The tab of a message kind: ?tab=news for « amicale ». */
+    public static function tabOf(string $kind): string
+    {
+        return (string) (array_search($kind, self::TABS, true) ?: 'news');
+    }
+
     /** Communication ▸ Actualités: the board, news first (one menu item = one page). */
     public function news(Request $request): View
     {
-        $request->query->set('category', $request->query('category', 'amicale'));
-
         return $this->index($request);
     }
 
     public function index(Request $request): View
     {
+        $this->formModal($request, add: [fn () => $this->create($request)], edit: [fn (string $id) => $this->edit($request, (int) $id)]);
         $user = $request->user();
-        $category = (string) $request->string('category', 'consigne');
-        if (! in_array($category, ['consigne', 'amicale', 'all'], true)) {
-            $category = 'consigne';
-        }
+        $category = self::TABS[(string) $request->query('tab')] ?? 'consigne';
         // Writers also see the expired messages of their sections (legacy).
         $writer = $this->board->writableKinds($user) !== [];
         $showExpired = $writer && $request->boolean('expired');
@@ -93,7 +101,7 @@ class MessageController extends Controller
             return back()->withInput()->with('error', $e->getMessage());
         }
 
-        return redirect()->route('message.index', ['category' => $data['kind']])->with('success', __('message.board_saved'));
+        return redirect()->route('news.index', ['tab' => self::tabOf($data['kind'])])->with('success', __('message.board_saved'));
     }
 
     public function edit(Request $request, int $id): View
@@ -114,7 +122,7 @@ class MessageController extends Controller
             return back()->withInput()->with('error', $e->getMessage());
         }
 
-        return redirect()->route('message.index', ['category' => $message->M_TYPE])->with('success', __('message.board_saved'));
+        return redirect()->route('news.index', ['tab' => self::tabOf($message->M_TYPE)])->with('success', __('message.board_saved'));
     }
 
     public function destroy(Request $request, int $id): RedirectResponse
@@ -122,7 +130,7 @@ class MessageController extends Controller
         $message = $this->writable($request, $id);
         $this->board->delete($message);
 
-        return redirect()->route('message.index', ['category' => $message->M_TYPE])->with('success', __('message.board_deleted'));
+        return redirect()->route('news.index', ['tab' => self::tabOf($message->M_TYPE)])->with('success', __('message.board_deleted'));
     }
 
     public function file(Request $request, int $id): BinaryFileResponse

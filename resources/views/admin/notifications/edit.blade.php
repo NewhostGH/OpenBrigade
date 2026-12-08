@@ -1,4 +1,4 @@
-@extends('layout.app')
+@extends($obLayout ?? 'layout.app')
 
 @section('title', $notification->name . ' | ' . __('notification.tab_notifications') . ' | ' . config('app.name'))
 
@@ -6,7 +6,7 @@
 <x-ob-breadcrumb :items="[
     ['label' => __('admin.administration')], {{-- i18n-ignore --}}
     ['label' => __('admin.notifications.title'), 'url' => route('admin.notifications')],
-    ['label' => __('notification.tab_notifications'), 'url' => route('admin.notifications.list')],
+    ['label' => __('notification.tab_notifications'), 'url' => route('admin.notifications', ['tab' => 'notifications'])],
     ['label' => $notification->name],
 ]"/>
 
@@ -26,7 +26,7 @@
 
         <x-ob-card :title="$notification->id ? __('notification.edit_notification') : __('notification.add_notification')" icon="bell">
             <x-slot:actions>
-                <a href="{{ route('admin.notifications.list') }}" class="btn btn-sm btn-light">
+                <a href="{{ route('admin.notifications', ['tab' => 'notifications']) }}" class="btn btn-sm btn-light">
                     <i class="fas fa-arrow-left me-1"></i>{{ __('common.back') }}
                 </a>
             </x-slot:actions>
@@ -42,7 +42,7 @@
                 <div class="col-md-4">
                     <label class="form-label" for="nEvent">{{ __('notification.field_event') }}</label>
                     <select class="form-select form-select-sm" id="nEvent" name="event_key"
-                            data-reload-url="{{ $notification->id ? route('admin.notifications.edit', $notification->id) : route('admin.notifications.create') }}">
+                            data-reload-url="{{ $notification->id ? route('admin.notifications', ['tab' => 'notifications', 'modal' => 'edit', 'item' => $notification->id]) : route('admin.notifications', ['tab' => 'notifications', 'modal' => 'add']) }}">
                         @foreach ($events as $key => $e)
                             <option value="{{ $key }}" @selected($notification->event_key === $key)>{{ __('notification.group.'.$e['group']) }} · {{ __('notification.event.'.$key) }}</option>
                         @endforeach

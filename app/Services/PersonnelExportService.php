@@ -6,6 +6,7 @@ use App\Models\Personnel;
 use App\Models\Section;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Sabre\VObject\Component\VCard;
 
 class PersonnelExportService
@@ -15,8 +16,8 @@ class PersonnelExportService
     public function buildVcard(Personnel $personnel): string
     {
         $vcard = new VCard([
-            'FN' => trim(strtoupper($personnel->P_NOM).' '.ucfirst(mb_strtolower($personnel->P_PRENOM))),
-            'N' => [strtoupper($personnel->P_NOM), ucfirst(mb_strtolower($personnel->P_PRENOM)), '', '', ''],
+            'FN' => trim(mb_strtoupper($personnel->P_NOM).' '.Str::ucfirst(mb_strtolower($personnel->P_PRENOM))),
+            'N' => [mb_strtoupper($personnel->P_NOM), Str::ucfirst(mb_strtolower($personnel->P_PRENOM)), '', '', ''],
         ]);
 
         if ($personnel->P_EMAIL) {
@@ -52,14 +53,14 @@ class PersonnelExportService
      */
     public function buildQrText(Personnel $personnel): string
     {
-        $prenom = ucfirst(mb_strtolower((string) $personnel->P_PRENOM));
+        $prenom = Str::ucfirst(mb_strtolower((string) $personnel->P_PRENOM));
         $prenom2 = trim((string) $personnel->P_PRENOM2);
         if ($prenom2 !== '' && $prenom2 !== 'none') {
             $prenom .= ' '.ucfirst(mb_strtolower($prenom2));
         }
 
         $lines = [
-            trim($personnel->civiliteLabel().' '.$prenom.' '.strtoupper((string) $personnel->P_NOM)),
+            trim($personnel->civiliteLabel().' '.$prenom.' '.mb_strtoupper((string) $personnel->P_NOM)),
         ];
 
         if ($personnel->P_BIRTHDATE || $personnel->P_BIRTHPLACE) {
@@ -182,7 +183,7 @@ class PersonnelExportService
 
         return [
             'nom' => mb_strtoupper($personnel->P_NOM),
-            'prenom' => ucfirst(mb_strtolower($personnel->P_PRENOM)),
+            'prenom' => Str::ucfirst(mb_strtolower($personnel->P_PRENOM)),
             'civilite' => $civilite,
             'code' => $personnel->P_CODE,
             'grade' => $personnel->P_GRADE,
@@ -218,7 +219,7 @@ class PersonnelExportService
     {
         return [
             'nom' => mb_strtoupper($personnel->P_NOM),
-            'prenom' => ucfirst(mb_strtolower($personnel->P_PRENOM)),
+            'prenom' => Str::ucfirst(mb_strtolower($personnel->P_PRENOM)),
             'grade' => $personnel->P_GRADE,
             'code' => $personnel->P_CODE,
             'section' => $personnel->section?->S_DESCRIPTION,

@@ -1,4 +1,4 @@
-@extends('layout.app')
+@extends($obLayout ?? 'layout.app')
 
 @section('title', ($personnel ? __('personnel.form_edit_title', ['name' => $personnel->P_NOM . ' ' . $personnel->P_PRENOM]) : __('personnel.form_new_title')) . ' | ' . config('app.name'))
 
@@ -47,10 +47,10 @@
 
         <nav class="ob-casefile-index" role="tablist" aria-multiselectable="true">
             <button type="button" class="ob-casefile-divider ob-casefile-divider-all" data-casefile-all role="tab" aria-selected="false">{{ __('personnel.casefile_all') }}</button>
-            @foreach (['identite', 'contact', 'urgence', 'autres', 'acces'] as $tabKey)
+            @foreach (['identity' => 'identite', 'contact' => 'contact', 'emergency' => 'urgence', 'other' => 'autres', 'access' => 'acces'] as $tabKey => $labelKey)
                 <button class="ob-casefile-divider {{ $loop->first ? 'active' : '' }}" data-folder="{{ $tabKey }}"
                         aria-selected="{{ $loop->first ? 'true' : 'false' }}" type="button" role="tab">
-                    {{ __('personnel.tab_'.$tabKey) }}
+                    {{ __('personnel.tab_'.$labelKey) }}
                 </button>
             @endforeach
         </nav>
@@ -61,7 +61,7 @@
                 <div class="ob-casefile-stack">
 
                     {{-- ── Tab: Identité ─────────────────────────── --}}
-                    <div id="tab-identite" data-folder-pane="identite">
+                    <div id="tab-identite" data-folder-pane="identity">
                         <div class="row g-3">
 
                             <div class="col-md-2">
@@ -290,7 +290,7 @@
                     </div>
 
                     {{-- ── Tab: Urgence ────────────────────────────── --}}
-                    <div id="tab-urgence" data-folder-pane="urgence" hidden>
+                    <div id="tab-urgence" data-folder-pane="emergency" hidden>
                         <p class="text-muted small mb-3">
                             <i class="fas fa-info-circle me-1"></i>
                             {{ __('personnel.urgence_intro') }}
@@ -310,7 +310,7 @@
                                             data-phone="{{ $p->P_PHONE }}"
                                             data-email="{{ $p->P_EMAIL }}"
                                             @selected((string)$val('P_URGENCE_PERSON_ID')===(string)$p->P_ID)>
-                                        {{ strtoupper($p->P_NOM) }} {{ $p->P_PRENOM }}
+                                        {{ mb_strtoupper($p->P_NOM) }} {{ $p->P_PRENOM }}
                                     </option>
                                 @endforeach
                             </select>
@@ -349,7 +349,7 @@
                     </div>
 
                     {{-- ── Tab: Autres ─────────────────────────────── --}}
-                    <div id="tab-autres" data-folder-pane="autres" hidden>
+                    <div id="tab-autres" data-folder-pane="other" hidden>
                         <div class="row g-2">
 
                             <div class="col-md-4">
@@ -472,7 +472,7 @@
                     </div>
 
                     {{-- ── Tab: Accès ──────────────────────────────── --}}
-                    <div id="tab-acces" data-folder-pane="acces" hidden>
+                    <div id="tab-acces" data-folder-pane="access" hidden>
                         <p class="text-muted small mb-3">
                             <i class="fas fa-shield-alt me-1"></i>
                             {{ __('personnel.acces_intro') }}

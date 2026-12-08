@@ -218,6 +218,12 @@
         transform: rotate(-2deg) scale(0.97);
     }
 
+    .ob-fiche-stamp-small {
+        padding: 0.15rem 0.6rem;
+        font-size: var(--font-size-xs);
+        letter-spacing: 0.06em;
+    }
+
     .ob-fiche-stamp-danger {
         border-color: var(--ob-file-accent);
         color: var(--ob-file-accent);
@@ -257,8 +263,6 @@
 @layer objects {
     .ob-slip {
         position: relative;
-        max-width: 900px;
-        margin-inline: auto;
         border-radius: 2px;
         background: var(--ob-grain), var(--ob-file-paper);
         box-shadow: 0.5rem 0.5rem 0 var(--ob-pink-soft), 0.5rem 0.5rem 0 1px var(--ob-file-rule), 0 1.4rem 2rem -1.2rem rgb(0 0 0 / 45%);

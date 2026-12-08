@@ -54,13 +54,5 @@ return [
     'setup_not_configured' => 'La double authentification n\'est pas encore configurée. Rechargez cette page pour démarrer la configuration.',
 
     // About 2FA sidebar
-    'about_title' => 'À propos de la 2FA',
-    'about_desc' => 'La double authentification (2FA / TOTP) ajoute une couche de protection : même si votre mot de passe est compromis, l\'attaquant ne peut pas se connecter sans votre téléphone.',
-    'about_desc_totp' => 'L\'authentification à deux facteurs (2FA / TOTP) ajoute une couche de protection : même si votre mot de passe est compromis, l\'attaquant ne peut pas se connecter sans votre téléphone.',
-    'about_apps' => 'Applications compatibles :',
-    'about_apps_list' => 'Google Authenticator, Microsoft Authenticator, Authy, 2FAS Auth, Bitwarden, ou tout client TOTP (RFC 6238).',
-    'about_recovery' => 'Codes de récupération :',
-    'about_recovery_desc' => 'conservez-les hors ligne. Ils permettent l\'accès si vous perdez votre appareil.',
-    'about_recovery_desc2' => 'conservez-les hors ligne.',
 
 ];

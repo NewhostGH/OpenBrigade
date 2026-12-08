@@ -8,7 +8,7 @@
             ['label' => __('consumable.breadcrumb')],
         ]">
         @if(auth()->user()->hasPermission(71))
-            <a href="{{ route('consumable.create') }}" class="btn btn-sm btn-primary">
+            <a href="{{ route('consumable.index', ['modal' => 'add']) }}" class="btn btn-sm btn-primary">
                 <i class="fas fa-plus me-1" aria-hidden="true"></i> {{ __('consumable.new_consumable') }}
             </a>
         @endif
@@ -18,7 +18,7 @@
         :export-xls-url="route('consumable.export.xls')" :export-csv-url="route('consumable.export.csv')" :export-pdf-url="route('consumable.export.pdf')">
         <x-ob-commandbar table-id="consommableTable" :per-page="$perPage" :total="$items->total()" :total-label="__('consumable.item_label')">
             <x-ob-table :columns="$columns" :items="$items" storage-key="consommableColsV3" :current-order="request('sort')"
-                :show-select="true" select-id-field="C_ID" table-id="consommableTable" row-url-pattern="/consumables/{C_ID}" />
+                :show-select="true" select-id-field="C_ID" table-id="consommableTable" row-url-pattern="/logistics/consumables/{C_ID}" />
             <x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'consommableTable'])</x-slot:actions>
             <x-slot:pagination>{{ $items->links() }}</x-slot:pagination>
         </x-ob-commandbar>

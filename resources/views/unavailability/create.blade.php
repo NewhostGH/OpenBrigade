@@ -1,4 +1,4 @@
-@extends('layout.app')
+@extends($obLayout ?? 'layout.app')
 
 @section('title', __('unavailability.declare_absence') . ' | ' . config('app.name'))
 
@@ -25,7 +25,7 @@
                             <option value="">{{ __('unavailability.field_person_self') }}</option>
                             @foreach($personnel as $p)
                                 <option value="{{ $p->P_ID }}" @selected(old('person') == $p->P_ID)>
-                                    {{ strtoupper($p->P_NOM) }} {{ $p->P_PRENOM }}
+                                    {{ mb_strtoupper($p->P_NOM) }} {{ $p->P_PRENOM }}
                                 </option>
                             @endforeach
                         </select>
@@ -74,10 +74,6 @@
                     <input type="time" name="heure_fin" class="form-control form-control-sm" value="{{ old('heure_fin') }}">
                 </div>
             </div>
-            <p class="text-muted mb-3" style="font-size:var(--font-size-xs)">
-                <i class="fas fa-info-circle me-1"></i>{{ __('unavailability.field_end_hint') }}
-                {{ __('unavailability.field_hours_hint') }}
-            </p>
 
             <div class="mb-3">
                 <label class="form-label form-label-sm">{{ __('unavailability.field_comment') }}</label>

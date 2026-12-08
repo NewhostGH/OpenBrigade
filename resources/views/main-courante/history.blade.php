@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="mx-2 mx-sm-3 mt-3">
-<x-ob-pagebar :items="[['label' => __('nav.groups.operations')], ['label' => vocab('main_courante'), 'url' => route('main-courante.index')], ['label' => __('main_courante.history')]]" />
+<x-ob-pagebar :items="[['label' => __('nav.groups.operations')], ['label' => vocab('main_courante'), 'url' => route('logbook.index')], ['label' => __('main_courante.history')]]" />
 
 <x-ob-card :title="__('main_courante.history')" icon="book" body-class="p-0">
     @if ($logs->isEmpty())
@@ -24,7 +24,7 @@
                     <tr>
                         <td>
                             @if ($log->d1)
-                                <a href="{{ route('main-courante.index', ['date' => $log->d1, 'section' => $log->S_ID]) }}">{{ ucfirst(\Carbon\Carbon::parse($log->d1)->translatedFormat('D j M Y')) }}</a>
+                                <a href="{{ route('logbook.index', ['date' => $log->d1, 'section' => $log->S_ID]) }}">{{ ucfirst(\Carbon\Carbon::parse($log->d1)->translatedFormat('D j M Y')) }}</a>
                             @else
                                 <a href="{{ route('event.show', $log->E_CODE) }}">{{ $log->E_LIBELLE }}</a>
                             @endif

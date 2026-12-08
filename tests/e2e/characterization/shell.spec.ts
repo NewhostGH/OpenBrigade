@@ -2,6 +2,7 @@
 // the server, menu search, one highlighted entry, groups fading with the role.
 import { test, expect, type Browser } from '@playwright/test';
 import { personas, stateFile, PASSWORD } from '../support/personas';
+import { postLink } from '../support/post-link';
 
 const as = async (browser: Browser, login: string) => {
     const context = await browser.newContext({ storageState: stateFile(login) });
@@ -93,17 +94,20 @@ test('S1c account menu: links only, no name block, the theme slider at the botto
     await openUserMenu(page);
     const menu = page.locator('.ob-user-menu');
     await expect(menu.locator('.ob-user-head')).toHaveCount(0);
-    await expect(menu.locator('a[href*="/account/authentification"]')).toHaveCount(0);
     await expect(menu.getByRole('link', { name: 'Mon profil' })).toBeVisible();
     await expect(menu.getByRole('link', { name: 'Mes préférences' })).toBeVisible();
     await expect(menu.locator('> li').last().locator('.ob-theme-slider')).toHaveCount(1);
     await context.close();
 });
 
-test('S1d Mes préférences: one URL per tab, the old address opens Sécurité', async ({ browser }) => {
+test('S1d Mes préférences: one URL per tab, the bare page opens Apparence', async ({ browser }) => {
     const { context, page } = await as(browser, personas.membre);
-    await page.goto('/account/authentification');
-    await expect(page).toHaveURL(/\/preferences\?tab=security/);
+    await page.goto('/dashboard');
+    await openUserMenu(page);
+    await page.locator('.ob-user-menu').getByRole('link', { name: 'Mes préférences' }).click();
+    await expect(page).toHaveURL(/\/preferences\?tab=appearance/);
+    await page.locator('.nav-tabs').first().locator('.nav-link', { hasText: 'Sécurité' }).click();
+    await expect(page).toHaveURL(/tab=security/);
     await expect(page.locator('.nav-tabs').first().locator('.nav-link.active')).toContainText('Sécurité');
     await page.locator('.nav-tabs').first().locator('.nav-link', { hasText: 'Apparence' }).click();
     await expect(page).toHaveURL(/tab=appearance/);
@@ -175,7 +179,7 @@ test('S3 menu search: only matching entries stay, Escape brings the menu back', 
 
 test('S4 one highlighted entry: related pages light up one menu item', async ({ browser }) => {
     const { context, page } = await as(browser, personas.chefCentre);
-    for (const [url, key] of [['/duty/roster', 'duty.board'], ['/duty/today', 'duty.today'], ['/personnel', 'personnel.list']] as const) {
+    for (const [url, key] of [['/operations/duty/roster', 'duty.board'], ['/operations/duty/today', 'duty.today'], ['/personnel', 'personnel.list']] as const) {
         await page.goto(url);
         await expect(page.locator('#obSidebar [data-nav-key].active')).toHaveCount(1);
         await expect(page.locator('#obSidebar [data-nav-key].active')).toHaveAttribute('data-nav-key', key);
@@ -189,10 +193,10 @@ test('S5 role switch: the groups the role never uses fade, then come back', asyn
     await expect(page.locator('#obSidebar .ob-navgroup.ob-dim')).toHaveCount(0);
     const trainer = await page.locator('a.ob-pick[data-ctx="role"]', { hasText: 'Formateur' }).first().getAttribute('href');
     expect(trainer).toBeTruthy();
-    await page.goto(trainer!);
+    await postLink(page, trainer!);
     await page.goto('/dashboard');
     expect(await page.locator('#obSidebar .ob-navgroup.ob-dim').count()).toBeGreaterThan(0);
-    await page.goto('/context/role?r=all');
+    await postLink(page, '/context/role?r=all');
     await page.goto('/dashboard');
     await expect(page.locator('#obSidebar .ob-navgroup.ob-dim')).toHaveCount(0);
     await context.close();
@@ -220,7 +224,7 @@ test('S6 windows: open from the menu, reduce to the dock, restore, keep after re
     await expect(page).toHaveURL(/\/dashboard/); // you stay where you are
 
     // A link followed inside the window stays in the window.
-    await frame.locator('a[href*="/personnel/"]').first().click();
+    await frame.locator('a[href*="/personnel?modal=add"]').first().click();
     await expect.poll(async () => page.locator('.ob-win iframe').first().evaluate((f) => (f as HTMLIFrameElement).contentWindow?.location.search ?? '')).toContain('embed=1');
 
     await win.locator('[data-win-min]').click();
@@ -277,7 +281,7 @@ test('S6b windows: detach the page from its breadcrumb row; a page already in a 
     const open = (key: string) => page.locator(`#obSidebar .ob-side-item:has(a[data-nav-key="${key}"]) .ob-side-open`).evaluate((b) => (b as HTMLButtonElement).click());
     await open('logistics.vehicles');
     await expect(page.locator('.ob-win')).toHaveCount(2);
-    expect((await savedWindows(page)).at(-1)).toBe('/vehicles');
+    expect((await savedWindows(page)).at(-1)).toBe('/logistics/vehicles');
     // Asked again, the personnel window is not opened twice: it comes to the front.
     await open('personnel.list');
     await expect(page.locator('.ob-win')).toHaveCount(2);
@@ -289,7 +293,7 @@ test('S6b windows: detach the page from its breadcrumb row; a page already in a 
 test('S6c windows: a form fails, then saves and redirects, all inside the window; a download leaves it (U19)', async ({ browser }, info) => {
     test.skip(!info.project.name.endsWith('desktop'), 'windows are a desktop feature');
     const { context, page } = await as(browser, personas.chefCentre);
-    await putWindows(page, ['/personnel/9005/edit']);
+    await putWindows(page, ['/personnel/9005?modal=edit']);
     const frame = page.frameLocator('.ob-win iframe').first();
     const name = frame.locator('input[name="P_NOM"]');
     const original = await name.inputValue();
@@ -328,7 +332,7 @@ test('S6d windows: the session ends, the login takes the whole tab, the windows 
     test.skip(!info.project.name.endsWith('desktop'), 'windows are a desktop feature');
     test.setTimeout(180_000);
     const { context, page } = await as(browser, personas.auditeur);
-    await putWindows(page, ['/news']);
+    await putWindows(page, ['/communication/news']);
     await context.clearCookies(); // this tab only: the saved login of the persona is untouched
     await page.locator('.ob-win iframe').first().evaluate((f) => (f as HTMLIFrameElement).contentWindow!.location.reload());
     await expect(page).toHaveURL(/\/login/);
@@ -354,7 +358,7 @@ test('S6d windows: the session ends, the login takes the whole tab, the windows 
 test('S6e windows: hidden on a narrow screen and back when it widens; Nuit reaches open windows (U22)', async ({ browser }, info) => {
     test.skip(!info.project.name.endsWith('desktop'), 'windows are a desktop feature');
     const { context, page } = await as(browser, personas.membre);
-    await putWindows(page, ['/news']);
+    await putWindows(page, ['/communication/news']);
     const size = page.viewportSize()!;
     await page.setViewportSize({ width: 900, height: size.height });
     await expect(page.locator('.ob-win').first()).toBeHidden();
@@ -397,112 +401,25 @@ test('S7 framing: pages say only OpenBrigade may frame them', async ({ browser }
     await context.close();
 });
 
-test('S8 gallery: every component and object renders without errors or overflow', async ({ browser }, info) => {
+test('S8d map sources: Localisation lists main and fallback sources per map type', async ({ browser }, info) => {
     const { context, page } = await as(browser, personas.superadmin);
-    const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    const response = await page.goto('/dev/gallery');
-    expect(response?.status()).toBe(200);
-    for (const sel of ['.ob-sheet, .ob-commandbar-wrap', '.ob-stamp', '.ob-flap', '.ob-gauge', '.ob-wallcal', '.ob-board', '.ob-cork', '.ob-logbook', '.ob-folder', '.ob-dossier-cover', '.ob-wallmap .leaflet-container', '.ob-cab-steel', '.ob-rdossier', '.ob-rocker', '.ob-keyboard .ob-key', '.ob-plate']) {
-        await expect(page.locator(sel).first()).toBeVisible();
-    }
-    await page.getByRole('button', { name: 'Changer les chiffres' }).click();
-    await expect(page.locator('#galleryFlap')).toHaveAttribute('data-value', '1301');
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(overflow).toBeLessThanOrEqual(1);
-    // Wall map: four points, one of them a figurine; the sample document is drawn on two sheets.
-    await expect(page.locator('.leaflet-marker-pane .ob-mappin')).toHaveCount(4);
-    await expect(page.locator('.leaflet-marker-pane .ob-figurine')).toHaveCount(1);
-    const [pdf] = await Promise.all([page.waitForEvent('download'), page.locator('[data-gallery-document]').click()]);
-    expect(pdf.suggestedFilename()).toBe('galerie-document.pdf');
-    await pdf.saveAs(`storage/e2e/gallery-document-${info.project.name}.pdf`);
-    await page.screenshot({ path: `storage/e2e/gallery-${info.project.name}.png`, fullPage: true });
-    expect(errors).toEqual([]);
-    await context.close();
-});
-
-test('S8b message box: alert, confirm and prompt are the app\'s own dialog; a switch is a real checkbox', async ({ browser }) => {
-    const { context, page } = await as(browser, personas.superadmin);
-    await page.goto('/dev/gallery');
-    const box = page.locator('dialog.ob-dialog[open]');
-    await page.locator('[data-gallery-dialog="alert"]').click();
-    await expect(box.locator('[data-dialog-cancel]')).toBeHidden();
-    await box.locator('[data-dialog-ok]').click();
-    await expect(box).toHaveCount(0);
-
-    const confirm = page.locator('[data-gallery-dialog="confirm"]');
-    await confirm.click();
-    await expect(box.locator('[data-dialog-ok]')).toHaveClass(/btn-danger/);
-    await page.keyboard.press('Escape');
-    await expect(confirm).toHaveAttribute('data-answer', 'no');
-    await confirm.click();
-    await box.locator('[data-dialog-ok]').click();
-    await expect(confirm).toHaveAttribute('data-answer', 'yes');
-
-    const prompt = page.locator('[data-gallery-dialog="prompt"]');
-    await prompt.click();
-    await box.locator('[data-dialog-input]').fill('PMA');
-    await page.keyboard.press('Enter');
-    await expect(prompt).toHaveAttribute('data-answer', 'PMA');
-
-    const sw = page.locator('input[name="gallery_switch_off"]');
-    await expect(sw).not.toBeChecked();
-    await page.locator('label[for="' + (await sw.getAttribute('id')) + '"]').click();
-    await expect(sw).toBeChecked();
-    await context.close();
-});
-
-test('S9 list search: criteria cards, saved search marker, delete', async ({ browser }, info) => {
-    const { context, page } = await as(browser, personas.superadmin);
-    const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto('/dev/gallery');
-    const ls = page.locator('[data-ob-ls="gallery"]');
-    await ls.getByRole('button', { name: 'Ajouter un critère' }).click();
-    await ls.getByRole('button', { name: 'Ajouter un critère' }).click();
-    await ls.locator('[data-ob-ls-card]').nth(1).getByLabel('Champ').selectOption('state');
-    await ls.screenshot({ path: `storage/e2e/list-search-${info.project.name}.png` });
-    await ls.locator('[data-ob-ls-card]').nth(1).getByRole('button', { name: 'Retirer ce critère' }).click();
-    const card = ls.locator('[data-ob-ls-card]').first();
-    await card.getByLabel('Champ').selectOption('since');
-    await expect(card.locator('input[type="date"]')).toBeVisible();
-    await card.getByLabel('Condition').selectOption('after');
-    await card.getByLabel('Valeur').fill('2026-01-01');
-    await ls.getByRole('button', { name: 'Rechercher' }).click();
-    await expect(page).toHaveURL(/c%5B0%5D%5Bf%5D=since/);
-    await expect(ls.locator('[data-ob-ls-card]')).toHaveCount(1);
-    await expect(ls.getByRole('link', { name: 'Exporter en XLS (Excel)', includeHidden: true }).first())
-        .toHaveAttribute('href', /export=xls&(cs=1&)?c%5B0%5D.*%5Bf%5D=since/);
-
-    const name = `e2e-S9-${Date.now()}`;
-    await ls.getByRole('button', { name: /Recherches enregistrées/ }).click();
-    const panel = ls.getByRole('complementary', { name: 'Recherches enregistrées' });
-    await expect(panel).toBeVisible();
-    await panel.getByRole('button', { name: 'Enregistrer la recherche actuelle' }).click();
-    await panel.getByLabel('Nom').fill(name);
-    await panel.getByRole('button', { name: 'Enregistrer', exact: true }).click();
-
-    await page.goto('/dev/gallery');
-    await ls.getByRole('button', { name: /Recherches enregistrées/ }).click();
-    await panel.getByRole('button', { name: `Ouvrir la liste avec « ${name} »` }).click();
-    await ls.getByRole('button', { name: /Recherches enregistrées/ }).click();
-    await expect(panel.getByRole('button', { name: `Ouvrir la liste avec « ${name} »` })).toHaveAttribute('aria-pressed', 'true');
-    await ls.screenshot({ path: `storage/e2e/list-search-panel-${info.project.name}.png` });
-    await panel.getByRole('link', { name }).click();
-    await expect(page).toHaveURL(/c%5B0%5D%5Bo%5D=after/);
-    await expect(panel).toBeHidden();
-
-    await ls.getByRole('button', { name: /Recherches enregistrées/ }).click();
-    await panel.getByRole('button', { name: `Supprimer « ${name} »` }).click();
-    await ls.getByRole('button', { name: /Recherches enregistrées/ }).click();
-    await expect(panel.getByRole('link', { name })).toHaveCount(0);
-    expect(errors).toEqual([]);
+    await page.goto('/admin/settings');
+    await page.locator('#tab-6-btn').click();
+    const plan = page.locator('[data-map-type="plan"]');
+    await expect(page.getByRole('heading', { name: 'Fonds de carte' })).toBeVisible();
+    await expect(plan.locator('[data-map-source]').first()).toContainText('Principale');
+    await expect(plan.locator('[data-map-source]').nth(1)).toContainText('Secours 1');
+    await expect(page.locator('[data-map-type="buildings"] [data-map-source]')).toHaveCount(2);
+    await page.locator('#tab-6').screenshot({ path: `storage/e2e/map-sources-${info.project.name}.png` });
+    await plan.locator('[data-map-source]').first().getByRole('button', { name: /^Modifier/ }).click();
+    await expect(plan.locator('[data-map-form]').nth(1)).toBeVisible();
+    await page.locator('.ob-map-sources').screenshot({ path: `storage/e2e/map-sources-edit-${info.project.name}.png` });
     await context.close();
 });
 
 test('S9b Véhicules on the list search: a criterion narrows the list, exports follow it', async ({ browser }, info) => {
     const { context, page } = await as(browser, personas.logisticien);
-    await page.goto('/vehicles');
+    await page.goto('/logistics/vehicles');
     const ls = page.locator('[data-ob-ls="vehicle"]');
     const colBtn = ls.getByRole('button', { name: /^Colonnes \d/ });
     await colBtn.click();
@@ -518,7 +435,7 @@ test('S9b Véhicules on the list search: a criterion narrows the list, exports f
     await card.getByLabel('Valeur').fill('zz-aucun-vehicule');
     await ls.getByRole('button', { name: 'Rechercher' }).click();
     await expect(page).toHaveURL(/c%5B0%5D%5Bf%5D=indicatif/);
-    await expect(page.locator('#vehiculeTable tbody a[href*="/vehicles/"]')).toHaveCount(0);
+    await expect(page.locator('#vehiculeTable tbody a[href*="/logistics/vehicles/"]')).toHaveCount(0);
     await expect(ls.getByRole('link', { name: 'Exporter en CSV', includeHidden: true }).first())
         .toHaveAttribute('href', /vehicles\/export\/csv\?(cs=1&)?c%5B0%5D/);
     // D4.1: the PDF tab prints the same search with the server PDF engine.
@@ -542,18 +459,17 @@ test('S9b Véhicules on the list search: a criterion narrows the list, exports f
 // D2.4: every list on the list search shows its slip and « Colonnes » panel;
 // a search keeps the page params (the dues period…) in the URL.
 const searchLists: [string, string, string, string?][] = [
-    ['/equipment', 'equipment', personas.logisticien],
-    ['/consumables', 'consumable', personas.logisticien],
+    ['/logistics/equipment', 'equipment', personas.logisticien],
+    ['/logistics/consumables', 'consumable', personas.logisticien],
     ['/personnel', 'personnel', personas.chefCentre],
-    ['/qualifications', 'qualification', personas.chefCentre],
-    ['/events', 'event', personas.chefCentre],
-    ['/replacements', 'replacement', personas.chefCentre],
-    ['/unavailability', 'unavailability', personas.salarie],
-    ['/companies', 'company', personas.superadmin],
+    ['/personnel/qualifications', 'qualification', personas.chefCentre],
+    ['/operations/events', 'event', personas.chefCentre],
+    ['/planning/replacements', 'replacement', personas.chefCentre],
+    ['/planning/absences', 'unavailability', personas.salarie],
+    ['/clients/companies', 'company', personas.superadmin],
     ['/documents', 'document', personas.superadmin],
     ['/admin/references/document-type', 'document_type', personas.superadmin],
-    ['/dues?year=2026', 'dues', personas.superadmin, 'year=2026'],
-    ['/duty/monthly', 'on_call', personas.chefCentre],
+    ['/personnel/dues?year=2026', 'dues', personas.superadmin, 'year=2026'],
     ['/communication/sms-history', 'sms_history', personas.superadmin],
     ['/admin/monitoring', 'monitoring_log', personas.superadmin],
 ];
@@ -608,9 +524,9 @@ test('Bilan financier carries Facturation and Notes de frais as tabs; the Rappor
     const tabs = page.locator('.nav-tabs').first().locator('.nav-link');
     await expect(tabs).toHaveText([/Bilan financier/, /Facturation/, /Notes de frais/]);
     await tabs.filter({ hasText: 'Facturation' }).click();
-    await expect(page).toHaveURL(/\/statistics\/financial-report\/billing/);
+    await expect(page).toHaveURL(/\/statistics\/financial-report\?tab=billing/);
     await page.locator('.nav-tabs').first().locator('.nav-link', { hasText: 'Notes de frais' }).click();
-    await expect(page).toHaveURL(/\/statistics\/financial-report\/expenses/);
+    await expect(page).toHaveURL(/\/statistics\/financial-report\?tab=expenses/);
     // The menu keeps Bilan financier lit on all three.
     await expect(page.locator('#obSidebar .active, #obSidebar [aria-current]').first()).toBeAttached();
     await page.goto('/statistics/reports');

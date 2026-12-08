@@ -15,7 +15,7 @@
 @endphp
 
 @php
-    $folderUrl = fn (array $q) => route('reports.index', $q).'#dossier';
+    $folderUrl = fn (array $q) => route('reports.index', $q);
     $mayBulletin = auth()->user()->hasPermission(44);
 @endphp
 
@@ -229,7 +229,7 @@
 </div>
 
 {{-- Save --}}
-<div class="modal fade" id="saveReport" tabindex="-1" aria-labelledby="saveReportTitle" aria-hidden="true">
+<div class="modal fade" id="saveReport" tabindex="-1" aria-labelledby="saveReportTitle" aria-hidden="true" data-ob-url="modal=save-report">
     <div class="modal-dialog">
         <form method="POST" action="{{ route('reports.store') }}" class="modal-content">
             @csrf

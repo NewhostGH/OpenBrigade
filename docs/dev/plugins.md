@@ -90,6 +90,8 @@ class HelloWorldServiceProvider extends ServiceProvider
 }
 ```
 
+A sidebar item takes either a `route` (preferred) or a plain `url` (lit on that path and below).
+
 Views are referenced namespaced (`view('hello-world::index')`), translations
 too (`__('hello-world::messages.title')`).
 
@@ -117,6 +119,10 @@ too (`__('hello-world::messages.title')`).
   compiled Blade surfaces as a load failure.
 - A provider that throws at boot doesn't break the app: the plugin is
   skipped, logged, and flagged on the Plugins page until fixed.
+- An exception raised at runtime by plugin code (route, controller, view) never gives a 500:
+  the user gets a 424 « Ce module a rencontré une erreur » page in the app shell and the
+  error is logged. Core components that were removed (e.g. `x-ob-toolbar`, now `x-ob-pagebar`)
+  still break the plugin page: keep views on the components listed in `docs/dev/conventions.md`.
 
 ## Versioning & updates
 

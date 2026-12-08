@@ -92,27 +92,27 @@ afterEach(function () {
 });
 
 test('the list shows the list search and the upcoming activities', function () {
-    $this->get('/events')->assertOk()->assertViewIs('event.index')
+    $this->get('/operations/events')->assertOk()->assertViewIs('event.index')
         ->assertSee('data-ob-ls="event"', false)
         ->assertSee('Recyclage PSE1')->assertSee('Fête de la ville')->assertDontSee('Ancien poste');
 });
 
 test('criteria narrow the list; the period is a criterion, « À venir » by default', function () {
-    $this->get('/events?'.http_build_query(['c' => [['f' => 'type', 'o' => 'is', 'v' => 'DPS']]]))
+    $this->get('/operations/events?'.http_build_query(['c' => [['f' => 'type', 'o' => 'is', 'v' => 'DPS']]]))
         ->assertOk()->assertSee('Fête de la ville')->assertSee('Ancien poste')->assertDontSee('Recyclage');
-    $this->get('/events?'.http_build_query(['c' => [['f' => 'periode', 'o' => 'is', 'v' => 'past']]]))
+    $this->get('/operations/events?'.http_build_query(['c' => [['f' => 'periode', 'o' => 'is', 'v' => 'past']]]))
         ->assertOk()->assertSee('Ancien poste')->assertDontSee('Fête de la ville');
 });
 
 test('the date sort uses the first slot', function () {
-    $html = $this->get('/events?sort=date&dir=desc')->assertOk()->getContent();
+    $html = $this->get('/operations/events?sort=date&dir=desc')->assertOk()->getContent();
     expect(strpos($html, 'Fête de la ville'))->toBeLessThan(strpos($html, 'Recyclage PSE1'));
 });
 
 test('the CSV export follows the search and the shown columns', function () {
-    $this->post(route('list-search.columns', 'event'), ['order' => ['activite', 'lieu'], 'show' => ['activite', 'lieu'], 'back' => '/events']);
+    $this->post(route('list-search.columns', 'event'), ['order' => ['activite', 'lieu'], 'show' => ['activite', 'lieu'], 'back' => '/operations/events']);
 
-    $csv = $this->get('/events/export/csv?'.http_build_query(['c' => [['f' => 'activite', 'o' => 'contains', 'v' => 'recyc']]]))
+    $csv = $this->get('/operations/events/export/csv?'.http_build_query(['c' => [['f' => 'activite', 'o' => 'contains', 'v' => 'recyc']]]))
         ->assertOk()->streamedContent();
 
     expect($csv)->toContain('Recyclage PSE1')->toContain('Caserne');
@@ -121,11 +121,11 @@ test('the CSV export follows the search and the shown columns', function () {
 
 test('mass actions: close the ticked activities, delete with their slots', function () {
     Schema::table('evenement', fn ($t) => $t->integer('E_PARENT')->nullable());
-    $this->post(route('list-search.bulk', 'event'), ['bulk' => 'update', 'ids' => [1, 2], 'field' => 'statut', 'value' => ['statut' => '1'], 'back' => '/events'])
-        ->assertRedirect('/events');
+    $this->post(route('list-search.bulk', 'event'), ['bulk' => 'update', 'ids' => [1, 2], 'field' => 'statut', 'value' => ['statut' => '1'], 'back' => '/operations/events'])
+        ->assertRedirect('/operations/events');
     expect(DB::table('evenement')->whereIn('E_CODE', [1, 2])->pluck('E_CLOSED')->unique()->all())->toEqual([1]);
 
-    $this->post(route('list-search.bulk', 'event'), ['bulk' => 'delete', 'ids' => [3], 'back' => '/events'])->assertSessionHasNoErrors();
+    $this->post(route('list-search.bulk', 'event'), ['bulk' => 'delete', 'ids' => [3], 'back' => '/operations/events'])->assertSessionHasNoErrors();
     expect(DB::table('evenement')->pluck('E_CODE')->all())->toBe([1, 2])
         ->and(DB::table('evenement_horaire')->where('E_CODE', 3)->count())->toBe(0);
 });

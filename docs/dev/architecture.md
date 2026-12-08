@@ -79,16 +79,18 @@ app/
   | `VictimService`           | Victims (`victime`, numbered per activity, initials unless `store_confidential_data`), interventions (`evenement_log` I + `intervention_equipe`), reception centres (`centre_accueil_victime`), PSE/PSSP assessment from `bilan_victime_*`, statistics raised from `type_bilan.VICTIME_DETAIL` (never lowered) |
   | `SelfRegistrationService` | A member registers himself to an activity or unregisters (permission 39): type takes personnel, not closed/cancelled/over, section family or open to all, not already registered on the activity family, photo rule |
   | `EventDeletionService`    | Deleting an activity removes every row keyed by its number (training records and expense notes detached); `nextCode()` skips numbers still used by orphan rows |
-  | `SitacService`            | SITAC board of an activity (`geolocalisation` TYPE F flags, 1-4 traces, Q teams + `evenement_equipe.IS_ID` status, I interventions, C victim centres; E = activity position, zoom only), view 76, edit 15/chiefs, types flagged `TE_MAP` |
+  | `SitacService`            | SITAC board of an activity (live positions in `geolocalisation`: Q teams + `evenement_equipe.IS_ID` status, I interventions, C victim centres; E = activity position, zoom only; legacy F flags / 1-4 traces not shown), view 76, edit 15/chiefs, types flagged `TE_MAP`; `logged()` freezes the SITAC at each main courante entry |
+  | `SitacDrawingService`     | SITAC drawing (`ob_sitac_feature`: point, line, area, text; `symbol` = code of the graphic chart, style keys color / width / rotation / size / planned / level / code / position / time; GeoJSON in [lng, lat], soft delete for undo) and frozen situations (`ob_sitac_snapshot`, GeoJSON FeatureCollection with the live positions) |
+  | `SitacPrintService`       | SITAC A3 print: the map image captured by the page (`js/ob-sitac-print.js`: base canvas + markers, north up) laid out by `PdfService::compose()` with title block, north arrow, scale bar and legend |
   | `DpsSizingService`        | DPS sizing (RNMSC-DPS grid, port of CalcRIS): RIS, DPS type, first-aiders, sectors/posts/teams/pairs, saved in `evenement_facturation` (dim*) and `evenement.E_NB_DPS`; types flagged `TE_DPS` |
-  | `ChatService`             | Communication ▸ Chat (`chat`, one room, permission 51): polling, last 200 kept, presence in the cache, unread counter (`ob_chat_read`), `chat.message` e-mail (62), delete with 14 |
+  | `ChatService`             | Communication ▸ Chat (`chat`, permission 51): general room, section rooms (members only) and direct rooms (`C_ROOM` = `all`, `s<id>`, `d<low>-<high>`), polling, last 200 kept per room, presence in the cache, unread counter per room (`ob_chat_room_read`), `chat.message` e-mail (62, general room only), delete with 14 |
   | `AttachmentService`       | Files attached to members (2), vehicles (17), equipment (70), activities (15/47/chief): `document` rows, security levels (`document_security`), `storage/app/private/attachments/{kind}/{id}`, eBrigade `user-data/files_*` read as fallback |
   | `MessageBoardService`     | Tableau d'affichage (`message`): news (16) and instructions (8) per section, duration, type, attachment (`storage/app/messages/{id}`), HTML text through `EmailHtmlSanitizer`, `information.publiee` e-mail |
   | `DutyStaffingService`     | "Composer la garde" grid of a GAR activity: members of the organising tree with availability and absences per shift, registration sync (permission 6 or chief) |
   | `QualificationService`    | Who may edit a competence (`poste.F_ID` in the member's section, or self when `PS_USER_MODIFIABLE`) and the bulk entry of one competence for many members |
   | `VehicleSeatService`      | Crew seats per shift (`evenement_piquets_feu`): roles per vehicle type, one seat per person, automatic seating |
   | `EventBillingService`     | Activity billing (`evenement_facturation*`): quote, invoice, reminder, payment, lines with optional VAT, numbering, stage |
-  | `BillingReportService`    | Statistiques ▸ Bilan financier ▸ Facturation (tab, `/statistics/financial-report/billing`): the legacy export-sql.php billing reports (typed columns, money totals) |
+  | `BillingReportService`    | Statistiques ▸ Bilan financier ▸ Facturation (tab, `/statistics/financial-report?tab=billing`): the legacy export-sql.php billing reports (typed columns, money totals) |
   | `AttestationService`      | Training and fiscal attestations, membership receipt and dues invoice as page texts for `ob-pdf-attestation.js` (letterhead, section signature) |
   | `MemberLetterService`     | Letter to a new member from its editable template, for `ob-pdf-convention.js` |
   | `EventDocumentService`    | Documents printed from an activity (attendance sheet, call-ups…): one method per kind in `KINDS`, pages for `ob-pdf-attestation.js` |
@@ -112,8 +114,10 @@ app/
   | `SectionRoleService`     | Section responsables: holders of organigramme roles (`ob_user_assignment`) per section, candidates, assign/revoke                           |
   | `PreferenceService`      | Member preferences (`personnel_preferences`, `P_FAVORITE_SECTION`): section order, dashboard (set from Personnaliser), favorite section, theme (17) and sidebar rail (18) saved by `UiPreferenceController` (`POST /preferences/ui`) |
   | `StatisticsDashboardService` | Napkin figures of a section and year (statistics page and home widget `napkin`); top participants follow the dashboard « number of items » choice |
+  | `AnnualReportService` | Bilan annuel: the three worksheets of a section set and a year as blocks (`heading`, `kpis`, `chart`, `table`); labels in `lang/fr/bilan.php` |
+  | `AnnualReportPdfService` | The same blocks as a real PDF through `PdfService::html()` (route `statistics.annual-report.pdf`) |
   | `StatisticsHealthService` | Dashboard napkin indicators of a section (team, participation, fill rate, skills, fleet, stock, dues, what waits for a decision) |
-  | `PdfService`             | Server PDF engine (tc-lib-pdf): HTML or ruled table → PDF bytes, download response; `TableExportService::toPdf()` for lists |
+  | `PdfService`             | Server PDF engine (tc-lib-pdf): HTML or ruled table → PDF bytes, `compose()` for free drawing (any format, e.g. A3), download response; `TableExportService::toPdf()` for lists |
   | `PlanningSheetPdfService` | Disponibilités (week) and Repos (month) as ruled PDF tables with period codes |
   | `PrintPdfService`        | Printable documents as PDFs: Horaires week, calendar, monthly on-call report, event report |
   | `TableExportService`     | Universal XLSX / CSV / PDF export                                                                                                                |

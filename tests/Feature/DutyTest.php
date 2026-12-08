@@ -74,18 +74,18 @@ beforeEach(function () {
 
 // ── Access control ───────────────────────────────────────────────────────────
 
-test('unauthenticated users are redirected from /duty to login', function () {
-    $this->get('/duty')->assertRedirect('/login');
+test('unauthenticated users are redirected from /operations/duty to login', function () {
+    $this->get('/operations/duty')->assertRedirect('/login');
 });
 
 test('unauthenticated users are redirected from the on-call exports to login', function () {
-    $this->get('/duty/monthly/export/xls')->assertRedirect('/login');
-    $this->get('/duty/monthly/export/csv')->assertRedirect('/login');
+    $this->get('/operations/duty/monthly/export/xls')->assertRedirect('/login');
+    $this->get('/operations/duty/monthly/export/csv')->assertRedirect('/login');
 });
 
 test('the on-call export routes are registered', function () {
-    expect(route('duty.on-call.export.xls'))->toContain('/duty/monthly/export/xls');
-    expect(route('duty.on-call.export.csv'))->toContain('/duty/monthly/export/csv');
+    expect(route('duty.on-call.export.xls'))->toContain('/operations/duty/monthly/export/xls');
+    expect(route('duty.on-call.export.csv'))->toContain('/operations/duty/monthly/export/csv');
 });
 
 // ── Legacy bridge redirects ──────────────────────────────────────────────────
@@ -108,21 +108,21 @@ test('authenticated users can access the garde roster', function () {
     $user = gardeFakeUser();
     gardeStubIndex($user);
 
-    $this->actingAs($user)->get('/duty/weekly')->assertStatus(200);
+    $this->actingAs($user)->get('/operations/duty/weekly')->assertStatus(200);
 });
 
 test('garde index renders the garde.index view', function () {
     $user = gardeFakeUser();
     gardeStubIndex($user);
 
-    $this->actingAs($user)->get('/duty/weekly')->assertViewIs('duty.index');
+    $this->actingAs($user)->get('/operations/duty/weekly')->assertViewIs('duty.index');
 });
 
 test('garde index passes all required view variables', function () {
     $user = gardeFakeUser();
     gardeStubIndex($user);
 
-    $this->actingAs($user)->get('/duty/weekly')
+    $this->actingAs($user)->get('/operations/duty/weekly')
         ->assertViewHasAll(['monday', 'weekOffset', 'board', 'tray', 'roles', 'onCallSection', 'canOnCall']);
 });
 
@@ -130,7 +130,7 @@ test('garde index passes week=0 by default', function () {
     $user = gardeFakeUser();
     gardeStubIndex($user);
 
-    $this->actingAs($user)->get('/duty/weekly')
+    $this->actingAs($user)->get('/operations/duty/weekly')
         ->assertViewHas('weekOffset', 0);
 });
 
@@ -164,17 +164,17 @@ function gardeStubToday(): void
 }
 
 test('the garde du jour route is registered', function () {
-    expect(route('duty.today'))->toContain('/duty/today');
+    expect(route('duty.today'))->toContain('/operations/duty/today');
 });
 
 test('unauthenticated users are redirected from garde du jour to login', function () {
-    $this->get('/duty/today')->assertRedirect('/login');
+    $this->get('/operations/duty/today')->assertRedirect('/login');
 });
 
 test('authenticated users can view the garde du jour', function () {
     gardeStubToday();
 
-    $this->actingAs(gardeFakeUser())->get('/duty/today')
+    $this->actingAs(gardeFakeUser())->get('/operations/duty/today')
         ->assertStatus(200)
         ->assertViewIs('duty.day')
         ->assertSee('VSAV 1')
@@ -189,13 +189,13 @@ test('authenticated users can view the garde du jour', function () {
 // ── Tableau de garde tabs ────────────────────────────────────────────────────
 
 test('the Journée tab and the board move endpoint are registered; the calendar is gone', function () {
-    expect(route('duty.day'))->toEndWith('/duty')
-        ->and(route('duty.board.move'))->toContain('/duty/board/move')
+    expect(route('duty.day'))->toEndWith('/operations/duty')
+        ->and(route('duty.board.move'))->toContain('/operations/duty/board/move')
         ->and(Route::has('duty.calendar'))->toBeFalse();
-    $this->get('/duty')->assertRedirect('/login');
-    $this->post('/duty/board/move')->assertRedirect('/login');
+    $this->get('/operations/duty')->assertRedirect('/login');
+    $this->post('/operations/duty/board/move')->assertRedirect('/login');
 });
 
 test('the on-call print route is registered (the monthly view links to it)', function () {
-    expect(route('duty.on-call.print'))->toContain('/duty/monthly/print');
+    expect(route('duty.on-call.print'))->toContain('/operations/duty/monthly/print');
 });

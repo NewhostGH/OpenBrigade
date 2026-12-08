@@ -1,4 +1,4 @@
-@extends('layout.app')
+@extends($obLayout ?? 'layout.app')
 
 @section('title', ($entry ? __('duty.on_call_edit') : __('duty.new_on_call')) . ' | ' . config('app.name'))
 

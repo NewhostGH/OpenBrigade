@@ -1,4 +1,4 @@
-@extends('layout.app')
+@extends($obLayout ?? 'layout.app')
 
 @section('title', ($template->name ?: __('notification.add_template')) . ' | ' . __('notification.tab_templates') . ' | ' . config('app.name'))
 
@@ -6,7 +6,7 @@
 <x-ob-breadcrumb :items="[
     ['label' => __('admin.administration')], {{-- i18n-ignore --}}
     ['label' => __('admin.notifications.title'), 'url' => route('admin.notifications')],
-    ['label' => __('notification.tab_templates'), 'url' => route('admin.notifications.templates')],
+    ['label' => __('notification.tab_templates'), 'url' => route('admin.notifications', ['tab' => 'templates'])],
     ['label' => $template->name ?: __('notification.add_template')],
 ]"/>
 
@@ -21,7 +21,7 @@
         <div class="col-xl-7">
             <x-ob-card :title="$template->id ? __('notification.edit_template') : __('notification.add_template')" icon="file-alt">
                 <x-slot:actions>
-                    <a href="{{ route('admin.notifications.templates') }}" class="btn btn-sm btn-light"><i class="fas fa-arrow-left me-1"></i>{{ __('common.back') }}</a>
+                    <a href="{{ route('admin.notifications', ['tab' => 'templates']) }}" class="btn btn-sm btn-light"><i class="fas fa-arrow-left me-1"></i>{{ __('common.back') }}</a>
                 </x-slot:actions>
                 <x-ob-form-errors />
 

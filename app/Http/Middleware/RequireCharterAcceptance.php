@@ -30,7 +30,7 @@ class RequireCharterAcceptance
         'account.charter.accept',
         'account.charter.reject',
         'logout',
-        'logout.compat',
+        'legacy_bridge.logout',
     ];
 
     public function handle(Request $request, Closure $next): Response

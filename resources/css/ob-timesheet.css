@@ -267,4 +267,50 @@ input.ob-ts-input[type='time'] {
 .ob-ts-back:focus-visible {
     color: var(--ob-red-ink);
 }
+
+/* Team overview on a phone: two lines per person (name and open button, then hours and status). */
+@container main (width < 576px) {
+    .ob-ts-team thead {
+        display: none;
+    }
+
+    .ob-ts-team tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        column-gap: 0.5rem;
+    }
+
+    .ob-ts-team tbody td {
+        padding: 0.25rem 0.4rem;
+        border: 0;
+    }
+
+    .ob-ts-team .ob-ts-day {
+        grid-column: 1;
+        font-weight: 700;
+    }
+
+    .ob-ts-team .ob-ts-open {
+        grid-column: 2;
+        grid-row: 1;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    .ob-ts-team .ob-ts-total {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .ob-ts-team tbody td:nth-child(3) {
+        grid-column: 2;
+        grid-row: 2;
+        text-align: right;
+    }
+
+    .ob-ts-team tbody tr + tr {
+        border-top: 1px dotted var(--ob-manila-edge);
+    }
+}
 }

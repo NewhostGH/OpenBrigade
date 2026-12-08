@@ -25,16 +25,15 @@ use stdClass;
 
 /**
  * SITAC tactical board of an activity (#55, legacy sitac.php /
- * sitac_save.php / sitac_options.php), on Leaflet + OpenStreetMap instead of
- * Google Maps.
+ * sitac_save.php / sitac_options.php), on the tactical map (<x-ob-tacmap>).
  *
- * Everything lives in eBrigade's `geolocalisation` table, keyed by TYPE and
- * CODE (the activity):
+ * The drawing (points, lines, areas, texts) is in ob_sitac_feature
+ * (SitacDrawingService); the legacy flags (F) and traces (1-4) are not
+ * carried over. The live positions stay in eBrigade's `geolocalisation` table, keyed
+ * by TYPE and CODE (the activity):
  *  - E: the activity's own position (geocoding), whose ZOOMLEVEL is the
- *    board's zoom; the board never moves it (legacy kept the centre in the
- *    session, the page keeps it in the browser);
- *  - F: flags with a text (COMMENT), numbered CODE2;
- *  - 1 to 4: points of four coloured traces, numbered CODE2 across the four;
+ *    board's zoom; the board never moves it (the page keeps the centre in the
+ *    browser);
  *  - Q: team positions (CODE2 = EE_ID), with the team status in evenement_equipe.IS_ID;
  *  - I: intervention positions (CODE2 = EL_ID of the main courante);
  *  - C: victim reception centres (CODE2 = CAV_ID), when that module exists.
@@ -44,7 +43,7 @@ use stdClass;
  */
 class SitacService
 {
-    public const TRACES = [1 => 'red', 2 => 'blue', 3 => 'green', 4 => 'yellow'];
+    public function __construct(private readonly SitacDrawingService $drawing) {}
 
     public function event(int $code): ?stdClass
     {
@@ -93,11 +92,7 @@ class SitacService
             'view' => $view && (float) $view->LAT !== 0.0
                 ? ['center' => [(float) $view->LAT, (float) $view->LNG], 'zoom' => (int) ($view->ZOOMLEVEL ?: 15)]
                 : ['center' => null, 'zoom' => 15],
-            'flags' => ($geo->get('F') ?? collect())->sortBy('CODE2')->map(fn ($f) => ['id' => (int) $f->CODE2, 'at' => [(float) $f->LAT, (float) $f->LNG], 'text' => (string) $f->COMMENT])->values()->all(),
-            'traces' => collect(self::TRACES)->map(fn ($color, $type) => [
-                'type' => $type, 'color' => $color,
-                'points' => ($geo->get((string) $type) ?? collect())->sortBy('CODE2')->map(fn ($p) => ['id' => (int) $p->CODE2, 'at' => [(float) $p->LAT, (float) $p->LNG]])->values()->all(),
-            ])->values()->all(),
+            'features' => $this->drawing->features($code),
             'teams' => $teams->map(fn ($t) => ['id' => (int) $t->EE_ID, 'name' => (string) $t->EE_NAME, 'address' => $t->EE_ADDRESS,
                 'status' => (int) $t->IS_ID, 'status_label' => $t->IS_DESCRIPTION, 'color' => $t->IS_COLOR ?: 'gray', 'at' => $at('Q', (int) $t->EE_ID),
                 'reinforcement' => (int) $t->E_CODE !== $code])->values()->all(),
@@ -114,50 +109,37 @@ class SitacService
         DB::table('geolocalisation')->where(['TYPE' => 'E', 'CODE' => $code, 'CODE2' => 0])->update(['ZOOMLEVEL' => max(1, min(19, $zoom))]);
     }
 
-    /** Add a flag (F) or a trace point (1-4); returns its number. */
-    public function add(int $code, string $type, float $lat, float $lng, ?string $text = null): int
-    {
-        $family = $type === 'F' ? ['F'] : ['1', '2', '3', '4'];
-
-        return DB::transaction(function () use ($code, $type, $family, $lat, $lng, $text): int {
-            $next = (int) DB::table('geolocalisation')->where('CODE', $code)->whereIn('TYPE', $family)->lockForUpdate()->max('CODE2') + 1;
-            DB::table('geolocalisation')->insert(['TYPE' => $type, 'CODE' => $code, 'CODE2' => $next, 'LAT' => $lat, 'LNG' => $lng,
-                'COMMENT' => $text !== null ? mb_substr(str_replace('"', '', trim($text)), 0, 300) : null]);
-
-            return $next;
-        });
-    }
-
-    /** Move (or place) a flag, trace point, team (Q), intervention (I) or centre (C). */
+    /** Place or move a team (Q), intervention (I) or centre (C). */
     public function move(int $code, string $type, int $id, float $lat, float $lng, ?string $address = null): void
     {
-        $key = ['TYPE' => $type, 'CODE' => $code, 'CODE2' => $id];
-        if (in_array($type, ['Q', 'I', 'C'], true)) {
-            $this->assertOwned($code, $type, $id);
-            DB::table('geolocalisation')->updateOrInsert($key, ['LAT' => $lat, 'LNG' => $lng]);
-            if ($address !== null && $address !== '') {
-                $address = mb_substr($address, 0, 150);
-                match ($type) {
-                    'Q' => DB::table('evenement_equipe')->where('EE_ID', $id)->update(['EE_ADDRESS' => $address]),
-                    'I' => DB::table('evenement_log')->where('EL_ID', $id)->update(['EL_ADDRESS' => $address]),
-                    default => DB::table('centre_accueil_victime')->where('CAV_ID', $id)->update(['CAV_ADDRESS' => $address]),
-                };
-            }
-
-            return;
+        $this->assertOwned($code, $type, $id);
+        DB::table('geolocalisation')->updateOrInsert(['TYPE' => $type, 'CODE' => $code, 'CODE2' => $id], ['LAT' => $lat, 'LNG' => $lng]);
+        if ($address !== null && $address !== '') {
+            $address = mb_substr($address, 0, 150);
+            match ($type) {
+                'Q' => DB::table('evenement_equipe')->where('EE_ID', $id)->update(['EE_ADDRESS' => $address]),
+                'I' => DB::table('evenement_log')->where('EL_ID', $id)->update(['EL_ADDRESS' => $address]),
+                default => DB::table('centre_accueil_victime')->where('CAV_ID', $id)->update(['CAV_ADDRESS' => $address]),
+            };
         }
-        DB::table('geolocalisation')->where($key)->update(['LAT' => $lat, 'LNG' => $lng]);
     }
 
-    public function rename(int $code, int $flag, string $text): void
-    {
-        DB::table('geolocalisation')->where(['TYPE' => 'F', 'CODE' => $code, 'CODE2' => $flag])
-            ->update(['COMMENT' => mb_substr(str_replace('"', '', trim($text)), 0, 300)]);
-    }
-
+    /** Take a team, intervention or centre off the map. */
     public function remove(int $code, string $type, int $id): void
     {
         DB::table('geolocalisation')->where(['TYPE' => $type, 'CODE' => $code, 'CODE2' => $id])->delete();
+    }
+
+    /** A main courante entry was written for an activity: freeze its SITAC when it has a drawing. */
+    public function logged(int $code, ?User $by): void
+    {
+        if (! $this->drawing->hasDrawing($code)) {
+            return; // most activities: no SITAC drawing, nothing to freeze
+        }
+        $event = $this->event($code);
+        if ($event !== null && $this->applies($event)) {
+            $this->drawing->snapshot($code, $this->board($event), 'log', $by);
+        }
     }
 
     public function setTeamStatus(int $code, int $team, int $status): void

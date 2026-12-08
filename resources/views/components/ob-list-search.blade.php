@@ -169,7 +169,7 @@
                                 </button>
                             </form>
                         @endif
-                        <a href="{{ route('list-search.apply', [$key, $s->id, 'back' => $back]) }}" data-ob-ls-pick>{{ $s->name }}</a>
+                        <a href="{{ route('list-search.apply', [$key, $s->id, 'back' => $back]) }}" data-ob-ls-pick data-ob-post>{{ $s->name }}</a>
                         @if ($s->share !== 'none')
                             <span class="ob-ls-tag" title="{{ __('list_search.shared') }}"><i class="fas fa-share-nodes" aria-hidden="true"></i><span class="visually-hidden">{{ __('list_search.shared') }}</span></span>
                         @endif

@@ -30,7 +30,7 @@
 ]">
     @include('event._self-registration')
     @if ($canManage)
-        <a href="{{ route('event.edit', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary">
+        <a href="{{ route('event.show', [$event->E_CODE, 'modal' => 'edit']) }}" class="btn btn-sm btn-outline-secondary">
             <i class="fas fa-edit me-1" aria-hidden="true"></i>{{ __('event.btn_edit') }}
         </a>
         @php
@@ -76,7 +76,7 @@
             <i class="fas fa-ellipsis-h me-1" aria-hidden="true"></i>{{ __('event.btn_more') }}
         </button>
         <ul class="dropdown-menu dropdown-menu-end">
-            <li><a class="dropdown-item" href="{{ route('event.trombinoscope', $event->E_CODE) }}"><i class="fas fa-id-badge fa-fw me-2" aria-hidden="true"></i>{{ __('event.btn_trombinoscope') }}</a></li>
+            <li><a class="dropdown-item" href="{{ route('event.photo-board', $event->E_CODE) }}"><i class="fas fa-id-badge fa-fw me-2" aria-hidden="true"></i>{{ __('event.btn_trombinoscope') }}</a></li>
             @if ($resultsAllowed ?? false)
                 <li><a class="dropdown-item" href="{{ route('event.results', $event->E_CODE) }}"><i class="fas fa-user-graduate fa-fw me-2" aria-hidden="true"></i>{{ __('training.button') }}</a></li>
             @endif
@@ -151,11 +151,28 @@
      MODALS
 ════════════════════════════════════════════════════════════════════════════ --}}
 
+{{-- Remplacement: the request slip of Remplacements ▸ Nouvelle demande, loaded when the modal opens (js/ob-replacement.js). --}}
+@if ($canAskReplacement ?? false)
+<div class="modal fade" id="replacementModal" tabindex="-1" aria-labelledby="replacementModalTitle" aria-hidden="true" data-ob-url="modal=add-replacement">
+    <div class="modal-dialog modal-xl modal-fullscreen-md-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="replacementModalTitle"><i class="fas fa-exchange-alt me-2" aria-hidden="true"></i>{{ __('replacement.new') }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('common.close') }}"></button>
+            </div>
+            <div class="modal-body" data-replacement-modal data-replacement-src="{{ route('replacement.index', ['modal' => 'add', 'event' => $event->E_CODE, 'fragment' => 1]) }}">
+                <p class="ob-widget-empty mb-0">{{ __('common.loading') }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+@endif
+
 {{-- Main courante modals --}}
 @if(auth()->user()->hasPermission(15))
 
 {{-- Add log entry --}}
-<div class="modal fade" id="addLogModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="addLogModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=add-log">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -211,7 +228,7 @@
 </div>
 
 {{-- Edit log entry --}}
-<div class="modal fade" id="editLogModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="editLogModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=edit-log">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -270,7 +287,7 @@
 
 {{-- Assign matériel --}}
 @if(auth()->user()->hasPermission(15))
-<div class="modal fade" id="assignMaterielModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="assignMaterielModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=assign-equipment">
     <div class="modal-dialog modal-sm">
         <div class="modal-content">
             <div class="modal-header">
@@ -322,7 +339,7 @@
 
 {{-- Assign vehicle --}}
 @if(auth()->user()->hasPermission(15))
-<div class="modal fade" id="assignVehiculeModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="assignVehiculeModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=assign-vehicle">
     <div class="modal-dialog modal-sm">
         <div class="modal-content">
             <div class="modal-header">
@@ -361,7 +378,7 @@
 
 {{-- Add participant --}}
 @if(auth()->user()->hasPermission(10))
-<div class="modal fade" id="addParticipantModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="addParticipantModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=add-participant">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -379,7 +396,7 @@
                             <option value="">{{ __('event.form_choose') }}</option>
                             @foreach($candidates as $c)
                                 <option value="{{ $c->P_ID }}">
-                                    {{ strtoupper($c->P_NOM) }} {{ $c->P_PRENOM }}
+                                    {{ mb_strtoupper($c->P_NOM) }} {{ $c->P_PRENOM }}
                                     @feature('grades')@if($c->P_GRADE) - {{ $c->P_GRADE }} @endif @endfeature
                                 </option>
                             @endforeach
@@ -436,7 +453,7 @@
 </div>
 
 {{-- Edit participant --}}
-<div class="modal fade" id="editParticipantModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="editParticipantModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=edit-participant">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -528,7 +545,7 @@
 
 {{-- Add équipe --}}
 @if(auth()->user()->hasPermission(15))
-<div class="modal fade" id="addEquipeModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="addEquipeModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=add-team">
     <div class="modal-dialog modal-sm">
         <div class="modal-content">
             <div class="modal-header">
@@ -566,7 +583,7 @@
 </div>
 
 {{-- Edit équipe --}}
-<div class="modal fade" id="editEquipeModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="editEquipeModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=edit-team">
     <div class="modal-dialog modal-sm">
         <div class="modal-content">
             <div class="modal-header">
@@ -604,7 +621,7 @@
 </div>
 
 {{-- Add renfort --}}
-<div class="modal fade" id="addRenfortModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="addRenfortModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=add-reinforcement">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -651,7 +668,7 @@
 
 {{-- ── Duplicate modal ─────────────────────────────────────────────────────── --}}
 @if(auth()->user()->hasPermission(15))
-<div class="modal fade" id="duplicateModal" tabindex="-1" aria-labelledby="duplicateModalLabel" aria-hidden="true">
+<div class="modal fade" id="duplicateModal" tabindex="-1" aria-labelledby="duplicateModalLabel" aria-hidden="true" data-ob-url="modal=duplicate-event">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <form method="POST" action="{{ route('event.duplicate', $event->E_CODE) }}">
@@ -707,7 +724,7 @@
 
 {{-- Add required position modal --}}
 @if(auth()->user()->hasPermission(15))
-<div class="modal fade" id="addPosteModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="addPosteModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=add-position">
     <div class="modal-dialog modal-sm">
         <div class="modal-content">
             <div class="modal-header">
@@ -755,7 +772,7 @@
 @if(auth()->user()->hasPermission(15))
 
 {{-- Add option group --}}
-<div class="modal fade" id="addOptionGroupModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="addOptionGroupModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=add-option-group">
     <div class="modal-dialog modal-sm">
         <div class="modal-content">
             <div class="modal-header">
@@ -785,7 +802,7 @@
 
 {{-- Edit option group (one modal per group) --}}
 @foreach($optionGroups as $grp)
-<div class="modal fade" id="editGroupModal-{{ $grp->EOG_ID }}" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="editGroupModal-{{ $grp->EOG_ID }}" tabindex="-1" aria-hidden="true" data-ob-url="modal=edit-option-group&item={{ $grp->EOG_ID }}">
     <div class="modal-dialog modal-sm">
         <div class="modal-content">
             <div class="modal-header">
@@ -815,7 +832,7 @@
 @endforeach
 
 {{-- Add option --}}
-<div class="modal fade" id="addOptionModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="addOptionModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=add-option">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -871,7 +888,7 @@
 
 {{-- Edit option (one modal per option) --}}
 @foreach($eventOptions as $opt)
-<div class="modal fade" id="editOptionModal-{{ $opt->EO_ID }}" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="editOptionModal-{{ $opt->EO_ID }}" tabindex="-1" aria-hidden="true" data-ob-url="modal=edit-option&item={{ $opt->EO_ID }}">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -956,7 +973,7 @@
 @foreach($participants as $p)
 @php $isSelf = auth()->id() === (int)$p->P_ID; @endphp
 @if(auth()->user()->hasPermission(15) || $isSelf)
-<div class="modal fade" id="choicesModal-{{ $p->P_ID }}" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="choicesModal-{{ $p->P_ID }}" tabindex="-1" aria-hidden="true" data-ob-url="modal=edit-choices&item={{ $p->P_ID }}">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -999,7 +1016,7 @@
 @endif
 
 @if (auth()->user()->hasPermission(15) && $event->E_CANCELED)
-    <div class="modal fade" id="notifyCancelModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="notifyCancelModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=cancel-event">
         <div class="modal-dialog">
             <form method="POST" class="modal-content" action="{{ route('event.notify', [$event->E_CODE, 'canceled']) }}">
                 @csrf
@@ -1025,7 +1042,7 @@
 @endsection
 
 @push('scripts')
-<script>window.EVT_SHOW_CONFIG = { participantsUrl: @json(url('/events/' . $event->E_CODE . '/participants')), equipesUrl: @json(url('/events/' . $event->E_CODE . '/teams')) };</script>
+<script>window.EVT_SHOW_CONFIG = { participantsUrl: @json(url('/operations/events/' . $event->E_CODE . '/participants')), equipesUrl: @json(url('/operations/events/' . $event->E_CODE . '/teams')) };</script>
 @vite(['resources/js/ob-event-show.js', 'resources/js/ob-pdf-attestation.js', 'resources/js/ob-mini-map.js'])
 @if(auth()->user()->hasPermission(15))
 <script>
@@ -1039,7 +1056,7 @@ function openEditLogModal(log) {
     document.getElementById('editLogComment').value  = log.EL_COMMENTAIRE ?? '';
     document.getElementById('editLogImportant').checked = !!parseInt(log.EL_IMPORTANT);
     document.getElementById('editLogForm').action =
-        '{{ url('/events') }}/' + {{ json_encode($event->E_CODE) }} + '/log/' + log.EL_ID;
+        '{{ url('/operations/events') }}/' + {{ json_encode($event->E_CODE) }} + '/log/' + log.EL_ID;
     new bootstrap.Modal(document.getElementById('editLogModal')).show();
 }
 </script>

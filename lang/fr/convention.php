@@ -26,7 +26,8 @@ return [
     // Administration ▸ Modèles de documents
     'templates' => [
         'title' => 'Modèles de documents',
-        'tab_conventions' => 'Conventions',
+        'tab_lists' => 'Listes',
+        'tab_conventions' => 'Modèles de conventions',
         'tab_diplomas' => 'Diplômes',
         'intro' => 'Textes des documents imprimés depuis les activités et les fiches des membres. Les balises ##…## sont remplacées par les informations de l\'activité ou du membre.',
         'col_name' => 'Modèle',

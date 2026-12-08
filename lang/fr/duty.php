@@ -25,19 +25,21 @@ return [
     'staffing_section' => 'Section',
     'staffing_empty' => 'Aucun membre actif ou aucun créneau pour cette garde.',
     'staffing_saved' => 'Garde enregistrée : :added inscription(s) ajoutée(s), :removed retirée(s).',
+    'type_label' => 'type de garde',
     'title_types' => 'Types de garde',
 
     // Magnetic boards (Garde du jour, Journée, Semaine, Mois)
     'title_board' => 'Tableau de garde',
     'board_hint_drag' => 'Glissez un aimant sur une place, ou touchez-le puis touchez la place.',
     'board_hint_week' => 'Glissez un membre sur un créneau ; ramenez-le dans la liste pour le retirer.',
-    'board_hint_month' => 'Glissez un membre ou une astreinte sur un jour ; posez-la sur l\'éponge pour l\'effacer.',
+    'board_hint_month' => 'Glissez un membre sur un jour pour une astreinte, ou sur « Garde de jour » / « Garde de nuit » pour la garde ; ramenez-le dans la liste pour le retirer.',
     'board_vehicle_pick' => 'Engin affiché',
     'board_post' => 'Poste',
     'board_pool' => 'Disponibles',
     'board_armed' => 'Armé',
     'board_incomplete' => 'Incomplet',
     'board_on_call' => 'Astreinte',
+    'guard_short' => 'Garde de :shift',
     'board_on_call_add' => 'Nouvelle astreinte',
     'board_on_call_role' => 'Rôle de la nouvelle astreinte',
     'board_no_vehicle' => 'Aucun engin engagé sur ce créneau : ajoutez-en depuis le dossier de la garde.',
@@ -67,7 +69,7 @@ return [
 
     // Actions
     'new_on_call' => 'Nouvelle astreinte',
-    'guard_types_btn' => 'Types de garde',
+    'export_pdf' => 'PDF',
     'new_type' => 'Nouveau type',
     'export_xls_title' => 'Exporter le mois en XLS',
     'export_csv_title' => 'Exporter le mois en CSV',

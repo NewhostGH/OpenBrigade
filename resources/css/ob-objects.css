@@ -381,7 +381,7 @@
         height: 0.85rem;
         margin-left: auto;
         border-radius: 2px;
-        background: linear-gradient(var(--ob-binding) 0 55%, var(--ob-drawer-label-bg) 55%);
+        background: linear-gradient(var(--ob-eraser-body) 0 55%, var(--ob-drawer-label-bg) 55%);
         box-shadow: 0 1px 1px var(--ob-drop);
     }
 
@@ -673,9 +673,13 @@
     }
 
     @container main (width < 576px) {
+        /* No red margin line on a phone: the rows run full width (R35). */
         .ob-logbook {
             padding-left: 2.6rem;
-            background-position: -3rem 0, 0 1rem, 0 0, 0 0;
+            background:
+                repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), var(--ob-sheet-rule) calc(var(--line) - 1px) var(--line)) 0 1rem / 100% 100%,
+                var(--ob-sheet-grid),
+                var(--ob-sheet-bg);
         }
 
         .ob-logbook::before {
@@ -935,6 +939,223 @@
         transform: rotate(0.6deg);
     }
 
+    /* ── Tactical map (<x-ob-tacmap>): a map on a light table under an acetate sheet ─── */
+    .ob-tacmap-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0 0.2rem 0.6rem;
+    }
+
+    .ob-tacmap-bases {
+        display: inline-flex;
+        overflow: hidden;
+        border: 1px solid var(--ob-steel-edge);
+        border-radius: var(--ob-radius-sm);
+        background: var(--ob-steel-front);
+    }
+
+    .ob-tacmap-base {
+        padding: 0.2rem 0.65rem;
+        color: var(--ob-steel-ink);
+        cursor: pointer;
+        font-size: var(--font-size-sm);
+    }
+
+    .ob-tacmap-base + .ob-tacmap-base {
+        border-left: 1px solid var(--ob-steel-edge);
+    }
+
+    .ob-tacmap-base input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    button.ob-tacmap-base {
+        border: 0;
+        background: none;
+    }
+
+    .ob-tacmap-base[aria-pressed="false"] {
+        opacity: 0.6;
+    }
+
+    .ob-tacmap-base:has(input:checked),
+    .ob-tacmap-base[aria-pressed="true"] {
+        background: var(--ob-steel-interior);
+        box-shadow: inset 0 2px 4px var(--ob-drop);
+    }
+
+    .ob-tacmap-base:focus-visible,
+    .ob-tacmap-base:has(input:focus-visible) {
+        outline: 2px solid var(--ob-brass-glow);
+        outline-offset: -2px;
+    }
+
+    /* The light table glows around the map; the acetate sheet catches a soft reflection. */
+    .ob-tacmap-table {
+        position: relative;
+        padding: 0.6rem;
+        border-radius: var(--ob-radius);
+        background: var(--ob-lighttable);
+        box-shadow: 0 0 0 1px var(--ob-steel-edge), 0 0 18px var(--ob-lighttable-glow) inset, 0 8px 14px var(--ob-drop);
+    }
+
+    .ob-tacmap-table::after {
+        position: absolute;
+        inset: 0.6rem;
+        background: linear-gradient(125deg, var(--ob-lighttable-glow), transparent 30%);
+        content: "";
+        opacity: 0.35;
+        pointer-events: none;
+    }
+
+    .ob-tacmap-canvas {
+        height: 32rem;
+        min-height: 18rem;
+        border-radius: var(--ob-radius-sm);
+    }
+
+    .ob-tacmap-data {
+        max-height: min(24rem, 60vh);
+        overflow-y: auto;
+        font-size: var(--font-size-xs);
+    }
+
+    .ob-tacmap-data-title {
+        font-size: var(--font-size-sm);
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .ob-tacmap-data-kind {
+        margin-bottom: 0.35rem;
+        color: var(--ob-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    .ob-tacmap-coords {
+        margin-bottom: 0.35rem;
+        padding: 0.25rem 0.4rem;
+        border-radius: var(--ob-radius-sm);
+        background: var(--ob-inset-bg);
+    }
+
+    .ob-tacmap-data-source {
+        margin-top: 0.3rem;
+        color: var(--ob-muted);
+    }
+
+    .ob-tacmap-raw summary {
+        color: var(--ob-muted);
+        cursor: pointer;
+    }
+
+    .ob-tacmap-osm {
+        margin-top: 0.4rem;
+        padding-top: 0.3rem;
+        border-top: 1px solid var(--ob-drop);
+    }
+
+    .ob-tacmap-data dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0 0.5rem;
+        margin: 0.2rem 0 0.5rem;
+    }
+
+    .ob-tacmap-data dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    /* SITAC drawing on the tactical map (js/ob-sitac.js): points, texts, labels, live items. */
+    .ob-sitac-pt,
+    .ob-sitac-txt,
+    .ob-sitac-live {
+        cursor: pointer;
+    }
+
+    .ob-sitac-pt {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        scale: var(--sitac-s, 1);
+    }
+
+    .ob-sitac-pt-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.1rem;
+        height: 1.1rem;
+        border: 2px solid var(--ob-surface-solid);
+        border-radius: 50%;
+        background: var(--sitac-c);
+        box-shadow: 0 1px 3px var(--ob-drop);
+        color: var(--ob-surface-solid);
+        font-size: 0.6rem;
+    }
+
+    .ob-sitac-txt {
+        color: var(--sitac-c);
+        font-size: calc(var(--font-size-sm) * var(--sitac-s, 1));
+        font-weight: 700;
+        white-space: nowrap;
+        text-shadow: 0 0 3px var(--ob-surface-solid), 0 0 3px var(--ob-surface-solid);
+    }
+
+    .ob-sitac-label {
+        padding: 0 0.3rem;
+        border: 2px solid var(--sitac-c, var(--ob-muted));
+        border-radius: var(--ob-radius-sm);
+        background: var(--ob-surface-solid);
+        color: var(--ob-text);
+        font-size: var(--font-size-xs);
+        white-space: nowrap;
+    }
+
+    .ob-sitac-live.is-closed {
+        opacity: 0.55;
+    }
+
+    .ob-sitac-pt.is-selected .ob-sitac-pt-mark,
+    .ob-sitac-txt.is-selected {
+        outline: 2px dashed var(--ob-sitac-selection);
+        outline-offset: 3px;
+    }
+
+    /* Configuration ▸ Localisation: rank of a map source in its list (1 = main). */
+    .ob-map-source-rank {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 1.6rem;
+        height: 1.6rem;
+        border-radius: 50%;
+        background: var(--ob-inset-bg);
+        font-size: var(--font-size-xs);
+        font-weight: 600;
+    }
+
+    .ob-tacmap-notice {
+        position: absolute;
+        top: 1rem;
+        left: 50%;
+        z-index: 3;
+        margin: 0;
+        padding: 0.2rem 0.6rem;
+        translate: -50% 0;
+        border-radius: var(--ob-radius-sm);
+        background: var(--ob-surface-solid);
+        box-shadow: 0 2px 6px var(--ob-drop);
+        font-size: var(--font-size-sm);
+    }
+
     /* ── Wall map (<x-ob-wallmap>): a printed paper map taped to the wall ─── */
     .ob-wallmap {
         position: relative;
@@ -942,6 +1163,7 @@
     }
 
     /* Controls sit above the sheet, on the wall, not on the paper. */
+
     .ob-wallmap-bar {
         display: flex;
         flex-wrap: wrap;
@@ -1014,6 +1236,11 @@
     /* Printed-paper tint on the tiles only (pins and popups keep their colours). */
     .ob-wallmap .leaflet-tile-pane {
         filter: var(--ob-map-print);
+    }
+
+    /* The vector world base is painted in the theme's colours already (js/ob-map-sources.js). */
+    .ob-wallmap .ob-map-vector .leaflet-tile-pane {
+        filter: none;
     }
 
     .ob-wallmap .leaflet-container {
@@ -1494,4 +1721,46 @@
             display: none;
         }
     }
+}
+
+/* MapLibre draws its popups white: follow the theme (Nuit included). Outside the layer on
+   purpose: maplibre-gl.css is unlayered and would win over any layered rule. */
+.ob-tacmap-popup .maplibregl-popup-content {
+    background: var(--ob-surface-solid);
+    color: var(--ob-text);
+    box-shadow: 0 2px 8px var(--ob-drop);
+}
+
+.ob-tacmap-popup .maplibregl-popup-close-button {
+    color: var(--ob-text);
+}
+
+.ob-tacmap-popup.maplibregl-popup-anchor-top .maplibregl-popup-tip,
+.ob-tacmap-popup.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+.ob-tacmap-popup.maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
+    border-bottom-color: var(--ob-surface-solid);
+}
+
+.ob-tacmap-popup.maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+.ob-tacmap-popup.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+.ob-tacmap-popup.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {
+    border-top-color: var(--ob-surface-solid);
+}
+
+.ob-tacmap-popup.maplibregl-popup-anchor-left .maplibregl-popup-tip {
+    border-right-color: var(--ob-surface-solid);
+}
+
+.ob-tacmap-popup.maplibregl-popup-anchor-right .maplibregl-popup-tip {
+    border-left-color: var(--ob-surface-solid);
+}
+
+/* Credits of the tactical map: links underlined, so they stand out without relying on colour. */
+.ob-tacmap .maplibregl-ctrl-attrib a {
+    text-decoration: underline;
+}
+
+.ob-tacmap-popup a,
+.ob-tacmap-popup .btn-link {
+    color: var(--ob-ink);
 }

@@ -13,6 +13,13 @@ if (root.classList.contains('ob-embed')) {
         return url;
     };
 
+    // Table rows open their page through data-href (ob-table): keep them in the window too.
+    document.addEventListener('click', (e) => {
+        const tr = e.target.closest('tbody tr[data-href]');
+        const url = tr && withEmbed(tr.dataset.href);
+        if (url) tr.dataset.href = url.toString();
+    }, true);
+
     document.addEventListener('click', (e) => {
         const a = e.target.closest('a[href]');
         if (!a || e.defaultPrevented || a.target || a.hasAttribute('download') || e.ctrlKey || e.metaKey || e.shiftKey) return;

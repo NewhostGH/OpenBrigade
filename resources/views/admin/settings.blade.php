@@ -29,31 +29,31 @@
 ]"/>
 
 <div class="mx-3 mt-3">
+    {{-- Tab nav --}}
+    <ul class="nav nav-tabs mb-3" role="tablist">
+        @foreach($tabs as $tabId => $tab)
+            @if($grouped->has($tabId) || $tabId === 6)
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link @if($loop->first) active @endif"
+                            id="tab-{{ $tabId }}-btn"
+                            data-bs-toggle="tab"
+                            data-bs-target="#tab-{{ $tabId }}"
+                            type="button" role="tab">
+                        <i class="fas fa-{{ $tab['icon'] }} me-1"></i>{{ $tab['label'] }}
+                    </button>
+                </li>
+            @endif
+        @endforeach
+    </ul>
+
     <div class="ob-widget-card mb-3">
         <div class="ob-widget-card-header">
             <div class="ob-widget-card-title"><i class="fas fa-cog me-2"></i>{{ __('admin.settings.app_config') }}</div>
         </div>
 
-        {{-- Tab nav --}}
-        <ul class="nav nav-tabs px-3 pt-2" role="tablist">
-            @foreach($tabs as $tabId => $tab)
-                @if($grouped->has($tabId))
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link @if($loop->first) active @endif"
-                                id="tab-{{ $tabId }}-btn"
-                                data-bs-toggle="tab"
-                                data-bs-target="#tab-{{ $tabId }}"
-                                type="button" role="tab">
-                            <i class="fas fa-{{ $tab['icon'] }} me-1"></i>{{ $tab['label'] }}
-                        </button>
-                    </li>
-                @endif
-            @endforeach
-        </ul>
-
         <div class="tab-content p-3">
             @foreach($tabs as $tabId => $tab)
-                @if($grouped->has($tabId))
+                @if($grouped->has($tabId) || $tabId === 6)
                     <div class="tab-pane fade @if($loop->first) show active @endif"
                          id="tab-{{ $tabId }}" role="tabpanel">
 
@@ -92,7 +92,7 @@
 
                         <table class="table table-sm table-hover mb-0">
                             <tbody>
-                                @foreach($grouped->get($tabId) as $row)
+                                @foreach($grouped->get($tabId, collect()) as $row)
                                     @php($label = strip_tags($row->DISPLAY_NAME ?: $row->NAME))
                                     <tr>
                                         <td style="width:40%;vertical-align:middle;font-size:var(--font-size-sm);">
@@ -281,6 +281,10 @@
                                 @endforeach
                             </tbody>
                         </table>
+
+                        @if($tabId === 6)
+                            @include('admin.partials.map-sources')
+                        @endif
                     </div>
                 @endif
             @endforeach

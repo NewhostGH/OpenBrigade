@@ -45,13 +45,18 @@
                     </td>
                     <td style="font-size:var(--font-size-sm)">
                         @if($log->TEL_CODE === 'I')
-                            <a href="{{ route('victim.intervention.edit', [$event->E_CODE, $log->EL_ID]) }}" class="fw-semibold">{{ $log->EL_TITLE ?: __('victim.intervention') }}</a>
+                            @if ($victimsAllowed ?? false)
+                                <button type="button" class="btn btn-link p-0 fw-semibold align-baseline" data-desk-open="victims"
+                                        data-desk-src="{{ route('event.show', [$event->E_CODE, 'tab' => 'victims', 'modal' => 'edit-intervention', 'item' => $log->EL_ID]) }}">{{ $log->EL_TITLE ?: __('victim.intervention') }}</button>
+                            @else
+                                <span class="fw-semibold">{{ $log->EL_TITLE ?: __('victim.intervention') }}</span>
+                            @endif
                         @elseif($log->EL_TITLE)
                             <span class="fw-semibold">{{ $log->EL_TITLE }}</span>
                         @endif
                         @if($log->EL_COMMENTAIRE)
                             @if($log->EL_TITLE)<br>@endif
-                            <span class="text-muted">{{ $log->EL_COMMENTAIRE }}</span>
+                            <span class="ob-log-comment">{{ $log->EL_COMMENTAIRE }}</span>
                         @endif
                     </td>
                     <td style="font-size:var(--font-size-sm)">

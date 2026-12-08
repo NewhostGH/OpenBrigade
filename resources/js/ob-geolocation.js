@@ -1,5 +1,6 @@
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
+import { leafletBase, leafletWorldBase } from './ob-map-sources';
 
 // Wall map (<x-ob-wallmap>): markers and settings come from the map element's data attributes.
 // Static points are push pins, live positions are figurines; both are drawn by CSS (.ob-mappin).
@@ -71,17 +72,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const cfg = JSON.parse(mapEl.dataset.config || 'null') || {};
     let center = cfg.center || [46.5, 2.5]; // centre of France
     let zoom = cfg.zoom || 6;
-    if (markers.length > 0) {
+    const world = mapEl.hasAttribute('data-world');
+    if (world) {
+        center = [20, 0];
+        zoom = 2;
+    } else if (markers.length > 0) {
         center = [markers[0].lat, markers[0].lng];
         zoom = cfg.zoomFit || 8;
     }
 
-    const map = L.map(mapEl).setView(center, zoom);
-    // OpenStreetMap tile layer: free, no API key required
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-        maxZoom: 19,
-    }).addTo(map);
+    // The world map stays one world: no endless sideways panning, no zooming out past it.
+    const worldBounds = [[-85, -180], [85, 180]];
+    const map = L.map(mapEl, world ? { maxBounds: worldBounds, maxBoundsViscosity: 1, worldCopyJump: false } : {}).setView(center, zoom);
+    if (world) {
+        // Whole zoom levels (fractional ones show tile seams): the one whose world best fits the frame's
+        // width. A frame a little wider than the world shows the edges of the next copy, never grey.
+        const fill = Math.max(1, Math.round(Math.log2(mapEl.clientWidth / 256)));
+        map.setMinZoom(fill);
+        map.setView(center, fill);
+    }
+    if (world) leafletWorldBase(L, map); else leafletBase(L, map); // map sources of Configuration ▸ Localisation
 
     // Figurines stand above pins: a live position is what one looks for.
     markers.forEach((m) => {
@@ -89,7 +99,9 @@ document.addEventListener('DOMContentLoaded', () => {
             .addTo(map).bindPopup(popup(m, mapEl));
     });
 
-    if (markers.length > 1) {
+    if (world) import('./ob-world-outlines.js').then((m) => m.drawOutlines(L, map, markers));
+
+    if (!world && markers.length > 1) {
         map.fitBounds(L.latLngBounds(markers.map((m) => [m.lat, m.lng])), { padding: [30, 30] });
     }
 });

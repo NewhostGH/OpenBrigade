@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /*
  * #121 native chat: one room in the legacy `chat` table, polling after an id,
@@ -25,9 +26,21 @@ beforeEach(function () {
         $t->integer('P_ID')->primary();
         $t->string('P_NOM');
         $t->string('P_PRENOM');
+        $t->integer('P_OLD_MEMBER')->default(0);
+    });
+    Schema::create('section', function ($t): void {
+        $t->integer('S_ID')->primary();
+        $t->string('S_CODE');
+        $t->string('S_DESCRIPTION')->nullable();
+    });
+    Schema::create('ob_personnel_section', function ($t): void {
+        $t->integer('person_id');
+        $t->integer('section_id');
     });
     (require database_path('migrations/2026_11_01_001200_create_chat_read_table.php'))->up();
-    DB::table('pompier')->insert([['P_ID' => 1, 'P_NOM' => 'Faure', 'P_PRENOM' => 'Léa'], ['P_ID' => 2, 'P_NOM' => 'Roux', 'P_PRENOM' => 'Julien']]);
+    (require database_path('migrations/2026_11_15_000100_chat_rooms.php'))->up();
+    DB::table('pompier')->insert([['P_ID' => 1, 'P_NOM' => 'Faure', 'P_PRENOM' => 'Léa'], ['P_ID' => 2, 'P_NOM' => 'Roux', 'P_PRENOM' => 'Julien'], ['P_ID' => 3, 'P_NOM' => 'Martin', 'P_PRENOM' => 'Zoé']]);
+    DB::table('section')->insert([['S_ID' => 10, 'S_CODE' => 'VR', 'S_DESCRIPTION' => 'Valence'], ['S_ID' => 20, 'S_CODE' => 'IS', 'S_DESCRIPTION' => 'Isère']]);
 
     $engine = Mockery::mock(NotificationEngine::class);
     $engine->shouldReceive('raise')->andReturn(0);
@@ -36,14 +49,14 @@ beforeEach(function () {
 });
 
 afterEach(function () {
-    foreach (['chat', 'pompier', 'ob_chat_read'] as $table) {
+    foreach (['chat', 'pompier', 'section', 'ob_personnel_section', 'ob_chat_room_read'] as $table) {
         Schema::dropIfExists($table);
     }
 });
 
 function chatUser(int $pid): User
 {
-    return (new User)->forceFill(['P_ID' => $pid, 'P_NOM' => $pid === 1 ? 'Faure' : 'Roux', 'P_PRENOM' => $pid === 1 ? 'Léa' : 'Julien']);
+    return (new User)->forceFill(['P_ID' => $pid, 'P_NOM' => $pid === 1 ? 'Faure' : 'Roux', 'P_PRENOM' => $pid === 1 ? 'Léa' : 'Julien', 'P_SECTION' => $pid === 3 ? null : 10]);
 }
 
 test('messages are posted without tags, listed after an id, and counted unread for the others', function () {
@@ -68,7 +81,7 @@ test('messages are posted without tags, listed after an id, and counted unread f
 test('only the last messages are kept', function () {
     $chat = app(ChatService::class);
     foreach (range(1, ChatService::KEEP + 3) as $i) {
-        DB::table('chat')->insert(['P_ID' => 1, 'C_MSG' => "m{$i}", 'C_DATE' => now(), 'C_COLOR' => '#000000']);
+        DB::table('chat')->insert(['P_ID' => 1, 'C_MSG' => "m{$i}", 'C_DATE' => now(), 'C_COLOR' => '#000000', 'C_ROOM' => 'all']);
     }
     $chat->post(chatUser(2), 'dernier');
 
@@ -84,9 +97,65 @@ test('presence lists who polled in the last minute', function () {
 });
 
 test('chat routes exist, need a login, and the legacy pages redirect', function () {
-    foreach (['chat.index', 'chat.messages', 'chat.store', 'chat.destroy'] as $name) {
+    foreach (['chat.index', 'chat.messages', 'chat.store', 'chat.destroy', 'chat.rooms', 'chat.search'] as $name) {
         expect(Route::has($name))->toBeTrue("missing route {$name}");
     }
-    $this->get('/chat')->assertRedirect('/login');
+    $this->get('/communication/chat')->assertRedirect('/login');
     expect(collect(config('navigation'))->flatten()->contains('/legacy/chat.php'))->toBeFalse();
+});
+
+test('a direct room is shared by two members and closed to a third', function () {
+    $chat = app(ChatService::class);
+    $chat->post(chatUser(1), 'Salut Julien', 'd2');
+
+    expect(array_column($chat->messages(chatUser(2), 0, 'd1'), 'text'))->toBe(['Salut Julien'])
+        ->and(DB::table('chat')->value('C_ROOM'))->toBe('d1-2')
+        ->and($chat->messages(chatUser(1)))->toBe([])
+        ->and($chat->unread(chatUser(2)))->toBe(1)
+        ->and($chat->unread(chatUser(3)))->toBe(0)
+        ->and($chat->room(chatUser(1), 'd1'))->toBeNull()
+        ->and($chat->room(chatUser(1), 'd99'))->toBeNull();
+    // A third member asking for `d1` opens their own room with member 1, never the 1-2 room.
+    expect($chat->messages(chatUser(3), 0, 'd1'))->toBe([])
+        ->and(fn () => $chat->messages(chatUser(3), 0, 'd99'))->toThrow(HttpException::class);
+
+    $chat->markRead(chatUser(2), 1, 'd1');
+    expect($chat->unread(chatUser(2)))->toBe(0);
+});
+
+test('a section room is for its members only', function () {
+    $chat = app(ChatService::class);
+    DB::table('ob_personnel_section')->insert(['person_id' => 3, 'section_id' => 20]);
+    $chat->post(chatUser(1), 'Ordre du jour', 's10');
+
+    expect($chat->room(chatUser(2), 's10'))->toBe('s10')
+        ->and($chat->room(chatUser(3), 's10'))->toBeNull()
+        ->and($chat->room(chatUser(3), 's20'))->toBe('s20')
+        ->and($chat->unread(chatUser(2)))->toBe(1)
+        ->and($chat->unread(chatUser(3)))->toBe(0);
+});
+
+test('the summary lists the rooms with unread counts and the search finds members and own sections', function () {
+    $chat = app(ChatService::class);
+    $chat->post(chatUser(2), 'Bonjour Léa', 'd1');
+    $chat->post(chatUser(2), 'Tous là ?', 's10');
+    $rooms = $chat->rooms(chatUser(1));
+
+    expect($rooms['direct'][0]['label'])->toBe('Julien ROUX')
+        ->and($rooms['direct'][0]['unread'])->toBe(1)
+        ->and($rooms['sections'][0]['key'])->toBe('s10')
+        ->and($rooms['sections'][0]['unread'])->toBe(1)
+        ->and($rooms['all']['unread'])->toBe(0)
+        ->and($chat->search(chatUser(1), 'x'))->toBe([])
+        ->and(array_column($chat->search(chatUser(1), 'ma'), 'key'))->toBe(['d3'])
+        ->and(array_column($chat->search(chatUser(1), 'val'), 'key'))->toBe(['s10']);
+});
+
+test('a message keeps its line breaks and is cut at the maximum length', function () {
+    $chat = app(ChatService::class);
+    $chat->post(chatUser(1), "ligne 1\nligne 2");
+    $chat->post(chatUser(1), str_repeat('é', ChatService::MAX + 20));
+
+    expect(DB::table('chat')->orderBy('C_ID')->value('C_MSG'))->toBe("ligne 1\nligne 2")
+        ->and(mb_strlen((string) DB::table('chat')->orderByDesc('C_ID')->value('C_MSG')))->toBe(ChatService::MAX);
 });

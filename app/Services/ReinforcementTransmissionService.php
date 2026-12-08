@@ -157,7 +157,7 @@ class ReinforcementTransmissionService
                     : '',
                 'activite.lieu' => (string) ($event->E_LIEU ?? ''),
                 'activite.lien' => route('event.show', $code),
-                'renfort.demandeur' => strtoupper((string) $sender->P_NOM).' '.$sender->P_PRENOM,
+                'renfort.demandeur' => mb_strtoupper((string) $sender->P_NOM).' '.$sender->P_PRENOM,
                 'renfort.demandeur_section' => (string) ($section ?? ''),
                 'renfort.nb_vehicules' => $global && (int) $global->NB_VEHICULES > 0 ? (string) (int) $global->NB_VEHICULES : '',
                 'renfort.materiel' => $materials->implode(', '),

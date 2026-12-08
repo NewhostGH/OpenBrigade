@@ -68,7 +68,7 @@ class BackupController extends Controller
 
         BackupSetting::current()->update($data);
 
-        return redirect()->route('admin.backup')
+        return redirect()->route('admin.maintenance', ['tab' => 'backup'])
             ->with('success', 'Préférences de sauvegarde mises à jour.');
     }
 
@@ -77,11 +77,11 @@ class BackupController extends Controller
         [$filename, $error] = $this->backups->createBackup();
 
         if ($error !== null) {
-            return redirect()->route('admin.backup')
+            return redirect()->route('admin.maintenance', ['tab' => 'backup'])
                 ->with('error', 'Échec de la sauvegarde : '.$error);
         }
 
-        return redirect()->route('admin.backup')
+        return redirect()->route('admin.maintenance', ['tab' => 'backup'])
             ->with('success', "Sauvegarde créée : {$filename}");
     }
 
@@ -100,7 +100,7 @@ class BackupController extends Controller
 
         Storage::disk($this->disk())->delete($path);
 
-        return redirect()->route('admin.backup')
+        return redirect()->route('admin.maintenance', ['tab' => 'backup'])
             ->with('success', "Fichier supprimé : {$filename}");
     }
 
@@ -115,11 +115,11 @@ class BackupController extends Controller
         $error = $this->backups->restore($filename);
 
         if ($error !== null) {
-            return redirect()->route('admin.backup')
+            return redirect()->route('admin.maintenance', ['tab' => 'backup'])
                 ->with('error', 'Échec de la restauration : '.$error);
         }
 
-        return redirect()->route('admin.backup')
+        return redirect()->route('admin.maintenance', ['tab' => 'backup'])
             ->with('success', "Base restaurée depuis : {$filename}");
     }
 

@@ -5,6 +5,7 @@ use App\Http\Middleware\RequireFeature;
 use App\Models\User;
 use App\Services\NavigationService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Support\Facades\Route;
 use Mockery\MockInterface;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -76,11 +77,11 @@ beforeEach(function () {
 
 test('unauthenticated users are redirected from organisation pages to login', function (string $path) {
     $this->get($path)->assertRedirect('/login');
-})->with(['/organization', '/organization/org-chart', '/organization/sections', '/organization/map']);
+})->with(['/organization/org-chart', '/organization/sections', '/organization/map']);
 
 test('section CRUD routes are registered', function () {
-    expect(route('organization.sections.create'))->toContain('/organization/sections/create')
-        ->and(route('organization.sections.edit', 3))->toContain('/organization/sections/3/edit')
+    expect(Route::has('organization.sections.create'))->toBeFalse()
+        ->and(Route::has('organization.sections.edit'))->toBeFalse()
         ->and(route('organization.sections.destroy', 3))->toContain('/organization/sections/3');
 });
 
@@ -93,23 +94,23 @@ test('sections list renders the organization.sections view', function () {
 });
 
 test('cartographie renders the organization.map view', function () {
-    orgStubView('map', 'organization.map', ['markers' => [], 'count' => 0]);
+    orgStubView('map', 'organization.map', ['markers' => [], 'outside' => 0]);
     $this->actingAs(orgFakeUser())->get('/organization/map')
         ->assertOk()->assertViewIs('organization.map');
 });
 
 // ── Legacy bridge redirects ──────────────────────────────────────────────────
 
-test('legacy section.php redirects to organization.index', function () {
+test('legacy section.php redirects to organization.sections', function () {
     $this->actingAs(orgFakeUser())
         ->get('/legacy/section.php')
-        ->assertRedirect(route('organization.index'));
+        ->assertRedirect(route('organization.sections'));
 });
 
-test('legacy organigramme.php redirects to organization.index', function () {
+test('legacy organigramme.php redirects to organization.org-chart', function () {
     $this->actingAs(orgFakeUser())
         ->get('/legacy/organigramme.php')
-        ->assertRedirect(route('organization.index'));
+        ->assertRedirect(route('organization.org-chart'));
 });
 
 test('legacy departement.php redirects to organization.sections', function () {
@@ -126,10 +127,8 @@ test('legacy jvectormap.php redirects to organization.map', function () {
 
 // ── Organization index / organigramme (stubbed controller) ───────────────────
 
-test('/organization redirects to the organigramme URL', function () {
-    $this->actingAs(orgFakeUser())
-        ->get('/organization')
-        ->assertRedirect(route('organization.org-chart'));
+test('section URLs such as /organization do not exist', function () {
+    $this->actingAs(orgFakeUser())->get('/organization')->assertNotFound();
 });
 
 test('authenticated users can access the organigramme', function () {

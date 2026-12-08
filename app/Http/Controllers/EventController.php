@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FormModals;
 use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Models\Event;
 use App\Models\Personnel;
 use App\Models\Section;
+use App\Routing\TabbedPages;
 use App\Services\ActivityStatisticsService;
 use App\Services\AttachmentService;
 use App\Services\CompetenceHierarchyService;
@@ -41,10 +43,12 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class EventController extends Controller
 {
+    use FormModals;
     use UsesListSearch;
 
     /** Activity type of a reinforcement sent to another section's event. */
@@ -58,6 +62,7 @@ class EventController extends Controller
 
     public function index(Request $request, EventList $list): View
     {
+        $this->formModal($request, add: [fn () => $this->create(), ['permission:15']]);
         $perPage = $this->perPage($request);
         $items = $this->buildFilteredQuery($request, $list)->paginate($perPage)->withQueryString();
 
@@ -214,8 +219,16 @@ class EventController extends Controller
 
     // ── Event detail ──────────────────────────────────────────────────────────
 
-    public function show(string $code): View
+    public function show(string $code): View|\Symfony\Component\HttpFoundation\Response
     {
+        // A pane with its own action, in the desk's frame: ?tab=tactical-map|victims|billing&embed=1.
+        $pane = request()->query('embed') === '1' ? TabbedPages::action('event.show', (string) request()->query('tab')) : null;
+        if ($pane !== null) {
+            return TabbedPages::run(request(), $pane);
+        }
+        $this->formModal(request(), edit: [fn () => $this->edit($code), ['permission:15']], more: [
+            'edit-reinforcement-request' => [fn () => $this->reinforcementRequest($code, app(ReinforcementTransmissionService::class)), ['permission:15']],
+        ]);
         $event = Event::with(['section', 'horaires', 'chef'])->findOrFail($code);
 
         $typeLabel = DB::table('type_evenement')
@@ -967,7 +980,7 @@ class EventController extends Controller
             'EE_SIGNATURE' => 0,
         ]);
 
-        return redirect()->route('event.show', [$code, 'tab' => 'equipes'])
+        return redirect()->route('event.show', [$code, 'tab' => 'participants'])
             ->with('success', __('event.flash_team_created'));
     }
 
@@ -992,7 +1005,7 @@ class EventController extends Controller
                 'EE_ID_RADIO' => $validated['EE_ID_RADIO'] ?? null,
             ]);
 
-        return redirect()->route('event.show', [$code, 'tab' => 'equipes'])
+        return redirect()->route('event.show', [$code, 'tab' => 'participants'])
             ->with('success', __('event.flash_team_updated'));
     }
 
@@ -1011,7 +1024,7 @@ class EventController extends Controller
                 ->update(['EE_ID' => null]);
         });
 
-        return redirect()->route('event.show', [$code, 'tab' => 'equipes'])
+        return redirect()->route('event.show', [$code, 'tab' => 'participants'])
             ->with('success', __('event.flash_team_deleted'));
     }
 
@@ -1028,17 +1041,17 @@ class EventController extends Controller
         $renfort = Event::findOrFail((int) $validated['renfort']);
 
         if ($renfort->E_PARENT) {
-            return redirect()->route('event.show', [$code, 'tab' => 'renforts'])
+            return redirect()->route('event.show', [$code, 'tab' => 'reinforcements'])
                 ->with('error', __('event.flash_renfort_already_linked'));
         }
         if ($renfort->E_CANCELED) {
-            return redirect()->route('event.show', [$code, 'tab' => 'renforts'])
+            return redirect()->route('event.show', [$code, 'tab' => 'reinforcements'])
                 ->with('error', __('event.flash_renfort_cancelled'));
         }
 
         $renfort->update(['E_PARENT' => $event->E_CODE]);
 
-        return redirect()->route('event.show', [$code, 'tab' => 'renforts'])
+        return redirect()->route('event.show', [$code, 'tab' => 'reinforcements'])
             ->with('success', __('event.flash_renfort_linked'));
     }
 
@@ -1050,7 +1063,7 @@ class EventController extends Controller
             ->where('E_PARENT', $code)
             ->update(['E_PARENT' => null]);
 
-        return redirect()->route('event.show', [$code, 'tab' => 'renforts'])
+        return redirect()->route('event.show', [$code, 'tab' => 'reinforcements'])
             ->with('success', __('event.flash_renfort_unlinked'));
     }
 
@@ -1380,8 +1393,8 @@ class EventController extends Controller
             ->get();
 
         $columns = [
-            ['Nom',         fn ($p) => strtoupper($p->P_NOM)],
-            ['Prénom',      fn ($p) => ucfirst(mb_strtolower($p->P_PRENOM))],
+            ['Nom',         fn ($p) => mb_strtoupper($p->P_NOM)],
+            ['Prénom',      fn ($p) => Str::ucfirst(mb_strtolower($p->P_PRENOM))],
             ['Grade',       fn ($p) => $p->P_GRADE ?? ''],
             ['Fonction',    fn ($p) => $p->TP_LIBELLE ?? ''],
             ['Équipe',      fn ($p) => $p->EE_NAME ?? ''],
@@ -1655,7 +1668,7 @@ class EventController extends Controller
         });
         $transmissions = $tx->history((int) $event->E_CODE);
 
-        return view('event.renfort-request',
+        return view('event.reinforcement-request',
             compact('event', 'global', 'vehicleTypes', 'assignedVehicleCodes', 'materialCategories', 'assignedCategories', 'targets', 'transmissions'));
     }
 
@@ -1675,7 +1688,7 @@ class EventController extends Controller
 
         $sent = $tx->transmit($event, $validated['sections'], $validated['note'] ?? null, auth()->user());
 
-        $redirect = redirect()->route('event.renfort-request', $code);
+        $redirect = redirect()->route('event.show', [$code, 'tab' => 'reinforcements']);
         if (empty($sent)) {
             return $redirect->with('error', __('event.renfort_tx_no_section'));
         }
@@ -1927,7 +1940,7 @@ class EventController extends Controller
         // Detach options from the group (keep the options, just ungroup them).
         DB::table('evenement_option')
             ->where('E_CODE', $event->E_CODE)->where('EOG_ID', $groupId)
-            ->update(['EOG_ID' => null]);
+            ->update(['EOG_ID' => 0]);
 
         DB::table('evenement_option_group')
             ->where('EOG_ID', $groupId)->where('E_CODE', $event->E_CODE)
@@ -1954,7 +1967,7 @@ class EventController extends Controller
             'EO_TYPE' => $data['EO_TYPE'],
             'EO_COMMENT' => $data['EO_COMMENT'] ?? '',
             'EO_ORDER' => $data['EO_ORDER'] ?? 1,
-            'EOG_ID' => $data['EOG_ID'] ?: null,
+            'EOG_ID' => ($data['EOG_ID'] ?? null) ?: 0, // 0 = no group (legacy column is NOT NULL)
         ]);
 
         // Seed a default "Choisir…" entry for dropdown options.
@@ -1986,7 +1999,7 @@ class EventController extends Controller
                 'EO_TYPE' => $data['EO_TYPE'],
                 'EO_COMMENT' => $data['EO_COMMENT'] ?? '',
                 'EO_ORDER' => $data['EO_ORDER'] ?? 1,
-                'EOG_ID' => $data['EOG_ID'] ?: null,
+                'EOG_ID' => ($data['EOG_ID'] ?? null) ?: 0,
             ]);
 
         return back()->with('success', __('event.flash_option_updated'));
@@ -2092,6 +2105,7 @@ class EventController extends Controller
             'EL_AUTHOR' => auth()->id(),
             'EL_DATE_ADD' => now(),
         ]);
+        app(SitacService::class)->logged((int) $event->E_CODE, $request->user());
 
         return back()->with('success', __('event.flash_log_entry_added'));
     }
@@ -2135,7 +2149,7 @@ class EventController extends Controller
         // An emptied day log of the main courante goes too: back to the day page.
         $day = substr((string) DB::table('evenement_horaire')->where('E_CODE', $event->E_CODE)->value('EH_DATE_DEBUT'), 0, 10);
         if (app(MainCouranteService::class)->dropIfEmpty((int) $event->E_CODE)) {
-            return redirect()->route('main-courante.index', ['date' => $day])->with('success', __('main_courante.entry_deleted'));
+            return redirect()->route('logbook.index', ['date' => $day])->with('success', __('main_courante.entry_deleted'));
         }
 
         return back()->with('success', __('event.flash_log_entry_deleted'));

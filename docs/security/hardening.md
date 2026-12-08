@@ -17,7 +17,7 @@ on every web response. `X-Frame-Options`, `X-Content-Type-Options`,
 
 | Setting               | Default          | Effect                                                                                                                       |
 | --------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `sec_csp_enabled`     | on               | Emit a `Content-Security-Policy` restricting script/style/img/connect origins.                                               |
+| `sec_csp_enabled`     | on               | Emit a `Content-Security-Policy` restricting script/style/img/connect origins (map sources load through the map proxy; one set without the cache adds its host).|
 | `sec_csp_report_only` | off              | Send the policy as `Content-Security-Policy-Report-Only` (logs violations without enforcing), use to test before enforcing. |
 | `sec_hsts_enabled`    | off              | Emit `Strict-Transport-Security`. **Only sent over a real HTTPS request**, so an HTTP-only deployment is never locked out.   |
 | `sec_hsts_max_age`    | 15552000 (180 d) | HSTS `max-age` in seconds.                                                                                                   |

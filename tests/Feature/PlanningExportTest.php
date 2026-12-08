@@ -8,13 +8,13 @@ beforeEach(function () {
 });
 
 test('the planning export routes are registered', function () {
-    expect(route('planning.export.xls'))->toContain('/calendar/export/xls');
-    expect(route('planning.export.csv'))->toContain('/calendar/export/csv');
+    expect(route('planning.export.xls'))->toContain('/planning/calendar/export/xls');
+    expect(route('planning.export.csv'))->toContain('/planning/calendar/export/csv');
 });
 
 test('unauthenticated users are redirected from the planning exports to login', function () {
-    $this->get('/calendar/export/xls')->assertRedirect('/login');
-    $this->get('/calendar/export/csv')->assertRedirect('/login');
+    $this->get('/planning/calendar/export/xls')->assertRedirect('/login');
+    $this->get('/planning/calendar/export/csv')->assertRedirect('/login');
 });
 
 test('the XLSX exporter supports more than 26 columns', function () {

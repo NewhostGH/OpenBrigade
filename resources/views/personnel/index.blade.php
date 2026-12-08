@@ -7,9 +7,9 @@
 <x-ob-breadcrumb :items="[
     ['label' => __('personnel.title')],
 ]">
-    <a class="btn btn-sm btn-success" href="{{ route('personnel.create') }}" title="{{ __('personnel.add_title') }}">
+    <a class="btn btn-sm btn-primary" href="{{ route('personnel.index', ['modal' => 'add']) }}">
         <i class="fas fa-user-plus" aria-hidden="true"></i>
-        <span class="d-none d-sm-inline ms-1">{{ __('common.add') }}</span>
+        <span class="ms-1">{{ __('personnel.new') }}</span>
     </a>
 </x-ob-breadcrumb>
 
@@ -24,9 +24,6 @@
         storage-key="personnelColsV3"
         :current-order="request('sort')"
         row-url-pattern="/personnel/{P_ID}"
-        :row-actions="[
-            ['url' => '/personnel/{P_ID}/edit', 'icon' => 'fas fa-edit', 'title' => __('personnel.row_edit_title')],
-        ]"
         :show-select="true"
         select-id-field="P_ID"
         select-email-field="P_EMAIL"

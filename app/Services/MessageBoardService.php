@@ -190,7 +190,7 @@ class MessageBoardService
                 'information.titre' => (string) $m->M_OBJET,
                 'information.texte' => self::toText($m->M_TEXTE),
                 'information.section' => trim($m->S_CODE.' - '.$m->S_DESCRIPTION, ' -'),
-                'information.lien' => route('message.index', ['category' => $m->M_TYPE]),
+                'information.lien' => route('news.index', ['tab' => $m->M_TYPE]),
             ])
             ->role('emetteur', [(int) $by->P_ID])
             ->scope('section_arbre', $this->scope->descendantIds((int) $m->S_ID), (int) $m->S_ID);

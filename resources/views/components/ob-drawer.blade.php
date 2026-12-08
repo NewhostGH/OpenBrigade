@@ -16,7 +16,7 @@
 --}}
 @props(['tabs' => [], 'active' => null, 'label' => null, 'local' => false, 'pressboard' => false, 'hash' => false])
 
-<div {{ $attributes->class(['ob-drawer', 'ob-dossier' => $pressboard]) }} @if ($local) data-ob-drawer @if ($hash) data-ob-drawer-hash @endif @endif>
+<div {{ $attributes->class(['ob-drawer', 'ob-dossier' => $pressboard]) }} @if ($local) data-ob-drawer @if ($hash) data-ob-drawer-url @endif @endif>
     <div class="ob-folder-tabs" role="{{ $local ? 'tablist' : 'navigation' }}">
         @foreach ($tabs as $key => $tab)
             @if ($local)

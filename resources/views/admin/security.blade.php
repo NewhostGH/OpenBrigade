@@ -47,8 +47,8 @@ document.addEventListener('DOMContentLoaded', function () {
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link {{ $tab === 'auth' ? 'active' : '' }}"
-               href="{{ route('admin.security', ['tab' => 'auth']) }}">
+            <a class="nav-link {{ $tab === 'authentication' ? 'active' : '' }}"
+               href="{{ route('admin.security', ['tab' => 'authentication']) }}">
                 <i class="fas fa-id-badge me-1"></i> {{ __('admin.security.tab_auth') }}
             </a>
         </li>
@@ -75,7 +75,7 @@ document.addEventListener('DOMContentLoaded', function () {
             <span class="text-muted" style="font-size:var(--font-size-xs);">
                 {{ __('admin.policy_list.hint') }}
             </span>
-            <a href="{{ route('admin.policy.create') }}" class="btn btn-sm btn-outline-primary ms-auto">
+            <a href="{{ route('admin.security', ['tab' => 'passwords', 'modal' => 'add']) }}" class="btn btn-sm btn-outline-primary ms-auto">
                 <i class="fas fa-plus me-1"></i> {{ __('admin.policy.new_policy_btn') }}
             </a>
         </div>
@@ -137,7 +137,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 </td>
                 <td style="vertical-align:middle;" class="pe-3">
                     <div class="d-flex gap-1 justify-content-end">
-                        <a href="{{ route('admin.policy.edit', $pol->id) }}"
+                        <a href="{{ route('admin.security', ['tab' => 'passwords', 'modal' => 'edit', 'item' => $pol->id]) }}"
                            class="btn btn-xs btn-outline-secondary" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}">
                             <i class="fas fa-edit"></i>
                         </a>
@@ -162,7 +162,7 @@ document.addEventListener('DOMContentLoaded', function () {
         {{-- ── Charte ────────────────────────────────────────────────────────── --}}
         @if ($tab === 'charter')
         <div class="ob-hab-toolbar px-3 pt-2 pb-0">
-            <span class="fw-semibold"><i class="fas fa-file-contract me-1 text-secondary"></i> {{ __('admin.security.charter_title') }}</span>
+            <span class="fw-semibold"><i class="fas {{ ($settings->get(48)?->VALUE ?? '0') == '1' ? 'fa-lock' : 'fa-lock-open' }} me-1 text-secondary" aria-hidden="true"></i> {{ __('admin.security.charter_title') }}</span>
             <span class="text-muted" style="font-size:var(--font-size-xs);">{{ __('admin.security.charter_hint') }}</span>
         </div>
         <table class="table table-sm table-hover mb-0">
@@ -183,11 +183,9 @@ document.addEventListener('DOMContentLoaded', function () {
                             <input type="hidden" name="_back" value="security">
                             <input type="hidden" name="_tab" value="charter">
                             <input type="hidden" name="toggle" value="1">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input ob-sec-toggle" type="checkbox"
-                                       name="VALUE" value="1"
-                                       {{ ($s?->VALUE ?? '0') == '1' ? 'checked' : '' }}>
-                            </div>
+                            <x-ob-switch name="VALUE" value="1" id="secCharter" class="ob-sec-toggle"
+                                         :label="__('admin.security.switch_on')"
+                                         :checked="($s?->VALUE ?? '0') == '1'"/>
                         </form>
                     </td>
                 </tr>
@@ -242,17 +240,17 @@ document.addEventListener('DOMContentLoaded', function () {
         {{-- ── Bandeau de connexion ─────────────────────────────────────────── --}}
         @if ($tab === 'banner')
         <div class="ob-hab-toolbar px-3 pt-2 pb-0">
-            <span class="fw-semibold"><i class="fas fa-bullhorn me-1 text-secondary"></i> {{ __('admin.security.banner_title') }}</span>
+            <span class="fw-semibold"><i class="fas {{ ($banner['active'] && $banner['acknowledge']) ? 'fa-lock' : 'fa-lock-open' }} me-1 text-secondary" aria-hidden="true"></i> {{ __('admin.security.banner_title') }}</span>
             <span class="text-muted" style="font-size:var(--font-size-xs);">{{ __('admin.security.banner_hint') }}</span>
         </div>
         <form method="POST" action="{{ route('admin.security.banner.save') }}" class="p-3" style="max-width:720px;">
             @csrf @method('PATCH')
             <x-ob-form-errors />
 
-            <div class="form-check form-switch mb-3">
-                <input class="form-check-input" type="checkbox" id="bannerActive" name="active" value="1"
-                       {{ old('active', $banner['active']) ? 'checked' : '' }}>
-                <label class="form-check-label" for="bannerActive">{{ __('admin.security.banner_active') }}</label>
+            <div class="mb-3">
+                <x-ob-switch name="active" value="1" id="bannerActive"
+                             :label="__('admin.security.banner_active')"
+                             :checked="(bool) old('active', $banner['active'])"/>
             </div>
 
             <div class="mb-3">
@@ -280,11 +278,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 </div>
             </div>
 
-            <div class="form-check form-switch mb-2">
-                <input class="form-check-input" type="checkbox" id="bannerAck" name="acknowledge" value="1"
-                       {{ old('acknowledge', $banner['acknowledge']) ? 'checked' : '' }}>
-                <label class="form-check-label" for="bannerAck">{{ __('admin.security.banner_acknowledge') }}</label>
-                <div class="form-text">{{ __('admin.security.banner_acknowledge_hint') }}</div>
+            <div class="mb-2">
+                <x-ob-switch name="acknowledge" value="1" id="bannerAck"
+                             :label="__('admin.security.banner_acknowledge')"
+                             :hint="__('admin.security.banner_acknowledge_hint')"
+                             :checked="(bool) old('acknowledge', $banner['acknowledge'])"/>
             </div>
 
             <div class="form-check mb-3">
@@ -307,7 +305,7 @@ document.addEventListener('DOMContentLoaded', function () {
         {{-- ── Sessions & audit ─────────────────────────────────────────────── --}}
         @if ($tab === 'sessions')
         <div class="ob-hab-toolbar px-3 pt-2 pb-0">
-            <span class="fw-semibold"><i class="fas fa-clock me-1 text-secondary"></i> {{ __('admin.security.sessions_title') }}</span>
+            <span class="fw-semibold"><i class="fas {{ (($settings->get(25)?->VALUE ?? '0') == '1' && ($settings->get(33)?->VALUE ?? '0') == '1') ? 'fa-lock' : 'fa-lock-open' }} me-1 text-secondary" aria-hidden="true"></i> {{ __('admin.security.sessions_title') }}</span>
             <span class="text-muted" style="font-size:var(--font-size-xs);">{{ __('admin.security.sessions_hint') }}</span>
         </div>
         <table class="table table-sm table-hover mb-0">
@@ -374,10 +372,9 @@ document.addEventListener('DOMContentLoaded', function () {
                         <div style="font-size:var(--font-size-xs);">{{ __('admin.security.log_actions_hint') }}</div>
                     </td>
                     <td style="vertical-align:middle;">
-                        <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox"
-                                   {{ ($s?->VALUE ?? '0') == '1' ? 'checked' : '' }} disabled>
-                        </div>
+                        <x-ob-switch name="VALUE" value="1" disabled id="secLogActions"
+                                     :label="__('admin.security.switch_on')"
+                                     :checked="($s?->VALUE ?? '0') == '1'"/>
                     </td>
                 </tr>
 
@@ -392,10 +389,9 @@ document.addEventListener('DOMContentLoaded', function () {
                         </div>
                     </td>
                     <td style="vertical-align:middle;">
-                        <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox"
-                                   {{ ($s?->VALUE ?? '0') == '1' ? 'checked' : '' }} disabled>
-                        </div>
+                        <x-ob-switch name="VALUE" value="1" disabled id="secConfidential"
+                                     :label="__('admin.security.switch_on')"
+                                     :checked="($s?->VALUE ?? '0') == '1'"/>
                     </td>
                 </tr>
 
@@ -404,7 +400,7 @@ document.addEventListener('DOMContentLoaded', function () {
         @endif
 
         {{-- ── Authentification ─────────────────────────────────────────────── --}}
-        @if ($tab === 'auth')
+        @if ($tab === 'authentication')
         <div class="p-3">
 
             <div class="ob-hab-toolbar pb-2">
@@ -483,7 +479,7 @@ document.addEventListener('DOMContentLoaded', function () {
                                     data-id="{{ $dom->id }}" title="{{ __('common.test_connection') }}" aria-label="{{ __('common.test_connection') }}">
                                 <i class="fas fa-plug"></i>
                             </button>
-                            <a href="{{ route('admin.ldap.edit', $dom->id) }}" class="btn btn-xs btn-outline-secondary" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}">
+                            <a href="{{ route('admin.security', ['tab' => 'authentication', 'modal' => 'edit', 'item' => $dom->id]) }}" class="btn btn-xs btn-outline-secondary" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}">
                                 <i class="fas fa-edit"></i>
                             </a>
                             <form method="POST" action="{{ route('admin.ldap.destroy', $dom->id) }}">
@@ -516,7 +512,7 @@ document.addEventListener('DOMContentLoaded', function () {
         </div>
 
         {{-- Modal: add domain --}}
-        <div class="modal fade" id="modal-add-domain" tabindex="-1">
+        <div class="modal fade" id="modal-add-domain" tabindex="-1" data-ob-url="modal=add-domain">
             <div class="modal-dialog">
                 <form method="POST" action="{{ route('admin.ldap.store') }}">
                 @csrf

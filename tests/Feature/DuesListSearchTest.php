@@ -94,15 +94,15 @@ afterEach(function () {
 });
 
 test('the sheet shows the list search and every member', function () {
-    $this->get('/dues')->assertOk()->assertViewIs('dues.index')
+    $this->get('/personnel/dues')->assertOk()->assertViewIs('dues.index')
         ->assertSee('data-ob-ls="dues"', false)
         ->assertSee('ALBERT')->assertSee('BERNARD');
 });
 
 test('criteria narrow the sheet and hidden member columns drop out, payment inputs stay', function () {
-    $this->post(route('list-search.columns', 'dues'), ['order' => ['name'], 'show' => ['name'], 'back' => '/dues']);
+    $this->post(route('list-search.columns', 'dues'), ['order' => ['name'], 'show' => ['name'], 'back' => '/personnel/dues']);
 
-    $this->get('/dues?'.http_build_query(['c' => [['f' => 'statut', 'o' => 'is', 'v' => 'SAL']]]))
+    $this->get('/personnel/dues?'.http_build_query(['c' => [['f' => 'statut', 'o' => 'is', 'v' => 'SAL']]]))
         ->assertOk()->assertSee('BERNARD')->assertDontSee('ALBERT')
         ->assertSee('name="montant[2]"', false)
         ->assertSee('<input type="hidden" name="c[0][f]" value="statut">', false);
@@ -126,17 +126,17 @@ test('a change is saved live, with the member’s mode, and a mode change sticks
 
 test('the sheet exports to CSV and has the per-page choice', function () {
     $this->get(route('dues.export.csv'))->assertOk();
-    expect(route('dues.export.pdf'))->toContain('/dues/export/pdf');
-    $this->get('/dues')->assertOk()->assertSee('name="perPage"', false)->assertSee('data-dues-mode', false);
+    expect(route('dues.export.pdf'))->toContain('/personnel/dues/export/pdf');
+    $this->get('/personnel/dues')->assertOk()->assertSee('name="perPage"', false)->assertSee('data-dues-mode', false);
 });
 
 test('archived members are a criterion, hidden by default', function () {
     DB::table('pompier')->insert(['P_ID' => 3, 'P_NOM' => 'CARON', 'P_PRENOM' => 'c', 'P_STATUT' => 'BEN', 'P_SECTION' => 1, 'TP_ID' => 1, 'P_OLD_MEMBER' => 1]);
 
-    $this->get('/dues')->assertOk()->assertSee('ALBERT')->assertDontSee('CARON');
-    $this->get('/dues?'.http_build_query(['c' => [['f' => 'archive', 'o' => 'is', 'v' => '1']]]))
+    $this->get('/personnel/dues')->assertOk()->assertSee('ALBERT')->assertDontSee('CARON');
+    $this->get('/personnel/dues?'.http_build_query(['c' => [['f' => 'archive', 'o' => 'is', 'v' => '1']]]))
         ->assertOk()->assertSee('CARON')->assertDontSee('ALBERT');
-    $this->get('/dues?'.http_build_query(['c' => [['f' => 'paye', 'o' => 'is', 'v' => '1']]]))
+    $this->get('/personnel/dues?'.http_build_query(['c' => [['f' => 'paye', 'o' => 'is', 'v' => '1']]]))
         ->assertOk()->assertDontSee('ALBERT');
 });
 
@@ -147,11 +147,11 @@ test('mass actions: set the payment mode, clear the period’s payment', functio
         ['P_ID' => 1, 'ANNEE' => 2025, 'PERIODE_CODE' => 'A', 'PC_DATE' => '2025-02-01', 'MONTANT' => 30],
     ]);
 
-    $this->get('/dues')->assertOk()->assertSee('name="ids[]" form="cotisationsTable_form" value="1"', false);
+    $this->get('/personnel/dues')->assertOk()->assertSee('name="ids[]" form="cotisationsTable_form" value="1"', false);
 
-    $this->post(route('list-search.bulk', 'dues'), ['bulk' => 'update', 'ids' => [1, 2], 'field' => 'mode', 'value' => ['mode' => '2'], 'back' => '/dues']);
+    $this->post(route('list-search.bulk', 'dues'), ['bulk' => 'update', 'ids' => [1, 2], 'field' => 'mode', 'value' => ['mode' => '2'], 'back' => '/personnel/dues']);
     expect(DB::table('pompier')->pluck('TP_ID')->unique()->all())->toEqual([2]);
 
-    $this->post(route('list-search.bulk', 'dues'), ['bulk' => 'delete', 'ids' => [1], 'year' => 2026, 'periode' => 'A', 'back' => '/dues']);
+    $this->post(route('list-search.bulk', 'dues'), ['bulk' => 'delete', 'ids' => [1], 'year' => 2026, 'periode' => 'A', 'back' => '/personnel/dues']);
     expect(DB::table('personnel_cotisation')->pluck('ANNEE')->all())->toEqual([2025]);
 });

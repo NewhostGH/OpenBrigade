@@ -5,7 +5,7 @@
 @section('content')
 <x-ob-breadcrumb :items="[
     ['label' => __('admin.administration')], {{-- i18n-ignore --}}
-    ['label' => __('convention.templates.title')],
+    ['label' => __('admin.references.title')],
 ]"/>
 
 @include('admin.document-templates._tabs', ['active' => 'conventions'])

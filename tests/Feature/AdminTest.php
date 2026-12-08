@@ -7,7 +7,6 @@ use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ReferenceController;
 use App\Models\BackupSetting;
 use App\Models\User;
-use App\Services\ListSearch\Lists\GalleryList;
 use App\Services\NavigationService;
 use App\Services\TelemetryService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -15,6 +14,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
+use Tests\Support\SampleList;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -74,14 +74,14 @@ test('unauthenticated users are redirected from admin pages to login', function 
     $this->get($path)->assertRedirect('/login');
 })->with([
     '/admin/settings',
-    '/admin/notifications',
-    '/admin/monitoring',
+    '/admin/notifications?tab=settings',
+    '/admin/monitoring?tab=logs',
     '/admin/references',
     '/admin/references/competence-hierarchy',
-    '/admin/permissions',
-    '/admin/backup',
-    '/admin/maintenance',
-    '/admin/plugins',
+    '/admin/permissions?tab=groups',
+    '/admin/maintenance?tab=backup',
+    '/admin/maintenance?tab=general',
+    '/admin/plugins?tab=catalog',
 ]);
 
 // ── Permission gating ────────────────────────────────────────────────────────
@@ -90,14 +90,14 @@ test('users without the required permission get 403', function (string $path) {
     $this->actingAs(adminFakeUser(can: false))->get($path)->assertForbidden();
 })->with([
     '/admin/settings',
-    '/admin/notifications',
-    '/admin/monitoring',
+    '/admin/notifications?tab=settings',
+    '/admin/monitoring?tab=logs',
     '/admin/references',
     '/admin/references/competence-hierarchy',
-    '/admin/permissions',
-    '/admin/backup',
-    '/admin/maintenance',
-    '/admin/plugins',
+    '/admin/permissions?tab=groups',
+    '/admin/maintenance?tab=backup',
+    '/admin/maintenance?tab=general',
+    '/admin/plugins?tab=catalog',
 ]);
 
 // ── Settings ─────────────────────────────────────────────────────────────────
@@ -124,7 +124,7 @@ test('notifications page renders the admin.notifications view', function () {
         'envDriver' => 'log',
     ]);
 
-    $this->actingAs(adminFakeUser())->get('/admin/notifications')
+    $this->actingAs(adminFakeUser())->get('/admin/notifications?tab=settings')
         ->assertOk()
         ->assertViewIs('admin.notifications')
         ->assertViewHasAll(['rows', 'envDriver']);
@@ -133,12 +133,12 @@ test('notifications page renders the admin.notifications view', function () {
 // ── Plugins (WIP) ────────────────────────────────────────────────────────────
 
 test('plugins page renders for an admin and is forbidden otherwise', function () {
-    $this->actingAs(adminFakeUser())->get('/admin/plugins')
+    $this->actingAs(adminFakeUser())->get('/admin/plugins?tab=catalog')
         ->assertOk()
         ->assertViewIs('admin.plugins')
         ->assertSee('Plugins');
 
-    $this->actingAs(adminFakeUser(can: false))->get('/admin/plugins')
+    $this->actingAs(adminFakeUser(can: false))->get('/admin/plugins?tab=catalog')
         ->assertForbidden();
 });
 
@@ -163,12 +163,12 @@ test('monitoring page renders the admin.monitoring view', function () {
     adminStubView(AdminController::class, 'monitoring', 'admin.monitoring', [
         'tab' => 'logs',
         'items' => new LengthAwarePaginator([], 0, 50),
-        'searchList' => new GalleryList,
+        'searchList' => new SampleList,
         'perPage' => 25,
         'columns' => [],
     ]);
 
-    $this->actingAs(adminFakeUser())->get('/admin/monitoring')
+    $this->actingAs(adminFakeUser())->get('/admin/monitoring?tab=logs')
         ->assertOk()
         ->assertViewIs('admin.monitoring');
 });
@@ -192,6 +192,11 @@ test('parametrage index renders the admin.references.index view', function () {
             'contact_type' => 0,
             'note_de_frais_type_frais' => 0,
             'poste_hierarchie' => 0,
+            'type_vehicule' => 0,
+            'type_fonction_vehicule' => 0,
+            'type_garde' => 0,
+            'custom_field' => 0,
+            'type_document' => 0,
         ],
     ]);
 
@@ -270,7 +275,7 @@ test('habilitations index renders the admin.permissions.index view', function ()
         'sectionDenied' => [],
     ]);
 
-    $this->actingAs(adminFakeUser())->get('/admin/permissions')
+    $this->actingAs(adminFakeUser())->get('/admin/permissions?tab=groups')
         ->assertOk()
         ->assertViewIs('admin.permissions.index');
 });
@@ -290,7 +295,7 @@ test('backup index renders the admin.backup.index view', function () {
         ]),
     ]);
 
-    $this->actingAs(adminFakeUser())->get('/admin/backup')
+    $this->actingAs(adminFakeUser())->get('/admin/maintenance?tab=backup')
         ->assertOk()
         ->assertViewIs('admin.backup.index');
 });
@@ -315,17 +320,17 @@ test('maintenance index renders the admin.maintenance.index view', function () {
         }),
     ]);
 
-    $this->actingAs(adminFakeUser())->get('/admin/maintenance')
+    $this->actingAs(adminFakeUser())->get('/admin/maintenance?tab=general')
         ->assertOk()
         ->assertViewIs('admin.maintenance.index');
 });
 
 // ── Legacy bridge redirects (cutover) ────────────────────────────────────────
 
-test('legacy admin pages redirect to their native routes', function (string $legacy, string $route) {
+test('legacy admin pages redirect to their native routes', function (string $legacy, string $route, array $params = []) {
     $this->actingAs(adminFakeUser())
         ->get($legacy)
-        ->assertRedirect(route($route));
+        ->assertRedirect(route($route, $params));
 })->with([
     ['/legacy/configuration.php',              'admin.settings'],
     ['/legacy/save_configuration.php',         'admin.settings'],
@@ -337,7 +342,7 @@ test('legacy admin pages redirect to their native routes', function (string $leg
     ['/legacy/upd_habilitations.php',          'admin.permissions'],
     ['/legacy/audit.php',                      'admin.monitoring'],
     ['/legacy/history.php',                    'admin.monitoring'],
-    ['/legacy/backup.php',                     'admin.backup'],
+    ['/legacy/backup.php',                     'admin.maintenance', ['tab' => 'backup']],
     ['/legacy/upgrade.php',                    'admin.maintenance'],
 ]);
 
@@ -369,4 +374,23 @@ test('creating teams assigns sequential ids (equipe.EQ_ID is not auto-increment)
 afterEach(function () {
     Schema::dropIfExists('ob_list_columns');
     Schema::dropIfExists('ob_saved_search');
+});
+
+// ── Shared menu entries (Paramétrage, Monitoring) ───────────────────────────
+
+test('Paramétrage and Monitoring send a user without their main permission to the first tab they may open', function () {
+    $only = function (int $fid): User {
+        /** @var User&MockInterface $user */
+        $user = Mockery::mock(User::class)->makePartial();
+        $user->forceFill(['P_ID' => 1, 'P_SECTION' => 1, 'P_ACTIF' => 1, 'GP_ID' => 2]);
+        $user->shouldReceive('hasPermission')->andReturnUsing(fn (int $f) => $f === $fid);
+
+        return $user;
+    };
+
+    $this->actingAs($only(54))->get('/admin/references')->assertRedirect(route('admin.diplomas'));
+    $this->actingAs($only(14))->get('/admin/references')->assertRedirect(route('admin.document-templates.index'));
+    $this->actingAs($only(20))->get('/admin/monitoring?tab=logs')->assertForbidden();
+    $this->actingAs($only(49))->get('/admin/monitoring?tab=connected-users')->assertForbidden();
+    $this->actingAs($only(20))->get('/admin/connected-users')->assertNotFound();
 });

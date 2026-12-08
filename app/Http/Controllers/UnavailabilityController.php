@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FormModals;
 use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Services\AbsenceDecisionService;
 use App\Services\ListSearch\Lists\UnavailabilityList;
@@ -27,6 +28,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class UnavailabilityController extends Controller
 {
+    use FormModals;
     use UsesListSearch;
 
     /** Volunteer statuses barred from validation-circuit (paid-leave) types. */
@@ -42,6 +44,7 @@ class UnavailabilityController extends Controller
      */
     public function index(Request $request, UnavailabilityList $list): View
     {
+        $this->formModal($request, add: [fn () => $this->create($request), ['permission:11', 'feature:disponibilites']]);
         $user = auth()->user();
         $canManage = (bool) $user->hasPermission(12);
         $items = $this->buildFilteredQuery($request, $list)->paginate($this->perPage($request, 25))->withQueryString();

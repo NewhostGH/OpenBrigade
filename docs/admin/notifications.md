@@ -29,7 +29,7 @@ goes through the notification engine, except account messages (password reset).
 | `activite.statistiques_manquantes` | `reminders:activities`: main activity of a type with statistics, ended 3 days ago, none entered |
 | `activite.devis` | A quote amount is set or changed on Activité ▸ Facturation (accounting notification holders, permission 35) |
 | `garde.tableau_publie` | Garde ▸ Tableau de garde ▸ Publier, with "Prévenir par e-mail" ticked: each person on duty gets their shifts |
-| `chat.message` | A message is posted on Communication ▸ Chat (holders of permission 62) |
+| `chat.message` | A message is posted in the general room of Communication ▸ Chat (holders of permission 62) |
 | `information.publiee` | Tableau d'affichage: a news item or instruction is published with "Prévenir par e-mail" (permission 58 in the section and its sub-sections, and the author) |
 | `note.soumise` | A member submits an expense note (validators, permissions 73/74, in the note's section) |
 | `note.statut` | An expense note is validated, rejected, reimbursed or cancelled (its beneficiary) |

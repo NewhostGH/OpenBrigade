@@ -141,18 +141,18 @@ test('refusals: permission, closed, other section, cancelled, over', function ()
 
 test('self-registration routes exist and need a login', function () {
     expect(Route::has('event.registration.store'))->toBeTrue()->and(Route::has('event.registration.destroy'))->toBeTrue();
-    $this->post('/events/1/registration')->assertRedirect('/login');
+    $this->post('/operations/events/1/registration')->assertRedirect('/login');
 });
 
 test('the registration request needs no instructions field when the activity has none', function () {
     $user = selfUser();
     $this->actingAs($user);
-    $request = Request::create('/events/1/registration', 'POST', []);
+    $request = Request::create('/operations/events/1/registration', 'POST', []);
     $request->setUserResolver(fn () => $user);
     $request->setLaravelSession(app('session.store'));
 
     $response = app(SelfRegistrationController::class)->store($request, 1);
 
-    expect($response->getTargetUrl())->toEndWith('/events/1')
+    expect($response->getTargetUrl())->toEndWith('/operations/events/1')
         ->and(DB::table('evenement_participation')->where('P_ID', 7)->count())->toBe(2);
 });

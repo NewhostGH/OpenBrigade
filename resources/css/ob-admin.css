@@ -1,0 +1,60 @@
+@layer pages {
+/*
+ * Administration objects: the monitoring log roll (a printer's perforated paper roll) and the
+ * folded-away remainder of long lists.
+ */
+
+/* ── Log roll ──────────────────────────────────────────────────────────── */
+.ob-logroll {
+    --roll-tooth: .55rem;
+
+    position:   relative;
+    margin:     0 1rem;
+    padding:    var(--roll-tooth) 0;
+    background: var(--ob-sheet-bg);
+    box-shadow: 0 14px 22px -16px var(--ob-drop);
+    filter:     drop-shadow(0 1px 0 var(--ob-sheet-rule));
+
+    /* torn top and bottom edges (a zigzag of the tooth height) around a solid middle */
+    mask:
+        conic-gradient(from -45deg at bottom, transparent, rgb(0 0 0) 1deg 89deg, transparent 90deg) top / calc(var(--roll-tooth) * 2) var(--roll-tooth) repeat-x,
+        conic-gradient(from 135deg at top, transparent, rgb(0 0 0) 1deg 89deg, transparent 90deg) bottom / calc(var(--roll-tooth) * 2) var(--roll-tooth) repeat-x,
+        linear-gradient(rgb(0 0 0), rgb(0 0 0)) 0 var(--roll-tooth) / 100% calc(100% - 2 * var(--roll-tooth)) no-repeat;
+    font-family: var(--ob-typewriter-font);
+}
+
+/* The tractor-feed holes in the margins. */
+.ob-logroll::before,
+.ob-logroll::after {
+    content:        "";
+    position:       absolute;
+    inset:          var(--roll-tooth) auto var(--roll-tooth) .35rem;
+    width:          .5rem;
+    background:     radial-gradient(circle, var(--ob-sheet-hole) 0 .17rem, transparent .18rem) 0 0 / .5rem 1.4rem repeat-y;
+    pointer-events: none;
+}
+
+.ob-logroll::after {
+    inset: var(--roll-tooth) .35rem var(--roll-tooth) auto;
+}
+
+.ob-logroll .ob-table,
+.ob-logroll .ob-commandbar {
+    font-family: inherit;
+}
+
+.ob-logroll .ob-commandbar-wrap,
+.ob-logroll .ob-table-wrap {
+    margin-inline: 1.2rem;
+}
+
+/* ── The folded remainder of a long list ───────────────────────────────── */
+.ob-more > summary {
+    padding:    .5rem .75rem;
+    border-top: 1px dashed var(--ob-sheet-rule);
+    color:      var(--ob-sheet-ink);
+    cursor:     pointer;
+    font-size:  var(--font-size-sm);
+    font-weight: 600;
+}
+}

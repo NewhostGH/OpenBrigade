@@ -349,6 +349,12 @@
         font-weight: 800;
     }
 
+    /* A garde of the month day: a small drop place around its chip. */
+    .ob-slot.ob-wb-chipdrop {
+        min-height: 1.4rem;
+        border-radius: 3px;
+    }
+
     .ob-wb-chip {
         display: inline-flex;
         align-items: center;
@@ -356,6 +362,15 @@
         color: var(--ob-ok-ink);
         font-size: 0.7rem;
         font-weight: 700;
+    }
+
+    .ob-wb-kind {
+        align-self: flex-start;
+        color: var(--ob-print-ink);
+        font-size: 0.62rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
     }
 
     .ob-wb-chip.ob-short {

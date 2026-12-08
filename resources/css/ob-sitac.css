@@ -1,0 +1,597 @@
+/*
+ * SITAC (#55, H11-H12): an army planning map. The map is mounted in an olive
+ * canvas map case (stitched edge), under an acetate sheet held by steel clips;
+ * drawings are grease pencil; the tools are field cards and a stencil ruler
+ * floating over the map, folded to their tab. Behaviour in js/ob-sitac.js.
+ */
+@layer objects {
+    .ob-sitac-board {
+        position: relative;
+        height: calc(100dvh - 8.5rem);
+        min-height: 28rem;
+        margin: 0.5rem;
+        padding: 0.8rem;
+        border-radius: 10px;
+        background:
+            repeating-linear-gradient(45deg, var(--ob-mapcase-weave) 0 1px, transparent 1px 4px),
+            repeating-linear-gradient(-45deg, var(--ob-mapcase-weave) 0 1px, transparent 1px 4px),
+            var(--ob-mapcase-canvas);
+        box-shadow: 0 0 0 1px var(--ob-mapcase-edge), 0 10px 22px var(--ob-drop);
+        overflow: hidden;
+    }
+
+    /* Stitched seam along the case's edge. */
+    .ob-sitac-board::before {
+        position: absolute;
+        inset: 0.3rem;
+        border: 1.5px dashed var(--ob-mapcase-stitch);
+        border-radius: 7px;
+        content: "";
+        opacity: 0.7;
+        pointer-events: none;
+    }
+
+    .ob-in-desk .ob-sitac-board {
+        height: 100dvh;
+        margin: 0;
+        border-radius: 0;
+    }
+
+    .ob-sitac-board:fullscreen {
+        height: 100vh;
+        margin: 0;
+        border-radius: 0;
+    }
+
+    /* The tactical map fills the case: its rail on top, the sheet below. */
+    .ob-sitac-board .ob-tacmap {
+        position: relative;
+        display: flex;
+        height: 100%;
+        flex-direction: column;
+    }
+
+    /* No rail above the map: the base switch floats on the sheet, top centre. */
+    .ob-sitac-board .ob-tacmap-bar {
+        position: absolute;
+        top: 0.7rem;
+        left: 50%;
+        z-index: 5;
+        flex-wrap: nowrap;
+        padding: 0;
+        translate: -50% 0;
+        filter: drop-shadow(0 2px 3px var(--ob-drop));
+    }
+
+    /* On the desk, the window's title bar holds the base switch. */
+    .ob-in-desk .ob-sitac-board .ob-tacmap-bar {
+        display: none;
+    }
+
+    .ob-sitac-board .ob-tacmap-table {
+        flex: 1;
+        min-height: 0;
+        padding: 0;
+        border-radius: 3px;
+        background: none;
+        box-shadow: 0 0 0 1px var(--ob-mapcase-edge), 0 3px 8px var(--ob-drop);
+    }
+
+    .ob-sitac-board .ob-tacmap-canvas {
+        height: 100%;
+        min-height: 0;
+        border-radius: 3px;
+    }
+
+    /* Acetate sheet: a soft sheen across the map, two steel clips on top. */
+    .ob-sitac-board .ob-tacmap-table::after {
+        inset: 0;
+        z-index: 1;
+        background: linear-gradient(115deg, var(--ob-acetate-sheen), transparent 28%, transparent 70%, var(--ob-acetate-sheen));
+        opacity: 1;
+    }
+
+    .ob-sitac-board .ob-tacmap-table::before {
+        position: absolute;
+        inset: -0.45rem 18% auto;
+        z-index: 2;
+        height: 1rem;
+        background:
+            var(--ob-clip-steel) left / 3.2rem 100% no-repeat,
+            var(--ob-clip-steel) right / 3.2rem 100% no-repeat;
+        content: "";
+        filter: drop-shadow(0 2px 2px var(--ob-drop));
+        pointer-events: none;
+    }
+
+    /* The full-screen button is a steel key like the base switch (light and night). */
+    .ob-tacmap-base.ob-tacmap-full {
+        border: 1px solid var(--ob-steel-edge);
+        border-radius: var(--ob-radius-sm);
+        background: var(--ob-steel-front);
+        color: var(--ob-steel-ink);
+    }
+
+    /* A strip of tape at the bottom of the sheet says what the click will do. */
+    .ob-sitac-hint {
+        position: absolute;
+        bottom: 1.6rem;
+        left: 50%;
+        z-index: 3;
+        max-width: min(36rem, 70%);
+        margin: 0;
+        padding: 0.2rem 0.8rem;
+        translate: -50% 0;
+        rotate: -0.6deg;
+        background: var(--ob-tape-dps);
+        box-shadow: 0 1px 3px var(--ob-drop);
+        color: var(--ob-tape-ink);
+        font-size: var(--font-size-xs);
+        text-align: center;
+        pointer-events: none;
+    }
+
+    .ob-sitac-drawbar {
+        position: absolute;
+        bottom: 3.4rem;
+        left: 50%;
+        z-index: 5;
+        display: flex;
+        gap: 0.4rem;
+        translate: -50% 0;
+    }
+
+    .ob-sitac-drawbar .btn {
+        box-shadow: 0 2px 6px var(--ob-drop);
+    }
+
+    /* ── Floating docks of panels ─────────────────────────────────────── */
+    .ob-sitac-dock {
+        position: absolute;
+        top: 1.6rem;
+        bottom: 1.6rem;
+        z-index: 4;
+        display: flex;
+        width: 17rem;
+        flex-direction: column;
+        gap: 0.6rem;
+        pointer-events: none;
+    }
+
+    .ob-sitac-dock-left {
+        left: 1.6rem;
+    }
+
+    .ob-sitac-dock-right {
+        right: 3.6rem;
+        width: 15.5rem;
+    }
+
+    /* A field card: khaki paper with an olive tab. */
+    .ob-sitac-panel {
+        display: flex;
+        min-height: 0;
+        flex-direction: column;
+        border: 1px solid var(--ob-mapcase-edge);
+        border-radius: 4px;
+        background: var(--ob-fieldcard);
+        box-shadow: 0 4px 10px var(--ob-drop);
+        color: var(--ob-fieldcard-ink);
+        font-size: var(--font-size-sm);
+        pointer-events: auto;
+    }
+
+    .ob-sitac-panel[hidden] {
+        display: none;
+    }
+
+    .ob-sitac-panel-head {
+        flex: none;
+    }
+
+    .ob-sitac-panel-toggle {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        padding: 0.3rem 0.6rem;
+        border: 0;
+        border-radius: 3px 3px 0 0;
+        background: var(--ob-fieldcard-head);
+        color: var(--ob-fieldcard-head-ink);
+        font-size: var(--font-size-xs);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-align: left;
+        text-transform: uppercase;
+    }
+
+    .ob-sitac-panel-toggle::after {
+        margin-left: auto;
+        content: "▾";
+    }
+
+    .ob-sitac-panel-toggle[aria-expanded="false"]::after {
+        content: "▸";
+    }
+
+    .ob-sitac-panel.is-folded .ob-sitac-panel-toggle {
+        border-radius: 3px;
+    }
+
+    .ob-sitac-panel.is-folded .ob-sitac-panel-body {
+        display: none;
+    }
+
+    .ob-sitac-panel-body {
+        min-height: 0;
+        padding: 0.5rem 0.6rem;
+        overflow-y: auto;
+    }
+
+    .ob-sitac-panel-sub {
+        margin: 0 0 0.2rem;
+        font-size: var(--font-size-xs);
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .ob-sitac-tool {
+        border: 1px solid var(--ob-mapcase-edge);
+        background: var(--ob-fieldcard);
+        color: var(--ob-fieldcard-ink);
+    }
+
+    .ob-sitac-tool.active,
+    .ob-sitac-tool[aria-pressed="true"] {
+        background: var(--ob-fieldcard-head);
+        color: var(--ob-fieldcard-head-ink);
+    }
+
+    .ob-sitac-field {
+        display: grid;
+        gap: 0.1rem;
+    }
+
+    /* The stencil: a translucent green plastic ruler with the chart's symbols cut out. */
+    .ob-sitac-stencil {
+        flex: 1 1 auto;
+        background: var(--ob-stencil-plastic);
+        backdrop-filter: blur(2px);
+    }
+
+    .ob-sitac-stencil.is-folded {
+        flex: none;
+    }
+
+    .ob-sitac-element summary {
+        padding: 0.2rem 0;
+        border-top: 1px solid var(--ob-mapcase-weave);
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .ob-sitac-group {
+        margin: 0.3rem 0 0.1rem;
+        color: var(--ob-muted);
+        font-size: var(--font-size-xs);
+        text-transform: uppercase;
+    }
+
+    .ob-sitac-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.25rem;
+        margin-bottom: 0.4rem;
+    }
+
+    .ob-sitac-symbtn {
+        display: flex;
+        min-height: 3.2rem;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.15rem;
+        padding: 0.25rem;
+        border: 1px dashed var(--ob-mapcase-edge);
+        border-radius: 6px;
+        background: rgb(255 255 255 / 30%);
+        color: inherit;
+        font-size: 0.68rem;
+        line-height: 1.1;
+        text-align: center;
+    }
+
+    .ob-sitac-symbtn[hidden] {
+        display: none;
+    }
+
+    .ob-sitac-symbtn[aria-pressed="true"] {
+        border-style: solid;
+        background: var(--ob-fieldcard);
+        box-shadow: inset 0 0 0 2px var(--ob-sitac-selection);
+    }
+
+    .ob-sitac-chip {
+        display: inline-flex;
+        max-width: 100%;
+        height: 1.9rem;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .ob-sitac-chip svg {
+        max-width: 100%;
+        max-height: 100%;
+    }
+
+    /* ── On the map: symbols, grease-pencil captions, live markers ─────── */
+    .ob-sitac-sym {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        scale: var(--sitac-s, 1);
+        cursor: pointer;
+        filter: drop-shadow(0 0 1px var(--ob-surface-solid)) drop-shadow(0 0 1px var(--ob-surface-solid));
+    }
+
+    .ob-sitac-sym.is-selected {
+        outline: 2px dashed var(--ob-sitac-selection);
+        outline-offset: 4px;
+    }
+
+    .ob-sitac-caption {
+        padding: 0 0.25rem;
+        border-radius: 3px;
+        background: rgb(255 255 255 / 75%);
+        color: var(--sitac-c, var(--ob-sitac-black));
+        font-family: var(--ob-font-hand);
+        font-size: 1.05rem;
+        font-weight: 700;
+        line-height: 1.1;
+        white-space: nowrap;
+    }
+
+    .ob-sitac-shape-caption {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: pointer;
+    }
+
+    .ob-sitac-dots {
+        color: var(--ob-sitac-magenta);
+        letter-spacing: 0.1em;
+    }
+
+    .ob-sitac-txt {
+        color: var(--sitac-c);
+        font-family: var(--ob-font-hand);
+        font-size: calc(1.3rem * var(--sitac-s, 1));
+        font-weight: 700;
+        white-space: nowrap;
+        cursor: pointer;
+        text-shadow: 0 0 3px var(--ob-surface-solid), 0 0 3px var(--ob-surface-solid);
+    }
+
+    .ob-sitac-txt.is-selected {
+        outline: 2px dashed var(--ob-sitac-selection);
+        outline-offset: 3px;
+    }
+
+    .ob-sitac-live {
+        cursor: pointer;
+    }
+
+    .ob-sitac-live.is-closed {
+        opacity: 0.55;
+    }
+
+    .ob-sitac-live-caption {
+        font-family: inherit;
+        font-size: var(--font-size-xs);
+        font-weight: 600;
+    }
+
+    .ob-sitac-board.is-objects .ob-sitac-sym,
+    .ob-sitac-board.is-objects .ob-sitac-txt {
+        cursor: move;
+    }
+
+    @media (width < 1200px) {
+        .ob-sitac-dock-left {
+            width: 14.5rem;
+        }
+
+        .ob-sitac-dock-right {
+            width: 13.5rem;
+        }
+    }
+
+    /* ── Phones (S35): the map alone on the screen ── */
+    .ob-sitac-back,
+    .ob-sitac-recenter,
+    .ob-sitac-summary-btn,
+    .ob-sitac-summary-show {
+        display: none;
+    }
+
+    @media (width < 576px) {
+        /* The map covers the whole screen, above the app's bars; no case around it. */
+        .ob-sitac-board {
+            position: fixed;
+            inset: 0;
+            z-index: 1050;
+            height: 100dvh;
+            min-height: 0;
+            margin: 0;
+            padding: 0;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .ob-sitac-board .ob-tacmap-table,
+        .ob-sitac-board .ob-tacmap-canvas {
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .ob-sitac-board::before,
+        .ob-sitac-board .ob-tacmap-table::before {
+            display: none;
+        }
+
+        /* On the map: the back arrow top right; at the bottom the base switch and « Résumé ». */
+        .ob-sitac-board .ob-tacmap-bar,
+        .ob-in-desk .ob-sitac-board .ob-tacmap-bar {
+            top: auto;
+            bottom: 2.4rem;
+            left: 0.6rem;
+            display: flex;
+            translate: none;
+        }
+
+        .ob-sitac-board .ob-tacmap-bar > :not(:first-child),
+        .ob-sitac-board .maplibregl-ctrl-top-right {
+            display: none;
+        }
+
+        .ob-sitac-board .ob-tacmap-base-text {
+            display: none;
+        }
+
+        .ob-sitac-board .ob-tacmap-base {
+            padding: 0.4rem 0.7rem;
+        }
+
+        .ob-sitac-back,
+        .ob-sitac-recenter {
+            position: absolute;
+            top: 0.6rem;
+            right: 0.6rem;
+            z-index: 6;
+            display: flex;
+            width: 2.6rem;
+            height: 2.6rem;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--ob-steel-edge);
+            border-radius: var(--ob-radius-sm);
+            background: var(--ob-steel-front);
+            box-shadow: 0 2px 6px var(--ob-drop);
+            color: var(--ob-steel-ink);
+        }
+
+        .ob-sitac-recenter {
+            top: 3.8rem;
+        }
+
+        /* « Résumé » at the bottom opens the right-hand dock as one sheet. */
+        .ob-sitac-summary-btn {
+            position: absolute;
+            right: 0.6rem;
+            bottom: 2.4rem;
+            z-index: 7;
+            display: block;
+            min-height: 2.6rem;
+            padding: 0.3rem 1rem;
+            border: 1px solid var(--ob-mapcase-edge);
+            border-radius: 6px;
+            background: var(--ob-fieldcard-head);
+            box-shadow: 0 2px 6px var(--ob-drop);
+            color: var(--ob-fieldcard-head-ink);
+            font-size: var(--font-size-sm);
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .ob-sitac-dock-left {
+            display: none;
+        }
+
+        /* The summary is one field card: its parts are sections of it, not cards of their own. */
+        .ob-sitac-dock-right {
+            position: absolute;
+            inset: auto 0.5rem 5.6rem;
+            z-index: 6;
+            display: none;
+            width: auto;
+            max-height: 65%;
+            flex-direction: column;
+            gap: 0;
+            overflow-y: auto;
+            border: 1px solid var(--ob-mapcase-edge);
+            border-radius: 6px;
+            background: var(--ob-fieldcard);
+            box-shadow: 0 4px 10px var(--ob-drop);
+            pointer-events: auto;
+        }
+
+        .ob-sitac-dock-right .ob-sitac-panel {
+            flex: none;
+            border: 0;
+            border-radius: 0;
+            background: none;
+            box-shadow: none;
+        }
+
+        .ob-sitac-dock-right .ob-sitac-panel + .ob-sitac-panel {
+            border-top: 1px solid var(--ob-mapcase-edge);
+        }
+
+        .ob-sitac-dock-right .ob-sitac-panel-toggle {
+            padding: 0.5rem 0.6rem 0;
+            border-radius: 0;
+            background: none;
+            color: var(--ob-fieldcard-ink);
+            pointer-events: none;
+        }
+
+        .ob-sitac-dock-right .ob-sitac-panel-toggle::after {
+            content: none;
+        }
+
+        .ob-sitac-dock-right .ob-sitac-panel-body {
+            display: block;
+            overflow: visible;
+        }
+
+        .is-summary-open .ob-sitac-dock-right {
+            display: flex;
+        }
+
+        .ob-sitac-summary-show {
+            display: flex;
+        }
+
+        .ob-sitac-hint {
+            display: none;
+        }
+    }
+
+    /* Replay (H13): the tape turns to the manoeuvre colour and the stencil is put aside. */
+    .ob-sitac-board.is-replay .ob-sitac-hint {
+        background: var(--ob-tape-manoeuvre);
+    }
+
+    .ob-sitac-board.is-replay .ob-sitac-stencil {
+        opacity: 0.45;
+        pointer-events: none;
+    }
+
+    .ob-sitac-place {
+        color: var(--ob-ink);
+    }
+
+    .ob-sitac-replay {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.35rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .ob-sitac-replay input[type="range"] {
+        flex: 1 1 100%;
+    }
+}

@@ -14,12 +14,12 @@
 <div class="mx-3 mt-3">
     <x-ob-card :title="__('notification.tab_templates')" icon="file-alt">
         <x-slot:actions>
-            <a href="{{ route('admin.notifications.templates.create') }}" class="btn btn-sm btn-success">
+            <a href="{{ route('admin.notifications', ['tab' => 'templates', 'modal' => 'add']) }}" class="btn btn-sm btn-success">
                 <i class="fas fa-plus me-1"></i>{{ __('notification.add_template') }}
             </a>
         </x-slot:actions>
         <div class="table-responsive">
-            <table class="table table-sm align-middle">
+            <table class="table table-sm align-middle ob-tray">
                 <thead>
                     <tr>
                         <th>{{ __('notification.field_name') }}</th>
@@ -31,11 +31,11 @@
                 <tbody>
                     @foreach ($templates as $t)
                         <tr>
-                            <td><a href="{{ route('admin.notifications.templates.edit', $t->id) }}">{{ $t->name }}</a></td>
+                            <td class="ob-tray-name"><a href="{{ route('admin.notifications', ['tab' => 'templates', 'modal' => 'edit', 'item' => $t->id]) }}">{{ $t->name }}</a></td>
                             <td class="text-muted" style="font-size:var(--font-size-sm);">{{ $t->subject }}</td>
                             <td style="font-size:var(--font-size-sm);">{{ ($usedBy[$t->id] ?? collect())->pluck('name')->implode(', ') ?: __('notification.unused') }}</td>
                             <td class="text-end text-nowrap">
-                                <a href="{{ route('admin.notifications.templates.edit', $t->id) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('common.edit') }}"><i class="fas fa-edit"></i></a>
+                                <a href="{{ route('admin.notifications', ['tab' => 'templates', 'modal' => 'edit', 'item' => $t->id]) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('common.edit') }}"><i class="fas fa-edit"></i></a>
                                 <x-ob-delete-button :action="route('admin.notifications.templates.destroy', $t->id)" :confirm="__('notification.template_delete_confirm')"
                                     :disabled="isset($usedBy[$t->id])" />
                             </td>

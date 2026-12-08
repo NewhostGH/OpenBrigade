@@ -43,8 +43,7 @@
                     <form method="POST" action="{{ route('account.password.update') }}">
                         @csrf
 
-                        @if (! $isFirstLogin)
-                            <div class="mb-3">
+                        <div class="mb-3">
                                 <label for="current" class="form-label">{{ __('account.label_current_pwd') }}</label>
                                 <input type="password" id="current" name="current"
                                     class="form-control @error('current') is-invalid @enderror"
@@ -53,7 +52,6 @@
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
-                        @endif
 
                         <div class="mb-3">
                             <label for="new1" class="form-label">{{ __('account.label_new_pwd') }}</label>
@@ -105,8 +103,8 @@
         {{-- ── Double authentification ───────────────────────────────────────── --}}
         @else
 
-            <div class="row g-4">
-                <div class="col-lg-7">
+            <div class="row g-4 ob-2fa-flat">
+                <div class="col-12">
 
                     @if ($user->hasEnabledTwoFactorAuthentication())
                     {{-- ── 2FA active ─────────────────────────────────────── --}}
@@ -235,26 +233,6 @@
 
                 </div>
 
-                <div class="col-lg-5">
-                    <div class="ob-widget-card">
-                        <div class="ob-widget-card-header">
-                            <div class="ob-widget-card-title">
-                                <i class="fas fa-info-circle me-1"></i> {{ __('account.about_title') }}
-                            </div>
-                        </div>
-                        <div class="ob-widget-card-body" style="font-size:var(--font-size-sm);">
-                            <p class="text-muted mb-2">
-                                {{ __('account.about_desc') }}
-                            </p>
-                            <p class="text-muted mb-2">
-                                <strong>{{ __('account.about_apps') }}</strong> {{ __('account.about_apps_list') }}
-                            </p>
-                            <p class="text-muted mb-0">
-                                <strong>{{ __('account.about_recovery') }}</strong> {{ __('account.about_recovery_desc') }}
-                            </p>
-                        </div>
-                    </div>
-                </div>
             </div>
 
         @endif

@@ -17,14 +17,25 @@
 
 <div class="mx-2 mx-sm-3 mt-3">
 <x-ob-pagebar :items="[['label' => __('availability.breadcrumb')]]">
+    @if ($monthMode)
+        <div class="btn-group btn-group-sm" role="group" aria-label="{{ __('availability.title') }}">
+            <a href="{{ route('availability.index', ['month' => $prevMonth]) }}"
+               class="btn btn-light" title="{{ __('common.previous') }}" aria-label="{{ __('common.previous') }}"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>
+            <a href="{{ route('availability.index') }}" class="btn btn-light ob-pagebar-date"
+               title="{{ __('availability.this_month') }}">{{ ucfirst($first->locale('fr')->isoFormat('MMMM YYYY')) }}</a>
+            <a href="{{ route('availability.index', ['month' => $nextMonth]) }}"
+               class="btn btn-light" title="{{ __('common.next') }}" aria-label="{{ __('common.next') }}"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+        </div>
+    @else
     <div class="btn-group btn-group-sm" role="group" aria-label="{{ __('availability.title') }}">
-        <a href="{{ route('availability.index', ['week' => $prevWeek] + request()->only('section')) }}"
-           class="btn btn-light" title="{{ __('common.previous') }}" aria-label="{{ __('common.previous') }}"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>
-        <a href="{{ route('availability.index', request()->only('section')) }}" class="btn btn-light ob-pagebar-date"
-           title="{{ __('availability.this_week') }}">{{ ucfirst($first->locale('fr')->isoFormat('D MMM')) }} - {{ ucfirst($end->locale('fr')->isoFormat('D MMM YYYY')) }}</a>
-        <a href="{{ route('availability.index', ['week' => $nextWeek] + request()->only('section')) }}"
-           class="btn btn-light" title="{{ __('common.next') }}" aria-label="{{ __('common.next') }}"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
-    </div>
+            <a href="{{ route('availability.index', ['week' => $prevWeek] + request()->only('section')) }}"
+               class="btn btn-light" title="{{ __('common.previous') }}" aria-label="{{ __('common.previous') }}"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>
+            <a href="{{ route('availability.index', request()->only('section')) }}" class="btn btn-light ob-pagebar-date"
+               title="{{ __('availability.this_week') }}">{{ ucfirst($first->locale('fr')->isoFormat('D MMM')) }} - {{ ucfirst($end->locale('fr')->isoFormat('D MMM YYYY')) }}</a>
+            <a href="{{ route('availability.index', ['week' => $nextWeek] + request()->only('section')) }}"
+               class="btn btn-light" title="{{ __('common.next') }}" aria-label="{{ __('common.next') }}"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+        </div>
+    @endif
     @if($team)
         @feature('multi_site')
             <form method="GET" action="{{ route('availability.index') }}" class="d-inline-block">
@@ -35,7 +46,7 @@
         @endfeature
     @endif
     @if ($canSeeOthers)<x-ob-team-switch :team="$team" />@endif
-    <a href="{{ route('availability.print', ['week' => $week] + request()->only('section')) }}" target="_blank"
+    <a href="{{ route('availability.print', ($monthMode ? ['month' => $month] : ['week' => $week]) + request()->only('section')) }}" target="_blank"
        class="btn btn-sm btn-light" title="{{ __('availability.export_pdf_title') }}">
         <i class="fas fa-file-pdf me-1" aria-hidden="true"></i> PDF
     </a>
@@ -61,7 +72,7 @@
                 @foreach($personnel as $p)
                     <label class="ob-sp-person">
                         <input type="checkbox" data-av-person value="{{ $p->P_ID }}" checked>
-                        <span class="ob-sp-person-name">{{ strtoupper($p->P_NOM) }} {{ $p->P_PRENOM }}</span>
+                        <span class="ob-sp-person-name">{{ mb_strtoupper($p->P_NOM) }} {{ $p->P_PRENOM }}</span>
                     </label>
                 @endforeach
             </div>
@@ -76,6 +87,12 @@
 
     {{-- Availability grid --}}
     <div class="{{ $showFilter ? 'col-lg-9' : 'col-12' }}">
+        @if ($monthMode)
+            <div class="ob-wallcal" id="av-grid" data-toggle-url="{{ route('availability.toggle') }}">
+                @include('components.partials.ob-self-month', ['days' => $days, 'first' => $first, 'cellView' => 'availability._self-cell',
+                    'data' => ['pid' => (int) $personnel->first()->P_ID, 'periods' => $periods, 'byPersonDate' => $byPersonDate, 'blocked' => $blocked, 'periodColor' => $periodColor]])
+            </div>
+        @else
         <div class="ob-sp-wrap ob-widget-card ob-ruled">
             <table class="ob-sp-table mb-0" id="av-grid" data-toggle-url="{{ route('availability.toggle') }}">
                 <thead>
@@ -93,7 +110,7 @@
                         @php $isSelf = (int) $p->P_ID === auth()->id(); @endphp
                         <tr data-av-row="{{ $p->P_ID }}">
                             <td class="ob-sp-name">
-                                {{ strtoupper($p->P_NOM) }} {{ $p->P_PRENOM }}
+                                {{ mb_strtoupper($p->P_NOM) }} {{ $p->P_PRENOM }}
                                 @if($isSelf)<i class="fas fa-pen fa-xs text-muted ms-1" title="{{ __('availability.editable_hint') }}"></i>@endif
                             </td>
                             @foreach($days as $day)
@@ -131,6 +148,7 @@
                 </tbody>
             </table>
         </div>
+        @endif
     </div>
 </div>
 @endif

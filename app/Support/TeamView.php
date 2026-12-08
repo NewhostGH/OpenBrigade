@@ -8,7 +8,7 @@ use Illuminate\Support\Collection;
 /**
  * « Moi / Mon équipe » switch of the Mon planning pages (UI plan item 4): a
  * manager sees their own time by default and their team on request
- * (?vue=equipe, then remembered for the session). Only what is displayed
+ * (?view=team, then remembered for the session). Only what is displayed
  * changes; what a member may change is still checked by permission.
  */
 final class TeamView
@@ -21,13 +21,13 @@ final class TeamView
         if (! $allowed) {
             return false;
         }
-        $asked = $request->query('vue');
-        if (in_array($asked, ['moi', 'equipe'], true) && $request->hasSession()) {
+        $asked = $request->query('view');
+        if (in_array($asked, ['me', 'team'], true) && $request->hasSession()) {
             $request->session()->put(self::KEY, $asked);
         }
-        $choice = in_array($asked, ['moi', 'equipe'], true) ? $asked : ($request->hasSession() ? $request->session()->get(self::KEY) : null);
+        $choice = in_array($asked, ['me', 'team'], true) ? $asked : ($request->hasSession() ? $request->session()->get(self::KEY) : null);
 
-        return $choice === 'equipe';
+        return $choice === 'team';
     }
 
     /** The viewer alone, shaped like the planning personnel rows. @return Collection<int, object> */

@@ -13,16 +13,16 @@
     $tally = fn (int $n) => $n > 15 ? str_repeat('<span class="ob-tally-five"></span>', 3).'<span class="ob-tally-more">'.$n.'</span>' : str_repeat('<span class="ob-tally-five"></span>', intdiv($n, 5)).str_repeat('<span class="ob-tally-one"></span>', $n % 5);
     $docs = array_filter([
         'programme' => ['label' => __('event.tab_programme'), 'icon' => 'fa-file-signature'],
-        'inscrits' => ['label' => __('event.tab_inscrits'), 'icon' => 'fa-clipboard-list', 'count' => count($participants)],
-        'equipage' => $showEquipage ? ['label' => __('event.tab_equipage'), 'icon' => 'fa-chalkboard'] : null,
-        'sitac' => ($sitacAllowed ?? false) ? ['label' => __('sitac.title'), 'icon' => 'fa-map-marked-alt', 'embed' => route('event.sitac', $event->E_CODE)] : null,
+        'participants' => ['label' => __('event.tab_inscrits'), 'icon' => 'fa-clipboard-list', 'count' => count($participants)],
+        'crews' => $showEquipage ? ['label' => __('event.tab_equipage'), 'icon' => 'fa-chalkboard'] : null,
+        'tactical-map' => ($sitacAllowed ?? false) ? ['label' => __('sitac.title'), 'icon' => 'fa-map-marked-alt', 'embed' => route('event.show', [$event->E_CODE, 'tab' => 'tactical-map'])] : null,
         'log' => $showLog ? ['label' => __('event.tab_log'), 'icon' => 'fa-book', 'count' => $eventLog->count()] : null,
-        'victimes' => ($victimsAllowed ?? false) ? ['label' => __('victim.title'), 'icon' => 'fa-user-injured', 'count' => count($deskVictims ?? []), 'embed' => route('victim.index', $event->E_CODE)] : null,
-        'remplacement' => ($canAskReplacement ?? false) ? ['label' => __('replacement.button'), 'icon' => 'fa-exchange-alt', 'count' => count($deskReplacements ?? []), 'embed' => route('replacement.create', ['event' => $event->E_CODE])] : null,
-        'moyens' => ['label' => __('event.tab_moyens'), 'icon' => 'fa-key', 'count' => count($vehicules) + count($materiels)],
-        'facturation' => ($billingAllowed ?? false) ? ['label' => __('billing.title'), 'icon' => 'fa-file-invoice-dollar', 'embed' => route('event.billing', $event->E_CODE)] : null,
-        'renforts' => ['label' => __('event.tab_renforts'), 'icon' => 'fa-fax', 'count' => count($renforts)],
-        'bilan' => $showBilan ? ['label' => __('event.tab_bilan'), 'icon' => 'fa-chart-bar'] : null,
+        'victims' => ($victimsAllowed ?? false) ? ['label' => __('victim.title'), 'icon' => 'fa-user-injured', 'count' => count($deskVictims ?? []), 'embed' => route('event.show', [$event->E_CODE, 'tab' => 'victims'])] : null,
+        'replacements' => ($canAskReplacement ?? false) ? ['label' => __('replacement.button'), 'icon' => 'fa-exchange-alt', 'count' => count($deskReplacements ?? [])] : null,
+        'resources' => ['label' => __('event.tab_moyens'), 'icon' => 'fa-key', 'count' => count($vehicules) + count($materiels)],
+        'billing' => ($billingAllowed ?? false) ? ['label' => __('billing.title'), 'icon' => 'fa-file-invoice-dollar', 'embed' => route('event.show', [$event->E_CODE, 'tab' => 'billing'])] : null,
+        'reinforcements' => ['label' => __('event.tab_renforts'), 'icon' => 'fa-fax', 'count' => count($renforts)],
+        'summary' => $showBilan ? ['label' => __('event.tab_bilan'), 'icon' => 'fa-chart-bar'] : null,
         'options' => $showOptions ? ['label' => __('event.tab_options'), 'icon' => 'fa-sliders-h', 'count' => $eventOptions->count()] : null,
         'documents' => isset($attachments) ? ['label' => __('event.tab_documents'), 'icon' => 'fa-inbox', 'count' => $files->count()] : null,
     ]);
@@ -46,7 +46,7 @@
                         @endif
                     </div>
                     @break
-                @case('inscrits')
+                @case('participants')
                     <ol class="ob-face-roster">
                         @forelse (collect($participants)->unique('P_ID')->take(7) as $p)
                             <li @class(['ob-face-absent' => $p->EP_ABSENT])><span class="ob-face-tick">{{ $p->EP_ABSENT ? '✗' : '✓' }}</span>{{ $initial($p) }}</li>
@@ -57,7 +57,7 @@
                     @php $people = collect($participants)->unique('P_ID')->count(); @endphp
                     @if ($people > 7)<div class="ob-face-more">{{ __('event.desk_more', ['count' => $people - 7]) }}</div>@endif
                     @break
-                @case('equipage')
+                @case('crews')
                     <div class="ob-face-magnets">
                         @forelse ($requiredPositions->take(6) as $rp)
                             <span class="ob-face-magnet">{{ $rp->label }} <b>{{ $rp->actual }}/{{ $rp->NB }}</b></span>
@@ -66,7 +66,7 @@
                         @endforelse
                     </div>
                     @break
-                @case('sitac')
+                @case('tactical-map')
                     <svg class="ob-face-map" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">
                         <path class="ob-map-river" d="M-10 170 C 60 140, 110 200, 180 165 S 300 120, 410 150" />
                         <path class="ob-map-road" d="M40 -10 L 120 120 L 260 250" />
@@ -90,7 +90,7 @@
                         @endforelse
                     </ul>
                     @break
-                @case('victimes')
+                @case('victims')
                     {{-- Triage tag colour: red = vital distress or death, yellow = evacuated, green = treated on site. --}}
                     <div class="ob-face-tags">
                         @forelse (($deskVictims ?? collect())->take(4) as $v)
@@ -102,7 +102,7 @@
                         @endforelse
                     </div>
                     @break
-                @case('remplacement')
+                @case('replacements')
                     {{-- The waiting list: requests neither approved nor rejected. --}}
                     <div class="ob-face-form">
                         <div class="ob-face-heading">{{ __('event.desk_replacement_waiting') }}</div>
@@ -122,7 +122,7 @@
                         @endif
                     </div>
                     @break
-                @case('moyens')
+                @case('resources')
                     <div class="ob-face-keys">
                         @forelse (collect($vehicules)->take(4) as $v)
                             <span class="ob-face-keytag"><x-ob-plate>{{ $v->V_IMMATRICULATION ?: $v->V_INDICATIF }}</x-ob-plate></span>
@@ -134,7 +134,7 @@
                         @endforeach
                     </div>
                     @break
-                @case('facturation')
+                @case('billing')
                     <div class="ob-face-invoice">
                         <div class="ob-face-heading">{{ __('event.desk_invoice') }}</div>
                         <div class="ob-face-rule"></div><div class="ob-face-rule"></div><div class="ob-face-rule"></div>
@@ -143,7 +143,7 @@
                         @endif
                     </div>
                     @break
-                @case('renforts')
+                @case('reinforcements')
                     <div class="ob-face-telex">
                         @forelse (collect($renforts)->take(3) as $r)
                             <div>&gt; {{ \Illuminate\Support\Str::limit((string) $r->E_LIBELLE, 34) }}</div>
@@ -153,7 +153,7 @@
                         <div>&gt; {{ __('event.desk_telex_end') }}</div>
                     </div>
                     @break
-                @case('bilan')
+                @case('summary')
                     <table class="ob-face-tally">
                         <tr><th>{{ __('event.tab_inscrits') }}</th><td>{!! $tally(min(count($participants), 30)) !!}</td></tr>
                         <tr><th>{{ __('event.desk_present') }}</th><td>{!! $tally(min($present, 30)) !!}</td></tr>
@@ -186,6 +186,9 @@
     <x-slot:panes>
         @foreach ($docs as $key => $doc)
             <x-ob-desk-pane :key="$key" :label="$doc['label']" :icon="$doc['icon']" :embed="$doc['embed'] ?? null">
+                @if ($key === 'tactical-map')
+                    <x-slot:head>@include('event.desk._tactical-map-head')</x-slot:head>
+                @endif
                 @if (! isset($doc['embed']) || view()->exists('event.desk.'.$key))
                     @include('event.desk.'.$key)
                 @endif

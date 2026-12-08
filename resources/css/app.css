@@ -20,6 +20,8 @@
 @import './ob-objects.css';
 @import './ob-board.css';
 @import './ob-desk.css';
+@import './ob-desk-docs.css';
+@import './ob-sitac.css';
 @import './ob-fiche.css';
 @import './ob-vehicle.css';
 @import './ob-toolbar.css';
@@ -43,12 +45,16 @@
 @import './ob-timesheet.css';
 @import './ob-permissions.css';
 @import './ob-statistics.css';
+@import './ob-bilan.css';
 @import './ob-timepicker.css';
 @import './ob-dues.css';
 @import './ob-plugins.css';
+@import './ob-admin.css';
 @import './ob-documents.css';
 @import './ob-reports.css';
 @import './ob-photos.css';
 @import './ob-billable.css';
+@import './ob-communication.css';
+@import './ob-chat.css';
 @import './ob-absences.css';
 @import './ob-expense.css';

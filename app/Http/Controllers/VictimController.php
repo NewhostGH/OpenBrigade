@@ -17,6 +17,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FormModals;
 use App\Services\AttachmentService;
 use App\Services\VictimService;
 use Illuminate\Http\RedirectResponse;
@@ -30,10 +31,25 @@ use stdClass;
  */
 class VictimController extends Controller
 {
+    use FormModals;
+
+    /** Tab key in the URL (routes/redirects.php) => sheet of the victim form. */
+    public const TABS = ['record' => 'fiche', 'team-first-aid' => 'pse', 'advanced-first-aid' => 'pssp', 'documents' => 'documents'];
+
     public function __construct(private readonly VictimService $victims) {}
 
-    public function index(Request $request, int $code): View
+    public function index(Request $request, int $code): View|RedirectResponse
     {
+        if ($out = $this->outsideDesk($request, $code)) {
+            return $out;
+        }
+        // The victim, reception centre and intervention forms are modals of this pane.
+        $this->formModal($request, add: [fn () => $this->create($request, $code)], more: [
+            'add-reception-centre' => [fn () => $this->cavForm($request, $code)],
+            'edit-reception-centre' => [fn (string $id) => $this->cavForm($request, $code, (int) $id)],
+            'add-intervention' => [fn () => $this->interventionForm($request, $code)],
+            'edit-intervention' => [fn (string $id) => $this->interventionForm($request, $code, (int) $id)],
+        ]);
         $event = $this->event($request, $code, false);
         $filters = [
             'scope' => (string) $request->string('scope', 'all'),
@@ -53,8 +69,11 @@ class VictimController extends Controller
 
     // ── Centres ─────────────────────────────────────────────────────────────
 
-    public function cavForm(Request $request, int $code, ?int $cav = null): View
+    public function cavForm(Request $request, int $code, ?int $cav = null): View|RedirectResponse
     {
+        if ($out = $this->outsideDesk($request, $code)) {
+            return $out;
+        }
         $event = $this->event($request, $code, true);
         $current = $cav ? $this->victims->cav($code, $cav) : null;
         abort_if($cav && $current === null, 404);
@@ -75,7 +94,7 @@ class VictimController extends Controller
         ]);
         $this->victims->saveCav($code, $current, $d);
 
-        return redirect()->route('victim.index', $code)->with('success', __('victim.cav_saved'));
+        return redirect()->route('event.show', [$code, 'tab' => 'victims'])->with('success', __('victim.cav_saved'));
     }
 
     public function cavDestroy(Request $request, int $code, int $cav): RedirectResponse
@@ -85,13 +104,16 @@ class VictimController extends Controller
         abort_if($current === null, 404);
         $this->victims->deleteCav($current);
 
-        return redirect()->route('victim.index', $code)->with('success', __('victim.cav_deleted'));
+        return redirect()->route('event.show', [$code, 'tab' => 'victims'])->with('success', __('victim.cav_deleted'));
     }
 
     // ── Interventions ───────────────────────────────────────────────────────
 
-    public function interventionForm(Request $request, int $code, ?int $intervention = null): View
+    public function interventionForm(Request $request, int $code, ?int $intervention = null): View|RedirectResponse
     {
+        if ($out = $this->outsideDesk($request, $code)) {
+            return $out;
+        }
         $event = $this->event($request, $code, false);
         $current = $intervention ? $this->victims->intervention($code, $intervention) : null;
         abort_if($intervention && $current === null, 404);
@@ -120,7 +142,7 @@ class VictimController extends Controller
         $id = $this->victims->saveIntervention($event, $current, $d, $request->user());
         $this->victims->updateStatistics($event);
 
-        return redirect()->route('victim.intervention.edit', [$code, $id])->with('success', __('victim.intervention_saved'));
+        return redirect()->route('event.show', [$code, 'tab' => 'victims', 'modal' => 'edit-intervention', 'item' => $id])->with('success', __('victim.intervention_saved'));
     }
 
     public function interventionDestroy(Request $request, int $code, int $intervention): RedirectResponse
@@ -130,13 +152,16 @@ class VictimController extends Controller
         abort_if($current === null, 404);
         $this->victims->deleteIntervention($current);
 
-        return redirect()->to(route('event.show', $code).'#section-log')->with('success', __('victim.intervention_deleted'));
+        return redirect()->route('event.show', [$code, 'tab' => 'victims'])->with('success', __('victim.intervention_deleted'));
     }
 
     // ── Victims ─────────────────────────────────────────────────────────────
 
     public function create(Request $request, int $code): View|RedirectResponse
     {
+        if ($out = $this->outsideDesk($request, $code)) {
+            return $out;
+        }
         $event = $this->event($request, $code, true);
         $identification = trim((string) $request->query('identification', ''));
         if ($identification !== '' && ($existing = $this->victims->identificationTaken($identification))) {
@@ -160,9 +185,12 @@ class VictimController extends Controller
         return redirect()->route('victim.edit', $id)->with('success', __('victim.saved'));
     }
 
-    public function edit(Request $request, int $victim): View
+    public function edit(Request $request, int $victim): View|RedirectResponse
     {
         [$event, $row] = $this->victim($request, $victim, false);
+        if ($out = $this->outsideDesk($request, (int) $event->E_CODE)) {
+            return $out;
+        }
 
         return view('victim.form', $this->formData($request, $event, $row) + ['preset' => []]);
     }
@@ -184,7 +212,7 @@ class VictimController extends Controller
         [$event] = $this->victim($request, $victim, true);
         $this->victims->saveAssessment($event, $victim, strtoupper($page), (array) $request->input('bilan', []));
 
-        return redirect()->route('victim.edit', [$victim, 'tab' => $page])->with('success', __('victim.assessment_saved'));
+        return redirect()->route('victim.edit', [$victim, 'tab' => array_search($page, self::TABS, true) ?: 'record'])->with('success', __('victim.assessment_saved'));
     }
 
     public function destroy(Request $request, int $victim): RedirectResponse
@@ -192,11 +220,15 @@ class VictimController extends Controller
         [$event, $row] = $this->victim($request, $victim, true);
         $this->victims->deleteVictim($row);
 
-        return redirect()->route('victim.index', $event->E_CODE)->with('success', __('victim.deleted'));
+        return redirect()->route('event.show', [$event->E_CODE, 'tab' => 'victims'])->with('success', __('victim.deleted'));
     }
 
-    public function scan(Request $request, int $code): View
+    public function scan(Request $request, int $code): View|RedirectResponse
     {
+        if ($out = $this->outsideDesk($request, $code)) {
+            return $out;
+        }
+
         return view('victim.scan', ['event' => $this->event($request, $code, true), 'cav' => (int) $request->integer('cav')]);
     }
 
@@ -208,7 +240,7 @@ class VictimController extends Controller
         return [
             'event' => $event, 'victim' => $victim, 'flags' => VictimService::FLAGS,
             'canManage' => $this->victims->canManage($request->user(), $event),
-            'tab' => (string) $request->query('tab', 'fiche'),
+            'tab' => self::TABS[(string) $request->query('tab')] ?? 'fiche',
             'pse' => $victim ? $this->victims->assessment((int) $victim->VI_ID, 'PSE') : [],
             'pssp' => $victim ? $this->victims->assessment((int) $victim->VI_ID, 'PSSP') : [],
             'attachments' => $victim ? app(AttachmentService::class)->panel($request->user(), 'victime', (int) $victim->VI_ID) : null,
@@ -238,6 +270,15 @@ class VictimController extends Controller
         $d['flags'] = array_intersect_key((array) ($d['flags'] ?? []), array_flip(VictimService::FLAGS));
 
         return $d;
+    }
+
+    /**
+     * Victims, centres and interventions are documents of the activity desk, not pages of their
+     * own: opened without ?embed=1 (typed address, bookmark), they send the visitor to the desk.
+     */
+    private function outsideDesk(Request $request, int $code): ?RedirectResponse
+    {
+        return $request->query('embed') === '1' ? null : redirect()->route('event.show', [$code, 'tab' => 'victims']);
     }
 
     private function event(Request $request, int $code, bool $manage): stdClass

@@ -34,11 +34,11 @@ beforeEach(function () {
 });
 
 test('unauthenticated users are redirected from the availability to login', function () {
-    $this->get('/availability')->assertRedirect('/login');
+    $this->get('/planning/availability')->assertRedirect('/login');
 });
 
 test('the availability route is registered', function () {
-    expect(route('availability.index'))->toContain('/availability');
+    expect(route('availability.index'))->toContain('/planning/availability');
 });
 
 test('authenticated users see the availability grid', function () {
@@ -63,9 +63,10 @@ test('authenticated users see the availability grid', function () {
                     'key' => $key, 'day' => (int) $now->day, 'weekday' => 'Lu',
                     'isWeekend' => false, 'isToday' => true, 'isPast' => false,
                 ]],
-                'first' => $now->copy()->startOfWeek(),
-                'end' => $now->copy()->endOfWeek(),
+                'first' => $now->copy()->startOfMonth(),
+                'end' => $now->copy()->endOfMonth(),
                 'week' => 0, 'prevWeek' => -1, 'nextWeek' => 1,
+                'monthMode' => true, 'month' => 0, 'prevMonth' => -1, 'nextMonth' => 1,
                 'canSeeOthers' => false, 'team' => false,
                 'sectionId' => null,
             ])
@@ -74,18 +75,18 @@ test('authenticated users see the availability grid', function () {
         return $ctrl;
     });
 
-    $this->actingAs(avFakeUser())->get('/availability')
+    $this->actingAs(avFakeUser())->get('/planning/availability')
         ->assertStatus(200)
         ->assertViewIs('availability.index')
-        ->assertSee('MARTIN Lea')
+        ->assertSee('ob-selfmonth', false)
         ->assertSee('Matin');
 });
 
 test('the availability declaration + print routes are registered', function () {
-    expect(route('availability.toggle'))->toContain('/availability/toggle');
-    expect(route('availability.print'))->toContain('/availability/print');
+    expect(route('availability.toggle'))->toContain('/planning/availability/toggle');
+    expect(route('availability.print'))->toContain('/planning/availability/print');
 });
 
 test('unauthenticated users are redirected from the availability declaration to login', function () {
-    $this->post('/availability/toggle')->assertRedirect('/login');
+    $this->post('/planning/availability/toggle')->assertRedirect('/login');
 });

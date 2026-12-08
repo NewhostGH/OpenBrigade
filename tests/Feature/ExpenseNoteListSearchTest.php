@@ -79,20 +79,20 @@ afterEach(function () {
 });
 
 test('the list shows stamps and only the notes the member may see', function () {
-    $this->get('/expenses')->assertOk()->assertViewIs('expense.list')
+    $this->get('/personnel/expenses')->assertOk()->assertViewIs('expense.list')
         ->assertSee('data-ob-ls="expense"', false)
         ->assertSee('0000 / 00 / 001')->assertSee('0000 / 00 / 002')->assertDontSee('0000 / 00 / 003')
         ->assertSee('ob-stamp ob-stamp-ok', false);
 });
 
 test('a criterion narrows the list', function () {
-    $this->get('/expenses?'.http_build_query(['c' => [['f' => 'statut', 'o' => 'is', 'v' => 'REMB']]]))
+    $this->get('/personnel/expenses?'.http_build_query(['c' => [['f' => 'statut', 'o' => 'is', 'v' => 'REMB']]]))
         ->assertOk()->assertSee('0000 / 00 / 001')->assertDontSee('0000 / 00 / 002');
-    $this->get('/expenses?status=CRE')->assertOk()->assertSee('0000 / 00 / 002')->assertDontSee('0000 / 00 / 001');
+    $this->get('/personnel/expenses?status=CRE')->assertOk()->assertSee('0000 / 00 / 002')->assertDontSee('0000 / 00 / 001');
 });
 
 test('the CSV export follows the sort and stays within the visible notes', function () {
-    $csv = $this->get('/expenses/list-export/csv?sort=montant&dir=desc')->assertOk()->streamedContent();
+    $csv = $this->get('/personnel/expenses/list-export/csv?sort=montant&dir=desc')->assertOk()->streamedContent();
 
     expect(strpos($csv, '80'))->toBeLessThan(strpos($csv, '12'));
     expect(str_contains($csv, 'DURAND'))->toBeTrue()->and(str_contains($csv, '99'))->toBeFalse();

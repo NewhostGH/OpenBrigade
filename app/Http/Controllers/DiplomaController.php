@@ -60,14 +60,14 @@ class DiplomaController extends Controller
             'layout' => $competence !== null ? $this->diplomas->layout((int) $competence->PS_ID, $section) : [],
             'ownLayout' => $competence !== null && $this->diplomas->hasLayout((int) $competence->PS_ID, $section),
             'background' => $competence !== null && $this->diplomas->backgroundPath((int) $competence->PS_ID) !== null
-                ? route('admin.diplomas.background', ['ps' => $competence->PS_ID, 'v' => time()]) : null,
+                ? route('admin.diplomas.background', ['qualification' => $competence->PS_ID, 'v' => time()]) : null,
         ]);
     }
 
-    public function update(Request $request, int $ps): RedirectResponse
+    public function update(Request $request, int $qualification): RedirectResponse
     {
         $user = $request->user();
-        $competence = $this->competence($ps);
+        $competence = $this->competence($qualification);
         $section = (int) $request->input('section', 0);
         abort_unless(isset($this->levels($user, $competence)[$section]), 403);
         $data = $request->validate([
@@ -81,52 +81,52 @@ class DiplomaController extends Controller
             'fields.*.y' => ['required', 'numeric', 'min:0', 'max:210'],
             'fields.*.text' => ['nullable', 'string', 'max:50'],
         ]);
-        $this->diplomas->saveLayout($ps, $section, $data['fields']);
+        $this->diplomas->saveLayout($qualification, $section, $data['fields']);
         if ($section === 0) {
-            $this->diplomas->saveFlags($ps, [
+            $this->diplomas->saveFlags($qualification, [
                 'PS_PRINTABLE' => $request->boolean('PS_PRINTABLE'), 'PS_NUMERO' => $request->boolean('PS_NUMERO'),
                 'PS_PRINT_IMAGE' => $request->boolean('PS_PRINT_IMAGE'),
             ]);
         }
 
-        return redirect()->route('admin.diplomas', ['ps' => $ps, 'section' => $section])->with('success', __('diploma.saved'));
+        return redirect()->route('admin.diplomas', ['ps' => $qualification, 'section' => $section])->with('success', __('diploma.saved'));
     }
 
-    public function reset(Request $request, int $ps): RedirectResponse
+    public function reset(Request $request, int $qualification): RedirectResponse
     {
         $section = (int) $request->input('section', 0);
-        abort_unless($section > 0 && isset($this->levels($request->user(), $this->competence($ps))[$section]), 403);
-        $this->diplomas->resetLayout($ps, $section);
+        abort_unless($section > 0 && isset($this->levels($request->user(), $this->competence($qualification))[$section]), 403);
+        $this->diplomas->resetLayout($qualification, $section);
 
-        return redirect()->route('admin.diplomas', ['ps' => $ps, 'section' => $section])->with('success', __('diploma.reset_done'));
+        return redirect()->route('admin.diplomas', ['ps' => $qualification, 'section' => $section])->with('success', __('diploma.reset_done'));
     }
 
-    public function backgroundStore(Request $request, int $ps): RedirectResponse
+    public function backgroundStore(Request $request, int $qualification): RedirectResponse
     {
-        $this->competence($ps);
+        $this->competence($qualification);
         abort_unless($request->user()->hasPermissionInSection(54, 0), 403);
         $request->validate(['background' => ['required', 'file']]);
         try {
-            $this->diplomas->storeBackground($ps, $request->file('background'));
+            $this->diplomas->storeBackground($qualification, $request->file('background'));
         } catch (UploadRejectedException $e) {
             return back()->with('error', $e->getMessage());
         }
 
-        return redirect()->route('admin.diplomas', ['ps' => $ps])->with('success', __('diploma.background_saved'));
+        return redirect()->route('admin.diplomas', ['ps' => $qualification])->with('success', __('diploma.background_saved'));
     }
 
-    public function backgroundDestroy(Request $request, int $ps): RedirectResponse
+    public function backgroundDestroy(Request $request, int $qualification): RedirectResponse
     {
         abort_unless($request->user()->hasPermissionInSection(54, 0), 403);
-        $this->diplomas->deleteBackground($ps);
+        $this->diplomas->deleteBackground($qualification);
 
-        return redirect()->route('admin.diplomas', ['ps' => $ps])->with('success', __('diploma.background_deleted'));
+        return redirect()->route('admin.diplomas', ['ps' => $qualification])->with('success', __('diploma.background_deleted'));
     }
 
     /** The background image (also drawn on printed diplomas, hence permission 0). */
-    public function background(int $ps): BinaryFileResponse
+    public function background(int $qualification): BinaryFileResponse
     {
-        $path = $this->diplomas->backgroundPath($ps);
+        $path = $this->diplomas->backgroundPath($qualification);
         abort_if($path === null, 404);
 
         return response()->file($path, ['Cache-Control' => 'private, max-age=300']);

@@ -1,0 +1,429 @@
+/*
+ * Activity desk, the lifted documents' content (S28-S34). The frame of each document (clipboard,
+ * ledger cover, telex perforations, steel panel…) lives in ob-desk.css; here the content inside
+ * takes the manner of its object. Only the pane's own selector is used, so the pages that
+ * share these partials are untouched.
+ */
+@layer objects {
+    /* ── S34 Mission sheet (programme): a typed order form, boxed cells like a CERFA ── */
+    .ob-mission {
+        font-family: var(--ob-typewriter-font);
+    }
+
+    .ob-mission-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 0.9rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 3px double var(--ob-desk-paper-ink);
+    }
+
+    .ob-mission-kicker {
+        font-size: 1.35rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+    }
+
+    .ob-mission-no {
+        padding: 0.1rem 0.6rem;
+        border: 2px solid var(--ob-file-accent);
+        color: var(--ob-file-accent);
+        font-weight: 700;
+        transform: rotate(-2deg);
+    }
+
+    .ob-mission-body {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+        gap: 1.2rem;
+    }
+
+    @container main (width < 768px) {
+        .ob-mission-body {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .ob-mission-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        margin: 0;
+        border-top: 1.5px solid var(--ob-desk-paper-ink);
+        border-left: 1.5px solid var(--ob-desk-paper-ink);
+    }
+
+    /* Each cell: a tiny caption above the typed value. */
+    .ob-mission-grid > dt,
+    .ob-mission-grid > dd {
+        margin: 0;
+        padding-inline: 0.6rem;
+        border-right: 1.5px solid var(--ob-desk-paper-ink);
+    }
+
+    .ob-mission-grid > dt {
+        padding-top: 0.3rem;
+        color: var(--ob-file-accent);
+        font-size: 0.62rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+    }
+
+    .ob-mission-grid > dd {
+        padding-bottom: 0.35rem;
+        border-bottom: 1.5px solid var(--ob-desk-paper-ink);
+        font-size: 1rem;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .ob-mission-grid > dd .text-muted {
+        color: inherit;
+        font-weight: 400;
+        opacity: 0.7;
+    }
+
+    .ob-mission-label {
+        padding: 0.15rem 0.5rem;
+        background: var(--ob-desk-paper-ink);
+        color: var(--ob-desk-paper);
+        font-size: 0.68rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+
+    .ob-mission-slot {
+        display: flex;
+        align-items: baseline;
+        gap: 0.6rem;
+        padding: 0.35rem 0.5rem;
+        border: 1.5px solid var(--ob-desk-paper-ink);
+        border-top: 0;
+    }
+
+    .ob-mission-slot-n {
+        flex: none;
+        width: 1.5rem;
+        border-right: 1.5px solid var(--ob-desk-paper-ink);
+        color: var(--ob-file-accent);
+        font-weight: 800;
+    }
+
+    .ob-mission-remarks {
+        min-height: 4rem;
+        margin: 0;
+        padding: 0.5rem;
+        border: 1.5px solid var(--ob-desk-paper-ink);
+        border-top: 0;
+        background: repeating-linear-gradient(transparent 0 1.45rem, var(--ob-file-rule) 1.45rem 1.5rem);
+        line-height: 1.5rem;
+        white-space: pre-line;
+    }
+
+    /* The orders are reserved: a red stamp over a framed box. */
+    .ob-mission-orders {
+        position: relative;
+        margin-top: 0.9rem;
+        padding: 1.4rem 0.7rem 0.6rem;
+        border: 2px solid var(--ob-file-accent);
+    }
+
+    .ob-mission-orders .ob-stamp {
+        position: absolute;
+        top: -0.7rem;
+        left: 0.7rem;
+        background: var(--ob-desk-paper);
+    }
+
+    .ob-mission-orders p {
+        margin: 0;
+        white-space: pre-line;
+    }
+
+    /* ── S28 Roster (inscrits): the clipboard sheet, one line between two participants ── */
+    .ob-desk-pane-participants .table > :not(caption) > * > * {
+        padding-block: 0.3rem;
+        border-bottom: 1px solid var(--ob-sheet-rule);
+    }
+
+    .ob-desk-pane-participants .table thead th {
+        border-bottom: 3px double var(--ob-desk-paper-ink);
+        font-size: 0.68rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+    }
+
+    .ob-desk-pane-participants :where(.table tbody tr:hover > *) {
+        background: color-mix(in srgb, var(--ob-sheet-mark) 55%, transparent);
+    }
+
+    /* An absent member's line is hatched out, not faded (contrast stays). */
+    .ob-desk-pane-participants .ob-roster-absent > td {
+        background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--ob-sheet-rule) 6px 7px);
+    }
+
+    /* The section titles are typed on the form, the counts stamped beside them. */
+    .ob-desk-pane-participants .ob-widget-card-title {
+        font-size: 1rem;
+    }
+
+    .ob-desk-pane-participants .badge {
+        border: 1.5px solid currentcolor;
+        border-radius: 3px;
+        background: none;
+        color: var(--ob-file-accent);
+        font-family: var(--ob-typewriter-font);
+        rotate: -3deg;
+    }
+
+    /* ── S29 Logbook (log): a bound ledger, typed times, handwritten remarks ── */
+    .ob-desk-pane-log .table {
+        --bs-table-color: var(--ob-desk-paper-ink);
+        --bs-table-bg: transparent;
+        --bs-table-hover-color: var(--ob-desk-paper-ink);
+        --bs-table-hover-bg: var(--ob-sheet-mark);
+
+        color: var(--ob-desk-paper-ink);
+        background-image:
+            linear-gradient(90deg, transparent 7.4rem, var(--ob-sheet-margin) 7.4rem calc(7.4rem + 1px), transparent calc(7.4rem + 1px)),
+            repeating-linear-gradient(transparent 0 calc(1.9rem - 1px), var(--ob-sheet-rule) calc(1.9rem - 1px) 1.9rem);
+    }
+
+    .ob-desk-pane-log .table thead th {
+        border-bottom: 3px double var(--ob-desk-paper-ink);
+        font-size: 0.68rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+    }
+
+    .ob-desk-pane-log .table tbody td {
+        border-bottom-color: var(--ob-sheet-rule);
+        color: inherit;
+    }
+
+    .ob-desk-pane-log :where(.table tbody td:first-child) {
+        font-family: var(--ob-typewriter-font);
+        font-weight: 700;
+    }
+
+    /* The type is a small stamped label, the comment is written by hand. */
+    .ob-desk-pane-log :where(.table tbody td:nth-child(2)) {
+        color: var(--ob-file-accent);
+        font-family: var(--ob-typewriter-font);
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .ob-desk-pane-log :where(.table tbody td:nth-child(3) .ob-log-comment) {
+        color: var(--ob-print-ink);
+        font-family: "Caveat Variable", cursive;
+        font-size: 1.15rem;
+        line-height: 1.2;
+    }
+
+    /* Bootstrap colours a flagged row black through the row itself: set it there, not only on the cells. */
+    .ob-desk-pane-log tr.table-warning {
+        --bs-table-bg: transparent;
+        --bs-table-color: var(--ob-desk-paper-ink);
+        --bs-table-hover-color: var(--ob-desk-paper-ink);
+
+        color: var(--ob-desk-paper-ink);
+    }
+
+    .ob-desk-pane-log tr.table-warning > * {
+        color: var(--ob-desk-paper-ink);
+        background: var(--ob-sheet-mark);
+        box-shadow: none;
+    }
+
+    .ob-desk-pane-log .table .btn-link {
+        color: var(--ob-ink);
+    }
+
+    /* ── S30 Tally (bilan): the count sheet, figures boxed and written by hand ── */
+    .ob-desk-pane-summary form .col-6,
+    .ob-desk-pane-summary form [class*="col-md"] {
+        margin: 0 -1.5px -1.5px 0;
+        padding: 0.4rem 0.5rem 0.5rem;
+        border: 1.5px solid var(--ob-desk-paper-ink);
+        background: var(--ob-desk-paper);
+    }
+
+    .ob-desk-pane-summary .form-label {
+        color: var(--ob-file-accent);
+        font-size: 0.66rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .ob-desk-pane-summary input[type="number"],
+    .ob-desk-pane-summary textarea {
+        border: 0;
+        border-bottom: 1px dotted var(--ob-desk-paper-ink);
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        color: var(--ob-print-ink);
+        font-family: "Caveat Variable", cursive;
+        font-size: 1.5rem;
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+    }
+
+    .ob-desk-pane-summary input[type="radio"] {
+        accent-color: var(--ob-print-ink);
+    }
+
+    .ob-desk-pane-summary .form-check-label,
+    .ob-desk-pane-summary label:has(> input[type="radio"]) {
+        font-family: "Caveat Variable", cursive;
+        font-size: 1.15rem;
+    }
+
+    /* ── S31 Telex (renforts): green-bar tractor paper, caps, perforated edges ── */
+    .ob-desk-pane-reinforcements {
+        font-family: var(--ob-typewriter-font);
+    }
+
+    .ob-desk-pane-reinforcements .table thead th {
+        border-bottom: 2px dashed currentcolor;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+    }
+
+    .ob-desk-pane-reinforcements :where(.table tbody tr:nth-child(odd) > td) {
+        background: color-mix(in srgb, var(--ob-ok-ink) 11%, transparent);
+    }
+
+    .ob-desk-pane-reinforcements .table tbody td {
+        border-bottom: 1px dashed var(--ob-file-rule);
+        text-transform: uppercase;
+    }
+
+    .ob-desk-pane-reinforcements :where(.table tbody tr > td:first-child)::before {
+        content: "> ";
+        color: var(--ob-file-accent);
+        font-weight: 700;
+    }
+
+    .ob-desk-pane-reinforcements .ob-widget-card + .ob-widget-card {
+        padding-top: 1rem;
+        border-top: 2px dashed currentcolor;
+    }
+
+    /* ── S32 In-tray (documents): files as manila folders with a tab, forms on a slip ── */
+    .ob-desk-pane-documents .table {
+        border-collapse: separate;
+        border-spacing: 0 0.7rem;
+    }
+
+    .ob-desk-pane-documents .table tbody tr {
+        filter: drop-shadow(2px 3px 0 var(--ob-sheet-under-2));
+    }
+
+    .ob-desk-pane-documents .table tbody td {
+        position: relative;
+        border: 0;
+        border-block: 1px solid var(--ob-manila-edge);
+        background: var(--ob-manila);
+        color: var(--ob-manila-ink);
+    }
+
+    .ob-desk-pane-documents :where(.table tbody td:first-child) {
+        border-inline-start: 1px solid var(--ob-manila-edge);
+        border-start-start-radius: 0 6px;
+        font-family: var(--ob-typewriter-font);
+        font-weight: 700;
+    }
+
+    /* The folder tab sticking out of the top-left corner. */
+    .ob-desk-pane-documents :where(.table tbody td:first-child)::before {
+        content: "";
+        position: absolute;
+        inset: -0.45rem auto auto 0.6rem;
+        width: 4.4rem;
+        height: 0.5rem;
+        border: 1px solid var(--ob-manila-edge);
+        border-bottom: 0;
+        border-radius: 5px 5px 0 0;
+        background: var(--ob-manila);
+    }
+
+    .ob-desk-pane-documents :where(.table tbody td:last-child) {
+        border-inline-end: 1px solid var(--ob-manila-edge);
+    }
+
+    .ob-desk-pane-documents .table tbody a {
+        color: var(--ob-manila-ink);
+    }
+
+    .ob-desk-pane-documents :where(.form-control, .form-select) {
+        border: 0;
+        border-bottom: 1px dotted var(--ob-desk-paper-ink);
+        border-radius: 0;
+        background-color: transparent;
+        box-shadow: none;
+        font-family: var(--ob-typewriter-font);
+    }
+
+    /* ── S33 Options panel (options): dymo labels on a steel plate, recessed fields ── */
+    .ob-desk-pane-options .table thead th {
+        font-size: 0.68rem;
+        letter-spacing: 0.1em;
+        text-shadow: 0 1px 0 var(--ob-highlight);
+        text-transform: uppercase;
+    }
+
+    .ob-desk-pane-options :where(.table tbody td:first-child) {
+        font-family: var(--ob-typewriter-font);
+    }
+
+    /* The option name is embossed on a black label-maker tape. */
+    .ob-desk-pane-options :where(.table tbody td:first-child > :first-child) {
+        display: inline-block;
+        padding: 0.1rem 0.6rem;
+        border-radius: 2px;
+        background: var(--ob-steel-interior);
+        box-shadow: inset 0 1px 0 var(--ob-highlight), 0 1px 2px var(--ob-drop);
+        color: var(--ob-steel-ink);
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+    }
+
+    .ob-desk-pane-options .table tbody tr {
+        border-bottom: 1px solid var(--ob-clip-metal);
+    }
+
+    .ob-desk-pane-options :where(input, select, textarea).form-control,
+    .ob-desk-pane-options :where(input, select, textarea).form-select {
+        border: 1px solid var(--ob-clip-metal);
+        border-radius: 2px;
+        background-color: var(--ob-sheet-under-1);
+        box-shadow: inset 0 2px 3px var(--ob-drop);
+    }
+
+    .ob-desk-pane-options .btn {
+        border-radius: 3px;
+        font-weight: 700;
+    }
+
+    /* Narrow screens: the wide tables slide sideways inside their sheet instead of being cut. */
+    @container main (width < 768px) {
+        .ob-desk-pane-log,
+        .ob-desk-pane-participants {
+            overflow-x: auto;
+        }
+
+        .ob-desk-pane-log .table,
+        .ob-desk-pane-participants .table {
+            min-width: 36rem;
+        }
+    }
+}

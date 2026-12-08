@@ -14,9 +14,6 @@
     <button type="button" id="obOrgCollapseAll" class="btn btn-sm btn-outline-secondary" title="{{ __('organization.collapse_all') }}" aria-label="{{ __('organization.collapse_all') }}">
         <i class="fas fa-angles-up" aria-hidden="true"></i>
     </button>
-    <a href="{{ route('organization.sections') }}" class="btn btn-sm btn-outline-secondary">
-        <i class="fas fa-layer-group me-1" aria-hidden="true"></i>{{ __('organization.manage_sections') }}
-    </a>
 </x-ob-breadcrumb>
 
 <div class="mx-3 mt-3 ob-org-page">

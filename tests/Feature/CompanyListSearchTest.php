@@ -68,20 +68,20 @@ afterEach(function () {
 });
 
 test('the list shows the list search and the section clients', function () {
-    $this->get('/companies')->assertOk()->assertViewIs('company.index')
+    $this->get('/clients/companies')->assertOk()->assertViewIs('company.index')
         ->assertSee('data-ob-ls="company"', false)
         ->assertSee('Mairie de Lyon')->assertSee('Club de foot')->assertDontSee('Autre section');
 });
 
 test('criteria narrow the list', function () {
-    $this->get('/companies?'.http_build_query(['c' => [['f' => 'type', 'o' => 'is', 'v' => 'ASS']]]))
+    $this->get('/clients/companies?'.http_build_query(['c' => [['f' => 'type', 'o' => 'is', 'v' => 'ASS']]]))
         ->assertOk()->assertSee('Club de foot')->assertDontSee('Mairie de Lyon');
 });
 
 test('the CSV export follows the search and the shown columns', function () {
-    $this->post(route('list-search.columns', 'company'), ['order' => ['nom', 'contact'], 'show' => ['nom', 'contact'], 'back' => '/companies']);
+    $this->post(route('list-search.columns', 'company'), ['order' => ['nom', 'contact'], 'show' => ['nom', 'contact'], 'back' => '/clients/companies']);
 
-    $csv = $this->get('/companies/export/csv?'.http_build_query(['c' => [['f' => 'contact', 'o' => 'contains', 'v' => 'durand']]]))
+    $csv = $this->get('/clients/companies/export/csv?'.http_build_query(['c' => [['f' => 'contact', 'o' => 'contains', 'v' => 'durand']]]))
         ->assertOk()->streamedContent();
 
     expect($csv)->toContain('Mairie de Lyon')->toContain('M. Durand');
@@ -95,10 +95,10 @@ test('mass actions: modify a field, delete detaches members and activities', fun
     Schema::create('company_role', fn ($t) => $t->integer('C_ID'));
     DB::table('pompier')->insert(['P_ID' => 5, 'C_ID' => 2]);
 
-    $this->post(route('list-search.bulk', 'company'), ['bulk' => 'update', 'ids' => [1, 2], 'field' => 'ville', 'value' => ['ville' => 'Vienne'], 'back' => '/companies']);
+    $this->post(route('list-search.bulk', 'company'), ['bulk' => 'update', 'ids' => [1, 2], 'field' => 'ville', 'value' => ['ville' => 'Vienne'], 'back' => '/clients/companies']);
     expect(DB::table('company')->whereIn('C_ID', [1, 2])->pluck('C_CITY')->unique()->all())->toBe(['Vienne']);
 
-    $this->post(route('list-search.bulk', 'company'), ['bulk' => 'delete', 'ids' => [2], 'back' => '/companies']);
+    $this->post(route('list-search.bulk', 'company'), ['bulk' => 'delete', 'ids' => [2], 'back' => '/clients/companies']);
     expect(DB::table('company')->pluck('C_ID')->all())->toBe([1, 3])
         ->and(DB::table('pompier')->value('C_ID'))->toEqual(0);
 

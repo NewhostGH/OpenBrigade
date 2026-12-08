@@ -8,49 +8,136 @@
         padding: 0 0.75rem 2rem;
     }
 
-    /* ── KPI cards ────────────────────────────────────────────────────── */
+    /* ── Situation slips: a ring and a big number each ────────────────── */
     .ob-dash-stats {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 0.75rem;
-        margin-bottom: 1rem;
+        margin: 0 0 1rem;
+        padding: 0;
+        list-style: none;
     }
 
-    .ob-dash-stat-tile {
-        display: block;
-        padding: 0.85rem 1rem;
-        border: 1px solid var(--ob-surface-border);
-        border-radius: var(--ob-radius);
-        background: var(--ob-surface);
-        box-shadow: var(--ob-surface-shadow);
-        color: var(--ob-text);
-        text-decoration: none;
-        backdrop-filter: var(--ob-surface-blur);
-        transition: transform var(--motion-duration-base);
-    }
+    .ob-dash-stat {
+        --stat-tone: var(--ob-sheet-ink);
 
-    a.ob-dash-stat-tile:hover {
-        color: var(--ob-text);
-        transform: translateY(-2px);
-    }
-
-    .ob-dash-stat-tile-header {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        margin-bottom: 0.5rem;
-    }
-
-    .ob-dash-stat-tile-icon {
+        position: relative;
         display: grid;
-        flex: none;
-        place-items: center;
-        width: 2.4rem;
-        height: 2.4rem;
-        border-radius: 0.65rem;
-        background: var(--ob-icon-gloss), var(--ob-primary-bg);
-        box-shadow: inset 0 1px 0 var(--ob-highlight), 0 1px 2px var(--ob-drop);
-        color: var(--ob-on-color);
+        grid-template-columns: 4.2rem minmax(0, 1fr);
+        gap: 0 0.75rem;
+        align-items: center;
+        padding: 0.7rem 0.9rem;
+        border: 1px solid var(--ob-sheet-rule);
+        border-radius: 0.3rem;
+        background: var(--ob-sheet-bg);
+        box-shadow: var(--ob-surface-shadow);
+        color: var(--ob-sheet-text);
+    }
+
+    .ob-dash-stat.is-ok {
+        --stat-tone: var(--ob-ok-ink);
+    }
+
+    .ob-dash-stat.is-red {
+        --stat-tone: var(--ob-red-ink);
+    }
+
+    .ob-dash-stat-ring {
+        grid-area: 1 / 1;
+        width: 4.2rem;
+        height: 4.2rem;
+        rotate: -90deg;
+    }
+
+    .ob-dash-stat-ring circle {
+        fill: none;
+        stroke-width: 3.4;
+    }
+
+    .ob-dash-stat-ring-bg {
+        stroke: var(--ob-sheet-rule);
+    }
+
+    .ob-dash-stat-ring-fg {
+        stroke: var(--stat-tone);
+        stroke-linecap: round;
+    }
+
+    .ob-dash-stat-value {
+        grid-area: 1 / 1;
+        justify-self: center;
+        color: var(--stat-tone);
+        font-family: var(--ob-display-font);
+        font-size: 1.55rem;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .ob-dash-stat-text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .ob-dash-stat-title {
+        overflow: hidden;
+        color: var(--ob-sheet-text);
+        font-size: var(--font-size-sm);
+        font-weight: 700;
+        text-decoration: none;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    a.ob-dash-stat-title::after {
+        position: absolute;
+        inset: 0;
+        content: '';
+    }
+
+    .ob-dash-stat-sub {
+        overflow: hidden;
+        color: var(--ob-muted);
+        font-size: var(--font-size-xs);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .ob-dash-stat-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 0.7rem;
+        margin-top: 0.25rem;
+        font-size: var(--font-size-xs);
+    }
+
+    .ob-dash-stat-legend strong {
+        color: var(--stat-tone);
+    }
+
+    @container main (width < 1000px) {
+        .ob-dash-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @container main (width < 520px) {
+        .ob-dash-stats {
+            gap: 0.4rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .ob-dash-stat {
+            grid-template-columns: minmax(0, 1fr);
+            justify-items: center;
+            padding: 0.5rem;
+            text-align: center;
+        }
+
+        .ob-dash-stat-sub,
+        .ob-dash-stat-legend {
+            display: none;
+        }
     }
 
     .ob-dash-stat-icon-green {
@@ -59,47 +146,6 @@
 
     .ob-dash-stat-icon-orange {
         background: var(--ob-icon-gloss), var(--ob-note-text);
-    }
-
-    .ob-dash-stat-icon-red {
-        background: var(--ob-icon-gloss), var(--ob-danger-bg);
-    }
-
-    .ob-dash-stat-tile-title {
-        font-size: var(--font-size-sm);
-        font-weight: 700;
-    }
-
-    .ob-dash-stat-tile-subtitle {
-        overflow: hidden;
-        color: var(--ob-muted);
-        font-size: var(--font-size-xs);
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .ob-dash-stat-tile-numbers {
-        display: flex;
-        gap: 1.5rem;
-    }
-
-    .ob-dash-stat-number-item {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .ob-dash-stat-number-label {
-        color: var(--ob-muted);
-        font-size: var(--font-size-xs);
-    }
-
-    .ob-dash-stat-number-value {
-        color: var(--ob-display-text);
-        font-family: var(--ob-display-font);
-        font-size: 1.6rem;
-        font-weight: 700;
-        line-height: 1.1;
-        text-shadow: var(--ob-display-text-shadow);
     }
 
     /* ── Widget columns ───────────────────────────────────────────────── */
@@ -125,20 +171,8 @@
         }
     }
 
-    @container main (width < 900px) {
-        .ob-dash-stats {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-    }
-
     @container main (width < 700px) {
         .ob-dash-columns {
-            grid-template-columns: minmax(0, 1fr);
-        }
-    }
-
-    @container main (width < 420px) {
-        .ob-dash-stats {
             grid-template-columns: minmax(0, 1fr);
         }
     }
@@ -230,6 +264,25 @@
         font-weight: 600;
     }
 
+    /* Consignes / actualités: the cork board is the widget, edge to edge under the title strip. */
+    .ob-dash-cork {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .ob-dash-cork-body {
+        flex: 1;
+        padding: 0;
+    }
+
+    .ob-dash-cork .ob-noticeboard {
+        height: 100%;
+        margin: 0;
+        border-width: 0.6rem;
+        border-radius: 0;
+        box-shadow: inset 0 0 12px var(--ob-drop);
+    }
+
     .ob-dash-info-body {
         color: var(--ob-muted);
         font-size: var(--font-size-xs);
@@ -301,6 +354,17 @@
         font-family: var(--ob-heading-font);
         font-size: 1.15rem;
         font-weight: 600;
+    }
+
+    /* Agenda widget: the wall calendar sheet, narrower margins. */
+    .ob-wallcal.ob-wallcal-compact {
+        padding: 1.4rem 0.5rem 0.5rem;
+    }
+
+    /* Tight lines: the card holds four short facts, not paragraphs (R47). */
+    .ob-dash-welcome-info > p {
+        margin-bottom: 0.1rem;
+        line-height: 1.3;
     }
 
     .ob-dash-missing-fields {

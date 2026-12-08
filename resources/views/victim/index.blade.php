@@ -35,7 +35,7 @@
         <input type="hidden" name="order" value="{{ $filters['order'] }}">
         @if ($canManage)
             <div class="ms-auto d-flex gap-2">
-                <a href="{{ route('victim.create', $event->E_CODE) }}" class="btn btn-sm btn-success"><i class="fas fa-plus me-1"></i>{{ __('victim.add') }}</a>
+                <a href="{{ route('event.show', [$event->E_CODE, 'tab' => 'victims', 'modal' => 'add']) }}" class="btn btn-sm btn-success"><i class="fas fa-plus me-1"></i>{{ __('victim.add') }}</a>
                 <a href="{{ route('victim.scan', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-qrcode me-1"></i>{{ __('victim.scan') }}</a>
             </div>
         @endif
@@ -46,108 +46,89 @@
         <div class="alert alert-danger py-2">{{ trans_choice('victim.to_regulate_alert', $toRegulate, ['count' => $toRegulate]) }}</div>
     @endif
 
-    <x-ob-card :title="__('victim.title')" icon="user-injured" body-class="p-0 table-responsive">
-        @if ($victims->isEmpty())
-            <p class="ob-widget-empty p-3 mb-0">{{ __('victim.empty') }}</p>
-        @else
-            @php
-                $sort = fn (string $key, string $label) => '<a href="' . e(request()->fullUrlWithQuery(['order' => $key])) . '" class="text-reset">' . e($label) . '</a>';
-            @endphp
-            <table class="table table-sm table-hover align-middle mb-0" style="font-size:var(--font-size-sm);">
-                <thead style="background:var(--ob-header-solid);color:var(--ob-header-text)">
-                    <tr>
-                        <th>{!! $sort('VI_NUMEROTATION', __('victim.col_number')) !!}</th>
-                        <th>{!! $sort('place', __('victim.col_place')) !!}</th>
-                        <th>{!! $sort('CAV_ENTREE', __('victim.col_in')) !!}</th>
-                        <th>{!! $sort('CAV_SORTIE', __('victim.col_out')) !!}</th>
-                        <th>{!! $sort('VI_NOM', __('victim.col_identity')) !!}</th>
-                        <th>{!! $sort('VI_AGE', __('victim.col_age')) !!}</th>
-                        <th>{{ __('victim.col_sex') }}</th>
-                        <th>{{ __('victim.col_country') }}</th>
-                        @foreach (array_keys(__('victim.flags_short')) as $f)
-                            <th class="text-center" title="{{ __('victim.flags.' . $f) }}">{!! $sort($f, __('victim.flags_short.' . $f)) !!}</th>
-                        @endforeach
-                        <th class="text-center">{!! $sort('CAV_REGULATED', __('victim.col_regulated')) !!}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($victims as $v)
-                        @php
-                            $in = (int) $v->CAV_ID > 0 ? $v->CAV_ENTREE : $v->EL_DEBUT;
-                            $out = (int) $v->CAV_ID > 0 ? $v->CAV_SORTIE : $v->EL_FIN;
-                        @endphp
-                        <tr class="{{ (int) $v->CAV_ID > 0 && (int) $v->CAV_REGULATED === 0 ? 'table-danger' : '' }}">
-                            <td><a href="{{ route('victim.edit', $v->VI_ID) }}" class="fw-semibold">V{{ $v->VI_NUMEROTATION }}</a>
-                                @if ($v->IDENTIFICATION)<i class="fas fa-hashtag text-muted ms-1" title="{{ $v->IDENTIFICATION }}"></i>@endif
-                            </td>
-                            <td>{{ (int) $v->CAV_ID > 0 ? $v->CAV_NAME : ($v->EL_TITLE ?: __('victim.on_intervention')) }}</td>
-                            <td>{{ $in ? \Carbon\Carbon::parse($in)->format('d/m H:i') : '' }}</td>
-                            <td>{{ $out ? \Carbon\Carbon::parse($out)->format('d/m H:i') : '' }}</td>
-                            <td>{{ mb_strtoupper((string) $v->VI_NOM) }} {{ ucfirst((string) $v->VI_PRENOM) }}</td>
-                            <td>{{ $v->VI_AGE }}</td>
-                            <td>{{ $v->VI_SEXE }}</td>
-                            <td>{{ $v->PAYS }}</td>
-                            @foreach (array_keys(__('victim.flags_short')) as $f)
-                                <td class="text-center">
-                                    @if ((int) $v->{$f} === 1)
-                                        <i class="fas fa-check" title="{{ __('victim.flags.' . $f) }}{{ $f === 'VI_TRANSPORT' ? ' : ' . $v->D_NAME . ' / ' . $v->T_NAME : '' }}"></i>
-                                    @endif
-                                </td>
-                            @endforeach
-                            <td class="text-center">
-                                @if ((int) $v->CAV_ID > 0)
-                                    <i class="fas {{ (int) $v->CAV_REGULATED === 1 ? 'fa-check-circle text-success' : 'fa-exclamation-triangle text-warning' }}"></i>
-                                @endif
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        @endif
-    </x-ob-card>
+    @php
+        $dash = fn (?string $d) => $d ? \Carbon\Carbon::parse($d)->format('d/m H:i') : '';
+        $columns = [
+            ['key' => 'number', 'label' => __('victim.col_number'), 'sortField' => 'VI_NUMEROTATION', 'alwaysVisible' => true, 'cardShow' => true, 'type' => 'html',
+                'value' => fn ($v) => '<a href="' . e(route('victim.edit', $v->VI_ID)) . '" class="fw-semibold">V' . e($v->VI_NUMEROTATION) . '</a>'
+                    . ($v->IDENTIFICATION ? ' <i class="fas fa-hashtag text-muted" title="' . e($v->IDENTIFICATION) . '"></i>' : '')],
+            ['key' => 'place', 'label' => __('victim.col_place'), 'sortField' => 'place', 'cardShow' => true,
+                'value' => fn ($v) => (int) $v->CAV_ID > 0 ? $v->CAV_NAME : ($v->EL_TITLE ?: __('victim.on_intervention'))],
+            ['key' => 'in', 'label' => __('victim.col_in'), 'sortField' => 'CAV_ENTREE', 'value' => fn ($v) => $dash((int) $v->CAV_ID > 0 ? $v->CAV_ENTREE : $v->EL_DEBUT)],
+            ['key' => 'out', 'label' => __('victim.col_out'), 'sortField' => 'CAV_SORTIE', 'value' => fn ($v) => $dash((int) $v->CAV_ID > 0 ? $v->CAV_SORTIE : $v->EL_FIN)],
+            ['key' => 'identity', 'label' => __('victim.col_identity'), 'sortField' => 'VI_NOM', 'cardShow' => true,
+                'value' => fn ($v) => trim(mb_strtoupper((string) $v->VI_NOM) . ' ' . ucfirst((string) $v->VI_PRENOM))],
+            ['key' => 'age', 'label' => __('victim.col_age'), 'sortField' => 'VI_AGE', 'value' => fn ($v) => $v->VI_AGE],
+            ['key' => 'sex', 'label' => __('victim.col_sex'), 'value' => fn ($v) => $v->VI_SEXE],
+            ['key' => 'country', 'label' => __('victim.col_country'), 'value' => fn ($v) => $v->PAYS],
+        ];
+        foreach (__('victim.flags_short') as $f => $short) {
+            $columns[] = ['key' => strtolower($f), 'label' => $short, 'sortField' => $f, 'type' => 'html',
+                'value' => fn ($v) => (int) $v->{$f} === 1
+                    ? '<i class="fas fa-check" title="' . e(__('victim.flags.' . $f) . ($f === 'VI_TRANSPORT' ? ' : ' . $v->D_NAME . ' / ' . $v->T_NAME : '')) . '"></i><span class="visually-hidden">' . e(__('victim.flags.' . $f)) . '</span>'
+                    : ''];
+        }
+        $columns[] = ['key' => 'regulated', 'label' => __('victim.col_regulated'), 'sortField' => 'CAV_REGULATED', 'type' => 'html',
+            'value' => fn ($v) => (int) $v->CAV_ID > 0
+                ? ((int) $v->CAV_REGULATED === 1
+                    ? '<i class="fas fa-check-circle text-success" aria-hidden="true"></i><span class="visually-hidden">' . e(__('victim.col_regulated')) . '</span>'
+                    : '<i class="fas fa-exclamation-triangle text-warning" aria-hidden="true"></i><span class="visually-hidden">' . e(__('victim.to_regulate')) . '</span>')
+                : ''];
+
+        $cavUrl = str_replace('__ID__', '{CAV_ID}', route('event.show', [$event->E_CODE, 'tab' => 'victims', 'modal' => 'edit-reception-centre', 'item' => '__ID__']));
+        $cavRows = $cavs->map(function ($c) use ($victims) {
+            $c->victim_count = $victims->where('CAV_ID', $c->CAV_ID)->count();
+
+            return $c;
+        });
+        $cavColumns = [
+            ['key' => 'name', 'label' => __('victim.cav_col_name'), 'alwaysVisible' => true, 'cardShow' => true, 'type' => 'html',
+                'value' => fn ($c) => '<i class="fas fa-hospital me-1 ' . ((int) $c->CAV_OUVERT === 1 ? 'text-success' : 'text-muted') . '" aria-hidden="true"></i>' . e($c->CAV_NAME)
+                    . ((int) $c->CAV_OUVERT === 0 ? ' <span class="ob-badge ob-badge-archive ms-1">' . e(__('victim.cav_closed')) . '</span>' : '')],
+            ['key' => 'victims', 'label' => __('victim.cav_col_victims'), 'cardShow' => true, 'type' => 'html',
+                'value' => fn ($c) => '<a href="' . e(route('event.show', [$event->E_CODE, 'tab' => 'victims', 'scope' => $c->CAV_ID])) . '">' . e(trans_choice('victim.cav_victims', $c->victim_count, ['count' => $c->victim_count])) . '</a>'],
+        ];
+        $interventionUrl = str_replace('__ID__', '{EL_ID}', route('event.show', [$event->E_CODE, 'tab' => 'victims', 'modal' => 'edit-intervention', 'item' => '__ID__']));
+        $interventionColumns = [
+            ['key' => 'title', 'label' => __('victim.intervention_col_title'), 'alwaysVisible' => true, 'cardShow' => true,
+                'value' => fn ($i) => $i->EL_TITLE ?: '#' . $i->EL_ID],
+            ['key' => 'start', 'label' => __('victim.intervention_col_start'), 'cardShow' => true,
+                'value' => fn ($i) => $dash($i->EL_DEBUT)],
+        ];
+    @endphp
+
+    <x-ob-commandbar table-id="victimTable" :total="$victims->count()" :total-label="__('victim.title')" :show-sel-count="false">
+        <x-ob-table :columns="$columns" :items="$victims" table-id="victimTable" storage-key="victimColsV1"
+            :current-order="$filters['order']" row-url-pattern="/operations/victims/{VI_ID}" :empty-text="__('victim.empty')"/>
+    </x-ob-commandbar>
 
     {{-- Centres --}}
-    <x-ob-card class="mt-3" :title="__('victim.cavs')" icon="hospital" body-class="p-0">
-        @if ($canManage)
-            <x-slot:actions>
-                <a href="{{ route('victim.cav.create', $event->E_CODE) }}" class="btn btn-sm btn-success"><i class="fas fa-plus me-1"></i>{{ __('victim.cav_new') }}</a>
-            </x-slot:actions>
-        @endif
-        <ul class="list-group list-group-flush" style="font-size:var(--font-size-sm);">
-            @forelse ($cavs as $c)
-                <li class="list-group-item d-flex justify-content-between">
-                    <span><i class="fas fa-hospital me-1 {{ (int) $c->CAV_OUVERT === 1 ? 'text-success' : 'text-muted' }}"></i>{{ $c->CAV_NAME }}
-                        @if ((int) $c->CAV_OUVERT === 0)<span class="ob-badge ob-badge-archive ms-1">{{ __('victim.cav_closed') }}</span>@endif
-                    </span>
-                    <span class="d-flex gap-2">
-                        <a href="{{ route('victim.index', [$event->E_CODE, 'scope' => $c->CAV_ID]) }}">{{ trans_choice('victim.cav_victims', $victims->where('CAV_ID', $c->CAV_ID)->count(), ['count' => $victims->where('CAV_ID', $c->CAV_ID)->count()]) }}</a>
-                        <a href="{{ route('victim.cav.edit', [$event->E_CODE, $c->CAV_ID]) }}" aria-label="{{ __('victim.cav_edit') }}"><i class="fas fa-edit"></i></a>
-                    </span>
-                </li>
-            @empty
-                <li class="list-group-item text-muted">{{ __('victim.empty') }}</li>
-            @endforelse
-        </ul>
-    </x-ob-card>
+    <section class="mt-3">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <h2 class="h6 mb-0"><i class="fas fa-hospital me-1" aria-hidden="true"></i>{{ __('victim.cavs') }}</h2>
+            @if ($canManage)
+                <a href="{{ route('event.show', [$event->E_CODE, 'tab' => 'victims', 'modal' => 'add-reception-centre']) }}" class="btn btn-sm btn-success ms-auto"><i class="fas fa-plus me-1"></i>{{ __('victim.cav_new') }}</a>
+            @endif
+        </div>
+        <x-ob-commandbar table-id="cavTable" :total="$cavRows->count()" :total-label="__('victim.cavs')" :show-sel-count="false">
+            <x-ob-table :columns="$cavColumns" :items="$cavRows" table-id="cavTable" storage-key="cavColsV1"
+                :row-url-pattern="$cavUrl" :empty-text="__('victim.empty')"/>
+        </x-ob-commandbar>
+    </section>
 
     {{-- Interventions --}}
-    <x-ob-card class="mt-3 mb-3" :title="__('victim.interventions')" icon="ambulance" body-class="p-0">
-        @if ($canManage)
-            <x-slot:actions>
-                <a href="{{ route('victim.intervention.create', $event->E_CODE) }}" class="btn btn-sm btn-success"><i class="fas fa-plus me-1"></i>{{ __('victim.intervention_new') }}</a>
-            </x-slot:actions>
-        @endif
-        <ul class="list-group list-group-flush" style="font-size:var(--font-size-sm);">
-            @forelse ($interventions as $i)
-                <li class="list-group-item d-flex justify-content-between">
-                    <a href="{{ route('victim.intervention.edit', [$event->E_CODE, $i->EL_ID]) }}">{{ $i->EL_TITLE ?: '#' . $i->EL_ID }}</a>
-                    <span class="text-muted">{{ \Carbon\Carbon::parse($i->EL_DEBUT)->format('d/m H:i') }}</span>
-                </li>
-            @empty
-                <li class="list-group-item text-muted">{{ __('victim.empty') }}</li>
-            @endforelse
-        </ul>
-    </x-ob-card>
+    <section class="mt-3 mb-3">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <h2 class="h6 mb-0"><i class="fas fa-ambulance me-1" aria-hidden="true"></i>{{ __('victim.interventions') }}</h2>
+            @if ($canManage)
+                <a href="{{ route('event.show', [$event->E_CODE, 'tab' => 'victims', 'modal' => 'add-intervention']) }}" class="btn btn-sm btn-success ms-auto"><i class="fas fa-plus me-1"></i>{{ __('victim.intervention_new') }}</a>
+            @endif
+        </div>
+        <x-ob-commandbar table-id="interventionTable" :total="$interventions->count()" :total-label="__('victim.interventions')" :show-sel-count="false">
+            <x-ob-table :columns="$interventionColumns" :items="$interventions" table-id="interventionTable" storage-key="interventionColsV1"
+                :row-url-pattern="$interventionUrl" :empty-text="__('victim.empty')"/>
+        </x-ob-commandbar>
+    </section>
 </div>
 
 @endsection

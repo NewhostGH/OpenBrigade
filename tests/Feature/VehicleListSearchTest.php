@@ -95,25 +95,25 @@ afterEach(function () {
 });
 
 test('the list shows the list search and every vehicle', function () {
-    $this->get('/vehicles')->assertOk()->assertViewIs('vehicle.index')
+    $this->get('/logistics/vehicles')->assertOk()->assertViewIs('vehicle.index')
         ->assertSee('data-ob-ls="vehicle"', false)
         ->assertSee('VSAV 1')->assertSee('VL 2')
         ->assertSee(__('vehicle.status_limited'));
 });
 
 test('criteria narrow the list', function () {
-    $this->get('/vehicles?'.http_build_query(['c' => [['f' => 'statut', 'o' => 'is', 'v' => 'PAN']]]))
+    $this->get('/logistics/vehicles?'.http_build_query(['c' => [['f' => 'statut', 'o' => 'is', 'v' => 'PAN']]]))
         ->assertOk()->assertSee('VL 2')->assertDontSee('VSAV 1');
-    $this->get('/vehicles?'.http_build_query(['c' => [['f' => 'modele', 'o' => 'contains', 'v' => 'mast']]]))
+    $this->get('/logistics/vehicles?'.http_build_query(['c' => [['f' => 'modele', 'o' => 'contains', 'v' => 'mast']]]))
         ->assertOk()->assertSee('VSAV 1')->assertDontSee('VL 2');
 });
 
 test('the sort header order is the list search sort', function () {
     // The sheet only: the key board above it hangs the same vehicles by state.
     $sheet = fn (string $url) => strstr($this->get($url)->assertOk()->getContent(), 'id="vehiculeTable"');
-    $html = $sheet('/vehicles?order=immat');
+    $html = $sheet('/logistics/vehicles?order=immat');
     expect(strpos($html, 'AA-111-AA'))->toBeLessThan(strpos($html, 'BB-222-BB'));
-    $html = $sheet('/vehicles?sort=immat&dir=desc');
+    $html = $sheet('/logistics/vehicles?sort=immat&dir=desc');
     expect(strpos($html, 'BB-222-BB'))->toBeLessThan(strpos($html, 'AA-111-AA'));
 });
 
@@ -132,7 +132,7 @@ test('the key board shows which keys are out: on a running activity, or taken by
     $scope->shouldReceive('allows')->andReturn(true); // the member sees the vehicles' section
 
     // Everything hangs on the board but the broken one (out of service); plates in the list.
-    $html = $this->get('/vehicles')->assertOk()->getContent();
+    $html = $this->get('/logistics/vehicles')->assertOk()->getContent();
     expect($rail($html, 'in'))->toContain('VSAV 1')->toContain('VTU 3')
         ->and(str_contains($html, 'data-rail="off"'))->toBeFalse()->and($html)->not->toContain('>VL 2<') // out of service: no key
         ->and($rail($html, 'out'))->not->toContain('data-key=')
@@ -142,19 +142,19 @@ test('the key board shows which keys are out: on a running activity, or taken by
     DB::table('evenement')->insert(['E_CODE' => 7, 'E_LIBELLE' => 'Poste de secours']);
     DB::table('evenement_horaire')->insert(['E_CODE' => 7, 'EH_ID' => 1, 'EH_DATE_DEBUT' => now()->toDateString(), 'EH_DATE_FIN' => now()->toDateString(), 'EH_DEBUT' => '00:00:00', 'EH_FIN' => '23:59:59']);
     DB::table('evenement_vehicule')->insert(['E_CODE' => 7, 'EH_ID' => 1, 'V_ID' => 1]);
-    $this->postJson('/vehicles/1/key', ['out' => false])->assertStatus(409);
+    $this->postJson('/logistics/vehicles/1/key', ['out' => false])->assertStatus(409);
 
     // Taking a key by hand, then hanging it back.
-    $this->postJson('/vehicles/3/key', ['out' => true])->assertOk();
-    $this->postJson('/vehicles/3/key', ['out' => true])->assertStatus(409); // already out
-    $this->postJson('/vehicles/2/key', ['out' => true])->assertStatus(409); // out of service
-    $out = $rail($this->get('/vehicles')->getContent(), 'out');
+    $this->postJson('/logistics/vehicles/3/key', ['out' => true])->assertOk();
+    $this->postJson('/logistics/vehicles/3/key', ['out' => true])->assertStatus(409); // already out
+    $this->postJson('/logistics/vehicles/2/key', ['out' => true])->assertStatus(409); // out of service
+    $out = $rail($this->get('/logistics/vehicles')->getContent(), 'out');
     expect($out)->toContain('VSAV 1')->toContain('Poste de secours')
         ->and($out)->toContain('VTU 3')->toContain('data-key-move="in"')
         ->and(DB::table('ob_vehicle_checkout')->whereNull('returned_at')->count())->toBe(1);
 
-    $this->postJson('/vehicles/3/key', ['out' => false])->assertOk();
-    expect($rail($this->get('/vehicles')->getContent(), 'in'))->toContain('VTU 3')
+    $this->postJson('/logistics/vehicles/3/key', ['out' => false])->assertOk();
+    expect($rail($this->get('/logistics/vehicles')->getContent(), 'in'))->toContain('VTU 3')
         ->and(DB::table('ob_vehicle_checkout')->whereNotNull('returned_at')->count())->toBe(1);
 });
 
@@ -175,9 +175,9 @@ test('a night shift that began yesterday still holds its vehicle, a finished one
 });
 
 test('the CSV export follows the search and the shown columns', function () {
-    $this->post(route('list-search.columns', 'vehicle'), ['order' => ['indicatif', 'modele'], 'show' => ['indicatif', 'modele'], 'back' => '/vehicles']);
+    $this->post(route('list-search.columns', 'vehicle'), ['order' => ['indicatif', 'modele'], 'show' => ['indicatif', 'modele'], 'back' => '/logistics/vehicles']);
 
-    $csv = $this->get('/vehicles/export/csv?'.http_build_query(['c' => [['f' => 'type', 'o' => 'is', 'v' => 'VL']]]))
+    $csv = $this->get('/logistics/vehicles/export/csv?'.http_build_query(['c' => [['f' => 'type', 'o' => 'is', 'v' => 'VL']]]))
         ->assertOk()->streamedContent();
 
     expect($csv)->toContain('Indicatif')->toContain('Modèle')->toContain('Duster');
@@ -186,15 +186,15 @@ test('the CSV export follows the search and the shown columns', function () {
 });
 
 test('criteria and « Colonnes » use the full field names, headers the short ones', function () {
-    $this->post(route('list-search.columns', 'vehicle'), ['order' => ['indicatif', 'pa'], 'show' => ['indicatif', 'pa'], 'back' => '/vehicles']);
+    $this->post(route('list-search.columns', 'vehicle'), ['order' => ['indicatif', 'pa'], 'show' => ['indicatif', 'pa'], 'back' => '/logistics/vehicles']);
 
-    $this->get('/vehicles')->assertOk()
+    $this->get('/logistics/vehicles')->assertOk()
         ->assertSee('Sonorisation (PA)')
         ->assertSee(__('vehicle.col_pa'));
 });
 
 test('a section criterion offers the family conditions', function () {
-    $this->get('/vehicles')->assertOk()->assertDontSee(__('list_search.op_under'));
+    $this->get('/logistics/vehicles')->assertOk()->assertDontSee(__('list_search.op_under'));
 });
 
 test('lines per page: the footer choice is remembered, the preference wins when set', function () {
@@ -206,12 +206,12 @@ test('lines per page: the footer choice is remembered, the preference wins when 
     });
     $selected = fn (int $n) => '<option value="'.$n.'" selected>';
 
-    $this->get('/vehicles')->assertOk()->assertSee($selected(25), false);
-    $this->get('/vehicles?perPage=100')->assertOk()->assertSee($selected(100), false);
-    $this->get('/vehicles')->assertOk()->assertSee($selected(100), false); // remembered
+    $this->get('/logistics/vehicles')->assertOk()->assertSee($selected(25), false);
+    $this->get('/logistics/vehicles?perPage=100')->assertOk()->assertSee($selected(100), false);
+    $this->get('/logistics/vehicles')->assertOk()->assertSee($selected(100), false); // remembered
 
     app(PreferenceService::class)->save(7, [PreferenceService::LIST_PER_PAGE => '200']);
-    $this->get('/vehicles')->assertOk()->assertSee($selected(200), false); // preference wins
+    $this->get('/logistics/vehicles')->assertOk()->assertSee($selected(200), false); // preference wins
 
     Schema::dropIfExists('personnel_preferences');
 });
@@ -219,18 +219,18 @@ test('lines per page: the footer choice is remembered, the preference wins when 
 test('mass actions: « Modifier » sets one field on the ticked rows, « Supprimer » removes them', function () {
     DB::table('evenement_vehicule')->insert(['E_CODE' => 9, 'V_ID' => 2]);
 
-    $this->get('/vehicles')->assertOk()->assertSee(__('components.bulk_edit'))->assertSee('name="ids[]"', false);
+    $this->get('/logistics/vehicles')->assertOk()->assertSee(__('components.bulk_edit'))->assertSee('name="ids[]"', false);
 
-    $this->post(route('list-search.bulk', 'vehicle'), ['bulk' => 'update', 'ids' => [1, 2], 'field' => 'statut', 'value' => ['statut' => 'PAN'], 'back' => '/vehicles'])
-        ->assertRedirect('/vehicles')->assertSessionHas('success');
+    $this->post(route('list-search.bulk', 'vehicle'), ['bulk' => 'update', 'ids' => [1, 2], 'field' => 'statut', 'value' => ['statut' => 'PAN'], 'back' => '/logistics/vehicles'])
+        ->assertRedirect('/logistics/vehicles')->assertSessionHas('success');
     expect(DB::table('vehicule')->pluck('VP_ID')->unique()->all())->toBe(['PAN']);
 
-    $this->post(route('list-search.bulk', 'vehicle'), ['bulk' => 'update', 'ids' => [1], 'field' => 'statut', 'value' => ['statut' => 'NOPE'], 'back' => '/vehicles'])
+    $this->post(route('list-search.bulk', 'vehicle'), ['bulk' => 'update', 'ids' => [1], 'field' => 'statut', 'value' => ['statut' => 'NOPE'], 'back' => '/logistics/vehicles'])
         ->assertSessionHasErrors('value');
-    $this->post(route('list-search.bulk', 'vehicle'), ['bulk' => 'update', 'ids' => [1], 'field' => 'immat', 'value' => ['immat' => 'X'], 'back' => '/vehicles'])
+    $this->post(route('list-search.bulk', 'vehicle'), ['bulk' => 'update', 'ids' => [1], 'field' => 'immat', 'value' => ['immat' => 'X'], 'back' => '/logistics/vehicles'])
         ->assertSessionHasErrors('field'); // not an editable field
 
-    $this->post(route('list-search.bulk', 'vehicle'), ['bulk' => 'delete', 'ids' => [2], 'back' => '/vehicles'])->assertRedirect('/vehicles');
+    $this->post(route('list-search.bulk', 'vehicle'), ['bulk' => 'delete', 'ids' => [2], 'back' => '/logistics/vehicles'])->assertRedirect('/logistics/vehicles');
     expect(DB::table('vehicule')->pluck('V_ID')->all())->toBe([1])
         ->and(DB::table('evenement_vehicule')->count())->toBe(0);
 

@@ -49,4 +49,73 @@
 .ob-plugins-pagination nav p {
     display: none;
 }
+
+/*
+ * Each plugin is a module in an equipment rack: a dark steel face, a screw at each end of the
+ * top edge, the power as a rocker switch that submits on change.
+ */
+.ob-plugin {
+    position:      relative;
+    border:        2px solid var(--ob-steel-edge);
+    border-radius: 3px;
+    background:    var(--ob-steel-front);
+    box-shadow:    inset 0 1px 0 var(--ob-highlight), 0 8px 12px -8px var(--ob-drop);
+    color:         var(--ob-steel-ink);
+}
+
+.ob-plugin .card-body,
+.ob-plugin .card-footer {
+    padding-inline: 1.5rem;
+    background:     transparent;
+    color:          inherit;
+}
+
+.ob-plugin .card-footer {
+    flex-wrap:  wrap;
+    border-top: 1px solid var(--ob-steel-edge);
+}
+
+.ob-plugin :where(h6, .text-muted) {
+    color: var(--ob-steel-ink);
+}
+
+.ob-plugin .text-muted {
+    opacity: .8;
+}
+
+.ob-plugin-screw {
+    position: absolute;
+    top:      .35rem;
+    left:     .35rem;
+    width:    .7rem;
+    height:   .7rem;
+    border:   1px solid var(--ob-steel-edge);
+    border-radius: 50%;
+    background:
+        linear-gradient(45deg, transparent 44%, var(--ob-steel-edge) 44% 56%, transparent 56%),
+        var(--ob-clip-metal);
+}
+
+.ob-plugin::after {
+    content:  "";
+    position: absolute;
+    top:      .35rem;
+    right:    .35rem;
+    width:    .7rem;
+    height:   .7rem;
+    border:   1px solid var(--ob-steel-edge);
+    border-radius: 50%;
+    background:
+        linear-gradient(-45deg, transparent 44%, var(--ob-steel-edge) 44% 56%, transparent 56%),
+        var(--ob-clip-metal);
+    pointer-events: none;
+}
+
+.ob-plugin-power {
+    margin: 0;
+}
+
+.ob-plugin .ob-rocker-text {
+    color: var(--ob-steel-ink);
+}
 }

@@ -80,6 +80,7 @@ beforeEach(function () {
     Schema::create('section', function ($t): void {
         $t->integer('S_ID')->primary();
         $t->integer('S_PARENT')->default(0);
+        $t->string('S_CODE')->nullable();
     });
     Schema::create('type_evenement', function ($t): void {
         $t->string('TE_CODE')->primary();
@@ -236,7 +237,7 @@ test('the PDF data carries the client, lines, totals with deposit and the paid d
     $chief = Mockery::mock(User::class)->makePartial();
     $chief->forceFill(['P_ID' => 7]);
     $chief->shouldReceive('hasPermissionInSection')->andReturn(false);
-    $request = Request::create('/events/100/billing/pdf-data', 'GET', ['doc' => 'acquittee']);
+    $request = Request::create('/operations/events/100/billing/pdf-data', 'GET', ['doc' => 'acquittee']);
     $request->setUserResolver(fn () => $chief);
 
     $data = app(EventBillingController::class)->pdfData($request, '100', app(PersonnelExportService::class))->getData(true);

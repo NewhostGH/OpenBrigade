@@ -64,17 +64,18 @@ class LegacyBridgeController extends Controller
      * Redirect a legacy page to its native route (#126). The id is taken from
      * the first legacy parameter present in $keys (query or form); without
      * one, $fallback (a route without parameters) is used, or $route itself
-     * when it takes none.
+     * when it takes none. $query is added to the record's URL (?tab=victims of an activity).
      *
      * @param  list<string>  $keys
+     * @param  array<string, string>  $query
      */
-    public static function to(string $route, array $keys = [], ?string $fallback = null): \Closure
+    public static function to(string $route, array $keys = [], ?string $fallback = null, array $query = []): \Closure
     {
-        return function (Request $request) use ($route, $keys, $fallback) {
+        return function (Request $request) use ($route, $keys, $fallback, $query) {
             foreach ($keys as $key) {
                 $value = $request->input($key);
                 if (is_scalar($value) && (int) $value > 0) {
-                    return redirect()->route($route, (int) $value);
+                    return redirect()->route($route, [(int) $value] + $query);
                 }
             }
 

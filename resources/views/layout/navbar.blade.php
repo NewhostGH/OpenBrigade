@@ -12,13 +12,13 @@
         : __('nav.all_my_roles');
     $multiSite = $features->isEnabled('multi_site');
 
-    // Quick add: one entry per creation page the user may open.
+    // Quick add: the « new » form (?modal=add) of each list the user may add to.
     $quickAdd = array_filter([
-        $user->hasPermission(1) ? ['personnel.create', 'user-plus', 'nav.add_personnel'] : null,
-        $user->hasPermission(15) ? ['event.create', 'calendar-plus', 'nav.add_event'] : null,
-        $user->hasPermission(17) && $features->isEnabled('vehicules') ? ['vehicle.create', 'truck', 'nav.add_vehicle'] : null,
-        $user->hasPermission(70) && $features->isEnabled('materiel') ? ['equipment.create', 'toolbox', 'nav.add_equipment'] : null,
-        $user->hasPermission(71) && $features->isEnabled('consommables') ? ['consumable.create', 'boxes', 'nav.add_consumable'] : null,
+        $user->hasPermission(1) ? ['personnel.index', 'user-plus', 'nav.add_personnel'] : null,
+        $user->hasPermission(15) ? ['event.index', 'calendar-plus', 'nav.add_event'] : null,
+        $user->hasPermission(17) && $features->isEnabled('vehicules') ? ['vehicle.index', 'truck', 'nav.add_vehicle'] : null,
+        $user->hasPermission(70) && $features->isEnabled('materiel') ? ['equipment.index', 'toolbox', 'nav.add_equipment'] : null,
+        $user->hasPermission(71) && $features->isEnabled('consommables') ? ['consumable.index', 'boxes', 'nav.add_consumable'] : null,
     ]);
 
     $chatUnread = 0;
@@ -86,7 +86,7 @@
                                        placeholder="{{ __('nav.section_search') }}" aria-label="{{ __('nav.section_search') }}">
                             @endif
                             <a class="ob-pick {{ $ctxActiveSection === null ? 'active' : '' }}" href="{{ route('context.section', ['s' => 'all']) }}"
-                               data-ctx="section" data-label="{{ __('nav.all_my_sections') }}">
+                               data-ctx="section" data-ob-post data-label="{{ __('nav.all_my_sections') }}">
                                 <i class="fas fa-layer-group fa-fw" aria-hidden="true"></i>
                                 <span>{{ __('nav.all_my_sections') }}<small>{{ __('nav.all_my_sections_sub') }}</small></span>
                                 <i class="fas fa-check ob-check" aria-hidden="true"></i>
@@ -98,7 +98,7 @@
                                     $isRoot = (int) ($s->S_PARENT ?? 0) === 0;
                                 @endphp
                                 <a class="ob-pick {{ (int) $s->S_ID === (int) $ctxActiveSection ? 'active' : '' }}" style="--lvl: {{ min($depth, 4) }}"
-                                   href="{{ route('context.section', ['s' => $s->S_ID]) }}" data-ctx="section" data-label="{{ $s->S_DESCRIPTION }} {{ $s->S_CODE }}">
+                                   href="{{ route('context.section', ['s' => $s->S_ID]) }}" data-ctx="section" data-ob-post data-label="{{ $s->S_DESCRIPTION }} {{ $s->S_CODE }}">
                                     <i class="fas fa-{{ $isOrgRoot ? 'sitemap' : 'building' }} fa-fw" aria-hidden="true"></i>
                                     <span>{{ $s->S_DESCRIPTION }}<small>{{ $isOrgRoot ? __('nav.section_badge_org') : ($isRoot ? __('nav.section_badge_site') : $s->S_CODE) }}</small></span>
                                     <i class="fas fa-check ob-check" aria-hidden="true"></i>
@@ -110,13 +110,13 @@
                     @endif
                     <div class="ob-ctx-col" data-col="role">
                         <div class="ob-menu-head"><i class="fas fa-user-tie me-1" aria-hidden="true"></i> {{ __('nav.act_as') }}</div>
-                        <a class="ob-pick {{ $ctxActiveRole ? '' : 'active' }}" href="{{ route('context.role', ['r' => 'all']) }}" data-ctx="role">
+                        <a class="ob-pick {{ $ctxActiveRole ? '' : 'active' }}" href="{{ route('context.role', ['r' => 'all']) }}" data-ctx="role" data-ob-post>
                             <i class="fas fa-users fa-fw" aria-hidden="true"></i>
                             <span>{{ __('nav.all_my_roles') }}<small>{{ __('nav.all_my_roles_sub') }}</small></span>
                             <i class="fas fa-check ob-check" aria-hidden="true"></i>
                         </a>
                         @foreach ($ctxRoles as $r)
-                            <a class="ob-pick {{ (int) $r->id === (int) $ctxActiveRole ? 'active' : '' }}" href="{{ route('context.role', ['r' => $r->id]) }}" data-ctx="role">
+                            <a class="ob-pick {{ (int) $r->id === (int) $ctxActiveRole ? 'active' : '' }}" href="{{ route('context.role', ['r' => $r->id]) }}" data-ctx="role" data-ob-post>
                                 <i class="fas fa-user-tie fa-fw" aria-hidden="true"></i>
                                 <span>{{ $r->name }}@if (! empty($r->inherited))<small>{{ __('nav.role_inherited') }}</small>@endif</span>
                                 <i class="fas fa-check ob-check" aria-hidden="true"></i>
@@ -145,7 +145,7 @@
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li><h6 class="dropdown-header">{{ __('nav.quick_add') }}</h6></li>
                             @foreach ($quickAdd as [$route, $icon, $label])
-                                <li><a class="dropdown-item" href="{{ route($route) }}"><i class="fas fa-{{ $icon }} fa-fw me-1" aria-hidden="true"></i> {{ __($label) }}</a></li>
+                                <li><a class="dropdown-item" href="{{ route($route, ['modal' => 'add']) }}"><i class="fas fa-{{ $icon }} fa-fw me-1" aria-hidden="true"></i> {{ __($label) }}</a></li>
                             @endforeach
                         </ul>
                     </div>
@@ -164,7 +164,6 @@
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end ob-user-menu">
                         <li><a class="dropdown-item" href="{{ route('personnel.show', $user->P_ID) }}"><i class="fas fa-user fa-fw me-1" aria-hidden="true"></i> {{ __('nav.my_profile') }}</a></li>
-                        <li><a class="dropdown-item" href="{{ route('my-permissions') }}"><i class="fas fa-id-card fa-fw me-1" aria-hidden="true"></i> {{ __('nav.my_rights') }}</a></li>
                         <li><a class="dropdown-item" href="{{ route('personnel.preferences', $user->P_ID) }}"><i class="fas fa-sliders-h fa-fw me-1" aria-hidden="true"></i> {{ __('nav.my_preferences') }}</a></li>
                         @if ($user->P_SECTION && $user->hasPermission(52))
                             <li><a class="dropdown-item" href="{{ route('organization.sections.show', $user->P_SECTION) }}"><i class="fas fa-sitemap fa-fw me-1" aria-hidden="true"></i> {{ __('nav.my_section') }}</a></li>

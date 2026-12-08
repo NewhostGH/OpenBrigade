@@ -531,29 +531,29 @@
     }
 
     /* Participants: ruled sheet on a clipboard, metal clip on top. */
-    .ob-desk-doc-inscrits {
+    .ob-desk-doc-participants {
         padding: 2.4em 0.7em 0.7em;
         border-radius: 0.6em;
         background: var(--ob-desk-clipboard);
     }
 
-    .ob-desk-doc-inscrits .ob-desk-doc-title,
-    .ob-desk-doc-inscrits .ob-desk-doc-face {
+    .ob-desk-doc-participants .ob-desk-doc-title,
+    .ob-desk-doc-participants .ob-desk-doc-face {
         margin: 0;
         padding: 0.5em 0.8em;
         background: var(--ob-desk-paper);
     }
 
-    .ob-desk-doc-inscrits .ob-desk-doc-title {
+    .ob-desk-doc-participants .ob-desk-doc-title {
         padding-inline-end: 2em;
     }
 
-    .ob-desk-doc-inscrits .ob-desk-doc-face {
+    .ob-desk-doc-participants .ob-desk-doc-face {
         padding-top: 0;
         box-shadow: 0 2px 2px rgb(0 0 0 / 25%);
     }
 
-    .ob-desk-doc-inscrits::before {
+    .ob-desk-doc-participants::before {
         content: "";
         position: absolute;
         inset-block-start: 0.5em;
@@ -567,27 +567,27 @@
         transform: translateX(-50%);
     }
 
-    .ob-desk-doc-inscrits .ob-desk-fold {
+    .ob-desk-doc-participants .ob-desk-fold {
         inset-block-start: 2.9em;
         color: var(--ob-desk-paper-ink);
     }
 
     /* Équipage: magnetic whiteboard in its aluminium frame. */
-    .ob-desk-doc-equipage {
+    .ob-desk-doc-crews {
         border: 0.55em solid transparent;
         border-radius: 4px;
         background: linear-gradient(var(--ob-board-cell), var(--ob-board-cell)) padding-box, var(--ob-board-frame) border-box;
     }
 
     /* SITAC: the map, pinned at the corners, cartouche bottom right. */
-    .ob-desk-doc-sitac {
+    .ob-desk-doc-tactical-map {
         padding: 0.6em;
         background: var(--ob-desk-map);
     }
 
     /* The title stays in the flow (a positioned title would trap the
        click area of its button), as the map's top band. */
-    .ob-desk-doc-sitac .ob-desk-doc-title {
+    .ob-desk-doc-tactical-map .ob-desk-doc-title {
         margin: 0 0 0.4em;
         padding: 0.2em 0.6em;
         border: 1.5px solid var(--ob-desk-paper-ink);
@@ -595,7 +595,7 @@
         width: fit-content;
     }
 
-    .ob-desk-doc-sitac .ob-desk-doc-face {
+    .ob-desk-doc-tactical-map .ob-desk-doc-face {
         position: relative;
         border: 1px solid var(--ob-desk-map-grid);
         background:
@@ -603,8 +603,8 @@
             repeating-linear-gradient(90deg, transparent 0 2.4em, var(--ob-desk-map-grid) 2.4em calc(2.4em + 1px));
     }
 
-    .ob-desk-doc-sitac::before,
-    .ob-desk-doc-sitac::after {
+    .ob-desk-doc-tactical-map::before,
+    .ob-desk-doc-tactical-map::after {
         content: "";
         position: absolute;
         inset-block-start: -0.3em;
@@ -616,8 +616,8 @@
         box-shadow: 2px 3px 3px rgb(0 0 0 / 45%);
     }
 
-    .ob-desk-doc-sitac::before { inset-inline-start: -0.3em; }
-    .ob-desk-doc-sitac::after { inset-inline-end: -0.3em; }
+    .ob-desk-doc-tactical-map::before { inset-inline-start: -0.3em; }
+    .ob-desk-doc-tactical-map::after { inset-inline-end: -0.3em; }
 
     /* Main courante: open logbook, cloth spine, ruled paper. */
     .ob-desk-doc-log {
@@ -629,24 +629,24 @@
     }
 
     /* Victimes: a bundle of triage tags on a card. */
-    .ob-desk-doc-victimes {
+    .ob-desk-doc-victims {
         background: var(--ob-grain), var(--ob-manila);
         color: var(--ob-manila-ink);
     }
 
     /* Remplacement: carbon-copy form, pink copy under it. */
-    .ob-desk-doc-remplacement {
+    .ob-desk-doc-replacements {
         box-shadow: 0.35em 0.35em 0 var(--ob-pink-soft), 0 1.2em 1.4em -0.8em rgb(0 0 0 / 55%);
     }
 
     /* Moyens: manila folder, its tab, plates and labels inside. */
-    .ob-desk-doc-moyens {
+    .ob-desk-doc-resources {
         border-radius: 0 4px 4px;
         background: var(--ob-grain), var(--ob-manila);
         color: var(--ob-manila-ink);
     }
 
-    .ob-desk-doc-moyens::before {
+    .ob-desk-doc-resources::before {
         content: "";
         position: absolute;
         inset-block-start: -1.3em;
@@ -658,11 +658,11 @@
     }
 
     /* Facturation: invoice on a spike. */
-    .ob-desk-doc-facturation {
+    .ob-desk-doc-billing {
         padding-top: 1.9em;
     }
 
-    .ob-desk-doc-facturation::before {
+    .ob-desk-doc-billing::before {
         content: "";
         position: absolute;
         inset-block-start: 0.6em;
@@ -675,7 +675,7 @@
     }
 
     /* Renforts: telex printout, tractor-feed holes down both edges. */
-    .ob-desk-doc-renforts {
+    .ob-desk-doc-reinforcements {
         padding-inline: 1.7em;
         background:
             radial-gradient(circle, var(--ob-desk-wood-edge) 0 0.2em, transparent 0.24em) 0.4em 0 / 0.6em 0.9em repeat-y,
@@ -684,13 +684,13 @@
             var(--ob-desk-paper);
     }
 
-    .ob-desk-doc-renforts .ob-desk-doc-title {
+    .ob-desk-doc-reinforcements .ob-desk-doc-title {
         font-family: var(--ob-typewriter-font);
         text-transform: uppercase;
     }
 
     /* Bilan: tally sheet on graph paper. */
-    .ob-desk-doc-bilan {
+    .ob-desk-doc-summary {
         background:
             repeating-linear-gradient(0deg, transparent 0 0.7em, var(--ob-desk-graph) 0.7em calc(0.7em + 1px)),
             repeating-linear-gradient(90deg, transparent 0 0.7em, var(--ob-desk-graph) 0.7em calc(0.7em + 1px)),
@@ -835,7 +835,7 @@
         background-attachment: local;
     }
 
-    .ob-desk-pane-inscrits {
+    .ob-desk-pane-participants {
         border: 1rem solid transparent;
         border-top-width: 3.2rem;
         border-radius: 14px;
@@ -845,7 +845,7 @@
             var(--ob-desk-clipboard) border-box;
     }
 
-    .ob-desk-pane-equipage {
+    .ob-desk-pane-crews {
         --pane-paper: var(--ob-board-cell);
 
         border: 0.9rem solid transparent;
@@ -860,8 +860,8 @@
             var(--ob-leather-green) border-box;
     }
 
-    .ob-desk-pane-moyens,
-    .ob-desk-pane-victimes {
+    .ob-desk-pane-resources,
+    .ob-desk-pane-victims {
         --pane-paper: var(--ob-manila);
 
         background: var(--ob-grain), var(--ob-manila);
@@ -869,7 +869,7 @@
         color: var(--ob-manila-ink);
     }
 
-    .ob-desk-pane-renforts {
+    .ob-desk-pane-reinforcements {
         padding-inline: 2.4rem;
         background:
             radial-gradient(circle, var(--ob-desk-wood-edge) 0 0.3rem, transparent 0.34rem) 0.7rem 0 / 0.9rem 1.3rem repeat-y,
@@ -878,7 +878,7 @@
         background-attachment: local;
     }
 
-    .ob-desk-pane-bilan {
+    .ob-desk-pane-summary {
         background:
             repeating-linear-gradient(0deg, transparent 0 1rem, var(--ob-desk-graph) 1rem calc(1rem + 1px)),
             repeating-linear-gradient(90deg, transparent 0 1rem, var(--ob-desk-graph) 1rem calc(1rem + 1px)),
@@ -907,14 +907,14 @@
             var(--ob-wood-interior) border-box;
     }
 
-    .ob-desk-pane-sitac {
+    .ob-desk-pane-tactical-map {
         --pane-paper: var(--ob-desk-map);
 
         border: 0.7rem solid var(--ob-desk-map);
         background: var(--ob-desk-map);
     }
 
-    .ob-desk-pane-remplacement {
+    .ob-desk-pane-replacements {
         box-shadow: 0.6rem 0.6rem 0 var(--ob-pink-soft), 0 24px 40px -18px rgb(0 0 0 / 70%);
     }
 
@@ -966,6 +966,48 @@
         outline: none;
     }
 
+    /* Controls in the title bar (SITAC: map base, full screen). */
+    .ob-desk-pane-tools {
+        display: flex;
+        flex: 1;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.4rem;
+    }
+
+    .ob-tacmap-remote {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .ob-tacmap-remote .ob-tacmap-base[aria-checked="true"] {
+        background: var(--ob-steel-interior);
+        box-shadow: inset 0 2px 4px var(--ob-drop);
+    }
+
+    button.ob-tacmap-base[role="radio"] {
+        border: 0;
+        background: none;
+    }
+
+    /* Full screen: the SITAC window takes the screen, the frame below its title bar. */
+    .ob-desk-pane-full {
+        padding: 0.6rem;
+        background: var(--ob-desk-paper);
+    }
+
+    .ob-desk-pane-full > .ob-desk-frame {
+        height: calc(100vh - 4rem);
+    }
+
+    /* In full screen there is no desk to go back to: Esc leaves full screen. */
+    .ob-desk-pane-full .ob-desk-back {
+        display: none;
+    }
+
     .ob-desk-back {
         padding: 0.25rem 0.6rem;
         border: 1px solid currentcolor;
@@ -1011,21 +1053,21 @@
             --tilt: -3.5deg;
         }
 
-        .ob-desk-doc-inscrits {
+        .ob-desk-doc-participants {
             --x: 4%;
             --y: 34%;
             --w: 19%;
             --tilt: 4deg;
         }
 
-        .ob-desk-doc-equipage {
+        .ob-desk-doc-crews {
             --x: 2%;
             --y: 68%;
             --w: 21%;
             --tilt: -2deg;
         }
 
-        .ob-desk-doc-sitac {
+        .ob-desk-doc-tactical-map {
             --x: 27%;
             --y: 4%;
             --w: 40%;
@@ -1039,42 +1081,42 @@
             --tilt: -4deg;
         }
 
-        .ob-desk-doc-victimes {
+        .ob-desk-doc-victims {
             --x: 52%;
             --y: 62%;
             --w: 15%;
             --tilt: 5deg;
         }
 
-        .ob-desk-doc-remplacement {
+        .ob-desk-doc-replacements {
             --x: 52%;
             --y: 76%;
             --w: 15%;
             --tilt: -3deg;
         }
 
-        .ob-desk-doc-moyens {
+        .ob-desk-doc-resources {
             --x: 70%;
             --y: 6%;
             --w: 16%;
             --tilt: 3deg;
         }
 
-        .ob-desk-doc-facturation {
+        .ob-desk-doc-billing {
             --x: 87%;
             --y: 6%;
             --w: 11.5%;
             --tilt: -5deg;
         }
 
-        .ob-desk-doc-renforts {
+        .ob-desk-doc-reinforcements {
             --x: 71%;
             --y: 34%;
             --w: 16%;
             --tilt: -4.5deg;
         }
 
-        .ob-desk-doc-bilan {
+        .ob-desk-doc-summary {
             --x: 87%;
             --y: 34%;
             --w: 12%;
@@ -1259,6 +1301,29 @@
 
         .ob-desk-folded .ob-desk-doc-face {
             display: block;
+        }
+
+        /* S35: on a phone the SITAC window is the map alone, full screen, no title bar
+           (the map's back arrow puts it back on the desk). */
+        .ob-desk-pane-tactical-map {
+            position: fixed;
+            inset: 0;
+            z-index: 1060;
+            height: 100dvh;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .ob-desk-pane-tactical-map > .ob-desk-pane-head {
+            display: none;
+        }
+
+        .ob-desk-pane-tactical-map > .ob-desk-frame {
+            height: 100dvh;
+            min-height: 0;
+            flex: 1 1 auto;
         }
     }
 }

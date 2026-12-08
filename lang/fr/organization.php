@@ -25,7 +25,6 @@ return [
     'bc_new' => 'Nouvelle',
 
     // ── index.blade.php ───────────────────────────────────────────────────
-    'manage_sections' => 'Gérer les sections',
     'new_section' => 'Nouvelle section',
     'expand_all' => 'Tout déplier',
     'collapse_all' => 'Tout replier',
@@ -35,6 +34,8 @@ return [
     // ── map.blade.php ─────────────────────────────────────────────────────
     'no_geolocated' => 'Aucune section géolocalisée. Les sections sont placées au barycentre des positions GPS de leurs membres (renseignées depuis la fiche de chaque membre).',
     'geolocated_members' => ':count membre géolocalisé|:count membres géolocalisés',
+    'sections_on_map' => ':count section sur la carte|:count sections sur la carte',
+    'outside_count' => ':count section sans position|:count sections sans position',
     'geolocated_count' => ':count section géolocalisée|:count sections géolocalisées',
 
     // ── sections.blade.php ────────────────────────────────────────────────

@@ -29,15 +29,19 @@ class ChatController extends Controller
 
     public function index(Request $request): View
     {
-        return view('chat.index', ['canDelete' => $request->user()->hasPermission(14)]);
+        return view('chat.index', [
+            'canDelete' => $request->user()->hasPermission(14),
+            'rooms' => $this->chat->rooms($request->user()),
+        ]);
     }
 
     /** Poll: messages after ?after=, who is on the page; marks them read. */
     public function messages(Request $request): JsonResponse
     {
-        $messages = $this->chat->messages($request->user(), max(0, (int) $request->integer('after')));
+        $room = (string) $request->string('room', 'all');
+        $messages = $this->chat->messages($request->user(), max(0, (int) $request->integer('after')), $room);
         if ($messages !== []) {
-            $this->chat->markRead($request->user(), (int) end($messages)['id']);
+            $this->chat->markRead($request->user(), (int) end($messages)['id'], $room);
         }
 
         return response()->json(['messages' => $messages, 'online' => $this->chat->presence($request->user())]);
@@ -45,9 +49,21 @@ class ChatController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $text = (string) $request->validate(['text' => ['required', 'string', 'max:500']])['text'];
+        $data = $request->validate(['text' => ['required', 'string', 'max:'.ChatService::MAX], 'room' => ['nullable', 'string', 'max:20']]);
 
-        return response()->json(['id' => $this->chat->post($request->user(), $text)]);
+        return response()->json(['id' => $this->chat->post($request->user(), (string) $data['text'], (string) ($data['room'] ?? 'all'))]);
+    }
+
+    /** The summary: rooms with unread counts. */
+    public function rooms(Request $request): JsonResponse
+    {
+        return response()->json($this->chat->rooms($request->user()));
+    }
+
+    /** Who or which section to write to. */
+    public function search(Request $request): JsonResponse
+    {
+        return response()->json(['results' => $this->chat->search($request->user(), (string) $request->string('q'))]);
     }
 
     public function destroy(Request $request, int $id): JsonResponse

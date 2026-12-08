@@ -12,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
@@ -286,7 +287,7 @@ class PermissionController extends Controller
             ->with('success', "« {$v['name']} » créé.");
     }
 
-    public function groupUpdate(Request $request, int $gpId): RedirectResponse
+    public function groupUpdate(Request $request, int $groupId): RedirectResponse
     {
         $v = $request->validate([
             'name' => ['required', 'string', 'max:60'],
@@ -294,7 +295,7 @@ class PermissionController extends Controller
             'ordering' => ['required', 'integer', 'min:0', 'max:99'],
         ]);
 
-        $group = ObGroup::find($gpId);
+        $group = ObGroup::find($groupId);
         abort_if($group === null, 404);
         if ($group->isProtected()) {
             return redirect()->route('admin.permissions')->with('error', 'Group système protégé.');
@@ -306,22 +307,22 @@ class PermissionController extends Controller
         return redirect()->route('admin.permissions', ['tab' => $tab])->with('success', 'Mis à jour.');
     }
 
-    public function groupDestroy(int $gpId): RedirectResponse
+    public function groupDestroy(int $groupId): RedirectResponse
     {
-        $group = ObGroup::find($gpId);
+        $group = ObGroup::find($groupId);
         abort_if($group === null, 404);
         if ($group->isProtected()) {
             return redirect()->route('admin.permissions')->with('error', 'Group système protégé.');
         }
 
-        $inUse = DB::table('ob_personnel_group')->where('group_id', $gpId)->exists()
-            || DB::table('ob_user_assignment')->where('group_id', $gpId)->exists();
+        $inUse = DB::table('ob_personnel_group')->where('group_id', $groupId)->exists()
+            || DB::table('ob_user_assignment')->where('group_id', $groupId)->exists();
         if ($inUse) {
             return redirect()->route('admin.permissions')
                 ->with('error', 'Affecté à du personnel : suppression impossible.');
         }
 
-        DB::table('ob_group_permission')->where('group_id', $gpId)->delete();
+        DB::table('ob_group_permission')->where('group_id', $groupId)->delete();
         $tab = $group->kind === ObGroup::KIND_ROLE ? 'roles' : 'groups';
         $group->delete();
 
@@ -329,9 +330,9 @@ class PermissionController extends Controller
     }
 
     /** Export members of a group/role as XLS or CSV. */
-    public function exportGroup(Request $request, int $gpId): mixed
+    public function exportGroup(Request $request, int $groupId): mixed
     {
-        $group = ObGroup::findOrFail($gpId);
+        $group = ObGroup::findOrFail($groupId);
         $format = $request->string('format', 'xlsx')->toString();
         $sectionRaw = $request->input('section');
         $sectionId = ($sectionRaw !== null && $sectionRaw !== '') ? (int) $sectionRaw : null;
@@ -340,7 +341,7 @@ class PermissionController extends Controller
             $query = DB::table('ob_user_assignment as ua')
                 ->join('pompier as p', 'p.P_ID', '=', 'ua.person_id')
                 ->join('section as s', 's.S_ID', '=', 'p.P_SECTION')
-                ->where('ua.group_id', $gpId);
+                ->where('ua.group_id', $groupId);
             if ($sectionId !== null) {
                 $query->where('ua.section_id', $sectionId);
             }
@@ -353,7 +354,7 @@ class PermissionController extends Controller
             $query = DB::table('ob_personnel_group as pg')
                 ->join('pompier as p', 'p.P_ID', '=', 'pg.person_id')
                 ->join('section as s', 's.S_ID', '=', 'p.P_SECTION')
-                ->where('pg.group_id', $gpId)
+                ->where('pg.group_id', $groupId)
                 ->select(
                     'p.P_NOM', 'p.P_PRENOM', 'p.P_STATUT', 'p.P_EMAIL', 'p.P_PHONE',
                     's.S_CODE', 's.S_DESCRIPTION',
@@ -365,8 +366,8 @@ class PermissionController extends Controller
         $members = $query->get();
 
         $columns = [
-            ['Nom',     fn ($r) => strtoupper($r->P_NOM ?? '')],
-            ['Prénom',  fn ($r) => ucfirst(mb_strtolower($r->P_PRENOM ?? ''))],
+            ['Nom',     fn ($r) => mb_strtoupper($r->P_NOM ?? '')],
+            ['Prénom',  fn ($r) => Str::ucfirst(mb_strtolower($r->P_PRENOM ?? ''))],
             ['Statut',  fn ($r) => $r->P_STATUT ?? ''],
             ['Email',   fn ($r) => $r->P_EMAIL ?? ''],
             ['Téléphone', fn ($r) => $r->P_PHONE ?? ''],

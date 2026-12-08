@@ -1,93 +1,70 @@
-<div class="ob-dash-stats">
-
-    {{-- My participations --}}
-    <a class="ob-dash-stat-tile" href="{{ route('personnel.show', $stats['pid']) }}">
-        <div class="ob-dash-stat-tile-header">
-            <div class="ob-dash-stat-tile-icon ob-dash-stat-icon-blue">
-                <i class="fas fa-user"></i>
-            </div>
-            <div>
-                <div class="ob-dash-stat-tile-title">{{ __('dashboard.stats.participations_title') }}</div>
-                <div class="ob-dash-stat-tile-subtitle">{{ $stats['year'] }}</div>
-            </div>
-        </div>
-        <div class="ob-dash-stat-tile-numbers">
-            <div class="ob-dash-stat-number-item">
-                <span class="ob-dash-stat-number-label">{{ __('dashboard.stats.total') }}</span>
-                <span class="ob-dash-stat-number-value">{{ $stats['partiDone'] }}</span>
-            </div>
-            <div class="ob-dash-stat-number-item">
-                <span class="ob-dash-stat-number-label">{{ __('dashboard.stats.upcoming') }}</span>
-                <span class="ob-dash-stat-number-value">{{ $stats['partiIncoming'] }}</span>
-            </div>
-        </div>
-    </a>
-
-    {{-- Section activities --}}
-    <a class="ob-dash-stat-tile" href="{{ route('event.index') }}">
-        <div class="ob-dash-stat-tile-header">
-            <div class="ob-dash-stat-tile-icon ob-dash-stat-icon-green">
-                <i class="fas fa-calendar-alt"></i>
-            </div>
-            <div>
-                <div class="ob-dash-stat-tile-title">{{ __('dashboard.stats.activities_title') }}</div>
-                <div class="ob-dash-stat-tile-subtitle">{{ $stats['sectionName'] }}</div>
-            </div>
-        </div>
-        <div class="ob-dash-stat-tile-numbers">
-            <div class="ob-dash-stat-number-item">
-                <span class="ob-dash-stat-number-label">{{ __('dashboard.stats.this_month') }}</span>
-                <span class="ob-dash-stat-number-value">{{ $stats['actMonth'] }}</span>
-            </div>
-            <div class="ob-dash-stat-number-item">
-                <span class="ob-dash-stat-number-label">{{ __('dashboard.stats.quarter') }}</span>
-                <span class="ob-dash-stat-number-value">{{ $stats['actQuarter'] }}</span>
-            </div>
-        </div>
-    </a>
-
-    {{-- New members --}}
-    <a class="ob-dash-stat-tile" href="{{ route('personnel.index') }}">
-        <div class="ob-dash-stat-tile-header">
-            <div class="ob-dash-stat-tile-icon ob-dash-stat-icon-orange">
-                <i class="fas fa-user-plus"></i>
-            </div>
-            <div>
-                <div class="ob-dash-stat-tile-title">{{ __('dashboard.stats.new_members_title') }}</div>
-                <div class="ob-dash-stat-tile-subtitle">{{ $stats['sectionName'] }}</div>
-            </div>
-        </div>
-        <div class="ob-dash-stat-tile-numbers">
-            <div class="ob-dash-stat-number-item">
-                <span class="ob-dash-stat-number-label">{{ __('dashboard.stats.this_month') }}</span>
-                <span class="ob-dash-stat-number-value">{{ $stats['newMonth'] }}</span>
-            </div>
-            <div class="ob-dash-stat-number-item">
-                <span class="ob-dash-stat-number-label">{{ __('dashboard.stats.quarter') }}</span>
-                <span class="ob-dash-stat-number-value">{{ $stats['newQuarter'] }}</span>
-            </div>
-        </div>
-    </a>
-
-    {{-- Total alerts --}}
-    <div class="ob-dash-stat-tile">
-        <div class="ob-dash-stat-tile-header">
-            <div class="ob-dash-stat-tile-icon ob-dash-stat-icon-red">
-                <i class="fas fa-bell"></i>
-            </div>
-            <div>
-                <div class="ob-dash-stat-tile-title">{{ __('dashboard.stats.tasks_title') }}</div>
-                <div class="ob-dash-stat-tile-subtitle">{{ __('dashboard.stats.my_alarms') }}</div>
-            </div>
-        </div>
-        <div class="ob-dash-stat-tile-numbers">
-            <div class="ob-dash-stat-number-item">
-                <span class="ob-dash-stat-number-label">{{ __('dashboard.stats.total') }}</span>
-                <span class="ob-dash-stat-number-value {{ $stats['alerts'] > 0 ? 'text-danger' : '' }}">
-                    {{ $stats['alerts'] }}
+@php
+    $fmt = fn (float $h): string => rtrim(rtrim(number_format($h, 1, ',', ' '), '0'), ',');
+    $pastParti = max(0, $stats['partiDone'] - $stats['partiIncoming']);
+    $tiles = [
+        [
+            'href' => route('personnel.show', $stats['pid']),
+            'icon' => 'user-check',
+            'title' => __('dashboard.stats.participations_title'),
+            'sub' => (string) $stats['year'],
+            'value' => $stats['partiDone'],
+            'ring' => $stats['partiDone'] > 0 ? round($pastParti / $stats['partiDone'] * 100) : 0,
+            'tone' => 'ink',
+            'legend' => [[__('dashboard.stats.done'), $pastParti], [__('dashboard.stats.upcoming'), $stats['partiIncoming']]],
+        ],
+        [
+            'href' => route('event.index'),
+            'icon' => 'calendar-alt',
+            'title' => __('dashboard.stats.activities_title'),
+            'sub' => $stats['sectionName'],
+            'value' => $stats['actMonth'],
+            'ring' => $stats['actQuarter'] > 0 ? round($stats['actMonth'] / $stats['actQuarter'] * 100) : 0,
+            'tone' => 'ok',
+            'legend' => [[__('dashboard.stats.this_month'), $stats['actMonth']], [__('dashboard.stats.quarter'), $stats['actQuarter']]],
+        ],
+        [
+            'href' => route('personnel.index'),
+            'icon' => 'user-plus',
+            'title' => __('dashboard.stats.new_members_title'),
+            'sub' => $stats['sectionName'],
+            'value' => $stats['newMonth'],
+            'ring' => $stats['newQuarter'] > 0 ? round($stats['newMonth'] / $stats['newQuarter'] * 100) : 0,
+            'tone' => 'ink',
+            'legend' => [[__('dashboard.stats.this_month'), $stats['newMonth']], [__('dashboard.stats.quarter'), $stats['newQuarter']]],
+        ],
+        [
+            'href' => route('personnel.show', $stats['pid']),
+            'icon' => 'clock',
+            'title' => __('dashboard.stats.hours_title'),
+            'sub' => (string) $stats['year'],
+            'value' => $fmt($stats['hoursYear']),
+            'ring' => $stats['hoursYear'] > 0 ? round($stats['hoursMonth'] / $stats['hoursYear'] * 100) : 0,
+            'tone' => 'ok',
+            'legend' => [[__('dashboard.stats.this_month'), $fmt($stats['hoursMonth']).' h'], [__('dashboard.stats.this_year'), $fmt($stats['hoursYear']).' h']],
+        ],
+    ];
+@endphp
+<ul class="ob-dash-stats" aria-label="{{ __('dashboard.stats.label') }}">
+    @foreach ($tiles as $t)
+        <li class="ob-dash-stat is-{{ $t['tone'] }}">
+            <svg class="ob-dash-stat-ring" viewBox="0 0 36 36" aria-hidden="true">
+                <circle class="ob-dash-stat-ring-bg" cx="18" cy="18" r="15.9155" pathLength="100" />
+                <circle class="ob-dash-stat-ring-fg" cx="18" cy="18" r="15.9155" pathLength="100" stroke-dasharray="{{ $t['ring'] }} {{ 100 - $t['ring'] }}" />
+            </svg>
+            <span class="ob-dash-stat-value">{{ $t['value'] }}</span>
+            <div class="ob-dash-stat-text">
+                @if ($t['href'])
+                    <a class="ob-dash-stat-title" href="{{ $t['href'] }}">{{ $t['title'] }}</a>
+                @else
+                    <span class="ob-dash-stat-title">{{ $t['title'] }}</span>
+                @endif
+                <span class="ob-dash-stat-sub">{{ $t['sub'] }}</span>
+                <span class="ob-dash-stat-legend">
+                    @foreach ($t['legend'] as [$label, $n])
+                        <span>{{ $label }}@if ($n !== null) <strong>{{ $n }}</strong>@endif</span>
+                    @endforeach
                 </span>
             </div>
-        </div>
-    </div>
-
-</div>
+        </li>
+    @endforeach
+</ul>

@@ -8,12 +8,15 @@ use App\Services\DutyAutoFillService;
 use App\Services\DutyRosterService;
 use App\Services\FeatureService;
 use App\Services\OrganisationSetupService;
+use App\Services\SitacDrawingService;
+use App\Services\SitacService;
 use App\Support\Habilitations\BaseHabilitations;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -122,6 +125,10 @@ class DemoScenarioSeeder extends Seeder
         }
         DB::table('geolocalisation')->where(fn ($q) => $q->whereBetween('CODE', [self::EVENT_FIRST, self::EVENT_LAST]))
             ->whereIn('TYPE', ['E', 'F', '1', '2', '3', '4', 'Q', 'I', 'C'])->delete();
+        if (Schema::hasTable('ob_sitac_feature')) {
+            DB::table('ob_sitac_snapshot')->whereBetween('e_code', [self::EVENT_FIRST, self::EVENT_LAST])->delete();
+            DB::table('ob_sitac_feature')->whereBetween('e_code', [self::EVENT_FIRST, self::EVENT_LAST])->delete();
+        }
         foreach (DB::table('document')->where($events)->get(['D_ID', 'E_CODE', 'D_NAME']) as $doc) {
             File::delete(storage_path('app/private/attachments/evenement/'.$doc->E_CODE.'/'.$doc->D_NAME));
         }
@@ -202,6 +209,8 @@ class DemoScenarioSeeder extends Seeder
             [930, 900, 'D38', 'Délégation de l\'Isère', 'Grenoble', '38000', '04 76 00 38 00'],
             [931, 930, 'D38-GRE', 'Antenne de Grenoble', 'Grenoble', '38000', '04 76 00 38 10'],
             [932, 930, 'D38-VIE', 'Antenne de Vienne', 'Vienne', '38200', '04 74 00 38 20'],
+            // Abroad: a partner antenna, so the organisation map shows another country's regions.
+            [940, 900, 'BE-LIE', 'Antenne de Liège (Belgique)', 'Liège', '4000', '+32 4 220 00 00'],
         ];
 
         foreach ($rows as $order => [$id, $parent, $code, $label, $city, $zip, $phone]) {
@@ -212,8 +221,19 @@ class DemoScenarioSeeder extends Seeder
                 'S_ADDRESS' => ($order + 3).' avenue des Secours',
                 'S_HIDE' => 0, 'S_INACTIVE' => 0, 'S_ORDER' => $id,
                 'SHOW_PHONE3' => 1, 'SHOW_EMAIL3' => 1, 'SHOW_URL' => 1,
-                'S_TIMEZONE' => 'Europe/Paris', 'NB_DAYS_BEFORE_BLOCK' => 0, 'SMS_LOCAL_PROVIDER' => 0,
+                'S_TIMEZONE' => $city === 'Liège' ? 'Europe/Brussels' : 'Europe/Paris', 'NB_DAYS_BEFORE_BLOCK' => 0, 'SMS_LOCAL_PROVIDER' => 0,
             ]);
+        }
+
+        // Positions of the towns, slightly apart when two sections share one (Organisation ▸ Carte).
+        $towns = ['Valence' => [44.9334, 4.8924], 'Montélimar' => [44.5581, 4.7509], 'Die' => [44.7536, 5.3703],
+            'Privas' => [44.7353, 4.5995], 'Aubenas' => [44.6197, 4.3903], 'Grenoble' => [45.1885, 5.7245], 'Vienne' => [45.5255, 4.8747], 'Liège' => [50.6326, 5.5797]];
+        $seen = [];
+        foreach ($rows as [$id, , , , $city]) {
+            $n = $seen[$city] = ($seen[$city] ?? -1) + 1;
+            [$lat, $lng] = $towns[$city];
+            DB::table('geolocalisation')->updateOrInsert(['TYPE' => 'S', 'CODE' => $id, 'CODE2' => 0],
+                ['LAT' => $lat + 0.012 * $n, 'LNG' => $lng + 0.012 * $n, 'ZOOMLEVEL' => null, 'MAPTYPEID' => null, 'COMMENT' => null]);
         }
     }
 
@@ -768,16 +788,26 @@ class DemoScenarioSeeder extends Seeder
             DB::table('bilan_evenement')->insert(['E_CODE' => $code, 'TB_NUM' => $field->TB_NUM, 'BE_VALUE' => [3, 2, 1][$i] ?? 1]);
         }
 
-        // SITAC: the activity, flags, a perimeter trace, teams, interventions and the centre.
+        // SITAC: the activity, a drawing (PC, gathering point, access, perimeter, sector label), teams,
+        // interventions and the centre.
         $at = fn (float $dLat, float $dLng) => ['LAT' => 44.7285 + $dLat, 'LNG' => 5.0225 + $dLng];
         $geo = fn (string $type, int $id, array $pos, ?string $comment = null, ?int $zoom = null) => DB::table('geolocalisation')->insert(
             ['TYPE' => $type, 'CODE' => $code, 'CODE2' => $id, 'ZOOMLEVEL' => $zoom, 'MAPTYPEID' => null, 'COMMENT' => $comment] + $pos);
         $geo('E', 0, $at(0, 0), null, 17);
-        $geo('F', 1, $at(0.0006, -0.0012), 'PC du dispositif');
-        $geo('F', 2, $at(-0.0011, 0.0016), 'Point de rassemblement des victimes');
-        $geo('F', 3, $at(0.0014, 0.0009), 'Accès secours, entrée nord');
-        foreach ([[0.0018, -0.0021], [0.0019, 0.0022], [-0.0016, 0.0024], [-0.0017, -0.0019], [0.0018, -0.0021]] as $i => [$a, $b]) {
-            $geo('1', $i + 1, $at($a, $b));
+        $lngLat = fn (float $dLat, float $dLng) => [5.0225 + $dLng, 44.7285 + $dLat];
+        $feature = fn (string $kind, string $symbol, array $geometry, ?string $label, array $style) => DB::table('ob_sitac_feature')->insert([
+            'e_code' => $code, 'kind' => $kind, 'symbol' => $symbol, 'geometry' => json_encode($geometry), 'label' => $label, 'style' => json_encode($style),
+            'created_by' => $chief, 'updated_by' => $chief, 'created_at' => now(), 'updated_at' => now()]);
+        if (Schema::hasTable('ob_sitac_feature')) {
+            // Drawn with the graphic chart: PC, PRV, access, security perimeter, sensitive point, sector label, north.
+            $feature('point', 'means.pc', ['type' => 'Point', 'coordinates' => $lngLat(0.0006, -0.0012)], 'PC', ['color' => 'magenta', 'level' => 3]);
+            $feature('point', 'means.infra', ['type' => 'Point', 'coordinates' => $lngLat(-0.0011, 0.0016)], 'Point de rassemblement des victimes', ['color' => 'green', 'code' => 'PRV']);
+            $feature('point', 'danger.target', ['type' => 'Point', 'coordinates' => $lngLat(0.0004, 0.0004)], 'Public de la foire', ['color' => 'green']);
+            $feature('area', 'action.defense_perimeter', ['type' => 'Polygon', 'coordinates' => [array_map(fn ($p) => $lngLat($p[0], $p[1]),
+                [[0.0018, -0.0021], [0.0019, 0.0022], [-0.0016, 0.0024], [-0.0017, -0.0019], [0.0018, -0.0021]])]], 'Périmètre de la foire', ['color' => 'green']);
+            $feature('line', 'route.penetrante', ['type' => 'LineString', 'coordinates' => [$lngLat(0.0030, 0.0009), $lngLat(0.0014, 0.0009)]], 'Accès secours, entrée nord', ['color' => 'black']);
+            $feature('text', 'free.text', ['type' => 'Point', 'coordinates' => $lngLat(-0.0002, -0.0016)], 'Secteur Ouest', ['color' => 'magenta', 'rotation' => 0]);
+            $feature('point', 'context.north', ['type' => 'Point', 'coordinates' => $lngLat(0.0016, -0.0030)], null, ['color' => 'black']);
         }
         foreach ([[1, 0, 0], [2, -0.0007, -0.0010], [3, 0.0012, 0.0011], [4, 0.0015, 0.0006]] as [$ee, $a, $b]) {
             $geo('Q', $ee, $at($a, $b));
@@ -786,6 +816,19 @@ class DemoScenarioSeeder extends Seeder
             $geo('I', $el, $at($a, $b));
         }
         $geo('C', $cav, $at(0.0002, -0.0003));
+
+        // Timeline (H13): three frozen situations as the post was set up, for the replay.
+        $sitac = app(SitacService::class);
+        $event = $sitac->event($code);
+        if ($event !== null && Schema::hasTable('ob_sitac_snapshot')) {
+            $full = $sitac->board($event);
+            $drawing = app(SitacDrawingService::class);
+            foreach ([[180, 2, false, 'manual', 'Mise en place du dispositif'], [120, 5, true, 'manual', 'Ouverture au public'], [40, 99, true, 'log', null]] as [$minutes, $count, $live, $reason, $label]) {
+                $board = ['features' => array_slice($full['features'], 0, $count)] + ($live ? $full : []);
+                $s = $drawing->snapshot($code, $board, $reason, null, $label);
+                $s->forceFill(['taken_at' => now()->subMinutes($minutes)])->save();
+            }
+        }
 
         // Files of the activity.
         $dir = storage_path('app/private/attachments/evenement/'.$code);
@@ -1006,13 +1049,40 @@ class DemoScenarioSeeder extends Seeder
                 'Le centre d\'hébergement de Livron recherche des bénévoles pour les nuits de 19 h à 8 h. Inscription sur l\'activité.', 5, 1],
             [911, 'chef.valence', 1, 'Recyclage PSE1 : pensez à vous inscrire',
                 'Session de recyclage dans 9 jours à l\'antenne. Obligatoire pour les secouristes dont le PSE1 expire avant la fin de l\'année.', 30, 3],
+            [910, 'chef.drome', 0, 'Repas de fin d\'année de la délégation',
+                'Le repas de l\'association aura lieu le 12 décembre à Livron. Inscriptions auprès du secrétariat jusqu\'au 30 novembre.', 30, 2, 'amicale'],
+            [911, 'secretariat.vr', 0, 'Nouveaux maillots de l\'antenne',
+                'Les maillots aux couleurs de l\'antenne sont arrivés : à retirer au local pendant la permanence du mercredi.', 20, 5, 'amicale'],
         ];
         $id = self::ID_FIRST;
-        foreach ($rows as [$section, $author, $kind, $subject, $text, $days, $ageDays]) {
+        foreach ($rows as $row) {
+            [$section, $author, $kind, $subject, $text, $days, $ageDays, $type] = array_pad($row, 8, 'consigne');
             DB::table('message')->insert([
                 'M_ID' => $id++, 'S_ID' => $section, 'P_ID' => $this->accounts[$author],
                 'M_DATE' => now()->subDays($ageDays), 'M_OBJET' => Str::limit($subject, 50, ''), 'M_TEXTE' => $text,
-                'M_DUREE' => $days, 'M_TYPE' => 'consigne', 'TM_ID' => $kind,
+                'M_DUREE' => $days, 'M_TYPE' => $type, 'TM_ID' => $kind,
+            ]);
+        }
+
+        // General chat: a short exchange between several members, so the diary has answers to show.
+        $talk = [
+            ['chef.drome', 'Bonjour à tous, la maraude de ce soir est maintenue, départ 19 h au centre.'],
+            ['log.drome', 'Le véhicule VPSP est prêt, plein fait et sacs vérifiés.'],
+            ['chef.valence', 'Parfait. Les stagiaires PSE1 arrivent à 18 h 30, qui les accueille ?'],
+            ['secretariat.vr', 'Je m\'en charge, les convocations sont parties ce matin.'],
+            ['chef.drome', 'Merci. Pensez à signaler toute absence avant 17 h.'],
+            ['log.drome', 'Il nous manque deux couvertures de survie, je commande demain.'],
+            ['chef.valence', 'Noté, je passe en prendre une boîte au dépôt en venant.'],
+        ];
+        DB::table('chat')->whereIn('P_ID', array_values($this->accounts))->delete();
+        $at = now()->subHours(2);
+        foreach ($talk as $i => [$author, $text]) {
+            if (! isset($this->accounts[$author])) {
+                continue;
+            }
+            DB::table('chat')->insert([
+                'P_ID' => $this->accounts[$author], 'C_MSG' => $text, 'C_DATE' => $at->copy()->addMinutes($i * 9),
+                'C_COLOR' => '#000000', 'C_ROOM' => 'all',
             ]);
         }
     }

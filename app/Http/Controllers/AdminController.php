@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FormModals;
 use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Models\LdapAttributeMap;
 use App\Models\LdapDomain;
@@ -17,6 +18,7 @@ use App\Services\ListSearch\Lists\MonitoringLogList;
 use App\Services\LoggingSettingService;
 use App\Services\LoginBannerService;
 use App\Services\MailSettingService;
+use App\Services\MapSourceService;
 use App\Services\OrganisationSetupService;
 use App\Services\SecuritySettingService;
 use App\Services\SmsSettingService;
@@ -26,6 +28,7 @@ use App\Support\ClamavScanner;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -34,20 +37,25 @@ use Illuminate\View\View;
 
 class AdminController extends Controller
 {
+    use FormModals;
     use UsesListSearch;
 
-    private const MONITORING_TABS = ['logs', 'health', 'settings'];
+    private const MONITORING_TABS = ['logs', 'health', 'settings', 'connected-users'];
 
     public function monitoring(Request $request, LoggingSettingService $obs, HealthCheckService $health): View
     {
-        $tab = (string) $request->string('tab', 'logs');
+        // The menu entry is shared by the log tabs (permission 49) and « Connexions » (permission 20).
+        $user = $request->user();
+        $tab = (string) $request->string('tab', $user->hasPermission(49) ? 'logs' : 'connected-users');
         if (! in_array($tab, self::MONITORING_TABS, true)) {
             $tab = 'logs';
         }
+        abort_unless($user->hasPermission($tab === 'connected-users' ? 20 : 49), 403);
 
         $data = ['tab' => $tab] + match ($tab) {
             'health' => $this->monitoringHealthTab($health),
             'settings' => $this->monitoringSettingsTab($obs),
+            'connected-users' => ['connected' => $this->connectedUsers()],
             default => $this->monitoringLogsTab($request),
         };
 
@@ -91,6 +99,31 @@ class AdminController extends Controller
     }
 
     /** Unified structured log / activity viewer (ob_log_entry). */
+    /** @return Collection<int, \stdClass> Sessions seen in the last minutes (table `audit`). */
+    private function connectedUsers(): Collection
+    {
+        $daysAudit = (int) (DB::table('configuration')->where('NAME', 'days_audit')->value('VALUE') ?? 100);
+
+        $connected = DB::table('audit as a')
+            ->join('pompier as p', 'p.P_ID', '=', 'a.P_ID')
+            ->join('section as s', 's.S_ID', '=', 'p.P_SECTION')
+            ->select([
+                'p.P_ID', 'p.P_NOM', 'p.P_PRENOM', 'p.P_PHOTO', 'p.P_SEXE',
+                's.S_CODE', 's.S_ID as sect_id',
+                'a.A_DEBUT', 'a.A_FIN', 'a.A_OS', 'a.A_BROWSER', 'a.A_IP',
+            ])
+            ->where(function ($q) {
+                $q->where('a.A_DEBUT', '>', now()->subMinutes(10))
+                    ->orWhere('a.A_FIN', '>', now()->subMinutes(3));
+            })
+            ->whereNotNull('a.A_FIN')
+            ->whereRaw('TIME_TO_SEC(TIMEDIFF(NOW(), a.A_DEBUT)) < ?', [24 * 3600 * $daysAudit])
+            ->orderByDesc('a.A_DEBUT')
+            ->get();
+
+        return $connected;
+    }
+
     private function monitoringLogsTab(Request $request): array
     {
         $list = app(MonitoringLogList::class);
@@ -154,10 +187,12 @@ class AdminController extends Controller
     /** IDs that live on the dedicated security page, not on the generic settings page. */
     private const SECURITY_IDS = [48, 34, 36, 49, 25, 33, 69];
 
-    private const SECURITY_TABS = ['passwords', 'charter', 'banner', 'sessions', 'auth', 'network', 'hardening'];
+    private const SECURITY_TABS = ['passwords', 'charter', 'banner', 'sessions', 'authentication', 'network', 'hardening'];
 
     public function security(Request $request, SecuritySettingService $hardeningSvc): View
     {
+        // Password policies (tab passwords) and LDAP domains (tab authentication) are edited in a modal.
+        $this->formModal($request, add: [fn () => $this->policyCreate(), ['permission:14']], edit: [fn (string $id) => $request->query('tab') === 'authentication' ? $this->ldapEdit((int) $id) : $this->policyEdit((int) $id), ['permission:14']]);
         $tab = $request->input('tab', 'passwords');
         if (! in_array($tab, self::SECURITY_TABS, true)) {
             $tab = 'passwords';
@@ -182,7 +217,7 @@ class AdminController extends Controller
             ? ObPasswordPolicy::withCount('groups')->orderByDesc('is_default')->orderBy('name')->get()
             : collect();
 
-        $ldapDomains = ($tab === 'auth' || $tab === 'network')
+        $ldapDomains = ($tab === 'authentication' || $tab === 'network')
             ? LdapDomain::orderBy('priority')->get()
             : collect();
 
@@ -258,7 +293,7 @@ class AdminController extends Controller
 
         $domain = LdapDomain::create($data);
 
-        return redirect()->route('admin.ldap.edit', $domain->id)->with('success', 'Domaine LDAP créé.');
+        return redirect()->route('admin.security', ['tab' => 'authentication', 'modal' => 'edit', 'item' => $domain->id])->with('success', 'Domaine LDAP créé.');
     }
 
     public function ldapEdit(int $id): View
@@ -323,7 +358,7 @@ class AdminController extends Controller
     {
         LdapDomain::findOrFail($id)->delete();
 
-        return redirect()->route('admin.security', ['tab' => 'auth'])->with('success', 'Domaine LDAP supprimé.');
+        return redirect()->route('admin.security', ['tab' => 'authentication'])->with('success', 'Domaine LDAP supprimé.');
     }
 
     public function ldapTest(int $id): JsonResponse
@@ -504,7 +539,11 @@ class AdminController extends Controller
 
         $orgTypeLabel = app(OrganisationSetupService::class)->typeLabel();
 
-        return view('admin.settings', compact('grouped', 'tabs', 'activeTab', 'annotations', 'orgTypeLabel'));
+        $maps = app(MapSourceService::class);
+        $mapSources = $maps->sources(null, false)->groupBy('type');
+        $mapCache = $maps->cacheSize();
+
+        return view('admin.settings', compact('grouped', 'tabs', 'activeTab', 'annotations', 'orgTypeLabel', 'mapSources', 'mapCache'));
     }
 
     /**

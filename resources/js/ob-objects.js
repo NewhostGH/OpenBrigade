@@ -1,3 +1,4 @@
+import { setTab, tabParts } from './ob-url-state.js';
 // Desk object behaviors (UI migration plan phase 4), driven by data-*:
 // split-flap digits flip when data-value changes, a local drawer brings the
 // chosen folder forward, an org-chart card folds its children.
@@ -53,8 +54,8 @@ document.querySelectorAll('[data-ob-drawer]').forEach((drawer) => {
         folder.classList.add('ob-pulled');
         return true;
     };
-    const fromHash = () => {
-        const id = decodeURIComponent(location.hash.slice(1));
+    const fromUrl = () => {
+        const id = tabParts()[0];
         if (!id || open(id, false)) return;
         const target = document.getElementById(id);
         const pane = target?.closest('[data-folder-pane]');
@@ -64,7 +65,7 @@ document.querySelectorAll('[data-ob-drawer]').forEach((drawer) => {
         const tab = e.target.closest('[data-folder]');
         if (!tab) return;
         open(tab.dataset.folder, true);
-        if (drawer.hasAttribute('data-ob-drawer-hash')) history.replaceState(null, '', `#${tab.dataset.folder}`);
+        if (drawer.hasAttribute('data-ob-drawer-url')) setTab(tab.dataset.folder);
     });
     drawer.querySelector('.ob-folder-tabs')?.addEventListener('keydown', (e) => {
         const tabs = [...drawer.querySelectorAll('.ob-folder-tabs [data-folder]')];
@@ -75,7 +76,7 @@ document.querySelectorAll('[data-ob-drawer]').forEach((drawer) => {
         tabs[(next + tabs.length) % tabs.length].focus();
         tabs[(next + tabs.length) % tabs.length].click();
     });
-    if (drawer.hasAttribute('data-ob-drawer-hash')) {
+    if (drawer.hasAttribute('data-ob-drawer-url')) {
         // Controllers answer a form with back(), and the Referer carries no
         // hash: on any submit (modals sit outside the drawer), remember the open
         // pane so the reload reopens it.
@@ -87,9 +88,10 @@ document.querySelectorAll('[data-ob-drawer]').forEach((drawer) => {
         });
         const kept = sessionStorage.getItem(memo);
         sessionStorage.removeItem(memo);
-        if (!location.hash && kept && open(kept, false)) history.replaceState(null, '', `#${kept}`);
-        fromHash();
-        window.addEventListener('hashchange', fromHash);
+        if (!tabParts().length && kept && open(kept, false)) setTab(kept);
+        fromUrl();
+        // The bare URL names its first tab.
+        if (!tabParts().length) setTab(drawer.querySelector('[data-folder-pane]:not([hidden])')?.dataset.folderPane || drawer.querySelector('[data-folder]')?.dataset.folder);
     }
 });
 

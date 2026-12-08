@@ -72,7 +72,7 @@ class QualificationBulkController extends Controller
         }
         $count = $this->qualifications->bulkSave($request->user(), $poste, $changes);
 
-        return redirect()->route('personnel.qualifications.bulk', array_filter(['competence' => $poste->PS_ID, 'section' => $validated['section'] ?? null]))
+        return redirect()->route('personnel.qualifications', ['tab' => 'bulk'] + array_filter(['competence' => $poste->PS_ID, 'section' => $validated['section'] ?? null]))
             ->with('success', trans_choice('personnel.bulk_saved', $count, ['count' => $count]));
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FormModals;
 use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Services\ListSearch\Lists\ReplacementList;
 use App\Services\ReplacementService;
@@ -18,6 +19,7 @@ use Illuminate\View\View;
 
 class ReplacementController extends Controller
 {
+    use FormModals;
     use UsesListSearch;
 
     // ── Request, follow and decide (#120, legacy remplacement_edit.php) ─────
@@ -40,6 +42,11 @@ class ReplacementController extends Controller
                 'replaced' => $replaced, 'period' => $period,
                 'candidates' => $replacements->candidates($event, $period, $replaced),
             ];
+        }
+
+        // The activity desk shows the slip in a modal and reloads it in place (js/ob-replacement.js).
+        if ($request->boolean('fragment') && $event !== null) {
+            return view('replacement._slip', $data + ['inModal' => true, 'back' => route('event.show', [$event->E_CODE, 'tab' => 'replacements'], false)]);
         }
 
         return view('replacement.create', $data);
@@ -66,7 +73,14 @@ class ReplacementController extends Controller
         }
         $id = $replacements->create($event, $replaced, ! empty($data['substitute']) ? (int) $data['substitute'] : null, (int) $data['period'], $user, $approve);
 
-        return redirect()->route('replacement.show', $id)->with('success', __($approve ? 'replacement.approved_ok' : 'replacement.requested_ok'));
+        $message = __($approve ? 'replacement.approved_ok' : 'replacement.requested_ok');
+        // Sent from the activity desk: back to it (a path of this site only).
+        $back = (string) $request->input('back', '');
+        if (str_starts_with($back, '/') && ! str_starts_with($back, '//')) {
+            return redirect()->to($back)->with('success', $message);
+        }
+
+        return redirect()->route('replacement.show', $id)->with('success', $message);
     }
 
     public function show(Request $request, int $id, ReplacementService $replacements): View
@@ -118,6 +132,11 @@ class ReplacementController extends Controller
 
     public function index(Request $request, ReplacementList $list): View
     {
+        // The activity desk loads the bare slip into its own modal (js/ob-replacement.js).
+        if ($request->query('modal') === 'add' && $request->boolean('fragment')) {
+            return $this->create($request, app(ReplacementService::class));
+        }
+        $this->formModal($request, add: [fn () => $this->create($request, app(ReplacementService::class)), ['permission:41', 'feature:remplacements']]);
         $items = $this->buildFilteredQuery($request, $list)->paginate($this->perPage($request, 25))->withQueryString();
 
         return view('replacement.index', [

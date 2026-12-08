@@ -61,7 +61,8 @@ function dashboardPayloads(User $user): array
             'actQuarter' => 9,
             'newMonth' => 1,
             'newQuarter' => 2,
-            'alerts' => 0,
+            'hoursYear' => 24.5,
+            'hoursMonth' => 6.0,
             'sectionName' => 'Section Test',
             'year' => date('Y'),
             'pid' => 1,
@@ -92,7 +93,7 @@ function dashboardPayloads(User $user): array
         'getTraining' => ['asTrainee' => [], 'asTrainer' => [], 'year' => date('Y')],
         'getMcEvents' => ['events' => []],
         'getSectionLinks' => ['links' => [], 'whatsappBase' => ''],
-        'getAbout' => ['version' => '1.0.0', 'supportEmail' => '', 'canAdmin' => false],
+        'getAbout' => ['version' => '1.0.0', 'supportEmail' => ''],
         'getWidgetLayout' => ['columns' => [1 => [], 2 => [], 3 => []], 'hidden' => []],
     ];
 }
@@ -175,11 +176,6 @@ test('legacy index_d.php redirects to the dashboard', function () {
         ->assertRedirect(route('dashboard'));
 });
 
-test('/legacy shortcut also redirects to the dashboard', function () {
-    $this->actingAs(dashboardFakeUser())->get('/legacy')
-        ->assertRedirect(route('dashboard'));
-});
-
 // ── Password-expiry banner ───────────────────────────────────────────────────
 
 test('password expiry banner is absent when service returns null', function () {
@@ -224,7 +220,7 @@ test('the napkin widget is registered and unique in its column', function () {
 
 test('the number of items applies to every list widget', function () {
     $user = dashboardFakeUser();
-    $items = array_map(fn ($i) => ['label' => "v$i", 'sub' => '', 'count' => 1, 'level' => 'warning', 'url' => '/vehicles'], range(1, 8));
+    $items = array_map(fn ($i) => ['label' => "v$i", 'sub' => '', 'count' => 1, 'level' => 'warning', 'url' => '/logistics/vehicles'], range(1, 8));
     dashboardStubService($user, [
         'getVehiclesAlerts' => ['items' => $items],
         'getBirthdays' => ['days' => [

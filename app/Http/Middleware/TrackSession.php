@@ -19,7 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * On first authenticated request the row is inserted; on every subsequent
  * request A_FIN (last activity) is updated. This feeds the connected-users
- * view (`/admin/connected-users`) exactly as the legacy `check_all()` did.
+ * view (`/admin/monitoring?tab=connected-users`) exactly as the legacy `check_all()` did.
  *
  * The session key `_audit_debut` is written by {@see AuthService::attemptLogin}.
  */

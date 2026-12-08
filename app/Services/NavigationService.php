@@ -106,14 +106,20 @@ class NavigationService
      */
     public function activeKey(?User $user, ?string $routeName = null): ?string
     {
-        $routeName ??= Route::currentRouteName();
-        if ($routeName === null) {
-            return null;
-        }
+        $routeName ??= Route::currentRouteName() ?? '';
         $best = null;
         $bestScore = -1;
         foreach (config('navigation.top', []) as $group) {
             foreach ($this->visibleItems($group, $user) as $item) {
+                // A plugin item may carry a plain `url` instead of a route: it lights up on that path.
+                if (! isset($item['route']) && ! isset($item['active'])) {
+                    $path = trim((string) parse_url($item['url'], PHP_URL_PATH), '/');
+                    if ($path !== '' && request()->is($path, $path.'/*') && strlen($path) > $bestScore) {
+                        [$best, $bestScore] = [$item['key'], strlen($path)];
+                    }
+
+                    continue;
+                }
                 foreach ($item['active'] ?? [$item['route']] as $pattern) {
                     $score = Str::is($pattern, $routeName) ? strlen(rtrim($pattern, '*')) + (str_ends_with($pattern, '*') ? 0 : 1000) : -1;
                     if ($score > $bestScore) {
@@ -157,7 +163,7 @@ class NavigationService
     private function visibleItems(array $group, ?User $user): array
     {
         return array_values(array_filter($group['items'] ?? [], fn ($item) => is_array($item)
-            && Route::has($item['route'])
+            && (isset($item['route']) ? Route::has($item['route']) : isset($item['url']))
             && (! isset($item['permission']) || $this->can($user, $item['permission']))
             && $this->featureOk($item)));
     }
@@ -171,7 +177,7 @@ class NavigationService
         return [
             'key' => $item['key'],
             'label' => $this->label($item),
-            'url' => route($item['route'], $item['params'] ?? []),
+            'url' => isset($item['route']) ? route($item['route'], $item['params'] ?? []) : $item['url'],
             'icon' => $item['icon'] ?? '',
         ];
     }

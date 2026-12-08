@@ -30,6 +30,6 @@ test('Disponibilités and Repos are drawn as real PDFs', function () {
 });
 
 test('the PDF routes are registered', function () {
-    expect(route('repos.pdf'))->toContain('/rest/pdf')
-        ->and(route('availability.print'))->toContain('/availability/print');
+    expect(route('repos.pdf'))->toContain('/planning/rest/pdf')
+        ->and(route('availability.print'))->toContain('/planning/availability/print');
 });

@@ -1,108 +1,37 @@
 @extends('layout.app')
 
-@section('title', 'Types de garde | ' . config('app.name'))
+@section('title', __('duty.title_types') . ' | ' . config('app.name'))
 
 @section('content')
 
 <x-ob-breadcrumb :items="[
-    ['label' => __('admin.administration')], {{-- i18n-ignore --}}
-    ['label' => 'Paramétrage', 'url' => route('admin.references')],
+    ['label' => __('admin.administration')],
+    ['label' => __('admin.references.title'), 'url' => route('admin.references')],
     ['label' => __('duty.title_types')],
-]"/>
+]">
+    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#createModal">
+        <i class="fas fa-plus me-1" aria-hidden="true"></i> {{ __('duty.new_type') }}
+    </button>
+</x-ob-breadcrumb>
 
-<div class="mx-3 mt-3">
+@php
+    $yesIcon = fn ($on, $icon, $tone) => $on ? '<i class=\'fas fa-'.$icon.' text-'.$tone.'\' aria-hidden=\'true\'></i>' : '<i class=\'fas fa-minus text-muted\' aria-hidden=\'true\'></i>';
+@endphp
 
-    <x-ob-card class="mb-3" icon="shield-alt" body-class="table-responsive">
-        <x-slot:title>{{ __('duty.title_types') }} ({{ $items->count() }})</x-slot:title>
-        <x-slot:actions>
-            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#createModal">
-                <i class="fas fa-plus me-1"></i> {{ __('duty.new_type') }}
-            </button>
-        </x-slot:actions>
-        <table class="table table-sm table-hover mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th style="width:32px;" class="text-center">#</th>
-                    <th>{{ __('duty.col_name') }}</th>
-                    <th style="width:80px;" class="text-center">{{ __('duty.col_day') }}</th>
-                    <th style="width:80px;" class="text-center">{{ __('duty.col_night') }}</th>
-                    <th style="width:120px;" class="text-center">{{ __('duty.col_persons_jn') }}</th>
-                    <th style="width:100px;" class="text-center">{{ __('duty.col_vehicles') }}</th>
-                    <th style="width:70px;" class="text-center">{{ __('duty.col_default') }}</th>
-                    <th style="width:100px;"></th>
-                </tr>
-            </thead>
-            <tbody>
-            @forelse($items as $item)
-                <tr>
-                    <td class="text-center text-muted align-middle" style="font-size:var(--font-size-xs);">{{ $item->EQ_ORDER }}</td>
-                    <td class="align-middle fw-semibold" style="font-size:var(--font-size-sm);">
-                        {{ $item->EQ_NOM }}
-                        @if($item->EQ_LIEU)
-                            <div class="text-muted fw-normal" style="font-size:var(--font-size-xs);">
-                                <i class="fas fa-map-marker-alt me-1"></i>{{ $item->EQ_LIEU }}
-                            </div>
-                        @endif
-                    </td>
-                    <td class="text-center align-middle">
-                        @if($item->EQ_JOUR)
-                            <i class="fas fa-sun text-warning" title="{{ __('duty.active_day') }}"></i>
-                            <div class="text-muted" style="font-size:var(--font-size-xs);">
-                                {{ substr($item->EQ_DEBUT1 ?? '', 0, 5) }}-{{ substr($item->EQ_FIN1 ?? '', 0, 5) }}
-                            </div>
-                        @else
-                            <i class="fas fa-minus text-muted"></i>
-                        @endif
-                    </td>
-                    <td class="text-center align-middle">
-                        @if($item->EQ_NUIT)
-                            <i class="fas fa-moon text-primary" title="{{ __('duty.active_night') }}"></i>
-                            <div class="text-muted" style="font-size:var(--font-size-xs);">
-                                {{ substr($item->EQ_DEBUT2 ?? '', 0, 5) }}-{{ substr($item->EQ_FIN2 ?? '', 0, 5) }}
-                            </div>
-                        @else
-                            <i class="fas fa-minus text-muted"></i>
-                        @endif
-                    </td>
-                    <td class="text-center align-middle" style="font-size:var(--font-size-sm);">
-                        {{ $item->EQ_PERSONNEL1 ?? 0 }} / {{ $item->EQ_PERSONNEL2 ?? 0 }}
-                    </td>
-                    <td class="text-center align-middle">
-                        @if($item->EQ_VEHICULES)
-                            <i class="fas fa-check text-success"></i>
-                        @else
-                            <i class="fas fa-minus text-muted"></i>
-                        @endif
-                    </td>
-                    <td class="text-center align-middle">
-                        @if($item->EQ_DEFAULT)
-                            <i class="fas fa-star text-warning" title="{{ __('duty.default_type') }}"></i>
-                        @endif
-                    </td>
-                    <td class="text-end align-middle">
-                        <button type="button" class="btn btn-sm btn-outline-secondary me-1"
-                                data-bs-toggle="modal"
-                                data-bs-target="#editModal{{ $item->EQ_ID }}"
-                                title="{{ __('common.edit') }}">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                        <x-ob-delete-button :action="route('duty.types.destroy', $item->EQ_ID)" :confirm="__('duty.confirm_delete_type', ['name' => $item->EQ_NOM])"/>
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="8" class="text-center text-muted py-4">
-                        {{ __('duty.empty_types') }}
-                    </td>
-                </tr>
-            @endforelse
-            </tbody>
-        </table>
-    </x-ob-card>
-</div>
+<x-ob-commandbar table-id="dutyTypes" :total="$items->count()" :total-label="__('duty.type_label')">
+    <x-ob-table table-id="dutyTypes" storage-key="dutyTypesColsV1" :items="$items" empty-text="{{ __('duty.empty_types') }}" :columns="[
+        ['key' => 'order', 'label' => '#', 'type' => 'text', 'value' => fn ($i) => $i->EQ_ORDER],
+        ['key' => 'name', 'label' => __('duty.col_name'), 'type' => 'html', 'value' => fn ($i) => '<span class=\'fw-semibold\'>'.e($i->EQ_NOM).'</span>'.($i->EQ_LIEU ? '<div class=\'text-muted\'><i class=\'fas fa-map-marker-alt me-1\' aria-hidden=\'true\'></i>'.e($i->EQ_LIEU).'</div>' : ''), 'exportValue' => fn ($i) => $i->EQ_NOM],
+        ['key' => 'day', 'label' => __('duty.col_day'), 'type' => 'html', 'value' => fn ($i) => $yesIcon($i->EQ_JOUR, 'sun', 'warning').($i->EQ_JOUR ? ' '.substr($i->EQ_DEBUT1 ?? '', 0, 5).'-'.substr($i->EQ_FIN1 ?? '', 0, 5) : ''), 'exportValue' => fn ($i) => $i->EQ_JOUR ? substr($i->EQ_DEBUT1 ?? '', 0, 5).'-'.substr($i->EQ_FIN1 ?? '', 0, 5) : ''],
+        ['key' => 'night', 'label' => __('duty.col_night'), 'type' => 'html', 'value' => fn ($i) => $yesIcon($i->EQ_NUIT, 'moon', 'primary').($i->EQ_NUIT ? ' '.substr($i->EQ_DEBUT2 ?? '', 0, 5).'-'.substr($i->EQ_FIN2 ?? '', 0, 5) : ''), 'exportValue' => fn ($i) => $i->EQ_NUIT ? substr($i->EQ_DEBUT2 ?? '', 0, 5).'-'.substr($i->EQ_FIN2 ?? '', 0, 5) : ''],
+        ['key' => 'persons', 'label' => __('duty.col_persons_jn'), 'type' => 'text', 'value' => fn ($i) => ($i->EQ_PERSONNEL1 ?? 0).' / '.($i->EQ_PERSONNEL2 ?? 0)],
+        ['key' => 'vehicles', 'label' => __('duty.col_vehicles'), 'type' => 'html', 'value' => fn ($i) => $yesIcon($i->EQ_VEHICULES, 'check', 'success'), 'exportValue' => fn ($i) => $i->EQ_VEHICULES ? 1 : 0],
+        ['key' => 'default', 'label' => __('duty.col_default'), 'type' => 'html', 'value' => fn ($i) => $i->EQ_DEFAULT ? '<i class=\'fas fa-star text-warning\' title=\''.e(__('duty.default_type')).'\' aria-hidden=\'true\'></i>' : '', 'exportValue' => fn ($i) => $i->EQ_DEFAULT ? 1 : 0],
+    ]" :row-modal="fn ($i) => ['target' => '#editModal'.(int) $i->EQ_ID]"/>
+</x-ob-commandbar>
 
 {{-- ── Create modal ──────────────────────────────────────────────────────────── --}}
-<div class="modal fade" id="createModal" tabindex="-1" aria-labelledby="createModalLabel" aria-hidden="true">
+<div class="modal fade" id="createModal" tabindex="-1" aria-labelledby="createModalLabel" aria-hidden="true" data-ob-url="modal=add">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <form method="POST" action="{{ route('duty.types.store') }}">
@@ -129,7 +58,7 @@
 
 {{-- ── Edit modals ───────────────────────────────────────────────────────────── --}}
 @foreach($items as $item)
-<div class="modal fade" id="editModal{{ $item->EQ_ID }}" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="editModal{{ $item->EQ_ID }}" tabindex="-1" aria-hidden="true" data-ob-url="modal=edit&item={{ $item->EQ_ID }}">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <form method="POST" action="{{ route('duty.types.update', $item->EQ_ID) }}">
@@ -144,11 +73,18 @@
                     @include('duty.partials.type-form', ['item' => $item, 'nextOrder' => $nextOrder])
                 </div>
                 <div class="modal-footer py-2">
+                    <button type="submit" form="deleteType{{ $item->EQ_ID }}" class="btn btn-sm btn-outline-danger me-auto">
+                        <i class="fas fa-trash me-1" aria-hidden="true"></i> {{ __('common.delete') }}
+                    </button>
                     <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">{{ __('common.cancel') }}</button>
                     <button type="submit" class="btn btn-sm btn-primary">
                         <i class="fas fa-save me-1"></i> {{ __('common.save') }}
                     </button>
                 </div>
+            </form>
+            <form id="deleteType{{ $item->EQ_ID }}" method="POST" action="{{ route('duty.types.destroy', $item->EQ_ID) }}" data-confirm="{{ __('duty.confirm_delete_type', ['name' => $item->EQ_NOM]) }}">
+                @csrf
+                @method('DELETE')
             </form>
         </div>
     </div>

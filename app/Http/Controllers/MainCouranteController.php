@@ -94,7 +94,7 @@ class MainCouranteController extends Controller
             'link' => isset($data['link']) ? (int) $data['link'] : null,
         ], $request->user());
 
-        return redirect()->route('main-courante.index', $this->params($request, $date, $section))->with('success', __('main_courante.written'));
+        return redirect()->route('logbook.index', $this->params($request, $date, $section))->with('success', __('main_courante.written'));
     }
 
     public function close(Request $request): RedirectResponse
@@ -107,7 +107,7 @@ class MainCouranteController extends Controller
         $closed = $request->boolean('closed', true);
         $this->logs->close((int) $day->E_CODE, $closed);
 
-        return redirect()->route('main-courante.index', $this->params($request, $date, $section))
+        return redirect()->route('logbook.index', $this->params($request, $date, $section))
             ->with('success', __($closed ? 'main_courante.day_closed' : 'main_courante.day_reopened'));
     }
 

@@ -4,13 +4,13 @@ use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\MessageController;
 use App\Models\User;
 use App\Services\FeatureService;
-use App\Services\ListSearch\Lists\GalleryList;
 use App\Services\NavigationService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
+use Tests\Support\SampleList;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -78,7 +78,7 @@ function docStubIndex(): void
                 'types' => Collection::make([]),
                 'folders' => Collection::make([]),
                 'sectionId' => 1,
-                'searchList' => new GalleryList,
+                'searchList' => new SampleList,
                 'canManage' => false,
                 'folderRights' => [],
                 'canEditAny' => false,
@@ -98,7 +98,7 @@ function msgStubIndex(): void
     app()->bind(MessageController::class, function () {
         $ctrl = Mockery::mock(MessageController::class)->makePartial();
         $page = new LengthAwarePaginator([], 0, 20);
-        $page->setPath('/messages');
+        $page->setPath('/communication/news');
         $ctrl->shouldReceive('index')->andReturn(
             view('message.index', [
                 'items' => $page,
@@ -193,30 +193,30 @@ test('uploading a document is forbidden without library rights', function () {
 
 // ── Messages ─────────────────────────────────────────────────────────────────
 
-test('unauthenticated users are redirected from /messages to login', function () {
-    $this->get('/messages')->assertRedirect('/login');
+test('unauthenticated users are redirected from /communication/news to login', function () {
+    $this->get('/communication/news')->assertRedirect('/login');
 });
 
-test('legacy message.php redirects to message.index preserving category', function () {
+test('legacy message.php redirects to news.index preserving category', function () {
     $this->actingAs(docMsgFakeUser())
         ->get('/legacy/message.php?catmessage=amicale')
-        ->assertRedirect(route('message.index', ['category' => 'amicale']));
+        ->assertRedirect(route('news.index', ['tab' => 'news']));
 });
 
 test('legacy message.php without category defaults to consigne', function () {
     $this->actingAs(docMsgFakeUser())
         ->get('/legacy/message.php')
-        ->assertRedirect(route('message.index', ['category' => 'consigne']));
+        ->assertRedirect(route('news.index', ['tab' => 'instructions']));
 });
 
 test('authenticated users can access the message board', function () {
     msgStubIndex();
-    $this->actingAs(docMsgFakeUser())->get('/messages')->assertStatus(200);
+    $this->actingAs(docMsgFakeUser())->get('/communication/news?tab=instructions')->assertStatus(200);
 });
 
 test('message board renders the message.index view', function () {
     msgStubIndex();
-    $this->actingAs(docMsgFakeUser())->get('/messages')->assertViewIs('message.index');
+    $this->actingAs(docMsgFakeUser())->get('/communication/news?tab=instructions')->assertViewIs('message.index');
 });
 
 afterEach(function () {

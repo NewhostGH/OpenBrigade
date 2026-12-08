@@ -9,20 +9,13 @@
     ['label' => __('organization.bc_map')],
 ]"/>
 
-@if ($count === 0)
-    <div class="alert alert-info mx-3 mt-3" style="font-size:var(--font-size-sm);">
-        {{ __('organization.no_geolocated') }}
-    </div>
-@endif
-
-<x-ob-wallmap class="mx-3 mt-3" :markers="$markers" :label="__('organization.bc_map')">
+{{-- The whole world on OpenStreetMap tiles, one pin per geocoded section (R45). --}}
+<x-ob-wallmap class="mx-3 mt-3" :markers="$markers" :world="true" :label="__('organization.bc_map')">
     <x-slot:bar>
-        <a href="{{ route('organization.sections') }}" class="btn btn-sm btn-outline-secondary">
-            <i class="fas fa-layer-group me-1" aria-hidden="true"></i>{{ __('organization.page_sections') }}
-        </a>
         <span class="ob-geo-stat">
-            <i class="fas fa-map-marker-alt me-1" aria-hidden="true"></i>
-            {{ trans_choice('organization.geolocated_count', $count, ['count' => $count]) }}
+            <i class="fas fa-flag me-1" aria-hidden="true"></i>
+            {{ trans_choice('organization.sections_on_map', count($markers), ['count' => count($markers)]) }}
+            @if ($outside > 0) · {{ trans_choice('organization.outside_count', $outside, ['count' => $outside]) }}@endif
         </span>
     </x-slot:bar>
 </x-ob-wallmap>

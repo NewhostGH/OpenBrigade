@@ -9,8 +9,8 @@
                 </div>
                 <div class="ob-dash-alert-item-sub">
                     {{ $row->TE_LIBELLE }}
-                    @if($row->E_LIEU) &mdash; {{ $row->E_LIEU }}@endif
-                    &mdash; {{ $row->FORMDATE }}
+                    @if($row->E_LIEU) · {{ $row->E_LIEU }}@endif
+                    · {{ $row->FORMDATE }}
                 </div>
             </div>
             <span class="ob-dash-alert-badge ob-dash-badge-warning">{{ $row->TERMINE_DEPUIS }} j</span>

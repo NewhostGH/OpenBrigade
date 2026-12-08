@@ -21,6 +21,8 @@
     selectEmailField string   Model field for data-email on checkbox
     tableId          string   HTML id for <table>              (default: obTable)
     emptyText        string   Empty-state message
+    rowModal         Closure  fn($row) → ['target' => '#modalId', 'data-x' => …]: a click on the row opens that modal (fires `ob:row-modal` on the row first, so the page can fill it); extra keys become attributes of the row
+    reorder          array    Drag-to-reorder rows: ['url' => POST url, 'id' => fn($row), 'group' => fn($row) (rows move inside their group), 'field' => key sent for the group (default category)]
 
     Column definition keys
     ──────────────────────
@@ -62,6 +64,8 @@
     'selectEmailField' => null,
     'tableId'          => 'obTable',
     'emptyText'        => null,
+    'reorder'          => null,
+    'rowModal'         => null,
 ])
 
 @php
@@ -87,7 +91,7 @@
 
     {{-- ── Table ──────────────────────────────────────────────────────────── --}}
     <div class="table-responsive">
-    <table id="{{ $tableId }}" class="ob-table ob-table-stack">
+    <table id="{{ $tableId }}" class="ob-table ob-table-stack" @if ($reorder) data-ob-reorder="{{ $reorder['url'] }}" data-ob-reorder-field="{{ $reorder['field'] ?? 'category' }}" @endif>
         <thead>
             <tr>
                 @if ($showSelect)
@@ -134,7 +138,10 @@
                     );
                 }
             @endphp
-            <tr @if ($rowUrl) data-href="{{ $rowUrl }}" @endif>
+            @php
+                $modalAttrs = $rowModal ? ($rowModal)($item) : [];
+            @endphp
+            <tr @if ($rowUrl) data-href="{{ $rowUrl }}" @endif @if ($modalAttrs) data-row-modal="{{ $modalAttrs['target'] }}" @foreach (array_diff_key($modalAttrs, ['target' => 1]) as $attr => $val) {{ $attr }}="{{ is_array($val) ? json_encode($val, JSON_UNESCAPED_UNICODE) : $val }}" @endforeach @endif @if ($reorder) draggable="true" data-reorder-id="{{ ($reorder['id'])($item) }}" data-reorder-group="{{ ($reorder['group'])($item) }}" @endif>
 
                 @if ($showSelect)
                 <td class="ob-select-col" onclick="event.stopPropagation()">
@@ -248,3 +255,36 @@
     </div>
 
 </div>
+
+@if ($reorder)
+@once
+@push('scripts')
+<script>
+/* Drag to reorder (x-ob-table `reorder`): rows move inside their group, the new order is posted. */
+document.querySelectorAll('table[data-ob-reorder]').forEach(function (table) {
+    var dragged = null;
+    table.querySelectorAll('tbody tr[data-reorder-id]').forEach(function (row) {
+        row.addEventListener('dragstart', function () { dragged = row; row.style.opacity = '0.4'; });
+        row.addEventListener('dragend', function () { row.style.opacity = ''; });
+        row.addEventListener('dragover', function (e) { e.preventDefault(); });
+        row.addEventListener('drop', function (e) {
+            e.preventDefault();
+            if (!dragged || dragged === row || dragged.dataset.reorderGroup !== row.dataset.reorderGroup) { return; }
+            var rect = row.getBoundingClientRect();
+            row.parentNode.insertBefore(dragged, (e.clientY - rect.top) > rect.height / 2 ? row.nextSibling : row);
+            var group = row.dataset.reorderGroup;
+            var order = Array.from(table.querySelectorAll('tr[data-reorder-group="' + group + '"]')).map(function (r) { return r.dataset.reorderId; });
+            var body = { order: order };
+            body[table.dataset.obReorderField] = group;
+            fetch(table.dataset.obReorder, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, 'Accept': 'application/json' },
+                body: JSON.stringify(body),
+            });
+        });
+    });
+});
+</script>
+@endpush
+@endonce
+@endif

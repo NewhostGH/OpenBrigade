@@ -9,22 +9,25 @@
     markers  array   [['kind' => activity|home|shared|section, 'lat', 'lng', 'title',
                        'lines' => [..], 'url' => ?, 'photo' => ?], …]
     label    string  Accessible name of the map.
+    world    bool    Open on the whole world (the pins do not set the view), held inside one
+                     world (no endless panning).
     Slot             Nothing.
     bar (slot)       Controls on the frame's top rail (selects, date, count).
 --}}
-@props(['markers' => [], 'label'])
+@props(['markers' => [], 'label', 'world' => false])
 
 @php
     $kinds = array_values(array_unique(array_column($markers, 'kind')));
     $pins = ['activity' => 'fa-calendar-alt', 'home' => 'fa-home', 'section' => 'fa-flag', 'shared' => 'fa-chess-pawn'];
 @endphp
 
+<x-ob-map-sources />
 <section {{ $attributes->class(['ob-wallmap']) }} aria-label="{{ $label }}">
     @isset($bar)<div class="ob-wallmap-bar noprint">{{ $bar }}</div>@endisset
     <div class="ob-wallmap-paper">
         <div class="ob-wallmap-sheet">
             <div id="geoMap" class="ob-geo-map"
-                 data-markers="{{ json_encode($markers) }}" data-config="{{ json_encode(config('brigade.geo')) }}"
+                 data-markers="{{ json_encode($markers) }}" data-config="{{ json_encode(config('brigade.geo')) }}" @if ($world) data-world @endif
                  data-open="{{ __('components.wallmap_open') }}"
                  @foreach (array_keys($pins) as $kind) data-kind-{{ $kind }}="{{ __('components.wallmap_'.$kind) }}" @endforeach></div>
         @if ($kinds !== [])

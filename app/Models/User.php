@@ -22,6 +22,7 @@ use App\Services\PermissionResolver;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
@@ -147,6 +148,6 @@ class User extends Authenticatable
     /** Display name used in notification greetings. */
     public function getFullNameAttribute(): string
     {
-        return trim(ucfirst((string) $this->P_PRENOM).' '.strtoupper((string) $this->P_NOM));
+        return trim(Str::ucfirst((string) $this->P_PRENOM).' '.mb_strtoupper((string) $this->P_NOM));
     }
 }

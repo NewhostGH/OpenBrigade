@@ -43,7 +43,7 @@ class EventDpsController extends Controller
         $event = $this->event($request, $code);
         $r = $this->dps->save($event, $this->validated($request));
 
-        return redirect()->to(route('event.show', $code).'#section-dps')->with('success', __('dps.saved', ['count' => $r['staff']]));
+        return redirect()->route('event.show', [$code, 'tab' => 'summary'])->with('success', __('dps.saved', ['count' => $r['staff']]));
     }
 
     /** @return array{P1: int, P2: float, E1: float, E2: float, actors: int, actors_comment: ?string} */

@@ -79,7 +79,7 @@
 
 @if ($canManage || $canEditAny)
     {{-- Create folder --}}
-    <div class="modal fade" id="folderCreateModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="folderCreateModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=add-folder">
         <div class="modal-dialog">
             <form method="POST" action="{{ route('document.folder.store') }}" class="modal-content">
                 @csrf
@@ -107,7 +107,7 @@
     </div>
 
     {{-- Upload document(s) --}}
-    <div class="modal fade" id="docUploadModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="docUploadModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=upload-document">
         <div class="modal-dialog">
             <form method="POST" action="{{ route('document.store') }}" enctype="multipart/form-data" class="modal-content">
                 @csrf
@@ -144,7 +144,7 @@
     </div>
 
     {{-- Edit document (action + fields filled by JS from the clicked row) --}}
-    <div class="modal fade" id="docEditModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="docEditModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=edit-document">
         <div class="modal-dialog">
             <div class="modal-content">
                 <form method="POST" id="docEditForm">
@@ -188,7 +188,7 @@
     </div>
 
     {{-- Rename folder (action + name filled by JS from the clicked button) --}}
-    <div class="modal fade" id="folderEditModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="folderEditModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=edit-folder">
         <div class="modal-dialog">
             <form method="POST" id="folderEditForm" class="modal-content">
                 @csrf
@@ -211,7 +211,7 @@
 @endif
 
 {{-- ACL ("Partager") modal: content loaded into the iframe on demand. --}}
-<div class="modal fade" id="aclModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="aclModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=edit-access">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header py-2">
@@ -277,6 +277,7 @@ document.addEventListener('DOMContentLoaded', function () {
         link.addEventListener('click', function (e) {
             e.preventDefault();
             aclFrame.src = link.getAttribute('href');
+            aclModalEl.obOpener = link; // its URL: #?share=folder-<id> (js/ob-url-state.js)
             bootstrap.Modal.getOrCreateInstance(aclModalEl).show();
         });
     });

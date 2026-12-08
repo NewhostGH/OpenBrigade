@@ -1,27 +1,32 @@
-    <div class="row g-4">
+    <div class="ob-mission">
+        <header class="ob-mission-head">
+            <span class="ob-mission-kicker">{{ __('event.desk_mission') }}</span>
+            <span class="ob-mission-no">N° {{ $event->E_CODE }}</span>
+        </header>
+
+        <div class="ob-mission-body">
 
         {{-- ── Identity ─────────────────────────────────────────────── --}}
-        <div class="col-md-5">
-            <dl class="mb-0" style="display:grid; grid-template-columns:auto 1fr; gap:5px 16px;
-                                    font-size:var(--font-size-sm); align-items:baseline;">
+        <div class="ob-mission-id">
+            <dl class="ob-mission-grid mb-0">
 
-                <dt class="text-muted fw-normal">{{ __('event.field_type') }}</dt>
-                <dd class="mb-0">{{ $typeLabel ?? $event->TE_CODE ?? __('common.empty_value') }}</dd>
+                <dt>{{ __('event.field_type') }}</dt>
+                <dd>{{ $typeLabel ?? $event->TE_CODE ?? __('common.empty_value') }}</dd>
 
-                <dt class="text-muted fw-normal">{{ __('event.field_lieu') }}</dt>
-                <dd class="mb-0">{{ $event->E_LIEU ?: __('common.empty_value') }}</dd>
+                <dt>{{ __('event.field_lieu') }}</dt>
+                <dd>{{ $event->E_LIEU ?: __('common.empty_value') }}</dd>
 
                 @feature('multi_site')
-                <dt class="text-muted fw-normal">{{ __('event.field_section') }}</dt>
-                <dd class="mb-0">{{ $event->section?->S_DESCRIPTION ?? __('common.empty_value') }}</dd>
+                <dt>{{ __('event.field_section') }}</dt>
+                <dd>{{ $event->section?->S_DESCRIPTION ?? __('common.empty_value') }}</dd>
                 @endfeature
 
                 @if($event->chef)
-                    <dt class="text-muted fw-normal">{{ __('event.field_responsable') }}</dt>
-                    <dd class="mb-0">
+                    <dt>{{ __('event.field_responsable') }}</dt>
+                    <dd>
                         <a href="{{ route('personnel.show', $event->chef->P_ID) }}"
                            class="text-decoration-none">
-                            {{ $event->chef->P_PRENOM }} {{ strtoupper($event->chef->P_NOM) }}
+                            {{ $event->chef->P_PRENOM }} {{ mb_strtoupper($event->chef->P_NOM) }}
                         </a>
                         @if($event->E_TEL)
                             <span class="text-muted ms-1">- {{ $event->E_TEL }}</span>
@@ -30,18 +35,18 @@
                 @endif
 
                 @if($event->E_NB)
-                    <dt class="text-muted fw-normal">{{ __('event.field_effectif') }}</dt>
-                    <dd class="mb-0">{{ $event->E_NB }}</dd>
+                    <dt>{{ __('event.field_effectif') }}</dt>
+                    <dd>{{ $event->E_NB }}</dd>
                 @endif
 
                 @if($event->E_ADDRESS)
-                    <dt class="text-muted fw-normal">{{ __('event.field_adresse') }}</dt>
-                    <dd class="mb-0">{{ $event->E_ADDRESS }}</dd>
+                    <dt>{{ __('event.field_adresse') }}</dt>
+                    <dd>{{ $event->E_ADDRESS }}</dd>
                 @endif
 
                 @if($event->E_LIEU_RDV || $event->E_HEURE_RDV)
-                    <dt class="text-muted fw-normal">{{ __('event.field_rdv') }}</dt>
-                    <dd class="mb-0">
+                    <dt>{{ __('event.field_rdv') }}</dt>
+                    <dd>
                         {{ $event->E_LIEU_RDV ?: '' }}
                         @if($event->E_HEURE_RDV)
                             <span class="text-muted">{{ __('event.at_time', ['time' => substr($event->E_HEURE_RDV, 0, 5)]) }}</span>
@@ -50,13 +55,13 @@
                 @endif
 
                 @if($event->E_ALLOW_REINFORCEMENT)
-                    <dt class="text-muted fw-normal">{{ __('event.field_renforts') }}</dt>
-                    <dd class="mb-0"><span class="ob-badge ob-badge-actif">{{ __('event.renforts_actives') }}</span></dd>
+                    <dt>{{ __('event.field_renforts') }}</dt>
+                    <dd><span class="ob-badge ob-badge-actif">{{ __('event.renforts_actives') }}</span></dd>
                 @endif
 
                 @if($event->E_CONTACT_LOCAL || $event->E_CONTACT_TEL)
-                    <dt class="text-muted fw-normal">{{ __('event.field_contact') }}</dt>
-                    <dd class="mb-0">
+                    <dt>{{ __('event.field_contact') }}</dt>
+                    <dd>
                         {{ $event->E_CONTACT_LOCAL ?: '' }}
                         @if($event->E_CONTACT_TEL)
                             <span class="text-muted">- {{ $event->E_CONTACT_TEL }}</span>
@@ -65,8 +70,8 @@
                 @endif
 
                 @if($event->E_WEBEX_URL)
-                    <dt class="text-muted fw-normal">{{ __('event.field_conference') }}</dt>
-                    <dd class="mb-0">
+                    <dt>{{ __('event.field_conference') }}</dt>
+                    <dd>
                         <a href="{{ $event->E_WEBEX_URL }}" target="_blank" class="text-decoration-none">
                             <i class="fas fa-video me-1"></i>{{ __('event.conf_join') }}
                         </a>
@@ -82,29 +87,26 @@
             </dl>
             @php $position = app(\App\Services\GeocodingService::class)->position('E', (int) $event->E_CODE); @endphp
             @if ($position)
+                <x-ob-map-sources />
                 <div class="ob-mini-map mt-3 border rounded" style="height:200px;" data-mini-map data-lat="{{ $position[0] }}" data-lng="{{ $position[1] }}"
-                     role="img" aria-label="{{ __('event.map_label', ['place' => $event->E_ADDRESS ?: $event->E_LIEU]) }}"></div>
+                     role="group" aria-label="{{ __('event.map_label', ['place' => $event->E_ADDRESS ?: $event->E_LIEU]) }}"></div>
             @endif
 
             @if($event->E_CONSIGNES)
-                <div class="mt-2 p-2 rounded" style="background:var(--bs-warning-bg-subtle); font-size:var(--font-size-sm); border-left:3px solid var(--bs-warning);">
-                    <strong><i class="fas fa-lock me-1"></i>{{ __('event.consignes_label') }}</strong>
-                    {{ $event->E_CONSIGNES }}
+                <div class="ob-mission-orders">
+                    <span class="ob-stamp">{{ __('event.consignes_label') }}</span>
+                    <p>{{ $event->E_CONSIGNES }}</p>
                 </div>
             @endif
         </div>
 
         {{-- ── Créneaux ─────────────────────────────────────────────── --}}
-        <div class="col-md-7">
-            <div style="font-size:var(--font-size-xs); font-weight:600;
-                        color:var(--ob-muted); text-transform:uppercase;
-                        letter-spacing:.04em; margin-bottom:6px;">
-                {{ __('event.creneaux_heading') }}
-            </div>
+        <div class="ob-mission-slots">
+            <div class="ob-mission-label">{{ __('event.creneaux_heading') }}</div>
             @forelse($event->horaires as $h)
-                <div class="d-flex align-items-center gap-2 mb-1">
-                    <span class="ob-badge ob-badge-archive">{{ $h->EH_ID }}</span>
-                    <span style="font-size:var(--font-size-sm)">
+                <div class="ob-mission-slot">
+                    <span class="ob-mission-slot-n">{{ $h->EH_ID }}</span>
+                    <span>
                         {{ \Carbon\Carbon::parse($h->EH_DATE_DEBUT)->locale('fr')->isoFormat('ddd D MMM YYYY') }}
                         @if($h->EH_DATE_FIN && $h->EH_DATE_FIN->toDateString() !== $h->EH_DATE_DEBUT->toDateString())
                             → {{ \Carbon\Carbon::parse($h->EH_DATE_FIN)->locale('fr')->isoFormat('D MMM') }}
@@ -121,10 +123,10 @@
             @endforelse
 
             @if($event->E_COMMENT)
-                <p class="mb-0 mt-3 text-muted" style="font-size:var(--font-size-sm); white-space:pre-line;">
-                    {{ $event->E_COMMENT }}
-                </p>
+                <div class="ob-mission-label mt-3">{{ __('event.desk_mission_remarks') }}</div>
+                <p class="ob-mission-remarks">{{ $event->E_COMMENT }}</p>
             @endif
         </div>
 
+        </div>
     </div>

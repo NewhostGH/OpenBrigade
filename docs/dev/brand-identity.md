@@ -81,7 +81,6 @@ download `fa-download`, print `fa-print`.
 ## 7b. Objects and motion (Transition design)
 
 Things on screen are drawn as the real object they replace; pick the object, not a decoration.
-Gallery of all of them: `/dev/gallery` (debug mode or super-admin).
 
 | Object | Use for | Component |
 |--------|---------|-----------|
@@ -91,8 +90,8 @@ Gallery of all of them: `/dev/gallery` (debug mode or super-admin).
 | Washi tape | Events on a calendar | `.ob-tape .ob-tape-{garde,formation,dps,manoeuvre}` |
 | Split-flap counter | Key totals | `<x-ob-flap :value :label>` in `.ob-flapboard` (`.ob-flapboard-compact`: side by side, label under) |
 | Dial | A rate (0-100) | `<x-ob-gauge :value text label>` |
-| Wall calendar | Month views | `.ob-wallcal` + `.ob-cal-grid`, or FullCalendar inside `.ob-wallcal` (overrides in `ob-calendar.css`) |
-| Magnetic board | Duty planning, drag or tap-then-tap | `<x-ob-board>` (`eraser`, `actions` slot) + `.ob-magnet`; duty grids `ob-board.css`, moves `ob-board.js` → `POST /duty/board/move` (one move saved at once, 409 when the board changed) |
+| Wall calendar | Month views | `.ob-wallcal` + `.ob-cal-grid`, or FullCalendar inside `.ob-wallcal` (overrides in `ob-calendar.css`). The `data-ob-calendar` element is the `.fc` root itself: FullCalendar's variables are set with `[data-ob-calendar].fc` (unlayered, solid colour tokens only, a gradient token leaves the buttons transparent). `data-compact` = dashboard month with event dots |
+| Magnetic board | Duty planning, drag or tap-then-tap | `<x-ob-board>` (`eraser`, `actions` slot) + `.ob-magnet`; duty grids `ob-board.css`, moves `ob-board.js` → `POST /operations/duty/board/move` (one move saved at once, 409 when the board changed) |
 | Corkboard + index cards | Org charts | `<x-ob-cork>`, `<x-ob-index>`, `ul.ob-org` |
 | Logbook | Main courante, history | `<x-ob-logbook :entries>` (entry: time, title, text, link, stamp, author, important; `head` slot for the first line, default slot for the entry form) |
 | Carbon-copy slip | Replacement request (`replacement/create`) | `.ob-slip*` in `ob-fiche.css`: white sheet on its pink copy, numbered boxes sharing borders, answers typed on the lines, choices as name tags (radio), stamp to send |
@@ -104,6 +103,8 @@ Gallery of all of them: `/dev/gallery` (debug mode or super-admin).
 | Account book | Bilan financier | `.ob-ledger` (ob-statistics.css): cloth cover, ruled page, euros / cents columns, entries in `--ob-font-hand`, one line per entry with its date (time when known) and a link to its record; sections and types fold with `<details>`; an eye hides any line, type or section (struck out, left out of totals and exports; `hide[]` in the URL, swapped in place by `ob-ledger.js`) |
 | Filing cabinet | Bibliothèque (wood), Rapports (steel, manila folders) | `<x-ob-cabinet>` + `<x-ob-cabinet-drawer>` (`steel`), folders `.ob-rfolder`, open folder `.ob-rdossier` |
 | Wall map | Carte des activités, Géolocalisation, Cartographie | `<x-ob-wallmap :markers :label>`: push pins = fixed points, figurine = live position, legend |
+| Army planning map | SITAC | Olive canvas map case (stitched seam), acetate sheet with steel clips, grease-pencil captions (`--ob-font-hand`), field cards and a green plastic stencil as floating panels; symbols and colours from the French graphic chart (green people, red fire, blue water, orange special risks, magenta command, black routes) |
+| Light table | SITAC (tactical map) | `<x-ob-tacmap>`: map under an acetate sheet, steel base switch |
 | Key board, number plate | Véhicules: which keys are out (running activity, or taken by hand: drag or button) and by whom; registrations as plates | `<x-ob-keyboard :rails>`, `<x-ob-plate>` |
 | Rocker switch | On / off settings on control panels | `<x-ob-switch name label :checked hint>` |
 | Message box | Every alert, confirmation, short input | `window.obDialog.alert / confirm / prompt`, `data-confirm` (a slip of note paper; never the browser's dialogs) |

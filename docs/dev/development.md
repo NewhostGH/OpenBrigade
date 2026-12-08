@@ -169,7 +169,7 @@ php artisan db:seed --class=Database\\Seeders\\DevelopmentDataSeeder
   | ---- | ------- |
   | Sections | Direction régionale (900) ▸ Drôme, Ardèche, Isère delegations ▸ 7 antennas |
   | Members | ~60 volunteers with PSC1/PSE1/PSE2 (some expired or expiring), permits, roles |
-  | Activities | Regional flood response with 2 departmental reinforcements, emergency shelter, daily crisis cell, main courante; upcoming PSE1 refresher, PSC1 course, trail first-aid post, weekend duty; past exercises. **960008 « Foire de Crest »** (type DPS, added when missing) has every part filled, to see the activity desk full: required positions, an absent member, vehicles, material, 2 reinforcements, options with answers, teams with status, main courante, 4 victims with full assessments and a reception centre, SITAC points, files, an accepted quote, a pending replacement |
+  | Activities | Regional flood response with 2 departmental reinforcements, emergency shelter, daily crisis cell, main courante; upcoming PSE1 refresher, PSC1 course, trail first-aid post, weekend duty; past exercises. **960008 « Foire de Crest »** (type DPS, added when missing) has every part filled, to see the activity desk full: required positions, an absent member, vehicles, material, 2 reinforcements, options with answers, teams with status, main courante, 4 victims with full assessments and a reception centre, a SITAC drawing (points, perimeter, access line, sector label), files, an accepted quote, a pending replacement |
   | Documents | `DemoDocumentsSeeder`: 7 folders with sub-folders and ~30 sheets (real one-page PDFs) in the Direction régionale library, filed by `secretariat.vr`; rerun alone with `php artisan db:seed --class=Database\\Seeders\\DemoDocumentsSeeder` |
   | Photos | `DemoPhotosSeeder`: 4 albums, 18 generated landscape pictures (GD), filed by `secretariat.vr`; rerun alone with `php artisan db:seed --class=Database\\Seeders\\DemoPhotosSeeder` |
   | Logistics | VPSP, VTU, rescue boats (one broken down, one under service), pumps, generators, camp beds, consumables below minimum |
@@ -290,10 +290,8 @@ host) or `npx playwright test` against a disposable stack: the workflows write d
 
 - Personas: `DemoScenarioSeeder` plus `PersonaSeeder` (chef.garde, salarie.valence, auditeur),
   password `Brigade-Test-2026!`; map in `tests/e2e/support/personas.ts`.
-- Watch live: `.remote/e2e-live.sh` starts a virtual screen on the Docker host; while it runs,
-  `.remote/e2e.sh` runs headed there with one worker (`E2E_LIVE=0` to skip), viewed at
-  `http://192.168.100.184:6080/vnc.html`. `.remote/e2e-ui.sh` serves Playwright UI mode
-  (`:9400`) for runs you start yourself. Both take `stop`.
+- Runs are headless; screenshots come from the review site (`.remote/review.sh`).
+  `.remote/e2e-ui.sh` serves Playwright UI mode (`:9400`) for runs you start yourself; it takes `stop`.
 - Login rate limit: the runner clears the `auth` limiter counter of the Playwright host
   (`E2E_RUNNER_IP`, default the Docker host) before each run, since every project replays the
   login test.
@@ -306,6 +304,7 @@ host) or `npx playwright test` against a disposable stack: the workflows write d
 - `tests/e2e/characterization/crawl.spec.ts` visits every menu page per persona and viewport:
   status, JavaScript errors, overflow; screenshots and axe reports in
   `storage/e2e/reference/{variant}/{viewport}/{login}`.
+- Screenshot review: `.remote/review.sh` runs the page gate then `review.spec.ts` (navigation menus, every sidebar page, its tabs, « new » forms, modals and dashboard widgets) on the four Transition / Nuit × desktop / phone projects with four workers. Each screen is captured once (`support/shots.ts` claims it by URL or slug): `storage/e2e/shots/<project>/<slug>.png` + `.json`. Plugins are not captured.
 - `tests/e2e/characterization/workflows.spec.ts`: the §6 workflows of the UI migration plan.
 - `tests/e2e/reference/mockups`: frozen copy of the Transition mockups (`SHA256SUMS`).
 

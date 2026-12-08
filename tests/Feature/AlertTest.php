@@ -93,17 +93,17 @@ function alerter(): User
 }
 
 test('the count covers the subtree and role holders, never external members', function () {
-    $this->actingAs(alerter())->getJson(route('communication.alert.count', ['section' => 10]))
+    $this->actingAs(alerter())->postJson(route('communication.alert.count'), ['section' => 10])
         ->assertOk()->assertJson(['count' => 3]);
 });
 
 test('a competence keeps only holders whose competence is still valid', function () {
-    $this->actingAs(alerter())->getJson(route('communication.alert.count', ['section' => 10, 'competence' => 102]))
+    $this->actingAs(alerter())->postJson(route('communication.alert.count'), ['section' => 10, 'competence' => 102])
         ->assertJson(['count' => 1]);
 });
 
 test('an availability date keeps only members available that day', function () {
-    $this->actingAs(alerter())->getJson(route('communication.alert.count', ['section' => 10, 'date' => now()->addDays(2)->toDateString()]))
+    $this->actingAs(alerter())->postJson(route('communication.alert.count'), ['section' => 10, 'date' => now()->addDays(2)->toDateString()])
         ->assertJson(['count' => 1]);
 });
 

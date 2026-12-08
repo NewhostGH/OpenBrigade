@@ -34,6 +34,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class DuesController extends Controller
@@ -178,7 +179,7 @@ class DuesController extends Controller
 
         // The member columns the user shows, in order, then the payment columns.
         $member = [
-            'name' => [__('dues.col_name'), fn ($r) => strtoupper($r->P_NOM).' '.ucfirst(strtolower($r->P_PRENOM))],
+            'name' => [__('dues.col_name'), fn ($r) => mb_strtoupper($r->P_NOM).' '.Str::ucfirst(mb_strtolower($r->P_PRENOM))],
             'statut' => [__('dues.col_status'), fn ($r) => $r->P_STATUT],
             'section' => [__('dues.col_section'), fn ($r) => $r->S_CODE],
             'entree' => [__('dues.col_entry'), fn ($r) => $r->P_DATE_ENGAGEMENT ? Carbon::parse($r->P_DATE_ENGAGEMENT)->format('d/m/Y') : ''],

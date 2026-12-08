@@ -2,12 +2,12 @@
 
 use App\Http\Controllers\PersonnelController;
 use App\Models\User;
-use App\Services\ListSearch\Lists\GalleryList;
 use App\Services\NavigationService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
+use Tests\Support\SampleList;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -60,7 +60,7 @@ function personnelStubIndex(): void
             view('personnel.index', [
                 'items' => $page,
                 'columns' => [],
-                'searchList' => new GalleryList,
+                'searchList' => new SampleList,
                 'position' => 'actif',
                 'category' => 'INT',
                 'perPage' => 100,
@@ -86,18 +86,19 @@ test('unauthenticated users are redirected from personnel show to login', functi
     $this->get('/personnel/1')->assertRedirect('/login');
 });
 
-test('unauthenticated users are redirected from personnel edit to login', function () {
-    $this->get('/personnel/1/edit')->assertRedirect('/login');
+test('the personnel edit form is a modal of the record, not a page', function () {
+    $this->get('/personnel/1?modal=edit')->assertRedirect('/login');
+    $this->get('/personnel/1/edit')->assertNotFound();
 });
 
 test('unauthenticated users are redirected from the qualifications exports to login', function () {
-    $this->get('/qualifications/export/xls')->assertRedirect('/login');
-    $this->get('/qualifications/export/csv')->assertRedirect('/login');
+    $this->get('/personnel/qualifications/export/xls')->assertRedirect('/login');
+    $this->get('/personnel/qualifications/export/csv')->assertRedirect('/login');
 });
 
 test('the qualifications export routes are registered', function () {
-    expect(route('personnel.qualifications.export.xls'))->toContain('/qualifications/export/xls');
-    expect(route('personnel.qualifications.export.csv'))->toContain('/qualifications/export/csv');
+    expect(route('personnel.qualifications.export.xls'))->toContain('/personnel/qualifications/export/xls');
+    expect(route('personnel.qualifications.export.csv'))->toContain('/personnel/qualifications/export/csv');
 });
 
 // ── Legacy bridge redirects ──────────────────────────────────────────────────

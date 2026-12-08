@@ -6,19 +6,19 @@
 
 <x-ob-breadcrumb :items="[
     ['label' => __('auth_views.creds_breadcrumb_personnel'), 'url' => route('personnel.index')],
-    ['label' => strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM, 'url' => route('personnel.show', $personnel)],
+    ['label' => mb_strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM, 'url' => route('personnel.show', $personnel)],
     ['label' => __('auth_views.creds_page_title')],
 ]"/>
 
 <div class="mx-3 mt-3">
     <div class="row justify-content-center">
-        <div class="col-md-8 col-lg-6">
+        <div class="col-12">
 
-            <x-ob-card :title="__('auth_views.creds_card_title', ['name' => strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM])" icon="key">
+            <x-ob-card :title="__('auth_views.creds_card_title', ['name' => mb_strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM])" icon="key">
                 @if ($mode === null)
                     {{-- Step 1: choose mode --}}
                     <p class="mb-3">
-                        {!! __('auth_views.creds_intro', ['name' => strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM]) !!}
+                        {!! __('auth_views.creds_intro', ['name' => mb_strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM]) !!}
                     </p>
 
                     <dl class="ob-info-grid mb-4">
@@ -60,7 +60,7 @@
                         {{ __('auth_views.creds_manual_success') }}
                     </div>
 
-                    <p>{!! __('auth_views.creds_manual_intro', ['name' => strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM]) !!} :</p>
+                    <p>{!! __('auth_views.creds_manual_intro', ['name' => mb_strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM]) !!} :</p>
 
                     <dl class="ob-info-grid mb-4">
                         <div class="ob-info-item">
@@ -107,7 +107,7 @@
                             {{ __('auth_views.creds_auto_unavailable') }}
                         </div>
                         <p>
-                            {!! __('auth_views.creds_auto_tmp_label', ['name' => strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM]) !!}
+                            {!! __('auth_views.creds_auto_tmp_label', ['name' => mb_strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM]) !!}
                         </p>
                         <p><code class="user-select-all fs-5">{{ $newPass }}</code></p>
                     @endif

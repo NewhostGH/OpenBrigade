@@ -51,7 +51,7 @@ class EventSeatController extends Controller
 
         $ok = $this->seats->assign((int) $code, (int) $data['EH_ID'], (int) $data['V_ID'], (int) $data['ROLE_ID'], $person);
 
-        return redirect()->to(route('event.show', $code).'#section-equipages')
+        return redirect()->route('event.show', [$code, 'tab' => 'crews'])
             ->with($ok ? 'success' : 'error', __($ok ? 'event.seats_saved' : 'event.seats_refused'));
     }
 
@@ -65,7 +65,7 @@ class EventSeatController extends Controller
             $message .= ' '.trans_choice('event.seats_auto_missing', $result['missing'], ['count' => $result['missing']]);
         }
 
-        return redirect()->to(route('event.show', $code).'#section-equipages')
+        return redirect()->route('event.show', [$code, 'tab' => 'crews'])
             ->with($result['missing'] > 0 ? 'warning' : 'success', $message);
     }
 

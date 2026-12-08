@@ -3,13 +3,13 @@
 use App\Http\Controllers\EventController;
 use App\Models\Event;
 use App\Models\User;
-use App\Services\ListSearch\Lists\GalleryList;
 use App\Services\NavigationService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
+use Tests\Support\SampleList;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -57,12 +57,12 @@ function eventStubIndex(): void
     app()->bind(EventController::class, function () {
         $ctrl = Mockery::mock(EventController::class)->makePartial();
         $page = new LengthAwarePaginator([], 0, 50);
-        $page->setPath('/events');
+        $page->setPath('/operations/events');
         $ctrl->shouldReceive('index')->andReturn(
             view('event.index', [
                 'items' => $page,
                 'columns' => [],
-                'searchList' => new GalleryList,
+                'searchList' => new SampleList,
                 'period' => 'upcoming',
                 'perPage' => 50,
             ])
@@ -79,30 +79,30 @@ beforeEach(function () {
 
 // ── Access control ───────────────────────────────────────────────────────────
 
-test('unauthenticated users are redirected from /events to login', function () {
-    $this->get('/events')->assertRedirect('/login');
+test('unauthenticated users are redirected from /operations/events to login', function () {
+    $this->get('/operations/events')->assertRedirect('/login');
 });
 
 test('unauthenticated users are redirected from event detail to login', function () {
-    $this->get('/events/EVT001')->assertRedirect('/login');
+    $this->get('/operations/events/EVT001')->assertRedirect('/login');
 });
 
 test('unauthenticated users are redirected from the event list exports to login', function () {
-    $this->get('/events/export/xls')->assertRedirect('/login');
-    $this->get('/events/export/csv')->assertRedirect('/login');
+    $this->get('/operations/events/export/xls')->assertRedirect('/login');
+    $this->get('/operations/events/export/csv')->assertRedirect('/login');
 });
 
 test('the event list export routes are registered before the {code} wildcard', function () {
-    expect(route('event.export.xls'))->toContain('/events/export/xls');
-    expect(route('event.export.csv'))->toContain('/events/export/csv');
+    expect(route('event.export.xls'))->toContain('/operations/events/export/xls');
+    expect(route('event.export.csv'))->toContain('/operations/events/export/csv');
 });
 
 test('unauthenticated users are redirected from the per-event vehicle export to login', function () {
-    $this->get('/events/EVT001/export/vehicles')->assertRedirect('/login');
+    $this->get('/operations/events/EVT001/export/vehicles')->assertRedirect('/login');
 });
 
 test('the per-event vehicle export route is registered', function () {
-    expect(route('event.export.vehicles', 'EVT001'))->toContain('/events/EVT001/export/vehicles');
+    expect(route('event.export.vehicles', 'EVT001'))->toContain('/operations/events/EVT001/export/vehicles');
 });
 
 // ── Legacy bridge redirects ──────────────────────────────────────────────────
@@ -135,17 +135,17 @@ test('legacy evenement_detail.php without param redirects to index', function ()
 
 test('authenticated users can access the event list', function () {
     eventStubIndex();
-    $this->actingAs(eventFakeUser())->get('/events')->assertStatus(200);
+    $this->actingAs(eventFakeUser())->get('/operations/events')->assertStatus(200);
 });
 
 test('event list renders the event.index view', function () {
     eventStubIndex();
-    $this->actingAs(eventFakeUser())->get('/events')->assertViewIs('event.index');
+    $this->actingAs(eventFakeUser())->get('/operations/events')->assertViewIs('event.index');
 });
 
 test('event list passes all required view variables', function () {
     eventStubIndex();
-    $this->actingAs(eventFakeUser())->get('/events')
+    $this->actingAs(eventFakeUser())->get('/operations/events')
         ->assertViewHasAll(['items', 'searchList', 'perPage', 'columns']);
 });
 
@@ -215,7 +215,7 @@ test('event detail surfaces the four informational status flag badges when set',
         'E_VISIBLE_INSIDE' => 0,
     ]);
 
-    $this->actingAs(eventFakeUser())->get('/events/EVT001')
+    $this->actingAs(eventFakeUser())->get('/operations/events/EVT001')
         ->assertStatus(200)
         ->assertSee(__('event.flag_open_to_ext'))
         ->assertSee(__('event.flag_visible_outside'))
@@ -226,7 +226,7 @@ test('event detail surfaces the four informational status flag badges when set',
 test('event detail hides the informational status flag badges when unset', function () {
     eventStubShow([]); // all flags off, E_VISIBLE_INSIDE = 1 (not hidden)
 
-    $this->actingAs(eventFakeUser())->get('/events/EVT001')
+    $this->actingAs(eventFakeUser())->get('/operations/events/EVT001')
         ->assertStatus(200)
         ->assertDontSee(__('event.flag_open_to_ext'))
         ->assertDontSee(__('event.flag_visible_outside'))
@@ -239,8 +239,8 @@ test('event detail hides the informational status flag badges when unset', funct
 test('a schedule end date before its start date is rejected with a friendly message', function () {
     // Validation fails before any DB write, so no database is touched.
     $this->actingAs(eventFakeUser())
-        ->from('/events/create')
-        ->post('/events', [
+        ->from('/operations/events/create')
+        ->post('/operations/events', [
             'TE_CODE' => 'FOR',
             'E_LIBELLE' => 'Test',
             'S_ID' => 1,
@@ -248,7 +248,7 @@ test('a schedule end date before its start date is rejected with a friendly mess
                 ['EH_DATE_DEBUT' => '2026-01-10', 'EH_DATE_FIN' => '2026-01-05'],
             ],
         ])
-        ->assertRedirect('/events/create')
+        ->assertRedirect('/operations/events/create')
         ->assertSessionHasErrors([
             'horaires.0.EH_DATE_FIN' => __('event.validation_date_fin_after'),
         ]);
@@ -257,11 +257,11 @@ test('a schedule end date before its start date is rejected with a friendly mess
 // ── Event report (evenement_rapport.php) ──────────────────────────────────
 
 test('unauthenticated users are redirected from the event report to login', function () {
-    $this->get('/events/EVT001/report')->assertRedirect('/login');
+    $this->get('/operations/events/EVT001/report')->assertRedirect('/login');
 });
 
 test('the event report route is registered', function () {
-    expect(route('event.report', 'EVT001'))->toContain('/events/EVT001/report');
+    expect(route('event.report', 'EVT001'))->toContain('/operations/events/EVT001/report');
 });
 
 test('legacy evenement_rapport.php redirects to the native report', function () {
@@ -273,12 +273,12 @@ test('legacy evenement_rapport.php redirects to the native report', function () 
 // ── Reinforcement request transmission (#24) ─────────────────────────────────
 
 test('the reinforcement transmission route is registered', function () {
-    expect(route('event.renfort-request.transmit', 1))->toContain('/events/1/renfort-request/transmit');
+    expect(route('event.reinforcement-request.transmit', 1))->toContain('/operations/events/1/reinforcement-request/transmit');
 });
 
 test('unauthenticated users cannot transmit a reinforcement request', function () {
     $this->withoutMiddleware(ValidateCsrfToken::class);
-    $this->post('/events/1/renfort-request/transmit')->assertRedirect('/login');
+    $this->post('/operations/events/1/reinforcement-request/transmit')->assertRedirect('/login');
 });
 
 afterEach(function () {

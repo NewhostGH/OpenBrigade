@@ -29,9 +29,9 @@
         </x-slot:actions>
 
         <ul class="nav nav-pills mb-3" style="font-size:var(--font-size-sm);">
-            <li class="nav-item"><a class="nav-link py-1 {{ $status === null ? 'active' : '' }}" href="{{ route('admin.notifications.queue') }}">{{ __('notification.filter_all') }} <span class="ob-badge ob-badge-int ms-1">{{ $counts->sum() }}</span></a></li>
+            <li class="nav-item"><a class="nav-link py-1 {{ $status === null ? 'active' : '' }}" href="{{ route('admin.notifications', ['tab' => 'queue']) }}">{{ __('notification.filter_all') }} <span class="ob-badge ob-badge-int ms-1">{{ $counts->sum() }}</span></a></li>
             @foreach (['pending', 'sent', 'failed'] as $s)
-                <li class="nav-item"><a class="nav-link py-1 {{ $status === $s ? 'active' : '' }}" href="{{ route('admin.notifications.queue', ['status' => $s]) }}">{{ __('notification.status.'.$s) }} <span class="ob-badge {{ $badge[$s] }} ms-1">{{ $counts[$s] ?? 0 }}</span></a></li>
+                <li class="nav-item"><a class="nav-link py-1 {{ $status === $s ? 'active' : '' }}" href="{{ route('admin.notifications', ['tab' => 'queue', 'status' => $s]) }}">{{ __('notification.status.'.$s) }} <span class="ob-badge {{ $badge[$s] }} ms-1">{{ $counts[$s] ?? 0 }}</span></a></li>
             @endforeach
         </ul>
 
@@ -87,7 +87,7 @@
     </x-ob-card>
 </div>
 
-<div class="modal fade" id="mailModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="mailModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=view-mail">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">

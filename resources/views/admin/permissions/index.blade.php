@@ -33,6 +33,17 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    // A click anywhere in a cell cycles neutral > granted > refused (the select stays the control).
+    document.querySelectorAll('.ob-hab-cell').forEach(function (cell) {
+        cell.addEventListener('click', function (e) {
+            var select = cell.querySelector('select.ob-hab-effect');
+            if (!select || e.target === select) { return; }
+            var order = ['', 'allow', 'deny'];
+            select.value = order[(order.indexOf(select.value) + 1) % order.length];
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+    });
+
     // Collapsible category sections (any rights matrix on the page).
     document.querySelectorAll('.ob-hab-cat-row').forEach(function (row) {
         row.addEventListener('click', function () {
@@ -50,41 +61,34 @@ document.addEventListener('DOMContentLoaded', function () {
     ['label' => 'Permissions'],
 ]"/>
 
-<div class="mx-3 mt-3">
+<div class="ob-hab-sheet">
 
-    {{-- Flash messages are rendered globally by layout.app --}}
-
-    {{-- Tabs : Plafonds, Groupes, Rôles --}}
     <ul class="nav nav-tabs">
         @feature('multi_site')
         <li class="nav-item">
-            <a class="nav-link {{ $tab === 'ceiling' ? 'active' : '' }}"
-               href="{{ route('admin.permissions', ['tab' => 'ceiling', 'section' => $sectionId]) }}">
-                <i class="fas fa-layer-group me-1"></i>{{ __('admin.permissions.tab_ceiling') }}
+            <a class="nav-link {{ $tab === 'ceiling' ? 'active' : '' }}" href="{{ route('admin.permissions', ['tab' => 'ceiling', 'section' => $sectionId]) }}">
+                <i class="fas fa-layer-group me-1" aria-hidden="true"></i>{{ __('admin.permissions.tab_ceiling') }}
             </a>
         </li>
         @endfeature
         <li class="nav-item">
-            <a class="nav-link {{ $tab === 'groups' ? 'active' : '' }}"
-               href="{{ route('admin.permissions', ['tab' => 'groups', 'section' => $sectionId]) }}">
-                <i class="fas fa-key me-1"></i>{{ __('admin.permissions.tab_groups') }}
+            <a class="nav-link {{ $tab === 'groups' ? 'active' : '' }}" href="{{ route('admin.permissions', ['tab' => 'groups', 'section' => $sectionId]) }}">
+                <i class="fas fa-key me-1" aria-hidden="true"></i>{{ __('admin.permissions.tab_groups') }}
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link {{ $tab === 'roles' ? 'active' : '' }}"
-               href="{{ route('admin.permissions', ['tab' => 'roles', 'section' => $sectionId]) }}">
-                <i class="fas fa-user-tie me-1"></i>{{ __('admin.permissions.tab_roles') }}
+            <a class="nav-link {{ $tab === 'roles' ? 'active' : '' }}" href="{{ route('admin.permissions', ['tab' => 'roles', 'section' => $sectionId]) }}">
+                <i class="fas fa-user-tie me-1" aria-hidden="true"></i>{{ __('admin.permissions.tab_roles') }}
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link {{ $tab === 'overrides' ? 'active' : '' }}"
-               href="{{ route('admin.permissions', ['tab' => 'overrides']) }}">
-                <i class="fas fa-user-shield me-1"></i>{{ __('admin.permissions.tab_overrides') }}
+            <a class="nav-link {{ $tab === 'overrides' ? 'active' : '' }}" href="{{ route('admin.permissions', ['tab' => 'overrides']) }}">
+                <i class="fas fa-user-shield me-1" aria-hidden="true"></i>{{ __('admin.permissions.tab_overrides') }}
             </a>
         </li>
     </ul>
 
-    <div class="ob-tab-panel p-3">
+    <div class="ob-hab-page">
 
         @if ($tab === 'ceiling')
             @include('admin.permissions.partials.ceiling')
@@ -106,7 +110,7 @@ document.addEventListener('DOMContentLoaded', function () {
             @include('admin.permissions.partials.overrides')
         @endif
 
-    </div>-
+    </div>
 </div>
 
 @endsection

@@ -1,3 +1,4 @@
+@use('Illuminate\Support\Str')
 @extends('layout.app')
 
 @section('title', __('dues.title_dues') . ' | ' . config('app.name'))
@@ -117,7 +118,7 @@
                                 @case('name')
                                     <td>
                                         <a href="{{ route('personnel.show', $row->P_ID) }}" style="font-size:var(--font-size-sm);">
-                                            {{ strtoupper($row->P_NOM) }} {{ ucfirst(strtolower($row->P_PRENOM)) }}
+                                            {{ mb_strtoupper($row->P_NOM) }} {{ Str::ucfirst(mb_strtolower($row->P_PRENOM)) }}
                                         </a>
                                     </td>
                                     @break

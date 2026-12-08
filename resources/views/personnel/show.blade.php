@@ -1,3 +1,4 @@
+@use('Illuminate\Support\Str')
 @extends('layout.app')
 
 @section('title', $personnel->P_NOM . ' ' . $personnel->P_PRENOM . ' | Personnel | ' . config('app.name'))
@@ -8,23 +9,23 @@
     // Dossier tabs: one per section the file shows (same rules as the panes below).
     $dossierTabs = array_filter([
         'info' => ['label' => __('personnel.dossier_info')],
-        'competences' => ['label' => __('personnel.dossier_competences'), 'count' => $personnel->qualifications->count()],
-        'formations' => ['label' => __('personnel.dossier_formations'), 'count' => $formations->count()],
-        'cotisations' => ['label' => __('personnel.dossier_cotisations'), 'count' => $cotisations->count()],
+        'skills' => ['label' => __('personnel.dossier_competences'), 'count' => $personnel->qualifications->count()],
+        'training' => ['label' => __('personnel.dossier_formations'), 'count' => $formations->count()],
+        'dues' => ['label' => __('personnel.dossier_cotisations'), 'count' => $cotisations->count()],
         'participation' => ['label' => __('personnel.dossier_participation'), 'count' => $participation->count()],
-        'dotation' => ['label' => __('personnel.dossier_dotation'), 'count' => $tenues->count()],
+        'issued-items' => ['label' => __('personnel.dossier_dotation'), 'count' => $tenues->count()],
         'documents' => ['label' => __('personnel.dossier_documents')],
-        'notedfrais' => ['label' => __('personnel.dossier_notedfrais')],
-        'disponibilite' => ['label' => __('personnel.dossier_disponibilite')],
-        'calendrier' => ['label' => __('personnel.dossier_calendrier')],
+        'expenses' => ['label' => __('personnel.dossier_notedfrais')],
+        'availability' => ['label' => __('personnel.dossier_disponibilite')],
+        'calendar' => ['label' => __('personnel.dossier_calendrier')],
         'absences' => ['label' => __('personnel.dossier_absences')],
         'geo' => ['label' => __('personnel.dossier_geo')],
-        'acces' => ['label' => __('personnel.dossier_acces')],
+        'access' => ['label' => __('personnel.dossier_acces')],
         'contacts' => isset($contactHandles) && $contactHandles->isNotEmpty() ? ['label' => __('personnel.dossier_contacts')] : null,
         'custom-fields' => isset($customFields) && $customFields->isNotEmpty() ? ['label' => __('personnel.nav_custom_fields')] : null,
-        'salarie' => auth()->user()->hasPermission(2) && $personnel->P_STATUT === 'SAL' ? ['label' => __('personnel.dossier_salarie')] : null,
-        'homonymes' => $homonyms->isNotEmpty() ? ['label' => __('personnel.dossier_homonymes'), 'count' => $homonyms->count()] : null,
-        'historique' => ['label' => __('personnel.dossier_historique')],
+        'employment' => auth()->user()->hasPermission(2) && $personnel->P_STATUT === 'SAL' ? ['label' => __('personnel.dossier_salarie')] : null,
+        'namesakes' => $homonyms->isNotEmpty() ? ['label' => __('personnel.dossier_homonymes'), 'count' => $homonyms->count()] : null,
+        'history' => ['label' => __('personnel.dossier_historique')],
     ]);
 @endphp
 
@@ -33,7 +34,7 @@
     ['label' => $personnel->P_NOM . ' ' . $personnel->P_PRENOM],
 ]">
 
-        <a href="{{ route('personnel.edit', $personnel) }}" class="btn btn-sm btn-outline-secondary">
+        <a href="{{ route('personnel.show', [$personnel, 'modal' => 'edit']) }}" class="btn btn-sm btn-outline-secondary">
             <i class="fas fa-edit me-1"></i> {{ __('personnel.btn_edit') }}
         </a>
         @if(auth()->id() !== $personnel->P_ID && auth()->user()->hasPermission(43) && ($personnel->P_EMAIL || $personnel->P_PHONE))
@@ -101,7 +102,7 @@
     <div class="ob-casefile-leaf ob-casefile-back">
     <div class="ob-casefile-tab" aria-hidden="true">{{ __('personnel.casefile_tab', ['code' => $personnel->P_CODE]) }}</div>
 
-    <div class="ob-casefile-drawer" data-ob-casefile data-casefile-hash data-close-label="{{ __('personnel.casefile_file_back') }}">
+    <div class="ob-casefile-drawer" data-ob-casefile data-casefile-url data-close-label="{{ __('personnel.casefile_file_back') }}">
     <div class="ob-casefile-index" role="tablist" aria-multiselectable="true">
         <button type="button" class="ob-casefile-divider ob-casefile-divider-all" data-casefile-all role="tab" aria-selected="false">{{ __('personnel.casefile_all') }}</button>
         @foreach ($dossierTabs as $key => $tab)
@@ -238,7 +239,7 @@
             </div>{{-- /section-info --}}
 
             {{-- ▸ Compétences ─────────────────────────────────────────────── --}}
-            <div id="section-competences" data-folder-pane="competences" hidden>
+            <div id="section-skills" data-folder-pane="skills" hidden>
                 <x-ob-card class="mb-3" icon="certificate" body-class="ob-widget-card-body p-0">
                     <x-slot:title>{{ __('personnel.section_competences') }}
                             @if($personnel->qualifications->isNotEmpty())
@@ -324,10 +325,10 @@
                         <p class="ob-widget-empty p-3">{{ __('personnel.empty_competences') }}</p>
                     @endif
                 </x-ob-card>
-            </div>{{-- /section-competences --}}
+            </div>{{-- /section-skills --}}
 
             {{-- ▸ Formations ──────────────────────────────────────────────── --}}
-            <div id="section-formations" data-folder-pane="formations" hidden>
+            <div id="section-training" data-folder-pane="training" hidden>
                 <x-ob-card class="mb-3" icon="graduation-cap" body-class="ob-widget-card-body p-0">
                     <x-slot:title>{{ __('personnel.section_formations') }}
                             @if($formations->isNotEmpty())
@@ -430,10 +431,10 @@
                         <p class="ob-widget-empty p-3">{{ __('personnel.empty_formations') }}</p>
                     @endif
                 </x-ob-card>
-            </div>{{-- /section-formations --}}
+            </div>{{-- /section-training --}}
 
             {{-- ▸ Cotisations ────────────────────────────────────────────── --}}
-            <div id="section-cotisations" data-folder-pane="cotisations" hidden>
+            <div id="section-dues" data-folder-pane="dues" hidden>
                 <x-ob-card class="mb-3" icon="euro-sign" body-class="ob-widget-card-body p-0">
                     <x-slot:title>{{ __('personnel.section_cotisations') }}
                             @if($cotisations->isNotEmpty())
@@ -597,7 +598,7 @@
                 </x-ob-card>
                 @endif
                 @endfeature
-            </div>{{-- /section-cotisations --}}
+            </div>{{-- /section-dues --}}
 
             {{-- ▸ Participation ───────────────────────────────────────────── --}}
             <div id="section-participation" data-folder-pane="participation" hidden>
@@ -671,12 +672,12 @@
             </div>{{-- /section-participation --}}
 
             {{-- ▸ Dotation ───────────────────────────────────────────────── --}}
-            <div id="section-dotation" data-folder-pane="dotation" hidden>
+            <div id="section-issued-items" data-folder-pane="issued-items" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_dotation')" icon="box" body-class="ob-widget-card-body p-0">
                     <x-slot:actions>
                         <div class="ob-widget-card-actions">
                             @if(auth()->user()->hasPermission(70) || auth()->id() == $personnel->P_ID)
-                            <a href="{{ route('personnel.tenues', $personnel) }}" class="btn btn-sm btn-outline-primary noprint">
+                            <a href="{{ route('personnel.uniforms', $personnel) }}" class="btn btn-sm btn-outline-primary noprint">
                                 <i class="fas fa-edit me-1"></i> {{ __('personnel.btn_gerer') }}
                             </a>
                             @endif
@@ -709,7 +710,7 @@
                         </table>
                     @endif
                 </x-ob-card>
-            </div>{{-- /section-dotation --}}
+            </div>{{-- /section-issued-items --}}
 
             {{-- ▸ Documents ──────────────────────────────────────────────── --}}
             <div id="section-documents" data-folder-pane="documents" hidden>
@@ -719,7 +720,7 @@
             </div>{{-- /section-documents --}}
 
             {{-- ▸ Notes de frais ─────────────────────────────────────────── --}}
-            <div id="section-notedfrais" data-folder-pane="notedfrais" hidden>
+            <div id="section-expenses" data-folder-pane="expenses" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_notes_frais')" icon="receipt">
                     <x-slot:actions>
                         <button class="btn btn-sm btn-success noprint" disabled title="{{ __('personnel.feature_coming') }}">
@@ -728,10 +729,10 @@
                     </x-slot:actions>
                     <p class="ob-widget-empty mb-0">{{ __('personnel.empty_notes_frais') }}</p>
                 </x-ob-card>
-            </div>{{-- /section-notedfrais --}}
+            </div>{{-- /section-expenses --}}
 
             {{-- ▸ Disponibilité ──────────────────────────────────────────── --}}
-            <div id="section-disponibilite" data-folder-pane="disponibilite" hidden>
+            <div id="section-availability" data-folder-pane="availability" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_disponibilite')" icon="calendar-day">
                     <x-slot:actions>
                         <button class="btn btn-sm btn-success noprint" disabled title="{{ __('personnel.feature_coming') }}">
@@ -740,14 +741,14 @@
                     </x-slot:actions>
                     <p class="ob-widget-empty mb-0">{{ __('personnel.empty_disponibilite') }}</p>
                 </x-ob-card>
-            </div>{{-- /section-disponibilite --}}
+            </div>{{-- /section-availability --}}
 
             {{-- ▸ Calendrier ─────────────────────────────────────────────── --}}
-            <div id="section-calendrier" data-folder-pane="calendrier" hidden>
+            <div id="section-calendar" data-folder-pane="calendar" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_calendrier')" icon="calendar">
                     <p class="ob-widget-empty mb-0">{{ __('personnel.empty_calendrier') }}</p>
                 </x-ob-card>
-            </div>{{-- /section-calendrier --}}
+            </div>{{-- /section-calendar --}}
 
             {{-- ▸ Absences ───────────────────────────────────────────────── --}}
             <div id="section-absences" data-folder-pane="absences" hidden>
@@ -791,7 +792,7 @@
             </div>{{-- /section-geo --}}
 
             {{-- ▸ Accès ─────────────────────────────────────────────────── --}}
-            <div id="section-acces" data-folder-pane="acces" hidden>
+            <div id="section-access" data-folder-pane="access" hidden>
                 <div class="ob-widget-card mb-3">
                     <div class="ob-widget-card-header">
                         <div class="ob-widget-card-title"><i class="fas fa-shield-alt"></i> {{ __('personnel.section_acces') }}</div>
@@ -803,7 +804,7 @@
                                 </a>
                             @endif
                             @if (auth()->user()->hasPermission(9))
-                                <a href="{{ route('personnel.edit', $personnel->P_ID) }}" class="btn btn-sm btn-outline-primary">
+                                <a href="{{ route('personnel.show', [$personnel->P_ID, 'modal' => 'edit']) }}" class="btn btn-sm btn-outline-primary">
                                     <i class="fas fa-pen me-1"></i>{{ __('personnel.btn_gerer_acces') }}
                                 </a>
                             @endif
@@ -907,7 +908,7 @@
                         @endif
                     </div>
                 </div>
-            </div>{{-- /section-acces --}}
+            </div>{{-- /section-access --}}
 
             {{-- ▸ Identifiants de contact ────────────────────────────────── --}}
             @if(isset($contactHandles) && $contactHandles->isNotEmpty())
@@ -1008,7 +1009,7 @@
 
             {{-- ▸ Salarié ────────────────────────────────────────────────── --}}
             @if (auth()->user()->hasPermission(2) && $personnel->P_STATUT === 'SAL')
-            <div id="section-salarie" data-folder-pane="salarie" hidden>
+            <div id="section-employment" data-folder-pane="employment" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_salarie')" icon="briefcase">
                     <form method="POST" action="{{ route('personnel.salarie.update', $personnel) }}">
                         @csrf
@@ -1056,11 +1057,11 @@
                         </div>
                     </form>
                 </x-ob-card>
-            </div>{{-- /section-salarie --}}
+            </div>{{-- /section-employment --}}
             @endif
 
             @if ($homonyms->isNotEmpty())
-            <div id="section-homonymes" data-folder-pane="homonymes" hidden>
+            <div id="section-namesakes" data-folder-pane="namesakes" hidden>
                 <x-ob-card class="mb-3 border-warning">
                     <x-slot:title><i class="fas fa-user-friends text-warning"></i> {{ __('personnel.section_homonymes') }}</x-slot:title>
                     <p class="text-muted mb-3" style="font-size:var(--font-size-sm);">
@@ -1091,7 +1092,7 @@
                                 <td>
                                     <a href="{{ route('personnel.show', $h->P_ID) }}">{{ $h->P_ID }}</a>
                                 </td>
-                                <td>{{ ucfirst(mb_strtolower($h->P_PRENOM)) }} {{ strtoupper($h->P_NOM) }}
+                                <td>{{ Str::ucfirst(mb_strtolower($h->P_PRENOM)) }} {{ mb_strtoupper($h->P_NOM) }}
                                     @if ($h->P_OLD_MEMBER) <span class="badge bg-secondary ms-1">{{ __('personnel.badge_ancien') }}</span> @endif
                                 </td>
                                 <td>
@@ -1126,15 +1127,15 @@
                         </tbody>
                     </table>
                 </x-ob-card>
-            </div>{{-- /section-homonymes --}}
+            </div>{{-- /section-namesakes --}}
             @endif
 
             {{-- ▸ Historique ─────────────────────────────────────────────── --}}
-            <div id="section-historique" data-folder-pane="historique" hidden>
+            <div id="section-history" data-folder-pane="history" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_historique')" icon="history">
                     <p class="ob-widget-empty mb-0">{{ __('personnel.empty_historique') }}</p>
                 </x-ob-card>
-            </div>{{-- /section-historique --}}
+            </div>{{-- /section-history --}}
 
     </div>{{-- /pages --}}
     </div>{{-- /drawer --}}
@@ -1143,7 +1144,7 @@
 </div>
 
 {{-- ── Qualification modal ─────────────────────────────────────────────────── --}}
-<div class="modal fade" id="qualModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="qualModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=add-qualification">
     <div class="modal-dialog modal-sm">
         <div class="modal-content">
             <div class="modal-header">
@@ -1191,7 +1192,7 @@
 </div>
 
 {{-- ── Cotisation modal ─────────────────────────────────────────────────────── --}}
-<div class="modal fade" id="cotisModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="cotisModal" tabindex="-1" aria-hidden="true" data-ob-url="modal=add-payment">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -1203,12 +1204,12 @@
                 <span id="cotisMethodField"></span>
                 <div class="modal-body">
                     <div class="row g-2">
-                        <div class="col-3">
+                        <div class="col-6 col-sm-3">
                             <label class="form-label" style="font-size:var(--font-size-sm);">{{ __('personnel.modal_annee_label') }}</label>
                             <input name="ANNEE" id="cotisAnnee" type="number" class="form-control form-control-sm"
                                    min="1990" max="2100" value="{{ date('Y') }}" required>
                         </div>
-                        <div class="col-3">
+                        <div class="col-6 col-sm-3">
                             <label class="form-label" style="font-size:var(--font-size-sm);">{{ __('personnel.modal_periode_label') }}</label>
                             <select name="PERIODE_CODE" id="cotisPeriode" class="form-select form-select-sm">
                                 @foreach ($periodes as $p)
@@ -1218,16 +1219,16 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="col-3">
+                        <div class="col-6 col-sm-3">
                             <label class="form-label" style="font-size:var(--font-size-sm);">{{ __('personnel.modal_date_label') }}</label>
                             <input name="PC_DATE" id="cotisDate" type="date" class="form-control form-control-sm" required>
                         </div>
-                        <div class="col-3">
+                        <div class="col-6 col-sm-3">
                             <label class="form-label" style="font-size:var(--font-size-sm);">{{ __('personnel.modal_montant_label', ['symbol' => \App\Support\Money::symbol()]) }}</label>
                             <input name="MONTANT" id="cotisMontant" type="number" class="form-control form-control-sm"
                                    min="0" step="0.01" placeholder="0.00" required>
                         </div>
-                        <div class="col-6">
+                        <div class="col-12 col-sm-6">
                             <label class="form-label" style="font-size:var(--font-size-sm);">{{ __('personnel.modal_mode_paiement') }}</label>
                             <select name="TP_ID" id="cotisMode" class="form-select form-select-sm">
                                 <option value="">{{ __('common.empty_value') }}</option>
@@ -1236,7 +1237,7 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="col-6 d-flex align-items-end">
+                        <div class="col-12 col-sm-6 d-flex align-items-end">
                             <div class="form-check mb-1">
                                 <input type="checkbox" name="REMBOURSEMENT" id="cotisRemb" value="1" class="form-check-input">
                                 <label class="form-check-label" for="cotisRemb" style="font-size:var(--font-size-sm);">{{ __('personnel.modal_remboursement') }}</label>
@@ -1258,7 +1259,7 @@
 </div>
 
 {{-- ── Add training modal ──────────────────────────────────────────────── --}}
-<div class="modal fade" id="addTrainingModal" tabindex="-1">
+<div class="modal fade" id="addTrainingModal" tabindex="-1" data-ob-url="modal=add-training">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <form method="POST" action="{{ route('personnel.training.store', $personnel) }}">
@@ -1318,7 +1319,7 @@
 </div>
 
 {{-- ── Edit training modal ─────────────────────────────────────────────── --}}
-<div class="modal fade" id="editTrainingModal" tabindex="-1">
+<div class="modal fade" id="editTrainingModal" tabindex="-1" data-ob-url="modal=edit-training">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <form method="POST" id="editTrainingForm">
@@ -1385,6 +1386,6 @@ function openEditTrainingModal(data) {
 @endsection
 
 @push('scripts')
-<script>window.PERS_SHOW_CONFIG = { cotisUrl: '{{ url('personnel/' . $personnel->P_ID . '/dues') }}', qualUrl: '{{ url('personnel/' . $personnel->P_ID . '/qualifications') }}' };</script>
+<script>window.PERS_SHOW_CONFIG = { cotisUrl: '{{ url('personnel/' . $personnel->P_ID . '/personnel/dues') }}', qualUrl: '{{ url('personnel/' . $personnel->P_ID . '/personnel/qualifications') }}' };</script>
 @vite(['resources/js/ob-personnel-show.js', 'resources/js/ob-pdf-personnel.js', 'resources/js/ob-pdf-attestation.js', 'resources/js/ob-pdf-convention.js', 'resources/js/ob-pdf-diploma.js'])
 @endpush

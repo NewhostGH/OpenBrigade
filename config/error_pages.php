@@ -38,6 +38,7 @@ return [
         412 => ['node' => 'client'],
         413 => ['node' => 'client'],
         416 => ['node' => 'client'],
+        424 => ['node' => 'server'], // a plugin failed: the app itself is fine
         418 => ['node' => 'client'],
         419 => ['node' => 'client', 'relogin' => true],
         429 => ['node' => 'client'],

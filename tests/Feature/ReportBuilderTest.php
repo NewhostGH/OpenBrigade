@@ -283,8 +283,8 @@ test('ready-made reports are shared and run; own reports are managed by their ow
 });
 
 test('billing and expense reports are tabs of Bilan financier; the old URLs are gone', function () {
-    expect(route('statistics.financial-report.billing'))->toEndWith('/statistics/financial-report/billing')
-        ->and(route('statistics.financial-report.expenses'))->toEndWith('/statistics/financial-report/expenses')
+    expect(route('statistics.financial-report', ['tab' => 'billing']))->toEndWith('/statistics/financial-report?tab=billing')
+        ->and(Route::has('statistics.financial-report.billing'))->toBeFalse()
         ->and(Route::has('billing.reports'))->toBeFalse()
         ->and(Route::has('reports.expenses'))->toBeFalse();
 

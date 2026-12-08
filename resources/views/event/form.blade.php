@@ -1,4 +1,5 @@
-@extends('layout.app')
+@use('Illuminate\Support\Str')
+@extends($obLayout ?? 'layout.app')
 
 @section('title', ($event ? __('event.btn_edit') : __('event.form_title_new')) . ' | ' . config('app.name'))
 
@@ -195,7 +196,7 @@
                                 @foreach ($chefs as $chef)
                                     <option value="{{ $chef->P_ID }}"
                                             {{ (int) $val('E_CHEF') === (int) $chef->P_ID ? 'selected' : '' }}>
-                                        {{ strtoupper($chef->P_NOM) }} {{ ucfirst(mb_strtolower($chef->P_PRENOM)) }}
+                                        {{ mb_strtoupper($chef->P_NOM) }} {{ Str::ucfirst(mb_strtolower($chef->P_PRENOM)) }}
                                     </option>
                                 @endforeach
                             </select>
@@ -354,9 +355,8 @@
                     {{-- Créneaux --}}
                     <div class="d-flex align-items-center justify-content-between mb-1">
                         <p class="ob-form-label mb-0"><i class="fas fa-clock me-1"></i> {{ __('event.form_section_creneaux') }} <span class="text-danger">*</span></p>
-                        <button type="button" class="btn btn-xs btn-outline-primary py-0 px-2"
-                                id="addHoraire" style="font-size:var(--font-size-xs)">
-                            <i class="fas fa-plus me-1"></i> {{ __('event.form_add_partie') }}
+                        <button type="button" class="ob-fiche-stamp ob-fiche-stamp-small" id="addHoraire">
+                            <i class="fas fa-plus me-1" aria-hidden="true"></i> {{ __('event.form_add_partie') }}
                         </button>
                     </div>
 

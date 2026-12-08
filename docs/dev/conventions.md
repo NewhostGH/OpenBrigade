@@ -89,7 +89,7 @@ service method called from both paths.
 
   | Scope                | Prefix        | Example             |
   | -------------------- | ------------- | ------------------- |
-  | Dashboard-specific   | `ob-dash-*`   | `ob-dash-stat-tile` |
+  | Dashboard-specific   | `ob-dash-*`   | `ob-dash-stat` |
   | Reusable widget card | `ob-widget-*` | `ob-widget-card`    |
   | Sidebar / navbar     | `ob-*`        | `ob-side-item`      |
   | Login page           | `ob-login-*`  | `ob-login-card`     |
@@ -133,7 +133,7 @@ module to catch it; fix by reverting just the variable name.
 - **XLSX / CSV** exports **MUST** use `App\Services\TableExportService`
   (`toXlsx()` / `toCsv()`). Never instantiate `PhpSpreadsheet` directly in a
   controller.
-- **PDF** documents **MUST** use `App\Services\PdfService` (tc-lib-pdf: `html()`, `table()`,
+- **PDF** documents **MUST** use `App\Services\PdfService` (tc-lib-pdf: `html()`, `table()`, `compose()` for drawn sheets such as the SITAC A3,
   `download()`); a list export is `TableExportService::toPdf()` on the same flat columns
   (controller: add a `pdf` branch and a route next to xls/csv, pass `:export-pdf-url`).
   Fonts are generated once (`composer pdf-fonts`, built into the Docker image) into
@@ -211,7 +211,7 @@ route already exists.
 | `consommable.php`                         | `route('consumable.index')`                                     |
 | `remplacements.php`                       | `route('replacement.index')`                                    |
 | `tableau_garde.php`                       | `route('duty.index')`                                           |
-| `message.php`                             | `route('message.index')`                                        |
+| `message.php`                             | `route('news.index')`                                        |
 | `documents.php`                           | `route('document.index')`                                       |
 | `upd_document.php` / `save_documents.php` | `route('document.index')` (upload/edit modals)                  |
 | `showfile.php` (library doc)              | `route('document.download', $id)`                               |
@@ -242,9 +242,16 @@ patterns rather than hand-rolling markup.
 | Printed documents | no browser print of a page (never `window.print()`): a printable page is a PDF route returning `PdfService::download(…, inline: true)`; tables via `PdfService::table()`, free layouts via `html()`. Services: `PlanningSheetPdfService` (Disponibilités, Repos), `PrintPdfService` (Horaires, calendar, on-call, event report) | `app/Services/PdfService.php` |
 | Sticky note    | `<x-ob-note title=…>`                | `components/ob-note.blade.php`, `ob-forms.css`                     |
 | Desk objects   | stamp, flap, gauge, board, cork, index, logbook, drawer | `components/ob-*.blade.php`, `ob-objects.css`, `js/ob-objects.js` ([brand-identity.md §7b](brand-identity.md)) |
+| Admin objects  | Price list `.ob-price` (billable amounts), card-catalogue `.ob-catalogue-<group>` > `a.ob-catdrawer` (Paramétrage; four colour-coded groups, tokens `--ob-cat-<group>-front/-edge`, a count on every drawer), template tray `.ob-tray`, log roll `.ob-logroll`, fuse box `.ob-fusebox` > `.ob-fuse` (lamp `.ob-rocker-lamp`, lever `.ob-fuse-lever`), rack module `.ob-plugin`, folded remainder `details.ob-more` (« Afficher les N autres », `admin.show_others`); desk document contents in `ob-desk-docs.css` | `ob-admin.css`, `ob-components.css`, `ob-billable.css`, `ob-communication.css`, `ob-plugins.css`, `ob-desk-docs.css` |
+| Hand-drawn sheet | Permissions (`.ob-hab-sheet` under the shared `.nav-tabs`): squared paper with a red margin, Caveat handwriting, pencil rules drawn as SVG masks (`--pencil-*`, `--scribble-*` custom properties, no colour in the SVG), cells `.ob-hab-cell` cycled by a click (neutral > granted > refused; the select stays for the keyboard) | `ob-permissions.css`, `views/admin/permissions` |
+| Bilan annuel   | Worksheet on graph paper (`.ob-sheet` title block, `.ob-sheet-tabs`, `.ob-bilan-content` grid of `.ob-sheet-kpi`, `.ob-sheet-fig` + `.ob-sheet-table`): three sheets (effectifs and means, activities, training) built by `AnnualReportService` as blocks (`heading`, `kpis`, `chart`, `table`) drawn by `statistics/annual-report/sheet.blade.php` and `js/ob-bilan-sheet.js` (ECharts, colours read from tokens); section (« Toutes les sections » = every visible section, sub-sections included) and year selectors in the page bar; « Télécharger PDF » (`statistics.annual-report.pdf`) draws the same blocks with `AnnualReportPdfService` on `PdfService::html()`; every label in `lang/fr/bilan.php` | `ob-bilan.css`, `AnnualReportService`, `AnnualReportPdfService` |
+| Reference table | `<x-ob-ref-crud :id :title :parent :rows :columns :fields :store-url :update-url :destroy-url :values :deletable :confirm :extra-actions :edit-link :reorder :labels>`: standard table (`x-ob-table` + `x-ob-commandbar`) with a quick filter, a « + » button in the page bar opening a create modal, a row click filling the same modal from the row's `data-values` (its footer holds « Supprimer », disabled by `deletable`; no per-row edit or delete button), `edit-link` for a button of that modal opening another one; `fields` = `name`, `label`, `type` (text, number, select, checkbox, textarea), `options`, `maxlength`, `min`, `max`, `required`, `default`, `help`, `create_only`; `x-ob-table` `reorder` (`url`, `id`, `group`, `field`) makes rows draggable inside their group and posts the new order. Used by every Paramétrage list except the ones with sub-editors in modals of their own (vehicle roles, hierarchy competences) | `components/ob-ref-crud.blade.php`, `components/ob-table.blade.php` |
 | Cabinet        | `<x-ob-cabinet :open store steel label>` + `<x-ob-cabinet-drawer :id :label :count :front fixed>` (drawers slide open, any number; one component for the Bibliothèque in wood and Rapports in steel). Inside the Rapports drawers: manila folders `.ob-rfolder`; the open folder is `.ob-rdossier`, holding the report query editor: panels `.ob-rpanel`, one card `.ob-rrow` per field / filter / grouping / sort key, drawn by `js/ob-report-builder.js` from a blueprint (all words from `lang/fr/reports.php`); the result is an `x-ob-table` with export tabs `.ob-rtable-out` | `components/ob-cabinet*.blade.php`, `ob-documents.css`, `ob-reports.css`, `js/ob-documents.js` |
 | Key board      | `<x-ob-keyboard :label :rails :move-url>` (rails of hooks; a key = tag with `label`, `sub`, `by`, and `move` when it may change rail: dragged or moved by its button, one POST per move, `js/ob-keyboard.js`; tags all one size, a car key tilted in the tag's corner, one of four via `model` (`<x-ob-key-model>`); the board folds behind its header and each rail hides behind the eye on its plate (long rails start hidden), states in `localStorage`; vehicles out of service have no key; Véhicules: `VehicleKeyService`, `POST /vehicles/{id}/key`, table `ob_vehicle_checkout`) and `<x-ob-plate>` for a registration | `components/ob-keyboard.blade.php`, `ob-plate.blade.php`, `ob-objects.css` |
-| Wall map       | `<x-ob-wallmap :markers :label>` + `bar` slot (paper map in a frame; `kind` activity / home / section = push pin `.ob-mappin`, shared = figurine; Leaflet; `.ob-pin` is the menu's pin button, not this) | `components/ob-wallmap.blade.php`, `ob-objects.css`, `js/ob-geolocation.js` |
+| Wall map       | `<x-ob-wallmap :markers :label :world>` + `bar` slot (`world` opens on the whole world instead of fitting the pins, outlines every country and the subdivisions of the countries holding a pin, `@amcharts/amcharts5-geodata` via `js/ob-world-outlines.js`: Organisation ▸ Carte; paper map in a frame; `kind` activity / home / section = push pin `.ob-mappin`, shared = figurine; Leaflet; `.ob-pin` is the menu's pin button, not this) | `components/ob-wallmap.blade.php`, `ob-objects.css`, `js/ob-geolocation.js`, `js/ob-dept-map.js` |
+| Own month      | `@include('components.partials.ob-self-month', ['days', 'first', 'cellView', 'data'])`: one person's month as a 7-column sheet calendar, one list row per day under 768 px; `cellView` draws each day (Disponibilités, Repos own views) | `components/partials/ob-self-month.blade.php`, `ob-availability.css` |
+| Tactical map   | `<x-ob-tacmap :label :center :zoom base id>` + `bar` slot (MapLibre GL on a light table; bases Plan / Satellite / Relief 2.5D on every device; Noms / Pictos toggles on every base (kept in `localStorage`); click = data of the features under it + OpenStreetMap lookup (`maps.lookup`); draw through `el.obTacmap.map`, set `inspect = false` while a tool owns the clicks, re-add layers on `ob:tacmap-style`). Sources: `<x-ob-map-sources>` prints the map sources once per page, `js/ob-map-sources.js` picks per type the first one serving the place (`pickSource`) and gives Leaflet maps their base (`leafletBase`); admin and proxy in [geolocation.md](../admin/geolocation.md) | `components/ob-tacmap.blade.php`, `ob-map-sources.blade.php`, `ob-objects.css`, `js/ob-tacmap.js`, `js/ob-map-sources.js`, `MapSourceService` |
+| SITAC board    | `event/sitac`: map case (`.ob-sitac-board`) around `<x-ob-tacmap>` whose base switch floats on the map (no rail); modes « Carte » (pan, select) and « Objets » (drag elements, `localStorage` `sitac.mode`), drawing from the stencil in both; floating fold-away panels `.ob-sitac-panel` (`data-panel`, `localStorage` `sitac.panels`), stencil of the graphic chart (`js/ob-sitac-symbols.js`: `CATALOG`, `pointSvg`, `displayData`, `symbolLayers`; names in `lang/fr/sitac.php` `symbols`); engaged means drawn as chart symbols; floating draw bar; on the desk the window title bar drives the map (`x-ob-desk-pane` `head` slot, `event/desk/_sitac-head`, `data-tacmap-remote` in `js/ob-desk.js`), no page bar in the frame; timeline replay of the frozen situations (`data-replay`, read-only, `.is-replay`); « Imprimer en A3 » (`data-print`, `data-remote-print` on the desk) posts the captured map to `event.sitac.print` (`js/ob-sitac-print.js`, `SitacPrintService`); phones (< 576 px), page and desk alike: the map alone, edge to edge, no bars (the desk window `.ob-desk-pane-sitac` drops its title bar and border): back arrow top right (`.ob-sitac-back`, on the desk it puts the window back) with « Recentrer » under it (`.ob-sitac-recenter`), base switch bottom left, « Résumé » bottom right (`data-summary`) opening the right-hand dock as one card (names / icons switches `data-summary-toggle`, engaged means, frozen situations as sections); read-only whatever the rights (stencil, selection, draw bar, « Figer », print and full screen removed), no zoom buttons, no data card on a map click (`obTacmap.popups = false`) | `event/sitac.blade.php`, `ob-sitac.css`, `js/ob-sitac.js`, `js/ob-sitac-symbols.js`, `js/ob-sitac-print.js` |
 | Command bar    | `<x-ob-commandbar>` (the paper sheet) | `resources/views/components/ob-commandbar.blade.php`              |
 | Table          | `<x-ob-table>` (every column always shown: under 992 px of page width a row is a block of « label  value » lines, one per column; never hide a column by screen size, no `d-none d-*-table-cell`). Hand-written sheet tables use `table.ob-table`: `ob-table.js` labels their cells from the headers and stacks those of five columns or more | `resources/views/components/ob-table.blade.php` |
 | Section select | `<x-ob-section-select>`              | `resources/views/components/ob-section-select.blade.php` (see §10) |
@@ -283,6 +290,9 @@ Pages lay out by their own width, not the screen's: `main` is a size container (
 components switch with `@container main (width < …)` at Bootstrap's widths and work the same on a
 phone and in a 560 px window. Bulk selection shows from 768 px of page width; narrower pages use
 row actions.
+
+A row opens its record (`row-url-pattern`) or a modal (`:row-modal="fn ($row) => ['target' => '#id', 'data-x' => …]"`, Enter works too, `ob:row-modal` fires on the row so the page fills the modal; the modal holds « Supprimer »): do not add a per-row « edit » or « view » button for
+what the row click already does; keep `row-actions` for a different action only.
 
 Accessibility (axe clean, checked by `tests/e2e/characterization/pages.spec.ts`): every field has
 a `<label for>` or `aria-label`, icon-only buttons have `title` and `aria-label` (same text,
@@ -335,17 +345,17 @@ private function fooColumns(): array
 - **Destructive actions** confirm through `data-confirm="{{ __('…') }}"` on the form,
   submit button or link (never inline `onsubmit="return confirm(...)"`, which breaks on
   apostrophes). A plain trash button is `<x-ob-delete-button :action="…" :confirm="…"/>`.
-- For 4+ sections, make the page a dossier: `<x-ob-drawer :local="true" :hash="true">` with one
-  `data-folder-pane` per section. The activity (`event/show`) is a desk instead:
+- For 4+ sections, make the page a dossier: `<x-ob-drawer :local="true" :hash="true">` (`data-ob-drawer-url`) with one
+  `data-folder-pane` per section (the open folder is `?tab=<key>`, §11 URLs). The activity (`event/show`) is a desk instead:
   `<x-ob-desk>` holding one `<x-ob-desk-doc>` per object (its slot draws the real content)
   and, in the `panes` slot, one `<x-ob-desk-pane>` (`embed` shows another page of the app
   inside the desk: nothing on the desk links away; its slot, if any, sits above the page). Desk in `event/desk/_desk.blade.php`,
   pane bodies in `event/desk/<key>.blade.php`, spots and materials per key in `ob-desk.css`,
-  behaviour in `ob-desk.js`, `--ob-desk-*` tokens. The member file
+  behaviour in `ob-desk.js`, `--ob-desk-*` tokens; the lifted document is `?tab=<key>`, the bare URL is the desk. The member file
   (`personnel/show` and `personnel/form`) is a case file instead: `.ob-casefile*` in
   `ob-personnel.css`, shared cover `personnel/_casefile-cover.blade.php`, `--ob-file-*` tokens.
-- Inline create/edit uses Bootstrap modals (same pattern as the qualification /
-  cotisation modals on `personnel/show.blade.php`).
+- Create/edit is always a modal (§11 URLs): a small form is a Bootstrap modal of the page
+  (`data-ob-url="modal=add-qualification"`), a full form view opens through `Concerns\FormModals`.
 
 ### Motion and responsive layout
 
@@ -366,7 +376,7 @@ private function fooColumns(): array
 - **Windows** (desktop): any page opens in a window, from the sidebar (window button next to the
   pin) or its breadcrumb row (detach). The window loads the page with `?embed=1`: the layout
   drops the shell (`html.ob-embed`), `EmbedMode` keeps the flag on redirects and
-  `ob-embed.js` on links and forms, so a page needs nothing special to work in a window.
+  `ob-embed.js` on links, forms and `x-ob-table` row clicks (`data-href`), so a page needs nothing special to work in a window. Pages that only exist as desk documents (victims, centres, interventions) send a visit without `?embed=1` back to `/events/{code}#victimes`.
   Up to four windows, kept per browser tab (`sessionStorage`), reduced ones in the navbar dock
   (Alt+1…9). Login and 419 pages break out to the whole tab; a 403 stays inside.
   `frame-ancestors 'self'` is sent on every response, even with the CSP off.
@@ -389,14 +399,12 @@ Prefer the model accessor over a hardcoded class:
 ### Routes (CRUD pattern)
 
 ```php
-Route::get('/foos',        [FooController::class, 'index'])->name('foo.index');
-Route::get('/foos/create', [FooController::class, 'create'])->name('foo.create'); // BEFORE resource
-Route::post('/foos',       [FooController::class, 'store'])->name('foo.store');
-Route::resource('foos', FooController::class)->only(['show', 'edit', 'update', 'destroy']);
+Route::get('/foos',  [FooController::class, 'index'])->name('foo.index'); // ?modal=add opens the form
+Route::post('/foos', [FooController::class, 'store'])->name('foo.store');
+Route::resource('foos', FooController::class)->only(['show', 'update', 'destroy']); // show?modal=edit
 ```
 
-> **Critical:** declare static-segment routes (`/foos/create`) **before**
-> `Route::resource()`, or Laravel matches `create` as the `{foo}` parameter.
+No `create` / `edit` GET routes: the forms are modals (§11 URLs, `Concerns\FormModals`).
 
 ## 9. Permission checks (section-scoped, full ACL)
 
@@ -583,6 +591,9 @@ All identifiers are English: controller/model/service/Form Request class
 names, route names, URL path segments, Blade view folders/files, CSS/JS file
 names, CSS classes/ids, JS variables, `config/navigation.php` `code`/`key`.
 
+Text transforms on names use the multibyte functions (`mb_strtoupper`, `mb_strtolower`,
+`Str::ucfirst`), never `strtoupper` / `ucfirst`, which leave `é` and `É` untouched.
+
 ### French stays only in the data layer
 
 **Data mirrored from legacy**, must not be renamed:
@@ -603,17 +614,62 @@ not translation.
 
 ### URLs
 
-Lowercase, **leading `/` always**, **plural noun** for collections (`/events`),
-**kebab-case** for multi-word (`/payment-types`, `/annual-report`); uncountable
-nouns are not pluralised (`/equipment`).
+Checked by `php artisan ob:urls:lint` (run by `tests/Feature/UrlLintTest.php`); its English word
+list is `config/urls.php`: add a word only when it is plain English.
+
+| Part | Rule | Example |
+|---|---|---|
+| Path | lowercase, leading `/`, kebab-case, English words only; plural for collections, uncountable nouns as is | `/operations/events`, `/logistics/equipment` |
+| Record | its id stays in the path | `/personnel/9040`, `/operations/events/960008` |
+| Tab, section, open part | `?tab=<key>`, several open parts `?tab=<a>,<b>`; never a path of its own, never a hash | `/admin/monitoring?tab=logs`, `/personnel/9040?tab=info,skills` |
+| Modal | `?modal=<verb>` or `?modal=<verb>-<thing>` when the screen has several kinds | `?modal=add`, `?modal=edit-vehicle` |
+| After a save | `back()` drops `modal` and `item` (`App\Http\Middleware\CloseModalAfterSave`); with validation errors the URL is kept and the modal reopens with them; a redirect naming a modal on purpose keeps it | |
+| Row | `&item=<id>` with the modal | `/admin/notifications?tab=templates&modal=edit&item=12` |
+| Create / edit form | a modal of its list or record, never a `/create` or `/{id}/edit` page | `/logistics/vehicles?modal=add`, `/logistics/vehicles/9001?modal=edit` |
+| Other query keys | `view`, `mode` and list filters, English | `?view=team` |
+| State change | a POST, never a GET link (`<a data-ob-post>`, `js/ob-post-link.js`) | section switch, saved search |
+
+**Redirects.** None, except `routes/redirects.php`: the site root `/`, and a bare tabbed page to
+its default tab (`App\Http\Middleware\DefaultTab`, which keeps the flash message; `'default' => null` when the bare URL is a
+view of its own, the activity desk). A moved URL is deleted, never redirected; old eBrigade
+`.php` addresses keep `routes/web_legacy_bridge.php` (routes named `legacy_bridge.*`).
+
+**Tabs.** Every tabbed page is listed in `routes/redirects.php` with its keys; an unknown key is a
+404. A tab handled by its own controller action is `key => [Controller::class, 'method', [middleware]]`
+and the page route is `TabbedPageController`. A pane shown inside the activity desk is loaded as
+`/operations/events/{code}?tab=<key>&embed=1` (`EventController::show`). Client tabs (Bootstrap
+tab bars, drawers, case files, desks) rewrite `?tab=` with `history.replaceState`
+(`js/ob-url-state.js`).
+
+**Modals.** Every modal carries `data-ob-url="modal=<verb>[-<thing>]"` (`config/urls.php`
+`modal_verbs`); opening writes the URL, closing removes it, loading the URL opens it. A row of
+`x-ob-table` that opens a modal adds `&item=<data-row-key>`. A form page becomes a modal with
+`Concerns\FormModals`: the list or record action calls
+`$this->formModal($request, add: [fn () => $this->create(…), ['permission:17']], edit: […])`,
+the form view extends `$obLayout ?? 'layout.app'`, and its POST routes do not change.
+
+| Place | Holds |
+|---|---|
+| `/planning` | `calendar`, `availability`, `absences`, `rest`, `timesheet`, `replacements` |
+| `/operations` | `events` (tabs: tactical-map, victims, billing, reinforcements…), `duty`, `logbook`, `map` |
+| `/personnel` | the directory, records `/personnel/{id}`, `photos`, `qualifications`, `dues`, `expenses`, `map` |
+| `/logistics` | `vehicles`, `equipment`, `consumables` |
+| `/communication` | `compose`, `alert`, `chat`, `news`, `sms-history` |
+| `/documents` | the library, `photos` |
+| `/clients` | `companies`, `billable-elements` |
+| `/organization` | `sections`, `org-chart`, `map` |
+| `/statistics` | `dashboard`, `annual-report`, `financial-report`, `reports` |
+| `/admin` | settings, `references`, `security`, `permissions`, `monitoring`… |
+| `/account` | the user's own pages (charter, notice, data) |
+
+A place has no page of its own (`/admin`, `/planning`… are 404): the menu links to its pages.
 
 ### Route names
 
 Singular, **dotted**, `resource.action` / `resource.subresource.action`; kebab-case
 within a segment; **no abbreviations** (`availability`, not `dispo`); every route
-carries a domain prefix (`my-permissions`, not bare). Keep §8's
-create-before-`Route::resource()` rule and the standard verb set
-(`index/create/store/show/edit/update/destroy`).
+carries a domain prefix (`photo.album`, not bare); the standard verb set
+(`index/store/show/update/destroy`).
 
 ### Class & file names
 
@@ -637,7 +693,8 @@ create-before-`Route::resource()` rule and the standard verb set
 | equipe        | team            |     | indisponibilite | unavailability |
 | renfort       | reinforcement   |     | bilan           | annual-report  |
 | organigramme  | org-chart       |     | cartographie    | map            |
-| trombinoscope | photo-directory |     | mes-droits      | my-permissions |
+| trombinoscope | photo-board     |     | main-courante   | logbook        |
+| sitac         | tactical-map    |     | cav             | reception-centre |
 
 ---
 

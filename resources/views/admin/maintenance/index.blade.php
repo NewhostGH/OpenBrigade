@@ -18,7 +18,7 @@
 </script>
 
 <div class="mx-3 mt-3">
-    @include('admin.maintenance._tabs', ['active' => 'maintenance'])
+    @include('admin.maintenance._tabs', ['active' => 'general'])
 
     {{-- Maintenance settings (hidden configuration rows rendered here) --}}
     <x-ob-card class="mb-3" :title="__('admin.maintenance.settings_section')" icon="toggle-on" body-class="table-responsive">
@@ -66,25 +66,25 @@
         <div class="ob-widget-card-header">
             <div class="ob-widget-card-title"><i class="fas fa-bolt me-2"></i>{{ __('admin.maintenance.actions_section') }}</div>
         </div>
-        <div class="p-3 d-flex flex-wrap gap-2">
+        <div class="d-flex flex-wrap gap-2 p-3">
             <form method="POST" action="{{ route('admin.maintenance.clear-caches') }}">
                 @csrf
                 <button type="submit" class="btn btn-sm btn-outline-secondary">
-                    <i class="fas fa-broom me-1"></i> {{ __('admin.maintenance.btn_clear_caches') }}
+                    <i class="fas fa-broom me-1" aria-hidden="true"></i> {{ __('admin.maintenance.btn_clear_caches') }}
                 </button>
             </form>
             <form method="POST" action="{{ route('admin.maintenance.optimize-db') }}"
                   data-confirm="{{ __('admin.maintenance.confirm_optimize') }}">
                 @csrf
                 <button type="submit" class="btn btn-sm btn-outline-secondary">
-                    <i class="fas fa-database me-1"></i> {{ __('admin.maintenance.btn_optimize') }}
+                    <i class="fas fa-database me-1" aria-hidden="true"></i> {{ __('admin.maintenance.btn_optimize') }}
                 </button>
             </form>
             <form method="POST" action="{{ route('admin.maintenance.prune-logs') }}"
                   data-confirm="{{ __('admin.maintenance.confirm_prune') }}">
                 @csrf
                 <button type="submit" class="btn btn-sm btn-outline-secondary">
-                    <i class="fas fa-scissors me-1"></i> {{ __('admin.maintenance.btn_prune_logs') }}
+                    <i class="fas fa-scissors me-1" aria-hidden="true"></i> {{ __('admin.maintenance.btn_prune_logs') }}
                 </button>
             </form>
         </div>
@@ -164,32 +164,14 @@
                 {{ __('admin.maintenance.migration_unavail') }}
             </div>
         @else
-            <div class="table-responsive">
-                <table class="table table-sm mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th style="width:80px;">{{ __('admin.maintenance.col_status') }}</th>
-                            <th>{{ __('admin.maintenance.col_migration') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    @foreach($status as $m)
-                        <tr>
-                            <td class="align-middle">
-                                @if($m['ran'])
-                                    <span class="ob-badge ob-badge-int"><i class="fas fa-check me-1"></i>{{ __('admin.maintenance.status_ran') }}</span>
-                                @else
-                                    <span class="ob-badge ob-badge-bloqued"><i class="fas fa-clock me-1"></i>{{ __('admin.maintenance.status_pending') }}</span>
-                                @endif
-                            </td>
-                            <td class="align-middle font-monospace" style="font-size:var(--font-size-xs);">
-                                {{ $m['name'] }}
-                            </td>
-                        </tr>
-                    @endforeach
-                    </tbody>
-                </table>
-            </div>
+            @php($statusRows = collect($status))
+            @include('admin.maintenance._migrations-table', ['rows' => $statusRows->take(10)])
+            @if($statusRows->count() > 10)
+                <details class="ob-more">
+                    <summary>{{ __('admin.show_others', ['count' => $statusRows->count() - 10]) }}</summary>
+                    @include('admin.maintenance._migrations-table', ['rows' => $statusRows->slice(10)])
+                </details>
+            @endif
         @endif
     </div>
 

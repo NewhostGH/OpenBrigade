@@ -848,7 +848,7 @@
 
     .ob-binder.ob-sheet {
         margin: 0.5rem 0.75rem 1rem;
-        padding: 0.75rem 0.75rem 0.75rem var(--ob-sheet-mx);
+        padding: 0.75rem 0.75rem 0.75rem calc(var(--ob-sheet-mx) + 0.75rem);
     }
 
     .ob-binder-table {
@@ -871,5 +871,26 @@
         .ob-binder.ob-sheet {
             --ob-sheet-mx: 2.8rem;
         }
+    }
+}
+
+/* Mes préférences ▸ Sécurité ▸ Double authentification: flat sections on the page, no cards (R32). */
+@layer pages {
+    .ob-2fa-flat .ob-widget-card {
+        border: 0;
+        border-bottom: 1px solid var(--ob-divider);
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .ob-2fa-flat .ob-widget-card-header {
+        padding-inline: 0;
+        border-bottom: 0;
+        background: transparent;
+    }
+
+    .ob-2fa-flat .ob-widget-card-body {
+        padding-inline: 0;
     }
 }

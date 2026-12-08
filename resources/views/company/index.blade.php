@@ -8,7 +8,7 @@
     ['label' => __('company.breadcrumb')],
 ]">
     @if(auth()->user()->hasPermission(29))
-        <a href="{{ route('company.create') }}" class="btn btn-sm btn-primary">
+        <a href="{{ route('company.index', ['modal' => 'add']) }}" class="btn btn-sm btn-primary">
             <i class="fas fa-plus me-1" aria-hidden="true"></i> {{ __('company.new_client') }}
         </a>
     @endif
@@ -22,9 +22,9 @@
         :items="$items"
         storage-key="companyColsV3"
         :current-order="request('sort')"
-        row-url-pattern="/companies/{C_ID}"
+        row-url-pattern="/clients/companies/{C_ID}"
         :row-actions="[
-            ['url' => '/companies/{C_ID}', 'icon' => 'fas fa-edit', 'title' => __('company.action_edit')],
+            ['url' => '/clients/companies/{C_ID}', 'icon' => 'fas fa-edit', 'title' => __('company.action_edit')],
         ]"
         :show-select="true"
         select-id-field="C_ID"

@@ -45,13 +45,20 @@ function mount(el) {
         noEventsContent: el.dataset.emptyText || undefined,
         buttonText: { today: "Aujourd'hui", month: 'Mois', list: 'Liste' },
         // Render timed events as full blocks showing the start-end range.
-        eventDisplay: 'block',
+        eventDisplay: compact ? 'list-item' : 'block',
+        dayMaxEvents: compact ? 3 : false,
         displayEventEnd: true,
         eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
         events: { url: eventsUrl },
         // Day cells: FullCalendar names them by the date link only (axe label-content-name-mismatch).
         dayCellDidMount(info) {
             info.el.removeAttribute('aria-labelledby');
+        },
+        // Compact month: events are bare dots, so the title moves into the tooltip.
+        eventDidMount(info) {
+            if (compact) {
+                info.el.title = info.event.title;
+            }
         },
         eventClick(info) {
             if (info.event.url) {

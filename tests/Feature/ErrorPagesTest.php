@@ -38,3 +38,12 @@ test('every configured code has a title and a message in the lang file', functio
 test('a 403 inside a window stays without the shell', function () {
     $this->get('/_t/403?embed=1')->assertStatus(403)->assertSee('Accès interdit');
 });
+
+test('an error raised by plugin code shows a 424 page, never a 500; a core error stays a 500', function () {
+    Route::get('/_t/plugin', fn () => throw new RuntimeException('View [x] failed in '.base_path('plugins/demo/resources/views/index.blade.php')))->middleware('web');
+    Route::get('/_t/core', fn () => throw new RuntimeException('boom'))->middleware('web');
+
+    $this->get('/_t/plugin')->assertStatus(424)->assertSee('Ce module a rencontré une erreur');
+    $this->getJson('/_t/plugin')->assertStatus(424);
+    $this->get('/_t/core')->assertStatus(500);
+});
