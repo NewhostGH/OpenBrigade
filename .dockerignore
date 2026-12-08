@@ -1,1 +1,26 @@
+# Build context of the image (Dockerfile). The production stage copies the repository: keep
+# secrets, dependencies built in other stages, runtime data and development files out.
 .env
+.env.*
+!.env.example
+.git
+.github
+.husky
+.claude
+.remote
+.phpunit.cache
+node_modules
+vendor
+public/build
+public/storage
+plugins
+storage/app/*
+storage/framework/*
+storage/logs/*
+bootstrap/cache/*.php
+tests
+docs
+playwright.config.ts
+*.log
+build
+dist

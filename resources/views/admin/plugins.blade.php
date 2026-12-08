@@ -43,7 +43,8 @@
 
     {{-- Registry fetch errors --}}
     @foreach ($registryErrors as $registryName => $reason)
-        <div class="alert alert-warning py-2" style="font-size:var(--font-size-sm);">
+        {{-- text-break: a cURL reason carries a long URL that would widen a phone screen. --}}
+        <div class="alert alert-warning py-2 text-break" style="font-size:var(--font-size-sm);">
             <i class="fas fa-plug-circle-xmark me-1"></i>
             {{ __('admin.plugins.registry_error', ['name' => $registryName]) }} - {{ $reason }}
         </div>

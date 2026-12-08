@@ -16,6 +16,16 @@ self-hosted.
 OpenBrigade continues **eBrigade**, whose open-source edition stopped receiving updates in 2022.
 An eBrigade 5.5 site moves over in one command, with its data and files.
 
+Two themes, **Transition** for the day and **Nuit** for night shifts, on a computer, a tablet and
+a phone:
+
+<p align="center">
+  <img src="docs/images/screenshots/devices-transition.webp" alt="The dashboard in the Transition theme on a desktop screen, a tablet and a phone">
+</p>
+<p align="center">
+  <img src="docs/images/screenshots/devices-nuit.webp" alt="The dashboard in the Nuit theme on a desktop screen, a tablet and a phone">
+</p>
+
 <table>
   <tr>
     <td width="50%"><img src="docs/images/screenshots/activity.webp" alt="An activity: programme, sign-ups, crews, resources, log and documents on one desk"></td>

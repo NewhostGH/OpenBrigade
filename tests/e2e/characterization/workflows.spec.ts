@@ -693,8 +693,9 @@ test('W29 activity documents: the attendance sheet and the call-ups are drawn fr
     await expect(sheet).toHaveCount(1);
     const [file] = await Promise.all([page.waitForEvent('download'), sheet.evaluate((b) => (b as HTMLButtonElement).click())]);
     expect(file.suggestedFilename()).toBe(`fiche-presence-${code}.pdf`);
-    const data = await (await page.request.get(`/operations/events/${code}/documents/attendance`)).json();
-    expect(data.pages[0].table.rows.length).toBeGreaterThanOrEqual(12);
+    // The server draws the PDF (its rows: tests/Feature/EventDocumentTest.php).
+    const pdf = await (await page.request.get(`/operations/events/${code}/documents/attendance`)).body();
+    expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
     await expect(page.locator('[data-event-document="callup"]')).toHaveCount(1);
     await context.close();
 });

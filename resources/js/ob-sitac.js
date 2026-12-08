@@ -97,7 +97,8 @@ if (root && mapEl) {
                 body: body ? JSON.stringify(body) : undefined,
             });
             if (!r.ok) { window.obDialog.alert(t.error); throw new Error('sitac'); }
-            return r.json();
+            // Awaited, so the refresh stays held until the answer is read.
+            return await r.json();
         } finally { busy--; }
     };
     const featureUrl = (id, suffix = '') => `${root.dataset.features}/${id}${suffix}`;
@@ -877,7 +878,8 @@ if (root && mapEl) {
         const label = await window.obDialog.prompt(t.snapshot_label, '');
         if (label === null) return;
         await send(root.dataset.snapshots, 'POST', { label });
-        hint.textContent = t.snapshot_taken;
+        // A replay started meanwhile keeps its banner.
+        if (!replay) hint.textContent = t.snapshot_taken;
         loadSnapshots();
     });
 

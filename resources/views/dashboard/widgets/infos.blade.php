@@ -19,11 +19,13 @@
 @foreach (['consignes' => ['duty.index', 'bullhorn'], 'actualites' => ['news.index', 'newspaper']] as $kind => [$route, $icon])
     @if (! empty($infos[$kind]))
         <x-ob-card :title="__('dashboard.infos.'.$kind.'_title')" :icon="$icon" class="ob-dash-cork" body-class="ob-dash-cork-body">
-            <x-slot:actions>
-                <a class="ob-widget-card-link" href="{{ route($route) }}" title="{{ __('dashboard.infos.'.$kind.'_title') }}" aria-label="{{ __('dashboard.infos.'.$kind.'_title') }}">
-                    <i class="fas fa-external-link-alt" aria-hidden="true"></i>
-                </a>
-            </x-slot:actions>
+            @if (app(\App\Services\FeatureService::class)->routeEnabled($route))
+                <x-slot:actions>
+                    <a class="ob-widget-card-link" href="{{ route($route) }}" title="{{ __('dashboard.infos.'.$kind.'_title') }}" aria-label="{{ __('dashboard.infos.'.$kind.'_title') }}">
+                        <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                    </a>
+                </x-slot:actions>
+            @endif
             <div class="ob-noticeboard ob-noticeboard-stack">
                 @foreach ($infos[$kind] as $msg)
                     <x-ob-note :title="$msg->M_OBJET" class="m-0">

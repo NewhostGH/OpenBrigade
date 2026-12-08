@@ -69,11 +69,17 @@
 
                     return $c->format('d/m/Y').($c->format('H:i') !== '00:00' ? $c->format(' H\\hi') : '');
                 };
-                // Opens the member, the activity or the expense note behind an entry.
-                $open = fn (string $ref) => match ($ref[0]) {
-                    'e' => route('event.show', substr($ref, 1)),
-                    'n' => route('expense.show', substr($ref, 1)),
-                    default => route('personnel.show', substr($ref, 1)),
+                // Opens the member, the activity or the expense note behind an entry; none when its
+                // feature is switched off.
+                $features = app(\App\Services\FeatureService::class);
+                $open = function (string $ref) use ($features): ?string {
+                    $name = match ($ref[0]) {
+                        'e' => 'event.show',
+                        'n' => 'expense.show',
+                        default => 'personnel.show',
+                    };
+
+                    return $features->routeEnabled($name) ? route($name, substr($ref, 1)) : null;
                 };
                 $row = fn (array $r, bool $blank = false) => [
                     $amt($r['debit'], $blank), $amt($r['credit'], $blank), $amt($r['balance'], $blank),
@@ -126,7 +132,7 @@
                                            aria-label="{{ __($line['hidden'] ? 'statistics.financial_show_line' : 'statistics.financial_hide_line') }}: {{ $line['label'] }}">
                                             <i class="fas {{ $line['hidden'] ? 'fa-eye-slash' : 'fa-eye' }}" aria-hidden="true"></i>
                                         </a>
-                                        <span class="ob-ledger-label"><a class="ob-ledger-open" href="{{ $open($line['ref']) }}">{{ $line['label'] }}</a></span>
+                                        <span class="ob-ledger-label">@if ($url = $open($line['ref']))<a class="ob-ledger-open" href="{{ $url }}">{{ $line['label'] }}</a>@else{{ $line['label'] }}@endif</span>
                                         <span class="ob-ledger-date">@if ($line['date']){{ $stamp($line['date']) }}@endif</span>
                                         <span class="ob-ledger-num">{{ $d }}</span>
                                         <span class="ob-ledger-num">{{ $c }}</span>

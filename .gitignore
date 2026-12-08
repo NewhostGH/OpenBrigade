@@ -77,3 +77,7 @@ storage/app/photos
 storage/app/public/grades
 # Installed marketplace plugins (managed from Administration > Plugins)
 /plugins/
+
+# Release packages (deploy/package/build.sh)
+/build/
+/dist/

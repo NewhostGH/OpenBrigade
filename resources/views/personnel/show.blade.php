@@ -91,11 +91,13 @@
                     </a>
                 </li>
                 @endif
+                @feature('main_courante')
                 <li>
                     <a class="dropdown-item" href="{{ route('personnel.logbook', $personnel->P_ID) }}">
                         <i class="fas fa-file-pdf me-2 text-danger"></i> {{ __('personnel.export_livret') }}
                     </a>
                 </li>
+                @endfeature
                 <li>
                     <a class="dropdown-item" href="{{ route('personnel.card', $personnel) }}">
                         <i class="fas fa-id-card me-2 text-danger" aria-hidden="true"></i> {{ __('personnel.export_carte') }}

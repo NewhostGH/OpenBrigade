@@ -39,6 +39,19 @@ jobs:
       - name: Install dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
+      # The PDF engine draws with fonts built from the tc-lib-pdf-font sources; they only change
+      # with that package, so the build is cached on composer.lock.
+      - name: Cache PDF fonts
+        id: pdf-fonts
+        uses: actions/cache@v5
+        with:
+          path: vendor/tecnickcom/tc-lib-pdf-font/target/fonts
+          key: ${{ runner.os }}-pdf-fonts-${{ hashFiles('composer.lock') }}
+
+      - name: Build PDF fonts
+        if: steps.pdf-fonts.outputs.cache-hit != 'true'
+        run: composer pdf-fonts > /tmp/pdf-fonts.log 2>&1 || { tail -40 /tmp/pdf-fonts.log; exit 1; }
+
       - name: Prepare environment
         run: |
           cp .env.example .env

@@ -32,6 +32,7 @@ no profile, `docker compose up` starts nothing.
 | `minimal` | app + db                                       |
 | `full`    | app + db + clamav + GlitchTip (error tracking) |
 | `dev`     | full + Mailpit + DBGate                        |
+| `ldap`    | Samba AD domain controller, added to another one: `COMPOSE_PROFILES=dev,ldap` ([../security/ldap.md](../security/ldap.md#testing-against-active-directory)) |
 
 | Service                         | URL / port              | Notes                                           |
 | ------------------------------- | ----------------------- | ----------------------------------------------- |
