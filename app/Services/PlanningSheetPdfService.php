@@ -50,7 +50,7 @@ class PlanningSheetPdfService
         }
 
         return $this->pdf->table(
-            __('availability.print_heading').' · '.Typography::range(ucfirst($board['first']->locale('fr')->isoFormat('D MMM')), ucfirst($board['end']->locale('fr')->isoFormat('D MMM YYYY'))),
+            __('availability.print_heading').' · '.Typography::range(ucfirst($board['first']->locale(app()->getLocale())->isoFormat('D MMM')), ucfirst($board['end']->locale(app()->getLocale())->isoFormat('D MMM YYYY'))),
             $headers,
             $rows,
             null,
@@ -77,7 +77,7 @@ class PlanningSheetPdfService
         }
 
         return $this->pdf->table(
-            __('repos.title').' · '.ucfirst($board['first']->locale('fr')->isoFormat('MMMM YYYY')),
+            __('repos.title').' · '.ucfirst($board['first']->locale(app()->getLocale())->isoFormat('MMMM YYYY')),
             $headers,
             $rows,
             null,

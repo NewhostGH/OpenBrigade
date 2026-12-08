@@ -30,3 +30,9 @@ export function t(key) {
 
     return value ?? key;
 }
+
+// BCP 47 tag of the interface language for Intl formatting (dates, numbers): fr-FR or en-GB,
+// both with day/month/year order and 24-hour times.
+export function intlLocale() {
+    return document.documentElement.lang === 'en' ? 'en-GB' : 'fr-FR';
+}

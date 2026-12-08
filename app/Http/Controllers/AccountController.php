@@ -274,7 +274,7 @@ class AccountController extends Controller
             $orgType = __('messages.account.syndicat');
             $memberSuffix = __('messages.account.adherents');
         } elseif ($nbsections === 0) {
-            $orgType = "de l'association";
+            $orgType = __('messages.account.association');
             $memberSuffix = '';
         } else {
             $orgType = __('messages.account.centre_incendie_secours');

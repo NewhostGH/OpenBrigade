@@ -17,7 +17,7 @@
 --}}
 @extends('layout.app')
 
-@section('title', 'Organigramme | ' . config('app.name'))
+@section('title', __('layout.titles.org_chart') . ' | ' . config('app.name'))
 
 @section('content')
 

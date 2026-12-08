@@ -18,7 +18,7 @@
 @use('Illuminate\Support\Str')
 @extends('layout.app')
 
-@section('title', 'Fusion homonymes | ' . mb_strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM . ' | ' . config('app.name'))
+@section('title', __('layout.titles.merge') . ' | ' . mb_strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM . ' | ' . config('app.name'))
 
 @section('content')
 

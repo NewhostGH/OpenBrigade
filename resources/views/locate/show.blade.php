@@ -17,7 +17,7 @@
 --}}
 {{-- Locate a member on request: the consent page of the message link (the token is the key). --}}
 <!DOCTYPE html>
-<html lang="fr" data-theme="transition" data-theme-pref="auto">
+<html lang="{{ app()->getLocale() }}" data-theme="transition" data-theme-pref="auto">
 <head>
     @include('layout._theme')
     <meta charset="UTF-8">

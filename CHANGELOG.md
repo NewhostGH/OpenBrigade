@@ -34,6 +34,8 @@ way.
   board, the vehicle card, the expense ticket, the log of the day. A side menu with pinned
   shortcuts and a search, pages opened in windows over the desk, and a phone layout for every
   screen. Every page, tab and dialog has its own address.
+- **English.** The whole interface in English as well as French: the browser's language by
+  default, or the one chosen in *Mes préférences ▸ Apparence*.
 - **Lists.** One search bar for every list: criteria, columns, saved searches, mass actions, and
   Excel, CSV and PDF exports of what is shown.
 - **Activities.** The activity desk: programme, sign-ups, crews and positions, vehicles, equipment

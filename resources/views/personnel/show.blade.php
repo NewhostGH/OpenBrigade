@@ -18,7 +18,7 @@
 @use('Illuminate\Support\Str')
 @extends('layout.app')
 
-@section('title', $personnel->P_NOM . ' ' . $personnel->P_PRENOM . ' | Personnel | ' . config('app.name'))
+@section('title', $personnel->P_NOM . ' ' . $personnel->P_PRENOM . ' | ' . __('layout.titles.personnel') . ' | ' . config('app.name'))
 
 @section('content')
 @php

@@ -225,7 +225,7 @@ class EventController extends Controller
             ['key' => 'lieu', 'sortField' => 'lieu', 'label' => __('event.col_place'), 'type' => 'text',
                 'value' => fn ($e) => $e->E_LIEU ?? $empty, 'exportValue' => fn ($e) => $e->E_LIEU ?? ''],
             ['key' => 'date', 'sortField' => 'date', 'label' => __('event.col_date'), 'type' => 'html',
-                'value' => fn ($e) => $e->first_date ? e(Carbon::parse($e->first_date)->locale('fr')->isoFormat('ddd D MMM YYYY')).($e->first_time ? ' <span class="text-muted">'.e(substr($e->first_time, 0, 5)).'</span>' : '') : $empty,
+                'value' => fn ($e) => $e->first_date ? e(Carbon::parse($e->first_date)->locale(app()->getLocale())->isoFormat('ddd D MMM YYYY')).($e->first_time ? ' <span class="text-muted">'.e(substr($e->first_time, 0, 5)).'</span>' : '') : $empty,
                 'exportValue' => fn ($e) => $e->first_date ? Carbon::parse($e->first_date)->format('d/m/Y') : ''],
             ['key' => 'section', 'sortField' => 'section', 'label' => __('event.col_section'), 'type' => 'text',
                 'value' => fn ($e) => $e->section->S_CODE ?? $empty, 'exportValue' => fn ($e) => $e->section->S_CODE ?? ''],

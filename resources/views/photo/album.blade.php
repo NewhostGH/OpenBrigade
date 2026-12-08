@@ -416,7 +416,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 docGrid.classList.remove('d-none');
             })
             .catch(function () {
-                docLoading.innerHTML = '<span class="text-danger">Erreur lors du chargement.</span>';
+                docLoading.innerHTML = '<span class="text-danger">' + @json(__('common.load_error')) + '</span>';
             });
         });
     }
@@ -434,7 +434,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function updateDocSelection() {
         var n = selectedIds.size;
-        docCount.textContent = n > 0 ? n + ' fichier' + (n > 1 ? 's' : '') + ' sélectionné' + (n > 1 ? 's' : '') : 'Aucune sélection';
+        docCount.textContent = n === 0 ? {{ \Illuminate\Support\Js::from(trans_choice('photo.files_selected', 0)) }} : n === 1 ? {{ \Illuminate\Support\Js::from(trans_choice('photo.files_selected', 1)) }} : {{ \Illuminate\Support\Js::from(trans_choice('photo.files_selected', 2, ['count' => '#'])) }}.replace('#', n);
         docSubmit.disabled = n === 0;
         docHiddens.innerHTML = '';
         selectedIds.forEach(function (id) {
@@ -494,7 +494,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (photoGrid) photoGrid.classList.remove('ob-photo-grid--select');
         if (bulkBar)   bulkBar.classList.add('d-none');
         if (selectToggle) {
-            selectToggle.innerHTML = '<i class="fas fa-check-square me-1"></i> Sélectionner';
+            selectToggle.innerHTML = '<i class="fas fa-check-square me-1"></i> ' + @json(__('common.select'));
             selectToggle.classList.replace('btn-warning', 'btn-outline-secondary');
         }
         document.querySelectorAll('.ob-photo-item--selected').forEach(function (el) {
@@ -506,7 +506,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function updateBulkBar() {
         var n = selectedPhotoIds.size;
-        if (bulkCount) bulkCount.textContent = n + ' sélectionnée' + (n > 1 ? 's' : '');
+        if (bulkCount) bulkCount.textContent = n === 0 ? {{ \Illuminate\Support\Js::from(trans_choice('photo.photos_selected', 0)) }} : n === 1 ? {{ \Illuminate\Support\Js::from(trans_choice('photo.photos_selected', 1)) }} : {{ \Illuminate\Support\Js::from(trans_choice('photo.photos_selected', 2, ['count' => '#'])) }}.replace('#', n);
         if (bulkDelete) bulkDelete.disabled = n === 0;
         if (bulkHiddens) {
             bulkHiddens.innerHTML = '';
@@ -534,7 +534,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (selectedPhotoIds.size === 0) { e.preventDefault(); return; }
             if (bulkConfirmed) { bulkConfirmed = false; return; }
             e.preventDefault();
-            window.obDialog.confirm(bulkForm.dataset.confirm || 'Supprimer les photos sélectionnées ?', { danger: true }).then(function (yes) {
+            window.obDialog.confirm(bulkForm.dataset.confirm || @json(__('photo.bulk_delete_confirm')), { danger: true }).then(function (yes) {
                 if (!yes) return;
                 bulkConfirmed = true;
                 bulkForm.requestSubmit(e.submitter || undefined);

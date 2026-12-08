@@ -84,7 +84,7 @@ class AvailabilityMonthService
             $days[] = [
                 'key' => $d->format('Y-m-d'),
                 'day' => (int) $d->day,
-                'weekday' => ucfirst($d->locale('fr')->isoFormat('ddd')),
+                'weekday' => ucfirst($d->locale(app()->getLocale())->isoFormat('ddd')),
                 'isWeekend' => $d->isWeekend(),
                 'isToday' => $d->isToday(),
                 'isPast' => $d->isPast() && ! $d->isToday(),

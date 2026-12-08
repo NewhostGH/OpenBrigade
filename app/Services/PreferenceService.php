@@ -40,7 +40,7 @@ use Illuminate\Support\Facades\DB;
  * Values live in personnel_preferences (P_ID, PP_ID, PP_VALUE); the favorite
  * section is pompier.P_FAVORITE_SECTION (legacy PP 3).
  *
- * Retired legacy preferences: PP 1 (big tooltips), PP 2 (language), PP 10-14
+ * Retired legacy preferences: PP 1 (big tooltips), PP 2 (language, now PP 21), PP 10-14
  * (navbar buttons, superseded by pinned shortcuts).
  */
 class PreferenceService
@@ -62,6 +62,9 @@ class PreferenceService
 
     /** Lines per page last chosen in any table footer, remembered for every table. */
     public const LIST_PER_PAGE_LAST = 20;
+
+    /** Interface language: 'auto' (the browser's), or a code of config('app.supported_locales'). */
+    public const LOCALE = 21;
 
     /** Lines-per-page choices (same as the footer select, UsesListSearch::PER_PAGE). */
     public const LIST_PER_PAGES = ['25', '50', '100', '200', '500'];
@@ -85,6 +88,7 @@ class PreferenceService
         self::SIDEBAR_RAIL => '0',
         self::LIST_PER_PAGE => '',
         self::LIST_PER_PAGE_LAST => '',
+        self::LOCALE => 'auto',
     ];
 
     /** @var array<int, array<int, string>> per-request cache, by P_ID */
@@ -141,6 +145,14 @@ class PreferenceService
         $theme = $this->get($personId, self::THEME);
 
         return in_array($theme, self::THEMES, true) ? $theme : 'auto';
+    }
+
+    /** The member's interface language, or null to follow the browser. */
+    public function locale(int $personId): ?string
+    {
+        $locale = $this->get($personId, self::LOCALE);
+
+        return in_array($locale, (array) config('app.supported_locales'), true) ? $locale : null;
     }
 
     public function sidebarRail(int $personId): bool

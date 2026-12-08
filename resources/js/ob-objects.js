@@ -16,6 +16,7 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
+import { intlLocale } from './ob-lang.js';
 import { setTab, tabParts } from './ob-url-state.js';
 // Desk object behaviors, driven by data-*:
 // split-flap digits flip when data-value changes, a local drawer brings the
@@ -25,7 +26,7 @@ const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matc
 
 /** Split-flap: rewrite the digits; only those that change flip. */
 function setFlap(el) {
-    const text = new Intl.NumberFormat('fr-FR').format(Number(el.dataset.value) || 0).replace(/\s/g, ' ');
+    const text = new Intl.NumberFormat(intlLocale()).format(Number(el.dataset.value) || 0).replace(/\s/g, ' ');
     const cells = [...el.children];
     const chars = [...text];
     if (cells.length !== chars.length) {

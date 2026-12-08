@@ -17,7 +17,7 @@
 --}}
 @extends('layout.app')
 
-@section('title', 'Maintenance | ' . config('app.name'))
+@section('title', __('layout.titles.maintenance') . ' | ' . config('app.name'))
 
 @section('content')
 
@@ -141,7 +141,7 @@
                 <tr>
                     <td style="font-size:var(--font-size-sm);" class="fw-semibold">{{ __('admin.maintenance.row_debug') }}</td>
                     <td>
-                        <span class="ob-badge {{ $debugMode === 'Activé' ? 'ob-badge-bloqued' : 'ob-badge-int' }}">
+                        <span class="ob-badge {{ config('app.debug') ? 'ob-badge-bloqued' : 'ob-badge-int' }}">
                             {{ $debugMode }}
                         </span>
                         @if($debugMode === 'Activé')

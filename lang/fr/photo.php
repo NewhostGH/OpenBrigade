@@ -109,4 +109,8 @@ return [
     // Auto-albums folder image count
     'image_count' => ':count image|:count images',
 
+    'files_selected' => '{0} Aucune sélection|{1} 1 fichier sélectionné|[2,*] :count fichiers sélectionnés',
+    'photos_selected' => '{0} 0 sélectionnée|{1} 1 sélectionnée|[2,*] :count sélectionnées',
+    'bulk_delete_confirm' => 'Supprimer les photos sélectionnées ?',
+
 ];

@@ -17,7 +17,7 @@
 --}}
 @extends($obLayout ?? 'layout.app')
 
-@section('title', ($event->E_LIBELLE ?? $event->E_CODE) . ' | Demande de renfort | ' . config('app.name'))
+@section('title', ($event->E_LIBELLE ?? $event->E_CODE) . ' | ' . __('layout.titles.reinforcement_request') . ' | ' . config('app.name'))
 
 @section('content')
 

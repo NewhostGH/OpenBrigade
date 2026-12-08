@@ -32,6 +32,7 @@
 
 import { Calendar } from '@fullcalendar/core';
 import frLocale from '@fullcalendar/core/locales/fr';
+import enGbLocale from '@fullcalendar/core/locales/en-gb';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import listPlugin from '@fullcalendar/list';
@@ -49,7 +50,7 @@ function mount(el) {
 
     const calendar = new Calendar(el, {
         plugins: [dayGridPlugin, listPlugin, interactionPlugin],
-        locale: frLocale,
+        locale: document.documentElement.lang === 'en' ? enGbLocale : frLocale,
         initialView: el.dataset.initialView || 'dayGridMonth',
         initialDate: el.dataset.initialDate || undefined,
         height: el.dataset.height ? Number(el.dataset.height) : 'auto',

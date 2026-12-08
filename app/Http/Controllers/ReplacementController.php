@@ -243,7 +243,7 @@ class ReplacementController extends Controller
                 'value' => fn ($r) => '<a href="'.route('event.show', $r->E_CODE).'" class="text-decoration-none">'.e($r->E_LIBELLE ?? $r->E_CODE).'</a>',
                 'exportValue' => fn ($r) => $r->E_LIBELLE ?? $r->E_CODE],
             ['key' => 'date', 'sortField' => 'date', 'label' => __('replacement.col_date'), 'type' => 'html',
-                'value' => fn ($r) => $r->EH_DATE_DEBUT ? e(Carbon::parse($r->EH_DATE_DEBUT)->locale('fr')->isoFormat('ddd D MMM YYYY')) : $empty,
+                'value' => fn ($r) => $r->EH_DATE_DEBUT ? e(Carbon::parse($r->EH_DATE_DEBUT)->locale(app()->getLocale())->isoFormat('ddd D MMM YYYY')) : $empty,
                 'exportValue' => fn ($r) => $r->EH_DATE_DEBUT ? Carbon::parse($r->EH_DATE_DEBUT)->format('d/m/Y') : ''],
             ['key' => 'remplace', 'sortField' => 'remplace', 'label' => __('replacement.col_replaced'), 'type' => 'text',
                 'value' => fn ($r) => $name($r->replaced_first, $r->replaced_last), 'exportValue' => fn ($r) => $name($r->replaced_first, $r->replaced_last)],

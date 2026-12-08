@@ -92,4 +92,13 @@ return [
     'desk_back' => 'Remettre sur le bureau',
     'desk_fullscreen' => 'Plein écran',
     'desk_fullscreen_exit' => 'Quitter le plein écran',
+
+    // Messages des scripts intégrés aux pages
+    'network_error' => 'Erreur réseau.',
+    'save_error' => 'Erreur lors de l’enregistrement.',
+    'load_error' => 'Erreur lors du chargement.',
+    'cleared' => 'Effacé.',
+    'select' => 'Sélectionner',
+    'datetime_at' => 'd/m/Y à H:i',
+
 ];

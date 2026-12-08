@@ -137,8 +137,8 @@ class TimesheetController extends Controller
             $weekMinutes += $total;
             $days[] = [
                 'key' => $key,
-                'label' => ucfirst($d->locale('fr')->isoFormat('ddd D MMM')),
-                'weekday' => ucfirst($d->locale('fr')->isoFormat('dddd')),
+                'label' => ucfirst($d->locale(app()->getLocale())->isoFormat('ddd D MMM')),
+                'weekday' => ucfirst($d->locale(app()->getLocale())->isoFormat('dddd')),
                 'isWeekend' => $d->isWeekend(),
                 'isToday' => $d->isToday(),
                 'debut1' => $this->fmtTime($r->H_DEBUT1 ?? null),

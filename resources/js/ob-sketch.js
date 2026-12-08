@@ -19,6 +19,7 @@
 // Hand-drawn charts: rough.js strokes and hachure fills in SVG, handwritten labels, rounded
 // values. Precision lives in the reports; here « ~120 » is enough. The exact figures stay in the
 // SVG's aria-label and in a <title> per mark.
+import { intlLocale } from './ob-lang.js';
 import rough from 'roughjs';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -33,7 +34,7 @@ export function approx(n) {
     const v = Math.round(Number(n) || 0);
     if (v <= 20) return String(v);
     const step = v < 100 ? 5 : v < 1000 ? 10 : v < 10000 ? 50 : 500;
-    return '~' + (Math.round(v / step) * step).toLocaleString('fr-FR');
+    return '~' + (Math.round(v / step) * step).toLocaleString(intlLocale());
 }
 
 export function token(name, fallback = '#2b3a67') {

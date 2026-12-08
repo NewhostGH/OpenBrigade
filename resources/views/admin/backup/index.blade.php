@@ -17,7 +17,7 @@
 --}}
 @extends('layout.app')
 
-@section('title', 'Sauvegarde | ' . config('app.name'))
+@section('title', __('layout.titles.backup') . ' | ' . config('app.name'))
 
 @section('content')
 

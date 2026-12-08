@@ -17,7 +17,7 @@
 --}}
 @extends($obLayout ?? 'layout.app')
 
-@section('title', 'LDAP | ' . $domain->name . ' | ' . config('app.name'))
+@section('title', __('layout.titles.ldap') . ' | ' . $domain->name . ' | ' . config('app.name'))
 
 @section('content')
 
@@ -493,7 +493,7 @@
                 testResult.innerHTML = (data.ok ? '<i class="fas fa-check me-1"></i>' : '<i class="fas fa-times me-1"></i>') + data.message;
             } catch (e) {
                 testResult.className = 'mb-3 p-2 rounded alert alert-danger';
-                testResult.innerHTML = '<i class="fas fa-times me-1"></i> Erreur réseau.';
+                testResult.innerHTML = '<i class="fas fa-times me-1"></i> ' + @json(__('common.network_error'));
             } finally {
                 testBtn.disabled = false;
                 testBtn.innerHTML = '<i class="fas fa-plug me-1"></i> Tester';

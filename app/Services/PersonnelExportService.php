@@ -84,7 +84,7 @@ class PersonnelExportService
         if ($personnel->P_BIRTHDATE || $personnel->P_BIRTHPLACE) {
             $born = $personnel->P_SEXE === 'F' ? __('messages.personnel_export.nee') : __('messages.personnel_export.ne');
             if ($personnel->P_BIRTHDATE) {
-                $born .= ' le '.$personnel->P_BIRTHDATE->format('d-m-Y');
+                $born .= __('messages.personnel_export.born_on', ['date' => $personnel->P_BIRTHDATE->format('d-m-Y')]);
             }
             if ($personnel->P_BIRTHPLACE) {
                 $born .= ' '.__('messages.personnel_export.born_in', ['place' => $personnel->P_BIRTHPLACE]);

@@ -18,7 +18,7 @@
 @use('Illuminate\Support\Str')
 @extends('layout.app')
 
-@section('title', ($event->E_LIBELLE ?? $event->E_CODE) . ' | Trombinoscope | ' . config('app.name'))
+@section('title', ($event->E_LIBELLE ?? $event->E_CODE) . ' | ' . __('layout.titles.photo_directory') . ' | ' . config('app.name'))
 
 @section('content')
 

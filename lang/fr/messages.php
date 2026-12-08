@@ -23,6 +23,7 @@ return [
     'account' => [
         'auto_send_to' => 'Envoi automatique à :email',
         'syndicat' => 'du syndicat',
+        'association' => 'de l’association',
         'adherents' => ' et des adhérents ',
         'centre_incendie_secours' => 'du centre d\'incendie et de secours',
     ],
@@ -333,6 +334,7 @@ return [
         'nationality' => 'Nationalité : :country',
         'phone' => 'Téléphone : :phone',
         'nee' => 'Née',
+        'born_on' => ' le :date',
         'medailles_recompenses' => 'Médailles et Récompenses',
     ],
 

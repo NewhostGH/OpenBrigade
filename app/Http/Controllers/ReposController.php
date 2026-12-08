@@ -263,7 +263,7 @@ class ReposController extends Controller
             $days[] = [
                 'key' => $d->format('Y-m-d'),
                 'day' => (int) $d->day,
-                'weekday' => ucfirst($d->locale('fr')->isoFormat('dd')),
+                'weekday' => ucfirst($d->locale(app()->getLocale())->isoFormat('dd')),
                 'isWeekend' => $d->isWeekend(),
                 'isToday' => $d->isToday(),
             ];

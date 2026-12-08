@@ -17,7 +17,7 @@
 --}}
 @extends('layout.app')
 
-@section('title', ($event->E_LIBELLE ?? $event->E_CODE) . ' | Activités | ' . config('app.name'))
+@section('title', ($event->E_LIBELLE ?? $event->E_CODE) . ' | ' . __('layout.titles.activities') . ' | ' . config('app.name'))
 
 @section('content')
 
