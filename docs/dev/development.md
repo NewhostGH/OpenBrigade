@@ -5,7 +5,7 @@ database, auth, seeding, frontend assets, quality tooling. See
 [conventions.md](conventions.md) (how to write code), [architecture.md](architecture.md)
 (where things live), [CONTRIBUTING.md](../../.github/CONTRIBUTING.md) (branches, commits, PRs).
 
-**Laravel 12 / PHP 8.4** backed by **MySQL/MariaDB**. Frontend bundled with
+**Laravel 13 / PHP 8.4** backed by **MySQL/MariaDB**. Frontend bundled with
 **Vite** (npm). Quality enforced by **Pint** (format), **PHPStan/Larastan**
 (static analysis), **Pest** (tests).
 

@@ -8,13 +8,13 @@
         "directorytree/ldaprecord-laravel": "^4.0",
         "endroid/qr-code": "^6.0",
         "laravel/fortify": "^1.37",
-        "laravel/framework": "^12.0",
-        "laravel/tinker": "^2.10",
+        "laravel/framework": "^13.0",
+        "laravel/tinker": "^3.0",
         "league/flysystem-aws-s3-v3": "^3.35",
         "monolog/monolog": "^3.0",
-        "phpoffice/phpspreadsheet": "^3.0",
+        "phpoffice/phpspreadsheet": "^5.12",
         "predis/predis": "^3.5",
-        "sabre/vobject": "^4.5",
+        "sabre/vobject": "^5.0",
         "sentry/sentry-laravel": "^4.26",
         "symfony/html-sanitizer": "*",
         "tecnickcom/tc-lib-pdf": "^8.84"
@@ -26,8 +26,8 @@
         "laravel/sail": "^1.26",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.0",
-        "pestphp/pest": "^3.0",
-        "pestphp/pest-plugin-laravel": "^3.0",
+        "pestphp/pest": "^5.0",
+        "pestphp/pest-plugin-laravel": "^5.0",
         "phpstan/phpstan-mockery": "*"
     },
     "autoload": {
@@ -81,6 +81,9 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "platform": {
+            "php": "8.4.28"
         }
     },
     "minimum-stability": "stable",
