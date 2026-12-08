@@ -21,10 +21,15 @@ parameters:
         -
             identifier: argument.type
             message: "#expects .*model property of App\\\\Models\\\\[A-Za-z]+, '[A-Za-z_]+\\.[^']*' given#"
+        # Attribute arrays built from validated request data: Larastan cannot prove that
+        # every key is a column of the model.
+        -
+            identifier: argument.type
+            message: "#expects array<model property of App\\\\Models\\\\[A-Za-z]+(&Mockery\\\\MockInterface)?, mixed>, array(<[^>]*>)? given#"
         # Pest binds $this in test closures to the Laravel TestCase at runtime, but
-        # PHPStan statically sees the base PHPUnit TestCase and cannot resolve the
-        # HTTP/auth helpers. No Pest PHPStan plugin exists to model this binding.
+        # PHPStan statically sees Pest's TestCall and cannot resolve the HTTP/auth
+        # helpers. Pest's PHPStan extension does not model this binding.
         -
             identifier: method.notFound
-            message: "#Call to an undefined method PHPUnit\\\\Framework\\\\TestCase::#"
+            message: "#Call to an undefined method Pest\\\\PendingCalls\\\\TestCall::#"
             path: tests/

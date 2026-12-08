@@ -1,6 +1,6 @@
 # Architecture & project structure
 
-**Single source of truth for where things live.** Standard Laravel 12 app on the
+**Single source of truth for where things live.** Standard Laravel 13 app on the
 eBrigade 5.5 schema (eBrigade tables keep their names, native tables are `ob_*`).
 
 Companion docs: [conventions.md](conventions.md) (how to write code),

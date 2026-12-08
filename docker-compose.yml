@@ -154,7 +154,7 @@ services:
   # Mailpit captures all outbound mail so nothing leaves the machine in dev.
   # SMTP on 1025 (app → host "mailpit"), web UI on http://localhost:${OB_MAILPIT_PORT:-8025}.
   mailpit:
-    image: axllent/mailpit:v1.20
+    image: axllent/mailpit:v1.34
     container_name: openbrigade_mailpit
     restart: unless-stopped
     profiles: [dev]
@@ -164,7 +164,7 @@ services:
       - "1025"
 
   clamav:
-    image: clamav/clamav:1.4
+    image: clamav/clamav:1.5
     container_name: openbrigade_clamav
     restart: unless-stopped
     profiles: [full, dev]
@@ -345,7 +345,7 @@ services:
       - samba_var:/usr/local/samba/var
 
   dbgate:
-    image: dbgate/dbgate:7.2.0
+    image: dbgate/dbgate:7.3.7
     container_name: openbrigade_dbgate
     restart: unless-stopped
     profiles: [dev]

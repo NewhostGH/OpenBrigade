@@ -18,7 +18,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -29,7 +29,7 @@ jobs:
           extensions: mbstring, xml, ctype, json, intl, pdo_mysql, zip, gd, ldap
 
       - name: Cache Composer
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.composer/cache/files
           key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
@@ -43,7 +43,7 @@ jobs:
       # with that package, so the build is cached on composer.lock.
       - name: Cache PDF fonts
         id: pdf-fonts
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: vendor/tecnickcom/tc-lib-pdf-font/target/fonts
           key: ${{ runner.os }}-pdf-fonts-${{ hashFiles('composer.lock') }}
@@ -88,10 +88,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm

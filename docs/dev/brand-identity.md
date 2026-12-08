@@ -73,7 +73,7 @@ write a dash between two values in PHP, Blade or SQL.
 
 ## 6. Icons
 
-Font Awesome 6 Free, `fas` only. One icon per action: add `fa-plus`, edit `fa-pen` (not
+Font Awesome 7 Free, `fas` only. One icon per action: add `fa-plus`, edit `fa-pen` (not
 `fa-edit`), delete `fa-trash`, save `fa-save`, cancel `fa-times`, confirm `fa-check`, view
 `fa-eye`, duplicate `fa-copy`, back `fa-arrow-left`, search `fa-search`, refresh `fa-sync`, Excel `fa-file-excel`,
 download `fa-download`, print `fa-print`.

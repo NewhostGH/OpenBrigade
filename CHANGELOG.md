@@ -19,7 +19,7 @@ _Nothing yet._
 
 ## [6.0.0-rc.1] - 2026-12-08
 
-From eBrigade 5.5 to OpenBrigade 6.0.0: every screen of eBrigade is rebuilt on Laravel 12 and
+From eBrigade 5.5 to OpenBrigade 6.0.0: every screen of eBrigade is rebuilt on Laravel 13 and
 PHP 8.4, with a new interface, and an eBrigade 5.5 site moves over in one command
 (`php artisan ob:legacy:import`). The data keeps its eBrigade tables, so nothing is lost on the
 way.
@@ -90,6 +90,8 @@ way.
   boot (see `docs/admin/environments.md`).
 - Maps use OpenStreetMap and IGN instead of Google Maps.
 - Animals (« Animaux ») is a plugin from the official registry instead of a built-in feature.
+- Dependencies: Laravel 13, PhpSpreadsheet 5, sabre/vobject 5, Pest 5, Vite 8, MapLibre GL 6,
+  Font Awesome 7 and jQuery 4.
 
 ### Removed
 

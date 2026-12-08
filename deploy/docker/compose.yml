@@ -78,7 +78,7 @@ services:
       - redis_data:/data
 
   clamav:
-    image: clamav/clamav:1.4
+    image: clamav/clamav:1.5
     restart: unless-stopped
     profiles: [clamav]
     volumes:

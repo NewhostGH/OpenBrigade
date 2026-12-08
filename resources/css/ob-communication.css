@@ -170,7 +170,7 @@
     box-shadow: inset 0 2px 5px 0 var(--ob-drop);
 }
 
-.ob-book :where(.form-control::placeholder) {
+.ob-book .form-control::placeholder {
     color: var(--ob-yp-ink);
 }
 
@@ -517,7 +517,7 @@
 .ob-tray tbody td:nth-child(3)::before {
     content: "\f0e0";
     margin-right: .4rem;
-    font-family: "Font Awesome 6 Free", sans-serif;
+    font-family: "Font Awesome 7 Free", sans-serif;
     font-size: .8rem;
     font-weight: 900;
     color: var(--ob-sheet-ink);

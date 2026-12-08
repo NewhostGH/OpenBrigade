@@ -34,7 +34,7 @@ docker compose exec app sh -lc "npm ci && npm run build"
 Nested Compose profiles (`app` ⊂ `minimal` ⊂ `full` ⊂ `dev`): pass `--profile`
 or set `COMPOSE_PROFILES`; with none, `docker compose up` starts nothing. App
 at `http://localhost:8080`; DBGate at `http://localhost:8888` (`dev` profile
-only). Laravel 12 / PHP 8.4: no setup wizard, schema built by `php artisan migrate`.
+only). Laravel 13 / PHP 8.4: no setup wizard, schema built by `php artisan migrate`.
 
 ## Making changes
 

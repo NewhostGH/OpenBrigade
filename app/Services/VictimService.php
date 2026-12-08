@@ -357,7 +357,7 @@ class VictimService
             'VI_NOM' => mb_substr($name, 0, 30), 'VI_PRENOM' => mb_substr($first, 0, 20),
             'VI_ADDRESS' => ($v = trim((string) ($d['address'] ?? ''))) !== '' ? mb_substr($v, 0, 150) : null,
             'VI_BIRTHDATE' => ($d['birthdate'] ?? null) ?: null,
-            'VI_AGE' => ($d['age'] ?? '') !== '' && $d['age'] !== null ? max(0, min(127, (int) $d['age'])) : null,
+            'VI_AGE' => ($d['age'] ?? '') !== '' ? max(0, min(127, (int) $d['age'])) : null,
             'VI_SEXE' => in_array($d['sex'] ?? 'M', ['M', 'F'], true) ? ($d['sex'] ?? 'M') : 'M',
             'VI_PAYS' => (int) ($d['country'] ?? 0) ?: ($this->setting('default_pays_id') ?: 65),
             'D_CODE' => DB::table('destination')->where('D_CODE', $d['destination'] ?? '')->exists() ? $d['destination'] : 'NR',

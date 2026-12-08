@@ -1,6 +1,6 @@
 # AGENTS.md
 
-OpenBrigade is a Laravel 12 app (French UI, English code and docs). Before changing anything,
+OpenBrigade is a Laravel 13 app (French UI, English code and docs). Before changing anything,
 read:
 
 - [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md): setup, commits, pull requests, keeping the docs up to date

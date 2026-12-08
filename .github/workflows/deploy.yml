@@ -49,14 +49,14 @@ jobs:
 
       - name: Checkout deploy script
         if: steps.config.outputs.enabled == 'true'
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           sparse-checkout: scripts/deploy.sh
           sparse-checkout-cone-mode: false
 
       - name: Download archive
         if: steps.config.outputs.enabled == 'true'
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v8
         with:
           name: openbrigade-${{ inputs.name }}
 

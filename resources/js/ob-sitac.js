@@ -25,7 +25,7 @@
 // Frozen situations replay one by one on a timeline (read-only); « Imprimer en A3 » prints the
 // map as shown, live or replayed (js/ob-sitac-print.js).
 // Texts are inserted with textContent only.
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
 import { initTacmap } from './ob-tacmap';
 import { captureSitac } from './ob-sitac-print';
 import { ACTION_CODES, CATALOG, FAMILIES, HIT_LAYERS, INFRA_CODES, ITEMS, addSymbolImages, displayData, pointSvg, symbolLayers } from './ob-sitac-symbols';
