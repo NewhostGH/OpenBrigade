@@ -1,0 +1,84 @@
+#
+# OpenBrigade
+# Copyright (C) 2026 Maximilian NEU
+#
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 2 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program; if not, see <https://www.gnu.org/licenses/>.
+#
+name: Docs & brand review
+
+# An AI agent checks each PR for docs that no longer match the code, for text that breaks
+# docs/dev/brand-identity.md, and for an English or French doc or UI text changed without its
+# twin saying the same thing; then it leaves one comment. It never pushes. The structure of the
+# twins (same pages, outline, links, keys) is checked by the Pest lints in tests/Lint/I18n/;
+# this review checks the meaning.
+# Runs once when a PR is opened or marked ready (not on every push) to limit usage.
+
+on:
+  pull_request:
+    types: [opened, ready_for_review]
+
+jobs:
+  docs-review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Review docs, brand and the two languages
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_args: >-
+            --model claude-sonnet-5-5
+            --max-turns 60
+            --allowed-tools "Read,Glob,Grep,Bash(git diff:*),Bash(git log:*),Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
+          prompt: |
+            You review this pull request for three things only. Read AGENTS.md and
+            docs/dev/brand-identity.md first, then `git diff ${{ github.event.pull_request.base.sha }}...HEAD`.
+
+            1. Docs drift: for each change to routes, permissions, config keys, env
+               variables, artisan commands, settings, conventions, folder layout or admin
+               procedures, find the owning doc (docs/README.md index) and check it still
+               matches. List each doc that needs an update, with the exact section and
+               what to change. Flag new docs missing from docs/README.md, and docs made
+               obsolete by the PR.
+            2. Brand compliance of the added lines only: French copy (vouvoiement, sentence
+               case, vocabulary table, typography, formats), English copy (US spelling,
+               sentence case, "you"), symbols (em dash sparingly, no en dash, no emoji),
+               color tokens, icon mapping, image alt text.
+            3. English / French parity of what the PR changes:
+               - docs: every changed docs/<path>.md must have the same change in
+                 docs/fr/<path>.md, and the reverse. Compare the changed sections
+                 paragraph by paragraph: same facts, values, commands, steps and warnings,
+                 nothing added or dropped in one language. Flag a twin left untouched.
+               - UI text: every key added or changed in lang/fr/*.php must say the same in
+                 lang/en/*.php (and the reverse): same meaning, same placeholders, no
+                 French left in English, no English left in French.
+               - README.md and README.fr.md: a change to one belongs in the other.
+
+            Post exactly one comment with `gh pr comment ${{ github.event.pull_request.number }} --body ...`, in English,
+            grouped under "Docs", "Brand" and "Languages", each item as `file:line - issue - fix`.
+            If nothing is wrong, post a one-line comment saying so. Do not edit files,
+            do not push, do not review code correctness.
+
+            Turn budget is limited: start with `git diff --stat`, batch independent
+            Read/Grep calls in one turn, only open docs the diff can affect, and always
+            post the comment before stopping (partial findings beat no comment).

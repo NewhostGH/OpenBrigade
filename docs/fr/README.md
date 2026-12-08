@@ -4,7 +4,7 @@ Chaque sujet ci-dessous relève d'un seul fichier (**source unique de vérité**
 de code IA commencent par [AGENTS.md](../../AGENTS.md) (racine du dépôt), qui donne les règles
 courtes et la liste de contrôle de la maintenance des docs, puis renvoie ici pour le détail.
 
-Chaque page existe aussi en anglais, au même chemin sans `fr/`. Les deux langues sont publiées
+Chaque page existe aussi en anglais, au même chemin sans `fr/` ([index anglais](../README.md)). Les deux langues sont publiées
 ensemble sur le [wiki](https://github.com/NewhostGH/OpenBrigade/wiki/Accueil) par `scripts/wiki.py` :
 modifiez les fichiers ici, dans les deux langues, puis publiez (voir [versioning.md](dev/versioning.md)).
 
