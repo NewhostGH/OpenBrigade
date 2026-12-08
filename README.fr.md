@@ -113,23 +113,30 @@ extensions, et une API d’import et d’export.
 
 ## Démarrage rapide (Docker)
 
+Lancez l’image de la version publiée avec son `compose.yml`, sans cloner le dépôt :
+
 ```bash
-git clone https://github.com/NewHostGH/OpenBrigade.git
-cd OpenBrigade
-cp .env.example .env   # fill in every CHANGE_ME
-docker compose up -d   # COMPOSE_PROFILES in .env picks the services
-docker compose exec app php artisan key:generate
+mkdir openbrigade && cd openbrigade
+release=https://github.com/NewhostGH/OpenBrigade/releases/download/v6.0.0-rc.1
+curl -LO $release/compose.yml
+curl -L -o .env $release/env.example
+sed -i "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" .env
+nano .env              # APP_URL, DB_PASSWORD et OB_DB_ROOT_PASSWORD (deux longs mots de passe aléatoires)
+docker compose up -d
+docker compose logs app | grep -E "login:|password:"   # premier administrateur, mot de passe à usage unique
 ```
 
-Ouvrez `http://localhost:8080` et suivez l’assistant d’installation. Les profils s’emboîtent :
-`app` ⊂ `minimal` (base de données, Redis, file d’attente, planificateur) ⊂ `full` (ClamAV,
-GlitchTip) ⊂ `dev` (Mailpit, DbGate). Chaque variable est décrite dans
-[Environnements](https://github.com/NewhostGH/OpenBrigade/wiki/Environnements).
+Ouvrez `http://localhost:8080` et suivez l’assistant d’installation. Pour un serveur, placez-le
+derrière un proxy inverse en HTTPS : voir [Installation du serveur](https://github.com/NewhostGH/OpenBrigade/wiki/Installation-du-serveur)
+(ainsi que les paquets .deb et .rpm) et chaque variable dans
+[Environnements](https://github.com/NewhostGH/OpenBrigade/wiki/Environnements). Pour travailler sur
+le code, clonez le dépôt : [Environnement de développement](https://github.com/NewhostGH/OpenBrigade/wiki/Environnement-de-développement).
 
 ### Venir d’eBrigade
 
 ```bash
-php artisan ob:legacy:import ebrigade.sql --files=/path/to/ebrigade
+docker compose cp ebrigade.sql app:/tmp/ && docker compose cp /path/to/ebrigade app:/tmp/ebrigade
+docker compose exec app php artisan ob:legacy:import /tmp/ebrigade.sql --files=/tmp/ebrigade
 ```
 
 Voir [Migration de la base de données](https://github.com/NewhostGH/OpenBrigade/wiki/Migration-de-la-base-de-données).

@@ -31,6 +31,9 @@ use RuntimeException;
  */
 final class ReleaseFiles
 {
+    /** READMEs whose Quick start names the release to download. */
+    public const READMES = ['README.md', 'README.fr.md'];
+
     public function __construct(private readonly string $root) {}
 
     public static function valid(string $version): bool
@@ -82,6 +85,15 @@ final class ReleaseFiles
         }
         file_put_contents($this->root.'/VERSION', $version."\n");
         file_put_contents($this->root.'/CHANGELOG.md', $this->rolledChangelog($version, $date));
+
+        // The Quick start of both READMEs downloads the release's compose.yml and env.example.
+        foreach (self::READMES as $readme) {
+            $path = $this->root.'/'.$readme;
+            if (is_file($path)) {
+                $text = (string) file_get_contents($path);
+                file_put_contents($path, (string) preg_replace('#(/releases/download/)v\d[^/\s]*#', '${1}v'.$version, $text));
+            }
+        }
 
         $migration = $this->migration($version) ?? $this->newMigration($version, $date);
         $code = (string) file_get_contents($migration);

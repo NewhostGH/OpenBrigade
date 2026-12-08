@@ -109,22 +109,30 @@ drill. Maintenance mode, plugins, and an import/export API.
 
 ## Quick start (Docker)
 
+Run the release image with its `compose.yml`, no clone needed:
+
 ```bash
-git clone https://github.com/NewHostGH/OpenBrigade.git
-cd OpenBrigade
-cp .env.example .env   # fill in every CHANGE_ME
-docker compose up -d   # COMPOSE_PROFILES in .env picks the services
-docker compose exec app php artisan key:generate
+mkdir openbrigade && cd openbrigade
+release=https://github.com/NewhostGH/OpenBrigade/releases/download/v6.0.0-rc.1
+curl -LO $release/compose.yml
+curl -L -o .env $release/env.example
+sed -i "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" .env
+nano .env              # APP_URL, DB_PASSWORD and OB_DB_ROOT_PASSWORD (two long random passwords)
+docker compose up -d
+docker compose logs app | grep -E "login:|password:"   # first administrator, one-time password
 ```
 
-Open `http://localhost:8080` and follow the setup wizard. The profiles nest: `app` ⊂ `minimal`
-(database, Redis, queue worker, scheduler) ⊂ `full` (ClamAV, GlitchTip) ⊂ `dev` (Mailpit, DbGate).
-Every variable is described in [Environments](https://github.com/NewhostGH/OpenBrigade/wiki/Environments).
+Open `http://localhost:8080` and follow the setup wizard. For a server, put it behind a reverse
+proxy with HTTPS: see [Installation](https://github.com/NewhostGH/OpenBrigade/wiki/Installation)
+(also the .deb and .rpm packages) and every variable in
+[Environments](https://github.com/NewhostGH/OpenBrigade/wiki/Environments). To work on the code,
+clone the repository: [Development](https://github.com/NewhostGH/OpenBrigade/wiki/Development).
 
 ### Moving from eBrigade
 
 ```bash
-php artisan ob:legacy:import ebrigade.sql --files=/path/to/ebrigade
+docker compose cp ebrigade.sql app:/tmp/ && docker compose cp /path/to/ebrigade app:/tmp/ebrigade
+docker compose exec app php artisan ob:legacy:import /tmp/ebrigade.sql --files=/tmp/ebrigade
 ```
 
 See [Moving an eBrigade site](https://github.com/NewhostGH/OpenBrigade/wiki/Database-migration#moving-an-ebrigade-site-to-openbrigade).

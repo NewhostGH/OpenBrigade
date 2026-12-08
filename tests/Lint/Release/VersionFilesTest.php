@@ -47,3 +47,13 @@ test('the release migration stamps VERSION', function () {
     expect($migration)->not->toBeNull('no database/migrations/*_openbrigade_x_y_z.php for '.$files->version())
         ->and($files->stamped((string) $migration))->toBe($files->version());
 });
+
+test('the Quick start of both READMEs downloads the release of VERSION', function () {
+    $version = (new ReleaseFiles(base_path()))->version();
+    foreach (ReleaseFiles::READMES as $readme) {
+        preg_match_all('#/releases/download/v(\d[^/\s]*)#', (string) file_get_contents(base_path($readme)), $m);
+
+        expect($m[1])->not->toBeEmpty("{$readme} names no release to download")
+            ->and(array_unique($m[1]))->toBe([$version]);
+    }
+});

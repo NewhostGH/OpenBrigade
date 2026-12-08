@@ -39,6 +39,9 @@ curl -L -o .env https://github.com/NewhostGH/OpenBrigade/releases/latest/downloa
 sed -i "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" .env
 ```
 
+A pre-release (`6.0.0-rc.1`) is never `latest`: download it with `releases/download/v<version>/`
+instead of `releases/latest/download/`.
+
 In `.env`, set:
 
 - `APP_URL`: the address members type (`https://openbrigade.example.org`);
