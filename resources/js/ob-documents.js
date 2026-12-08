@@ -103,13 +103,13 @@ document.querySelectorAll('[data-ob-cab]').forEach((cab) => {
     cab.addEventListener('dragstart', (e) => {
         const folder = e.target.closest?.('[data-cab-folder]');
         if (folder) {
-            e.dataTransfer.setData('text/x-ob-folder', JSON.stringify({ id: folder.dataset.cabFolder, url: folder.dataset.moveUrl }));
+            e.dataTransfer.setData('text/x-ob-folder', folder.dataset.cabFolder);
             e.dataTransfer.effectAllowed = 'move';
             return;
         }
         const doc = e.target.closest?.('[data-cab-doc]');
         if (!doc) { return; }
-        e.dataTransfer.setData('text/x-ob-doc', JSON.stringify({ id: doc.dataset.cabDoc, url: doc.dataset.moveUrl }));
+        e.dataTransfer.setData('text/x-ob-doc', doc.dataset.cabDoc);
         e.dataTransfer.effectAllowed = 'move';
     });
 
@@ -147,7 +147,12 @@ document.querySelectorAll('[data-ob-cab]').forEach((cab) => {
         }
         if (!where) { return; }
         const isFolder = k === 'folder';
-        const item = JSON.parse(e.dataTransfer.getData(isFolder ? 'text/x-ob-folder' : 'text/x-ob-doc'));
+        // The drag carries only an id: the move URL is read from that item on this page, so a
+        // drop from elsewhere (another tab, another site) finds nothing and does nothing.
+        const id = e.dataTransfer.getData(isFolder ? 'text/x-ob-folder' : 'text/x-ob-doc');
+        const source = id && document.querySelector(isFolder ? `[data-cab-folder="${CSS.escape(id)}"]` : `[data-cab-doc="${CSS.escape(id)}"]`);
+        if (!source?.dataset.moveUrl) { return; }
+        const item = { id, url: source.dataset.moveUrl };
         const target = where.dataset.cabDrop;
         let field;
         if (isFolder) {
