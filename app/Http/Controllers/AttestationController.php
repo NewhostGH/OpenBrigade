@@ -1,0 +1,91 @@
+<?php
+
+// project: OpenBrigade
+
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 2 of the License, or
+// (at your option) any later version.
+
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+// You should have received a copy of the GNU General Public License
+// along with this program; if not, write to the Free Software
+// Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+
+namespace App\Http\Controllers;
+
+use App\Models\User;
+use App\Services\AttestationService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Attestation data (JSON) for the PDFs drawn by ob-pdf-attestation.js
+ * (legacy pdf_attestation_formation.php, pdf_attestation_fiscale.php).
+ */
+class AttestationController extends Controller
+{
+    public function __construct(private readonly AttestationService $attestations) {}
+
+    /**
+     * Training attestations of an activity: all participants (permission 15
+     * in its section) or ?pid= one (also the member, or permission 4 / 48 in
+     * their section).
+     */
+    public function event(Request $request, string $code): JsonResponse
+    {
+        $event = DB::table('evenement')->where('E_CODE', (int) $code)->first(['E_CODE', 'S_ID', 'TE_CODE']);
+        abort_if($event === null || $event->TE_CODE !== 'FOR', 404);
+        $pid = $request->filled('pid') ? (int) $request->query('pid') : null;
+        $user = $request->user();
+
+        $allowed = $user->hasPermissionInSection(15, (int) $event->S_ID)
+            || ($pid !== null && $this->mayReadTraining($user, $pid));
+        abort_unless($allowed, 403);
+
+        return response()->json($this->attestations->forEvent((int) $code, $pid));
+    }
+
+    /** Attestation of a profile training record. */
+    public function record(Request $request, int $record): JsonResponse
+    {
+        $pid = DB::table('personnel_formation')->where('PF_ID', $record)->value('P_ID');
+        abort_if($pid === null, 404);
+        abort_unless($this->mayReadTraining($request->user(), (int) $pid), 403);
+
+        return response()->json($this->attestations->forRecord($record));
+    }
+
+    /**
+     * Fiscal attestation of the dues paid in a year: the member, or
+     * permission 59 in their section. Blocked by unresolved rejections or for
+     * a former member, except with permission 159 (legacy).
+     */
+    public function fiscal(Request $request, int $personnel): JsonResponse
+    {
+        $user = $request->user();
+        $section = (int) DB::table('pompier')->where('P_ID', $personnel)->value('P_SECTION');
+        abort_unless((int) $user->P_ID === $personnel || $user->hasPermissionInSection(59, $section), 403);
+        $year = (int) $request->query('year', now()->year - 1);
+
+        if ($this->attestations->fiscalBlocked($personnel, $year) && ! $user->hasPermissionInSection(159, $section)) {
+            return response()->json(['blocked' => __('attestation.fiscal_blocked', ['year' => $year])], 409);
+        }
+
+        return response()->json($this->attestations->fiscal($personnel, $year));
+    }
+
+    private function mayReadTraining(User $user, int $personId): bool
+    {
+        if ((int) $user->P_ID === $personId) {
+            return true;
+        }
+        $section = (int) DB::table('pompier')->where('P_ID', $personId)->value('P_SECTION');
+
+        return $user->hasPermissionInSection(4, $section) || $user->hasPermissionInSection(48, $section);
+    }
+}

@@ -43,7 +43,6 @@ return [
     'my_rights' => 'Mes droits',
     'authentication' => 'Authentification',
     'my_preferences' => 'Mes préférences',
-    'my_section' => 'Ma section',
     'logout' => 'Déconnexion',
 
     // Repli par défaut des libellés de contexte

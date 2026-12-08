@@ -3,26 +3,34 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AlertController;
+use App\Http\Controllers\AttestationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\BillableElementController;
+use App\Http\Controllers\BillingReportController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\ConsumableController;
 use App\Http\Controllers\ContextController;
 use App\Http\Controllers\CustomFieldController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DiplomaController;
 use App\Http\Controllers\DocumentAclController;
 use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\DocumentTemplateController;
 use App\Http\Controllers\DocumentTypeController;
 use App\Http\Controllers\DuesController;
 use App\Http\Controllers\DutyController;
 use App\Http\Controllers\DutyRosterController;
 use App\Http\Controllers\DutyTypeController;
 use App\Http\Controllers\EquipmentController;
+use App\Http\Controllers\EventBillingController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\EventConventionController;
 use App\Http\Controllers\EventFeedController;
 use App\Http\Controllers\EventSeatController;
+use App\Http\Controllers\ExpenseNoteController;
+use App\Http\Controllers\ExpenseTypeController;
 use App\Http\Controllers\FeatureController;
 use App\Http\Controllers\FinancialReportController;
 use App\Http\Controllers\GeolocationController;
@@ -43,6 +51,7 @@ use App\Http\Controllers\PlanningController;
 use App\Http\Controllers\PluginController;
 use App\Http\Controllers\ReferenceController;
 use App\Http\Controllers\ReplacementController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReposController;
 use App\Http\Controllers\SetupController;
 use App\Http\Controllers\ShortcutController;
@@ -50,6 +59,7 @@ use App\Http\Controllers\SmsHistoryController;
 use App\Http\Controllers\StatisticsController;
 use App\Http\Controllers\TimesheetController;
 use App\Http\Controllers\TotpController;
+use App\Http\Controllers\TrainingResultController;
 use App\Http\Controllers\UnavailabilityController;
 use App\Http\Controllers\VehicleController;
 use Illuminate\Support\Facades\Route;
@@ -138,6 +148,20 @@ Route::middleware('auth')->group(function () {
     // Équipages: vehicle seats per shift (replaces save_piquet.php / automaticPiquet.php)
     Route::post('/events/{code}/seats', [EventSeatController::class, 'assign'])->name('event.seat.assign')->middleware('permission:0');
     Route::post('/events/{code}/seats/auto', [EventSeatController::class, 'auto'])->name('event.seat.auto')->middleware('permission:0');
+    // Facturation (replaces evenement_facturation*.php / save_detail_facture.php); access checked in the controller
+    // Training results (#119)
+    Route::get('/events/{code}/results', [TrainingResultController::class, 'show'])->whereNumber('code')->name('event.results')->middleware('permission:0');
+    Route::put('/events/{code}/results', [TrainingResultController::class, 'update'])->whereNumber('code')->name('event.results.update')->middleware('permission:0');
+    // Convention (#14)
+    Route::get('/events/{code}/convention', [EventConventionController::class, 'show'])->whereNumber('code')->name('event.convention')->middleware('permission:0');
+    Route::put('/events/{code}/convention', [EventConventionController::class, 'update'])->whereNumber('code')->name('event.convention.update')->middleware('permission:0');
+    Route::delete('/events/{code}/convention', [EventConventionController::class, 'reset'])->whereNumber('code')->name('event.convention.reset')->middleware('permission:0');
+    Route::get('/events/{code}/convention/pdf-data', [EventConventionController::class, 'pdf'])->whereNumber('code')->name('event.convention.pdf')->middleware('permission:0');
+    Route::get('/events/{code}/billing', [EventBillingController::class, 'show'])->name('event.billing')->middleware(['permission:0', 'feature:client']);
+    Route::patch('/events/{code}/billing/{part}', [EventBillingController::class, 'savePart'])->whereIn('part', ['devis', 'facture', 'relance', 'paiement'])->name('event.billing.part')->middleware(['permission:0', 'feature:client']);
+    Route::put('/events/{code}/billing/lines/{type}', [EventBillingController::class, 'saveLines'])->whereIn('type', ['devis', 'facture'])->name('event.billing.lines')->middleware(['permission:0', 'feature:client']);
+    Route::post('/events/{code}/billing/copy', [EventBillingController::class, 'copyQuote'])->name('event.billing.copy')->middleware(['permission:0', 'feature:client']);
+    Route::get('/events/{code}/billing/pdf-data', [EventBillingController::class, 'pdfData'])->name('event.billing.pdf')->middleware(['permission:0', 'feature:client']);
     Route::delete('/events/{code}/vehicles/{vehicle}', [EventController::class, 'vehicleDetach'])->name('event.vehicle.detach')->middleware('permission:15');
     // Matériel: assign/update-qty/detach equipment (permission 15)
     Route::post('/events/{code}/equipment', [EventController::class, 'equipmentAttach'])->name('event.equipment.attach')->middleware('permission:15');
@@ -254,6 +278,21 @@ Route::middleware('auth')->group(function () {
     // keyed by configuration ID), exactly like the other security tabs.
     Route::post('/admin/security/hardening/test-clamav', [AdminController::class, 'testClamav'])->name('admin.security.test-clamav')->middleware('permission:14');
     Route::get('/admin/settings', [AdminController::class, 'settings'])->name('admin.settings')->middleware('permission:14');
+    // Modèles de documents: conventions (permission 14) and diplomas (54), checked in the controllers.
+    Route::get('/admin/document-templates', [DocumentTemplateController::class, 'index'])->name('admin.document-templates.index')->middleware('permission:0');
+    Route::middleware('permission:54')->prefix('/admin/document-templates/diplomas')->name('admin.diplomas')->controller(DiplomaController::class)->group(function (): void {
+        Route::get('/', 'edit');
+        Route::put('/{ps}', 'update')->whereNumber('ps')->name('.update');
+        Route::post('/{ps}/reset', 'reset')->whereNumber('ps')->name('.reset');
+        Route::post('/{ps}/background', 'backgroundStore')->whereNumber('ps')->name('.background.store');
+        Route::delete('/{ps}/background', 'backgroundDestroy')->whereNumber('ps')->name('.background.destroy');
+    });
+    Route::get('/admin/document-templates/diplomas/{ps}/background', [DiplomaController::class, 'background'])->whereNumber('ps')->name('admin.diplomas.background')->middleware('permission:0');
+    Route::middleware('permission:14')->prefix('/admin/document-templates')->name('admin.document-templates.')->controller(DocumentTemplateController::class)->group(function (): void {
+        Route::get('/{key}', 'edit')->name('edit');
+        Route::put('/{key}', 'update')->name('update');
+        Route::post('/{key}/reset', 'reset')->name('reset');
+    });
     Route::get('/admin/notifications', [AdminController::class, 'notifications'])->name('admin.notifications')->middleware('permission:14');
     // Notification engine (#116): notifications, templates, layout, mail queue.
     Route::middleware('permission:14')->prefix('/admin/notifications')->name('admin.notifications.')->controller(NotificationAdminController::class)->group(function (): void {
@@ -388,6 +427,15 @@ Route::middleware('auth')->group(function () {
     Route::patch('/admin/references/position/{id}', [ReferenceController::class, 'positionUpdate'])->name('admin.references.position.update')->middleware('permission:18');
     Route::delete('/admin/references/position/{id}', [ReferenceController::class, 'positionDestroy'])->name('admin.references.position.destroy')->middleware('permission:18');
     // Contact types (contact handles referential)
+    // Diplomas (#8): editor under Modèles de documents; printing
+    Route::get('/events/{code}/diplomas/{mode}', [DiplomaController::class, 'print'])->whereNumber('code')->whereIn('mode', ['numbered', 'preprinted', 'full', 'preview'])->name('event.diplomas')->middleware('permission:0');
+    Route::get('/personnel/{personnel}/diplomas/{code}', [DiplomaController::class, 'duplicata'])->whereNumber('personnel')->whereNumber('code')->name('personnel.diploma')->middleware('permission:0');
+
+    Route::get('/admin/references/expense-type', [ExpenseTypeController::class, 'index'])->name('admin.references.expense-type')->middleware('permission:5');
+    Route::post('/admin/references/expense-type', [ExpenseTypeController::class, 'store'])->name('admin.references.expense-type.store')->middleware('permission:5');
+    Route::patch('/admin/references/expense-type/{code}', [ExpenseTypeController::class, 'update'])->name('admin.references.expense-type.update')->middleware('permission:5');
+    Route::delete('/admin/references/expense-type/{code}', [ExpenseTypeController::class, 'destroy'])->name('admin.references.expense-type.destroy')->middleware('permission:5');
+
     Route::get('/admin/references/contact-type', [ReferenceController::class, 'contactTypeIndex'])->name('admin.references.contact-type')->middleware('permission:5');
     Route::post('/admin/references/contact-type', [ReferenceController::class, 'contactTypeStore'])->name('admin.references.contact-type.store')->middleware('permission:5');
     Route::patch('/admin/references/contact-type/{id}', [ReferenceController::class, 'contactTypeUpdate'])->name('admin.references.contact-type.update')->middleware('permission:5');
@@ -502,6 +550,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/organization/sections/{section}/letterhead', [OrganizationController::class, 'sectionLetterhead'])->name('organization.sections.letterhead')->middleware('permission:0');
     Route::delete('/organization/sections/{section}/letterhead', [OrganizationController::class, 'resetLetterhead'])->name('organization.sections.letterhead.reset')->middleware('permission:52');
     Route::get('/organization/sections/{section}/badge', [OrganizationController::class, 'sectionBadge'])->name('organization.sections.badge')->middleware('permission:0');
+    Route::get('/organization/sections/{section}/signature', [OrganizationController::class, 'sectionSignature'])->name('organization.sections.signature')->middleware('permission:0');
+    // Attestations (replaces pdf_attestation_formation.php / pdf_attestation_fiscale.php); access checked in the controller
+    Route::get('/events/{code}/attestations', [AttestationController::class, 'event'])->name('attestation.event')->middleware('permission:0');
+    Route::get('/attestations/training/{record}', [AttestationController::class, 'record'])->whereNumber('record')->name('attestation.record')->middleware('permission:0');
+    Route::get('/personnel/{personnel}/attestations/fiscal', [AttestationController::class, 'fiscal'])->whereNumber('personnel')->name('attestation.fiscal')->middleware('permission:0');
     Route::delete('/organization/sections/{section}/badge', [OrganizationController::class, 'resetBadge'])->name('organization.sections.badge.reset')->middleware('permission:52');
     Route::patch('/organization/sections/{section}/rib', [OrganizationController::class, 'updateRib'])->name('organization.sections.rib')->middleware('permission:52');
     Route::get('/organization/sections/{section}/rib/download', [OrganizationController::class, 'downloadRib'])->name('organization.sections.rib.download')->middleware('permission:52');
@@ -545,6 +598,8 @@ Route::middleware('auth')->group(function () {
         ->name('personnel.export.emails')->middleware('permission:0');
     Route::post('personnel/export/contacts', [PersonnelController::class, 'exportContactsCsv'])
         ->name('personnel.export.contacts')->middleware('permission:0');
+    Route::post('personnel/badges-data', [PersonnelController::class, 'badgesData'])
+        ->name('personnel.badges')->middleware('permission:0');
     Route::get('personnel/create', [PersonnelController::class, 'create'])
         ->name('personnel.create')->middleware('permission:1');
     Route::post('personnel', [PersonnelController::class, 'store'])
@@ -621,6 +676,35 @@ Route::middleware('auth')->group(function () {
     Route::get('/companies', [CompanyController::class, 'index'])->name('company.index')->middleware(['permission:29', 'feature:client']);
     Route::get('/companies/export/xls', [CompanyController::class, 'exportXls'])->name('company.export.xls')->middleware(['permission:29', 'feature:client']);
     Route::get('/companies/export/csv', [CompanyController::class, 'exportCsv'])->name('company.export.csv')->middleware(['permission:29', 'feature:client']);
+    // Notes de frais (replaces note_frais_edit.php / note_frais_save.php); rights checked in the controller
+    Route::middleware(['permission:0', 'feature:notes'])->prefix('/expenses')->name('expense.')->controller(ExpenseNoteController::class)->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::get('/export/{format}', 'export')->whereIn('format', ['xls', 'csv'])->name('export');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{id}', 'show')->whereNumber('id')->name('show');
+        Route::put('/{id}', 'update')->whereNumber('id')->name('update');
+        Route::post('/{id}/action/{action}', 'action')->whereNumber('id')->whereIn('action', ['submit', 'validate', 'validate1', 'reimburse', 'reject', 'cancel'])->name('action');
+        Route::get('/{id}/pdf', 'pdf')->whereNumber('id')->name('pdf');
+        Route::post('/{id}/verify', 'verify')->whereNumber('id')->name('verify');
+        Route::delete('/{id}', 'destroy')->whereNumber('id')->name('destroy');
+        Route::post('/{id}/receipts', 'receiptStore')->whereNumber('id')->name('receipt.store');
+        Route::get('/{id}/receipts/{name}', 'receipt')->whereNumber('id')->name('receipt');
+        Route::delete('/{id}/receipts/{name}', 'receiptDestroy')->whereNumber('id')->name('receipt.destroy');
+    });
+    // Statistiques ▸ Reporting (#38): report builder, replaces export.php
+    // Reporting opens on the first tab the user may use (Rapports 27, Facturation 29).
+    Route::get('/statistics/reports', [ReportController::class, 'index'])->name('reports.index')->middleware('permission:0');
+    Route::middleware('permission:27')->prefix('/statistics/reports')->name('reports.')->controller(ReportController::class)->group(function (): void {
+        Route::get('/export/{format}', 'export')->whereIn('format', ['xls', 'csv'])->name('export');
+        Route::post('/', 'store')->name('store');
+        Route::delete('/{id}', 'destroy')->whereNumber('id')->name('destroy');
+    });
+    // Suivi de facturation (replaces the "facturation" reports of export-sql.php)
+    Route::get('/statistics/reports/billing', [BillingReportController::class, 'index'])->name('billing.reports')->middleware(['permission:29', 'feature:client']);
+    Route::get('/statistics/reports/billing/export/{format}', [BillingReportController::class, 'export'])->whereIn('format', ['xls', 'csv'])->name('billing.reports.export')->middleware(['permission:29', 'feature:client']);
+    Route::redirect('/billing/reports', '/statistics/reports/billing');
+    Route::get('/statistics/reports/expenses', [ExpenseNoteController::class, 'report'])->name('reports.expenses')->middleware(['permission:0', 'feature:notes']);
     Route::get('/billable-elements', [BillableElementController::class, 'index'])->name('billable-element.index')->middleware(['permission:29', 'feature:client']);
     Route::post('/billable-elements', [BillableElementController::class, 'store'])->name('billable-element.store')->middleware(['permission:29', 'feature:client']);
     Route::patch('/billable-elements/{billableElement}', [BillableElementController::class, 'update'])->name('billable-element.update')->middleware(['permission:29', 'feature:client']);

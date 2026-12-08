@@ -47,16 +47,16 @@ class EquipmentController extends Controller
             ->select(
                 'm.MA_ID', 'm.MA_MODELE', 'm.MA_NUMERO_SERIE',
                 'm.MA_LIEU_STOCKAGE', 'm.MA_REV_DATE', 'm.MA_NB',
-                'tm.TM_LIBELLE', 'tm.TM_USAGE'
+                'tm.TM_DESCRIPTION as TM_LIBELLE', 'tm.TM_USAGE'
             )
-            ->orderBy('tm.TM_LIBELLE')
+            ->orderBy('tm.TM_DESCRIPTION')
             ->orderBy('m.MA_MODELE');
 
         if ($search !== '') {
             $query->where(function ($q) use ($search): void {
                 $q->where('m.MA_MODELE', 'like', "%{$search}%")
                     ->orWhere('m.MA_NUMERO_SERIE', 'like', "%{$search}%")
-                    ->orWhere('tm.TM_LIBELLE', 'like', "%{$search}%");
+                    ->orWhere('tm.TM_DESCRIPTION', 'like', "%{$search}%");
             });
         }
 

@@ -64,3 +64,22 @@
     type.addEventListener('change', sync);
     sync();
 })();
+
+// Client and convention blocks: shown while the selected activity type is flagged
+// « Client » or « Convention » (data-client / data-convention on its option, #14).
+(function () {
+    var type = document.getElementById('TE_CODE');
+    var blocks = document.querySelectorAll('[data-type-block]');
+    if (!type || blocks.length === 0) { return; }
+
+    function sync() {
+        var option = type.options[type.selectedIndex];
+        var convention = option && option.dataset.convention === '1';
+        var client = convention || (option && option.dataset.client === '1');
+        blocks.forEach(function (block) {
+            block.hidden = block.dataset.typeBlock === 'convention' ? !convention : !client;
+        });
+    }
+    type.addEventListener('change', sync);
+    sync();
+})();

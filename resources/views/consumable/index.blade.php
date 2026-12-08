@@ -19,12 +19,6 @@
     :export-xls-url="route('consumable.export.xls', request()->query())"
     :export-csv-url="route('consumable.export.csv', request()->query())">
 
-    @if(auth()->user()->hasPermission(71))
-        {{-- TODO: Migrate code: upd_consumable.php has no native create route yet --}}
-        <a href="{{ url('/legacy/upd_consumable.php?action=insert') }}" class="btn btn-sm btn-primary">
-            <i class="fas fa-plus me-1"></i> {{ __('consumable.new_consumable') }}
-        </a>
-    @endif
 
     <x-slot:filters>
         <input type="text" name="q" value="{{ $search }}"

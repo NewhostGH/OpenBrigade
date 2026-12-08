@@ -30,8 +30,10 @@ use App\Models\Section;
 use App\Models\User;
 use App\Rules\Iban;
 use App\Rules\Phone;
+use App\Services\AttestationService;
 use App\Services\CompetenceHierarchyService;
 use App\Services\CustomFieldService;
+use App\Services\DiplomaService;
 use App\Services\FeatureService;
 use App\Services\NotificationSubscriptionService;
 use App\Services\PermissionResolver;
@@ -44,6 +46,7 @@ use App\Services\UploadSecurityService;
 use App\Support\Audit;
 use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -666,6 +669,9 @@ class PersonnelController extends Controller
             'homonyms' => $homonyms,
             'tenues' => $tenues,
             'formations' => $formations,
+            'canAttest' => $this->mayAttest($personnel),
+            'duplicatas' => $this->duplicataEvents($personnel, $formations),
+            'fiscalYear' => $this->fiscalYear($personnel),
             'formationTypes' => $formationTypes,
         ]);
     }
@@ -1489,11 +1495,67 @@ class PersonnelController extends Controller
         return response()->json((new PersonnelExportService)->logbookData($personnel));
     }
 
+    /**
+     * Training activities of the member whose diploma can be printed again as
+     * a duplicata (#8): passed, printable diploma, own profile or permission 48.
+     *
+     * @param  Collection<int, \stdClass>  $formations
+     * @return list<int>
+     */
+    private function duplicataEvents(Personnel $personnel, Collection $formations): array
+    {
+        $diplomas = app(DiplomaService::class);
+        $codes = $formations->pluck('E_CODE')->filter()->unique();
+        $passed = DB::table('personnel_formation')->where('P_ID', $personnel->P_ID)->where('PF_ADMIS', 1)->whereIn('E_CODE', $codes)->pluck('E_CODE')->all();
+        $out = [];
+        foreach (DB::table('evenement')->whereIn('E_CODE', $passed)->get() as $event) {
+            $modes = $diplomas->modes($event);
+            $allowed = (int) $personnel->P_ID === (int) auth()->id() || $diplomas->canPrint(auth()->user(), $event);
+            if ($allowed && (in_array('preview', $modes, true) || in_array('full', $modes, true))) {
+                $out[] = (int) $event->E_CODE;
+            }
+        }
+
+        return $out;
+    }
+
     public function cardData(Personnel $personnel)
     {
+        abort_unless($this->mayPrintCard((int) $personnel->P_ID, (int) $personnel->P_SECTION), 403);
         $personnel->load('section');
 
         return response()->json((new PersonnelExportService)->cardData($personnel));
+    }
+
+    /**
+     * Personnel ▸ Badges (#10, legacy pdf.php?pdf=badge): card data of the
+     * selected members of the sections the user sees, for ob-pdf-personnel.js.
+     */
+    public function badgesData(Request $request): JsonResponse
+    {
+        $ids = collect((array) $request->input('ids', []))->map(fn ($id) => (int) $id)->filter()->unique()->take(500)->values()->all();
+        $export = new PersonnelExportService;
+        $cards = Personnel::with('section')->whereIn('P_ID', $ids)->orderBy('P_NOM')->orderBy('P_PRENOM')->get()
+            ->filter(fn (Personnel $p) => $this->mayPrintCard((int) $p->P_ID, (int) $p->P_SECTION))
+            ->map(fn (Personnel $p) => $export->cardData($p))
+            ->values();
+
+        return response()->json([
+            'cards' => $cards,
+            'filename' => now()->format('Ymd').'-badges.pdf',
+            'empty' => __('personnel.badges_empty'),
+        ]);
+    }
+
+    /** Own card, or a member of a section the user sees. */
+    private function mayPrintCard(int $personId, int $sectionId): bool
+    {
+        if ($personId === (int) auth()->id()) {
+            return true;
+        }
+        $visible = $this->sectionScope->visibleSectionIds();
+
+        return $visible === null || in_array($sectionId, $visible, true);
     }
 
     // ── Shared query builder (used by index() and the XLS/CSV exports) ─────────
@@ -2043,6 +2105,34 @@ class PersonnelController extends Controller
 
         return redirect()->route('personnel.show', $personnel)
             ->with('success', 'Dotation mise à jour.');
+    }
+
+    // ── Attestations (legacy pdf_attestation_*.php) ──────────────────────────
+
+    /** Training attestations: the member, or permission 4 / 48 in their section. */
+    private function mayAttest(Personnel $personnel): bool
+    {
+        $user = auth()->user();
+
+        return (int) $user->P_ID === (int) $personnel->P_ID
+            || $user->hasPermissionInSection(4, (int) $personnel->P_SECTION)
+            || $user->hasPermissionInSection(48, (int) $personnel->P_SECTION);
+    }
+
+    /** Last year, when dues were paid and the viewer may print the fiscal attestation (member or permission 59). */
+    private function fiscalYear(Personnel $personnel): ?int
+    {
+        $user = auth()->user();
+        if ((int) $user->P_ID !== (int) $personnel->P_ID && ! $user->hasPermissionInSection(59, (int) $personnel->P_SECTION)) {
+            return null;
+        }
+        $year = (int) now()->year - 1;
+
+        try {
+            return app(AttestationService::class)->duesPaid((int) $personnel->P_ID, $year) !== null ? $year : null;
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     // ── User preferences (legacy personnel_preferences.php) ──────────────────

@@ -54,7 +54,7 @@ module names only; `images/` mapped at folder granularity.
 | Legacy file                        | New implementation                                                                           |
 | ---------------------------------- | -------------------------------------------------------------------------------------------- |
 | `evenements.php`                   | `app/Http/Controllers/EventController.php` + `resources/views/event/index.blade.php`         |
-| `evenement_edit.php`               | `EventController.php` (`create`/`edit`) + `event/form.blade.php`                            |
+| `evenement_edit.php`               | `EventController.php` (`create`/`edit`) + `event/form.blade.php` (client and convention blocks follow the type flags) |
 | `evenement_save.php`               | `EventController.php` (`store`/`update`)                                                     |
 | `evenement_detail.php`             | `EventController.php` (`show`) + `event/show.blade.php`                                      |
 | `evenement_display.php`            | `EventController.php` (`show`)                                                               |
@@ -77,18 +77,18 @@ module names only; `images/` mapped at folder granularity.
 | `evenement_xls.php`                | `EventController.php` (`exportListXls`/`exportListCsv`)                                      |
 | `evenement_vehicule_xls.php`       | `EventController.php` (per-event vehicle XLS)                                                |
 | `evenement_competences.php`        | `EventController.php` (`Postes requis`: required positions vs enrolled headcount)          |
-| `evenement_diplome.php`            | **WIP** (hierarchy prolongation ready: `CompetenceHierarchyService::prolongationMode`/`prolongLowerExpiries`) |
+| `evenement_diplome.php`            | `TrainingResultController` + `TrainingResultService` (Activité ▸ Résultats, `/events/{code}/results`; with `evenement_display.php` tab 5) |
 | `evenement_options.php`            | `EventController.php` (`optionGroupStore/Update/Destroy`, `optionStore/Update/Destroy`, `dropdownChoiceStore/Destroy`) + `event/show.blade.php` (Options d'inscription card + modals) |
 | `evenement_option_choix.php`       | `EventController.php` (`participantChoicesSave`) + `event/show.blade.php` (`#choicesModal-{P_ID}` per participant)                                                                    |
 | `evenement_log` (inline in `evenement_display.php`) | `EventController.php` (`logStore/Update/Destroy`) + `event/show.blade.php` (Main courante card + add/edit modals) |
 | `evenement_notify.php`             | `EventNotificationService` + `EventController::notify` ("Notifier" menu); automatic mails on create / add / remove / absent |
 | `evenement_rapport.php`            | **WIP**                                                                                      |
 | `evenement_trombinoscope.php`      | `EventController.php` (`trombinoscope`) + `event/trombinoscope.blade.php`, competences via `x-ob-competence-tags` |
-| `evenement_facturation.php`        | **WIP**                                                                                      |
-| `evenement_facturation_detail.php` | **WIP**                                                                                      |
-| `evenement_facturation_num.php`    | **WIP**                                                                                      |
-| `evenement_tarif.php`              | **WIP**                                                                                      |
-| `evenement_tarif_formation.php`    | **WIP**                                                                                      |
+| `evenement_facturation.php`        | `EventBillingController` (`show`, `savePart`) + `EventBillingService` |
+| `evenement_facturation_detail.php` | `EventBillingController::saveLines` (lines with optional VAT `ef_tva`) |
+| `evenement_facturation_num.php`    | `EventBillingService::suggestNumber` / `numberTaken` |
+| `evenement_tarif.php`              | `EventController::participantUpdate` (tariff fields, permission 15 or responsable) |
+| `evenement_tarif_formation.php`    | Participant edit window ▸ Tarif et paiement + `E_TARIF` on the activity form |
 | `repo_events.php`                  | `StatisticsController.php`: bridge redirects to `statistics.index`                          |
 | `bilan_participation.php`          | `StatisticsController.php` (bilan annuel, WIP parity)                                        |
 
@@ -119,7 +119,7 @@ module names only; `images/` mapped at folder granularity.
 | `save_personnel_formation.php` | `PersonnelController.php` (`storeTraining`/`updateTraining`)                                                                           |
 | `del_personnel_formation.php`  | `PersonnelController.php` (`destroyTraining`)                                                                                          |
 | `formations_xls.php`           | `PersonnelController::exportFormationsXls()`: GET `/personnel/{id}/export/formations`, XLS button in Formations card                  |
-| `diplome_edit.php`             | **WIP** (complex PDF field-positioning admin screen)                                                                                   |
+| `diplome_edit.php`             | `DiplomaController::edit` + `DiplomaService` (Administration ▸ Modèles de documents ▸ Diplômes, permission 54; drag on a preview; `diplome_param` kept) |
 | `qualifications.php`           | `PersonnelController.php` (`*Qualification`) + `personnel/qualifications.blade.php`                  |
 | `qualifications_xls.php`       | `PersonnelController.php` (qualifications XLS/CSV, section-scoped)                                    |
 | `save_qualif.php`              | `PersonnelController.php` (`storeQualification`/`updateQualification`, lower expiries via `CompetenceHierarchyService`) |
@@ -132,6 +132,7 @@ module names only; `images/` mapped at folder granularity.
 | `user_info.php`                | **WIP**                                                                                              |
 | `specific_info.php`            | `LoginBannerController` + `LoginBannerService` (Sécurité ▸ Bandeau de connexion, `/account/notice`); bridge redirects |
 | `custom_field*` tables (no legacy screen) | `CustomFieldController.php` (Admin > Paramétrage) + `CustomFieldService.php`; values on the profile (`updateCustomFields`) and as personnel list/export columns. `custom_field.CF_ENTITY` (native column) names the object type; new types are added in `CustomFieldService::ENTITIES` |
+| `note_de_frais_type_frais` (no legacy screen) | `ExpenseTypeController.php` (Admin > Paramétrage > Types de frais, permission 5, feature `notes`): labels, categories and the unit price (mileage rate) that prices a line from its quantity |
 | `homonymes_manage.php`         | `PersonnelController.php` (`merge`: homonym detection + merge tool)                                 |
 | `homonymes_modal.php`          | `personnel/merge.blade.php`                                                                          |
 | `vcard.php`                    | `PersonnelController.php` (`exportVcard`) + `app/Services/PersonnelExportService.php` (`buildVcard`) |
@@ -207,8 +208,8 @@ module names only; `images/` mapped at folder granularity.
 | --------------------------- | ------------------------------------------------------------------------------------------- |
 | `materiel.php`              | `app/Http/Controllers/EquipmentController.php` + `resources/views/equipment/index.blade.php` |
 | `materiel_load.php`         | `EquipmentController.php`                                                                   |
-| `ins_materiel.php`          | `EquipmentController.php`                                                                   |
-| `upd_materiel.php`          | `EquipmentController.php`                                                                   |
+| `ins_materiel.php`          | `EquipmentController.php` lists only; add form **WIP** (#120) |
+| `upd_materiel.php`          | `EquipmentController.php` lists only; edit form **WIP** (#120) |
 | `upd_materiel_selector.php` | `EquipmentController.php`                                                                   |
 | `save_materiel.php`         | `EquipmentController.php`                                                                   |
 | `del_materiel.php`          | `EquipmentController.php`                                                                   |
@@ -227,16 +228,13 @@ module names only; `images/` mapped at folder granularity.
 | `consommable.php`                     | `app/Http/Controllers/ConsumableController.php` + `resources/views/consumable/index.blade.php`    |
 | `consommable_load.php`                | `ConsumableController.php`                                                                        |
 | `save_consommable.php`                | `ConsumableController.php`                                                                        |
-| `upd_consommable.php`                 | `ConsumableController.php`                                                                        |
+| `upd_consommable.php`                 | `ConsumableController.php` lists only; add / edit form **WIP** (#120) |
 | `del_consommable.php`                 | `ConsumableController.php`                                                                        |
 | `consommable_xls.php`                 | `ConsumableController.php` (XLS/CSV export)                                                       |
 | `type_consommable.php`                | `ReferenceController.php` (`typeConsommable*`) + `admin/references/type-consommable.blade.php`    |
 | `save_type_consommable.php`           | `ReferenceController.php` (`typeConsommableStore`)                                               |
 | `upd_type_consommable.php`            | `ReferenceController.php` (`typeConsommableUpdate`)                                              |
 | `del_type_consommable.php`            | `ReferenceController.php` (`typeConsommableDestroy`)                                             |
-| `edit_categorie_consommable.php`      | **WIP**                                                                                           |
-| `save_edit_categorie_consommable.php` | **WIP**                                                                                           |
-| `del_edit_categorie_consommable.php`  | **WIP**                                                                                           |
 
 ## Dues / finance (cotisations)
 
@@ -256,9 +254,9 @@ module names only; `images/` mapped at folder granularity.
 | `element_facturable.php`      | `BillableElementController` + `billable-element/index.blade.php`                                |
 | `save_element_facturable.php` | `BillableElementController` (`store` / `update`)                                                |
 | `del_element_facturable.php`  | `BillableElementController` (`destroy`)                                                         |
-| `save_detail_facture.php`     | **WIP**                                                                                         |
-| `note_frais_edit.php`         | **WIP**                                                                                         |
-| `note_frais_save.php`         | **WIP**                                                                                         |
+| `save_detail_facture.php`     | `EventBillingController::saveLines` / `copyQuote` |
+| `note_frais_edit.php`         | `ExpenseNoteController` (`/expenses`, show/create/update/action) + `ExpenseNoteService` |
+| `note_frais_save.php`         | `ExpenseNoteController` (store, update, action, receipts)                                    |
 | `edit_categorie.php`          | Equipment categories (not payments): `ReferenceController` (`equipmentCategory*`) + `admin/references/equipment-category.blade.php`; bridge redirects |
 | `save_edit_categorie.php`     | `ReferenceController` (`equipmentCategoryStore` / `Update`, rename carries over to `type_materiel`) |
 | `del_edit_categorie.php`      | `ReferenceController` (`equipmentCategoryDestroy`, refused while types use it)                 |
@@ -285,7 +283,7 @@ module names only; `images/` mapped at folder granularity.
 | Legacy file                | New implementation                                                                                       |
 | -------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `astreintes.php`           | `app/Http/Controllers/DutyController.php` (`astreintes`) + `resources/views/duty/astreintes.blade.php`   |
-| `astreinte_edit.php`       | `DutyController.php`                                                                                     |
+| `astreinte_edit.php`       | `DutyController::onCall` lists only; add / edit still legacy, **WIP** (#120) |
 | `astreinte_save.php`       | `DutyController.php`                                                                                     |
 | `astreintes_updates.php`   | `DutyController.php`                                                                                     |
 | `feuille_garde.php`        | `DutyController.php` (`index`) + `duty/index.blade.php`                                                  |
@@ -315,7 +313,7 @@ module names only; `images/` mapped at folder granularity.
 | `indispo_status.php`    | `UnavailabilityController.php`                                                                     |
 | `indispo_list_xls.php`  | **WIP**                                                                                            |
 | `remplacements.php`     | `app/Http/Controllers/ReplacementController.php` + `resources/views/replacement/index.blade.php`   |
-| `remplacement_edit.php` | `ReplacementController.php` (+ list XLS/CSV export)                                                |
+| `remplacement_edit.php` | `ReplacementController.php` list + XLS/CSV; add / edit still legacy, **WIP** (#120) |
 | `intervention_edit.php` | **WIP**                                                                                            |
 | `repos_saisie.php`      | `ReposController` (`index`) + `ReposSuggestionService`; bridge redirect |
 | `repos_save.php`        | `ReposController::save` + `WorkAvailabilityService::syncDutyRest` (excuses the matching garde shift); bridge redirect |
@@ -340,7 +338,7 @@ module names only; `images/` mapped at folder granularity.
 | `delete_event_file.php`                       | **WIP**                                                                                     |
 | `upload.php`                                  | `DocumentController.php`                                                                    |
 | `showfile.php`                                | `DocumentController@download` for library docs; still bridged for entity files              |
-| `config_doc.php`                              | Not library config: PDF attestation/convention text (tracked under the PDF/billing items)  |
+| `config_doc.php`                              | Not library config: attestation texts → `AttestationService`; convention texts → `DefaultDocumentTemplates` (editable, [document-templates.md](../admin/document-templates.md)) |
 | Document type config                          | `DocumentTypeController.php` + `document/types.blade.php` (`type_document` CRUD, perm 47)   |
 | `observations_modal.php`                      | **WIP**                                                                                     |
 | `document_folders` / `document_security` docs | see `archive/legacy_app/documentation/` below                                               |
@@ -357,7 +355,7 @@ module names only; `images/` mapped at folder granularity.
 | `mailer.php`            | **WIP**                                                                                  |
 | `mailto.php`            | **WIP**                                                                                  |
 | `destinataires.php`     | **WIP**                                                                                  |
-| `chat.php`              | **WIP**                                                                                  |
+| `chat.php`              | **WIP** (#121) |
 | `chat_message.php`      | **WIP**                                                                                  |
 | `alerte_create.php`     | `AlertController` (`create`, `count`) + `MessageComposerService::alertRecipients`; bridge redirect |
 | `alerte_send.php`       | `AlertController::send`; bridge redirect |
@@ -406,8 +404,8 @@ module names only; `images/` mapped at folder granularity.
 | `parametrage.php`         | `app/Http/Controllers/ReferenceController.php` (`index`) + `admin/references/index.blade.php`        |
 | `company.php`             | `app/Http/Controllers/CompanyController.php` + `resources/views/company/index.blade.php`             |
 | `save_company.php`        | `CompanyController.php`                                                                              |
-| `upd_company.php`         | `CompanyController.php`                                                                              |
-| `ins_company.php`         | `CompanyController.php`                                                                              |
+| `upd_company.php`         | `CompanyController.php` lists only; edit still legacy, **WIP** (#120) |
+| `ins_company.php`         | `CompanyController.php` lists only; add still legacy, **WIP** (#120) |
 | `del_company.php`         | `CompanyController.php`                                                                              |
 | `upd_company_role.php`    | **WIP**                                                                                              |
 | `company_xls.php`         | `CompanyController.php` (client list XLS/CSV export)                                                  |
@@ -446,30 +444,30 @@ module names only; `images/` mapped at folder granularity.
 
 | Legacy file                        | New implementation                                                                                                                 |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `pdf.php`                          | **WIP**                                                                                                                            |
+| `pdf.php`                          | Partly: `pdf=devis|facture|relance|facturepayee` → `EventBillingController::pdfData` + `ob-pdf-billing.js`; `pdf=badge` → Personnel ▸ Badges (`PersonnelController::badgesData` + `ob-pdf-personnel.js`, A4 sheet of 10 or one card per page); other documents **WIP** |
 | `pdf_asa.php`                      | **WIP**                                                                                                                            |
-| `pdf_attestation_fiscale.php`      | **WIP**                                                                                                                            |
-| `pdf_attestation_formation.php`    | **WIP**                                                                                                                            |
+| `pdf_attestation_fiscale.php`      | `AttestationController::fiscal` + `AttestationService::fiscal` (profile ▸ Cotisations) |
+| `pdf_attestation_formation.php`    | `AttestationController` (`event`, `record`) + `AttestationService` (activity and profile ▸ Formations) |
 | `pdf_bilans.php`                   | `StatistiqueController.php` (bilan annuel), client-side pdf-lib (`resources/js/ob-pdf-bilan.js`), **WIP** (parity not verified)  |
 | `pdf_bulletin.php`                 | **WIP**                                                                                                                            |
-| `pdf_carte_adherent.php`           | `PersonnelController.php` (`carteData`) + `PersonnelExportService.php`: client-side pdf-lib (`resources/js/ob-pdf-personnel.js`)  |
+| `pdf_carte_adherent.php`           | `PersonnelController.php` (`cardData`, own card or visible sections) + `PersonnelExportService.php`: client-side pdf-lib (`resources/js/ob-pdf-personnel.js`)  |
 | `pdf_courrier_nouvel_adherent.php` | **WIP**                                                                                                                            |
-| `pdf_diplome.php`                  | **WIP**                                                                                                                            |
-| `pdf_document.php`                 | **WIP**                                                                                                                            |
+| `pdf_diplome.php`                  | `DiplomaController::print` / `duplicata` + `DiplomaService::printData` + `ob-pdf-diploma.js` (modes 1-4 → numbered, preprinted, full, preview) |
+| `pdf_document.php`                 | Partly: expense note → `ExpenseNoteController::pdf` + `ExpenseNoteService::pdfData` + `ob-pdf-expense.js`; conventions (modes 6, 26) → `EventConventionController` + `ConventionService` + `ob-pdf-convention.js`; other documents **WIP** |
 | `pdf_livret.php`                   | `PersonnelController.php` (`livretData`) + `PersonnelExportService.php`: client-side pdf-lib (`resources/js/ob-pdf-personnel.js`) |
-| `export_badges.php`                | **WIP**                                                                                                                            |
+| `export_badges.php`                | Not ported: Protection Civile specific files for an external badge printer (hardcoded "Protection Civile de …" names, ADPC addresses). Badges print natively (`pdf.php` row); member data via the personnel XLS export |
 
 ## Exports
 
 | Legacy file             | New implementation                                                                              |
 | ----------------------- | ----------------------------------------------------------------------------------------------- |
-| `export.php`            | **WIP** (per-module XLS/CSV exports exist on individual controllers)                            |
-| `export-html.php`       | **WIP**                                                                                         |
-| `export-sql.php`        | **WIP**                                                                                         |
-| `export-sql-liste.php`  | **WIP**                                                                                         |
-| `export-tcd.php`        | **WIP**                                                                                         |
-| `export-txt.php`        | **WIP**                                                                                         |
-| `export-xls.php`        | **WIP**                                                                                         |
+| `export.php`            | `ReportController` + `ReportBuilderService` (Statistiques ▸ Reporting, `/statistics/reports`): report builder over `ReportCatalogue` subjects, saved and ready-made reports (`ob_report`) |
+| `export-html.php`       | Reporting ▸ Imprimer (browser print of the result)                                              |
+| `export-sql.php`        | Partly: "facturation" group → `BillingReportController` + `BillingReportService`; `1note_*` / `1notN_*` → Reporting ▸ Notes de frais (`ExpenseNoteController::report` / `export`); other generic reports → report builder subjects (`ReportCatalogue`); organisation-specific ones (union, Protection Civile, SOAP) not ported |
+| `export-sql-liste.php`  | Replaced by the report builder: subject, columns, filters, grouping instead of a fixed list     |
+| `export-tcd.php`        | Reporting grouping (up to two "regrouper par" columns with count and sums) + XLS export          |
+| `export-txt.php`        | Reporting ▸ CSV                                                                                  |
+| `export-xls.php`        | Reporting ▸ XLS (`TableExportService`)                                                           |
 | `iCalcreator.class.php` | `app/Services/ICalExportService.php` (Sabre VObject), used by `EvenementController::exportIcal` |
 
 ## Emergency ops (DPS / SITAC / victims)

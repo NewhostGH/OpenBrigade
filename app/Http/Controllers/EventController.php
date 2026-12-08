@@ -6,12 +6,14 @@ use App\Models\Event;
 use App\Models\Personnel;
 use App\Models\Section;
 use App\Services\CompetenceHierarchyService;
+use App\Services\EventBillingService;
 use App\Services\EventNotificationService;
 use App\Services\GeneralSettingService;
 use App\Services\ICalExportService;
 use App\Services\ReinforcementTransmissionService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
+use App\Services\TrainingResultService;
 use App\Services\VehicleSeatService;
 use App\Support\Audit;
 use Carbon\Carbon;
@@ -228,14 +230,16 @@ class EventController extends Controller
             ->groupBy(
                 'p.P_ID', 'p.P_NOM', 'p.P_PRENOM', 'p.P_PHOTO',
                 'p.P_GRADE', 'p.P_STATUT', 'ep.TP_ID', 'tp.TP_LIBELLE',
-                'ep.EE_ID', 'ee.EE_NAME', 'ep.EP_COMMENT', 'ep.EP_ABSENT', 'ep.EP_REMINDER', 'p.P_SEXE'
+                'ep.EE_ID', 'ee.EE_NAME', 'ep.EP_COMMENT', 'ep.EP_ABSENT', 'ep.EP_REMINDER', 'p.P_SEXE',
+                'ep.EP_TARIF', 'ep.EP_PAID', 'ep.MODE_PAIEMENT', 'ep.NUM_CHEQUE', 'ep.NOM_PAYEUR'
             )
             ->orderBy('p.P_NOM')
             ->orderBy('p.P_PRENOM')
             ->select(
                 'p.P_ID', 'p.P_NOM', 'p.P_PRENOM', 'p.P_PHOTO',
                 'p.P_GRADE', 'p.P_STATUT', 'ep.TP_ID', 'tp.TP_LIBELLE',
-                'ep.EE_ID', 'ee.EE_NAME', 'ep.EP_COMMENT', 'ep.EP_ABSENT', 'ep.EP_REMINDER', 'p.P_SEXE'
+                'ep.EE_ID', 'ee.EE_NAME', 'ep.EP_COMMENT', 'ep.EP_ABSENT', 'ep.EP_REMINDER', 'p.P_SEXE',
+                'ep.EP_TARIF', 'ep.EP_PAID', 'ep.MODE_PAIEMENT', 'ep.NUM_CHEQUE', 'ep.NOM_PAYEUR'
             )
             ->get();
 
@@ -417,9 +421,17 @@ class EventController extends Controller
 
         $seatBoard = app(VehicleSeatService::class)->board((int) $code);
         $canSeat = EventSeatController::canSeat(auth()->user(), (int) $event->S_ID);
+        $eventRow = DB::table('evenement')->where('E_CODE', $code)->first();
+        $canTariff = $eventRow !== null && $this->canSetTariff($eventRow);
+        $paymentModes = DB::table('type_paiement')->orderBy('TP_ID')->pluck('TP_DESCRIPTION', 'TP_ID');
+        $billingAllowed = $eventRow !== null && EventBillingController::allowed(auth()->user(), $eventRow);
+        $conventionAllowed = $eventRow !== null && EventConventionController::allowed(auth()->user(), $eventRow);
+        $results = app(TrainingResultService::class);
+        $resultsAllowed = $eventRow !== null && $results->applies($eventRow) && $results->canView(auth()->user(), $eventRow);
+        $billingStage = $billingAllowed ? app(EventBillingService::class)->stage(app(EventBillingService::class)->record((int) $code)) : null;
 
         return view('event.show', compact(
-            'event', 'typeLabel', 'participants', 'candidates', 'vehicules', 'allVehicles', 'seatBoard', 'canSeat',
+            'event', 'typeLabel', 'participants', 'candidates', 'vehicules', 'allVehicles', 'seatBoard', 'canSeat', 'billingAllowed', 'billingStage', 'conventionAllowed', 'resultsAllowed', 'canTariff', 'paymentModes',
             'functions', 'equipes', 'renforts', 'materiels', 'allMateriels',
             'requiredPositions', 'availablePositions', 'activeCount',
             'renfortRequest', 'renfortVehicleTypes', 'renfortMaterials', 'renfortCandidates',
@@ -463,6 +475,7 @@ class EventController extends Controller
             'chefs' => $chefs,
             'parentCandidates' => $this->renfortParentCandidates(null),
             'renfortParent' => null,
+            'companies' => $this->companyOptions(null),
         ]);
     }
 
@@ -484,6 +497,7 @@ class EventController extends Controller
                 'E_LIEU_RDV' => $validated['E_LIEU_RDV'] ?? null,
                 'E_HEURE_RDV' => $validated['E_HEURE_RDV'] ?? null,
                 'E_NB' => $validated['E_NB'] ?? 0,
+                'E_TARIF' => $validated['E_TARIF'] ?? null,
                 'E_CHEF' => $validated['E_CHEF'] ?? null,
                 'E_TEL' => $validated['E_TEL'] ?? null,
                 'E_COMMENT' => $validated['E_COMMENT'] ?? '',
@@ -494,6 +508,7 @@ class EventController extends Controller
                 'E_WEBEX_URL' => $validated['E_WEBEX_URL'] ?? null,
                 'E_WEBEX_PIN' => $validated['E_WEBEX_PIN'] ?? null,
                 'E_WEBEX_START' => $validated['E_WEBEX_START'] ?? null,
+            ] + $this->conventionColumns($validated, $request) + [
                 'E_CLOSED' => 0,
                 'E_CANCELED' => 0,
                 'E_EQUIPE' => 0,
@@ -548,7 +563,9 @@ class EventController extends Controller
         $parentCandidates = $this->renfortParentCandidates((int) $event->E_CODE);
         $renfortParent = $event->E_PARENT ? Event::find($event->E_PARENT) : null;
 
-        return view('event.form', compact('event', 'horaires', 'groupedTypes', 'sections', 'chefs', 'parentCandidates', 'renfortParent'));
+        $companies = $this->companyOptions((int) $event->getAttribute('C_ID') ?: null);
+
+        return view('event.form', compact('event', 'horaires', 'groupedTypes', 'sections', 'chefs', 'parentCandidates', 'renfortParent', 'companies'));
     }
 
     public function update(Request $request, string $code): RedirectResponse
@@ -575,6 +592,7 @@ class EventController extends Controller
                 'E_LIEU_RDV' => $validated['E_LIEU_RDV'] ?? null,
                 'E_HEURE_RDV' => $validated['E_HEURE_RDV'] ?? null,
                 'E_NB' => $validated['E_NB'] ?? 0,
+                'E_TARIF' => $validated['E_TARIF'] ?? null,
                 'E_CHEF' => $validated['E_CHEF'] ?? null,
                 'E_TEL' => $validated['E_TEL'] ?? null,
                 'E_COMMENT' => $validated['E_COMMENT'] ?? '',
@@ -585,6 +603,7 @@ class EventController extends Controller
                 'E_WEBEX_URL' => $validated['E_WEBEX_URL'] ?? null,
                 'E_WEBEX_PIN' => $validated['E_WEBEX_PIN'] ?? null,
                 'E_WEBEX_START' => $validated['E_WEBEX_START'] ?? null,
+            ] + $this->conventionColumns($validated, $request) + [
                 'E_CLOSED' => (int) $request->boolean('E_CLOSED'),
                 'E_CANCELED' => (int) $request->boolean('E_CANCELED'),
                 'E_OPEN_TO_EXT' => (int) $request->boolean('E_OPEN_TO_EXT'),
@@ -739,6 +758,10 @@ class EventController extends Controller
             'EP_COMMENT' => ['nullable', 'string', 'max:150'],
             'EP_ABSENT' => ['boolean'],
             'EP_REMINDER' => ['boolean'],
+            'EP_TARIF' => ['nullable', 'numeric', 'min:0', 'max:999999'],
+            'MODE_PAIEMENT' => ['nullable', 'integer', 'min:0', 'max:99'],
+            'NUM_CHEQUE' => ['nullable', 'string', 'max:20'],
+            'NOM_PAYEUR' => ['nullable', 'string', 'max:40'],
         ]);
 
         $wasAbsent = DB::table('evenement_participation')
@@ -755,12 +778,38 @@ class EventController extends Controller
                 'EP_REMINDER' => $request->boolean('EP_REMINDER') ? 1 : 0,
             ]);
 
+        // Tariff and payment (legacy evenement_tarif.php): managers and responsables only.
+        $eventRow = DB::table('evenement')->where('E_CODE', $code)->first();
+        if ($request->has('EP_TARIF') && $eventRow !== null && $this->canSetTariff($eventRow)) {
+            $mode = (int) ($validated['MODE_PAIEMENT'] ?? 0);
+            DB::table('evenement_participation')->where('E_CODE', $code)->where('P_ID', $pid)->update([
+                'EP_TARIF' => $validated['EP_TARIF'] ?? null,
+                'EP_PAID' => $request->boolean('EP_PAID') ? 1 : 0,
+                'MODE_PAIEMENT' => $mode,
+                'NUM_CHEQUE' => $mode === self::PAYMENT_CHEQUE ? ($validated['NUM_CHEQUE'] ?? null) : null,
+                'NOM_PAYEUR' => $validated['NOM_PAYEUR'] ?? null,
+            ]);
+        }
+
         if (! $wasAbsent && $request->boolean('EP_ABSENT')) {
             app(EventNotificationService::class)->absent((int) $code, $pid, $request->user());
         }
 
         return redirect()->route('event.show', [$code, 'tab' => 'personnel'])
             ->with('success', 'Participation mise à jour.');
+    }
+
+    /** type_paiement id of a cheque: the cheque number is only kept for it. */
+    private const PAYMENT_CHEQUE = 4;
+
+    /** Legacy evenement_tarif.php: permission 15 in the section, or a responsable of the activity. */
+    private function canSetTariff(object $event): bool
+    {
+        $user = auth()->user();
+
+        return $user->hasPermissionInSection(15, (int) $event->S_ID)
+            || (int) $event->E_CHEF === (int) $user->P_ID
+            || DB::table('evenement_chef')->where(['E_CODE' => $event->E_CODE, 'E_CHEF' => $user->P_ID])->exists();
     }
 
     public function participantDestroy(Request $request, string $code, int $pid): RedirectResponse
@@ -1038,6 +1087,44 @@ class EventController extends Controller
         return $this->renfortParentCandidates($self)->contains('E_CODE', $parent) ? $parent : null;
     }
 
+    /**
+     * Client and convention columns of the activity form (#14).
+     *
+     * @param  array<string, mixed>  $v
+     * @return array<string, mixed>
+     */
+    private function conventionColumns(array $v, Request $request): array
+    {
+        $text = fn (string $k) => isset($v[$k]) && trim((string) $v[$k]) !== '' ? trim((string) $v[$k]) : null;
+
+        return [
+            'C_ID' => ! empty($v['C_ID']) ? (int) $v['C_ID'] : 0,
+            'E_CONVENTION' => $text('E_CONVENTION'),
+            'E_DATE_ENVOI_CONVENTION' => $v['E_DATE_ENVOI_CONVENTION'] ?? null,
+            'E_CUSTOM_HORAIRE' => $text('E_CUSTOM_HORAIRE'),
+            'E_REPRESENTANT_LEGAL' => $text('E_REPRESENTANT_LEGAL'),
+            'E_NB_VPSP' => (int) ($v['E_NB_VPSP'] ?? 0),
+            'E_NB_AUTRES_VEHICULES' => (int) ($v['E_NB_AUTRES_VEHICULES'] ?? 0),
+            'E_MOYENS_INSTALLATION' => $text('E_MOYENS_INSTALLATION'),
+            'E_CLAUSES_PARTICULIERES' => $text('E_CLAUSES_PARTICULIERES'),
+            'E_CLAUSES_PARTICULIERES2' => $text('E_CLAUSES_PARTICULIERES2'),
+            'E_REPAS' => (int) $request->boolean('E_REPAS'),
+            'E_TRANSPORT' => (int) $request->boolean('E_TRANSPORT'),
+        ];
+    }
+
+    /** Clients (company) of the visible sections, plus the activity's current one. */
+    private function companyOptions(?int $current): Collection
+    {
+        $visible = $this->sectionScope->visibleSectionIds();
+
+        return DB::table('company')
+            ->where(fn ($q) => $q->when($visible !== null, fn ($w) => $w->whereIn('S_ID', $visible)->orWhere('S_ID', 0))
+                ->when($current, fn ($w) => $w->orWhere('C_ID', $current)))
+            ->where('C_ID', '>', 0)
+            ->orderBy('C_NAME')->pluck('C_NAME', 'C_ID');
+    }
+
     private function formLookups(): array
     {
         $categories = DB::table('categorie_evenement')
@@ -1047,7 +1134,7 @@ class EventController extends Controller
         $groupedTypes = DB::table('type_evenement as te')
             ->where('te.TE_CODE', '<>', 'MC')
             ->orderBy('te.TE_LIBELLE')
-            ->get(['te.TE_CODE', 'te.TE_LIBELLE', 'te.CEV_CODE'])
+            ->get(['te.TE_CODE', 'te.TE_LIBELLE', 'te.CEV_CODE', 'te.CLIENT', 'te.CONVENTION'])
             ->groupBy('CEV_CODE')
             ->map(fn ($types, $cev) => [
                 'label' => $categories[$cev] ?? $cev,
@@ -1412,6 +1499,7 @@ class EventController extends Controller
             'E_HEURE_RDV' => ['nullable', 'date_format:H:i'],
             'S_ID' => ['required', 'integer'],
             'E_NB' => ['nullable', 'integer', 'min:0', 'max:9999'],
+            'E_TARIF' => ['nullable', 'numeric', 'min:0', 'max:999999'],
             'E_CHEF' => ['nullable', 'integer'],
             'E_TEL' => ['nullable', 'string', 'max:15'],
             'horaires' => ['required', 'array', 'min:1'],
@@ -1428,6 +1516,17 @@ class EventController extends Controller
             'E_WEBEX_PIN' => ['nullable', 'string', 'max:20'],
             'E_WEBEX_START' => ['nullable', 'date_format:H:i'],
             'E_AUTOCLOSE_BEFORE' => ['nullable', 'integer', 'min:0', 'max:999'],
+            // Client and convention (legacy evenement_edit.php « Convention » block, #14)
+            'C_ID' => ['nullable', 'integer', 'exists:company,C_ID'],
+            'E_CONVENTION' => ['nullable', 'string', 'max:30'],
+            'E_DATE_ENVOI_CONVENTION' => ['nullable', 'date'],
+            'E_CUSTOM_HORAIRE' => ['nullable', 'string', 'max:400'],
+            'E_REPRESENTANT_LEGAL' => ['nullable', 'string', 'max:200'],
+            'E_NB_VPSP' => ['nullable', 'integer', 'min:0', 'max:99'],
+            'E_NB_AUTRES_VEHICULES' => ['nullable', 'integer', 'min:0', 'max:99'],
+            'E_MOYENS_INSTALLATION' => ['nullable', 'string', 'max:600'],
+            'E_CLAUSES_PARTICULIERES' => ['nullable', 'string', 'max:500'],
+            'E_CLAUSES_PARTICULIERES2' => ['nullable', 'string', 'max:500'],
         ], [
             'horaires.*.EH_DATE_FIN.after_or_equal' => __('event.validation_date_fin_after'),
         ], [

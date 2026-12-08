@@ -31,6 +31,7 @@ class ReferenceController extends Controller
             'equipe' => DB::table('equipe')->count(),
             'poste' => DB::table('poste')->count(),
             'contact_type' => DB::table('contact_type')->count(),
+            'note_de_frais_type_frais' => DB::table('note_de_frais_type_frais')->count(),
             'custom_field' => DB::table('custom_field')->count(),
             'poste_hierarchie' => DB::table('poste_hierarchie')->count(),
         ];
@@ -47,7 +48,7 @@ class ReferenceController extends Controller
             ->orderBy('c.CEV_DESCRIPTION')
             ->orderBy('te.TE_LIBELLE')
             ->select('te.TE_CODE', 'te.TE_LIBELLE', 'te.CEV_CODE', 'c.CEV_DESCRIPTION',
-                'te.ORDRE_MISSION', 'te.CONVOCATIONS', 'te.FICHE_PRESENCE')
+                'te.ORDRE_MISSION', 'te.CONVOCATIONS', 'te.FICHE_PRESENCE', 'te.CONVENTION')
             ->get();
 
         $categories = DB::table('categorie_evenement')->orderBy('CEV_DESCRIPTION')->get();
@@ -74,7 +75,7 @@ class ReferenceController extends Controller
             'PROCES_VERBAL' => 0,
             'FICHE_PRESENCE' => $request->boolean('FICHE_PRESENCE') ? 1 : 0,
             'ORDRE_MISSION' => $request->boolean('ORDRE_MISSION') ? 1 : 0,
-            'CONVENTION' => 0,
+            'CONVENTION' => $request->boolean('CONVENTION') ? 1 : 0,
             'EVAL_RISQUE' => 0,
             'CONVOCATIONS' => $request->boolean('CONVOCATIONS') ? 1 : 0,
         ]);
@@ -96,6 +97,7 @@ class ReferenceController extends Controller
             'FICHE_PRESENCE' => $request->boolean('FICHE_PRESENCE') ? 1 : 0,
             'ORDRE_MISSION' => $request->boolean('ORDRE_MISSION') ? 1 : 0,
             'CONVOCATIONS' => $request->boolean('CONVOCATIONS') ? 1 : 0,
+            'CONVENTION' => $request->boolean('CONVENTION') ? 1 : 0,
         ]);
 
         return redirect()->route('admin.references.event-type')

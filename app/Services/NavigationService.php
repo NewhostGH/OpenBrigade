@@ -239,9 +239,19 @@ class NavigationService
         return $result;
     }
 
-    private function can(?User $user, int $permission): bool
+    /** @param  int|list<int>  $permission  one permission, or a list where any one is enough */
+    private function can(?User $user, int|array $permission): bool
     {
-        return $user !== null && $user->hasPermission($permission);
+        if ($user === null) {
+            return false;
+        }
+        foreach ((array) $permission as $fid) {
+            if ($user->hasPermission((int) $fid)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

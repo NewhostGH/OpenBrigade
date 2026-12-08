@@ -125,10 +125,16 @@
                 onclick="personnelAction('mail')" title="{{ __('personnel.bulk_send_title') }}">
             <i class="fas fa-envelope me-1"></i> {{ __('personnel.bulk_send_label') }}
         </button>
-        <button type="button" class="btn btn-sm btn-light"
-                onclick="personnelAction('badge')" title="{{ __('personnel.bulk_badge_title') }}">
-            <i class="fas fa-id-badge me-1"></i> {{ __('personnel.bulk_badge_label') }}
-        </button>
+        <div class="btn-group">
+            <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"
+                    title="{{ __('personnel.bulk_badge_title') }}" data-badges-btn>
+                <i class="fas fa-id-badge me-1"></i> {{ __('personnel.bulk_badge_label') }}
+            </button>
+            <ul class="dropdown-menu">
+                <li><button type="button" class="dropdown-item" onclick="personnelBadges('sheet')"><i class="fas fa-th-large me-2"></i>{{ __('personnel.badges_sheet') }}</button></li>
+                <li><button type="button" class="dropdown-item" onclick="personnelBadges('cards')"><i class="fas fa-id-card me-2"></i>{{ __('personnel.badges_cards') }}</button></li>
+            </ul>
+        </div>
         <button type="button" class="btn btn-sm btn-light"
                 onclick="personnelMailto()" title="{{ __('personnel.bulk_mailto_title') }}">
             <i class="fas fa-at me-1"></i> {{ __('personnel.bulk_mailto_label') }}
@@ -168,5 +174,5 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 </script>
-@vite('resources/js/ob-personnel-index.js')
+@vite(['resources/js/ob-personnel-index.js', 'resources/js/ob-pdf-personnel.js'])
 @endpush

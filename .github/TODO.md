@@ -33,13 +33,9 @@ The **Backlog** is grouped so earlier groups underpin later ones.
 
 ### Personnel (PERSO)
 
-- [ ] Diploma print layout config (`diplome_edit.php`): complex PDF field positioning admin screen
-- [ ] `export_badges.php`: member badge/ID card PDF export
-
-### Activité: Events & Interventions (ACT)
-
-- [ ] Editable PDF for conventions
-- [ ] Event billing & tariffs (`evenement_facturation*.php`, `evenement_tarif*.php`)
+- [ ] Customizable member badges: fields, layout, designer (#118, after 6.0.0)
+- [ ] Native add / edit for equipment, consumables, clients, replacements, on-call (#120)
+- [ ] Native chat (`chat.php`, #121)
 
 ### Garde: On-call roster (GAR)
 
@@ -51,14 +47,10 @@ Builds on the notification engine (`NotificationEngine`, [docs/admin/notificatio
 
 ### Client / finance (CLI)
 
-- [ ] Billing and financial exports
-- [ ] PDF attestations (fiscale, formation)
-- [ ] Expense notes (`note_frais_*.php`)
 - [ ] Batch "enregistrer les prélèvements" for a period (`prelevements.php`, `save_prelevements.php`)
 
 ### Statistique (STAT)
 
-- [ ] Custom exports (XLS, TCD, HTML, TXT, SQL)
 
 ### Organisation (ORGA)
 

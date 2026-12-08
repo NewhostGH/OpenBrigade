@@ -1,0 +1,67 @@
+<?php
+
+// Conventions and document templates (#14, legacy pdf_document.php modes 6 and 26).
+
+return [
+    'title' => 'Convention',
+    'button' => 'Convention',
+    'intro' => 'Le texte est rempli à partir du modèle « :template » et des informations de l\'activité. Vous pouvez l\'adapter avant de l\'imprimer : vos modifications sont gardées pour cette activité.',
+    'from_template' => 'Texte tiré du modèle : il suit les modifications de l\'activité tant que vous ne l\'enregistrez pas.',
+    'saved_copy' => 'Texte adapté pour cette activité le :date. Les modifications de l\'activité n\'y sont plus reportées.',
+    'save' => 'Enregistrer le texte',
+    'saved' => 'Texte de la convention enregistré.',
+    'reset' => 'Revenir au modèle',
+    'reset_confirm' => 'Remplacer le texte par celui du modèle, rempli avec les informations actuelles de l\'activité ?',
+    'reset_done' => 'Le texte suit à nouveau le modèle.',
+    'pdf' => 'PDF',
+    'pdf_signed' => 'PDF signé',
+    'pdf_signed_hint' => 'Avec l\'image de signature de la section.',
+    'generating' => 'Génération…',
+    'error' => 'Le PDF n\'a pas pu être généré.',
+    'page_break_hint' => 'Une ligne horizontale commence une nouvelle page. ##signature## marque l\'emplacement de la signature de la section dans le PDF signé.',
+    'client_fallback' => 'l\'organisateur',
+    'edit_activity' => 'Modifier l\'activité',
+    'missing_client' => 'Aucun client n\'est choisi pour cette activité : renseignez-le dans « Modifier l\'activité ».',
+
+    // Administration ▸ Modèles de documents
+    'templates' => [
+        'title' => 'Modèles de documents',
+        'tab_conventions' => 'Conventions',
+        'tab_diplomas' => 'Diplômes',
+        'intro' => 'Textes des documents imprimés depuis les activités. Les balises ##…## sont remplacées par les informations de l\'activité.',
+        'col_name' => 'Modèle',
+        'col_updated' => 'Modifié le',
+        'edit' => 'Modifier',
+        'name' => 'Nom',
+        'body' => 'Texte',
+        'saved' => 'Modèle enregistré.',
+        'reset' => 'Rétablir le texte d\'origine',
+        'reset_confirm' => 'Remplacer ce modèle par le texte d\'origine d\'OpenBrigade ?',
+        'reset_done' => 'Texte d\'origine rétabli.',
+        'used_for' => [
+            'convention_dps' => 'Activités dont le type imprime une convention, sauf les formations.',
+            'convention_formation' => 'Formations dont le type imprime une convention.',
+        ],
+    ],
+
+    'tags_title' => 'Balises',
+    'tags_hint' => 'Cliquez sur une balise pour l\'insérer à l\'endroit du curseur.',
+    'tags_lists' => 'Listes',
+    'tags_condition_hint' => '##IF balise## … ##ELSE balise## … ##ENDIF balise## n\'affiche un texte que si la balise est renseignée.',
+    'tag' => [
+        'activite.libelle' => 'Activité', 'activite.type' => 'Type d\'activité', 'activite.dates' => 'Dates et horaires',
+        'activite.duree' => 'Durée (h)', 'activite.lieu' => 'Lieu', 'activite.adresse' => 'Adresse', 'activite.convention' => 'N° de convention',
+        'activite.responsable' => 'Responsable', 'activite.responsable_tel' => 'Tél. du responsable', 'activite.contact' => 'Contact sur place',
+        'activite.nb_intervenants' => 'Intervenants', 'activite.nb_vpsp' => 'VPSP', 'activite.nb_autres_vehicules' => 'Autres véhicules',
+        'activite.moyens_installation' => 'Moyens d\'installation', 'activite.clauses' => 'Clauses particulières', 'activite.clauses2' => 'Clauses (suite)',
+        'activite.repas' => 'Repas fournis', 'activite.transport' => 'Transport assuré', 'activite.tarif' => 'Tarif par personne',
+        'client.nom' => 'Client', 'client.adresse' => 'Adresse du client', 'client.code_postal' => 'Code postal du client', 'client.ville' => 'Ville du client',
+        'client.telephone' => 'Tél. du client', 'client.email' => 'Courriel du client', 'client.representant' => 'Représentant du client',
+        'section.nom' => 'Section', 'section.code' => 'Code de la section', 'section.adresse' => 'Adresse de la section',
+        'section.code_postal' => 'Code postal de la section', 'section.ville' => 'Ville de la section', 'section.telephone' => 'Tél. de la section',
+        'section.email' => 'Courriel de la section', 'section.responsable' => 'Responsable de la section', 'section.responsable_titre' => 'Fonction du responsable',
+        'devis.montant' => 'Montant du devis', 'formation.type' => 'Type de formation', 'formation.nb_stagiaires' => 'Nombre de stagiaires', 'formation.stagiaires' => 'Liste des stagiaires', 'formation.formateurs' => 'Liste des formateurs',
+        'formation.total' => 'Total formation', 'date.jour' => 'Date du jour', 'signature' => 'Signature', 'personne.nom' => 'Nom',
+    ],
+    'list' => ['stagiaires' => 'Stagiaires', 'formateurs' => 'Formateurs'],
+];

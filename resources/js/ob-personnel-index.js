@@ -12,7 +12,6 @@
 
         const form = document.getElementById('personnelTable_form');
         const actions = {
-            badge:    '/legacy/pdf.php?pdf=badge',
             mail:     form.dataset.composeUrl,
             emails:   form.dataset.exportEmailsUrl,
             contacts: form.dataset.exportContactsUrl,
@@ -20,6 +19,18 @@
         form.action = actions[action] || form.dataset.composeUrl;
         form.method = (action === 'emails' || action === 'contacts') ? 'POST' : form.dataset.origMethod || 'POST';
         form.submit();
+    };
+
+    // Badges (#10): drawn in the browser by ob-pdf-personnel.js.
+    window.personnelBadges = function (layout) {
+        const ids = Array.from(
+            document.querySelectorAll('.personnelTable-row-check:checked')
+        ).map(cb => cb.value);
+
+        if (!ids.length) { alert('Veuillez sélectionner au moins une personne.'); return; }
+        if (window.__downloadBadgesPdf) {
+            window.__downloadBadgesPdf(ids, layout, document.querySelector('[data-badges-btn]'));
+        }
     };
 
     window.personnelMailto = function () {

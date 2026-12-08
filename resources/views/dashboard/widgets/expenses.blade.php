@@ -10,8 +10,7 @@
 @if (!empty($expenses['rows']))
 <x-ob-card :title="__('dashboard.expenses.title')" icon="receipt">
     <x-slot:actions>
-        {{-- TODO: Migrate code --}}
-        <a class="ob-widget-card-link" href="{{ url('/legacy/note_frais_edit.php') }}">
+        <a class="ob-widget-card-link" href="{{ route('expense.index') }}">
             <i class="fas fa-external-link-alt"></i>
         </a>
     </x-slot:actions>
@@ -28,8 +27,7 @@
                     </div>
                 @endif
                 <div class="ob-dash-alert-item-sub">
-                    {{-- TODO: Migrate code --}}
-                    <a href="{{ url('/legacy/note_frais_edit.php?action=update&nfid=' . $row->NF_ID) }}"
+                                <a href="{{ route('expense.show', $row->NF_ID) }}"
                        style="color:inherit">{{ __('dashboard.expenses.note_ref', ['id' => $row->NF_ID]) }}</a>
                     &mdash;
                     @if(!empty($row->NF_CREATE_DATE))
@@ -47,8 +45,7 @@
 @else
 <x-ob-card :title="__('dashboard.expenses.title')" icon="receipt">
     <x-slot:actions>
-        {{-- TODO: Migrate code --}}
-        <a class="ob-widget-card-link" href="{{ url('/legacy/note_frais_edit.php') }}">
+        <a class="ob-widget-card-link" href="{{ route('expense.index') }}">
             <i class="fas fa-external-link-alt"></i>
         </a>
     </x-slot:actions>

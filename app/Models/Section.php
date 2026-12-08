@@ -37,6 +37,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property bool $S_INACTIVE
  * @property string|null $S_PDF_PAGE
  * @property string|null $S_PDF_BADGE
+ * @property string|null $S_IMAGE_SIGNATURE
  * @property float|string|null $S_PDF_MARGE_TOP
  * @property float|string|null $S_PDF_MARGE_LEFT
  * @property float|string|null $S_PDF_TEXTE_TOP

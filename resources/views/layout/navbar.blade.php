@@ -142,9 +142,7 @@
                 @php
                     $canAdd = auth()->user()->hasPermission(1)
                         || auth()->user()->hasPermission(15)
-                        || auth()->user()->hasPermission(17)
-                        || auth()->user()->hasPermission(70)
-                        || auth()->user()->hasPermission(71);
+                        || auth()->user()->hasPermission(17);
                 @endphp
                 @if ($canAdd)
                     <li class="nav-item dropdown nav-top-item ob-navtop-hover ob-margin-li" style="position:relative;">
@@ -177,26 +175,6 @@
                                     <a class="dropdown-item dropdown-item-profil" href="{{ route('vehicle.create') }}">
                                         <i class="fas fa-truck fa-fw ob-nav-item-icon" style="color:var(--color-nav-add);"></i>
                                         {{ __('nav.add_vehicle') }}
-                                    </a>
-                                </li>
-                            @endif
-                            @if (auth()->user()->hasPermission(70))
-                                <li>
-                                    {{-- TODO: Migrate code: ins_equipment.php has no native route yet --}}
-                                    <a class="dropdown-item dropdown-item-profil"
-                                        href="{{ url('/legacy/ins_equipment.php?usage=ALL&type=ALL') }}">
-                                        <i class="fas fa-toolbox fa-fw ob-nav-item-icon"
-                                            style="color:var(--color-nav-add);"></i> {{ __('nav.add_equipment') }}
-                                    </a>
-                                </li>
-                            @endif
-                            @if (auth()->user()->hasPermission(71))
-                                <li>
-                                    {{-- TODO: Migrate code: upd_consumable.php has no native route yet --}}
-                                    <a class="dropdown-item dropdown-item-profil"
-                                        href="{{ url('/legacy/upd_consumable.php?action=insert&type_conso=ALL') }}">
-                                        <i class="fas fa-boxes fa-fw ob-nav-item-icon" style="color:var(--color-nav-add);"></i>
-                                        {{ __('nav.add_consumable') }}
                                     </a>
                                 </li>
                             @endif
@@ -252,13 +230,6 @@
                         <li>
                             <a class="dropdown-item dropdown-item-profil" href="{{ route('personnel.preferences', auth()->id()) }}">
                                 <i class="fas fa-sliders-h fa-fw ob-nav-item-icon"></i> {{ __('nav.my_preferences') }}
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item dropdown-item-profil" {{-- TODO: Migrate code: upd_section.php has
-                                no native route yet --}}
-                                href="{{ url('/legacy/upd_section.php?S_ID=' . (auth()->user()->P_SECTION ?? 0)) }}">
-                                <i class="fas fa-building fa-fw ob-nav-item-icon"></i> {{ __('nav.my_section') }}
                             </a>
                         </li>
                         <li>

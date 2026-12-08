@@ -26,6 +26,79 @@ _Changes landing after 6.0.0 are listed here._
 
   The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
   the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
+- Statistiques ▸ Reporting, replacing eBrigade's list of fixed reports with a report builder:
+  choose a subject (members, participations, activities, competences, training, vehicles,
+  equipment, clients, sections), the columns and the filters (section and sub-sections, period,
+  status…), optionally group by one or two columns to count and total hours or kilometres, then
+  show, print or export to XLS / CSV. Reports can be saved, for yourself or shared; ten ready-made
+  ones cover the most used eBrigade reports (headcount per section, hours per person, expired
+  competences, vehicle deadlines…). Billing and expense-note reports are tabs of the same page;
+  the Clients ▸ Suivi de facturation menu entry is gone (its address redirects).
+- Diplomas, replacing eBrigade's:
+  - Administration ▸ Modèles de documents ▸ Diplômes (permission 54): for each competence with a
+    diploma, drag its fields (name, birth date, diploma number, dates, trainers, signature, custom
+    text…) onto a preview of the diploma, choose font, size and style, upload the background image and set whether the
+    diploma is printable, numbered and printed with its image. A section can have its own layout.
+  - Activité ▸ Résultats ▸ Diplômes: print the diplomas of the trainees who passed, on
+    pre-printed sheets (numbered or not), on white paper with the image, or as a preview.
+  - Fiche personnel ▸ Formations: a member prints a duplicata of their diploma.
+- Activité ▸ Résultats on training activities: once the activity is closed, its responsables
+  (or permission 4) tick the trainees who passed, enter diploma numbers and the validity of the
+  competence. Trainees who pass an initial training receive the competence; validity dates are
+  updated, with the lower competences of the hierarchy when it allows. Results are e-mailed to
+  the responsables, the trainees and the section's training address.
+- Personnel ▸ Badges: the cards of the selected members, on the section's badge background, as
+  an A4 sheet of ten with cut marks or one card per page for card printers. Only members of your
+  sections are printed.
+- Conventions for activities, replacing eBrigade's fixed PDFs:
+  - Administration ▸ Modèles de documents: the DPS and training convention texts, edited with
+    the rich-text editor and ##tags## (client, dates, staff, quote…).
+  - On an activity whose type is flagged "Convention" (Paramétrage ▸ Types d'activité), the
+    "Convention" button opens the text filled in for it; adapt it, save it, then download the PDF
+    on the section letterhead, unsigned or signed with the section's signature image.
+  - The activity form gets the client and the convention details (number, date sent, legal
+    representative, hours, vehicles, meals, transport, installation means, special clauses).
+- Personnel ▸ Notes de frais (feature `notes`): members enter their expenses (mileage priced
+  per km, meals, tolls…) with receipts, and submit them. Validators (permissions 73 and 74) validate
+  or reject with a reason, never their own notes; treasury (permission 75) reimburses and marks
+  notes as verified. A note given up as a donation is closed at its first validation. Each step
+  sends a notification (see Administration ▸ Notifications). Expense types and the mileage rate
+  are set in Administration ▸ Paramétrage ▸ Types de frais.
+  - Each note downloads as a PDF on the section letterhead: beneficiary, activity, lines, total
+    and who created, validated and reimbursed it, with room to sign.
+  - Statistiques ▸ Reporting ▸ Notes de frais filters notes by period, section, status and
+    national notes, with a total and XLS / CSV export, replacing eBrigade's expense-note reports.
+    The Notes de frais list filters by status.
+  - Whoever gave the first validation cannot give the second. Administration ▸ Configuration ▸
+    Options ▸ "Notes de frais : deuxième validation" (on by default) can make one validation
+    enough.
+- Attestations as PDF, on the section letterhead with its signature image, replacing eBrigade's.
+  - Training: on a training activity, "Attestations (PDF)" makes one page per trainee present
+    (trainers left out), and each training on a member's profile has its own attestation. The
+    wording follows the training type (initial, continuing, initiation) and shows the result and
+    the diploma number.
+  - Fiscal: on a member's profile, the certificate of dues paid last year for the income-tax
+    reduction, net of rejected payments; unavailable while rejections remain to be settled,
+    except for treasury (permission 159).
+- Statistiques ▸ Reporting ▸ Facturation (accounting, permission 29): the eBrigade billing reports,
+  for a period, a section and an activity type, with totals and XLS / CSV export: commercial
+  follow-up, quote-to-payment recap, activities to invoice, unpaid activities, unpaid invoices,
+  paid invoices, all invoices, turnover (with or without reinforcements), money received
+  (activities and participants who paid their price) and cancelled activities.
+- Activités ▸ Facturation, for activity types that bill a client (feature "Clients"), replacing
+  the eBrigade "Client" tab. Open to the activity's responsables and accounting (permission 29).
+  - Quote, invoice, payment reminder and payment, with the client details taken from the
+    activity's company; a status shows quote issued / accepted, invoiced, reminded or paid.
+  - Quote and invoice lines with quantity, unit price, discount and an optional VAT rate per line
+    (totals excl. tax, VAT, incl. tax); items come from the billable-items catalogue; the
+    invoice can take over the quote's lines.
+  - Invoice numbers are suggested per section and year (2026-0001…) and checked for duplicates.
+  - Setting a quote amount notifies the section's accounting (editable notification "Devis émis").
+  - PDF documents for the quote, the invoice, the reminder and the paid invoice, on the section's
+    letterhead with its quote / invoice texts, the lines and totals (excl. tax, VAT, incl. tax,
+    deposit, balance due), and "TVA non applicable, article 293 B du CGI" when there is no VAT.
+- Activités: a price per participant (field "Tarif" on the activity) and, per participant, the
+  amount, paid, payment method, cheque number and payer, shown as a badge in the participant list.
 - Activités ▸ Équipages: for each shift, seat the participants in the roles of each engaged
   vehicle (chef d'agrès, conducteur, équipier…), as in eBrigade. Only present participants with
   the role's competence are offered, each person holds one seat per shift, and "Affectation
@@ -137,6 +210,14 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Fixed
 
+- Links that still opened eBrigade pages now open OpenBrigade's: the dashboard widgets Main
+  courante, À propos, Congés à valider, Horaires à valider (the right person and week) and
+  Activités impayées. The "Ma section" entry of the avatar menu is removed. Dead links are removed: Ajouter on
+  Matériel and Consommables (and in the quick-add menu) and Activités ▸ Géolocalisation; they
+  come back with their native screens.
+- Matériel: the list and its exports failed with a database error (unknown equipment type column).
+- Fiche personnel ▸ Carte adhérent (PDF) failed to download; it works again, and a member's card
+  can only be printed by that member or for the sections you see.
 - Télémétrie: the anonymous ping always reported 0 members; it now counts active internal members.
 - Activités: editing a participant or a team failed with a "405" error page; both edit windows
   now save.

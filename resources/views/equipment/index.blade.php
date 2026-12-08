@@ -19,12 +19,6 @@
     :export-xls-url="route('equipment.export.xls', request()->query())"
     :export-csv-url="route('equipment.export.csv', request()->query())">
 
-    @if(auth()->user()->hasPermission(70))
-        {{-- TODO: Migrate code --}}
-        <a href="{{ url('/legacy/ins_equipment.php') }}" class="btn btn-sm btn-primary">
-            <i class="fas fa-plus me-1"></i> {{ __('equipment.new_equipment') }}
-        </a>
-    @endif
 
     <x-slot:filters>
         <input type="text" name="q" value="{{ $search }}"

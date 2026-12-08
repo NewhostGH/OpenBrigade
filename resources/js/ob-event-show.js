@@ -25,6 +25,15 @@ import { initSectionNav } from './ob-section-nav.js';
         if (absent) absent.checked = String(data.ep_absent) === '1';
         var reminder = document.getElementById('editReminder');
         if (reminder) reminder.checked = String(data.ep_reminder) === '1';
+        var tarif = document.getElementById('editTarif');
+        if (tarif) {
+            tarif.value = data.ep_tarif == null ? '' : data.ep_tarif;
+            document.getElementById('editPaid').checked = String(data.ep_paid) === '1';
+            document.getElementById('editMode').value = String(data.mode || 0);
+            document.getElementById('editCheque').value = data.cheque || '';
+            document.getElementById('editPayeur').value = data.payeur || '';
+            document.getElementById('editChequeRow').classList.toggle('d-none', String(data.mode) !== '4');
+        }
 
         bootstrap.Modal.getOrCreateInstance(document.getElementById('editParticipantModal')).show();
     };

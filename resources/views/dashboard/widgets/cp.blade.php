@@ -1,15 +1,13 @@
 @if ($cp['count'] > 0)
 <x-ob-card :title="__('dashboard.cp.title')" icon="umbrella-beach">
     <x-slot:actions>
-        {{-- TODO: Migrate code --}}
-        <a class="ob-widget-card-link" href="{{ url('/legacy/indispo_choice.php?tab=2&page=1') }}">
+        <a class="ob-widget-card-link" href="{{ route('unavailability.index', ['tab' => 'section', 'status' => 'all']) }}">
             <i class="fas fa-external-link-alt"></i>
         </a>
     </x-slot:actions>
     @foreach ($cp['items'] as $item)
         <a class="ob-dash-alert-item-row"
-           {{-- TODO: Migrate code --}}
-           href="{{ url('/legacy/indispo_choice.php?tab=2&validation=ATT&person=ALL') }}">
+           href="{{ route('unavailability.index', ['tab' => 'section', 'status' => 'pending']) }}">
             <div class="ob-dash-alert-item-info">
                 <div class="ob-dash-alert-item-label">
                     {{ ucfirst(strtolower($item->P_PRENOM)) }} {{ strtoupper($item->P_NOM) }}

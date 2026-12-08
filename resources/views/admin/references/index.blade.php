@@ -18,6 +18,7 @@
             ['route' => 'admin.references.team',           'icon' => 'sitemap',        'label' => 'Types de compétence',  'count' => $counts['equipe'],            'desc' => 'Groupes de compétences (PSE, CFF…)'],
             ['route' => 'admin.references.position',       'icon' => 'id-badge',       'label' => 'Compétences',          'count' => $counts['poste'],             'desc' => 'Diplômes et qualifications'],
             ['route' => 'admin.references.contact-type',   'icon' => 'address-card',   'label' => 'Identifiants de contact','count' => $counts['contact_type'],     'desc' => 'Skype, WhatsApp, Zello…'],
+            ['route' => 'admin.references.expense-type',   'icon' => 'receipt',        'label' => __('expense.types.title'), 'count' => $counts['note_de_frais_type_frais'] ?? 0, 'desc' => __('expense.types.tile_desc'), 'feature' => 'notes'],
             ['route' => 'admin.references.custom-field',   'icon' => 'list-alt',       'label' => __('admin.references.custom_field.title'), 'count' => $counts['custom_field'] ?? 0, 'desc' => __('admin.references.custom_field.tile_desc')],
             ['route' => 'admin.references.competence-hierarchy','icon' => 'stream',     'label' => 'Hiérarchies de compétences','count' => $counts['poste_hierarchie'], 'desc' => 'Niveaux, prolongation et recyclage'],
             ['route' => 'admin.references.equipment-category',  'icon' => 'layer-group',    'label' => 'Catégories matériel',  'count' => $counts['categorie_materiel'], 'desc' => 'EPI, outillage, véhicule…'],

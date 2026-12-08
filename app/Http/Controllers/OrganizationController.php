@@ -524,6 +524,18 @@ class OrganizationController extends Controller
         return response()->file($path, ['Content-Type' => 'application/pdf']);
     }
 
+    /** "Signature" image of the section, stamped on its attestations. */
+    public function sectionSignature(Section $section)
+    {
+        $file = basename(trim((string) $section->S_IMAGE_SIGNATURE));
+        abort_if($file === '', 404);
+
+        $path = Storage::disk('local')->path("sections/{$section->S_ID}/images/{$file}");
+        abort_unless(file_exists($path), 404);
+
+        return response()->file($path);
+    }
+
     public function sectionBadge(Section $section)
     {
         $file = basename(trim((string) $section->S_PDF_BADGE));

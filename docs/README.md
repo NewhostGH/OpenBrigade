@@ -26,6 +26,7 @@ short rules and doc-maintenance checklist, which points here for details.
 | [backup-and-restore.md](admin/backup-and-restore.md)     | DB + uploads backups, off-site mirror, scheduler, restore & restore drill      |
 | [sms.md](admin/sms.md)                                   | Provider-agnostic SMS layer, SMSGateway.me setup, adding a provider            |
 | [notifications.md](admin/notifications.md)               | E-mail notifications: templates and tags, recipients, layout, mail queue      |
+| [document-templates.md](admin/document-templates.md)     | Activity conventions (templates, tags, PDF) and diplomas (layout, printing)   |
 | [observability.md](admin/observability.md)               | Structured logging, error tracking, `/health` endpoint, performance monitoring |
 | [passwords.md](admin/passwords.md)                       | Admin password-reset procedures (shell-side, until self-service is wired)      |
 | [api.md](admin/api.md)                                   | Import/export webservices (`/api/v1`): tokens, endpoints, errors, inventory    |
