@@ -126,6 +126,18 @@ docker compose up -d
 docker compose logs app | grep -E "login:|password:"   # premier administrateur, mot de passe à usage unique
 ```
 
+**Fedora, RHEL et autres hôtes SELinux, 6.0.0-rc.1 uniquement :** le `compose.yml` de cette
+version monte `.env` sans l’étiquette SELinux, si bien que l’application ne peut pas le lire :
+chaque tentative de migration échoue avec `Connection refused (… Host: 127.0.0.1 …)` dans
+`docker compose logs app`. Avant `docker compose up -d`, ajoutez l’étiquette :
+
+```bash
+sed -i 's#/var/www/html/.env:ro$#/var/www/html/.env:ro,z#' compose.yml
+```
+
+Déjà démarré : lancez-la, puis de nouveau `docker compose up -d`. Les versions suivantes
+contiennent la correction.
+
 Ouvrez `http://localhost:8080` et suivez l’assistant d’installation. Pour un serveur, placez-le
 derrière un proxy inverse en HTTPS : voir [Installation du serveur](https://github.com/NewhostGH/OpenBrigade/wiki/Installation-du-serveur)
 (ainsi que les paquets .deb et .rpm) et chaque variable dans
