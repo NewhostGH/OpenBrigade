@@ -17,7 +17,7 @@ to cut a release.
 
 _Nothing yet._
 
-## [6.0.0-rc.1] - 2026-12-05
+## [6.0.0-rc.1] - 2026-12-08
 
 From eBrigade 5.5 to OpenBrigade 6.0.0: every screen of eBrigade is rebuilt on Laravel 12 and
 PHP 8.4, with a new interface, and an eBrigade 5.5 site moves over in one command
