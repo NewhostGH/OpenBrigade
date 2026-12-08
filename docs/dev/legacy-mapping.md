@@ -81,7 +81,7 @@ module names only; `images/` mapped at folder granularity.
 | `evenement_options.php`            | `EventController.php` (`optionGroupStore/Update/Destroy`, `optionStore/Update/Destroy`, `dropdownChoiceStore/Destroy`) + `event/show.blade.php` (Options d'inscription card + modals) |
 | `evenement_option_choix.php`       | `EventController.php` (`participantChoicesSave`) + `event/show.blade.php` (`#choicesModal-{P_ID}` per participant)                                                                    |
 | `evenement_log` (inline in `evenement_display.php`) | `EventController.php` (`logStore/Update/Destroy`) + `event/show.blade.php` (Main courante card + add/edit modals) |
-| `evenement_notify.php`             | **WIP**                                                                                      |
+| `evenement_notify.php`             | `EventNotificationService` + `EventController::notify` ("Notifier" menu); automatic mails on create / add / remove / absent |
 | `evenement_rapport.php`            | **WIP**                                                                                      |
 | `evenement_trombinoscope.php`      | `EventController.php` (`trombinoscope`) + `event/trombinoscope.blade.php`, competences via `x-ob-competence-tags` |
 | `evenement_facturation.php`        | **WIP**                                                                                      |
@@ -351,19 +351,19 @@ module names only; `images/` mapped at folder granularity.
 | ----------------------- | ---------------------------------------------------------------------------------------- |
 | `message.php`           | `app/Http/Controllers/MessageController.php` + `resources/views/message/index.blade.php` |
 | `delete_message.php`    | `MessageController.php`                                                                  |
-| `mail_create.php`       | **WIP**                                                                                  |
-| `mail_create_input.php` | **WIP**                                                                                  |
-| `mail_send.php`         | **WIP**                                                                                  |
+| `mail_create.php`       | `MessageComposeController` (`create`, `send`) + `MessageComposerService`; bridge redirect |
+| `mail_create_input.php` | `MessageComposeController::search` (recipient autocomplete); bridge redirect |
+| `mail_send.php`         | `MessageComposeController::send`; bridge redirect |
 | `mailer.php`            | **WIP**                                                                                  |
 | `mailto.php`            | **WIP**                                                                                  |
 | `destinataires.php`     | **WIP**                                                                                  |
 | `chat.php`              | **WIP**                                                                                  |
 | `chat_message.php`      | **WIP**                                                                                  |
-| `alerte_create.php`     | **WIP**                                                                                  |
-| `alerte_send.php`       | **WIP**                                                                                  |
-| `reminder.php`          | **WIP**                                                                                  |
+| `alerte_create.php`     | `AlertController` (`create`, `count`) + `MessageComposerService::alertRecipients`; bridge redirect |
+| `alerte_send.php`       | `AlertController::send`; bridge redirect |
+| `reminder.php`          | `reminders:activities` (`SendActivityReminders`) + `reminders:expiry` |
 | `histo_sms.php`         | **WIP**                                                                                  |
-| `push_monitor.php`      | **WIP**                                                                                  |
+| `push_monitor.php`      | `TelemetryService` + `ob:telemetry:ping`; Maintenance ▸ Télémétrie (anonymous payload) |
 | `rss.php`               | `EventFeedController.php` + `EventFeedService` / `RssFeedService` (`GET /feeds/events`)   |
 
 ## Geolocation / maps

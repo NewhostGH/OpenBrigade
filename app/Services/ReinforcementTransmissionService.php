@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Support\Notifications\NotificationContext;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -12,21 +13,20 @@ use stdClass;
  * Transmits an event's reinforcement request ("demande de renfort") to other
  * sections by email, and keeps a log of what was sent.
  *
- * Recipients in a target section are the members able to answer with a
- * reinforcement sub-event: those holding permission 15 (create/manage
- * activities) in that section. When nobody qualifies, the section's
- * responsables (`section_role`) are used instead. Delivery goes through the
- * central {@see NotificationService} (queued, honours `mail_allowed`).
+ * Each target section raises the "renfort.demande" notification
+ * ({@see NotificationEngine}): by default the holders of permission 15 in the
+ * section and its organigramme role holders (ob_user_assignment). Wording and
+ * recipients are editable in Administration ▸ Notifications.
  */
 class ReinforcementTransmissionService
 {
-    /** Permission able to create/attach the reinforcement sub-event. */
-    private const RESPONDER_PERMISSION = 15;
-
     /** Delivery channel recorded on each transmission (sms / in_app may follow). */
     public const CHANNEL_EMAIL = 'email';
 
-    public function __construct(private readonly NotificationService $notifications) {}
+    /** Notification event raised for each target section. */
+    public const EVENT = 'renfort.demande';
+
+    public function __construct(private readonly NotificationEngine $engine) {}
 
     /**
      * Sections a request can be sent to: every active section except the
@@ -45,60 +45,37 @@ class ReinforcementTransmissionService
     }
 
     /**
-     * People in a section who should receive the request (with an email).
+     * People in a section who would receive the request, as configured on the
+     * "Demande de renfort" notification (by default holders of permission 15
+     * in the section, plus its organigramme role holders).
      *
      * @return Collection<int, stdClass> P_ID, P_NOM, P_PRENOM, P_EMAIL
      */
     public function recipients(int $sectionId): Collection
     {
-        $members = DB::table('pompier as p')
-            ->where('p.P_OLD_MEMBER', 0)
-            ->whereNull('p.P_FIN')
-            ->where('p.P_EMAIL', '<>', '')
-            ->whereNotNull('p.P_EMAIL')
-            ->where(function ($q) use ($sectionId) {
-                $q->where('p.P_SECTION', $sectionId)
-                    ->orWhereExists(function ($sub) use ($sectionId) {
-                        $sub->from('ob_personnel_section as ps')
-                            ->whereColumn('ps.person_id', 'p.P_ID')
-                            ->where('ps.section_id', $sectionId);
-                    });
-            })
-            ->orderBy('p.P_NOM')
-            ->get(['p.P_ID', 'p.P_NOM', 'p.P_PRENOM', 'p.P_EMAIL']);
-
-        $users = User::whereIn('P_ID', $members->pluck('P_ID'))->get()->keyBy('P_ID');
-        $responders = $members->filter(
-            fn ($m) => $users->has($m->P_ID)
-                && $users[$m->P_ID]->hasPermissionInSection(self::RESPONDER_PERMISSION, $sectionId)
-        )->values();
-
-        if ($responders->isNotEmpty()) {
-            return $responders;
+        $context = $this->forSection(new NotificationContext, $sectionId);
+        $out = collect();
+        foreach (DB::table('ob_notification')->where('event_key', self::EVENT)->where('is_active', true)->pluck('id') as $id) {
+            foreach ($this->engine->recipients((int) $id, $context) as $r) {
+                $out->put(strtolower($r['email']), (object) [
+                    'P_ID' => $r['person_id'], 'P_NOM' => $r['last_name'] !== '' ? $r['last_name'] : $r['email'],
+                    'P_PRENOM' => $r['first_name'], 'P_EMAIL' => $r['email'],
+                ]);
+            }
         }
 
-        // Fallback: the section's declared responsables.
-        return DB::table('section_role as sr')
-            ->join('pompier as p', 'sr.P_ID', '=', 'p.P_ID')
-            ->where('sr.S_ID', $sectionId)
-            ->where('p.P_EMAIL', '<>', '')
-            ->whereNotNull('p.P_EMAIL')
-            ->distinct()
-            ->orderBy('p.P_NOM')
-            ->get(['p.P_ID', 'p.P_NOM', 'p.P_PRENOM', 'p.P_EMAIL']);
+        return $out->sortBy('P_NOM')->values();
     }
 
     /**
      * Send the request to each section and log it.
      *
      * @param  array<int, int>  $sectionIds
-     * @return array<int, int> section id => number of emails handed to the mailer
+     * @return array<int, int> section id => number of emails queued
      */
     public function transmit(object $event, array $sectionIds, ?string $note, User $sender): array
     {
         $allowed = $this->targetSections((int) $event->S_ID)->pluck('S_ID')->map(fn ($id) => (int) $id)->all();
-        $subject = __('event.renfort_tx_mail_subject', ['event' => $event->E_LIBELLE ?: $event->E_CODE]);
-        $body = $this->body($event, $note, $sender);
 
         $sent = [];
         foreach (array_unique(array_map('intval', $sectionIds)) as $sid) {
@@ -106,12 +83,8 @@ class ReinforcementTransmissionService
                 continue;
             }
 
-            $count = 0;
-            foreach ($this->recipients($sid) as $r) {
-                if ($this->notifications->sendEmail($r->P_EMAIL, $subject, $body)) {
-                    $count++;
-                }
-            }
+            $context = $this->forSection($this->context($event, $note, $sender), $sid);
+            $count = $this->engine->raise(self::EVENT, $context);
 
             DB::table('ob_renfort_transmission')->insert([
                 'event_code' => (int) $event->E_CODE,
@@ -129,6 +102,16 @@ class ReinforcementTransmissionService
         return $sent;
     }
 
+    /** Target section scope and its declared responsables (organigramme roles). */
+    private function forSection(NotificationContext $context, int $sectionId): NotificationContext
+    {
+        return $context->scope('section_cible', [$sectionId])
+            ->role('responsables_section_cible', DB::table('ob_user_assignment as ua')
+                ->join('ob_group as g', 'g.id', '=', 'ua.group_id')
+                ->where('ua.section_id', $sectionId)->where('g.kind', 'role')
+                ->pluck('ua.person_id'));
+    }
+
     /**
      * Previous transmissions of an event, newest first.
      *
@@ -144,14 +127,14 @@ class ReinforcementTransmissionService
             ->get(['t.sent_at', 't.channel', 't.recipients', 't.message', 's.S_CODE', 'p.P_NOM', 'p.P_PRENOM']);
     }
 
-    /** Plain-text email body summarising the request. */
-    private function body(object $event, ?string $note, User $sender): string
+    /** Template data describing the request. */
+    private function context(object $event, ?string $note, User $sender): NotificationContext
     {
         $code = (int) $event->E_CODE;
 
         $first = DB::table('evenement_horaire')->where('E_CODE', $code)
             ->orderBy('EH_DATE_DEBUT')->orderBy('EH_DEBUT')
-            ->first(['EH_DATE_DEBUT', 'EH_DEBUT', 'EH_DATE_FIN', 'EH_FIN']);
+            ->first(['EH_DATE_DEBUT', 'EH_DEBUT']);
         $section = DB::table('section')->where('S_ID', $event->S_ID)->value('S_CODE');
 
         $global = DB::table('demande_renfort_vehicule')
@@ -166,49 +149,25 @@ class ReinforcementTransmissionService
         $materials = DB::table('demande_renfort_materiel')
             ->where('E_CODE', $code)->pluck('TYPE_MATERIEL');
 
-        $lines = [];
-        $lines[] = __('event.renfort_tx_mail_intro', [
-            'sender' => strtoupper((string) $sender->P_NOM).' '.$sender->P_PRENOM,
-            'section' => $section ?? __('common.empty_value'),
-        ]);
-        $lines[] = '';
-        $lines[] = __('event.renfort_tx_mail_event').' : '.($event->E_LIBELLE ?: $event->E_CODE);
-        if ($first) {
-            $lines[] = __('event.renfort_tx_mail_when').' : '
-                .Carbon::parse($first->EH_DATE_DEBUT)->format('d/m/Y')
-                .($first->EH_DEBUT ? ' '.substr((string) $first->EH_DEBUT, 0, 5) : '');
-        }
-        if (! empty($event->E_LIEU)) {
-            $lines[] = __('event.renfort_tx_mail_where').' : '.$event->E_LIEU;
-        }
-
-        if ($global && (int) $global->NB_VEHICULES > 0) {
-            $lines[] = __('event.renfort_tx_mail_nb_vehicles').' : '.(int) $global->NB_VEHICULES;
-        }
-        foreach ($vehicles as $v) {
-            $lines[] = '  - '.(int) $v->NB_VEHICULES.' × '.$v->TV_CODE.($v->TV_LIBELLE ? ' ('.$v->TV_LIBELLE.')' : '');
-        }
-        if ($materials->isNotEmpty()) {
-            $lines[] = __('event.renfort_tx_mail_materials').' : '.$materials->implode(', ');
-        }
-        if ($global && $global->POINT_REGROUPEMENT) {
-            $lines[] = __('event.renfort_tx_mail_point').' : '.$global->POINT_REGROUPEMENT;
-        }
-        if ($global && $global->DEMANDE_SPECIFIQUE) {
-            $lines[] = '';
-            $lines[] = __('event.renfort_tx_mail_specific').' :';
-            $lines[] = $global->DEMANDE_SPECIFIQUE;
-        }
-        if ($note !== null && $note !== '') {
-            $lines[] = '';
-            $lines[] = __('event.renfort_tx_mail_note').' :';
-            $lines[] = $note;
-        }
-
-        $lines[] = '';
-        $lines[] = __('event.renfort_tx_mail_cta');
-        $lines[] = route('event.show', $code);
-
-        return implode("\n", $lines);
+        return (new NotificationContext($sender, 'evenement', $code))
+            ->tags([
+                'activite.libelle' => (string) ($event->E_LIBELLE ?: $event->E_CODE),
+                'activite.date' => $first !== null
+                    ? Carbon::parse($first->EH_DATE_DEBUT)->format('d/m/Y').($first->EH_DEBUT ? ' '.substr((string) $first->EH_DEBUT, 0, 5) : '')
+                    : '',
+                'activite.lieu' => (string) ($event->E_LIEU ?? ''),
+                'activite.lien' => route('event.show', $code),
+                'renfort.demandeur' => strtoupper((string) $sender->P_NOM).' '.$sender->P_PRENOM,
+                'renfort.demandeur_section' => (string) ($section ?? ''),
+                'renfort.nb_vehicules' => $global && (int) $global->NB_VEHICULES > 0 ? (string) (int) $global->NB_VEHICULES : '',
+                'renfort.materiel' => $materials->implode(', '),
+                'renfort.point' => (string) ($global->POINT_REGROUPEMENT ?? ''),
+                'renfort.demande_specifique' => (string) ($global->DEMANDE_SPECIFIQUE ?? ''),
+                'renfort.message' => (string) ($note ?? ''),
+            ])
+            ->list('vehicules_demandes', $vehicles->map(fn ($v) => [
+                'vehicule.nombre' => (string) (int) $v->NB_VEHICULES,
+                'vehicule.type' => $v->TV_CODE.($v->TV_LIBELLE ? ' ('.$v->TV_LIBELLE.')' : ''),
+            ])->all());
     }
 }

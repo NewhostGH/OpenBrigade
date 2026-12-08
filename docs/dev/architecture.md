@@ -66,7 +66,10 @@ app/
   | `PasswordPolicyService`  | Per-group password policy (length, expiry, attempts, blocklist): see [../security/password-policies.md](../security/password-policies.md) |
   | `DocumentService`        | Document library: folders/files for a section (uses `DocumentAclService`)                                                                 |
   | `DocumentAclService`     | Per-folder document ACL resolution (principal sets + ancestor chain)                                                                       |
-  | `NotificationService`    | Plain-text email dispatch, honouring the `mail_allowed` flag                                                                               |
+  | `NotificationService`    | Mail/SMS transport and the `mail_allowed` switch; plain-text mail for account messages (password reset)                                    |
+  | `NotificationEngine`     | HTML notifications (`raise(event, NotificationContext)`): targets, templates with `##tags##`, layout, `ob_mail_queue` + `SendQueuedMail` job |
+  | `MessageComposerService` | Communication ▸ Écrire un message and Alerte: recipients in visible sections (alert filters: section tree, competence, availability), e-mail via `NotificationEngine::compose`, SMS + `smslog` |
+  | `EventNotificationService` | When activity notifications are raised (legacy `evenement_notify.php`) and their context; content and recipients come from the engine |
   | `NotificationSubscriptionService`| Member opt-outs per notification type (`notification_block`): senders call `wants(P_ID, F_ID)` before mailing                      |
   | `SectionRoleService`     | Section responsables: holders of organigramme roles (`ob_user_assignment`) per section, candidates, assign/revoke                           |
   | `PreferenceService`      | Member preferences (`personnel_preferences`, `P_FAVORITE_SECTION`): section order, dashboard (set from Personnaliser), favorite section                           |

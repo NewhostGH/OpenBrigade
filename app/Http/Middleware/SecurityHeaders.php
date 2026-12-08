@@ -50,7 +50,9 @@ class SecurityHeaders
         // CSP: allow self, Bootstrap/FA CDN fallback, no inline scripts except those using nonce
         // Kept permissive for legacy-migrated pages that may use inline JS; tighten per-domain during migration.
         // img-src / connect-src include OpenStreetMap tile servers used by the Leaflet map (géolocalisation page).
-        if ($this->settings->bool('sec_csp_enabled')) {
+        // A response that sets its own, stricter policy (e.g. a stored e-mail
+        // shown in a sandboxed frame) keeps it.
+        if ($this->settings->bool('sec_csp_enabled') && ! $response->headers->has('Content-Security-Policy')) {
             $header = $this->settings->bool('sec_csp_report_only')
                 ? 'Content-Security-Policy-Report-Only'
                 : 'Content-Security-Policy';

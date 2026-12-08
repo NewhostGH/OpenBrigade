@@ -63,6 +63,14 @@ service method called from both paths.
   Exception: the `/api/v1` webservices validate in their services through
   `App\Services\Api\ApiInput`, to keep eBrigade's check order and `errnum` codes
   ([admin/api.md](../admin/api.md)).
+- **Mail to members goes through the notification engine**, never a hand-built body.
+  A sender decides *when* and builds a `NotificationContext` (tags, lists, item roles,
+  addresses, section scopes), then calls `NotificationEngine::raise('domain.event', $context)`.
+  A new event needs an entry in `NotificationCatalogue`, a factory notification in
+  `DefaultNotifications` (plus a migration calling `DefaultNotifications::install()`)
+  and its labels in `lang/fr/notification.php`. Only account mails (password reset)
+  use `NotificationService::sendEmail()` directly. See
+  [admin/notifications.md](../admin/notifications.md).
 
 ## 4. Blade views
 
@@ -169,6 +177,7 @@ patterns rather than hand-rolling markup.
 | Flash messages | `<x-ob-flash>` (layouts only)        | `resources/views/components/ob-flash.blade.php`                    |
 | Form errors    | `<x-ob-form-errors>`                 | `resources/views/components/ob-form-errors.blade.php`              |
 | Delete button  | `<x-ob-delete-button>`               | `resources/views/components/ob-delete-button.blade.php`            |
+| HTML editor    | `<x-ob-html-editor name=… :value=…>` | `components/ob-html-editor.blade.php` + `js/ob-notification-editor.js` |
 | Confirm prompt | `data-confirm="…"`                   | `resources/js/ob-confirm.js`                                       |
 | Badge          | `<span class="ob-badge ob-badge-*">` | `resources/css/ob-badge.css`                                       |
 | Avatar         | `Personnel::getAvatarUrl()`          | `app/Models/Concerns/HasAvatar.php`                                |

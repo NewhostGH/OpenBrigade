@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\TelemetryService;
 use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Artisan;
@@ -25,12 +26,14 @@ class MaintenanceController extends Controller
         // Maintenance-related configuration rows (hidden from the settings
         // grid: this page is their home), mode, banner text, auto-optimize.
         $maintSettings = DB::table('configuration')
-            ->whereIn('NAME', ['maintenance_mode', 'maintenance_text', 'auto_optimize'])
+            ->whereIn('NAME', ['maintenance_mode', 'maintenance_text', 'auto_optimize', 'ameliorations'])
             ->get()
             ->keyBy('NAME');
 
+        $telemetry = app(TelemetryService::class);
+
         return view('admin.maintenance.index', compact(
-            'phpVersion', 'laravelVersion', 'dbVersion', 'appVersion', 'env', 'debugMode', 'status', 'maintSettings'
+            'phpVersion', 'laravelVersion', 'dbVersion', 'appVersion', 'env', 'debugMode', 'status', 'maintSettings', 'telemetry'
         ));
     }
 
@@ -67,6 +70,20 @@ class MaintenanceController extends Controller
 
         return redirect()->route('admin.maintenance')
             ->with('success', __('admin.maintenance.logs_pruned'));
+    }
+
+    /** Send the anonymous telemetry ping now (legacy "Envoyer feedback"). */
+    public function sendTelemetry(TelemetryService $telemetry): RedirectResponse
+    {
+        if (! $telemetry->enabled()) {
+            return redirect()->route('admin.maintenance')->with('error', __('admin.maintenance.telemetry_disabled'));
+        }
+
+        $ok = $telemetry->send();
+        Audit::action('maintenance.telemetry_sent', ['accepted' => $ok]);
+
+        return redirect()->route('admin.maintenance')
+            ->with($ok ? 'success' : 'warning', __($ok ? 'admin.maintenance.telemetry_sent' : 'admin.maintenance.telemetry_failed'));
     }
 
     private function migrationStatus(): array

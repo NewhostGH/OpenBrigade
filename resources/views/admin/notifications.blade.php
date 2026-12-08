@@ -18,6 +18,8 @@
     ['label' => __('admin.notifications.title')],
 ]"/>
 
+@include('admin.notifications._tabs', ['active' => 'settings'])
+
 <div class="mx-3 mt-3 row g-3">
     {{-- ── Email ──────────────────────────────────────────────────────────── --}}
     <div class="col-lg-6">

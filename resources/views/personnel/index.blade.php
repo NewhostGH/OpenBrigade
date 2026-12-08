@@ -163,6 +163,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var form = document.getElementById('personnelTable_form');
     if (form) {
         form.dataset.exportEmailsUrl   = @json(route('personnel.export.emails'));
+        form.dataset.composeUrl        = @json(route('communication.compose'));
         form.dataset.exportContactsUrl = @json(route('personnel.export.contacts'));
     }
 });

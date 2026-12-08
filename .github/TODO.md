@@ -38,7 +38,6 @@ The **Backlog** is grouped so earlier groups underpin later ones.
 
 ### Activité: Events & Interventions (ACT)
 
-- [ ] Participant notifications (`evenement_notify.php`): needs the notification layer
 - [ ] Editable PDF for conventions
 - [ ] Event billing & tariffs (`evenement_facturation*.php`, `evenement_tarif*.php`)
 
@@ -49,12 +48,8 @@ The **Backlog** is grouped so earlier groups underpin later ones.
 
 ### Communication (COMM)
 
-Needs the notification / messaging infrastructure above.
+Builds on the notification engine (`NotificationEngine`, [docs/admin/notifications.md](../docs/admin/notifications.md)).
 
-- [ ] Email composition and send
-- [ ] Alert creation and sending
-- [ ] Push notification monitor
-- [ ] Reminders / relances (`reminder.php`)
 
 ### Client / finance (CLI)
 

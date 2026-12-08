@@ -63,6 +63,7 @@ The **Actions** card offers one-click, audited operations:
 | Vider les caches             | `cache:clear` + `config:clear` + `route:clear` + `view:clear` |
 | Optimiser la base de données | `ob:db:optimize --force` (summary shown in the flash)         |
 | Purger les journaux          | `ob:logs:prune` (honors the configured retention)             |
+| Envoyer maintenant (Télémétrie) | `ob:telemetry:ping`, only when the opt-in is on            |
 
 ## Telemetry
 
@@ -75,6 +76,11 @@ organization type id and the active-member count rounded to the nearest
 ten. No names, emails, hostnames or IPs, unlike the legacy
 `push_monitoring_info()` it replaces. An unreachable endpoint is silently
 ignored.
+
+The **Télémétrie** card of the Maintenance page shows the opt-in, the
+destination, the last send (date and whether it was accepted) and the exact
+JSON that leaves. "Envoyer maintenant" sends it at once (the legacy
+"Envoyer feedback", `push_monitor.php`).
 
 ## Legacy utilities
 

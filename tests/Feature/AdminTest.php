@@ -10,6 +10,7 @@ use App\Models\ObLogEntry;
 use App\Models\User;
 use App\Services\LoggingSettingService;
 use App\Services\NavigationService;
+use App\Services\TelemetryService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -306,6 +307,12 @@ test('maintenance index renders the admin.maintenance.index view', function () {
         'debugMode' => 'Désactivé',
         'status' => [],
         'maintSettings' => collect(),
+        'telemetry' => tap(Mockery::mock(TelemetryService::class), function ($t): void {
+            $t->shouldReceive('last')->andReturn(null);
+            $t->shouldReceive('endpoint')->andReturn('https://telemetry.openbrigade.fr');
+            $t->shouldReceive('payload')->andReturn(['instance' => 'abc']);
+            $t->shouldReceive('enabled')->andReturn(false);
+        }),
     ]);
 
     $this->actingAs(adminFakeUser())->get('/admin/maintenance')

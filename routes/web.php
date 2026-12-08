@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AlertController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\BackupController;
@@ -27,8 +28,10 @@ use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Legacy\LegacyBridgeController;
 use App\Http\Controllers\LoginBannerController;
 use App\Http\Controllers\MaintenanceController;
+use App\Http\Controllers\MessageComposeController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\MyPermissionsController;
+use App\Http\Controllers\NotificationAdminController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PermissionController;
@@ -113,6 +116,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/events/{code}', [EventController::class, 'update'])->name('event.update')->middleware('permission:15');
     Route::delete('/events/{code}', [EventController::class, 'destroy'])->name('event.destroy')->middleware('permission:19');
     Route::post('/events/{code}/duplicate', [EventController::class, 'duplicate'])->name('event.duplicate')->middleware('permission:15');
+    Route::post('/events/{code}/notify/{action}', [EventController::class, 'notify'])->whereIn('action', ['enroll', 'closed', 'canceled'])->name('event.notify')->middleware('permission:15');
     // Participant management: inscription, fonction, équipe (permission 10 = inscrire)
     Route::post('/events/{code}/participants', [EventController::class, 'participantStore'])->name('event.participant.store')->middleware('permission:10');
     Route::patch('/events/{code}/participants/{pid}', [EventController::class, 'participantUpdate'])->name('event.participant.update')->middleware('permission:10');
@@ -215,6 +219,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/maintenance/clear-caches', [MaintenanceController::class, 'clearCaches'])->name('admin.maintenance.clear-caches')->middleware('permission:14');
     Route::post('/admin/maintenance/optimize-db', [MaintenanceController::class, 'optimizeDatabase'])->name('admin.maintenance.optimize-db')->middleware('permission:14');
     Route::post('/admin/maintenance/prune-logs', [MaintenanceController::class, 'pruneLogs'])->name('admin.maintenance.prune-logs')->middleware('permission:14');
+    Route::post('/admin/maintenance/telemetry', [MaintenanceController::class, 'sendTelemetry'])->name('admin.maintenance.telemetry')->middleware('permission:14');
     Route::get('/admin/security', [AdminController::class, 'security'])->name('admin.security')->middleware('permission:14');
     Route::patch('/admin/security/banner', [LoginBannerController::class, 'save'])->name('admin.security.banner.save')->middleware('permission:14');
     Route::get('/admin/security/politique/create', [AdminController::class, 'policyCreate'])->name('admin.policy.create')->middleware('permission:14');
@@ -238,6 +243,31 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/security/hardening/test-clamav', [AdminController::class, 'testClamav'])->name('admin.security.test-clamav')->middleware('permission:14');
     Route::get('/admin/settings', [AdminController::class, 'settings'])->name('admin.settings')->middleware('permission:14');
     Route::get('/admin/notifications', [AdminController::class, 'notifications'])->name('admin.notifications')->middleware('permission:14');
+    // Notification engine (#116): notifications, templates, layout, mail queue.
+    Route::middleware('permission:14')->prefix('/admin/notifications')->name('admin.notifications.')->controller(NotificationAdminController::class)->group(function (): void {
+        Route::get('/list', 'index')->name('list');
+        Route::get('/list/create', 'create')->name('create');
+        Route::post('/list', 'store')->name('store');
+        Route::get('/list/{id}/edit', 'edit')->whereNumber('id')->name('edit');
+        Route::put('/list/{id}', 'update')->whereNumber('id')->name('update');
+        Route::patch('/list/{id}/toggle', 'toggle')->whereNumber('id')->name('toggle');
+        Route::post('/list/{id}/reset', 'reset')->whereNumber('id')->name('reset');
+        Route::delete('/list/{id}', 'destroy')->whereNumber('id')->name('destroy');
+        Route::get('/templates', 'templates')->name('templates');
+        Route::get('/templates/create', 'templateCreate')->name('templates.create');
+        Route::post('/templates', 'templateStore')->name('templates.store');
+        Route::get('/templates/{id}/edit', 'templateEdit')->whereNumber('id')->name('templates.edit');
+        Route::put('/templates/{id}', 'templateUpdate')->whereNumber('id')->name('templates.update');
+        Route::delete('/templates/{id}', 'templateDestroy')->whereNumber('id')->name('templates.destroy');
+        Route::post('/preview', 'preview')->name('preview');
+        Route::get('/layout', 'layout')->name('layout');
+        Route::put('/layout', 'layoutUpdate')->name('layout.update');
+        Route::get('/queue', 'queue')->name('queue');
+        Route::get('/queue/{id}', 'queueShow')->whereNumber('id')->name('queue.show');
+        Route::post('/queue/{id}/retry', 'queueRetry')->whereNumber('id')->name('queue.retry');
+        Route::post('/queue/retry-failed', 'queueRetryFailed')->name('queue.retry-failed');
+        Route::post('/queue/purge', 'queuePurge')->name('queue.purge');
+    });
     Route::patch('/admin/settings/{id}', [AdminController::class, 'saveSetting'])->name('admin.settings.save')->middleware('permission:14');
     Route::post('/admin/settings/{id}/upload', [AdminController::class, 'uploadSetting'])->name('admin.settings.upload')->middleware('permission:14');
     Route::delete('/admin/settings/{id}/file', [AdminController::class, 'deleteSetting'])->name('admin.settings.delete-file')->middleware('permission:14');
@@ -478,6 +508,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/statistics/financial-report/export/csv', [FinancialReportController::class, 'exportCsv'])->name('statistics.financial-report.export.csv')->middleware('permission:53');
     // SMS history: "Historique SMS" (replaces histo_sms.php)
     Route::get('/communication/sms-history', [SmsHistoryController::class, 'index'])->name('communication.sms-history')->middleware('permission:23');
+    // Écrire un message (replaces mail_create.php / mail_send.php / mail_create_input.php)
+    Route::match(['GET', 'POST'], '/communication/compose', [MessageComposeController::class, 'create'])->name('communication.compose')->middleware('permission:43');
+    Route::get('/communication/compose/recipients', [MessageComposeController::class, 'search'])->name('communication.compose.search')->middleware('permission:43');
+    Route::post('/communication/compose/send', [MessageComposeController::class, 'send'])->name('communication.compose.send')->middleware('permission:43');
+    // Alerte (replaces alerte_create.php / alerte_send.php)
+    Route::get('/communication/alert', [AlertController::class, 'create'])->name('communication.alert')->middleware('permission:43');
+    Route::get('/communication/alert/count', [AlertController::class, 'count'])->name('communication.alert.count')->middleware('permission:43');
+    Route::post('/communication/alert/send', [AlertController::class, 'send'])->name('communication.alert.send')->middleware('permission:43');
     Route::get('personnel/{personnel}/photo', [PersonnelController::class, 'photo'])
         ->name('personnel.photo')
         ->middleware('permission:0');

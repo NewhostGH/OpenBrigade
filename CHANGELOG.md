@@ -26,6 +26,47 @@ _Changes landing after 6.0.0 are listed here._
 
   The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
   the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
+- Administration ▸ Maintenance ▸ Télémétrie: see exactly what the anonymous "Aider à améliorer
+  OpenBrigade" ping sends, when it last went out and whether it arrived, and send it now
+  (replaces eBrigade's "Envoyer feedback").
+- Activités: reminders, as in eBrigade.
+  - Participants who asked for it get an e-mail the day before (sent at 18:00). New
+    participations ask for it unless the member unticked "Notification participation" in
+    Mes préférences.
+  - Responsables are reminded 3 days after an activity whose statistics are still missing.
+  - The participant edit window can now mark someone absent and switch the reminder on or off.
+    Saving it no longer clears a recorded absence. Absent participants are flagged and greyed
+    out in the activity's participant list.
+- Communication ▸ Alerte: alert every member of a section and its subsections by e-mail or SMS,
+  with no recipient limit, replacing the eBrigade page. Narrow it to holders of a competence
+  (expired ones are left out) and/or to members available on a given day; the number of
+  recipients updates as you choose.
+- Communication ▸ Écrire un message: send an e-mail or an SMS to chosen members, replacing the
+  eBrigade page.
+  - Recipients are picked by name among the sections you can see, or pre-filled from the member
+    list, a member's profile or an activity ("Écrire aux participants").
+  - E-mails are written in the rich-text editor, use the e-mail layout and appear in the mail
+    queue; `##destinataire.prenom##` greets each recipient by name.
+  - SMS (permission "Envoyer des SMS"): 160 characters, cost warning, logged in the SMS history.
+  - Up to 400 e-mail or 200 SMS recipients; confirmation above 10.
+- Administration ▸ Notifications: GLPI-style HTML notification engine.
+  - One notification per event (activity created, validation, cancellation, absence,
+    reinforcement request, competences expiring…), with its template and recipients: roles of
+    the item, permission or role holders in a section, groups, fixed addresses.
+  - Templates in a rich-text editor, with tags (`##activite.libelle##`), repeated lists and
+    conditions, and a live preview.
+  - Shared layout: banner colour, logo, header, signature and footer.
+  - Mail queue: every e-mail with its status, content and error; retry failed ones, purge old ones.
+  - All member e-mails now use it, in HTML with a text version.
+- Activités: e-mail notifications, as in eBrigade.
+  - Sent automatically when an activity is created, and when a participant is removed or reported
+    absent. Some registrations also warn managers: a salaried member, a member from outside the
+    organising branch, or a reinforcement whose main activity is already closed.
+  - New "Notifier" menu on the activity page: open registrations, send the validation with the
+    list of people retained (reinforcement leads get their own message), or send the cancellation
+    with its reason. The menu shows which messages were already sent.
+  - Members who unticked "Notifications activités" in Mes préférences no longer receive the
+    announcements; participants and responsables always do.
 - Organisation ▸ section ▸ Organigramme: every role of the organisation type is listed, vacant
   ones included. With the "Gestion des sections" permission, add or remove the holders of each
   role from the section's active members.
@@ -71,6 +112,9 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Fixed
 
+- Télémétrie: the anonymous ping always reported 0 members; it now counts active internal members.
+- Activités: editing a participant or a team failed with a "405" error page; both edit windows
+  now save.
 - Personnel: a member's competences and cotisations can be edited again: the edit buttons open
   their form, and saving an edited competence is no longer silently blocked by the browser.
 - Equipment categories (Administration > Paramétrage): a description over 50 characters or an

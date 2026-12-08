@@ -4,7 +4,9 @@
 
 namespace App\Console\Commands;
 
+use App\Services\NotificationEngine;
 use App\Services\NotificationService;
+use App\Support\Notifications\NotificationContext;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +24,7 @@ class SendExpiryReminders extends Command
 
     protected $description = 'Notify members of qualifications/aptitudes expiring soon';
 
-    public function handle(NotificationService $notifications): int
+    public function handle(NotificationService $notifications, NotificationEngine $engine): int
     {
         if (! $this->option('dry-run') && ! $notifications->isMailAllowed()) {
             $this->warn('Mail is disabled (mail_allowed = 0): nothing sent.');
@@ -49,7 +51,7 @@ class SendExpiryReminders extends Command
             ->where('q.Q_EXPIRATION', '<=', $horizon->toDateString())
             ->get([
                 'q.P_ID', 'q.Q_EXPIRATION', 'p.DESCRIPTION', 'p.DAYS_WARNING',
-                'm.P_EMAIL', 'm.P_PRENOM', 'm.P_NOM',
+                'm.P_EMAIL', 'm.P_PRENOM', 'm.P_NOM', 'm.P_SECTION',
             ]);
 
         // Group the due ones by member.
@@ -78,23 +80,21 @@ class SendExpiryReminders extends Command
         $sent = 0;
         foreach ($byMember as $group) {
             $member = $group['member'];
-            $lines = collect($group['items'])
-                ->sortBy(fn ($i) => $i['date'])
-                ->map(fn ($i) => '  • '.$i['label'].' - expire le '.$i['date']->format('d/m/Y'))
-                ->implode("\n");
-
-            $body = 'Bonjour '.ucfirst((string) $member->P_PRENOM).",\n\n"
-                ."Les qualifications suivantes arrivent à échéance :\n\n"
-                .$lines."\n\n"
-                .'Merci de prendre contact avec votre responsable pour les renouveler.';
-
             if ($this->option('dry-run')) {
                 $this->line("[dry-run] {$member->P_EMAIL} - ".count($group['items']).' qualification(s)');
 
                 continue;
             }
 
-            if ($notifications->sendEmail((string) $member->P_EMAIL, 'Qualifications à renouveler | '.config('app.name'), $body)) {
+            $context = (new NotificationContext(null, 'pompier', (int) $member->P_ID))
+                ->role('personne', [(int) $member->P_ID])
+                ->scope('section_personne', [(int) $member->P_SECTION])
+                ->list('competences', collect($group['items'])
+                    ->sortBy(fn ($i) => $i['date'])
+                    ->map(fn ($i) => ['competence.libelle' => $i['label'], 'competence.date' => $i['date']->format('d/m/Y')])
+                    ->values()->all());
+
+            if ($engine->raise('competence.expiration', $context) > 0) {
                 $sent++;
             }
         }

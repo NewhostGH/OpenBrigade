@@ -21,6 +21,10 @@ import { initSectionNav } from './ob-section-nav.js';
         if (ee) ee.value = data.ee_id == null ? '' : data.ee_id;
         var comment = document.getElementById('editComment');
         if (comment) comment.value = data.ep_comment || '';
+        var absent = document.getElementById('editAbsent');
+        if (absent) absent.checked = String(data.ep_absent) === '1';
+        var reminder = document.getElementById('editReminder');
+        if (reminder) reminder.checked = String(data.ep_reminder) === '1';
 
         bootstrap.Modal.getOrCreateInstance(document.getElementById('editParticipantModal')).show();
     };

@@ -49,6 +49,12 @@
                    class="btn btn-sm btn-outline-secondary" title="{{ __('event.btn_trombinoscope_title') }}">
                     <i class="fas fa-id-badge me-1"></i> {{ __('event.btn_trombinoscope') }}
                 </a>
+                @if(auth()->user()->hasPermission(43))
+                    <a href="{{ route('communication.compose', ['event' => $event->E_CODE]) }}"
+                       class="btn btn-sm btn-outline-secondary" title="{{ __('message.compose_write_participants') }}">
+                        <i class="fas fa-paper-plane"></i>
+                    </a>
+                @endif
                 <a href="{{ route('event.export.participants', $event->E_CODE) }}"
                    class="btn btn-sm btn-outline-secondary" title="{{ __('event.btn_export_xls_title') }}">
                     <i class="fas fa-file-excel me-1"></i> {{ __('event.btn_export_xls') }}
@@ -71,6 +77,43 @@
                        class="btn btn-sm btn-outline-secondary">
                         <i class="fas fa-edit me-1"></i> {{ __('event.btn_edit') }}
                     </a>
+                    @php
+                        $notifyItems = [
+                            'enroll' => ['icon' => 'bullhorn', 'flag' => $event->E_MAIL1,
+                                'enabled' => ! $event->E_CLOSED && ! $event->E_CANCELED, 'unavailable' => null],
+                            'closed' => ['icon' => 'check-circle', 'flag' => $event->E_MAIL2,
+                                'enabled' => $event->E_CLOSED && ! $event->E_CANCELED, 'unavailable' => __('event.notify_closed_unavailable')],
+                            'canceled' => ['icon' => 'ban', 'flag' => $event->E_MAIL3,
+                                'enabled' => (bool) $event->E_CANCELED, 'unavailable' => __('event.notify_canceled_unavailable')],
+                        ];
+                    @endphp
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-envelope me-1"></i> {{ __('event.notify_btn') }}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" style="min-width:300px;">
+                            @foreach ($notifyItems as $action => $item)
+                                <li>
+                                    @if ($item['enabled'] && $action === 'canceled')
+                                        <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#notifyCancelModal">
+                                            @include('event._notify-item', ['action' => $action, 'item' => $item])
+                                        </button>
+                                    @elseif ($item['enabled'])
+                                        <form method="POST" action="{{ route('event.notify', [$event->E_CODE, $action]) }}" data-confirm="{{ __('event.notify_confirm') }}">
+                                            @csrf
+                                            <button type="submit" class="dropdown-item">
+                                                @include('event._notify-item', ['action' => $action, 'item' => $item])
+                                            </button>
+                                        </form>
+                                    @else
+                                        <span class="dropdown-item disabled" aria-disabled="true">
+                                            @include('event._notify-item', ['action' => $action, 'item' => $item])
+                                        </span>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
                 @endif
                 <a href="{{ route('event.index') }}" class="btn btn-sm btn-outline-secondary">
                     <i class="fas fa-arrow-left me-1"></i> {{ __('event.btn_back') }}
@@ -259,7 +302,7 @@
                     </thead>
                     <tbody>
                         @foreach($participants as $p)
-                            <tr>
+                            <tr @if($p->EP_ABSENT) style="opacity:.6;" @endif>
                                 <td>
                                     <img src="{{ route('personnel.photo', $p->P_ID) }}"
                                          width="28" height="28"
@@ -271,6 +314,11 @@
                                        class="text-decoration-none fw-semibold">
                                         {{ $p->P_PRENOM }} {{ strtoupper($p->P_NOM) }}
                                     </a>
+                                    @if($p->EP_ABSENT)
+                                        <span class="ob-badge ob-badge-bloqued ms-1" title="{{ __('event.participant_absent_title') }}">
+                                            <i class="fas fa-user-slash me-1"></i>{{ __($p->P_SEXE === 'F' ? 'event.participant_absent_f' : 'event.participant_absent_m') }}
+                                        </span>
+                                    @endif
                                     <x-ob-competence-tags :items="$competences[$p->P_ID] ?? []" />
                                 </td>
                                 @feature('grades')
@@ -328,6 +376,8 @@
                                                     'tp_id'      => $p->TP_ID ?? 0,
                                                     'ee_id'      => $p->EE_ID,
                                                     'ep_comment' => $p->EP_COMMENT ?? '',
+                                                    'ep_absent'  => (int) ($p->EP_ABSENT ?? 0),
+                                                    'ep_reminder' => (int) ($p->EP_REMINDER ?? 0),
                                                 ]) }})">
                                             <i class="fas fa-edit"></i>
                                         </button>
@@ -1453,6 +1503,14 @@
                         <input id="editComment" name="EP_COMMENT" type="text"
                                class="form-control form-control-sm" maxlength="150">
                     </div>
+                    <div class="form-check form-switch mt-3">
+                        <input class="form-check-input" type="checkbox" role="switch" id="editAbsent" name="EP_ABSENT" value="1">
+                        <label class="form-check-label" for="editAbsent" style="font-size:var(--font-size-sm)">{{ __('event.participant_absent') }}</label>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="editReminder" name="EP_REMINDER" value="1">
+                        <label class="form-check-label" for="editReminder" style="font-size:var(--font-size-sm)">{{ __('event.participant_reminder') }}</label>
+                    </div>
                 </div>
                 <div class="modal-footer py-2">
                     <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">{{ __('common.cancel') }}</button>
@@ -1956,10 +2014,34 @@
 @endforeach
 @endif
 
+@if (auth()->user()->hasPermission(15) && $event->E_CANCELED)
+    <div class="modal fade" id="notifyCancelModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <form method="POST" class="modal-content" action="{{ route('event.notify', [$event->E_CODE, 'canceled']) }}">
+                @csrf
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-ban me-2"></i>{{ __('event.notify_canceled') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('common.close') }}"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted" style="font-size:var(--font-size-sm);">{{ __('event.notify_canceled_hint') }}</p>
+                    <label class="form-label" for="cancelDetail">{{ __('event.notify_cancel_reason') }}</label>
+                    <input type="text" class="form-control" id="cancelDetail" name="E_CANCEL_DETAIL" maxlength="50"
+                           value="{{ $event->E_CANCEL_DETAIL }}">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('common.cancel') }}</button>
+                    <button type="submit" class="btn btn-success"><i class="fas fa-paper-plane me-1"></i>{{ __('event.notify_btn') }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+@endif
+
 @endsection
 
 @push('scripts')
-<script>window.EVT_SHOW_CONFIG = { participantsUrl: '{{ url('/evenements/' . $event->E_CODE . '/participants') }}', equipesUrl: '{{ url('/evenements/' . $event->E_CODE . '/equipes') }}' };</script>
+<script>window.EVT_SHOW_CONFIG = { participantsUrl: @json(url('/events/' . $event->E_CODE . '/participants')), equipesUrl: @json(url('/events/' . $event->E_CODE . '/teams')) };</script>
 @vite('resources/js/ob-event-show.js')
 @if(auth()->user()->hasPermission(15))
 <script>

@@ -25,6 +25,11 @@
                 <a href="{{ route('personnel.edit', $personnel) }}" class="btn btn-sm btn-outline-secondary">
                     <i class="fas fa-edit me-1"></i> {{ __('personnel.btn_edit') }}
                 </a>
+                @if(auth()->id() !== $personnel->P_ID && auth()->user()->hasPermission(43) && ($personnel->P_EMAIL || $personnel->P_PHONE))
+                <a href="{{ route('communication.compose', ['to' => $personnel->P_ID]) }}" class="btn btn-sm btn-outline-secondary noprint" title="{{ __('message.compose_write_member') }}">
+                    <i class="fas fa-paper-plane"></i>
+                </a>
+                @endif
                 @if(auth()->id() === $personnel->P_ID || auth()->user()->hasPermission(2))
                 <a href="{{ route('personnel.preferences', $personnel) }}" class="btn btn-sm btn-outline-secondary noprint" title="{{ __('personnel.btn_preferences_title') }}">
                     <i class="fas fa-sliders-h"></i>

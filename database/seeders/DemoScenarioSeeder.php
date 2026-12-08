@@ -585,7 +585,8 @@ class DemoScenarioSeeder extends Seeder
                 DB::table('evenement_participation')->insert([
                     'E_CODE' => $code, 'EH_ID' => $eh, 'P_ID' => $pid,
                     'EP_DATE' => $begin->subDays(mt_rand(1, 5)), 'EP_BY' => $creator,
-                    'EP_FLAG1' => 0, 'EP_REMINDER' => 0, 'EP_ABSENT' => 0, 'EP_EXCUSE' => 0,
+                    // Upcoming activities: participants asked for the day-before reminder.
+                    'EP_FLAG1' => 0, 'EP_REMINDER' => $fromDay > 0 ? 1 : 0, 'EP_ABSENT' => 0, 'EP_EXCUSE' => 0,
                     'EP_ASA' => 0, 'EP_DAS' => 0, 'EP_ASTREINTE' => 0, 'TSP_ID' => 0,
                 ]);
             }

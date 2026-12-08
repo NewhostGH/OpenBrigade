@@ -175,6 +175,52 @@
         @endif
     </div>
 
+    {{-- Telemetry (legacy push_monitor.php / "Envoyer feedback") --}}
+    @php($last = $telemetry->last())
+    <x-ob-card class="mb-3" :title="__('admin.maintenance.telemetry_section')" icon="chart-line" body-class="p-0">
+        <table class="table table-sm mb-0 align-middle">
+            <tbody>
+                @include('admin.partials.setting-toggle', [
+                    's' => $maintSettings->get('ameliorations'),
+                    'label' => 'admin.maintenance.telemetry_optin',
+                    'hint' => 'admin.maintenance.telemetry_optin_hint',
+                    'default' => '0',
+                    'back' => 'maintenance',
+                ])
+                <tr>
+                    <td class="ps-3" style="width:40%;font-size:var(--font-size-sm);">{{ __('admin.maintenance.telemetry_endpoint') }}</td>
+                    <td class="font-monospace" style="font-size:var(--font-size-sm);">{{ $telemetry->endpoint() ?: __('common.empty_value') }}</td>
+                </tr>
+                <tr>
+                    <td class="ps-3" style="font-size:var(--font-size-sm);">{{ __('admin.maintenance.telemetry_last') }}</td>
+                    <td style="font-size:var(--font-size-sm);">
+                        @if ($last)
+                            {{ \Carbon\Carbon::parse($last['at'])->format('d/m/Y H:i') }}
+                            <span class="ob-badge {{ $last['ok'] ? 'ob-badge-actif' : 'ob-badge-bloqued' }} ms-1">{{ __($last['ok'] ? 'admin.maintenance.telemetry_ok' : 'admin.maintenance.telemetry_ko') }}</span>
+                        @else
+                            {{ __('admin.maintenance.telemetry_never') }}
+                        @endif
+                    </td>
+                </tr>
+                <tr>
+                    <td class="ps-3" style="vertical-align:top;font-size:var(--font-size-sm);">
+                        {{ __('admin.maintenance.telemetry_payload') }}
+                        <div class="text-muted" style="font-size:var(--font-size-xs);">{{ __('admin.maintenance.telemetry_payload_hint') }}</div>
+                    </td>
+                    <td><pre class="mb-0 p-2 rounded" style="font-size:var(--font-size-xs);background:var(--bg-subtle);">{{ json_encode($telemetry->payload(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</pre></td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="p-3 text-end">
+            <form method="POST" action="{{ route('admin.maintenance.telemetry') }}">
+                @csrf
+                <button type="submit" class="btn btn-sm btn-outline-primary" @disabled(! $telemetry->enabled())>
+                    <i class="fas fa-paper-plane me-1"></i>{{ __('admin.maintenance.telemetry_send') }}
+                </button>
+            </form>
+        </div>
+    </x-ob-card>
+
     {{-- Cache / storage --}}
     <x-ob-card class="mb-3" :title="__('admin.maintenance.commands_section')" icon="broom" body-class="p-3">
         <table class="table table-sm mb-0" style="font-size:var(--font-size-sm);">

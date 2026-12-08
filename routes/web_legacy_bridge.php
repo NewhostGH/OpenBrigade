@@ -10,8 +10,8 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'about.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.about');
     Route::match(['GET', 'POST'], 'addons.php', fn () => redirect()->route('admin.plugins'))->middleware('permission:14')->name('legacy_bridge.addons');
     Route::match(['GET', 'POST'], 'addons_save.php', fn () => redirect()->route('admin.features'))->middleware('permission:14')->name('legacy_bridge.addons_save');
-    Route::match(['GET', 'POST'], 'alerte_create.php', [LegacyBridgeController::class, 'show'])->middleware('permission:43')->name('legacy_bridge.alerte_create');
-    Route::match(['GET', 'POST'], 'alerte_send.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.alerte_send');
+    Route::match(['GET', 'POST'], 'alerte_create.php', fn () => redirect()->route('communication.alert'))->middleware('permission:43')->name('legacy_bridge.alerte_create');
+    Route::match(['GET', 'POST'], 'alerte_send.php', fn () => redirect()->route('communication.alert'))->middleware('permission:0')->name('legacy_bridge.alerte_send');
     Route::match(['GET', 'POST'], 'astreinte_edit.php', [LegacyBridgeController::class, 'show'])->middleware('permission:26')->name('legacy_bridge.astreinte_edit');
     Route::match(['GET', 'POST'], 'astreinte_save.php', [LegacyBridgeController::class, 'show'])->middleware('permission:26')->name('legacy_bridge.astreinte_save');
     Route::match(['GET', 'POST'], 'astreintes.php', fn () => redirect()->route('duty.on-call'))->name('legacy_bridge.astreintes');
@@ -221,9 +221,9 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'localize_send.php', [LegacyBridgeController::class, 'show'])->middleware('permission:23')->name('legacy_bridge.localize_send');
     Route::match(['GET', 'POST'], 'lost_password.php', fn () => redirect()->route('password.request'))->name('legacy_bridge.lost_password');
     Route::match(['GET', 'POST'], 'lost_session.php', [LegacyBridgeController::class, 'show'])->name('legacy_bridge.lost_session');
-    Route::match(['GET', 'POST'], 'mail_create.php', [LegacyBridgeController::class, 'show'])->middleware('permission:43')->name('legacy_bridge.mail_create');
-    Route::match(['GET', 'POST'], 'mail_create_input.php', [LegacyBridgeController::class, 'show'])->middleware('permission:43')->name('legacy_bridge.mail_create_input');
-    Route::match(['GET', 'POST'], 'mail_send.php', [LegacyBridgeController::class, 'show'])->middleware('permission:43')->name('legacy_bridge.mail_send');
+    Route::match(['GET', 'POST'], 'mail_create.php', fn () => redirect()->route('communication.compose', ['to' => (string) request('SelectionMail', '')]))->middleware('permission:43')->name('legacy_bridge.mail_create');
+    Route::match(['GET', 'POST'], 'mail_create_input.php', fn () => redirect()->route('communication.compose'))->middleware('permission:43')->name('legacy_bridge.mail_create_input');
+    Route::match(['GET', 'POST'], 'mail_send.php', fn () => redirect()->route('communication.compose'))->middleware('permission:43')->name('legacy_bridge.mail_send');
     Route::match(['GET', 'POST'], 'mailer.php', [LegacyBridgeController::class, 'show'])->middleware('permission:14')->name('legacy_bridge.mailer');
     Route::match(['GET', 'POST'], 'mailto.php', [LegacyBridgeController::class, 'show'])->middleware('permission:0')->name('legacy_bridge.mailto');
     Route::match(['GET', 'POST'], 'map.php', [LegacyBridgeController::class, 'show'])->middleware('permission:76')->name('legacy_bridge.map');
