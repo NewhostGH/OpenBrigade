@@ -114,7 +114,9 @@ A change is not done until the docs match the code.
 7. **User-visible changes** get a `CHANGELOG.md` entry under `Unreleased`.
 8. **Both languages**: a doc change goes into `docs/<path>` and its French twin `docs/fr/<path>`;
    the wiki is published from them at release time (`scripts/wiki.py`, see
-   [versioning.md](../docs/dev/versioning.md)).
+   [versioning.md](../docs/dev/versioning.md)). The same goes for UI text: `lang/fr` and
+   `lang/en`. The Pest lints in `tests/Lint/I18n/` (`composer test`, CI) check the structure; the
+   *Docs & brand review* on each PR checks that both languages say the same thing.
 
 ## Submitting a pull request
 
