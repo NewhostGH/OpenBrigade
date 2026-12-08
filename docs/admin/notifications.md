@@ -21,6 +21,7 @@ goes through the notification engine, except account messages (password reset).
 | `activite.annulation` | Notifier ▸ Envoyer l'annulation (cancelled activity) |
 | `activite.desinscription` / `activite.absence` | A participant is removed / reported absent |
 | `activite.inscription_salarie` / `_renfort_cloture` / `_exterieure` | A registration needs a manager's attention (legacy rules) |
+| `activite.remplacement` | A replacement is requested, accepted, refused, approved or rejected (replaced person, substitute, responsables, permission 21) |
 | `activite.formation_resultats` | Activité ▸ Résultats saved with trainees passed (initial, continuing or MAC training) |
 | `activite.diplomes_a_imprimer` | Same, for an initial training of a printable national competence (permission 48 at national level) |
 | `renfort.demande` | A reinforcement request is sent to a section |
@@ -28,6 +29,8 @@ goes through the notification engine, except account messages (password reset).
 | `activite.statistiques_manquantes` | `reminders:activities`: main activity of a type with statistics, ended 3 days ago, none entered |
 | `activite.devis` | A quote amount is set or changed on Activité ▸ Facturation (accounting notification holders, permission 35) |
 | `garde.tableau_publie` | Garde ▸ Tableau de garde ▸ Publier, with "Prévenir par e-mail" ticked: each person on duty gets their shifts |
+| `chat.message` | A message is posted on Communication ▸ Chat (holders of permission 62) |
+| `information.publiee` | Tableau d'affichage: a news item or instruction is published with "Prévenir par e-mail" (permission 58 in the section and its sub-sections, and the author) |
 | `note.soumise` | A member submits an expense note (validators, permissions 73/74, in the note's section) |
 | `note.statut` | An expense note is validated, rejected, reimbursed or cancelled (its beneficiary) |
 | `note.a_rembourser` | An expense note is fully validated (treasury, permission 75) |

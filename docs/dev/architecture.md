@@ -70,11 +70,29 @@ app/
   | `NotificationEngine`     | HTML notifications (`raise(event, NotificationContext)`): targets, templates with `##tags##`, layout, `ob_mail_queue` + `SendQueuedMail` job |
   | `DutyRosterService`       | Duty roster (tableau de garde): monthly GAR activities per duty type, shifts, required competences, rotation, publish/hide/delete |
   | `DutyAutoFillService`     | "Remplir" a duty roster: competence slots, availability per half-day, legacy select_pid scoring |
+  | `ActivityStatisticsService` | Activity statistics: fields per activity type (`type_bilan`, numbered, last one deletable), values per main activity (`bilan_evenement`), rights (15, chief, AH participants) |
+  | `EventConsumableService`  | Consumables used on an activity (`evenement_consommable`): from a stock (decrement, capped, returned on removal) or by type alone, reinforcement lines included |
+  | `PersonalDataService`     | GDPR: member data export (JSON), anonymisation of former members, retention purge of members and victim identities (`gdpr:purge`, config 174-175), see [../admin/gdpr.md](../admin/gdpr.md) |
+  | `VictimService`           | Victims (`victime`, numbered per activity, initials unless `store_confidential_data`), interventions (`evenement_log` I + `intervention_equipe`), reception centres (`centre_accueil_victime`), PSE/PSSP assessment from `bilan_victime_*`, statistics raised from `type_bilan.VICTIME_DETAIL` (never lowered) |
+  | `SitacService`            | SITAC board of an activity (`geolocalisation` TYPE F flags, 1-4 traces, Q teams + `evenement_equipe.IS_ID` status, I interventions, C victim centres; E = activity position, zoom only), view 76, edit 15/chiefs, types flagged `TE_MAP` |
+  | `DpsSizingService`        | DPS sizing (RNMSC-DPS grid, port of CalcRIS): RIS, DPS type, first-aiders, sectors/posts/teams/pairs, saved in `evenement_facturation` (dim*) and `evenement.E_NB_DPS`; types flagged `TE_DPS` |
+  | `ChatService`             | Communication ▸ Chat (`chat`, one room, permission 51): polling, last 200 kept, presence in the cache, unread counter (`ob_chat_read`), `chat.message` e-mail (62), delete with 14 |
+  | `AttachmentService`       | Files attached to members (2), vehicles (17), equipment (70), activities (15/47/chief): `document` rows, security levels (`document_security`), `storage/app/private/attachments/{kind}/{id}`, eBrigade `user-data/files_*` read as fallback |
+  | `MessageBoardService`     | Tableau d'affichage (`message`): news (16) and instructions (8) per section, duration, type, attachment (`storage/app/messages/{id}`), HTML text through `EmailHtmlSanitizer`, `information.publiee` e-mail |
+  | `DutyStaffingService`     | "Composer la garde" grid of a GAR activity: members of the organising tree with availability and absences per shift, registration sync (permission 6 or chief) |
+  | `QualificationService`    | Who may edit a competence (`poste.F_ID` in the member's section, or self when `PS_USER_MODIFIABLE`) and the bulk entry of one competence for many members |
   | `VehicleSeatService`      | Crew seats per shift (`evenement_piquets_feu`): roles per vehicle type, one seat per person, automatic seating |
   | `EventBillingService`     | Activity billing (`evenement_facturation*`): quote, invoice, reminder, payment, lines with optional VAT, numbering, stage |
   | `BillingReportService`    | Statistiques ▸ Reporting ▸ Facturation: the legacy export-sql.php billing reports (typed columns, money totals) |
   | `AttestationService`      | Training and fiscal attestations as page texts for `ob-pdf-attestation.js` (letterhead, section signature) |
   | `ExpenseNoteService`      | Expense notes (`note_de_frais*`): lines, numbering, workflow CRE→ATTV→VAL/VAL1→VAL2→REMB, rejection, receipts, engine notifications, report filters and export columns, PDF data for `ob-pdf-expense.js` |
+  | `PostalCodeService`       | Postal codes (`ob_postal_code`): GeoNames import per country, suggestions for the address fields |
+  | `GeocodingService`        | Nominatim geocoding of activities, sections and members (`geolocalisation`), queued `GeocodeAddress` job, 1 request/s, `geo:geocode` |
+  | `EquipmentService`        | Equipment add / edit / delete: lots and their contents, vehicle placement, position stamp, rights (70, 24, 19) |
+  | `ReplacementService`      | Replacements: request / accept / refuse / approve / reject, candidates, swap on approval (participation, crew seats), notification |
+  | `OnCallService`           | On-call periods (`astreinte`) add / edit / delete, role from the section roles (`ob_group`), permission 26 |
+  | `CompanyService`          | Clients add / edit / delete and responsables (`company_role`), rights 29 / 45 / 19+37, Particulier (C_ID 0) protected |
+  | `ConsumableService`       | Consumable stocks add / edit / delete (71), best-before for expiring types, activity movements kept |
   | `ReportBuilderService`    | Statistiques ▸ Reporting: validates and runs report definitions over `App\Support\Reports\ReportCatalogue` (subjects: base query, whitelisted column expressions, filters, section and date columns), saved reports `ob_report`. New report data: add a subject or a column there |
   | `DiplomaService`          | Diplomas: layout per competence and level (`diplome_param`), background image, print modes, page texts for `ob-pdf-diploma.js` |
   | `TrainingResultService`   | Training results: trainees, passed / diploma number / validity, `personnel_formation` + `qualification`, hierarchy prolongation, notifications |

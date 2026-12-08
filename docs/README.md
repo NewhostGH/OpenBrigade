@@ -27,6 +27,8 @@ short rules and doc-maintenance checklist, which points here for details.
 | [sms.md](admin/sms.md)                                   | Provider-agnostic SMS layer, SMSGateway.me setup, adding a provider            |
 | [notifications.md](admin/notifications.md)               | E-mail notifications: templates and tags, recipients, layout, mail queue      |
 | [document-templates.md](admin/document-templates.md)     | Activity conventions (templates, tags, PDF) and diplomas (layout, printing)   |
+| [geolocation.md](admin/geolocation.md)                   | Maps, Nominatim geocoding, `geo:geocode`, postal code import                   |
+| [gdpr.md](admin/gdpr.md)                                 | Processing register, data export, anonymisation, retention purge (`gdpr:purge`) |
 | [observability.md](admin/observability.md)               | Structured logging, error tracking, `/health` endpoint, performance monitoring |
 | [passwords.md](admin/passwords.md)                       | Admin password-reset procedures (shell-side, until self-service is wired)      |
 | [api.md](admin/api.md)                                   | Import/export webservices (`/api/v1`): tokens, endpoints, errors, inventory    |

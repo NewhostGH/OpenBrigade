@@ -133,7 +133,7 @@ if ($isEdit) {
                 </div>
                 <div class="col-md-2">
                     <label class="form-label form-label-sm" for="S_ZIP_CODE">{{ __('organization.field_zip_code') }}</label>
-                    <input type="text" id="S_ZIP_CODE" name="S_ZIP_CODE" maxlength="6"
+                    <input type="text" id="S_ZIP_CODE" name="S_ZIP_CODE" data-postal-code data-postal-city="#S_CITY" autocomplete="off" maxlength="6"
                            class="form-control form-control-sm" value="{{ $val('S_ZIP_CODE') }}">
                 </div>
                 <div class="col-md-4">
@@ -180,3 +180,7 @@ if ($isEdit) {
 </div>
 
 @endsection
+
+@push('scripts')
+@vite('resources/js/ob-postal-code.js')
+@endpush

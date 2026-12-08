@@ -13,7 +13,7 @@
                     <i class="far fa-circle" style="color:{{ $msg->TM_COLOR ?? '#666' }}"></i>
                     {{ $msg->M_OBJET }}
                 </div>
-                <div class="ob-dash-info-body">{!! nl2br(e($msg->M_TEXTE)) !!}</div>
+                <div class="ob-dash-info-body">{!! \App\Support\Notifications\EmailHtmlSanitizer::clean($msg->M_TEXTE) !!}</div>
             </div>
         </div>
     @endforeach
@@ -35,7 +35,7 @@
                     <i class="far fa-circle" style="color:{{ $msg->TM_COLOR ?? '#666' }}"></i>
                     {{ $msg->M_OBJET }}
                 </div>
-                <div class="ob-dash-info-body">{!! nl2br(e($msg->M_TEXTE)) !!}</div>
+                <div class="ob-dash-info-body">{!! \App\Support\Notifications\EmailHtmlSanitizer::clean($msg->M_TEXTE) !!}</div>
             </div>
         </div>
     @endforeach

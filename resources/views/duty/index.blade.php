@@ -46,8 +46,7 @@
 
         <div class="ms-auto d-flex gap-2">
             @if(auth()->user()->hasPermission(26))
-                {{-- TODO: Migrate code --}}
-                <a href="{{ url('/legacy/astreinte_edit.php') }}" class="btn btn-sm btn-primary">
+                <a href="{{ route('duty.on-call.create') }}" class="btn btn-sm btn-primary">
                     <i class="fas fa-plus me-1"></i> {{ __('duty.new_on_call') }}
                 </a>
             @endif

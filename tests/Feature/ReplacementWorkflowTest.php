@@ -1,0 +1,153 @@
+<?php
+
+use App\Models\User;
+use App\Services\EventNotificationService;
+use App\Services\NotificationEngine;
+use App\Services\ReplacementService;
+use App\Services\SectionScopeService;
+use App\Support\Notifications\NotificationContext;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Mockery\MockInterface;
+
+/*
+ * Replacements (#120, legacy remplacement_edit.php, replace_personnel, replace_notify).
+ */
+
+beforeEach(function () {
+    Schema::create('remplacement', function ($t): void {
+        $t->increments('R_ID');
+        foreach (['E_CODE', 'EH_ID', 'REPLACED', 'SUBSTITUTE', 'REQUEST_BY', 'ACCEPT_BY', 'APPROVED_BY', 'REJECT_BY'] as $c) {
+            $t->integer($c)->nullable();
+        }
+        foreach (['ACCEPTED', 'APPROVED', 'REJECTED'] as $c) {
+            $t->integer($c)->default(0);
+        }
+        foreach (['REQUEST_DATE', 'ACCEPT_DATE', 'APPROVED_DATE', 'REJECT_DATE'] as $c) {
+            $t->dateTime($c)->nullable();
+        }
+    });
+    Schema::create('evenement', fn ($t) => [$t->integer('E_CODE'), $t->integer('S_ID'), $t->integer('E_PARENT')->default(0), $t->string('E_LIBELLE')->default('Garde'), $t->integer('E_CANCELED')->default(0)]);
+    Schema::create('evenement_horaire', fn ($t) => [$t->integer('E_CODE'), $t->integer('EH_ID'), $t->date('EH_DATE_DEBUT'), $t->string('EH_DEBUT')->nullable(), $t->string('EH_FIN')->nullable(), $t->string('EH_DESCRIPTION')->nullable()]);
+    Schema::create('evenement_participation', function ($t): void {
+        foreach (['E_CODE', 'EH_ID', 'P_ID', 'TP_ID', 'EP_BY'] as $c) {
+            $t->integer($c)->nullable();
+        }
+        $t->integer('EP_ABSENT')->default(0);
+        $t->integer('EP_EXCUSE')->default(0);
+        $t->string('EP_COMMENT')->nullable();
+        $t->date('EP_DATE_DEBUT')->nullable();
+        $t->date('EP_DATE_FIN')->nullable();
+        $t->string('EP_DEBUT')->nullable();
+        $t->string('EP_FIN')->nullable();
+        $t->float('EP_DUREE')->nullable();
+        $t->dateTime('EP_DATE')->nullable();
+    });
+    Schema::create('evenement_piquets_feu', fn ($t) => [$t->integer('E_CODE'), $t->integer('EH_ID'), $t->integer('V_ID'), $t->integer('ROLE_ID'), $t->integer('P_ID')->nullable()]);
+    Schema::create('pompier', fn ($t) => [$t->integer('P_ID'), $t->string('P_NOM'), $t->string('P_PRENOM'), $t->integer('P_SECTION')->default(10), $t->integer('P_OLD_MEMBER')->default(0), $t->string('P_STATUT')->default('BEN')]);
+
+    DB::table('evenement')->insert(['E_CODE' => 1, 'S_ID' => 10]);
+    DB::table('evenement_horaire')->insert([['E_CODE' => 1, 'EH_ID' => 1, 'EH_DATE_DEBUT' => '2026-11-20'], ['E_CODE' => 1, 'EH_ID' => 2, 'EH_DATE_DEBUT' => '2026-11-20']]);
+    DB::table('pompier')->insert([
+        ['P_ID' => 1, 'P_NOM' => 'Chef', 'P_PRENOM' => 'Ana', 'P_SECTION' => 10, 'P_OLD_MEMBER' => 0, 'P_STATUT' => 'BEN'],
+        ['P_ID' => 2, 'P_NOM' => 'Absent', 'P_PRENOM' => 'Léo', 'P_SECTION' => 10, 'P_OLD_MEMBER' => 0, 'P_STATUT' => 'BEN'],
+        ['P_ID' => 3, 'P_NOM' => 'Libre', 'P_PRENOM' => 'Zoé', 'P_SECTION' => 10, 'P_OLD_MEMBER' => 0, 'P_STATUT' => 'BEN'],
+        ['P_ID' => 4, 'P_NOM' => 'Occupé', 'P_PRENOM' => 'Max', 'P_SECTION' => 10, 'P_OLD_MEMBER' => 0, 'P_STATUT' => 'BEN'],
+        ['P_ID' => 5, 'P_NOM' => 'Ailleurs', 'P_PRENOM' => 'Eva', 'P_SECTION' => 20, 'P_OLD_MEMBER' => 0, 'P_STATUT' => 'BEN'],
+    ]);
+    foreach ([1, 2] as $eh) {
+        DB::table('evenement_participation')->insert(['E_CODE' => 1, 'EH_ID' => $eh, 'P_ID' => 2, 'TP_ID' => 7, 'EP_DUREE' => 12]);
+    }
+    DB::table('evenement_participation')->insert(['E_CODE' => 1, 'EH_ID' => 2, 'P_ID' => 4, 'TP_ID' => 0, 'EP_DUREE' => 12]);
+    DB::table('evenement_piquets_feu')->insert(['E_CODE' => 1, 'EH_ID' => 2, 'V_ID' => 9, 'ROLE_ID' => 1, 'P_ID' => 2]);
+
+    $scope = Mockery::mock(SectionScopeService::class);
+    $scope->shouldReceive('descendantIds')->andReturnUsing(fn (int $id) => [$id]);
+    app()->instance(SectionScopeService::class, $scope);
+    $context = Mockery::mock(EventNotificationService::class);
+    $context->shouldReceive('context')->andReturnUsing(fn () => new NotificationContext(null, 'evenement', 1));
+    app()->instance(EventNotificationService::class, $context);
+});
+
+afterEach(function () {
+    foreach (['remplacement', 'evenement', 'evenement_horaire', 'evenement_participation', 'evenement_piquets_feu', 'pompier'] as $table) {
+        Schema::dropIfExists($table);
+    }
+});
+
+/** @param  list<int>  $perms */
+function replUser(int $pid, array $perms = []): User
+{
+    /** @var User&MockInterface $user */
+    $user = Mockery::mock(User::class)->makePartial();
+    $user->forceFill(['P_ID' => $pid]);
+    $user->shouldReceive('hasPermissionInSection')->andReturnUsing(fn (int $fid) => in_array($fid, $perms, true));
+
+    return $user;
+}
+
+function replEvents(): ArrayObject
+{
+    /** @var ArrayObject<int, string> $raised */
+    $raised = new ArrayObject([]);
+    $engine = Mockery::mock(NotificationEngine::class);
+    $engine->shouldReceive('raise')->andReturnUsing(function (string $e, NotificationContext $c) use ($raised) {
+        $raised[] = $e;
+
+        return 1;
+    });
+    app()->instance(NotificationEngine::class, $engine);
+
+    return $raised;
+}
+
+test('candidates are free members of the organising section, not the replaced person', function () {
+    $service = app(ReplacementService::class);
+    $event = $service->event(1);
+
+    expect($service->candidates($event, 0, 2)->pluck('P_ID')->all())->toBe([1, 3])       // 4 is busy, 5 in another section
+        ->and($service->candidates($event, 1, 2)->pluck('P_ID')->sort()->values()->all())->toBe([1, 3, 4]); // 4 is free on part 1
+});
+
+test('request, acceptance and approval swap the people on the activity and its crew seats', function () {
+    $raised = replEvents();
+    $service = app(ReplacementService::class);
+    $event = $service->event(1);
+    $id = $service->create($event, 2, 3, 0, replUser(2));
+    $r = $service->replacement($id);
+
+    expect($service->actions(replUser(2), $r, $event))->toBe(['update'])
+        ->and($service->actions(replUser(3), $r, $event))->toBe(['accept', 'refuse'])
+        ->and($service->actions(replUser(1, [15]), $r, $event))->toBe(['update', 'approve', 'reject']);
+
+    $service->accept($r, replUser(3));
+    expect($service->status($service->replacement($id)))->toBe('accepted');
+
+    $service->approve($service->replacement($id), replUser(1, [15]));
+    expect($service->status($service->replacement($id)))->toBe('approved')
+        ->and(DB::table('evenement_participation')->where('P_ID', 2)->pluck('EP_ABSENT')->unique()->all())->toBe([1])
+        ->and(DB::table('evenement_participation')->where('P_ID', 3)->count())->toBe(2)
+        ->and(DB::table('evenement_participation')->where('P_ID', 3)->value('TP_ID'))->toBe(7)
+        ->and(DB::table('evenement_piquets_feu')->value('P_ID'))->toBe(3)
+        ->and($raised->getArrayCopy())->toBe(['activite.remplacement', 'activite.remplacement', 'activite.remplacement'])
+        ->and($service->actions(replUser(3), $service->replacement($id), $event))->toBe([]);
+});
+
+test('a substitute who refuses is cleared; changing the substitute cancels an acceptance; one part only', function () {
+    replEvents();
+    $service = app(ReplacementService::class);
+    $event = $service->event(1);
+    $id = $service->create($event, 2, 3, 1, replUser(2));
+
+    $service->accept($service->replacement($id), replUser(3));
+    $service->update($service->replacement($id), 1, 1, replUser(2));
+    expect((int) $service->replacement($id)->ACCEPTED)->toBe(0);
+
+    $service->refuse($service->replacement($id), replUser(1));
+    expect((int) $service->replacement($id)->SUBSTITUTE)->toBe(0);
+
+    $service->update($service->replacement($id), 3, 1, replUser(2));
+    $service->approve($service->replacement($id), replUser(1, [15]));
+    expect(DB::table('evenement_participation')->where(['P_ID' => 2, 'EH_ID' => 2])->value('EP_ABSENT'))->toBe(0)   // part 2 untouched
+        ->and(DB::table('evenement_participation')->where(['P_ID' => 3])->pluck('EH_ID')->all())->toBe([1]);
+});

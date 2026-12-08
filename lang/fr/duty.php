@@ -13,6 +13,14 @@ return [
     'title_schedule' => 'Garde de la semaine',
     'title_today' => 'Garde du jour',
     'title_on_call' => 'Garde du mois',
+    'staffing_title' => 'Composer la garde',
+    'staffing_help' => 'Cochez les créneaux de chaque membre puis enregistrez. Les membres déjà inscrits puis les disponibles apparaissent en premier.',
+    'staffing_available' => 'Disponible',
+    'staffing_absent' => 'Absent',
+    'staffing_member' => 'Membre',
+    'staffing_section' => 'Section',
+    'staffing_empty' => 'Aucun membre actif ou aucun créneau pour cette garde.',
+    'staffing_saved' => 'Garde enregistrée : :added inscription(s) ajoutée(s), :removed retirée(s).',
     'title_types' => 'Types de garde',
 
     // Period switcher (day / week / month: all read the same astreinte data)
@@ -164,4 +172,20 @@ return [
     'roster_fill_confirm' => 'Compléter automatiquement les places libres de ce mois avec les membres disponibles ? Les inscriptions existantes sont conservées.',
     'roster_filled' => '{0} Aucune personne inscrite.|{1} 1 personne inscrite.|[2,*] :count personnes inscrites.',
     'roster_fill_missing' => '{1} 1 place reste vide faute de disponibles.|[2,*] :count places restent vides faute de disponibles.',
+
+    // On-call add / edit (#120)
+    'on_call_edit' => 'Modifier l\'astreinte',
+    'on_call_saved' => 'Astreinte enregistrée.',
+    'on_call_deleted' => 'Astreinte supprimée.',
+    'on_call_delete' => 'Supprimer',
+    'on_call_delete_confirm' => 'Supprimer cette astreinte ?',
+    'on_call_role' => 'Astreinte pour',
+    'on_call_section' => 'Au niveau de',
+    'on_call_person' => 'Personne',
+    'on_call_start' => 'Début',
+    'on_call_end' => 'Fin',
+    'on_call_no_role' => 'Aucun rôle de section : créez-en dans Organisation ▸ Organigramme.',
+    'on_call_role_required' => 'Le type d\'astreinte doit être renseigné.',
+    'on_call_person_required' => 'La personne d\'astreinte doit être renseignée.',
+    'on_call_end_after' => 'La fin doit être après le début.',
 ];

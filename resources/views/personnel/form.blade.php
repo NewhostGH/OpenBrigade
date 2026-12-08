@@ -311,7 +311,7 @@
 
                             <div class="col-md-2">
                                 <label class="form-label form-label-sm" for="P_ZIP_CODE">{{ __('personnel.label_code_postal') }}</label>
-                                <input id="P_ZIP_CODE" name="P_ZIP_CODE" type="text"
+                                <input id="P_ZIP_CODE" name="P_ZIP_CODE" data-postal-code data-postal-city="#P_CITY" autocomplete="off" type="text"
                                        class="form-control form-control-sm @error('P_ZIP_CODE') is-invalid @enderror"
                                        value="{{ $val('P_ZIP_CODE') }}">
                                 @error('P_ZIP_CODE')<div class="invalid-feedback">{{ $message }}</div>@enderror
@@ -749,6 +749,7 @@
 @endsection
 
 @push('scripts')
+@vite('resources/js/ob-postal-code.js')
 <script>window.PERS_FORM_GRADE_URL = '{{ route('personnel.grade-image', ['grade' => 'PLACEHOLDER']) }}';</script>
 @vite('resources/js/ob-personnel-form.js')
 @endpush

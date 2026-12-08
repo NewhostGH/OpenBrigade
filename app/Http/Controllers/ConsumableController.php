@@ -3,19 +3,96 @@
 namespace App\Http\Controllers;
 
 use App\Models\Section;
+use App\Services\ConsumableService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
 use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use stdClass;
 
 class ConsumableController extends Controller
 {
     public function __construct(
         private readonly SectionScopeService $sectionScope,
+        private readonly ConsumableService $consumables,
     ) {}
+
+    // ── Add / edit / delete (#120, legacy upd_consommable.php) ──────────────
+
+    public function create(Request $request): View
+    {
+        $sections = $this->consumables->sections($request->user());
+        abort_if($sections->isEmpty(), 403);
+
+        return view('consumable.form', ['stock' => null, 'editable' => true, 'sections' => $sections, 'movements' => 0,
+            'defaultSection' => $this->sectionScope->defaultSectionId()] + $this->consumables->lookups());
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $id = $this->consumables->save(null, $this->validated($request));
+
+        return redirect()->route('consumable.edit', $id)->with('success', __('consumable.saved'));
+    }
+
+    public function edit(Request $request, int $id): View
+    {
+        $stock = $this->find($request, $id);
+        $editable = $this->consumables->canEdit($request->user(), $stock);
+
+        return view('consumable.form', [
+            'stock' => $stock, 'editable' => $editable, 'movements' => $this->consumables->movements($id), 'defaultSection' => null,
+            'sections' => $editable ? $this->consumables->sections($request->user()) : Section::where('S_ID', $stock->S_ID)->get(['S_ID', 'S_CODE', 'S_DESCRIPTION']),
+        ] + $this->consumables->lookups());
+    }
+
+    public function update(Request $request, int $id): RedirectResponse
+    {
+        $stock = $this->find($request, $id);
+        abort_unless($this->consumables->canEdit($request->user(), $stock), 403);
+        $this->consumables->save($stock, $this->validated($request));
+
+        return redirect()->route('consumable.edit', $id)->with('success', __('consumable.saved'));
+    }
+
+    public function destroy(Request $request, int $id): RedirectResponse
+    {
+        $stock = $this->find($request, $id);
+        abort_unless($this->consumables->canEdit($request->user(), $stock), 403);
+        $this->consumables->delete($stock);
+
+        return redirect()->route('consumable.index')->with('success', __('consumable.deleted'));
+    }
+
+    private function find(Request $request, int $id): stdClass
+    {
+        $stock = $this->consumables->stock($id);
+        abort_if($stock === null, 404);
+        abort_unless($this->consumables->canView($request->user(), $stock), 403);
+
+        return $stock;
+    }
+
+    /** @return array<string, mixed> */
+    private function validated(Request $request): array
+    {
+        return $request->validate([
+            'TC_ID' => ['required', 'integer', Rule::exists('type_consommable', 'TC_ID')],
+            'S_ID' => ['required', 'integer', Rule::in($this->consumables->sections($request->user())->pluck('S_ID')->all())],
+            'C_NOMBRE' => ['required', 'integer', 'min:0', 'max:9999999'],
+            'C_MINIMUM' => ['nullable', 'integer', 'min:0', 'max:9999999'],
+            'C_DESCRIPTION' => ['nullable', 'string', 'max:25'],
+            'C_DATE_ACHAT' => ['nullable', 'date'],
+            'C_DATE_PEREMPTION' => ['nullable', 'date'],
+            'C_LIEU_STOCKAGE' => ['nullable', 'string', 'max:25'],
+            'MA_PARENT' => ['nullable', 'integer', Rule::exists('materiel', 'MA_ID')],
+        ]);
+    }
 
     public function index(Request $request): View
     {
@@ -50,7 +127,7 @@ class ConsumableController extends Controller
             ->select(
                 'c.C_ID', 'c.C_DESCRIPTION', 'c.C_NOMBRE',
                 'c.C_MINIMUM', 'c.C_DATE_PEREMPTION', 'c.C_LIEU_STOCKAGE',
-                'tc.TC_LIBELLE',
+                'tc.TC_DESCRIPTION as TC_LIBELLE',
                 DB::raw("CASE
                     WHEN c.C_DATE_PEREMPTION IS NOT NULL AND c.C_DATE_PEREMPTION < '{$today}' THEN 'expired'
                     WHEN c.C_DATE_PEREMPTION IS NOT NULL AND c.C_DATE_PEREMPTION <= DATE_ADD('{$today}', INTERVAL 90 DAY) THEN 'expiring'
@@ -58,13 +135,13 @@ class ConsumableController extends Controller
                     ELSE 'ok'
                 END as alert_level")
             )
-            ->orderBy('tc.TC_LIBELLE')
+            ->orderBy('tc.TC_DESCRIPTION')
             ->orderBy('c.C_DESCRIPTION');
 
         if ($search !== '') {
             $query->where(function ($q) use ($search): void {
                 $q->where('c.C_DESCRIPTION', 'like', "%{$search}%")
-                    ->orWhere('tc.TC_LIBELLE', 'like', "%{$search}%");
+                    ->orWhere('tc.TC_DESCRIPTION', 'like', "%{$search}%");
             });
         }
 

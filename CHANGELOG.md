@@ -19,6 +19,47 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- Administration ▸ Maintenance: apply pending migrations after an update from the browser, with
+  a backup first, and see when the code version differs from the installed one.
+- Personal data (GDPR): download all your data from Mon compte ▸ Charte; export a member's data
+  or anonymise a former member from their page; set retention periods for former members and
+  victim identities (Configuration ▸ Technique), applied by a monthly purge. Opening another
+  member's record is logged. See docs/admin/gdpr.md.
+- Victimes: on activities with a main courante, record interventions (engaged teams, times,
+  address, report), victim reception centres and victims (state, care, transport, destination,
+  regulation), with the detailed PSE and PSSP assessments and attached documents. A victim can be
+  identified by scanning a code. The list filters by place, victims in progress and victims to
+  regulate, and the activity statistics count victims automatically.
+- SITAC: a situation map for activities of a type marked "SITAC" (Paramétrage ▸ Types
+  d'activité). Place flags with a text, draw four coloured traces, place the teams and change
+  their status, place interventions and victim reception centres. The map refreshes every
+  30 seconds; it uses OpenStreetMap.
+- Dimensionnement DPS: on activities of a type marked "Dimensionnement DPS" (Paramétrage ▸ Types
+  d'activité), fill in the national risk grid (public, activity, site, response time, actors) to
+  get the type of first-aid post, the number of first-aiders, a split into sectors, posts, teams
+  and pairs, and the minimum staff of the activity.
+- Communication ▸ Chat is now part of OpenBrigade: messages appear without reloading, the
+  members on the chat are listed, and a counter in the top bar shows unread messages.
+- Documents attachés: attach files to a member, a vehicle, an equipment or an activity, choose
+  who can open each one (access level), change it or delete the file. Files already attached
+  in eBrigade are listed and open from their old folders.
+- Tableau d'affichage: write, edit and delete news and duty instructions for a section (and
+  its sub-sections), with a display duration, a type, an attachment and an optional e-mail to
+  the members concerned. Writers can also show the expired messages.
+- Activity statistics: Paramétrage ▸ Types d'activité ▸ Statistiques defines the figures of each
+  type (people helped, evacuations…), the activity page records them, and they appear in the
+  annual report and in Reporting (new "Statistiques des activités" subject).
+- Activity consumables: a Consommables section on the activity page takes items from a stock
+  (or records a type alone), adjusts the stock when the quantity changes and puts it back when a
+  line is removed. Reporting gains a "Consommables utilisés" subject.
+- Quick member search in the top bar (name, first name or code), and a native "À propos" page
+  (version, licence, credits, links to the documentation and issues).
+- Qualifications ▸ Saisie par compétence: grant, change or remove one competence for many
+  members at once.
+- Composer la garde: on a duty activity, a grid of the members with their availability and
+  absences per shift, to register or unregister them in one go.
+- Absences: XLS and CSV export of the list.
+- Old eBrigade links (bookmarks, e-mails) now open the matching OpenBrigade page.
 - Mes préférences, now in two tabs:
   - Général: choose a favorite section, selected automatically at each login, and the order of
     sections in drop-down lists (hierarchical or alphabetical). The time zone is shown.
@@ -26,6 +67,30 @@ _Changes landing after 6.0.0 are listed here._
 
   The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
   the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
+- Géolocalisation: a map of the activities in progress (by date, section and type) next to the
+  members map, a small map on each activity's page, and geocoding of activity, section and
+  member addresses with OpenStreetMap Nominatim instead of Google. Geocoding is off until an
+  administrator enables it (Administration ▸ Configuration ▸ Localisation); `php artisan
+  geo:geocode` places existing data. Members appear at their home address or their last shared
+  position.
+- Postal codes: the postcode and city fields of members, sections and clients suggest matching
+  places, for any country whose list was imported, at setup or with `php artisan
+  postal-codes:import FR`.
+- Remplacements: ask to be replaced on an activity (all of it or one part), from the
+  Remplacements page or the activity's "Remplacement" button, with a proposed substitute among the
+  free members of the section; the substitute accepts or declines, the activity's manager approves
+  or rejects. Approval swaps them on the activity (absence excused, places and crew seats taken
+  over). Each step is e-mailed (Administration ▸ Notifications). Requests without a substitute yet,
+  or for a whole activity, now show in the list.
+- Garde ▸ Astreintes: add, edit and delete an on-call period (role, section, person, start and
+  end), replacing eBrigade's form. The role is one of the section roles of the organisation.
+- Clients: add, edit and delete in OpenBrigade, with the client's responsables (referring
+  doctor, training and operations contacts) and secondary establishments, replacing eBrigade's
+  forms. A member with permission 45 can update the client they belong to.
+- Matériel and Consommables: add, edit and delete in OpenBrigade (from the list, a row, or the
+  quick-add menu), replacing eBrigade's forms. Equipment keeps eBrigade's rules: lots that hold
+  other items and consumables (with their contents on the lot's page), placement in a vehicle,
+  assignment to a member, clothing sizes, and who reformed or sold an item and when.
 - Statistiques ▸ Reporting, replacing eBrigade's list of fixed reports with a report builder:
   choose a subject (members, participations, activities, competences, training, vehicles,
   equipment, clients, sections), the columns and the filters (section and sub-sections, period,
@@ -210,12 +275,19 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Fixed
 
+- Main courante: titles longer than 50 characters and the "sur les lieux" time could not be
+  saved.
+- Tableau d'affichage: messages with no end date (0 days) were hidden after their first day,
+  and the formatting of eBrigade messages showed as raw tags on the dashboard.
+- Géolocalisation: any member could change another member's GPS position; it is now limited to
+  the member and to those who may edit them. Map pop-ups no longer interpret names as HTML.
 - Links that still opened eBrigade pages now open OpenBrigade's: the dashboard widgets Main
   courante, À propos, Congés à valider, Horaires à valider (the right person and week) and
   Activités impayées. The "Ma section" entry of the avatar menu is removed. Dead links are removed: Ajouter on
   Matériel and Consommables (and in the quick-add menu) and Activités ▸ Géolocalisation; they
   come back with their native screens.
-- Matériel: the list and its exports failed with a database error (unknown equipment type column).
+- Matériel and Consommables: the lists and their exports failed with a database error (unknown
+  type column).
 - Fiche personnel ▸ Carte adhérent (PDF) failed to download; it works again, and a member's card
   can only be printed by that member or for the sections you see.
 - Télémétrie: the anonymous ping always reported 0 members; it now counts active internal members.
@@ -241,6 +313,11 @@ _Changes landing after 6.0.0 are listed here._
   instead of keeping the previous release's Composer packages.
 - `.env.example.prod` ships `APP_DEBUG=false` and `LOG_LEVEL=info` (it had debug on, which
   `ob:release:verify` rejects in production).
+
+### Security
+
+- A member's competences can only be added, changed or removed with the competence's own
+  permission in the member's section (or by the member when the competence allows it).
 
 ## [6.0.0]
 

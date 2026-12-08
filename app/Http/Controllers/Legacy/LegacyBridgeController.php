@@ -60,6 +60,28 @@ class LegacyBridgeController extends Controller
         return response()->file($assetFullPath, $headers);
     }
 
+    /**
+     * Redirect a legacy page to its native route (#126). The id is taken from
+     * the first legacy parameter present in $keys (query or form); without
+     * one, $fallback (a route without parameters) is used, or $route itself
+     * when it takes none.
+     *
+     * @param  list<string>  $keys
+     */
+    public static function to(string $route, array $keys = [], ?string $fallback = null): \Closure
+    {
+        return function (Request $request) use ($route, $keys, $fallback) {
+            foreach ($keys as $key) {
+                $value = $request->input($key);
+                if (is_scalar($value) && (int) $value > 0) {
+                    return redirect()->route($route, (int) $value);
+                }
+            }
+
+            return redirect()->route($keys === [] ? $route : ($fallback ?? $route));
+        };
+    }
+
     public function show(Request $request): Response
     {
         $legacyFile = basename((string) $request->path());

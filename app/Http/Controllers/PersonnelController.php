@@ -30,16 +30,19 @@ use App\Models\Section;
 use App\Models\User;
 use App\Rules\Iban;
 use App\Rules\Phone;
+use App\Services\AttachmentService;
 use App\Services\AttestationService;
 use App\Services\CompetenceHierarchyService;
 use App\Services\CustomFieldService;
 use App\Services\DiplomaService;
 use App\Services\FeatureService;
+use App\Services\GeocodingService;
 use App\Services\NotificationSubscriptionService;
 use App\Services\PermissionResolver;
 use App\Services\PersonnelExportService;
 use App\Services\PreferenceService;
 use App\Services\QrCodeService;
+use App\Services\QualificationService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
 use App\Services\UploadSecurityService;
@@ -416,7 +419,7 @@ class PersonnelController extends Controller
         $items = $this->buildQualificationsQuery($request)->paginate(50)->withQueryString();
 
         return view('personnel.qualifications', compact('items', 'filter')
-            + ['columns' => $this->qualificationsColumns()]);
+            + ['columns' => $this->qualificationsColumns(), 'canBulk' => app(QualificationService::class)->editablePostes($request->user())->isNotEmpty()]);
     }
 
     /**
@@ -555,9 +558,17 @@ class PersonnelController extends Controller
             ->limit(50)
             ->get();
 
+        // GDPR (#7): who opened another member's record.
+        if ((int) auth()->id() !== (int) $personnel->P_ID) {
+            Audit::activity('personnel.viewed', ['person' => (int) $personnel->P_ID, 'by' => (int) auth()->id()]);
+        }
+        $qualificationService = app(QualificationService::class);
         $postes = Position::query()
             ->orderBy('TYPE')
-            ->get(['PS_ID', 'TYPE', 'DESCRIPTION', 'PS_EXPIRABLE', 'PS_DIPLOMA', 'PS_RECYCLE']);
+            ->get(['PS_ID', 'TYPE', 'DESCRIPTION', 'PS_EXPIRABLE', 'PS_DIPLOMA', 'PS_RECYCLE', 'F_ID', 'PS_USER_MODIFIABLE']);
+        // Competences the viewer may grant to this member (poste.F_ID in their section).
+        $editableCompetences = $postes->filter(fn ($p) => $qualificationService->canEdit(auth()->user(), (object) $p->getAttributes(), (int) $personnel->P_ID, (int) $personnel->P_SECTION))
+            ->pluck('PS_ID')->map(fn ($id) => (int) $id)->all();
 
         $formations = DB::table('personnel_formation as pf')
             ->join('type_formation as tf', 'tf.TF_CODE', '=', 'pf.TF_CODE')
@@ -651,6 +662,9 @@ class PersonnelController extends Controller
             'company' => $company,
             'participation' => $participation,
             'postes' => $postes,
+            'editableCompetences' => $editableCompetences,
+            'attachments' => app(AttachmentService::class)->canSeeRecord(auth()->user(), 'personnel', (int) $personnel->P_ID)
+                ? app(AttachmentService::class)->panel(auth()->user(), 'personnel', (int) $personnel->P_ID) : null,
             'typesPaiement' => $typesPaiement,
             'periodes' => $periodes,
             'gps' => $gps,
@@ -994,6 +1008,7 @@ class PersonnelController extends Controller
             'Q_VAL' => ['nullable', 'string', 'max:100'],
             'Q_EXPIRATION' => ['nullable', 'date'],
         ]);
+        $this->authorizeQualification($personnel, (int) $validated['PS_ID']);
 
         $existing = Qualification::where('P_ID', $personnel->P_ID)
             ->where('PS_ID', $validated['PS_ID'])
@@ -1025,6 +1040,7 @@ class PersonnelController extends Controller
             'Q_VAL' => ['nullable', 'string', 'max:100'],
             'Q_EXPIRATION' => ['nullable', 'date'],
         ]);
+        $this->authorizeQualification($personnel, $psId);
 
         Qualification::where('P_ID', $personnel->P_ID)
             ->where('PS_ID', $psId)
@@ -1041,6 +1057,14 @@ class PersonnelController extends Controller
             ->with('success', $this->qualificationSavedMessage(__('personnel.qualification_updated'), $prolonged));
     }
 
+    /** The competence's own permission (poste.F_ID) in the member's section, as in legacy. */
+    private function authorizeQualification(Personnel $personnel, int $psId): void
+    {
+        $service = app(QualificationService::class);
+        $poste = $service->poste($psId);
+        abort_if($poste === null || ! $service->canEdit(auth()->user(), $poste, (int) $personnel->P_ID, (int) $personnel->P_SECTION), 403);
+    }
+
     private function qualificationSavedMessage(string $message, int $prolonged): string
     {
         if ($prolonged === 0) {
@@ -1052,6 +1076,7 @@ class PersonnelController extends Controller
 
     public function destroyQualification(Personnel $personnel, int $psId)
     {
+        $this->authorizeQualification($personnel, $psId);
         Qualification::where('P_ID', $personnel->P_ID)
             ->where('PS_ID', $psId)
             ->delete();
@@ -1760,6 +1785,7 @@ class PersonnelController extends Controller
         $this->syncRoles($request, $personnel);
         $this->syncGroups($request, $personnel);
         $this->syncSuperAdmin($request, $personnel);
+        app(GeocodingService::class)->queue('P', (int) $personnel->P_ID);
 
         return redirect()
             ->route('personnel.show', $personnel)
@@ -1940,6 +1966,7 @@ class PersonnelController extends Controller
         $this->syncRoles($request, $personnel);
         $this->syncGroups($request, $personnel);
         $warning = $this->syncSuperAdmin($request, $personnel);
+        app(GeocodingService::class)->queue('P', (int) $personnel->P_ID);
 
         $redirect = redirect()
             ->route('personnel.show', $personnel)

@@ -11,6 +11,8 @@ return [
     'title' => 'Indisponibilités',
     'page_title' => 'Absences / Indisponibilités',
     'breadcrumb' => 'Absences / Indisponibilités',
+    'col_person' => 'Personnel',
+    'col_start' => 'Début',
 
     // Onglets de vue
     'tab_section' => 'Ma section',

@@ -93,6 +93,9 @@ function msgStubIndex(): void
             view('message.index', [
                 'items' => $page,
                 'category' => 'consigne',
+                'kinds' => [],
+                'writer' => false,
+                'showExpired' => false,
             ])
         );
 

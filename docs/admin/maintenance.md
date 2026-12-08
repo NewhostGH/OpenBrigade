@@ -89,3 +89,13 @@ JSON that leaves. "Envoyer maintenant" sends it at once (the legacy
 - `decrypt.php`, `debug_data.php`: dropped, debug helpers with no place in
   the new app (the latter was an XSS hazard).
 - `buildsql.php`: obsolete, no stored SQL functions in the Laravel schema.
+
+## Applying an update
+
+1. Deploy the new code (see [release-runbook.md](release-runbook.md)) and switch **Mode
+   maintenance** on.
+2. Administration ▸ Maintenance shows the code version next to the installed one and the
+   pending migrations. **Appliquer les migrations** runs them (`php artisan migrate --force`),
+   after a backup unless *Faire une sauvegarde avant* is unticked; if the backup fails, nothing
+   is changed. Caches are cleared afterwards. Permission 14.
+3. Switch the maintenance mode off.

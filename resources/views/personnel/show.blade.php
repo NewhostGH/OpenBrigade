@@ -67,6 +67,17 @@
                         </li>
                     </ul>
                 </div>
+                @if (auth()->id() !== $personnel->P_ID && auth()->user()->hasPermissionInSection(2, (int) $personnel->P_SECTION))
+                    <a href="{{ route('personnel.data', $personnel->P_ID) }}" class="btn btn-sm btn-outline-secondary noprint" title="{{ __('gdpr.member_data') }}" aria-label="{{ __('gdpr.member_data') }}">
+                        <i class="fas fa-file-export"></i>
+                    </a>
+                @endif
+                @if (app(\App\Services\PersonalDataService::class)->canAnonymise(auth()->user(), (object) $personnel->getAttributes()))
+                    <form method="POST" action="{{ route('personnel.anonymise', $personnel->P_ID) }}" class="d-inline noprint" data-confirm="{{ __('gdpr.anonymise_confirm') }}">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-user-slash me-1"></i>{{ __('gdpr.anonymise') }}</button>
+                    </form>
+                @endif
                 <a href="{{ route('personnel.index') }}" class="btn btn-sm btn-outline-secondary">
                     <i class="fas fa-arrow-left"></i>
                 </a>
@@ -329,6 +340,7 @@
                             @if($personnel->qualifications->isNotEmpty())
                                 <span class="ob-badge ob-badge-archive ms-1">{{ $personnel->qualifications->count() }}</span>
                             @endif</x-slot:title>
+                    @if ($editableCompetences !== [])
                     <x-slot:actions>
                         <button type="button" class="btn btn-sm btn-success noprint"
                                 data-bs-toggle="modal" data-bs-target="#qualModal"
@@ -336,6 +348,7 @@
                             <i class="fas fa-plus me-1"></i> {{ __('common.add') }}
                         </button>
                     </x-slot:actions>
+                    @endif
                     @if ($personnel->qualifications->isNotEmpty())
                         <table class="table table-sm table-hover align-middle mb-0" style="font-size:var(--font-size-sm);">
                             <thead style="background:var(--table-header-bg);color:var(--table-header-text);">
@@ -377,6 +390,7 @@
                                             @endif
                                         </td>
                                         <td class="text-end pe-3 noprint">
+                                            @if (in_array((int) $qual->PS_ID, $editableCompetences, true))
                                             <button type="button" class="btn btn-xs btn-light py-0 px-1 me-1"
                                                     data-bs-toggle="modal" data-bs-target="#qualModal"
                                                     onclick="openQualModal({
@@ -396,6 +410,7 @@
                                                     <i class="fas fa-trash"></i>
                                                 </button>
                                             </form>
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach
@@ -775,14 +790,9 @@
 
             {{-- ▸ Documents ──────────────────────────────────────────────── --}}
             <div id="section-documents" data-pers-section data-nav-icon="fas fa-file-alt" data-nav-label="Documents">
-                <x-ob-card class="mb-3" :title="__('personnel.section_documents')" icon="file-alt">
-                    <x-slot:actions>
-                        <button class="btn btn-sm btn-success noprint" disabled title="{{ __('personnel.feature_coming') }}">
-                            <i class="fas fa-plus me-1"></i> {{ __('common.add') }}
-                        </button>
-                    </x-slot:actions>
-                    <p class="ob-widget-empty mb-0">{{ __('personnel.empty_documents') }}</p>
-                </x-ob-card>
+                @if (! empty($attachments))
+                    @include('attachments._panel', ['attachments' => $attachments])
+                @endif
             </div>{{-- /section-documents --}}
 
             {{-- ▸ Notes de frais ─────────────────────────────────────────── --}}
@@ -1226,7 +1236,7 @@
                         </label>
                         <select id="qualPosteSelect" name="PS_ID" class="form-select form-select-sm" required>
                             <option value="">{{ __('personnel.modal_choisir') }}</option>
-                            @foreach ($postes as $poste)
+                            @foreach ($postes->whereIn('PS_ID', $editableCompetences) as $poste)
                                 <option value="{{ $poste->PS_ID }}">
                                     {{ $poste->TYPE }}{{ $poste->DESCRIPTION ? ' - ' . $poste->DESCRIPTION : '' }}
                                 </option>

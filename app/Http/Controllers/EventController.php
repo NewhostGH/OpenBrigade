@@ -5,16 +5,24 @@ namespace App\Http\Controllers;
 use App\Models\Event;
 use App\Models\Personnel;
 use App\Models\Section;
+use App\Services\ActivityStatisticsService;
+use App\Services\AttachmentService;
 use App\Services\CompetenceHierarchyService;
+use App\Services\DpsSizingService;
 use App\Services\EventBillingService;
+use App\Services\EventConsumableService;
 use App\Services\EventNotificationService;
+use App\Services\FeatureService;
 use App\Services\GeneralSettingService;
+use App\Services\GeocodingService;
 use App\Services\ICalExportService;
 use App\Services\ReinforcementTransmissionService;
 use App\Services\SectionScopeService;
+use App\Services\SitacService;
 use App\Services\TableExportService;
 use App\Services\TrainingResultService;
 use App\Services\VehicleSeatService;
+use App\Services\VictimService;
 use App\Support\Audit;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
@@ -426,18 +434,42 @@ class EventController extends Controller
         $paymentModes = DB::table('type_paiement')->orderBy('TP_ID')->pluck('TP_DESCRIPTION', 'TP_ID');
         $billingAllowed = $eventRow !== null && EventBillingController::allowed(auth()->user(), $eventRow);
         $conventionAllowed = $eventRow !== null && EventConventionController::allowed(auth()->user(), $eventRow);
+        // Replacement request: participant or manager of an upcoming, not cancelled activity (#120).
+        $canAskReplacement = $eventRow !== null && app(FeatureService::class)->isEnabled('remplacements') && ! $eventRow->E_CANCELED
+            && auth()->user()->hasPermission(41)
+            && DB::table('evenement_horaire')->where('E_CODE', $code)->where('EH_DATE_DEBUT', '>=', now()->toDateString())->exists()
+            && (auth()->user()->hasPermissionInSection(15, (int) $eventRow->S_ID)
+                || DB::table('evenement_participation')->where(['E_CODE' => $code, 'P_ID' => auth()->id(), 'EP_ABSENT' => 0])->exists());
         $results = app(TrainingResultService::class);
         $resultsAllowed = $eventRow !== null && $results->applies($eventRow) && $results->canView(auth()->user(), $eventRow);
+        $statsService = app(ActivityStatisticsService::class);
+        $stats = $eventRow !== null && $statsService->applies($eventRow)
+            ? ['fields' => $statsService->forEvent($eventRow), 'canEnter' => $statsService->canEnter(auth()->user(), $eventRow)] : null;
+        $consumableService = app(EventConsumableService::class);
+        $canConsume = $eventRow !== null && $consumableService->canManage(auth()->user(), $eventRow);
+        $consumables = [
+            'lines' => $eventRow !== null ? $consumableService->lines($eventRow) : collect(),
+            'canManage' => $canConsume,
+            'choices' => $canConsume ? $consumableService->choices() : ['stocks' => collect(), 'types' => collect()],
+        ];
         $billingStage = $billingAllowed ? app(EventBillingService::class)->stage(app(EventBillingService::class)->record((int) $code)) : null;
 
         return view('event.show', compact(
-            'event', 'typeLabel', 'participants', 'candidates', 'vehicules', 'allVehicles', 'seatBoard', 'canSeat', 'billingAllowed', 'billingStage', 'conventionAllowed', 'resultsAllowed', 'canTariff', 'paymentModes',
+            'event', 'typeLabel', 'participants', 'candidates', 'vehicules', 'allVehicles', 'seatBoard', 'canSeat', 'billingAllowed', 'billingStage', 'conventionAllowed', 'resultsAllowed', 'canAskReplacement', 'canTariff', 'paymentModes',
             'functions', 'equipes', 'renforts', 'materiels', 'allMateriels',
             'requiredPositions', 'availablePositions', 'activeCount',
             'renfortRequest', 'renfortVehicleTypes', 'renfortMaterials', 'renfortCandidates',
             'optionGroups', 'eventOptions',
-            'eventLog', 'logTypes', 'competences'
-        ));
+            'eventLog', 'logTypes', 'competences', 'stats', 'consumables'
+        ) + [
+            'attachments' => app(AttachmentService::class)->panel(auth()->user(), 'evenement', (int) $code),
+            'dps' => $eventRow !== null ? $this->dpsSection($eventRow) : null,
+            'victimsAllowed' => ($victimEvent = app(VictimService::class)->event((int) $code)) !== null
+                && ((int) $victimEvent->TE_VICTIMES === 1 || (int) $victimEvent->TE_MAIN_COURANTE === 1)
+                && app(VictimService::class)->canView(auth()->user(), $victimEvent),
+            'sitacAllowed' => ($sitacEvent = app(SitacService::class)->event((int) $code)) !== null
+                && app(SitacService::class)->applies($sitacEvent) && app(SitacService::class)->canView(auth()->user(), $sitacEvent),
+        ]);
     }
 
     /** Teams (equipes) for an event with member + vehicle counts. */
@@ -546,6 +578,7 @@ class EventController extends Controller
         });
 
         app(EventNotificationService::class)->created((int) $code, $request->user());
+        app(GeocodingService::class)->queue('E', (int) $code);
 
         return redirect()->route('event.show', $code)
             ->with('success', 'Activité créée avec succès.');
@@ -643,6 +676,7 @@ class EventController extends Controller
                 ->whereNotIn('EH_ID', $submittedIds)
                 ->delete();
         });
+        app(GeocodingService::class)->queue('E', (int) $code);
 
         return redirect()->route('event.show', $code)
             ->with('success', 'Activité mise à jour.');
@@ -724,6 +758,22 @@ class EventController extends Controller
 
         return redirect()->route('event.show', [$code, 'tab' => 'personnel'])
             ->with('success', 'Participant ajouté.');
+    }
+
+    /** @return array{inputs: array<string, mixed>, result: array<string, mixed>, canEdit: bool}|null */
+    private function dpsSection(\stdClass $event): ?array
+    {
+        $dps = app(DpsSizingService::class);
+        if (! $dps->applies($event)) {
+            return null;
+        }
+        $inputs = $dps->inputs((int) $event->E_CODE);
+
+        return [
+            'inputs' => $inputs,
+            'result' => $dps->calculate($inputs['P1'], $inputs['P2'], $inputs['E1'], $inputs['E2'], $inputs['actors']),
+            'canEdit' => $dps->canEdit(auth()->user(), $event),
+        ];
     }
 
     /**
@@ -2013,9 +2063,9 @@ class EventController extends Controller
             'TEL_CODE' => ['required', 'string', 'max:10', 'exists:type_evenement_log,TEL_CODE'],
             'EL_DEBUT' => ['required', 'date_format:Y-m-d\TH:i'],
             'EL_FIN' => ['nullable', 'date_format:Y-m-d\TH:i'],
-            'EL_SLL' => ['nullable', 'date_format:Y-m-d\TH:i'],
-            'EL_TITLE' => ['nullable', 'string', 'max:255'],
-            'EL_COMMENTAIRE' => ['nullable', 'string', 'max:2000'],
+            'EL_SLL' => ['nullable', 'date_format:H:i'],
+            'EL_TITLE' => ['nullable', 'string', 'max:50'],
+            'EL_COMMENTAIRE' => ['nullable', 'string', 'max:3000'],
             'EL_IMPORTANT' => ['boolean'],
         ]);
 
@@ -2024,7 +2074,7 @@ class EventController extends Controller
             'TEL_CODE' => $validated['TEL_CODE'],
             'EL_DEBUT' => $validated['EL_DEBUT'],
             'EL_FIN' => $validated['EL_FIN'] ?? null,
-            'EL_SLL' => $validated['EL_SLL'] ?? null,
+            'EL_SLL' => $validated['EL_SLL'] ?? null, // TIME column ("sur les lieux")
             'EL_TITLE' => $validated['EL_TITLE'] ?? null,
             'EL_COMMENTAIRE' => $validated['EL_COMMENTAIRE'] ?? null,
             'EL_IMPORTANT' => (int) ($validated['EL_IMPORTANT'] ?? 0),
@@ -2045,9 +2095,9 @@ class EventController extends Controller
             'TEL_CODE' => ['required', 'string', 'max:10', 'exists:type_evenement_log,TEL_CODE'],
             'EL_DEBUT' => ['required', 'date_format:Y-m-d\TH:i'],
             'EL_FIN' => ['nullable', 'date_format:Y-m-d\TH:i'],
-            'EL_SLL' => ['nullable', 'date_format:Y-m-d\TH:i'],
-            'EL_TITLE' => ['nullable', 'string', 'max:255'],
-            'EL_COMMENTAIRE' => ['nullable', 'string', 'max:2000'],
+            'EL_SLL' => ['nullable', 'date_format:H:i'],
+            'EL_TITLE' => ['nullable', 'string', 'max:50'],
+            'EL_COMMENTAIRE' => ['nullable', 'string', 'max:3000'],
             'EL_IMPORTANT' => ['boolean'],
         ]);
 
@@ -2059,6 +2109,8 @@ class EventController extends Controller
             'EL_TITLE' => $validated['EL_TITLE'] ?? null,
             'EL_COMMENTAIRE' => $validated['EL_COMMENTAIRE'] ?? null,
             'EL_IMPORTANT' => (int) ($validated['EL_IMPORTANT'] ?? 0),
+            'EL_DATE_UPDATE' => now(),
+            'EL_UPDATED_BY' => auth()->id(),
         ]);
 
         return back()->with('success', 'Entrée modifiée.');

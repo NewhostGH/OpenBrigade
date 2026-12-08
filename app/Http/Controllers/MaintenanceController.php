@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\BackupService;
 use App\Services\TelemetryService;
 use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -22,6 +24,9 @@ class MaintenanceController extends Controller
         $debugMode = config('app.debug') ? 'Activé' : 'Désactivé';
 
         $status = $this->migrationStatus();
+        $pending = count(array_filter($status, fn ($m) => ! $m['ran']));
+        // The VERSION file is the code; configuration row 1 is what the database was migrated to.
+        $codeVersion = trim((string) @file_get_contents(base_path('VERSION'))) ?: __('common.empty_value');
 
         // Maintenance-related configuration rows (hidden from the settings
         // grid: this page is their home), mode, banner text, auto-optimize.
@@ -33,7 +38,7 @@ class MaintenanceController extends Controller
         $telemetry = app(TelemetryService::class);
 
         return view('admin.maintenance.index', compact(
-            'phpVersion', 'laravelVersion', 'dbVersion', 'appVersion', 'env', 'debugMode', 'status', 'maintSettings', 'telemetry'
+            'phpVersion', 'laravelVersion', 'dbVersion', 'appVersion', 'env', 'debugMode', 'status', 'maintSettings', 'telemetry', 'pending', 'codeVersion'
         ));
     }
 
@@ -48,6 +53,36 @@ class MaintenanceController extends Controller
 
         return redirect()->route('admin.maintenance')
             ->with('success', __('admin.maintenance.caches_cleared'));
+    }
+
+    /**
+     * Apply the pending migrations from the browser (#77, legacy
+     * update_app.php / upgrade.php), after a backup unless unticked.
+     */
+    public function migrate(Request $request, BackupService $backups): RedirectResponse
+    {
+        if (collect($this->migrationStatus())->every(fn ($m) => $m['ran'])) {
+            return redirect()->route('admin.maintenance')->with('info', __('admin.maintenance.migrate_none'));
+        }
+        if ($request->boolean('backup', true)) {
+            [$file, $error] = $backups->createBackup();
+            if ($error !== null) {
+                return redirect()->route('admin.maintenance')->with('error', __('admin.maintenance.migrate_backup_failed', ['error' => $error]));
+            }
+        }
+
+        try {
+            $code = Artisan::call('migrate', ['--force' => true]);
+        } catch (\Throwable $e) {
+            Audit::action('maintenance.migrate_failed', ['error' => $e->getMessage()]);
+
+            return redirect()->route('admin.maintenance')->with('error', __('admin.maintenance.migrate_failed', ['error' => $e->getMessage()]));
+        }
+        Artisan::call('optimize:clear');
+        Audit::action('maintenance.migrated', ['code' => $code, 'backup' => $file ?? null]);
+
+        return redirect()->route('admin.maintenance')->with($code === 0 ? 'success' : 'error',
+            __($code === 0 ? 'admin.maintenance.migrate_done' : 'admin.maintenance.migrate_failed', ['error' => trim(Artisan::output())]));
     }
 
     /** Run OPTIMIZE TABLE now (bypasses the auto_optimize gate). */

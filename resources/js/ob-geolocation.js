@@ -45,33 +45,57 @@ document.addEventListener('DOMContentLoaded', function () {
         maxZoom: 19,
     }).addTo(map);
 
-    // Custom pin icon using Font Awesome (FA is loaded globally via app.js)
-    var pinIcon = L.divIcon({
-        className: '',
-        html: '<div style="background:var(--accent,#FA7070);color:#fff;border-radius:50% 50% 50% 0;'
-            + 'width:28px;height:28px;transform:rotate(-45deg);border:2px solid #fff;'
-            + 'box-shadow:0 1px 4px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;">'
-            + '<i class="fas fa-user" style="transform:rotate(45deg);font-size:11px;"></i></div>',
-        iconSize:    [28, 28],
-        iconAnchor:  [14, 28],
-        popupAnchor: [0, -30],
-    });
+    // Pins: activities by category, members at home or at a shared position.
+    var colors = { activity: '#2B2350', home: '#FA7070', shared: '#16a34a' };
+    var icons = { activity: 'calendar-alt', home: 'home', shared: 'location-arrow' };
+    function pin(kind) {
+        return L.divIcon({
+            className: '',
+            html: '<div style="background:' + (colors[kind] || colors.home) + ';color:#fff;border-radius:50% 50% 50% 0;'
+                + 'width:28px;height:28px;transform:rotate(-45deg);border:2px solid #fff;'
+                + 'box-shadow:0 1px 4px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;">'
+                + '<i class="fas fa-' + (icons[kind] || 'user') + '" style="transform:rotate(45deg);font-size:11px;"></i></div>',
+            iconSize: [28, 28], iconAnchor: [14, 28], popupAnchor: [0, -30],
+        });
+    }
+
+    // Popups are built with DOM nodes: names and addresses are never parsed as HTML.
+    function popup(m) {
+        var box = document.createElement('div');
+        box.className = 'ob-geo-popup';
+        if (m.photo) {
+            var img = document.createElement('img');
+            img.src = m.photo; img.alt = '';
+            img.onerror = function () { img.style.display = 'none'; };
+            box.appendChild(img);
+        }
+        var title = document.createElement('strong');
+        title.textContent = m.title;
+        box.appendChild(title);
+        (m.lines || []).forEach(function (line) {
+            var small = document.createElement('small');
+            small.textContent = line;
+            box.appendChild(small);
+        });
+        if (m.kind !== 'activity') {
+            var kind = document.createElement('small');
+            kind.className = 'text-muted';
+            kind.textContent = m.kind === 'shared' ? mapEl.dataset.shared : mapEl.dataset.home;
+            box.appendChild(kind);
+        }
+        var clear = document.createElement('div');
+        clear.className = 'clearfix';
+        box.appendChild(clear);
+        var link = document.createElement('a');
+        link.href = m.url; link.target = '_blank';
+        link.innerHTML = '<i class="fas fa-external-link-alt me-1"></i>';
+        link.appendChild(document.createTextNode(mapEl.dataset.open));
+        box.appendChild(link);
+        return box;
+    }
 
     markers.forEach(function (m) {
-        var popup = '<div class="ob-geo-popup">'
-            + '<img src="' + m.photo_url + '" alt="" onerror="this.style.display=\'none\'">'
-            + '<strong>' + m.name + '</strong>'
-            + '<small>' + (m.grade || '') + (m.section ? ' &nbsp;·&nbsp; ' + m.section : '') + '</small>'
-            + (m.phone   ? '<small>' + m.phone   + '</small>' : '')
-            + (m.address ? '<small class="text-muted">' + m.address + '</small>' : '')
-            + '<div class="clearfix"></div>'
-            + '<a href="' + m.profile_url + '" target="_blank">'
-            + '<i class="fas fa-external-link-alt me-1"></i>Voir la fiche</a>'
-            + '</div>';
-
-        L.marker([m.lat, m.lng], { icon: pinIcon })
-            .addTo(map)
-            .bindPopup(popup);
+        L.marker([m.lat, m.lng], { icon: pin(m.kind) }).addTo(map).bindPopup(popup(m));
     });
 
     // Fit map to all markers

@@ -41,6 +41,34 @@
         <div class="collapse navbar-collapse ob-nav-right" id="navbarMain">
             <ul class="navbar-nav nav-top">
 
+                {{-- Quick member search (#126, legacy livesearch.php) --}}
+                @if (auth()->user()->hasPermission(40))
+                    <li class="nav-item nav-top-item ob-margin-li d-flex align-items-center position-relative" data-quick-search data-url="{{ route('quick-search') }}">
+                        <input type="search" class="form-control form-control-sm" style="width:180px;" autocomplete="off"
+                               placeholder="{{ __('nav.quick_search') }}" aria-label="{{ __('nav.quick_search') }}">
+                        <div class="list-group position-absolute shadow-sm" style="top:100%;left:0;z-index:1060;min-width:260px;max-height:320px;overflow:auto;" hidden></div>
+                    </li>
+                @endif
+
+                {{-- Unread chat messages (#121) --}}
+                @if (auth()->user()->hasPermission(51) && ! request()->routeIs('chat.index'))
+                    @php
+                        try {
+                            $chatUnread = app(\App\Services\ChatService::class)->unread(auth()->user());
+                        } catch (\Throwable) {
+                            $chatUnread = 0; // chat tables missing: never break the navbar
+                        }
+                    @endphp
+                    @if ($chatUnread > 0)
+                        <li class="nav-item nav-top-item ob-margin-li d-flex align-items-center">
+                            <a href="{{ route('chat.index') }}" class="nav-link position-relative" title="{{ trans_choice('chat.unread', $chatUnread, ['count' => $chatUnread]) }}" aria-label="{{ trans_choice('chat.unread', $chatUnread, ['count' => $chatUnread]) }}">
+                                <i class="fas fa-comments"></i>
+                                <span class="ob-badge ob-badge-int position-absolute top-0 start-100 translate-middle">{{ $chatUnread > 99 ? '99+' : $chatUnread }}</span>
+                            </a>
+                        </li>
+                    @endif
+                @endif
+
                 {{-- Active section + role context switchers (always visible) --}}
                 @php
                     $ctxSections = $ctxSections ?? collect();
@@ -142,7 +170,9 @@
                 @php
                     $canAdd = auth()->user()->hasPermission(1)
                         || auth()->user()->hasPermission(15)
-                        || auth()->user()->hasPermission(17);
+                        || auth()->user()->hasPermission(17)
+                        || auth()->user()->hasPermission(70)
+                        || auth()->user()->hasPermission(71);
                 @endphp
                 @if ($canAdd)
                     <li class="nav-item dropdown nav-top-item ob-navtop-hover ob-margin-li" style="position:relative;">
@@ -175,6 +205,20 @@
                                     <a class="dropdown-item dropdown-item-profil" href="{{ route('vehicle.create') }}">
                                         <i class="fas fa-truck fa-fw ob-nav-item-icon" style="color:var(--color-nav-add);"></i>
                                         {{ __('nav.add_vehicle') }}
+                                    </a>
+                                </li>
+                            @endif
+                            @if (auth()->user()->hasPermission(70) && app(\App\Services\FeatureService::class)->isEnabled('materiel'))
+                                <li>
+                                    <a class="dropdown-item dropdown-item-profil" href="{{ route('equipment.create') }}">
+                                        <i class="fas fa-toolbox fa-fw ob-nav-item-icon" style="color:var(--color-nav-add);"></i> {{ __('nav.add_equipment') }}
+                                    </a>
+                                </li>
+                            @endif
+                            @if (auth()->user()->hasPermission(71) && app(\App\Services\FeatureService::class)->isEnabled('consommables'))
+                                <li>
+                                    <a class="dropdown-item dropdown-item-profil" href="{{ route('consumable.create') }}">
+                                        <i class="fas fa-boxes fa-fw ob-nav-item-icon" style="color:var(--color-nav-add);"></i> {{ __('nav.add_consumable') }}
                                     </a>
                                 </li>
                             @endif

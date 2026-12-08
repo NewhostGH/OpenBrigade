@@ -43,8 +43,8 @@ module names only; `images/` mapped at folder granularity.
 | `index_d.php`      | `DashboardController.php`                                                                                                      |
 | `save_accueil.php` | `DashboardController::saveLayout()`: `POST /dashboard/layout`, persists widget order/column per user in `ob_dashboard_layout` |
 | `myagenda.php`     | `PlanningController.php` (personal agenda merged into the planning view)                                                       |
-| `noscript.php`     | **WIP**                                                                                                                        |
-| `error.php`        | **WIP**                                                                                                                        |
+| `noscript.php`     | Retired, redirects to the dashboard |
+| `error.php`        | Retired, redirects to the dashboard |
 | `config.php`       | N/A: replaced by Laravel `config/` + `.env`                                                                                   |
 | `wizard.php`       | **WIP** (first-run setup)                                                                                                      |
 | `rebuild_section_flat.php` | **Retired**: `section_flat` table dropped; depth derived from `section.S_PARENT` tree at query time in `DashboardService` |
@@ -66,12 +66,12 @@ module names only; `images/` mapped at folder granularity.
 | `evenement_equipes.php`            | `EventController.php` (`equipe*`)                                                            |
 | `evenement_materiel_add.php`       | `EventController.php` (`materielAttach`)                                                     |
 | `evenement_vehicule_add.php`       | `EventController.php` (`vehiculeAttach`)                                                     |
-| `evenement_consommable.php`        | `EventController.php` (consommables)                                                         |
-| `evenement_consommable_add.php`    | `EventController.php`                                                                        |
+| `evenement_consommable.php`        | Redirect → `consumable.edit` (activities using a stock); activity lines: `EventStatisticsController` + `EventConsumableService` |
+| `evenement_consommable_add.php`    | `EventStatisticsController` (`*Consumable`) + `EventConsumableService`, section Consommables of the activity page |
 | `evenement_add_renfort.php`        | `EventController.php` (`renfortAttach`)                                                      |
 | `evenement_multi_renforts.php`     | `EventController.php` (`renfortAttach`)                                                      |
 | `evenement_horaires.php`           | `EventController.php` (horaires)                                                             |
-| `evenement_garde.php`              | `app/Http/Controllers/DutyController.php`                                                    |
+| `evenement_garde.php`              | `DutyStaffingController` + `DutyStaffingService` (Composer la garde) |
 | `evenement_ical.php`               | `EventController.php` (`exportIcal`)                                                         |
 | `evenement_list_xls.php`           | `EventController.php` (`exportParticipants`)                                                 |
 | `evenement_xls.php`                | `EventController.php` (`exportListXls`/`exportListCsv`)                                      |
@@ -123,12 +123,12 @@ module names only; `images/` mapped at folder granularity.
 | `qualifications.php`           | `PersonnelController.php` (`*Qualification`) + `personnel/qualifications.blade.php`                  |
 | `qualifications_xls.php`       | `PersonnelController.php` (qualifications XLS/CSV, section-scoped)                                    |
 | `save_qualif.php`              | `PersonnelController.php` (`storeQualification`/`updateQualification`, lower expiries via `CompetenceHierarchyService`) |
-| `save_qualif2.php`             | **WIP** (bulk entry of one competence for many members)                                              |
+| `save_qualif2.php`             | `QualificationBulkController` + `personnel/qualifications-bulk.blade.php` (Qualifications ▸ Saisie par compétence) |
 | `listecontacts.php`            | `PersonnelController.php` (contacts.csv bulk export)                                                 |
 | `listemails.php`               | `PersonnelController.php` (emails.txt bulk export)                                                   |
 | `search_personnel.php`         | `PersonnelController.php` (`index` filters)                                                          |
 | `search_personnel_result.php`  | `PersonnelController.php`                                                                            |
-| `livesearch.php`               | **WIP**                                                                                              |
+| `livesearch.php`               | `QuickSearchController` + `resources/js/ob-quick-search.js` (navbar search) |
 | `user_info.php`                | **WIP**                                                                                              |
 | `specific_info.php`            | `LoginBannerController` + `LoginBannerService` (Sécurité ▸ Bandeau de connexion, `/account/notice`); bridge redirects |
 | `custom_field*` tables (no legacy screen) | `CustomFieldController.php` (Admin > Paramétrage) + `CustomFieldService.php`; values on the profile (`updateCustomFields`) and as personnel list/export columns. `custom_field.CF_ENTITY` (native column) names the object type; new types are added in `CustomFieldService::ENTITIES` |
@@ -162,8 +162,8 @@ module names only; `images/` mapped at folder granularity.
 | `save_section.php`         | `OrganizationController.php`                                                                       |
 | `del_section.php`          | `OrganizationController.php` (`destroySection`)                                                    |
 | `section_stop.php`         | **WIP**                                                                                            |
-| `radier_section.php`       | **WIP**                                                                                            |
-| `rebuild_section_flat.php` | **WIP**                                                                                            |
+| `radier_section.php`       | Redirect → `organization.sections` |
+| `rebuild_section_flat.php` | Retired, redirects to the dashboard |
 | `choice_section_order.php` | Mes préférences ▸ Général (`PreferenceService::SECTION_ORDER`); bridge redirect                    |
 | `equipe.php`               | `ReferenceController.php` (`team*`) + `admin/references/team.blade.php`                            |
 | `ins_groupe.php`           | `ReferenceController.php`                                                                          |
@@ -208,12 +208,12 @@ module names only; `images/` mapped at folder granularity.
 | --------------------------- | ------------------------------------------------------------------------------------------- |
 | `materiel.php`              | `app/Http/Controllers/EquipmentController.php` + `resources/views/equipment/index.blade.php` |
 | `materiel_load.php`         | `EquipmentController.php`                                                                   |
-| `ins_materiel.php`          | `EquipmentController.php` lists only; add form **WIP** (#120) |
-| `upd_materiel.php`          | `EquipmentController.php` lists only; edit form **WIP** (#120) |
+| `ins_materiel.php`          | `EquipmentController::create` / `store` + `EquipmentService` (`/equipment/create`) |
+| `upd_materiel.php`          | `EquipmentController::edit` / `update` (`/equipment/{id}`; lot contents panel, `removeFromLot`) |
 | `upd_materiel_selector.php` | `EquipmentController.php`                                                                   |
-| `save_materiel.php`         | `EquipmentController.php`                                                                   |
-| `del_materiel.php`          | `EquipmentController.php`                                                                   |
-| `materiel_embarquer.php`    | **WIP**                                                                                     |
+| `save_materiel.php`         | `EquipmentService::save` (lot rules, non-operational position stamp, clothing size) |
+| `del_materiel.php`          | `EquipmentController::destroy` + `EquipmentService::delete` (24 h with 70, then 19) |
+| `materiel_embarquer.php`    | Redirect → `vehicle.index` |
 | `materiel_xls.php`          | `EquipmentController.php` (XLS/CSV export)                                                  |
 | `type_materiel.php`         | `ReferenceController.php` (`typeMateriel*` + `categorieMateriel*`) + `admin/references/`    |
 | `ins_type_materiel.php`     | `ReferenceController.php` (`typeMaterielStore`)                                             |
@@ -227,9 +227,9 @@ module names only; `images/` mapped at folder granularity.
 | ------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `consommable.php`                     | `app/Http/Controllers/ConsumableController.php` + `resources/views/consumable/index.blade.php`    |
 | `consommable_load.php`                | `ConsumableController.php`                                                                        |
-| `save_consommable.php`                | `ConsumableController.php`                                                                        |
-| `upd_consommable.php`                 | `ConsumableController.php` lists only; add / edit form **WIP** (#120) |
-| `del_consommable.php`                 | `ConsumableController.php`                                                                        |
+| `save_consommable.php`                | `ConsumableService::save` (best-before only for expiring types) |
+| `upd_consommable.php`                 | `ConsumableController::create` / `edit` (`/consumables/create`, `/consumables/{id}`) |
+| `del_consommable.php`                 | `ConsumableController::destroy` (activity movements kept, unlinked) |
 | `consommable_xls.php`                 | `ConsumableController.php` (XLS/CSV export)                                                       |
 | `type_consommable.php`                | `ReferenceController.php` (`typeConsommable*`) + `admin/references/type-consommable.blade.php`    |
 | `save_type_consommable.php`           | `ReferenceController.php` (`typeConsommableStore`)                                               |
@@ -245,9 +245,9 @@ module names only; `images/` mapped at folder granularity.
 | `save_cotisations.php`        | `DuesController.php` (`batchSave`)                                                              |
 | `cotisations_xls.php`         | `DuesController.php` (`export`)                                                                 |
 | `cotisations_extract.php`     | `DuesController.php` (`sepa` / `sepaDownload`): SEPA pain.008 instead of CFONB; bridge redirects to `dues.sepa` |
-| `report_cotisations.php`      | **WIP**                                                                                         |
-| `prelevements.php`            | **WIP** (batch « enregistrer les prélèvements »); bridge redirects to `dues.index`             |
-| `save_prelevements.php`       | **WIP** (see `prelevements.php`); bridge redirects to `dues.index`                             |
+| `report_cotisations.php`      | Redirect → `statistics.financial-report` |
+| `prelevements.php`            | Redirect → `dues.index` (direct debits: #127) |
+| `save_prelevements.php`       | Redirect → `dues.index` (direct debits: #127) |
 | `config_prelevements.php`     | SEPA settings (`configuration` 151-154, Admin ▸ Paramètres ▸ Organisation) + `SepaExportService` |
 | `virements.php`               | `dues/sepa.blade.php` (refunds by transfer card); bridge redirects to `dues.index`             |
 | `virements_extract.php`       | `DuesController.php` (`sepaDownload`, pain.001); bridge redirects to `dues.sepa`               |
@@ -260,9 +260,9 @@ module names only; `images/` mapped at folder granularity.
 | `edit_categorie.php`          | Equipment categories (not payments): `ReferenceController` (`equipmentCategory*`) + `admin/references/equipment-category.blade.php`; bridge redirects |
 | `save_edit_categorie.php`     | `ReferenceController` (`equipmentCategoryStore` / `Update`, rename carries over to `type_materiel`) |
 | `del_edit_categorie.php`      | `ReferenceController` (`equipmentCategoryDestroy`, refused while types use it)                 |
-| `paramfn.php`                 | **WIP** (billable function params)                                                              |
-| `paramfn_edit.php`            | **WIP**                                                                                         |
-| `paramfn_save.php`            | **WIP**                                                                                         |
+| `paramfn.php`                 | Redirect → `admin.references.participation-type` |
+| `paramfn_edit.php`            | Redirect → `admin.references.participation-type` |
+| `paramfn_save.php`            | Redirect → `admin.references.participation-type` |
 
 ## Grades
 
@@ -283,8 +283,8 @@ module names only; `images/` mapped at folder granularity.
 | Legacy file                | New implementation                                                                                       |
 | -------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `astreintes.php`           | `app/Http/Controllers/DutyController.php` (`astreintes`) + `resources/views/duty/astreintes.blade.php`   |
-| `astreinte_edit.php`       | `DutyController::onCall` lists only; add / edit still legacy, **WIP** (#120) |
-| `astreinte_save.php`       | `DutyController.php`                                                                                     |
+| `astreinte_edit.php`       | `OnCallController` + `OnCallService` (`/duty/monthly/create`, `/duty/monthly/{id}/edit`; role = OpenBrigade section role, eBrigade groups still shown) |
+| `astreinte_save.php`       | `OnCallService::save` / `delete` (permission 26 in the section); bridge redirects |
 | `astreintes_updates.php`   | `DutyController.php`                                                                                     |
 | `feuille_garde.php`        | `DutyController.php` (`index`) + `duty/index.blade.php`                                                  |
 | `save_garde.php`           | `DutyController.php`                                                                                     |
@@ -311,10 +311,10 @@ module names only; `images/` mapped at folder granularity.
 | `indispo_display.php`   | `UnavailabilityController.php`                                                                     |
 | `indispo_save.php`      | `UnavailabilityController.php`                                                                     |
 | `indispo_status.php`    | `UnavailabilityController.php`                                                                     |
-| `indispo_list_xls.php`  | **WIP**                                                                                            |
+| `indispo_list_xls.php`  | `UnavailabilityController::exportXls` / `exportCsv` |
 | `remplacements.php`     | `app/Http/Controllers/ReplacementController.php` + `resources/views/replacement/index.blade.php`   |
-| `remplacement_edit.php` | `ReplacementController.php` list + XLS/CSV; add / edit still legacy, **WIP** (#120) |
-| `intervention_edit.php` | **WIP**                                                                                            |
+| `remplacement_edit.php` | `ReplacementController` (`create`, `store`, `show`, `act`) + `ReplacementService` (workflow, swap on approval, `activite.remplacement` notification) |
+| `intervention_edit.php` | `VictimController::interventionForm` / `interventionSave` (engaged teams, SITAC status) |
 | `repos_saisie.php`      | `ReposController` (`index`) + `ReposSuggestionService`; bridge redirect |
 | `repos_save.php`        | `ReposController::save` + `WorkAvailabilityService::syncDutyRest` (excuses the matching garde shift); bridge redirect |
 
@@ -323,7 +323,7 @@ module names only; `images/` mapped at folder granularity.
 | Legacy file        | New implementation                                                                         |
 | ------------------ | ------------------------------------------------------------------------------------------ |
 | `planning.php`     | `app/Http/Controllers/PlanningController.php` + `resources/views/planning/index.blade.php` |
-| `planning_xls.php` | **WIP**                                                                                    |
+| `planning_xls.php` | Redirect → `planning.export.xls` |
 | `calendar.php`     | `PlanningController.php`                                                                   |
 
 ## Documents
@@ -335,9 +335,9 @@ module names only; `images/` mapped at folder granularity.
 | `upd_document.php` / `save_documents.php`     | `DocumentController@store/update/destroy` (permission 47)                                   |
 | `save_folder.php` / `upd_folder.php`          | `DocumentController@folderStore/folderUpdate/folderDestroy`                                 |
 | `delete_file.php`                             | `DocumentController.php`                                                                    |
-| `delete_event_file.php`                       | **WIP**                                                                                     |
+| `delete_event_file.php`                       | `AttachmentController::destroy` (bridge redirects to the activity) |
 | `upload.php`                                  | `DocumentController.php`                                                                    |
-| `showfile.php`                                | `DocumentController@download` for library docs; still bridged for entity files              |
+| `showfile.php`                                | `DocumentController@download` (library), `AttachmentController::download` (member, vehicle, equipment, activity files; old links resolved by `AttachmentController::legacy`), `MessageController::file` |
 | `config_doc.php`                              | Not library config: attestation texts → `AttestationService`; convention texts → `DefaultDocumentTemplates` (editable, [document-templates.md](../admin/document-templates.md)) |
 | Document type config                          | `DocumentTypeController.php` + `document/types.blade.php` (`type_document` CRUD, perm 47)   |
 | `observations_modal.php`                      | **WIP**                                                                                     |
@@ -347,20 +347,20 @@ module names only; `images/` mapped at folder granularity.
 
 | Legacy file             | New implementation                                                                       |
 | ----------------------- | ---------------------------------------------------------------------------------------- |
-| `message.php`           | `app/Http/Controllers/MessageController.php` + `resources/views/message/index.blade.php` |
-| `delete_message.php`    | `MessageController.php`                                                                  |
+| `message.php`           | `MessageController` + `MessageBoardService` + `message/index`, `message/form` (create, edit, attachment, e-mail) |
+| `delete_message.php`    | `MessageController::destroy` (bridge redirects to `message.index`) |
 | `mail_create.php`       | `MessageComposeController` (`create`, `send`) + `MessageComposerService`; bridge redirect |
 | `mail_create_input.php` | `MessageComposeController::search` (recipient autocomplete); bridge redirect |
 | `mail_send.php`         | `MessageComposeController::send`; bridge redirect |
-| `mailer.php`            | **WIP**                                                                                  |
-| `mailto.php`            | **WIP**                                                                                  |
-| `destinataires.php`     | **WIP**                                                                                  |
-| `chat.php`              | **WIP** (#121) |
-| `chat_message.php`      | **WIP**                                                                                  |
+| `mailer.php`            | Retired, redirects to the dashboard |
+| `mailto.php`            | Redirect → `communication.compose` |
+| `destinataires.php`     | Redirect → `communication.compose` |
+| `chat.php`              | `ChatController` + `ChatService` + `chat/index` + `resources/js/ob-chat.js` |
+| `chat_message.php`      | `ChatController::messages` / `store` / `destroy` (JSON polling) |
 | `alerte_create.php`     | `AlertController` (`create`, `count`) + `MessageComposerService::alertRecipients`; bridge redirect |
 | `alerte_send.php`       | `AlertController::send`; bridge redirect |
 | `reminder.php`          | `reminders:activities` (`SendActivityReminders`) + `reminders:expiry` |
-| `histo_sms.php`         | **WIP**                                                                                  |
+| `histo_sms.php`         | Redirect → `communication.sms-history` |
 | `push_monitor.php`      | `TelemetryService` + `ob:telemetry:ping`; Maintenance ▸ Télémétrie (anonymous payload) |
 | `rss.php`               | `EventFeedController.php` + `EventFeedService` / `RssFeedService` (`GET /feeds/events`)   |
 
@@ -371,17 +371,17 @@ module names only; `images/` mapped at folder granularity.
 | `gps.php`                     | `app/Http/Controllers/GeolocationController.php` + `resources/views/personnel/geolocation.blade.php`            |
 | `gps_save.php`                | `GeolocationController.php`                                                                                     |
 | `gps_save2.php`               | `GeolocationController.php`                                                                                     |
-| `gmaps_personnel.php`         | `GeolocationController.php`                                                                                     |
-| `gmaps_evenement.php`         | **WIP**                                                                                                         |
+| `gmaps_personnel.php`         | `GeolocationController::index` (tab Membres: geocoded home or shared position) |
+| `gmaps_evenement.php`         | `GeolocationController::index` (tab Activités en cours; Leaflet, OpenStreetMap) |
 | `geolocalize_all_persons.php` | `GeolocationController.php`                                                                                     |
-| `localize.php`                | **WIP**                                                                                                         |
-| `localize_me.php`             | **WIP**                                                                                                         |
-| `localize_send.php`           | **WIP**                                                                                                         |
-| `map.php`                     | **WIP**                                                                                                         |
+| `localize.php`                | Not ported yet: locate a member on request, #122 |
+| `localize_me.php`             | Not ported yet, #122 |
+| `localize_send.php`           | Not ported yet, #122 |
+| `map.php`                     | Small map on the activity page (`ob-mini-map.js`, `GeocodingService::position`) |
 | `jvectormap.php`              | `OrganizationController.php` (`cartographie`) + `resources/views/organization/cartographie.blade.php` (Leaflet) |
 | `departement.php`             | `OrganizationController.php` (`sections` + CRUD) + `resources/views/organization/sections.blade.php`            |
-| `zipcode.php`                 | **WIP**                                                                                                         |
-| `buildzipcode.php`            | **WIP**                                                                                                         |
+| `zipcode.php`                 | `PostalCodeController` + `PostalCodeService::suggest` (`/postal-codes`, `ob-postal-code.js`), any country |
+| `buildzipcode.php`            | `php artisan postal-codes:import` / setup wizard (`ImportPostalCodesJob`), GeoNames per country into `ob_postal_code` |
 
 ## Statistics / reporting / audit
 
@@ -389,7 +389,7 @@ module names only; `images/` mapped at folder granularity.
 | ------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `bilans.php`              | `app/Http/Controllers/StatisticsController.php` + `resources/views/statistics/index.blade.php`           |
 | `bilan_participation.php` | `StatisticsController.php`                                                                              |
-| `delete_statistique.php`  | `StatisticsController.php`                                                                              |
+| `delete_statistique.php`  | `EventTypeStatisticsController::destroy` + `ActivityStatisticsService` (Types d'activité ▸ Statistiques) |
 | `history.php`             | `app/Http/Controllers/AdminController.php` (`monitoring`) + `resources/views/admin/monitoring.blade.php` |
 | `audit.php`               | `AdminController.php` (`monitoring`)                                                                     |
 
@@ -403,11 +403,11 @@ module names only; `images/` mapped at folder granularity.
 | `configuration_theme.php` | `AdminController.php` (`uploadSetting`/`deleteSetting`: theme images)                               |
 | `parametrage.php`         | `app/Http/Controllers/ReferenceController.php` (`index`) + `admin/references/index.blade.php`        |
 | `company.php`             | `app/Http/Controllers/CompanyController.php` + `resources/views/company/index.blade.php`             |
-| `save_company.php`        | `CompanyController.php`                                                                              |
-| `upd_company.php`         | `CompanyController.php` lists only; edit still legacy, **WIP** (#120) |
-| `ins_company.php`         | `CompanyController.php` lists only; add still legacy, **WIP** (#120) |
-| `del_company.php`         | `CompanyController.php`                                                                              |
-| `upd_company_role.php`    | **WIP**                                                                                              |
+| `save_company.php`        | `CompanyService::save`; bridge redirects |
+| `upd_company.php`         | `CompanyController::edit` / `update` + `CompanyService` (`/companies/{id}`; 29 in the section, 45 for one's own client) |
+| `ins_company.php`         | `CompanyController::create` / `store` (`/companies/create`; C_ID = max + 1) |
+| `del_company.php`         | `CompanyController::destroy` (19 and 37; members become private persons, activities lose the client) |
+| `upd_company_role.php`    | `CompanyController::roles` + `CompanyService::saveRoles` (responsables, permission 37) |
 | `company_xls.php`         | `CompanyController.php` (client list XLS/CSV export)                                                  |
 | `menu_status_set.php`     | `app/Http/Controllers/ShortcutController.php`                                                        |
 
@@ -420,14 +420,14 @@ module names only; `images/` mapped at folder granularity.
 | `fonctions_backup.php`     | `BackupController.php`                                                                                 |
 | `database_maintenance.php` | `app/Http/Controllers/MaintenanceController.php` + `resources/views/admin/maintenance/index.blade.php` |
 | `upgrade.php`              | `MaintenanceController.php` (migration status)                                                         |
-| `update_app.php`           | **WIP**                                                                                                |
+| `update_app.php`           | Redirect → `admin.maintenance` |
 | `update_page.php`          | **WIP**                                                                                                |
-| `buildsql.php`             | **WIP**                                                                                                |
-| `decrypt.php`              | **WIP**                                                                                                |
-| `import_api.php`           | **WIP**                                                                                                |
+| `buildsql.php`             | Retired, redirects to the dashboard |
+| `decrypt.php`              | Retired, redirects to the dashboard |
+| `import_api.php`           | Retired, redirects to the dashboard |
 | `phpinfo.php`              | **WIP** (see `admin/maintenance` system info)                                                          |
-| `browscap.php`             | **WIP**                                                                                                |
-| `debug_data.php`           | **WIP**                                                                                                |
+| `browscap.php`             | Retired, redirects to the dashboard |
+| `debug_data.php`           | Retired, redirects to the dashboard |
 
 ## Add-ons / packages
 
@@ -444,11 +444,11 @@ module names only; `images/` mapped at folder granularity.
 
 | Legacy file                        | New implementation                                                                                                                 |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `pdf.php`                          | Partly: `pdf=devis|facture|relance|facturepayee` → `EventBillingController::pdfData` + `ob-pdf-billing.js`; `pdf=badge` → Personnel ▸ Badges (`PersonnelController::badgesData` + `ob-pdf-personnel.js`, A4 sheet of 10 or one card per page); other documents **WIP** |
+| `pdf.php`                          | Redirect → `event.billing` |
 | `pdf_asa.php`                      | **WIP**                                                                                                                            |
 | `pdf_attestation_fiscale.php`      | `AttestationController::fiscal` + `AttestationService::fiscal` (profile ▸ Cotisations) |
 | `pdf_attestation_formation.php`    | `AttestationController` (`event`, `record`) + `AttestationService` (activity and profile ▸ Formations) |
-| `pdf_bilans.php`                   | `StatistiqueController.php` (bilan annuel), client-side pdf-lib (`resources/js/ob-pdf-bilan.js`), **WIP** (parity not verified)  |
+| `pdf_bilans.php`                   | Redirect → `statistics.annual-report` |
 | `pdf_bulletin.php`                 | **WIP**                                                                                                                            |
 | `pdf_carte_adherent.php`           | `PersonnelController.php` (`cardData`, own card or visible sections) + `PersonnelExportService.php`: client-side pdf-lib (`resources/js/ob-pdf-personnel.js`)  |
 | `pdf_courrier_nouvel_adherent.php` | **WIP**                                                                                                                            |
@@ -474,24 +474,23 @@ module names only; `images/` mapped at folder granularity.
 
 | Legacy file             | New implementation |
 | ----------------------- | ------------------ |
-| `dps.php`               | **WIP**            |
-| `dps_calc.php`          | **WIP**            |
-| `dps_save.php`          | **WIP**            |
-| `sitac.php`             | **WIP**            |
-| `sitac_options.php`     | **WIP**            |
-| `sitac_save.php`        | **WIP**            |
-| `victimes.php`          | **WIP**            |
-| `liste_victimes.php`    | **WIP**            |
-| `scan_victime.php`      | **WIP**            |
-| `intervention_edit.php` | **WIP**            |
-
+| `dps.php`               | `EventDpsController` + `DpsSizingService` + `event/_dps` (section Dimensionnement DPS of the activity page) |
+| `dps_calc.php`          | `EventDpsController::preview` (`DpsSizingService::calculate`, port of CalcRIS) |
+| `dps_save.php`          | `EventDpsController::save` |
+| `sitac.php`             | `SitacController` + `SitacService` + `event/sitac` + `resources/js/ob-sitac.js` (Leaflet/OSM) |
+| `sitac_options.php`     | `event/sitac` toolbar (flags, traces, teams, interventions) |
+| `sitac_save.php`        | `SitacController::action` (JSON) |
+| `victimes.php`          | `VictimController` (`edit`, `saveAssessment`) + `VictimService` + `victim/form`, `victim/_assessment` (PSE / PSSP) |
+| `liste_victimes.php`    | `VictimController::index` + `victim/index` (filters, centres, interventions) |
+| `scan_victime.php`      | `VictimController::scan` + `resources/js/ob-victim-scan.js` (BarcodeDetector, typed fallback) |
+| `intervention_edit.php` | `VictimController::interventionForm` / `interventionSave` (engaged teams, SITAC status) |
 ## QR codes / scanning / misc utilities
 
 | Legacy file           | New implementation                   |
 | --------------------- | ------------------------------------ |
 | `qrcode.php`          | `PersonnelController::qrCode` → `personnel/qr-code.blade.php` |
 | `qrcode_pic.php`      | `QrCodeService` (SVG, inline): identity payload; URL variant deferred |
-| `cav_edit.php`        | **WIP**                              |
+| `cav_edit.php`        | `VictimController::cavForm` / `cavSave` / `cavDestroy` |
 | `paginator.class.php` | N/A: replaced by Laravel pagination |
 
 ## Shared procedural helper library (`fonctions_*`)
@@ -510,13 +509,13 @@ rather than ported as standalone files.
 | `fonctions_gardes.php`      | `DutyController.php`                                                  |
 | `fonctions_gardes_auto.php` | `DutyAutoFillService` (slots, availability, scoring) |
 | `fonctions_documents.php`   | `DocumentController.php`                                              |
-| `fonctions_map.php`         | `GeolocationController.php`                                           |
+| `fonctions_map.php`         | `GeolocationController.php`; geocoding (`gelocalize`, `getaddress` in fonctions.php) → `GeocodingService` (Nominatim) |
 | `fonctions_bank.php`        | `DuesController.php` (partial)                                        |
 | `fonctions_import.php`      | **WIP**                                                               |
 | `fonctions_unzip.php`       | **WIP**                                                               |
 | `fonctions_mail.php`        | **WIP**                                                               |
 | `fonctions_sms.php`         | `App\Services\Sms` (smsgatewayme, smsmode, Clickatell, SMSEagle, http); credits not ported |
-| `fonctions_dps.php`         | **WIP**                                                               |
+| `fonctions_dps.php`         | `DpsSizingService` |
 | `fonctions_specific.php`    | **WIP**                                                               |
 
 ---

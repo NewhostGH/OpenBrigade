@@ -34,8 +34,13 @@ The **Backlog** is grouped so earlier groups underpin later ones.
 ### Personnel (PERSO)
 
 - [ ] Customizable member badges: fields, layout, designer (#118, after 6.0.0)
-- [ ] Native add / edit for equipment, consumables, clients, replacements, on-call (#120)
-- [ ] Native chat (`chat.php`, #121)
+- [x] Native chat (`chat.php`, #121)
+- [ ] Locate a member on request (share position, #122, later)
+- [x] Activity statistics and consumables (#123)
+- [x] News and instructions board (#124)
+- [x] Attachments on members, vehicles, equipment, activities (#125)
+- [x] Small legacy gaps and bridge redirects (#126)
+- [ ] Activity and dues documents (PDF), batch direct debits (#127, after the UI redesign)
 
 ### Garde: On-call roster (GAR)
 
@@ -47,7 +52,6 @@ Builds on the notification engine (`NotificationEngine`, [docs/admin/notificatio
 
 ### Client / finance (CLI)
 
-- [ ] Batch "enregistrer les prélèvements" for a period (`prelevements.php`, `save_prelevements.php`)
 
 ### Statistique (STAT)
 
@@ -66,10 +70,6 @@ settings themselves are live); masked SMS-password input → COMM.)*
 - [ ] DPS sizing calculator (`dps.php`, `dps_calc.php`, `dps_save.php`)
 - [ ] SITAC tactical board (`sitac*.php`)
 - [ ] Victim management (`victimes.php`, `liste_victimes.php`, `scan_victime.php`, `intervention_edit.php`)
-
-## API & integrations (Phase 3)
-
-- [ ] Geolocation helpers (`gmaps_evenement.php`, `localize*.php`, `map.php`, `zipcode.php`)
 
 ## Plugins / modules (Phase 3B)
 

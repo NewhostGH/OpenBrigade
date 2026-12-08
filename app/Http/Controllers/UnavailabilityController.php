@@ -3,13 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Services\SectionScopeService;
+use App\Services\TableExportService;
 use App\Services\WorkAvailabilityService;
 use Carbon\Carbon;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Absences / indisponibilités. Members declare their own absences (permission
@@ -34,11 +37,55 @@ class UnavailabilityController extends Controller
     public function index(Request $request): View
     {
         $user = auth()->user();
+        $pid = (int) $user->P_ID;
+        $tab = (string) $request->string('tab', 'section'); // section | mine
+        $status = (string) $request->string('status', 'pending'); // pending | accepted | all
+        $query = $this->buildFilteredQuery($request);
+
+        $canManage = (bool) $user->hasPermission(12);
+        $items = $query->paginate(30)->withQueryString();
+
+        return view('unavailability.index', compact('items', 'tab', 'status', 'canManage')
+            + ['columns' => $this->indispoColumns($canManage, $pid)]);
+    }
+
+    /** Stream the filtered absences list as an XLSX download (legacy indispo_list_xls.php). */
+    public function exportXls(Request $request): Response
+    {
+        return $this->export($request, 'xlsx');
+    }
+
+    /** Stream the filtered absences list as a CSV download. */
+    public function exportCsv(Request $request): Response
+    {
+        return $this->export($request, 'csv');
+    }
+
+    private function export(Request $request, string $format): Response
+    {
+        $service = new TableExportService;
+        // 'personnel' and 'debut' are alwaysVisible, so resolveColumns skips them.
+        $columns = $service->resolveColumns($this->indispoColumns(false, 0), $request, [
+            [__('unavailability.col_person'), fn ($i) => $i->person_name ?? ''],
+            [__('unavailability.col_start'), fn ($i) => $i->I_DEBUT ? Carbon::parse($i->I_DEBUT)->format('d/m/Y') : ''],
+        ]);
+        $items = $this->buildFilteredQuery($request)->get();
+        $filename = 'Absences_'.date('Ymd');
+
+        return $format === 'csv'
+            ? $service->toCsv($columns, $items, $filename)
+            : $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Absences', 'freezeHeader' => true]);
+    }
+
+    /** Absences of the member's section (or their own), filtered by status, current and future only. */
+    private function buildFilteredQuery(Request $request): Builder
+    {
+        $user = auth()->user();
         $sectionId = (int) $user->P_SECTION;
         $pid = (int) $user->P_ID;
 
-        $tab = (string) $request->string('tab', 'section'); // section | mine
-        $status = (string) $request->string('status', 'pending'); // pending | accepted | all
+        $tab = (string) $request->string('tab', 'section');
+        $status = (string) $request->string('status', 'pending');
 
         $query = DB::table('indisponibilite as i')
             ->leftJoin('pompier as p', 'i.P_ID', '=', 'p.P_ID')
@@ -70,11 +117,7 @@ class UnavailabilityController extends Controller
                 ->orWhereNull('i.I_FIN');
         });
 
-        $canManage = (bool) $user->hasPermission(12);
-        $items = $query->paginate(30)->withQueryString();
-
-        return view('unavailability.index', compact('items', 'tab', 'status', 'canManage')
-            + ['columns' => $this->indispoColumns($canManage, $pid)]);
+        return $query;
     }
 
     /** Absence declaration form. */

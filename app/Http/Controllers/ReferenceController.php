@@ -48,7 +48,8 @@ class ReferenceController extends Controller
             ->orderBy('c.CEV_DESCRIPTION')
             ->orderBy('te.TE_LIBELLE')
             ->select('te.TE_CODE', 'te.TE_LIBELLE', 'te.CEV_CODE', 'c.CEV_DESCRIPTION',
-                'te.ORDRE_MISSION', 'te.CONVOCATIONS', 'te.FICHE_PRESENCE', 'te.CONVENTION')
+                'te.ORDRE_MISSION', 'te.CONVOCATIONS', 'te.FICHE_PRESENCE', 'te.CONVENTION', 'te.TE_DPS', 'te.TE_MAP')
+            ->selectSub(DB::table('type_bilan as tb')->whereColumn('tb.TE_CODE', 'te.TE_CODE')->selectRaw('count(*)'), 'stats_count')
             ->get();
 
         $categories = DB::table('categorie_evenement')->orderBy('CEV_DESCRIPTION')->get();
@@ -78,6 +79,8 @@ class ReferenceController extends Controller
             'CONVENTION' => $request->boolean('CONVENTION') ? 1 : 0,
             'EVAL_RISQUE' => 0,
             'CONVOCATIONS' => $request->boolean('CONVOCATIONS') ? 1 : 0,
+            'TE_DPS' => $request->boolean('TE_DPS') ? 1 : 0,
+            'TE_MAP' => $request->boolean('TE_MAP') ? 1 : 0,
         ]);
 
         return redirect()->route('admin.references.event-type')
@@ -98,6 +101,8 @@ class ReferenceController extends Controller
             'ORDRE_MISSION' => $request->boolean('ORDRE_MISSION') ? 1 : 0,
             'CONVOCATIONS' => $request->boolean('CONVOCATIONS') ? 1 : 0,
             'CONVENTION' => $request->boolean('CONVENTION') ? 1 : 0,
+            'TE_DPS' => $request->boolean('TE_DPS') ? 1 : 0,
+            'TE_MAP' => $request->boolean('TE_MAP') ? 1 : 0,
         ]);
 
         return redirect()->route('admin.references.event-type')
@@ -113,6 +118,7 @@ class ReferenceController extends Controller
         }
 
         DB::table('type_participation')->where('TE_CODE', $code)->delete();
+        DB::table('type_bilan')->where('TE_CODE', $code)->delete();
         DB::table('type_evenement')->where('TE_CODE', $code)->delete();
 
         return redirect()->route('admin.references.event-type')

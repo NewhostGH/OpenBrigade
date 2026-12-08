@@ -9,6 +9,8 @@
     ['label' => 'Qualifications'],
 ]"/>
 
+@include('personnel._qualifications-tabs', ['active' => 'list'])
+
 {{-- Filter tabs --}}
 <div class="mx-3 mt-3 d-flex gap-2">
     <a href="{{ route('personnel.qualifications', ['filter' => 'all']) }}"

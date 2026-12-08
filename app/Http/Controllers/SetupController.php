@@ -10,6 +10,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Middleware\RequireSetup;
+use App\Jobs\ImportPostalCodesJob;
 use App\Services\OrganisationSetupService;
 use App\Services\UploadSecurityService;
 use App\Support\Audit;
@@ -71,6 +72,12 @@ class SetupController extends Controller
 
         $this->setup->setOrgType((int) $data['type_organisation']);
         $this->setup->markCompleted();
+
+        // Optional postal codes for the address autocomplete (#60), downloaded in the background.
+        if ($request->boolean('postal_import') && ! empty($data['postal_countries'])) {
+            $countries = array_values(array_unique(array_map('strtoupper', preg_split('/[\s,;]+/', trim($data['postal_countries'])) ?: [])));
+            ImportPostalCodesJob::dispatch($countries);
+        }
 
         Audit::activity('setup.completed', [
             'org_type' => (int) $data['type_organisation'],
@@ -171,6 +178,8 @@ class SetupController extends Controller
             'admin_email' => ['required', 'string', 'max:60', 'email'],
             'description' => ['nullable', 'string', 'max:255'],
             'logo' => ['nullable', 'file', 'mimes:jpeg,png,gif,ico,webp', 'max:4096'],
+            'postal_import' => ['nullable', 'boolean'],
+            'postal_countries' => ['nullable', 'string', 'max:60', 'regex:/^[A-Za-z]{2}(\s*[,; ]\s*[A-Za-z]{2})*$/'],
         ]);
     }
 }

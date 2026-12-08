@@ -19,6 +19,12 @@
     :export-xls-url="route('consumable.export.xls', request()->query())"
     :export-csv-url="route('consumable.export.csv', request()->query())">
 
+    @if(auth()->user()->hasPermission(71))
+        <a href="{{ route('consumable.create') }}" class="btn btn-sm btn-primary">
+            <i class="fas fa-plus me-1"></i> {{ __('consumable.new_consumable') }}
+        </a>
+    @endif
+
 
     <x-slot:filters>
         <input type="text" name="q" value="{{ $search }}"
@@ -53,6 +59,7 @@
         storage-key="consommableColsV2"
         :show-select="false"
         table-id="consommableTable"
+        row-url-pattern="/consumables/{C_ID}"
     />
     <x-slot:pagination>{{ $items->links() }}</x-slot:pagination>
 </x-ob-commandbar>

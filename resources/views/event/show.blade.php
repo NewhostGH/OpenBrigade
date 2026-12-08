@@ -55,6 +55,21 @@
                         <i class="fas fa-file-pdf me-1 text-danger"></i>{{ __('attestation.button_event') }}
                     </button>
                 @endif
+                @if(($canAskReplacement ?? false))
+                    <a href="{{ route('replacement.create', ['event' => $event->E_CODE]) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('replacement.new') }}">
+                        <i class="fas fa-exchange-alt me-1"></i> {{ __('replacement.button') }}
+                    </a>
+                @endif
+                @if($victimsAllowed ?? false)
+                    <a href="{{ route('victim.index', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('victim.title') }}">
+                        <i class="fas fa-user-injured me-1"></i> {{ __('victim.open') }}
+                    </a>
+                @endif
+                @if($sitacAllowed ?? false)
+                    <a href="{{ route('event.sitac', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('sitac.title') }}">
+                        <i class="fas fa-map-marked-alt me-1"></i> {{ __('sitac.open') }}
+                    </a>
+                @endif
                 @if($resultsAllowed ?? false)
                     <a href="{{ route('event.results', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('training.title') }}">
                         <i class="fas fa-user-graduate me-1"></i> {{ __('training.button') }}
@@ -229,6 +244,11 @@
                     @endif
 
                 </dl>
+                @php $position = app(\App\Services\GeocodingService::class)->position('E', (int) $event->E_CODE); @endphp
+                @if ($position)
+                    <div class="ob-mini-map mt-3 border rounded" style="height:200px;" data-mini-map data-lat="{{ $position[0] }}" data-lng="{{ $position[1] }}"
+                         role="img" aria-label="{{ __('event.map_label', ['place' => $event->E_ADDRESS ?: $event->E_LIEU]) }}"></div>
+                @endif
 
                 @if($event->E_CONSIGNES)
                     <div class="mt-2 p-2 rounded" style="background:var(--bs-warning-bg-subtle); font-size:var(--font-size-sm); border-left:3px solid var(--bs-warning);">
@@ -300,12 +320,19 @@
                     <span class="ob-badge ob-badge-archive ms-1">{{ count($participants) }}</span>
                 @endif
             </div>
+            <div class="d-flex gap-1">
+            @if($event->TE_CODE === 'GAR' && app(\App\Services\DutyStaffingService::class)->canStaff(auth()->user(), (object) $event->getAttributes()))
+                <a href="{{ route('duty.staffing', $event->E_CODE) }}" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-th-list me-1"></i> {{ __('duty.staffing_title') }}
+                </a>
+            @endif
             @if(auth()->user()->hasPermission(10) && !$event->E_CLOSED && !$event->E_CANCELED)
                 <button type="button" class="btn btn-sm btn-success"
                         data-bs-toggle="modal" data-bs-target="#addParticipantModal">
                     <i class="fas fa-user-plus me-1"></i> {{ __('event.btn_enroll') }}
                 </button>
             @endif
+            </div>
         </div>
         <div class="ob-widget-card-body p-0">
             @if(count($participants) === 0)
@@ -833,6 +860,17 @@
         </div>
     </div>
 
+    @if (! empty($dps))
+        @include('event._dps')
+    @endif
+    @include('event._statistics-consumables')
+
+    @isset($attachments)
+        <div id="section-documents" data-evt-section data-nav-icon="fas fa-paperclip" data-nav-label="{{ __('attachments.title') }}" data-nav-badge="{{ $attachments['files']->count() ?: '' }}">
+            @include('attachments._panel', ['attachments' => $attachments])
+        </div>
+    @endisset
+
     {{-- ── Section: Renforts ──────────────────────────────────────────────── --}}
     <div id="section-renforts" data-evt-section data-nav-icon="fas fa-plus-circle" data-nav-label="Renforts" data-nav-badge="{{ count($renforts) ?: '' }}" class="ob-widget-card mb-3">
         <div class="ob-widget-card-header">
@@ -1236,7 +1274,9 @@
                             {{ $log->TEL_DESCRIPTION ?? $log->TEL_CODE ?? __('common.empty_value') }}
                         </td>
                         <td style="font-size:var(--font-size-sm)">
-                            @if($log->EL_TITLE)
+                            @if($log->TEL_CODE === 'I')
+                                <a href="{{ route('victim.intervention.edit', [$event->E_CODE, $log->EL_ID]) }}" class="fw-semibold">{{ $log->EL_TITLE ?: __('victim.intervention') }}</a>
+                            @elseif($log->EL_TITLE)
                                 <span class="fw-semibold">{{ $log->EL_TITLE }}</span>
                             @endif
                             @if($log->EL_COMMENTAIRE)
@@ -1315,12 +1355,12 @@
                         </div>
                         <div class="col">
                             <label class="form-label" style="font-size:var(--font-size-sm)">{{ __('event.log_sll_label') }}</label>
-                            <input type="datetime-local" name="EL_SLL" class="form-control form-control-sm">
+                            <input type="time" name="EL_SLL" class="form-control form-control-sm">
                         </div>
                     </div>
                     <div class="mb-2">
                         <label class="form-label" style="font-size:var(--font-size-sm)">{{ __('event.log_title_label') }}</label>
-                        <input type="text" name="EL_TITLE" class="form-control form-control-sm" maxlength="255">
+                        <input type="text" name="EL_TITLE" class="form-control form-control-sm" maxlength="50">
                     </div>
                     <div class="mb-2">
                         <label class="form-label" style="font-size:var(--font-size-sm)">{{ __('event.log_comment_label') }}</label>
@@ -1371,12 +1411,12 @@
                         </div>
                         <div class="col">
                             <label class="form-label" style="font-size:var(--font-size-sm)">{{ __('event.log_sll_label') }}</label>
-                            <input type="datetime-local" name="EL_SLL" id="editLogSll" class="form-control form-control-sm">
+                            <input type="time" name="EL_SLL" id="editLogSll" class="form-control form-control-sm">
                         </div>
                     </div>
                     <div class="mb-2">
                         <label class="form-label" style="font-size:var(--font-size-sm)">{{ __('event.log_title_label') }}</label>
-                        <input type="text" name="EL_TITLE" id="editLogTitle" class="form-control form-control-sm" maxlength="255">
+                        <input type="text" name="EL_TITLE" id="editLogTitle" class="form-control form-control-sm" maxlength="50">
                     </div>
                     <div class="mb-2">
                         <label class="form-label" style="font-size:var(--font-size-sm)">{{ __('event.log_comment_label') }}</label>
@@ -2176,7 +2216,7 @@
 
 @push('scripts')
 <script>window.EVT_SHOW_CONFIG = { participantsUrl: @json(url('/events/' . $event->E_CODE . '/participants')), equipesUrl: @json(url('/events/' . $event->E_CODE . '/teams')) };</script>
-@vite(['resources/js/ob-event-show.js', 'resources/js/ob-pdf-attestation.js'])
+@vite(['resources/js/ob-event-show.js', 'resources/js/ob-pdf-attestation.js', 'resources/js/ob-mini-map.js'])
 @if(auth()->user()->hasPermission(15))
 <script>
 function openEditLogModal(log) {
@@ -2184,7 +2224,7 @@ function openEditLogModal(log) {
     document.getElementById('editLogTelCode').value  = log.TEL_CODE   ?? '';
     document.getElementById('editLogDebut').value    = fmt(log.EL_DEBUT);
     document.getElementById('editLogFin').value      = fmt(log.EL_FIN);
-    document.getElementById('editLogSll').value      = fmt(log.EL_SLL);
+    document.getElementById('editLogSll').value      = (log.EL_SLL || '').slice(0, 5);
     document.getElementById('editLogTitle').value    = log.EL_TITLE   ?? '';
     document.getElementById('editLogComment').value  = log.EL_COMMENTAIRE ?? '';
     document.getElementById('editLogImportant').checked = !!parseInt(log.EL_IMPORTANT);

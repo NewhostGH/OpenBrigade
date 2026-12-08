@@ -429,45 +429,11 @@
     </div>
 
     {{-- ── Documents ────────────────────────────────────────────────────────── --}}
-    <div id="section-documents" data-veh-section data-nav-icon="fas fa-file-alt" data-nav-label="{{ __('vehicle.nav_documents') }}" data-nav-badge="{{ $documents->count() ?: '' }}" class="ob-widget-card mb-3">
-        <div class="ob-widget-card-header">
-            <div class="ob-widget-card-title">
-                <i class="fas fa-file-alt"></i> {{ __('vehicle.section_documents_title') }}
-                @if($documents->isNotEmpty())
-                    <span class="ob-badge ob-badge-archive ms-1">{{ $documents->count() }}</span>
-                @endif
-            </div>
-        </div>
-        <div class="ob-widget-card-body p-0">
-            @if($documents->isEmpty())
-                <p class="ob-widget-empty p-3">{{ __('vehicle.empty_documents') }}</p>
-            @else
-                <table class="table table-sm table-hover mb-0">
-                    <thead style="background:var(--table-header-bg);color:var(--table-header-text)">
-                        <tr>
-                            <th>{{ __('vehicle.col_doc_name') }}</th>
-                            <th>{{ __('vehicle.col_doc_category') }}</th>
-                            <th>{{ __('vehicle.col_doc_date') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($documents as $doc)
-                            <tr>
-                                <td style="font-size:var(--font-size-sm)">
-                                    <i class="fas fa-file-alt text-muted me-1"></i>{{ $doc->D_NAME }}
-                                </td>
-                                <td style="font-size:var(--font-size-xs);color:var(--text-muted-soft)">
-                                    {{ $doc->TD_LIBELLE ?? __('common.empty_value') }}</td>
-                                <td style="font-size:var(--font-size-xs);color:var(--text-muted-soft)">
-                                    {{ $doc->D_CREATED_DATE ? \Carbon\Carbon::parse($doc->D_CREATED_DATE)->format('d/m/Y') : __('common.empty_value') }}
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            @endif
-        </div>
+    @isset($attachments)
+    <div id="section-documents" data-veh-section data-nav-icon="fas fa-paperclip" data-nav-label="{{ __('vehicle.nav_documents') }}" data-nav-badge="{{ $attachments['files']->count() ?: '' }}">
+        @include('attachments._panel', ['attachments' => $attachments])
     </div>
+    @endisset
 
         </div>  {{-- close sections column --}}
     </div>  {{-- close content (flex) --}}

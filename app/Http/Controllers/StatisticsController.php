@@ -154,6 +154,19 @@ class StatisticsController extends Controller
             ->pluck('nb', 'label')
             ->toArray();
 
+        // Activity statistics (#123): figures recorded per type and field, the activity counted on its first day.
+        $figures = DB::table('bilan_evenement as be')
+            ->join('evenement as e', 'e.E_CODE', '=', 'be.E_CODE')
+            ->join('type_bilan as tb', fn ($j) => $j->on('tb.TE_CODE', '=', 'e.TE_CODE')->on('tb.TB_NUM', '=', 'be.TB_NUM'))
+            ->leftJoin('type_evenement as te', 'te.TE_CODE', '=', 'e.TE_CODE')
+            ->where('e.S_ID', $sectionId)
+            ->where('e.E_CANCELED', 0)
+            ->whereIn('e.E_CODE', DB::table('evenement_horaire')->groupBy('E_CODE')->havingRaw('MIN(EH_DATE_DEBUT) BETWEEN ? AND ?', [$year.'-01-01', $year.'-12-31'])->select('E_CODE'))
+            ->groupBy('e.TE_CODE', 'te.TE_LIBELLE', 'tb.TB_NUM', 'tb.TB_LIBELLE')
+            ->orderBy('te.TE_LIBELLE')->orderBy('tb.TB_NUM')
+            ->select(DB::raw('COALESCE(te.TE_LIBELLE, e.TE_CODE) as type'), 'tb.TB_LIBELLE as label', DB::raw('SUM(be.BE_VALUE) as total'))
+            ->get()->groupBy('type');
+
         $topParticipants = DB::table('evenement_participation as ep')
             ->join('pompier as p', 'ep.P_ID', '=', 'p.P_ID')
             ->join('evenement_horaire as eh', function ($j) {
@@ -179,6 +192,7 @@ class StatisticsController extends Controller
             'eventsData' => $eventsData,
             'participantData' => $participantData,
             'eventsByType' => $eventsByType,
+            'figures' => $figures,
             'topParticipants' => $topParticipants,
             'totalEvents' => array_sum($eventsData),
             'totalParticipants' => array_sum($participantData),

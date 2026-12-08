@@ -48,5 +48,5 @@ return [
     // Repli par défaut des libellés de contexte
     'section_fallback' => 'Section',
     'role_fallback' => 'Rôle',
-
+    'quick_search' => 'Rechercher un membre…',
 ];

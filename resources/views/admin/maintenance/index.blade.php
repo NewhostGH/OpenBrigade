@@ -98,7 +98,11 @@
             <tbody>
                 <tr>
                     <td style="width:35%;font-size:var(--font-size-sm);" class="fw-semibold">{{ __('admin.maintenance.row_app_version') }}</td>
-                    <td><span class="ob-badge ob-badge-int">{{ $appVersion }}</span></td>
+                    <td><span class="ob-badge ob-badge-int">{{ $appVersion }}</span>
+                        @if (($codeVersion ?? $appVersion) !== $appVersion)
+                            <span class="ms-2 text-warning" style="font-size:var(--font-size-xs);"><i class="fas fa-exclamation-triangle me-1"></i>{{ __('admin.maintenance.code_version', ['version' => $codeVersion]) }}</span>
+                        @endif
+                    </td>
                 </tr>
                 <tr>
                     <td style="font-size:var(--font-size-sm);" class="fw-semibold">{{ __('admin.maintenance.row_laravel') }}</td>
@@ -141,6 +145,19 @@
                 {!! __('admin.maintenance.migration_hint') !!}
             </div>
         </div>
+        @if(($pending ?? 0) > 0)
+            <form method="POST" action="{{ route('admin.maintenance.migrate') }}" class="d-flex flex-wrap align-items-center gap-3 p-3 border-bottom"
+                  data-confirm="{{ __('admin.maintenance.migrate_confirm') }}">
+                @csrf
+                <span class="text-danger fw-semibold" style="font-size:var(--font-size-sm);">{{ trans_choice('admin.maintenance.migrate_pending', $pending, ['count' => $pending]) }}</span>
+                <div class="form-check mb-0">
+                    <input type="hidden" name="backup" value="0">
+                    <input type="checkbox" class="form-check-input" name="backup" value="1" id="migrateBackup" checked>
+                    <label class="form-check-label" for="migrateBackup" style="font-size:var(--font-size-sm);">{{ __('admin.maintenance.migrate_backup') }}</label>
+                </div>
+                <button type="submit" class="btn btn-sm btn-primary ms-auto"><i class="fas fa-play me-1"></i>{{ __('admin.maintenance.migrate_run') }}</button>
+            </form>
+        @endif
         @if(empty($status))
             <div class="p-3 text-muted" style="font-size:var(--font-size-sm);">
                 {{ __('admin.maintenance.migration_unavail') }}
