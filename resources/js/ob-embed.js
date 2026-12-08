@@ -42,7 +42,8 @@ if (root.classList.contains('ob-embed')) {
         const a = e.target.closest('a[href]');
         if (!a || e.defaultPrevented || a.target || a.hasAttribute('download') || e.ctrlKey || e.metaKey || e.shiftKey) return;
         const raw = a.getAttribute('href') ?? '';
-        if (raw.startsWith('#') || raw.startsWith('javascript:') || raw.startsWith('mailto:') || raw.startsWith('tel:')) return;
+        // Other schemes (javascript:, data:, mailto:…) have another origin: withEmbed leaves them.
+        if (raw.startsWith('#')) return;
         const url = withEmbed(a.href);
         if (url) a.href = url.toString();
     }, true);
