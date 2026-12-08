@@ -73,13 +73,14 @@ Keep a Changelog group (`Added` / `Changed` / `Deprecated` / `Removed` / `Fixed`
 2. **Set it everywhere** with `php artisan ob:version:set <x.y.z> [--date=YYYY-MM-DD]`. It
    writes [`VERSION`](../../VERSION), rolls the changelog (the `Unreleased` notes go under
    `## [x.y.z] - date`, a fresh empty `## [Unreleased]` goes on top, and the compare / tag
-   links at the bottom follow), and makes the release migration stamp the version. A
+   links at the bottom follow), points the Quick start of `README.md` and `README.fr.md` at the
+   release's downloads, and makes the release migration stamp the version. A
    pre-release and its final version share one migration (`6.0.0-rc.1` and `6.0.0` both live in
    `…_openbrigade_6_0_0.php`); a version without one gets a new release migration and an empty
    steps folder `database/migrations/<x>.<y>.<z>/`. Running it twice changes nothing more.
 3. **Read the result**: edit the release notes under the new heading; `ob:version:show` shows the
    three versions, and the release lint (`tests/Lint/Release/VersionFilesTest.php`) fails when
-   VERSION, the changelog and the migration's stamp disagree.
+   VERSION, the changelog, the READMEs and the migration's stamp disagree.
 4. **The release migration** ends with `ReleaseVersion::stamp('<x.y.z>')`, the single place
    that writes `configuration.version`. Rules:
    [database-migration.md](../admin/database-migration.md#one-migration-per-release).

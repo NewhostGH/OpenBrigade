@@ -74,7 +74,8 @@ limitées à la documentation ou à une refonte interne peuvent s'en dispenser.
 2. **Appliquez-la partout** avec `php artisan ob:version:set <x.y.z> [--date=YYYY-MM-DD]`. La
    commande écrit [`VERSION`](../../../VERSION), fait avancer le changelog (les notes de
    `Unreleased` passent sous `## [x.y.z] - date`, une nouvelle section `## [Unreleased]` vide
-   est ajoutée en tête, et les liens de comparaison et de tag en bas suivent), et fait inscrire
+   est ajoutée en tête, et les liens de comparaison et de tag en bas suivent), fait pointer le
+   démarrage rapide de `README.md` et `README.fr.md` sur les téléchargements de la version, et fait inscrire
    la version par la migration de version. Une préversion et sa version finale partagent une
    seule migration (`6.0.0-rc.1` et `6.0.0` vivent toutes deux dans
    `…_openbrigade_6_0_0.php`) ; une version qui n'en a pas reçoit une nouvelle migration de

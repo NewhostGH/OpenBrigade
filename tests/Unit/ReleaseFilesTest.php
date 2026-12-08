@@ -87,6 +87,15 @@ test('a new release gets its own migration and steps folder; running it twice ch
     expect($code)->toBe(0);
 });
 
+test('the Quick start of the READMEs downloads the new release', function () {
+    File::put(releaseRoot().'/README.md', "release=https://github.com/example/OpenBrigade/releases/download/v6.0.0-rc.1\ncurl -LO \$release/compose.yml\n");
+
+    (new ReleaseFiles(releaseRoot()))->setVersion('6.0.0', '2027-01-15');
+
+    expect(File::get(releaseRoot().'/README.md'))
+        ->toBe("release=https://github.com/example/OpenBrigade/releases/download/v6.0.0\ncurl -LO \$release/compose.yml\n");
+});
+
 test('a version that is not SemVer is refused', function () {
     expect(ReleaseFiles::valid('6.0'))->toBeFalse()
         ->and(ReleaseFiles::valid('6.1.0-rc.2'))->toBeTrue();

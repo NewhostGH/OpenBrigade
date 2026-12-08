@@ -39,6 +39,9 @@ curl -L -o .env https://github.com/NewhostGH/OpenBrigade/releases/latest/downloa
 sed -i "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" .env
 ```
 
+A pre-release (`6.0.0-rc.1`) is never `latest`: download it with `releases/download/v<version>/`
+instead of `releases/latest/download/`.
+
 In `.env`, set:
 
 - `APP_URL`: the address members type (`https://openbrigade.example.org`);
@@ -92,14 +95,14 @@ and the web server are the host's.
 
 ```bash
 apt install mariadb-server redis-server nginx
-apt install ./openbrigade_6.0.0~rc.1_all.deb
+apt install ./openbrigade_6.0.0.rc.1_all.deb
 ```
 
 **Fedora / RHEL** (RHEL 9: enable Remi's `php:remi-8.4` module first):
 
 ```bash
 dnf install mariadb-server valkey nginx
-dnf install ./openbrigade-6.0.0~rc.1-1.noarch.rpm
+dnf install ./openbrigade-6.0.0.rc.1-1.noarch.rpm
 systemctl enable --now mariadb valkey php-fpm
 ```
 
@@ -164,6 +167,7 @@ and `php artisan queue:work` under systemd or Supervisor (see
 ```nginx
 server {
     listen 443 ssl;
+    listen [::]:443 ssl;
     http2 on;
     server_name openbrigade.example.org;
     ssl_certificate     /etc/letsencrypt/live/openbrigade.example.org/fullchain.pem;
