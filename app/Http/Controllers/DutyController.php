@@ -284,10 +284,10 @@ class DutyController extends Controller
 
         return [
             ['key' => 'debut', 'sortField' => 'debut', 'label' => __('duty.on_call_col_start'), 'type' => 'text',
-                'value' => fn ($s) => Carbon::parse($s->AS_DEBUT)->locale('fr')->isoFormat('ddd D MMM, HH:mm'),
+                'value' => fn ($s) => Carbon::parse($s->AS_DEBUT)->locale(app()->getLocale())->isoFormat('ddd D MMM, HH:mm'),
                 'exportValue' => fn ($s) => Carbon::parse($s->AS_DEBUT)->format('d/m/Y H:i')],
             ['key' => 'fin', 'sortField' => 'fin', 'label' => __('duty.on_call_col_end'), 'type' => 'text',
-                'value' => fn ($s) => Carbon::parse($s->AS_FIN)->locale('fr')->isoFormat('ddd D MMM, HH:mm'),
+                'value' => fn ($s) => Carbon::parse($s->AS_FIN)->locale(app()->getLocale())->isoFormat('ddd D MMM, HH:mm'),
                 'exportValue' => fn ($s) => Carbon::parse($s->AS_FIN)->format('d/m/Y H:i')],
             ['key' => 'personnel', 'sortField' => 'personnel', 'label' => __('duty.on_call_col_member'), 'type' => 'text',
                 'value' => $name, 'exportValue' => $name],

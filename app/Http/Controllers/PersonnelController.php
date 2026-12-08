@@ -2323,9 +2323,11 @@ class PersonnelController extends Controller
                 'section_order' => ['required', Rule::in(PreferenceService::SECTION_ORDERS)],
                 'favorite_section' => ['nullable', 'integer', Rule::in($allowed)],
                 'list_per_page' => ['nullable', Rule::in(PreferenceService::LIST_PER_PAGES)],
+                'locale' => ['nullable', Rule::in(array_merge(['auto'], (array) config('app.supported_locales')))],
             ]);
             $prefs->save($pid, [
                 PreferenceService::SECTION_ORDER => $validated['section_order'],
+                PreferenceService::LOCALE => (string) ($validated['locale'] ?? 'auto'),
                 // Set or cleared here; when set it wins over the last footer choice.
                 PreferenceService::LIST_PER_PAGE => (string) ($validated['list_per_page'] ?? ''),
             ]);

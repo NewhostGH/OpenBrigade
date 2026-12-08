@@ -24,6 +24,7 @@
 
 import { Calendar } from '@fullcalendar/core';
 import frLocale from '@fullcalendar/core/locales/fr';
+import enGbLocale from '@fullcalendar/core/locales/en-gb';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import listPlugin from '@fullcalendar/list';
@@ -73,7 +74,7 @@ function mount(el) {
             info.el.removeAttribute('aria-labelledby');
         },
         plugins: [dayGridPlugin, listPlugin, interactionPlugin],
-        locale: frLocale,
+        locale: document.documentElement.lang === 'en' ? enGbLocale : frLocale,
         initialView: 'dayGridMonth',
         height: 'auto',
         firstDay: 1,

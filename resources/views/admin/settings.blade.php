@@ -17,7 +17,7 @@
 --}}
 @extends('layout.app')
 
-@section('title', 'Configuration | ' . config('app.name'))
+@section('title', __('layout.titles.settings') . ' | ' . config('app.name'))
 
 @push('scripts')
 <script>

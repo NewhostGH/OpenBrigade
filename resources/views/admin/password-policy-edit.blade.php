@@ -17,7 +17,7 @@
 --}}
 @extends($obLayout ?? 'layout.app')
 
-@section('title', ($policy ? __('common.edit') : __('common.create')) . " une politique | " . config('app.name'))
+@section('title', ($policy ? __('layout.titles.password_policy_edit') : __('layout.titles.password_policy_new')) . ' | ' . config('app.name'))
 
 @section('content')
 

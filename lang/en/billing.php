@@ -1,0 +1,201 @@
+<?php
+
+/*
+ * OpenBrigade
+ * Copyright (C) 2026 Maximilian NEU
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
+// Activity ▸ Billing (#15, legacy evenement_facturation*.php).
+
+return [
+    'title' => 'Billing',
+    'button' => 'Billing',
+    'back' => 'Back to activity',
+    'part' => [
+        'devis' => 'Quote',
+        'facture' => 'Invoice',
+        'relance' => 'Reminder',
+        'paiement' => 'Payment',
+    ],
+    'stage' => [
+        'Q' => 'Quote issued',
+        'D' => 'Quote accepted',
+        'F' => 'Invoiced',
+        'R' => 'Reminder sent',
+        'P' => 'Paid',
+    ],
+    'stage_none' => 'Not invoiced',
+    'not_created' => 'No billing is saved yet: the customer details are taken from the activity company.',
+
+    'client' => 'Customer',
+    'field_orga' => 'Organization',
+    'field_civilite' => 'Title',
+    'field_contact' => 'Contact',
+    'field_adresse' => 'Address',
+    'field_cp' => 'ZIP code',
+    'field_ville' => 'City',
+    'field_tel1' => 'Phone',
+    'field_tel2' => 'Phone 2',
+    'field_fax' => 'Fax',
+    'field_email' => 'Email',
+    'field_url' => 'Website',
+    'field_lieu' => 'Activity location',
+    'field_date_heure' => 'Dates and times',
+    'field_date_devis' => 'Quote date',
+    'field_date_facture' => 'Invoice date',
+    'field_numero' => 'Number',
+    'field_numero_hint' => 'Suggestion: :number',
+    'field_acompte' => 'Deposit',
+    'field_comment' => 'Comment',
+    'field_accepte' => 'Quote accepted by the customer',
+    'field_relance_date' => 'Reminder date',
+    'field_relance_num' => 'Reminder number',
+    'field_paiement_date' => 'Payment date',
+    'paid_hint' => 'A payment date marks the activity as paid.',
+
+    'lines' => 'Lines',
+    'col_type' => 'Type',
+    'col_label' => 'Label',
+    'col_qty' => 'Qty',
+    'col_price' => 'Unit price',
+    'col_discount' => 'Discount %',
+    'col_vat' => 'VAT %',
+    'col_total' => 'Total excl. VAT',
+    'add_line' => 'Add a line',
+    'remove_line' => 'Remove line',
+    'catalogue_hint' => 'Suggested labels come from billable items; choosing an item uses its price.',
+    'total_ht' => 'Total excl. VAT',
+    'total_tva' => 'VAT',
+    'total_ttc' => 'Total incl. VAT',
+    'amount_due' => 'Amount',
+    'save_lines' => 'Save lines',
+    'copy_quote' => 'Copy lines from the quote',
+    'copy_confirm' => 'Replace the invoice lines with the quote lines?',
+
+    'saved' => 'Billing saved.',
+    'lines_saved' => 'Lines saved.',
+    'copied' => 'The quote lines were copied to the invoice.',
+    'number_taken' => 'Number :number is already used by another activity in the section.',
+
+    // ── PDF documents ───────────────────────────────────────────────────────
+    'pdf_button' => [
+        'devis' => 'Quote (PDF)',
+        'facture' => 'Invoice (PDF)',
+        'relance' => 'Reminder (PDF)',
+        'acquittee' => 'Paid invoice (PDF)',
+    ],
+    'pdf_title' => [
+        'devis' => 'QUOTE',
+        'facture' => 'INVOICE',
+        'relance' => 'REMINDER',
+        'acquittee' => 'PAID INVOICE',
+    ],
+    'pdf_phone' => 'Tel. :phone',
+    'pdf_siret' => 'SIRET :siret',
+    'pdf_no_vat' => 'VAT not applicable, article 293 B of the French tax code (CGI).',
+    'pdf_not_ready' => 'Save this part of the billing first.',
+    'pdf' => [
+        'number' => 'No.',
+        'date' => 'Date',
+        'client' => 'Customer',
+        'activity' => 'Activity',
+        'place' => 'Location',
+        'dates' => 'Dates',
+        'label' => 'Description',
+        'qty' => 'Qty',
+        'price' => 'Unit price',
+        'discount' => 'Discount',
+        'vat' => 'VAT',
+        'total' => 'Total excl. VAT',
+        'total_ht' => 'Total excl. VAT',
+        'total_vat' => 'VAT',
+        'total_ttc' => 'Total incl. VAT',
+        'deposit' => 'Deposit paid',
+        'due' => 'Balance due',
+        'reminder' => 'Reminder no. :number for the invoice of :date',
+        'paid' => 'Invoice paid on :date',
+        'comment' => 'Comment',
+    ],
+
+    // ── Billing follow-up (legacy export-sql.php) ──────────────────────────
+    'report' => [
+        'title' => 'Billing follow-up',
+        'report' => 'Report',
+        'from' => 'From',
+        'to' => 'To',
+        'section' => 'Section',
+        'all_sections' => 'All my sections',
+        'type' => 'Activity type',
+        'all_types' => 'All',
+        'no_reinforcements' => 'Without reinforcements',
+        'show' => 'Show',
+        'empty' => 'No activities match these criteria.',
+        'total' => 'Total',
+        'count' => '{0} No rows|{1} 1 row|[2,*] :count rows',
+        'open' => 'Open billing',
+        'reinforcement' => 'Reinforcement',
+        'unpaid' => 'Unpaid',
+        'names' => [
+            'suivi' => 'Sales follow-up',
+            'recap' => 'Summary of quote, invoice, reminder, payment',
+            'a_facturer' => 'To invoice (finished, no invoice)',
+            'non_payees' => 'Finished activities not paid',
+            'factures_non_payees' => 'Unpaid invoices',
+            'payees' => 'Paid invoices',
+            'factures' => 'All invoices',
+            'chiffre_affaires' => 'Revenue',
+            'encaissements' => 'Receipts (activities and participants)',
+            'annulees' => 'Canceled activities',
+        ],
+        'hints' => [
+            'suivi' => 'Activities in the period and the progress of their billing.',
+            'recap' => 'Dates and comments for each step, with the amount invoiced.',
+            'a_facturer' => 'Finished activities with a quote or a billing record, but no invoice or payment (all dates).',
+            'non_payees' => 'Finished activities in the period, with an amount, not yet paid.',
+            'factures_non_payees' => 'Invoices issued during the period and not yet paid.',
+            'payees' => 'Invoices paid during the period.',
+            'factures' => 'Invoices issued during the period, paid or not.',
+            'chiffre_affaires' => 'Amounts invoiced for activities in the period; choose a type for revenue by type.',
+            'encaissements' => 'Payments received during the period: paid activities and participants who paid their fee.',
+            'annulees' => 'Canceled activities in the period, with their quote and invoice amounts.',
+        ],
+        'col' => [
+            'code' => 'Activity no.',
+            'stage' => 'Status',
+            'type' => 'Type',
+            'label' => 'Label',
+            'place' => 'Location',
+            'section' => 'Organizer',
+            'reinforcement' => 'Reinforcement',
+            'start' => 'Start',
+            'end' => 'End',
+            'quote_date' => 'Quote',
+            'quote_amount' => 'Quote amount',
+            'quote_comment' => 'Quote comment',
+            'invoice_date' => 'Invoice',
+            'invoice_number' => 'Invoice no.',
+            'invoice_amount' => 'Amount invoiced',
+            'invoice_comment' => 'Invoice comment',
+            'reminder_date' => 'Reminder',
+            'reminder_comment' => 'Reminder comment',
+            'reminder' => 'Reminder',
+            'payment_date' => 'Payment',
+            'payment_comment' => 'Payment comment',
+            'paid' => 'Paid',
+            'reason' => 'Reason',
+        ],
+    ],
+];

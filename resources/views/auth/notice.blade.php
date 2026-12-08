@@ -16,7 +16,7 @@
     along with this program; if not, see <https://www.gnu.org/licenses/>.
 --}}
 <!DOCTYPE html>
-<html lang="fr" data-theme="transition" data-theme-pref="{{ $themePref ?? 'auto' }}">
+<html lang="{{ app()->getLocale() }}" data-theme="transition" data-theme-pref="{{ $themePref ?? 'auto' }}">
 
 <head>
     @include('layout._theme')
@@ -42,7 +42,7 @@
         @if ($readAt)
             <p class="text-muted mb-3" style="font-size:var(--font-size-sm);">
                 <i class="fas fa-check-circle me-1"></i>
-                {{ __('auth_views.notice_read_on', ['date' => \Carbon\Carbon::parse($readAt)->format('d/m/Y à H:i')]) }}
+                {{ __('auth_views.notice_read_on', ['date' => \Carbon\Carbon::parse($readAt)->format(__('common.datetime_at'))]) }}
             </p>
             <a href="{{ route('dashboard') }}" class="btn btn-primary">
                 <i class="fas fa-home me-1"></i> {{ __('auth_views.charter_back_dashboard') }}

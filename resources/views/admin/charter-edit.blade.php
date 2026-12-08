@@ -17,7 +17,7 @@
 --}}
 @extends('layout.app')
 
-@section('title', "Modifier la charte | " . config('app.name'))
+@section('title', __('layout.titles.charter_edit') . ' | ' . config('app.name'))
 
 @section('content')
 
@@ -94,7 +94,7 @@
                     <p>
                         <i class="fas fa-history me-1 text-muted"></i>
                         {!! __('admin.charter.last_published') !!}
-                        <strong>{{ \Carbon\Carbon::parse($updatedAt)->format('d/m/Y à H:i') }}</strong>
+                        <strong>{{ \Carbon\Carbon::parse($updatedAt)->format(__('common.datetime_at')) }}</strong>
                     </p>
                     <hr>
                 @endif

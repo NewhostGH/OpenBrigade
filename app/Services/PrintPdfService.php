@@ -52,7 +52,7 @@ class PrintPdfService
             ];
         }
         $person = $board['person'];
-        $week = Typography::range(ucfirst($board['first']->locale('fr')->isoFormat('D MMM')), ucfirst($board['end']->locale('fr')->isoFormat('D MMM YYYY')));
+        $week = Typography::range(ucfirst($board['first']->locale(app()->getLocale())->isoFormat('D MMM')), ucfirst($board['end']->locale(app()->getLocale())->isoFormat('D MMM YYYY')));
 
         return $this->pdf->table(
             __('timesheet.print_heading').' · '.mb_strtoupper($person->P_NOM).' '.$person->P_PRENOM,
@@ -79,7 +79,7 @@ class PrintPdfService
     public function calendar(Collection $people, Carbon $first): string
     {
         $dash = __('common.empty_value');
-        $title = __('planning.print_heading').' · '.ucfirst($first->locale('fr')->isoFormat('MMMM YYYY'));
+        $title = __('planning.print_heading').' · '.ucfirst($first->locale(app()->getLocale())->isoFormat('MMMM YYYY'));
         $html = $this->head($title);
 
         foreach ($people as $person) {
@@ -92,7 +92,7 @@ class PrintPdfService
                 $html .= $this->htmlTable(
                     [__('planning.print_col_date'), __('planning.print_col_time'), __('planning.print_col_activity'), __('planning.print_col_type'), __('planning.print_col_status')],
                     $person['events']->map(fn ($e) => [
-                        Carbon::parse($e->event_date)->locale('fr')->isoFormat('ddd D MMM'),
+                        Carbon::parse($e->event_date)->locale(app()->getLocale())->isoFormat('ddd D MMM'),
                         $e->event_time && $e->event_time !== '00:00' ? $e->event_time : $dash,
                         $e->E_LIBELLE ?: $e->E_CODE,
                         $e->TE_LIBELLE ?? $dash,
@@ -108,9 +108,9 @@ class PrintPdfService
                 $html .= $this->htmlTable(
                     [__('planning.print_col_period'), __('planning.print_col_type'), __('planning.print_col_status'), __('planning.print_col_comment')],
                     $person['absences']->map(function ($a) use ($dash): array {
-                        $period = Carbon::parse($a->I_DEBUT)->locale('fr')->isoFormat('D MMM');
+                        $period = Carbon::parse($a->I_DEBUT)->locale(app()->getLocale())->isoFormat('D MMM');
                         if ($a->I_FIN && $a->I_FIN !== $a->I_DEBUT) {
-                            $period .= ' → '.Carbon::parse($a->I_FIN)->locale('fr')->isoFormat('D MMM');
+                            $period .= ' → '.Carbon::parse($a->I_FIN)->locale(app()->getLocale())->isoFormat('D MMM');
                         }
 
                         return [$period, $a->TI_LIBELLE ?: __('planning.absence_default'), $a->I_ACCEPT ? __('planning.status_accepted') : __('planning.pending'), $a->I_COMMENT ?: $dash];
@@ -128,14 +128,14 @@ class PrintPdfService
     public function onCall(Collection $slots, Carbon $first): string
     {
         $dash = __('common.empty_value');
-        $title = __('duty.print_heading').' · '.ucfirst($first->locale('fr')->isoFormat('MMMM YYYY'));
+        $title = __('duty.print_heading').' · '.ucfirst($first->locale(app()->getLocale())->isoFormat('MMMM YYYY'));
 
         return $this->pdf->table(
             $title,
             [__('duty.print_col_debut'), __('duty.print_col_fin'), __('duty.print_col_personnel'), __('duty.print_col_role')],
             $slots->map(fn ($s) => [
-                Carbon::parse($s->AS_DEBUT)->locale('fr')->isoFormat('ddd D MMM, HH:mm'),
-                Carbon::parse($s->AS_FIN)->locale('fr')->isoFormat('ddd D MMM, HH:mm'),
+                Carbon::parse($s->AS_DEBUT)->locale(app()->getLocale())->isoFormat('ddd D MMM, HH:mm'),
+                Carbon::parse($s->AS_FIN)->locale(app()->getLocale())->isoFormat('ddd D MMM, HH:mm'),
                 $s->P_PRENOM.' '.mb_strtoupper($s->P_NOM),
                 $s->GP_DESCRIPTION ?: $dash,
             ])->all(),
@@ -159,9 +159,9 @@ class PrintPdfService
         $html = $this->head($name);
         $html .= '<p>'.e(($type->TE_LIBELLE ?? $event->TE_CODE).($event->E_LIEU ? ' · '.$event->E_LIEU : '')).'</p>';
         foreach ($event->horaires->sortBy('EH_DATE_DEBUT') as $h) {
-            $line = Carbon::parse($h->EH_DATE_DEBUT)->locale('fr')->isoFormat('ddd D MMM YYYY');
+            $line = Carbon::parse($h->EH_DATE_DEBUT)->locale(app()->getLocale())->isoFormat('ddd D MMM YYYY');
             if ($h->EH_DATE_FIN && $h->EH_DATE_FIN->toDateString() !== $h->EH_DATE_DEBUT->toDateString()) {
-                $line .= ' → '.Carbon::parse($h->EH_DATE_FIN)->locale('fr')->isoFormat('D MMM');
+                $line .= ' → '.Carbon::parse($h->EH_DATE_FIN)->locale(app()->getLocale())->isoFormat('D MMM');
             }
             $html .= '<p>'.e($line).'</p>';
         }

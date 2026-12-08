@@ -17,7 +17,7 @@
 --}}
 @extends('layout.app')
 
-@section('title', ($section->S_CODE ?: 'Section') . ' | Organisation | ' . config('app.name'))
+@section('title', ($section->S_CODE ?: 'Section') . ' | ' . __('layout.titles.organisation') . ' | ' . config('app.name'))
 
 @section('content')
 
@@ -535,13 +535,13 @@
                     .then(r => r.json())
                     .then(d => {
                         if (d.ok) {
-                            flash('Enregistré.', true);
+                            flash(@json(__('common.saved')), true);
                             row.querySelector('.agr-clear').style.visibility = 'visible';
                         } else {
-                            flash('Erreur lors de l\'enregistrement.', false);
+                            flash(@json(__('common.save_error')), false);
                         }
                     })
-                    .catch(() => flash('Erreur réseau.', false));
+                    .catch(() => flash(@json(__('common.network_error')), false));
                 });
 
                 row.querySelector('.agr-clear').addEventListener('click', function () {
@@ -554,10 +554,10 @@
                         if (d.ok) {
                             row.querySelectorAll('input').forEach(i => i.value = '');
                             this.style.visibility = 'hidden';
-                            flash('Effacé.', true);
+                            flash(@json(__('common.cleared')), true);
                         }
                     })
-                    .catch(() => flash('Erreur réseau.', false));
+                    .catch(() => flash(@json(__('common.network_error')), false));
                 });
             });
         })();

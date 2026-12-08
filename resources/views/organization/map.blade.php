@@ -17,7 +17,7 @@
 --}}
 @extends('layout.app')
 
-@section('title', 'Cartographie | ' . config('app.name'))
+@section('title', __('layout.titles.map') . ' | ' . config('app.name'))
 
 @section('content')
 

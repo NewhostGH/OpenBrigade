@@ -28,7 +28,7 @@
     var queue = {};
     var timer = null;
     var csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
-    var money = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
+    var money = new Intl.NumberFormat((document.documentElement.lang === 'en' ? 'en-GB' : 'fr-FR'), { style: 'currency', currency: 'EUR' });
 
     function row(pid) { return document.getElementById('row-' + pid); }
     function field(prefix, pid) { return document.getElementById(prefix + '-' + pid); }

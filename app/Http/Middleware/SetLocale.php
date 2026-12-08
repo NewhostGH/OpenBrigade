@@ -20,34 +20,52 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\PreferenceService;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Resolves the active UI locale for the request.
- *
- * Resolution order:
- *   1. A `locale` value stored in the session (set by a future locale switcher).
- *   2. The application default (config('app.locale')).
- *
- * Only locales advertised in config('app.supported_locales') are honoured so an
- * unknown value cannot be forced through the session. Today the only supported
- * locale is French; adding a second locale is a matter of dropping a new
- * `lang/<code>` directory and listing the code in `supported_locales`.
+ * Picks the interface language of the request:
+ *   1. the signed-in member's choice (Mes préférences ▸ Apparence),
+ *   2. else the browser's preferred language among config('app.supported_locales'),
+ *   3. else config('app.locale').
  */
 class SetLocale
 {
+    public function __construct(private PreferenceService $prefs) {}
+
     public function handle(Request $request, Closure $next): Response
     {
-        $supported = (array) config('app.supported_locales', [config('app.locale')]);
-        $locale = $request->session()->get('locale');
-
-        if (is_string($locale) && in_array($locale, $supported, true)) {
-            App::setLocale($locale);
-        }
+        App::setLocale($this->resolve($request));
 
         return $next($request);
+    }
+
+    private function resolve(Request $request): string
+    {
+        $supported = array_values((array) config('app.supported_locales', [config('app.locale')]));
+        $default = (string) config('app.locale');
+
+        $id = $request->user()?->getAuthIdentifier();
+        if (is_numeric($id) && ($chosen = $this->prefs->locale((int) $id)) !== null) {
+            return $chosen;
+        }
+
+        if ($request->headers->has('Accept-Language')) {
+            // The default first, so a browser that accepts neither language gets it.
+            $offered = array_values(array_unique([$default, ...$supported]));
+            $preferred = $request->getPreferredLanguage($offered);
+            if (is_string($preferred)) {
+                // getPreferredLanguage() may answer "en_GB" for "en-GB": keep the language.
+                $language = strtolower(substr($preferred, 0, 2));
+                if (in_array($language, $supported, true)) {
+                    return $language;
+                }
+            }
+        }
+
+        return $default;
     }
 }

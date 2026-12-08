@@ -17,7 +17,7 @@
 --}}
 @extends('layout.app')
 
-@section('title', 'Permissions | ' . config('app.name'))
+@section('title', __('layout.titles.permissions') . ' | ' . config('app.name'))
 
 @push('scripts')
 <script>
@@ -113,15 +113,15 @@ document.addEventListener('DOMContentLoaded', function () {
             @include('admin.permissions.partials.matrix', [
                 'kind'    => 'group',
                 'columns' => $groups,
-                'title'   => "Groupes d'accès globaux",
-                'hint'    => 'Droits globaux, transverses à toutes les sections, mais plafonnés par chaque section.',
+                'title'   => __('admin.permissions.groups_title'),
+                'hint'    => __('admin.permissions.groups_hint'),
             ])
         @elseif ($tab === 'roles')
             @include('admin.permissions.partials.matrix', [
                 'kind'    => 'role',
                 'columns' => $roles,
-                'title'   => 'Rôles organisationnels',
-                'hint'    => 'Rôles attribués par section. Les fonctionnalités refusées par la section sont verrouillées.',
+                'title'   => __('admin.permissions.roles_title'),
+                'hint'    => __('admin.permissions.roles_hint'),
             ])
         @else
             @include('admin.permissions.partials.overrides')

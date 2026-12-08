@@ -734,6 +734,10 @@ return [
 
     // ── Permissions ───────────────────────────────────────────────────────────
     'permissions' => [
+        'groups_title' => 'Groupes d’accès globaux',
+        'groups_hint' => 'Droits globaux, transverses à toutes les sections, mais plafonnés par chaque section.',
+        'roles_title' => 'Rôles organisationnels',
+        'roles_hint' => 'Rôles attribués par section. Les fonctionnalités refusées par la section sont verrouillées.',
         'title' => 'Permissions',
         'tab_ceiling' => 'Plafonds par section',
         'tab_groups' => "Groupes d'accès",

@@ -17,7 +17,7 @@
 --}}
 @extends('layout.app')
 
-@section('title', 'Personnel | ' . config('app.name'))
+@section('title', __('layout.titles.personnel') . ' | ' . config('app.name'))
 
 @section('content')
 

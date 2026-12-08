@@ -76,6 +76,18 @@
                 </div>
                 @endif
 
+                <div class="mb-3">
+                    <label class="form-label" for="prefLocale">{{ __('personnel.prefs_locale') }}</label>
+                    <select class="form-select form-select-sm" id="prefLocale" name="locale">
+                        @foreach (array_merge(['auto'], (array) config('app.supported_locales')) as $code)
+                            <option value="{{ $code }}" @selected(old('locale', $values[\App\Services\PreferenceService::LOCALE]) === $code)>
+                                {{ __('personnel.prefs_locale_'.$code) }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <div class="form-text">{{ __('personnel.prefs_locale_hint') }}</div>
+                </div>
+
                 @feature('multi_site')
                 <div class="mb-3">
                     <label class="form-label" for="favoriteSection">{{ __('personnel.prefs_favorite_section') }}</label>

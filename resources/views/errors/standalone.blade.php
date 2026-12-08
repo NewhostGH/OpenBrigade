@@ -22,7 +22,7 @@
     unstyled HTML if the asset build is unavailable.
 --}}
 <!DOCTYPE html>
-<html lang="fr" data-theme="transition" data-theme-pref="{{ $themePref ?? 'auto' }}">
+<html lang="{{ app()->getLocale() }}" data-theme="transition" data-theme-pref="{{ $themePref ?? 'auto' }}">
 <head>
     @include('layout._theme')
     <meta charset="UTF-8">

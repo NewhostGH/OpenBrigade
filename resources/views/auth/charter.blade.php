@@ -16,7 +16,7 @@
     along with this program; if not, see <https://www.gnu.org/licenses/>.
 --}}
 <!DOCTYPE html>
-<html lang="fr" data-theme="transition" data-theme-pref="{{ $themePref ?? 'auto' }}">
+<html lang="{{ app()->getLocale() }}" data-theme="transition" data-theme-pref="{{ $themePref ?? 'auto' }}">
 
 <head>
     @include('layout._theme')
@@ -110,7 +110,7 @@
         @if ($acceptDate)
             <div class="alert alert-success mb-3">
                 <i class="fas fa-check-circle me-1"></i>
-                {{ __('auth_views.charter_accepted_on', ['date' => \Carbon\Carbon::parse($acceptDate)->format('d/m/Y à H:i')]) }}
+                {{ __('auth_views.charter_accepted_on', ['date' => \Carbon\Carbon::parse($acceptDate)->format(__('common.datetime_at'))]) }}
             </div>
             <a href="{{ route('dashboard') }}" class="btn btn-primary">
                 <i class="fas fa-home me-1"></i> {{ __('auth_views.charter_back_dashboard') }}

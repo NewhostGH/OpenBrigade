@@ -25,6 +25,7 @@
 // Frozen situations replay one by one on a timeline (read-only); « Imprimer en A3 » prints the
 // map as shown, live or replayed (js/ob-sitac-print.js).
 // Texts are inserted with textContent only.
+import { intlLocale } from './ob-lang.js';
 import * as maplibregl from 'maplibre-gl';
 import { initTacmap } from './ob-tacmap';
 import { captureSitac } from './ob-sitac-print';
@@ -746,7 +747,7 @@ if (root && mapEl) {
             return li;
         });
     };
-    const timeFmt = new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const timeFmt = new Intl.DateTimeFormat(intlLocale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     const snapName = (s) => `${timeFmt.format(new Date(s.taken_at))} · ${s.label ?? (s.reason === 'log' ? t.snapshot_log : t.snapshot_manual)}`;
     let snapshotList = []; // oldest first
     const loadSnapshots = async () => {

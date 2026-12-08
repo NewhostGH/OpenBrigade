@@ -81,6 +81,13 @@ test('login page shows the sign-in form', function () {
         ->assertSee('Mot de passe');
 });
 
+test('a browser set to English gets the sign-in form in English', function () {
+    $this->withHeader('Accept-Language', 'en-GB,en;q=0.9')->get('/login')
+        ->assertSee('<html lang="en"', false)
+        ->assertSee(__('auth_views.login_btn', [], 'en'))
+        ->assertDontSee('Mot de passe');
+});
+
 test('authenticated users are redirected from /login to dashboard', function () {
     authStubNav();
     $user = authFakeUser();

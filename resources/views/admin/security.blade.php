@@ -17,7 +17,7 @@
 --}}
 @extends('layout.app')
 
-@section('title', 'Sécurité | ' . config('app.name'))
+@section('title', __('layout.titles.security') . ' | ' . config('app.name'))
 
 @push('scripts')
 <script>
@@ -213,7 +213,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         {{ __('admin.security.charter_text_row') }}
                         <div class="text-muted" style="font-size:var(--font-size-xs);">
                             @if ($charterUpdatedAt)
-                                {{ __('admin.security.charter_last_version', ['date' => \Carbon\Carbon::parse($charterUpdatedAt)->format('d/m/Y à H:i')]) }}
+                                {{ __('admin.security.charter_last_version', ['date' => \Carbon\Carbon::parse($charterUpdatedAt)->format(__('common.datetime_at'))]) }}
                             @else
                                 {{ __('admin.security.charter_default_text') }}
                             @endif
@@ -309,7 +309,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             @if ($banner['updated_at'] !== '')
                 <p class="text-muted" style="font-size:var(--font-size-xs);">
-                    {{ __('admin.security.banner_version', ['date' => \Carbon\Carbon::parse($banner['updated_at'])->format('d/m/Y à H:i')]) }}
+                    {{ __('admin.security.banner_version', ['date' => \Carbon\Carbon::parse($banner['updated_at'])->format(__('common.datetime_at'))]) }}
                 </p>
             @endif
 
@@ -584,7 +584,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     result.innerHTML = (data.ok ? '✓ ' : '✗ ') + data.message;
                 } catch (e) {
                     result.className = 'mt-1 p-1 rounded alert alert-danger';
-                    result.innerHTML = '✗ Erreur réseau.';
+                    result.innerHTML = '✗ ' + @json(__('common.network_error'));
                 } finally {
                     btn.disabled = false;
                     btn.innerHTML = '<i class="fas fa-plug"></i>';

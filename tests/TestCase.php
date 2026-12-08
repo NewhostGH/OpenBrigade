@@ -39,6 +39,10 @@ abstract class TestCase extends BaseTestCase
         // manifest.
         $this->withoutVite();
 
+        // The interface follows the browser (SetLocale) and Symfony's test requests announce
+        // "en-us": browse in French like the users, tests of the English pages set their own header.
+        $this->withHeader('Accept-Language', 'fr-FR,fr;q=0.9');
+
         // The navbar composer reads section/role context from the resolver on
         // every page render. Tests run without a database, so default to a
         // no-op resolver; individual tests can rebind it as needed.

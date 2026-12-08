@@ -16,7 +16,7 @@
     along with this program; if not, see <https://www.gnu.org/licenses/>.
 --}}
 <!DOCTYPE html>
-<html lang="fr" data-theme="transition" data-theme-pref="{{ $themePref ?? 'auto' }}">
+<html lang="{{ app()->getLocale() }}" data-theme="transition" data-theme-pref="{{ $themePref ?? 'auto' }}">
 
 <head>
     @include('layout._theme')

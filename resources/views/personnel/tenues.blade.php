@@ -18,7 +18,7 @@
 @use('Illuminate\Support\Str')
 @extends('layout.app')
 
-@section('title', mb_strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM . ' | Dotation | ' . config('app.name'))
+@section('title', mb_strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM . ' | ' . __('layout.titles.kit') . ' | ' . config('app.name'))
 
 @section('content')
 

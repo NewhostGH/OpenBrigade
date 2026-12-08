@@ -17,7 +17,7 @@
 --}}
 @extends($layout)
 
-@section('title', 'Partage | ' . config('app.name'))
+@section('title', __('layout.titles.document_share') . ' | ' . config('app.name'))
 
 @section('content')
 

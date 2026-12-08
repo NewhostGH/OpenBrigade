@@ -35,7 +35,7 @@ if (form) {
         });
         if (!r.ok) return;
         const res = await r.json();
-        box.querySelector('[data-k="RIS"]').textContent = res.RIS.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+        box.querySelector('[data-k="RIS"]').textContent = res.RIS.toLocaleString((document.documentElement.lang === 'en' ? 'en-GB' : 'fr-FR'), { maximumFractionDigits: 3 });
         ['type', 'first_aiders', 'staff', 'comment'].forEach((k) => { box.querySelector(`[data-k="${k}"]`).textContent = res[k]; });
         const split = box.querySelector('[data-k="split"]');
         const parts = ['sectors', 'posts', 'teams', 'pairs'].filter((k) => res[k] > 0).map((k) => plural(split.dataset[k], res[k]));

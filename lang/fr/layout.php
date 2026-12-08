@@ -32,4 +32,31 @@ return [
     'noscript' => 'JavaScript est désactivé dans votre navigateur. OpenBrigade nécessite JavaScript pour fonctionner correctement&nbsp;: veuillez l\'activer puis recharger la page.',
     'dismiss' => 'Fermer',
 
+    // Titres d’onglet du navigateur (« Titre | Application »)
+    'titles' => [
+        'features' => 'Fonctionnalités',
+        'backup' => 'Sauvegarde',
+        'security' => 'Sécurité',
+        'maintenance' => 'Maintenance',
+        'permissions' => 'Permissions',
+        'charter_edit' => 'Modifier la charte',
+        'ldap' => 'LDAP',
+        'settings' => 'Configuration',
+        'document_share' => 'Partage',
+        'documents' => 'Documents',
+        'org_chart' => 'Organigramme',
+        'map' => 'Cartographie',
+        'qualifications' => 'Qualifications',
+        'personnel' => 'Personnel',
+        'statistics' => 'Statistiques',
+        'merge' => 'Fusion homonymes',
+        'activities' => 'Activités',
+        'photo_directory' => 'Trombinoscope',
+        'organisation' => 'Organisation',
+        'reinforcement_request' => 'Demande de renfort',
+        'kit' => 'Dotation',
+        'password_policy_new' => 'Ajouter une politique',
+        'password_policy_edit' => 'Modifier une politique',
+    ],
+
 ];
