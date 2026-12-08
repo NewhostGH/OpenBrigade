@@ -158,7 +158,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <p class="text-muted mb-3" style="font-size:var(--font-size-sm);">{{ __('admin.monitoring.diag.hint') }}</p>
                 <div class="d-flex flex-wrap gap-2">
                     <form method="POST" action="{{ route('admin.monitoring.simulate') }}"
-                          onsubmit="return confirm('{{ __('admin.monitoring.diag.exception_confirm') }}');">
+                          data-confirm="{{ __('admin.monitoring.diag.exception_confirm') }}">
                         @csrf
                         <input type="hidden" name="type" value="exception">
                         <button type="submit" class="btn btn-sm btn-outline-danger">

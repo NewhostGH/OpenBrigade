@@ -25,6 +25,26 @@ From a shell (deploys, see [release-runbook.md](release-runbook.md)):
 `php artisan ob:maintenance on --message="..."` / `php artisan ob:maintenance off`
 set the same two rows.
 
+## Login banner
+
+Administration ▸ Sécurité ▸ **Bandeau de connexion** (permission 14) announces
+a planned outage, a new procedure or a reminder. Replaces legacy
+`specific_info.php`.
+
+| Setting              | Row | Effect                                                              |
+| -------------------- | --- | ------------------------------------------------------------------- |
+| Afficher le bandeau  | 155 | On the login page and the dashboard                                 |
+| Texte                | 156 | Plain text, line breaks kept, 2000 characters                       |
+| Niveau               | 157 | `info` (blue) or `warning` (amber)                                  |
+| Début / fin          | 158, 159 | Optional dates, inclusive; empty means no limit                |
+| Lecture obligatoire  | 69 (`info_connexion`) | After login, members land on `/account/notice` until they click « J'ai lu ce message » |
+
+Acknowledgement is per version: `pompier.P_ACCEPT_DATE2` is compared with row
+160 (`login_banner_updated_at`), which changes when the text changes or when
+« Demander une nouvelle lecture » is ticked. The member profile shows the date
+as « Bandeau de connexion lu ». Enforced by
+`App\Http\Middleware\RequireLoginBannerAcknowledgement`, after the charter gate.
+
 ## Database optimization
 
 The **Optimisation automatique de la base de données** toggle (row 14)

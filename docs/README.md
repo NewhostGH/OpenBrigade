@@ -17,17 +17,20 @@ short rules and doc-maintenance checklist, which points here for details.
 
 ## Admin docs (`admin/`)
 
-| Doc                                                  | Owns                                                                           |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------ |
-| [installation.md](admin/installation.md)             | Deploying OpenBrigade (Docker / manual)                                        |
-| [release-runbook.md](admin/release-runbook.md)       | Deploy steps, DB-migration policy, rollback, CD pipeline                       |
-| [environments.md](admin/environments.md)             | Local / staging / production configuration, secrets management                 |
-| [database-migration.md](admin/database-migration.md) | Schema ownership, migrations, legacy parity validation                         |
-| [backup-and-restore.md](admin/backup-and-restore.md) | DB + uploads backups, off-site mirror, scheduler, restore & restore drill      |
-| [sms.md](admin/sms.md)                               | Provider-agnostic SMS layer, SMSGateway.me setup, adding a provider            |
-| [observability.md](admin/observability.md)           | Structured logging, error tracking, `/health` endpoint, performance monitoring |
-| [passwords.md](admin/passwords.md)                   | Admin password-reset procedures (shell-side, until self-service is wired)      |
-| [api.md](admin/api.md)                               | Import/export webservices (`/api/v1`): tokens, endpoints, errors, inventory    |
+| Doc                                                      | Owns                                                                           |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| [installation.md](admin/installation.md)                 | Deploying OpenBrigade (Docker / manual)                                        |
+| [release-runbook.md](admin/release-runbook.md)           | Deploy steps, DB-migration policy, rollback, CD pipeline                       |
+| [environments.md](admin/environments.md)                 | Local / staging / production configuration, secrets management                 |
+| [database-migration.md](admin/database-migration.md)     | Schema ownership, migrations, legacy parity validation                         |
+| [backup-and-restore.md](admin/backup-and-restore.md)     | DB + uploads backups, off-site mirror, scheduler, restore & restore drill      |
+| [sms.md](admin/sms.md)                                   | Provider-agnostic SMS layer, SMSGateway.me setup, adding a provider            |
+| [observability.md](admin/observability.md)               | Structured logging, error tracking, `/health` endpoint, performance monitoring |
+| [passwords.md](admin/passwords.md)                       | Admin password-reset procedures (shell-side, until self-service is wired)      |
+| [api.md](admin/api.md)                                   | Import/export webservices (`/api/v1`): tokens, endpoints, errors, inventory    |
+| [maintenance.md](admin/maintenance.md)                   | Maintenance mode, login banner, DB optimization, telemetry, legacy utilities   |
+| [plugins.md](admin/plugins.md)                           | Plugin marketplace: registries, install, enable/disable, uninstall             |
+| [release-verification.md](admin/release-verification.md) | `ob:release:verify` post-deploy smoke checks                                   |
 
 ## Security docs (`security/`)
 

@@ -261,6 +261,16 @@ class SectionScopeService implements ServiceInterface
         // with the sites (S_PARENT = 0) nested beneath it.
         $walk(-1, 0);
 
+        // "Ordre d'affichage des sections" preference: a flat A-Z list.
+        $user = auth()->user();
+        if ($user !== null && app(PreferenceService::class)->alphabeticalSections((int) $user->P_ID)) {
+            usort($out, fn ($a, $b) => strnatcasecmp((string) $a['S_CODE'], (string) $b['S_CODE']));
+            foreach ($out as &$row) {
+                $row['depth'] = 0;
+            }
+            unset($row);
+        }
+
         return $out;
     }
 

@@ -146,7 +146,7 @@
                                 @if (! $plugin['installed'])
                                     @if ($plugin['compatible'] ?? true)
                                         <form method="POST" action="{{ route('admin.plugins.install', $plugin['slug']) }}"
-                                              onsubmit="return confirm('{{ __('admin.plugins.confirm_install') }}')">
+                                              data-confirm="{{ __('admin.plugins.confirm_install') }}">
                                             @csrf
                                             <button type="submit" class="btn btn-sm btn-primary">
                                                 <i class="fas fa-download me-1"></i> {{ __('admin.plugins.btn_install') }}
@@ -160,7 +160,7 @@
                                 @else
                                     @if ($plugin['update_available'])
                                         <form method="POST" action="{{ route('admin.plugins.install', $plugin['slug']) }}"
-                                              onsubmit="return confirm('{{ __('admin.plugins.confirm_update') }}')">
+                                              data-confirm="{{ __('admin.plugins.confirm_update') }}">
                                             @csrf
                                             <button type="submit" class="btn btn-sm btn-primary">
                                                 <i class="fas fa-arrow-up me-1"></i> {{ __('admin.plugins.btn_update') }}
@@ -182,7 +182,7 @@
                                             </button>
                                         </form>
                                         <form method="POST" action="{{ route('admin.plugins.uninstall', $plugin['slug']) }}"
-                                              onsubmit="return confirm('{{ __('admin.plugins.confirm_uninstall') }}')">
+                                              data-confirm="{{ __('admin.plugins.confirm_uninstall') }}">
                                             @csrf @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-outline-danger">
                                                 <i class="fas fa-trash me-1"></i> {{ __('admin.plugins.btn_uninstall') }}
@@ -317,7 +317,7 @@
                                     </button>
                                 </form>
                                 <form method="POST" action="{{ route('admin.plugins.registries.toggle', $registry) }}" class="d-inline"
-                                      @if ($registry->verify_ssl) onsubmit="return confirm('{{ __('admin.plugins.confirm_skip_ssl') }}')" @endif>
+                                      @if ($registry->verify_ssl) data-confirm="{{ __('admin.plugins.confirm_skip_ssl') }}" @endif>
                                     @csrf
                                     <input type="hidden" name="field" value="verify_ssl">
                                     <button type="submit" class="btn btn-xs btn-light py-0 px-1 {{ $registry->verify_ssl ? '' : 'text-danger' }}"
@@ -326,7 +326,7 @@
                                     </button>
                                 </form>
                                 <form method="POST" action="{{ route('admin.plugins.registries.toggle', $registry) }}" class="d-inline"
-                                      @if ($registry->verify_checksum) onsubmit="return confirm('{{ __('admin.plugins.confirm_skip_checksum') }}')" @endif>
+                                      @if ($registry->verify_checksum) data-confirm="{{ __('admin.plugins.confirm_skip_checksum') }}" @endif>
                                     @csrf
                                     <input type="hidden" name="field" value="verify_checksum">
                                     <button type="submit" class="btn btn-xs btn-light py-0 px-1 {{ $registry->verify_checksum ? '' : 'text-danger' }}"
@@ -336,7 +336,7 @@
                                 </form>
                                 @unless ($registry->is_default)
                                     <form method="POST" action="{{ route('admin.plugins.registries.destroy', $registry) }}" class="d-inline"
-                                          onsubmit="return confirm('{{ __('admin.plugins.confirm_registry_delete') }}')">
+                                          data-confirm="{{ __('admin.plugins.confirm_registry_delete') }}">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger"><i class="fas fa-trash"></i></button>
                                     </form>

@@ -184,7 +184,7 @@ return [
     'field_derniere_connexion' => 'Dernière connexion',
     'field_connexions' => 'Connexions',
     'field_charte_acceptee' => 'Charte acceptée',
-    'field_charte2_acceptee' => 'Charte 2 acceptée',
+    'field_charte2_acceptee' => 'Bandeau de connexion lu',
     'field_indicateurs' => 'Indicateurs',
     'section_sections' => 'Sections',
     'section_principale_label' => '- principale :',
@@ -198,6 +198,21 @@ return [
     // ── Show: identifiants contact ──────────────────────────────────────────
     'section_identifiants' => 'Identifiants de contact',
     'contact_placeholder' => 'Identifiant :type',
+    'section_bank' => 'Coordonnées bancaires',
+    'bank_help' => 'Compte utilisé pour les prélèvements SEPA des cotisations. Référence du mandat : :mandate.',
+    'bank_iban' => 'IBAN',
+    'bank_bic' => 'BIC',
+    'bank_iban_placeholder' => 'FR76 …',
+    'bank_since' => 'Enregistré le :date (date de signature du mandat)',
+    'bank_none' => 'Aucun compte enregistré.',
+    'bank_saved' => 'Coordonnées bancaires enregistrées.',
+    'section_custom_fields' => 'Champs personnalisés',
+    'nav_custom_fields' => 'Champs perso.',
+    'custom_fields_saved' => 'Champs personnalisés mis à jour.',
+    'custom_field_hidden' => 'Non visible par le membre',
+    'custom_field_too_long' => 'Le champ :attribute est trop long.',
+    'custom_field_yes' => 'Oui',
+    'custom_field_no' => 'Non',
 
     // ── Show: salarié ───────────────────────────────────────────────────────
     'section_salarie' => 'Informations du salarié',
@@ -366,12 +381,19 @@ return [
     // ── Préférences ───────────────────────────────────────────────────────────
     'prefs_title' => 'Mes préférences',
     'prefs_title_other' => 'Préférences - :name',
-    'prefs_display_section' => 'Affichage',
-    'prefs_tooltips' => 'Afficher les info-bulles (tooltips)',
-    'prefs_orgchart_order' => 'Ordre de l\'organigramme',
+    'prefs_saved' => 'Préférences enregistrées.',
+    'prefs_tab_general' => 'Général',
+    'prefs_tab_notifications' => 'Notifications',
+    'prefs_favorite_section' => 'Section favorite',
+    'prefs_favorite_none' => 'Aucune (section principale)',
+    'prefs_favorite_hint' => 'Sélectionnée automatiquement dans le sélecteur de section à chaque connexion.',
+    'prefs_section_order' => 'Ordre des sections dans les listes déroulantes',
     'prefs_order_hierarchique' => 'Ordre hiérarchique',
     'prefs_order_alphabetique' => 'Ordre alphabétique',
-    'prefs_per_page' => 'Éléments par page',
+    'prefs_timezone' => 'Fuseau horaire',
+    'prefs_timezone_hint' => 'Celui de votre section principale, défini par l\'administrateur.',
+    'prefs_notifications_hint' => 'Choisissez les notifications que vous recevez par e-mail. Une notification n\'est envoyée qu\'aux membres qui ont le droit correspondant.',
+    'prefs_notification_no_right' => 'vous n\'avez pas ce droit',
 
     // ── Qualifications ────────────────────────────────────────────────────────
     'qual_title' => 'Qualifications de la section',
@@ -407,5 +429,9 @@ return [
     'qr_back' => 'Retour à la fiche',
     'qr_desc' => 'Ce QR-code contient les informations de la fiche de :name.',
     'qr_hint' => 'Il peut être lu par une application de lecture de QR-code installée sur un smartphone.',
+
+    'qualification_added' => 'Compétence ajoutée.',
+    'qualification_updated' => 'Compétence mise à jour.',
+    'qualification_lower_prolonged' => '{1} :count compétence inférieure de la hiérarchie a été prolongée.|[2,*] :count compétences inférieures de la hiérarchie ont été prolongées.',
 
 ];

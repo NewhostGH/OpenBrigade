@@ -34,30 +34,18 @@ The **Backlog** is grouped so earlier groups underpin later ones.
 ### Personnel (PERSO)
 
 - [ ] Diploma print layout config (`diplome_edit.php`): complex PDF field positioning admin screen
-- [ ] Custom member fields (`specific_info.php`)
 - [ ] `export_badges.php`: member badge/ID card PDF export
 
 ### Activité: Events & Interventions (ACT)
 
 - [ ] Participant notifications (`evenement_notify.php`): needs the notification layer
-- [ ] Event report (`evenement_rapport.php`)
 - [ ] Editable PDF for conventions
 - [ ] Event billing & tariffs (`evenement_facturation*.php`, `evenement_tarif*.php`)
 
-### Planning (PLA)
-
-- [ ] Migrate calendars to a universal calendar library (FullCalendar or similar)
-- [ ] Dashboard agenda widget on the new calendar library, opening the detailed calendar view
-- [ ] Schedule (horaires) management
-- [ ] Planning exports
-
 ### Garde: On-call roster (GAR)
 
-- [ ] Use the new calendar library when implemented (see PLA)
 - [ ] Automatic piquet/guard generation
 - [ ] Rest periods (`repos_*.php`)
-- [ ] Guard exports: PDF
-- [ ] Demande de renfort, transmit the request to another section (email, or in-app message/notification): currently the request is only stored/displayed on the event; add a way to actually communicate it to the target section so they can respond with renfort sub-events, needs the notification layer
 
 ### Communication (COMM)
 
@@ -65,28 +53,22 @@ Needs the notification / messaging infrastructure above.
 
 - [ ] Email composition and send
 - [ ] Alert creation and sending
-- [ ] SMS history view
 - [ ] Push notification monitor
 - [ ] Reminders / relances (`reminder.php`)
-- [x] RSS feed (`rss.php`)
 
 ### Client / finance (CLI)
 
 - [ ] Billing and financial exports
 - [ ] PDF attestations (fiscale, formation)
-- [ ] Billable elements (`element_facturable.php`)
 - [ ] Expense notes (`note_frais_*.php`)
-- [ ] Prélèvements configuration (`config_prelevements.php`)
-- [ ] Payment categories (`edit_categorie*.php`)
+- [ ] Batch "enregistrer les prélèvements" for a period (`prelevements.php`, `save_prelevements.php`)
 
 ### Statistique (STAT)
 
-- [ ] Financial reports (`report_cotisations.php`)
 - [ ] Custom exports (XLS, TCD, HTML, TXT, SQL)
 
 ### Organisation (ORGA)
 
-- [ ] Guard order & responsables (`choice_section_order.php`, `upd_responsable.php`)
 
 ### Configuration: Admin (ADMIN)
 
@@ -102,7 +84,6 @@ settings themselves are live); masked SMS-password input → COMM.)*
 
 ## API & integrations (Phase 3)
 
-- [ ] QR-code generation
 - [ ] Geolocation helpers (`gmaps_evenement.php`, `localize*.php`, `map.php`, `zipcode.php`)
 
 ## Plugins / modules (Phase 3B)
@@ -150,17 +131,17 @@ One line per fully-done area; see the linked docs for detail.
 - **Data isolation (multi_site)**: `SectionScopeService` wired across all section-tied controllers, organizational root section (`S_ID = 0`) as first-class, `section_flat` dropped in favor of live tree derivation.
 - **Login screen**: parity tests + modernized UI.
 - **Personnel (PERSO)**: full CRUD, trombinoscope, org chart, exports (XLS/CSV/vCard/PDF), qualifications, cotisations, géolocalisation, tenues, preferences, salarié data, contacts, homonym merge, trainings.
-- **Activité (ACT)**: event CRUD, participants/équipes/renforts/matériel/vehicles, calendar, exports (XLS+iCal), duplication, required competences, per-event trombinoscope, main courante, event options.
-- **Garde (GAR)**: roster display/assignment, replacement management, exports, type de garde management, demande de renfort.
-- **Planning (PLA)**: weekly/monthly view, personal agenda.
-- **Client (CLI)**: company CRUD + exports.
+- **Activité (ACT)**: event report, event CRUD, participants/équipes/renforts/matériel/vehicles, calendar, exports (XLS+iCal), duplication, required competences, per-event trombinoscope, main courante, event options.
+- **Garde (GAR)**: roster display/assignment, replacement management, exports (incl. PDF), calendar view, type de garde management, demande de renfort transmitted to other sections.
+- **Planning (PLA)**: weekly/monthly view, personal agenda, FullCalendar library, dashboard agenda widget, timesheets (horaires), exports.
+- **Client (CLI)**: company CRUD + exports, billable elements, SEPA files.
 - **Vehicles (VEH)**: CRUD, type management, event-assignment history, exports.
 - **Equipment/Consumables (MAT/CONSO)**: CRUD, category management, embarkation tracking, exports.
-- **Communication (COMM)**: internal messaging board.
+- **Communication (COMM)**: internal messaging board, SMS history, RSS feed.
 - **Document (DOC)**: native `ob-*` file-explorer library, folder/type/security config, per-object ACL (allow/deny, inherited). See [project_documents] memory.
 - **Photos (PHOTO)**: native album library, upload/reorder/bulk delete, lightbox, download/zip.
-- **Statistique (STAT)**: participation charts, bilan annuel (WIP parity).
+- **Statistique (STAT)**: participation charts, bilan annuel (WIP parity), financial reports.
 - **Organisation (ORGA)**: section CRUD, cartographie, habilitations (full section-scoped ACL), section deactivation/radiation, first-run setup wizard, rank/grade rework, interactive org-chart. See [project_habilitations] memory.
 - **Configuration: Admin (ADMIN)**: settings CRUD, référentiels, theme/icons, audit log, backup/restore, maintenance, habilitations UI, feature registry, legacy settings wired, notifications page, plugins marketplace. See `docs/admin/plugins.md`.
 - **Settings wired**: password/session policies, action history, sensitive-data handling, first-login banner, org identity — all via Administration ▸ Sécurité / Organisation.
-- **API & integrations**: iCal export; `/api/v1` import/export webservices with legacy-path aliases, legacy `api/` retired (see `docs/admin/api.md`).
+- **API & integrations**: iCal export, QR codes; `/api/v1` import/export webservices with legacy-path aliases, legacy `api/` retired (see `docs/admin/api.md`).

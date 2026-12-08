@@ -404,4 +404,9 @@ return [
     'renfort_tx_mail_note' => 'Message',
     'renfort_tx_mail_cta' => 'Pour répondre, créez un renfort et rattachez-le à l’activité :',
 
+    'competence_status_valid' => 'Compétence validée',
+    'competence_status_held' => 'Compétence détenue',
+    'competence_status_expiring' => 'Expire bientôt',
+    'competence_status_expired' => 'Expirée',
+
 ];

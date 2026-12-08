@@ -224,13 +224,6 @@ document.addEventListener('DOMContentLoaded', function () {
             bootstrap.Modal.getOrCreateInstance(editModalEl).show();
         });
     });
-
-    // Confirm before delete.
-    document.querySelectorAll('[data-confirm]').forEach(function (form) {
-        form.addEventListener('submit', function (e) {
-            if (!window.confirm(form.dataset.confirm)) { e.preventDefault(); }
-        });
-    });
 });
 </script>
 @endpush

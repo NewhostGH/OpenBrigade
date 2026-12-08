@@ -20,7 +20,7 @@
     @endif
     @if(($canManage || $isSelf) && $isActive)
         <form method="POST" action="{{ route('unavailability.cancel', $i->I_CODE) }}"
-              onsubmit="return confirm('{{ __('unavailability.confirm_cancel') }}');">
+              data-confirm="{{ __('unavailability.confirm_cancel') }}">
             @csrf
             <button type="submit" class="btn btn-xs btn-outline-secondary" title="{{ __('unavailability.cancel_absence') }}">
                 <i class="fas fa-ban"></i>

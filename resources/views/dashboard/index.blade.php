@@ -6,9 +6,12 @@
 <div class="ob-dash-wrap">
 
     {{-- ── Stats KPI bar ─────────────────────────────────────────────────── --}}
-    @include('dashboard.widgets.stats')
+    <div id="ob-dash-stats-wrap" @class(['d-none' => ! ($showStats ?? true)])>
+        @include('dashboard.widgets.stats')
+    </div>
 
     {{-- ── Alert banners ────────────────────────────────────────────────── --}}
+    <x-ob-info-banner :banner="$loginBanner ?? null" class="mb-3" />
     @if ($passwordExpiry)
         <div class="ob-dash-alert {{ $passwordExpiry['expired'] ? 'ob-dash-alert-danger' : 'ob-dash-alert-warning' }}">
             <i class="fas fa-key"></i>
@@ -78,6 +81,18 @@
     <div id="ob-hidden-tray" class="ob-hidden-tray" style="display:none">
         <div class="ob-hidden-tray-header">
             <i class="fas fa-eye-slash"></i> {{ __('dashboard.index.hidden_tray_title') }}
+        </div>
+        <div class="form-check form-switch mb-2">
+            <input class="form-check-input" type="checkbox" role="switch" id="ob-dash-stats-toggle" @checked($showStats ?? true)>
+            <label class="form-check-label" for="ob-dash-stats-toggle">{{ __('dashboard.index.show_stats') }}</label>
+        </div>
+        <div class="d-flex align-items-center gap-2 mb-3">
+            <label class="form-label mb-0" for="ob-dash-activities-count">{{ __('dashboard.index.activities_count') }}</label>
+            <select class="form-select form-select-sm w-auto" id="ob-dash-activities-count">
+                @foreach (\App\Services\PreferenceService::ACTIVITIES_COUNTS as $count)
+                    <option value="{{ $count }}" @selected((string) $activitiesCount === $count)>{{ $count }}</option>
+                @endforeach
+            </select>
         </div>
         <div id="ob-hidden-tray-items" class="ob-hidden-tray-items">
             @forelse($hiddenWidgets as $w)

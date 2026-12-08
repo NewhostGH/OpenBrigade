@@ -49,6 +49,8 @@ window.openQualModal = function (qual) {
         form.action             = baseUrl + '/' + qual.ps_id;
         methodEl.innerHTML      = '<input type="hidden" name="_method" value="PATCH">';
         posteWrap.style.display = 'none';
+        // Hidden + required + empty would silently block the submit; an edit never sends PS_ID.
+        document.getElementById('qualPosteSelect').disabled = true;
         posteLbl.style.display  = '';
         posteLblTx.textContent  = qual.label;
         document.getElementById('qualVal').value = qual.q_val || '';
@@ -59,6 +61,7 @@ window.openQualModal = function (qual) {
         methodEl.innerHTML      = '';
         posteWrap.style.display = '';
         posteLbl.style.display  = 'none';
+        document.getElementById('qualPosteSelect').disabled = false;
         document.getElementById('qualPosteSelect').value = '';
         document.getElementById('qualVal').value = '';
         document.getElementById('qualExp').value = '';

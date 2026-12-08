@@ -54,6 +54,8 @@
                         </div>
                     @endif
 
+                    <x-ob-info-banner :banner="$loginBanner ?? null" class="ob-login-alert mb-3" />
+
                     @if (session('success'))
                         <div class="alert alert-success ob-login-alert mb-3">{{ session('success') }}</div>
                     @endif

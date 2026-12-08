@@ -30,6 +30,7 @@ class ReferenceController extends Controller
             'equipe' => DB::table('equipe')->count(),
             'poste' => DB::table('poste')->count(),
             'contact_type' => DB::table('contact_type')->count(),
+            'custom_field' => DB::table('custom_field')->count(),
             'poste_hierarchie' => DB::table('poste_hierarchie')->count(),
         ];
 
@@ -265,62 +266,116 @@ class ReferenceController extends Controller
     }
 
     // ── Catégorie Matériel ───────────────────────────────────────────────────
+    //
+    // categorie_materiel is keyed by its name (TM_USAGE, varchar 15), which
+    // type_materiel.TM_USAGE and demande_renfort_materiel.TYPE_MATERIEL repeat
+    // (no FK). Legacy edit_categorie.php allowed renaming (children follow);
+    // the "ALL" row is a pseudo-category used by the filters and stays hidden.
+
+    private const EQUIPMENT_CATEGORY_ALL = 'ALL';
 
     public function equipmentCategoryIndex(): View
     {
+        $usage = DB::table('type_materiel')
+            ->groupBy('TM_USAGE')
+            ->selectRaw('TM_USAGE, COUNT(*) as nb')
+            ->pluck('nb', 'TM_USAGE');
+
         $items = DB::table('categorie_materiel')
+            ->where('TM_USAGE', '<>', self::EQUIPMENT_CATEGORY_ALL)
             ->orderBy('TM_USAGE')
-            ->get(['TM_USAGE', 'CM_DESCRIPTION', 'PICTURE']);
+            ->get(['TM_USAGE', 'CM_DESCRIPTION', 'PICTURE'])
+            ->each(fn ($c) => $c->nb_types = (int) ($usage[$c->TM_USAGE] ?? 0));
 
         return view('admin.references.equipment-category', compact('items'));
     }
 
     public function equipmentCategoryStore(Request $request): RedirectResponse
     {
-        $v = $request->validate([
-            'TM_USAGE' => ['required', 'string', 'max:15', 'unique:categorie_materiel,TM_USAGE', 'regex:/^[A-Z0-9_]+$/'],
-            'CM_DESCRIPTION' => ['required', 'string', 'max:60'],
-            'PICTURE' => ['nullable', 'string', 'max:60'],
-        ]);
+        $v = $request->validate($this->equipmentCategoryRules(null), [], $this->equipmentCategoryAttributes());
 
         DB::table('categorie_materiel')->insert([
-            'TM_USAGE' => strtoupper($v['TM_USAGE']),
+            'TM_USAGE' => trim($v['TM_USAGE']),
             'CM_DESCRIPTION' => $v['CM_DESCRIPTION'],
             'PICTURE' => $v['PICTURE'] ?: 'cog',
         ]);
 
         return redirect()->route('admin.references.equipment-category')
-            ->with('success', 'Catégorie créée.');
+            ->with('success', __('admin.references.equipment_category.created'));
     }
 
+    /** Updates the description and icon; a new name is carried over to the types and reinforcement requests. */
     public function equipmentCategoryUpdate(Request $request, string $usage): RedirectResponse
     {
-        $v = $request->validate([
-            'CM_DESCRIPTION' => ['required', 'string', 'max:60'],
-            'PICTURE' => ['nullable', 'string', 'max:60'],
-        ]);
+        abort_if($usage === self::EQUIPMENT_CATEGORY_ALL, 404);
+        abort_if(DB::table('categorie_materiel')->where('TM_USAGE', $usage)->doesntExist(), 404);
 
-        DB::table('categorie_materiel')->where('TM_USAGE', $usage)->update([
-            'CM_DESCRIPTION' => $v['CM_DESCRIPTION'],
-            'PICTURE' => $v['PICTURE'] ?: 'cog',
-        ]);
+        $v = $request->validate($this->equipmentCategoryRules($usage), [], $this->equipmentCategoryAttributes());
+        $newUsage = trim($v['TM_USAGE']);
+
+        DB::transaction(function () use ($usage, $newUsage, $v): void {
+            DB::table('categorie_materiel')->where('TM_USAGE', $usage)->update([
+                'TM_USAGE' => $newUsage,
+                'CM_DESCRIPTION' => $v['CM_DESCRIPTION'],
+                'PICTURE' => $v['PICTURE'] ?: 'cog',
+            ]);
+            if ($newUsage !== $usage) {
+                DB::table('type_materiel')->where('TM_USAGE', $usage)->update(['TM_USAGE' => $newUsage]);
+                DB::table('demande_renfort_materiel')->where('TYPE_MATERIEL', $usage)->update(['TYPE_MATERIEL' => $newUsage]);
+            }
+        });
 
         return redirect()->route('admin.references.equipment-category')
-            ->with('success', 'Catégorie mise à jour.');
+            ->with('success', __('admin.references.equipment_category.updated'));
     }
 
+    /** Refused while equipment types use the category (legacy deleted them along with it). */
     public function equipmentCategoryDestroy(string $usage): RedirectResponse
     {
-        $used = DB::table('type_materiel')->where('TM_USAGE', $usage)->exists();
-        if ($used) {
+        abort_if($usage === self::EQUIPMENT_CATEGORY_ALL, 404);
+
+        $used = DB::table('type_materiel')->where('TM_USAGE', $usage)->count();
+        if ($used > 0) {
             return redirect()->route('admin.references.equipment-category')
-                ->with('error', 'Cette catégorie est utilisée par des types de matériel et ne peut pas être supprimée.');
+                ->with('error', __('admin.references.equipment_category.in_use', ['count' => $used]));
         }
 
-        DB::table('categorie_materiel')->where('TM_USAGE', $usage)->delete();
+        DB::transaction(function () use ($usage): void {
+            DB::table('demande_renfort_materiel')->where('TYPE_MATERIEL', $usage)->delete();
+            DB::table('categorie_materiel')->where('TM_USAGE', $usage)->delete();
+        });
 
         return redirect()->route('admin.references.equipment-category')
-            ->with('success', 'Catégorie supprimée.');
+            ->with('success', __('admin.references.equipment_category.deleted'));
+    }
+
+    /** @return array<string, string> */
+    private function equipmentCategoryAttributes(): array
+    {
+        return [
+            'TM_USAGE' => __('admin.references.equipment_category.col_name'),
+            'CM_DESCRIPTION' => __('admin.references.col_description'),
+            'PICTURE' => __('admin.references.col_icon'),
+        ];
+    }
+
+    /**
+     * Name: letters (accents included), digits, spaces, "-" and "_", as the
+     * seeded categories ("Déblais", "Promo-Com"). Lengths match the columns.
+     *
+     * @return array<string, list<mixed>>
+     */
+    private function equipmentCategoryRules(?string $current): array
+    {
+        return [
+            'TM_USAGE' => [
+                'required', 'string', 'max:15', 'regex:/^[\pL\pN _-]+$/u',
+                Rule::notIn([self::EQUIPMENT_CATEGORY_ALL]),
+                Rule::unique('categorie_materiel', 'TM_USAGE')->ignore($current, 'TM_USAGE'),
+            ],
+            'CM_DESCRIPTION' => ['required', 'string', 'max:50'],
+            'PICTURE' => ['nullable', 'string', 'max:30', 'regex:/^[a-z0-9-]+$/'],
+        ];
     }
 
     // ── Type Consumable ──────────────────────────────────────────────────────
@@ -840,7 +895,9 @@ class ReferenceController extends Controller
             'EQ_ORDER' => ['required', 'integer', 'min:0', 'max:9999'],
         ]);
 
+        // equipe.EQ_ID is not AUTO_INCREMENT in the legacy schema.
         DB::table('equipe')->insert([
+            'EQ_ID' => (int) DB::table('equipe')->max('EQ_ID') + 1,
             'EQ_NOM' => $v['EQ_NOM'],
             'EQ_ORDER' => $v['EQ_ORDER'],
         ]);

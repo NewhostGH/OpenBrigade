@@ -11,31 +11,26 @@
 ]"/>
 
 <div class="mx-3 mt-3">
-    <div class="ob-widget-card mb-3">
-        <div class="ob-widget-card-header">
-            <div class="ob-widget-card-title">
-                <i class="fas fa-qrcode me-1 text-muted"></i>
-                {{ __('personnel.qr_title') }}
-            </div>
+    <x-ob-card class="mb-3" body-class="ob-widget-card-body text-center">
+        <x-slot:title><i class="fas fa-qrcode me-1 text-muted"></i>
+                {{ __('personnel.qr_title') }}</x-slot:title>
+        <x-slot:actions>
             <div class="d-flex gap-2">
                 <a href="{{ route('personnel.show', $personnel) }}" class="btn btn-sm btn-outline-secondary noprint">
                     <i class="fas fa-arrow-left me-1"></i> {{ __('personnel.qr_back') }}
                 </a>
             </div>
+        </x-slot:actions>
+        <p class="text-muted mb-3">
+            {{ __('personnel.qr_desc', ['name' => strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM]) }}
+        </p>
+
+        <div class="ob-pers-qr d-inline-block">
+            {!! $qrSvg !!}
         </div>
 
-        <div class="ob-widget-card-body text-center">
-            <p class="text-muted mb-3">
-                {{ __('personnel.qr_desc', ['name' => strtoupper($personnel->P_NOM) . ' ' . $personnel->P_PRENOM]) }}
-            </p>
-
-            <div class="ob-pers-qr d-inline-block">
-                {!! $qrSvg !!}
-            </div>
-
-            <p class="ob-widget-empty mt-3">{{ __('personnel.qr_hint') }}</p>
-        </div>
-    </div>
+        <p class="ob-widget-empty mt-3">{{ __('personnel.qr_hint') }}</p>
+    </x-ob-card>
 </div>
 
 @endsection

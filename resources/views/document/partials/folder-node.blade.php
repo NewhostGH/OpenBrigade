@@ -30,7 +30,7 @@
                     <i class="fas fa-pen fa-xs"></i>
                 </button>
                 <form method="POST" action="{{ route('document.folder.destroy', $f->DF_ID) }}"
-                      class="d-inline" data-folder-delete>
+                      class="d-inline" data-confirm="{{ __('document.confirm_delete_folder') }}">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-link btn-sm p-0 text-danger" title="{{ __('document.folder_delete_title') }}">

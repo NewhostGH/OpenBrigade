@@ -67,6 +67,9 @@ app/
   | `DocumentService`        | Document library: folders/files for a section (uses `DocumentAclService`)                                                                 |
   | `DocumentAclService`     | Per-folder document ACL resolution (principal sets + ancestor chain)                                                                       |
   | `NotificationService`    | Plain-text email dispatch, honouring the `mail_allowed` flag                                                                               |
+  | `NotificationSubscriptionService`| Member opt-outs per notification type (`notification_block`): senders call `wants(P_ID, F_ID)` before mailing                      |
+  | `SectionRoleService`     | Section responsables: holders of organigramme roles (`ob_user_assignment`) per section, candidates, assign/revoke                           |
+  | `PreferenceService`      | Member preferences (`personnel_preferences`, `P_FAVORITE_SECTION`): section order, dashboard (set from Personnaliser), favorite section                           |
   | `TableExportService`     | Universal XLSX / CSV export                                                                                                                |
   | `ICalExportService`      | iCal export                                                                                                                                |
   | `PersonnelExportService` | vCard / PDF data (livret, carte adhérent: rendered client-side with pdf-lib + section letterhead)                                         |

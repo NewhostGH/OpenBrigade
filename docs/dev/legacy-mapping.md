@@ -77,13 +77,13 @@ module names only; `images/` mapped at folder granularity.
 | `evenement_xls.php`                | `EventController.php` (`exportListXls`/`exportListCsv`)                                      |
 | `evenement_vehicule_xls.php`       | `EventController.php` (per-event vehicle XLS)                                                |
 | `evenement_competences.php`        | `EventController.php` (`Postes requis`: required positions vs enrolled headcount)          |
-| `evenement_diplome.php`            | **WIP**                                                                                      |
+| `evenement_diplome.php`            | **WIP** (hierarchy prolongation ready: `CompetenceHierarchyService::prolongationMode`/`prolongLowerExpiries`) |
 | `evenement_options.php`            | `EventController.php` (`optionGroupStore/Update/Destroy`, `optionStore/Update/Destroy`, `dropdownChoiceStore/Destroy`) + `event/show.blade.php` (Options d'inscription card + modals) |
 | `evenement_option_choix.php`       | `EventController.php` (`participantChoicesSave`) + `event/show.blade.php` (`#choicesModal-{P_ID}` per participant)                                                                    |
 | `evenement_log` (inline in `evenement_display.php`) | `EventController.php` (`logStore/Update/Destroy`) + `event/show.blade.php` (Main courante card + add/edit modals) |
 | `evenement_notify.php`             | **WIP**                                                                                      |
 | `evenement_rapport.php`            | **WIP**                                                                                      |
-| `evenement_trombinoscope.php`      | `EventController.php` (`trombinoscope`) + `event/trombinoscope.blade.php`                   |
+| `evenement_trombinoscope.php`      | `EventController.php` (`trombinoscope`) + `event/trombinoscope.blade.php`, competences via `x-ob-competence-tags` |
 | `evenement_facturation.php`        | **WIP**                                                                                      |
 | `evenement_facturation_detail.php` | **WIP**                                                                                      |
 | `evenement_facturation_num.php`    | **WIP**                                                                                      |
@@ -113,8 +113,8 @@ module names only; `images/` mapped at folder granularity.
 | `personnel_maitre.php`         | `animaux` plugin (official registry): handler/animal management                                    |
 | `personnel_tenues.php`         | `PersonnelController.php` (`tenues`) + `personnel/tenues.blade.php`                                  |
 | `save_personnel_tenues.php`    | `PersonnelController.php` (`tenues` save)                                                            |
-| `personnel_preferences.php`    | `PersonnelController.php` (`preferences`) + `personnel/preferences.blade.php`                       |
-| `save_preferences.php`         | `PersonnelController.php` (`preferences` save)                                                      |
+| `personnel_preferences.php`    | `PersonnelController.php` (`preferences`, tabs Général / Notifications; dashboard prefs in Personnaliser) + `PreferenceService`, `NotificationSubscriptionService`; bridge redirects. Retired: PP 1 big tooltips, PP 2 language, PP 10-14 navbar buttons (pinned shortcuts replace them) |
+| `save_preferences.php`         | `PersonnelController.php` (`preferencesUpdate`); bridge redirects                                   |
 | `personnel_formation.php`      | `PersonnelController.php` (`storeTraining`/`updateTraining`/`destroyTraining`) + `personnel/show.blade.php` (Formations card + modals) |
 | `save_personnel_formation.php` | `PersonnelController.php` (`storeTraining`/`updateTraining`)                                                                           |
 | `del_personnel_formation.php`  | `PersonnelController.php` (`destroyTraining`)                                                                                          |
@@ -122,15 +122,16 @@ module names only; `images/` mapped at folder granularity.
 | `diplome_edit.php`             | **WIP** (complex PDF field-positioning admin screen)                                                                                   |
 | `qualifications.php`           | `PersonnelController.php` (`*Qualification`) + `personnel/qualifications.blade.php`                  |
 | `qualifications_xls.php`       | `PersonnelController.php` (qualifications XLS/CSV, section-scoped)                                    |
-| `save_qualif.php`              | `PersonnelController.php` (`storeQualification`)                                                     |
-| `save_qualif2.php`             | `PersonnelController.php` (`updateQualification`)                                                    |
+| `save_qualif.php`              | `PersonnelController.php` (`storeQualification`/`updateQualification`, lower expiries via `CompetenceHierarchyService`) |
+| `save_qualif2.php`             | **WIP** (bulk entry of one competence for many members)                                              |
 | `listecontacts.php`            | `PersonnelController.php` (contacts.csv bulk export)                                                 |
 | `listemails.php`               | `PersonnelController.php` (emails.txt bulk export)                                                   |
 | `search_personnel.php`         | `PersonnelController.php` (`index` filters)                                                          |
 | `search_personnel_result.php`  | `PersonnelController.php`                                                                            |
 | `livesearch.php`               | **WIP**                                                                                              |
 | `user_info.php`                | **WIP**                                                                                              |
-| `specific_info.php`            | **WIP** (custom member fields)                                                                       |
+| `specific_info.php`            | `LoginBannerController` + `LoginBannerService` (Sécurité ▸ Bandeau de connexion, `/account/notice`); bridge redirects |
+| `custom_field*` tables (no legacy screen) | `CustomFieldController.php` (Admin > Paramétrage) + `CustomFieldService.php`; values on the profile (`updateCustomFields`) and as personnel list/export columns. `custom_field.CF_ENTITY` (native column) names the object type; new types are added in `CustomFieldService::ENTITIES` |
 | `homonymes_manage.php`         | `PersonnelController.php` (`merge`: homonym detection + merge tool)                                 |
 | `homonymes_modal.php`          | `personnel/merge.blade.php`                                                                          |
 | `vcard.php`                    | `PersonnelController.php` (`exportVcard`) + `app/Services/PersonnelExportService.php` (`buildVcard`) |
@@ -146,7 +147,7 @@ module names only; `images/` mapped at folder granularity.
 | `save_habilitations.php`         | `PermissionController.php` (`setGrant`/`setUserGrant`/`toggleCeiling`/`group*`)                                                                                |
 | `upd_habilitations.php`          | `PermissionController.php`                                                                                                                                     |
 | `habilitations_xls.php`          | `PermissionController.php` (`exportGroup`: per group/role member export XLS/CSV)                                                                              |
-| `hierarchie_competence.php`      | `ReferenceController.php` (`competenceHierarchy*`) + `resources/views/admin/references/competence-hierarchy.blade.php` (list + member management, `poste_hierarchie`) |
+| `hierarchie_competence.php`      | `ReferenceController.php` (`competenceHierarchy*`) + `resources/views/admin/references/competence-hierarchy.blade.php` (list + member management, `poste_hierarchie`); flags consumed by `CompetenceHierarchyService` |
 | `save_hierarchie_competence.php` | `ReferenceController.php` (`competenceHierarchyStore`/`Update`/`Destroy`)                                                                                       |
 | `upd_hierarchie_competence.php`  | `ReferenceController.php` (`competenceHierarchyUpdate`, edit modal in `competence-hierarchy.blade.php`)                                                          |
 
@@ -162,7 +163,7 @@ module names only; `images/` mapped at folder granularity.
 | `section_stop.php`         | **WIP**                                                                                            |
 | `radier_section.php`       | **WIP**                                                                                            |
 | `rebuild_section_flat.php` | **WIP**                                                                                            |
-| `choice_section_order.php` | **WIP**                                                                                            |
+| `choice_section_order.php` | Mes préférences ▸ Général (`PreferenceService::SECTION_ORDER`); bridge redirect                    |
 | `equipe.php`               | `ReferenceController.php` (`team*`) + `admin/references/team.blade.php`                            |
 | `ins_groupe.php`           | `ReferenceController.php`                                                                          |
 | `del_groupe.php`           | `ReferenceController.php`                                                                          |
@@ -174,7 +175,7 @@ module names only; `images/` mapped at folder granularity.
 | `upd_poste.php`            | `ReferenceController.php` (`positionUpdate`)                                                       |
 | `save_poste.php`           | `ReferenceController.php` (`positionStore`)                                                        |
 | `del_poste.php`            | `ReferenceController.php` (`positionDestroy`)                                                      |
-| `upd_responsable.php`      | **WIP**                                                                                            |
+| `upd_responsable.php`      | `OrganizationController.php` (`storeRole`, `destroyRole`) + `SectionRoleService`, Organigramme tab |
 
 ## Vehicles
 
@@ -245,22 +246,22 @@ module names only; `images/` mapped at folder granularity.
 | `cotisation_edit.php`         | `DuesController.php` (`batchSave`)                                                              |
 | `save_cotisations.php`        | `DuesController.php` (`batchSave`)                                                              |
 | `cotisations_xls.php`         | `DuesController.php` (`export`)                                                                 |
-| `cotisations_extract.php`     | `DuesController.php` (`export`)                                                                 |
+| `cotisations_extract.php`     | `DuesController.php` (`sepa` / `sepaDownload`): SEPA pain.008 instead of CFONB; bridge redirects to `dues.sepa` |
 | `report_cotisations.php`      | **WIP**                                                                                         |
-| `prelevements.php`            | `DuesController.php` (`directDebits`) + `dues/direct-debits.blade.php`                          |
-| `save_prelevements.php`       | `DuesController.php` (`saveDirectDebits`)                                                       |
-| `config_prelevements.php`     | **WIP**                                                                                         |
-| `virements.php`               | `DuesController.php` (`transfers`) + `dues/transfers.blade.php`                                 |
-| `virements_extract.php`       | `DuesController.php` (`transfers`): bridge redirects to `dues.transfers`                       |
+| `prelevements.php`            | **WIP** (batch « enregistrer les prélèvements »); bridge redirects to `dues.index`             |
+| `save_prelevements.php`       | **WIP** (see `prelevements.php`); bridge redirects to `dues.index`                             |
+| `config_prelevements.php`     | SEPA settings (`configuration` 151-154, Admin ▸ Paramètres ▸ Organisation) + `SepaExportService` |
+| `virements.php`               | `dues/sepa.blade.php` (refunds by transfer card); bridge redirects to `dues.index`             |
+| `virements_extract.php`       | `DuesController.php` (`sepaDownload`, pain.001); bridge redirects to `dues.sepa`               |
 | `element_facturable.php`      | `BillableElementController` + `billable-element/index.blade.php`                                |
 | `save_element_facturable.php` | `BillableElementController` (`store` / `update`)                                                |
 | `del_element_facturable.php`  | `BillableElementController` (`destroy`)                                                         |
 | `save_detail_facture.php`     | **WIP**                                                                                         |
 | `note_frais_edit.php`         | **WIP**                                                                                         |
 | `note_frais_save.php`         | **WIP**                                                                                         |
-| `edit_categorie.php`          | **WIP**                                                                                         |
-| `save_edit_categorie.php`     | **WIP**                                                                                         |
-| `del_edit_categorie.php`      | **WIP**                                                                                         |
+| `edit_categorie.php`          | Equipment categories (not payments): `ReferenceController` (`equipmentCategory*`) + `admin/references/equipment-category.blade.php`; bridge redirects |
+| `save_edit_categorie.php`     | `ReferenceController` (`equipmentCategoryStore` / `Update`, rename carries over to `type_materiel`) |
+| `del_edit_categorie.php`      | `ReferenceController` (`equipmentCategoryDestroy`, refused while types use it)                 |
 | `paramfn.php`                 | **WIP** (billable function params)                                                              |
 | `paramfn_edit.php`            | **WIP**                                                                                         |
 | `paramfn_save.php`            | **WIP**                                                                                         |

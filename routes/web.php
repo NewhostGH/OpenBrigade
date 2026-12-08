@@ -9,6 +9,7 @@ use App\Http\Controllers\BillableElementController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\ConsumableController;
 use App\Http\Controllers\ContextController;
+use App\Http\Controllers\CustomFieldController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentAclController;
 use App\Http\Controllers\DocumentController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\FinancialReportController;
 use App\Http\Controllers\GeolocationController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Legacy\LegacyBridgeController;
+use App\Http\Controllers\LoginBannerController;
 use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\MyPermissionsController;
@@ -214,6 +216,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/maintenance/optimize-db', [MaintenanceController::class, 'optimizeDatabase'])->name('admin.maintenance.optimize-db')->middleware('permission:14');
     Route::post('/admin/maintenance/prune-logs', [MaintenanceController::class, 'pruneLogs'])->name('admin.maintenance.prune-logs')->middleware('permission:14');
     Route::get('/admin/security', [AdminController::class, 'security'])->name('admin.security')->middleware('permission:14');
+    Route::patch('/admin/security/banner', [LoginBannerController::class, 'save'])->name('admin.security.banner.save')->middleware('permission:14');
     Route::get('/admin/security/politique/create', [AdminController::class, 'policyCreate'])->name('admin.policy.create')->middleware('permission:14');
     Route::post('/admin/security/politique', [AdminController::class, 'policyStore'])->name('admin.policy.store')->middleware('permission:14');
     Route::get('/admin/security/politique/{id}/edit', [AdminController::class, 'policyEdit'])->name('admin.policy.edit')->middleware('permission:14');
@@ -346,6 +349,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/references/contact-type', [ReferenceController::class, 'contactTypeStore'])->name('admin.references.contact-type.store')->middleware('permission:5');
     Route::patch('/admin/references/contact-type/{id}', [ReferenceController::class, 'contactTypeUpdate'])->name('admin.references.contact-type.update')->middleware('permission:5');
     Route::delete('/admin/references/contact-type/{id}', [ReferenceController::class, 'contactTypeDestroy'])->name('admin.references.contact-type.destroy')->middleware('permission:5');
+    Route::get('/admin/references/custom-field', [CustomFieldController::class, 'index'])->name('admin.references.custom-field')->middleware('permission:5');
+    Route::post('/admin/references/custom-field', [CustomFieldController::class, 'store'])->name('admin.references.custom-field.store')->middleware('permission:5');
+    Route::patch('/admin/references/custom-field/{id}', [CustomFieldController::class, 'update'])->name('admin.references.custom-field.update')->middleware('permission:5');
+    Route::delete('/admin/references/custom-field/{id}', [CustomFieldController::class, 'destroy'])->name('admin.references.custom-field.destroy')->middleware('permission:5');
     // Competence hierarchy (poste_hierarchie)
     Route::get('/admin/references/competence-hierarchy', [ReferenceController::class, 'competenceHierarchyIndex'])->name('admin.references.competence-hierarchy')->middleware('permission:18');
     Route::post('/admin/references/competence-hierarchy', [ReferenceController::class, 'competenceHierarchyStore'])->name('admin.references.competence-hierarchy.store')->middleware('permission:18');
@@ -357,6 +364,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/dues', [DuesController::class, 'index'])->name('dues.index')->middleware('permission:53');
         Route::post('/dues', [DuesController::class, 'batchSave'])->name('dues.save')->middleware('permission:53');
         Route::get('/dues/export', [DuesController::class, 'export'])->name('dues.export')->middleware('permission:53');
+        Route::get('/dues/sepa', [DuesController::class, 'sepa'])->name('dues.sepa')->middleware('permission:53');
+        Route::post('/dues/sepa/{kind}', [DuesController::class, 'sepaDownload'])->name('dues.sepa.download')
+            ->whereIn('kind', ['debit', 'transfer'])->middleware('permission:53');
     });
     // Calendrier: shared calendar (activities + absences), multi-person for managers.
     Route::get('/calendar', [PlanningController::class, 'index'])->name('planning.index')->middleware('permission:0');
@@ -437,6 +447,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/organization/sections/{section}/edit', [OrganizationController::class, 'editSection'])->name('organization.sections.edit')->middleware('permission:52');
     Route::patch('/organization/sections/{section}', [OrganizationController::class, 'updateSection'])->name('organization.sections.update')->middleware('permission:52');
     Route::delete('/organization/sections/{section}', [OrganizationController::class, 'destroySection'])->name('organization.sections.destroy')->middleware('permission:52');
+    Route::post('/organization/sections/{section}/roles', [OrganizationController::class, 'storeRole'])->name('organization.sections.roles.store')->middleware('permission:52');
+    Route::delete('/organization/sections/{section}/roles/{group}/{person}', [OrganizationController::class, 'destroyRole'])->whereNumber(['group', 'person'])->name('organization.sections.roles.destroy')->middleware('permission:52');
     Route::patch('/organization/sections/{section}/deactivate', [OrganizationController::class, 'deactivateSection'])->name('organization.sections.deactivate')->middleware('permission:52');
     Route::patch('/organization/sections/{section}/reactivate', [OrganizationController::class, 'reactivateSection'])->name('organization.sections.reactivate')->middleware('permission:52');
     Route::post('/organization/sections/{section}/interdictions', [OrganizationController::class, 'storeInterdiction'])->name('organization.sections.interdictions.store')->middleware('permission:52');
@@ -499,6 +511,10 @@ Route::middleware('auth')->group(function () {
     // Contact handles (social/communication identifiers)
     Route::post('personnel/{personnel}/contacts', [PersonnelController::class, 'updateContacts'])
         ->name('personnel.contacts.update')->middleware('permission:0');
+    Route::patch('personnel/{personnel}/bank-account', [PersonnelController::class, 'updateBankAccount'])
+        ->name('personnel.bank-account.update')->middleware('permission:53');
+    Route::post('personnel/{personnel}/custom-fields', [PersonnelController::class, 'updateCustomFields'])
+        ->name('personnel.custom-fields.update')->middleware('permission:0');
     Route::post('personnel/{personnel}/salarie', [PersonnelController::class, 'updateSalarie'])
         ->name('personnel.salarie.update')->middleware('permission:2');
     // Duess CRUD: nested under personnel
@@ -580,6 +596,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/account/charter/accept', [AccountController::class, 'acceptCharter'])->name('account.charter.accept');
     Route::post('/account/charter/reject', [AccountController::class, 'rejectCharter'])->name('account.charter.reject');
     Route::post('/account/charter/reset', [AccountController::class, 'resetCharter'])->name('account.charter.reset');
+    Route::get('/account/notice', [LoginBannerController::class, 'show'])->name('account.notice');
+    Route::post('/account/notice', [LoginBannerController::class, 'accept'])->name('account.notice.accept');
 
     // Admin: charter editor (permission 14), nested under security
     Route::get('/admin/security/charter', [AccountController::class, 'showEditCharter'])->name('admin.security.charter')->middleware('permission:14');

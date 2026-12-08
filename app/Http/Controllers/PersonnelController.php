@@ -27,14 +27,21 @@ use App\Models\Personnel;
 use App\Models\Position;
 use App\Models\Qualification;
 use App\Models\Section;
+use App\Models\User;
+use App\Rules\Iban;
 use App\Rules\Phone;
+use App\Services\CompetenceHierarchyService;
+use App\Services\CustomFieldService;
 use App\Services\FeatureService;
+use App\Services\NotificationSubscriptionService;
 use App\Services\PermissionResolver;
 use App\Services\PersonnelExportService;
+use App\Services\PreferenceService;
 use App\Services\QrCodeService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
 use App\Services\UploadSecurityService;
+use App\Support\Audit;
 use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -43,6 +50,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -296,7 +304,46 @@ class PersonnelController extends Controller
                 'default' => false,
                 'exportable' => true,
             ],
+            ...$this->customFieldColumns(),
         ];
+    }
+
+    /**
+     * One optional column per custom field (hidden by default, exportable).
+     * Fields hidden from members are only offered to permission 2. Values are
+     * loaded once, on the first cell that needs them.
+     */
+    private function customFieldColumns(): array
+    {
+        $service = app(CustomFieldService::class);
+        $manager = auth()->user()?->hasPermission(2) ?? false;
+        $values = null;
+        $valueOf = function ($p, int $cfId, bool $checkbox) use (&$values, $service): string {
+            $values ??= $service->valuesByPerson();
+            $value = $values[(int) $p->P_ID][$cfId] ?? '';
+
+            return $checkbox ? ($value === '1' ? __('personnel.custom_field_yes') : '') : $value;
+        };
+
+        $columns = [];
+        foreach ($service->fields(CustomFieldService::PERSONNEL) as $f) {
+            if (! $manager && (int) $f->CF_USER_VISIBLE !== 1) {
+                continue;
+            }
+            $cfId = (int) $f->CF_ID;
+            $checkbox = $f->CF_TYPE === 'checkbox';
+            $columns[] = [
+                'key' => 'cf'.$cfId,
+                'label' => $f->CF_TITLE,
+                'type' => 'text',
+                'value' => fn ($p) => $valueOf($p, $cfId, $checkbox),
+                'mobile' => false,
+                'default' => false,
+                'exportable' => true,
+            ];
+        }
+
+        return $columns;
     }
 
     /**
@@ -611,6 +658,11 @@ class PersonnelController extends Controller
             'personnelGroups' => $personnelGroups,
             'personnelSections' => $personnelSections,
             'contactHandles' => $contactHandles,
+            'customFields' => app(CustomFieldService::class)->forProfile($personnel, auth()->user()),
+            // Bank details (SEPA debits): permission 53 edits, the member reads their own.
+            'bankAccount' => auth()->user()->hasPermission(53) || (int) auth()->id() === (int) $personnel->P_ID
+                ? DB::table('compte_bancaire')->where('CB_TYPE', 'P')->where('CB_ID', $personnel->P_ID)->first()
+                : false,
             'homonyms' => $homonyms,
             'tenues' => $tenues,
             'formations' => $formations,
@@ -659,6 +711,83 @@ class PersonnelController extends Controller
 
         return redirect()->route('personnel.show', $personnel)
             ->with('success', 'Identifiants de contact mis à jour.');
+    }
+
+    /**
+     * Save a member's bank details (compte_bancaire, CB_TYPE 'P'), used by the
+     * SEPA direct debits. Permission 53 only, as legacy save_info_adherent.php;
+     * the change is logged without the account number.
+     */
+    public function updateBankAccount(Request $request, Personnel $personnel): RedirectResponse
+    {
+        $back = route('personnel.show', $personnel).'#section-cotisations';
+        $validator = Validator::make($request->all(), [
+            'IBAN' => ['nullable', 'string', 'max:42', new Iban],
+            'BIC' => ['nullable', 'string', 'regex:/^[A-Za-z]{6}[A-Za-z0-9]{2}([A-Za-z0-9]{3})?$/'],
+        ], ['BIC.regex' => __('validation.custom.bic.invalid')]);
+        if ($validator->fails()) {
+            return redirect()->to($back)->withErrors($validator, 'bank')->withInput();
+        }
+        $v = $validator->validated();
+
+        $iban = Iban::normalize($v['IBAN'] ?? '');
+        $bic = strtoupper(trim($v['BIC'] ?? ''));
+        $key = ['CB_TYPE' => 'P', 'CB_ID' => $personnel->P_ID];
+        $old = DB::table('compte_bancaire')->where($key)->first();
+
+        if ($iban === '' && $bic === '') {
+            DB::table('compte_bancaire')->where($key)->delete();
+        } else {
+            // The legacy RIB columns are NOT NULL without default; a French
+            // IBAN carries them (bank 5, branch 5, account 11, key 2).
+            $fr = str_starts_with($iban, 'FR') && strlen($iban) === 27;
+            DB::table('compte_bancaire')->updateOrInsert($key, [
+                'IBAN' => $iban,
+                'BIC' => $bic,
+                'ETABLISSEMENT' => $fr ? substr($iban, 4, 5) : '',
+                'GUICHET' => $fr ? substr($iban, 9, 5) : '',
+                'COMPTE' => $fr ? substr($iban, 14, 11) : '',
+                'CLE_RIB' => $fr ? substr($iban, 25, 2) : '',
+                'UPDATE_DATE' => ($old && $old->IBAN === $iban) ? $old->UPDATE_DATE : now(),
+            ]);
+        }
+
+        if (($old->IBAN ?? '') !== $iban || ($old->BIC ?? '') !== $bic) {
+            Audit::activity('personnel.bank_account_changed', [
+                'target' => $personnel->P_ID,
+                'iban_end' => $iban === '' ? null : substr($iban, -4),
+            ]);
+        }
+
+        return redirect()->to($back)->with('success', __('personnel.bank_saved'));
+    }
+
+    /**
+     * Save custom field values (custom_field_personnel). The member may edit
+     * their own modifiable fields; permission 2 edits all of them. Fields the
+     * viewer may not edit are ignored even if posted (CustomFieldService).
+     */
+    public function updateCustomFields(Request $request, Personnel $personnel, CustomFieldService $customFields): RedirectResponse
+    {
+        $user = auth()->user();
+        if ((int) $user->P_ID !== (int) $personnel->P_ID) {
+            abort_unless($user->hasPermission(2), 403);
+        }
+
+        $back = route('personnel.show', $personnel).'#section-custom-fields';
+        $validator = Validator::make(
+            $request->all(),
+            $customFields->rules($personnel, $user),
+            ['regex' => __('personnel.custom_field_too_long')], // numeric length check
+            $customFields->attributeNames(),
+        );
+        if ($validator->fails()) {
+            return redirect()->to($back)->withErrors($validator, 'customFields')->withInput();
+        }
+
+        $customFields->save($personnel, $user, $validator->validated());
+
+        return redirect()->to($back)->with('success', __('personnel.custom_fields_saved'));
     }
 
     public function updateSalarie(Request $request, Personnel $personnel): RedirectResponse
@@ -852,7 +981,7 @@ class PersonnelController extends Controller
 
     // ── Qualifications (competences) CRUD ────────────────────────────────────
 
-    public function storeQualification(Request $request, Personnel $personnel)
+    public function storeQualification(Request $request, Personnel $personnel, CompetenceHierarchyService $hierarchy)
     {
         $validated = $request->validate([
             'PS_ID' => ['required', 'integer', 'exists:poste,PS_ID'],
@@ -878,11 +1007,13 @@ class PersonnelController extends Controller
             'Q_UPDATE_DATE' => now(),
         ]);
 
+        $prolonged = $hierarchy->prolongLowerExpiries((int) $personnel->P_ID, (int) $validated['PS_ID'], $validated['Q_EXPIRATION'] ?? null);
+
         return redirect()->route('personnel.show', $personnel)
-            ->with('success', 'Compétence ajoutée.');
+            ->with('success', $this->qualificationSavedMessage(__('personnel.qualification_added'), $prolonged));
     }
 
-    public function updateQualification(Request $request, Personnel $personnel, int $psId)
+    public function updateQualification(Request $request, Personnel $personnel, int $psId, CompetenceHierarchyService $hierarchy)
     {
         $validated = $request->validate([
             'Q_VAL' => ['nullable', 'string', 'max:100'],
@@ -898,8 +1029,19 @@ class PersonnelController extends Controller
                 'Q_UPDATE_DATE' => now(),
             ]);
 
+        $prolonged = $hierarchy->prolongLowerExpiries((int) $personnel->P_ID, $psId, $validated['Q_EXPIRATION'] ?? null);
+
         return redirect()->route('personnel.show', $personnel)
-            ->with('success', 'Compétence mise à jour.');
+            ->with('success', $this->qualificationSavedMessage(__('personnel.qualification_updated'), $prolonged));
+    }
+
+    private function qualificationSavedMessage(string $message, int $prolonged): string
+    {
+        if ($prolonged === 0) {
+            return $message;
+        }
+
+        return $message.' '.trans_choice('personnel.qualification_lower_prolonged', $prolonged, ['count' => $prolonged]);
     }
 
     public function destroyQualification(Personnel $personnel, int $psId)
@@ -1112,7 +1254,7 @@ class PersonnelController extends Controller
     private function exportSelectFields(): array
     {
         return [
-            'P_CODE', 'P_NOM', 'P_PRENOM', 'P_STATUT', 'P_GRADE',
+            'P_ID', 'P_CODE', 'P_NOM', 'P_PRENOM', 'P_STATUT', 'P_GRADE',
             'P_SECTION', 'P_EMAIL', 'P_PHONE', 'P_PHONE2',
             'P_BIRTHDATE', 'P_DATE_ENGAGEMENT', 'P_OLD_MEMBER', 'GP_ID', 'P_FIN',
             'P_CITY', 'P_ADDRESS', 'P_ZIP_CODE', 'P_PROFESSION', 'P_SEXE',
@@ -1903,62 +2045,91 @@ class PersonnelController extends Controller
             ->with('success', 'Dotation mise à jour.');
     }
 
-    // ── User preferences ──────────────────────────────────────────────────────
+    // ── User preferences (legacy personnel_preferences.php) ──────────────────
 
-    public function preferences(Personnel $personnel): View
-    {
+    private const PREFERENCE_TABS = ['general', 'notifications'];
+
+    public function preferences(
+        Request $request,
+        Personnel $personnel,
+        PreferenceService $prefs,
+        NotificationSubscriptionService $subscriptions,
+        SectionScopeService $scope,
+    ): View {
         $this->authorizePreferences($personnel);
 
-        $prefs = DB::table('personnel_preferences')
-            ->where('P_ID', $personnel->P_ID)
-            ->pluck('PP_VALUE', 'PP_ID');
+        $tab = in_array($request->query('tab'), self::PREFERENCE_TABS, true) ? $request->query('tab') : 'general';
+        $pid = (int) $personnel->P_ID;
+        $values = $prefs->all($pid);
+        $favorite = $prefs->favoriteSection($pid);
+        $favoriteOptions = $this->favoriteSectionOptions($personnel, $scope);
+        $timezone = DB::table('section')->where('S_ID', $personnel->P_SECTION)->value('S_TIMEZONE')
+            ?: config('app.timezone');
 
-        $defaults = [
-            1 => '0',
-            4 => 'hierarchique',
-            15 => '20',
-        ];
+        /** @var User $viewer */
+        $viewer = $request->user();
+        $member = User::find($pid);
+        $notificationTypes = $tab === 'notifications' && $member !== null
+            ? $subscriptions->typesFor($member, $viewer)
+            : [];
 
-        $values = array_merge($defaults, $prefs->toArray());
-
-        return view('personnel.preferences', compact('personnel', 'values'));
+        return view('personnel.preferences', compact(
+            'personnel', 'tab', 'values', 'favorite', 'favoriteOptions', 'timezone', 'notificationTypes',
+        ));
     }
 
-    public function preferencesUpdate(Request $request, Personnel $personnel): RedirectResponse
-    {
+    public function preferencesUpdate(
+        Request $request,
+        Personnel $personnel,
+        PreferenceService $prefs,
+        NotificationSubscriptionService $subscriptions,
+        SectionScopeService $scope,
+    ): RedirectResponse {
         $this->authorizePreferences($personnel);
+        $pid = (int) $personnel->P_ID;
+        $tab = in_array($request->input('tab'), self::PREFERENCE_TABS, true) ? $request->input('tab') : 'general';
 
-        $map = [
-            1 => $request->boolean('pp_1') ? '1' : '0',
-            4 => in_array($request->input('pp_4'), ['hierarchique', 'alphabetique'])
-                ? $request->input('pp_4') : 'hierarchique',
-            15 => in_array($request->input('pp_15'), ['10', '20', '40'])
-                ? $request->input('pp_15') : '20',
-        ];
+        if ($tab === 'general') {
+            $allowed = array_column($this->favoriteSectionOptions($personnel, $scope), 'id');
+            $validated = $request->validate([
+                'section_order' => ['required', Rule::in(PreferenceService::SECTION_ORDERS)],
+                'favorite_section' => ['nullable', 'integer', Rule::in($allowed)],
+            ]);
+            $prefs->save($pid, [PreferenceService::SECTION_ORDER => $validated['section_order']]);
+            $prefs->saveFavoriteSection($pid, isset($validated['favorite_section']) ? (int) $validated['favorite_section'] : null);
+        } else {
+            $offered = array_map('intval', (array) $request->input('offered', []));
+            $subscribed = array_map('intval', (array) $request->input('subscribed', []));
+            $subscriptions->save($pid, $offered, array_values(array_intersect($subscribed, $offered)));
+            Audit::activity('UPDP15', ['target_p_id' => $pid]);
+        }
 
-        foreach ($map as $ppId => $value) {
-            $exists = DB::table('personnel_preferences')
-                ->where('P_ID', $personnel->P_ID)
-                ->where('PP_ID', $ppId)
-                ->exists();
+        return redirect()->route('personnel.preferences', [$personnel, 'tab' => $tab])
+            ->with('success', __('personnel.prefs_saved'));
+    }
 
-            if ($exists) {
-                DB::table('personnel_preferences')
-                    ->where('P_ID', $personnel->P_ID)
-                    ->where('PP_ID', $ppId)
-                    ->update(['PP_VALUE' => $value, 'PP_DATE' => now()]);
-            } else {
-                DB::table('personnel_preferences')->insert([
-                    'P_ID' => $personnel->P_ID,
-                    'PP_ID' => $ppId,
-                    'PP_VALUE' => $value,
-                    'PP_DATE' => now(),
-                ]);
+    /**
+     * Sections a member may pick as favorite: their home section and its
+     * subsections, or every visible section with permission 40 (legacy rule;
+     * external members always keep to their own branch).
+     *
+     * @return list<array{id: int, label: string, depth: int}>
+     */
+    private function favoriteSectionOptions(Personnel $personnel, SectionScopeService $scope): array
+    {
+        $home = (int) $personnel->P_SECTION;
+        $branch = array_flip(array_merge([$home], $scope->descendantIds($home)));
+        $wide = auth()->user()->hasPermission(40) && $personnel->P_STATUT !== 'EXT';
+
+        $out = [];
+        foreach ($scope->options(ignoreChosen: true) as $opt) {
+            if ($wide || isset($branch[$opt['S_ID']])) {
+                $label = trim((string) $opt['S_CODE'].' - '.(string) $opt['S_DESCRIPTION'], ' -');
+                $out[] = ['id' => $opt['S_ID'], 'label' => $label, 'depth' => $opt['depth']];
             }
         }
 
-        return redirect()->route('personnel.preferences', $personnel)
-            ->with('success', 'Préférences enregistrées.');
+        return $out;
     }
 
     private function authorizePreferences(Personnel $personnel): void

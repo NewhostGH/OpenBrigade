@@ -114,11 +114,24 @@
 
 /* ── Bilan tab navigation ────────────────────────────────────────────────── */
 
-.ob-ob-bilan-tabs {
+.ob-bilan-tabs {
     display: flex;
     gap: 4px;
     border-bottom: 2px solid var(--component-border);
     padding-bottom: 0;
+}
+
+@media (max-width: 767.98px) {
+    .ob-bilan-tabs {
+        overflow-x:      auto;
+        overflow-y:      hidden;
+        scrollbar-width: thin;
+    }
+
+    .ob-bilan-tab {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
 }
 
 .ob-bilan-tab {

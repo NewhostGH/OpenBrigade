@@ -1,9 +1,5 @@
 /* ── Billable elements (Clients ▸ Éléments facturables) ───────────────── */
 
-.ob-billable-errors {
-    font-size: var(--font-size-sm);
-}
-
 .ob-billable-hint {
     font-size: var(--font-size-xs);
     color: var(--text-muted-soft);

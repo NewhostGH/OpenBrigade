@@ -2,6 +2,50 @@
    ob-personnel.css: Personnel profile page components
    ============================================================================= */
 
+/* ── Side-nav + content layout (personnel, event, vehicle detail pages) ──── */
+.ob-sidenav-layout {
+    display:     flex;
+    gap:         1rem;
+    align-items: flex-start;
+}
+
+.ob-sidenav-layout > :not(.ob-pers-sidenav-wrap) {
+    flex:      1 1 auto;
+    min-width: 0; /* let wide tables scroll instead of pushing the page */
+}
+
+/* Below md the side nav becomes a horizontally scrolling tab strip on top. */
+@media (max-width: 767.98px) {
+    .ob-sidenav-layout {
+        flex-direction: column;
+        align-items:    stretch;
+    }
+
+    .ob-sidenav-layout > .ob-pers-sidenav-wrap {
+        position:   static;
+        flex:       0 0 auto;
+        max-height: none;
+        overflow:   visible;
+    }
+
+    .ob-pers-sidenav-wrap nav {
+        display:    flex;
+        overflow-x: auto;
+        scrollbar-width: thin;
+    }
+
+    .ob-pers-sidenav-wrap .ob-pers-sidenav-link {
+        border-left:   none;
+        border-bottom: 3px solid transparent;
+        min-height:    44px; /* touch target */
+    }
+
+    .ob-pers-sidenav-wrap .ob-pers-sidenav-link.active,
+    .ob-pers-sidenav-wrap .ob-pers-sidenav-link:hover {
+        border-bottom-color: var(--accent);
+    }
+}
+
 /* ── Profile sidebar navigation ─────────────────────────────────────────── */
 .ob-pers-sidenav-wrap {
     flex: 0 0 170px;
@@ -21,7 +65,7 @@
     text-decoration: none;
     border-left: 3px solid transparent;
     white-space: nowrap;
-    transition: color .15s, background .15s, border-color .15s;
+    transition: color var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
 }
 
 .ob-pers-sidenav-link:hover {

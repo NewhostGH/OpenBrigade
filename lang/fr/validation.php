@@ -174,6 +174,12 @@ return [
         'phone' => [
             'min_digits' => 'Le numéro de téléphone doit contenir au moins :min chiffres.',
         ],
+        'iban' => [
+            'invalid' => 'L\'IBAN saisi n\'est pas valide (vérifiez les chiffres et la clé).',
+        ],
+        'bic' => [
+            'invalid' => 'Le BIC doit contenir 8 ou 11 caractères (ex. BNPAFRPPXXX).',
+        ],
     ],
 
     /*

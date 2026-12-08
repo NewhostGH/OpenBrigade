@@ -62,7 +62,7 @@
         <p class="text-muted" style="font-size:var(--font-size-sm);">{{ __('setup.reset_roles_warning') }}</p>
 
         <form method="POST" action="{{ route('setup.org-type.reset-roles') }}"
-              onsubmit="return confirm(@js(__('setup.reset_roles_warning')));">
+              data-confirm="{{ __('setup.reset_roles_warning') }}">
             @csrf
             <input type="hidden" name="type_organisation" value="{{ $orgType }}">
             <button type="submit" class="btn btn-outline-danger">
@@ -81,7 +81,7 @@
             <p class="text-muted" style="font-size:var(--font-size-sm);">{{ __('setup.delete_roles_intro') }}</p>
 
             <form method="POST" action="{{ route('setup.org-type.delete-custom-roles') }}"
-                  onsubmit="return confirm(@js(__('setup.delete_roles_confirm_prompt')));">
+                  data-confirm="{{ __('setup.delete_roles_confirm_prompt') }}">
                 @csrf
                 <div class="table-responsive">
                     <table class="table table-sm align-middle">

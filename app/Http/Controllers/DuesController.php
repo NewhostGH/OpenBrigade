@@ -20,11 +20,17 @@ namespace App\Http\Controllers;
 use App\Models\PaymentType;
 use App\Services\FeatureService;
 use App\Services\SectionScopeService;
+use App\Services\SepaExportService;
 use App\Services\TableExportService;
+use App\Support\Audit;
 use App\Support\Money;
 use Carbon\Carbon;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class DuesController extends Controller
 {
@@ -157,6 +163,90 @@ class DuesController extends Controller
             "Cotisations_{$year}_{$periodeCode}",
             ['sheetTitle' => 'Cotisations', 'headerRgb' => 'FFCC33', 'freezeHeader' => true, 'zoomScale' => 85, 'repeatHeader' => true]
         );
+    }
+
+    // ── SEPA bank files (#35) ─────────────────────────────────────────────────
+
+    /** Preview of the debits and refund transfers of a period, with download forms. */
+    public function sepa(Request $request, SepaExportService $sepa): View
+    {
+        [$year, $periodeCode, $sectionId, $subsections] = $this->parseFilters($request);
+        $scope = $this->sepaScope($sectionId, $subsections);
+
+        $periodes = DB::table('periode')->orderBy('P_ORDER')->get();
+        $accounts = $sepa->sectionAccounts(app(SectionScopeService::class)->visibleSectionIds());
+        $issuer = $sepa->issuer();
+
+        return view('dues.sepa', [
+            'year' => $year,
+            'periodeCode' => $periodeCode,
+            'periode' => $periodes->firstWhere('P_CODE', $periodeCode),
+            'periodes' => $periodes,
+            'sectionId' => $sectionId,
+            'subsections' => $subsections,
+            'debits' => $sepa->operations('debit', $year, $periodeCode, $scope),
+            'transfers' => $sepa->operations('transfer', $year, $periodeCode, $scope),
+            'accounts' => $accounts,
+            'defaultAccount' => ($accounts->firstWhere('S_ID', $sectionId) ?? $accounts->first())?->S_ID,
+            'issuer' => $issuer,
+            'missingSettings' => array_keys(array_filter(
+                ['sepa_creditor_name' => $issuer['name'], 'sepa_creditor_id' => $issuer['creditor_id']],
+                fn ($v) => $v === '',
+            )),
+        ]);
+    }
+
+    /** Download the pain.008 (debit) or pain.001 (transfer) file. */
+    public function sepaDownload(Request $request, SepaExportService $sepa, string $kind): Response|RedirectResponse
+    {
+        abort_unless(in_array($kind, ['debit', 'transfer'], true), 404);
+
+        [$year, $periodeCode, $sectionId, $subsections] = $this->parseFilters($request);
+        $back = redirect()->route('dues.sepa', $request->only(['year', 'periode', 'section', 'subsections']));
+
+        $v = $request->validate([
+            'account' => ['required', 'integer'],
+            'date' => ['required', 'date', 'after_or_equal:today'],
+        ]);
+
+        $account = $sepa->sectionAccounts(app(SectionScopeService::class)->visibleSectionIds())
+            ->firstWhere('S_ID', (int) $v['account']);
+        $issuer = $sepa->issuer();
+        if ($account === null || $issuer['name'] === '' || ($kind === 'debit' && $issuer['creditor_id'] === '')) {
+            return $back->with('error', __('dues.sepa_not_ready'));
+        }
+
+        $ops = $sepa->operations($kind, $year, $periodeCode, $this->sepaScope($sectionId, $subsections))['included'];
+        if ($ops->isEmpty()) {
+            return $back->with('error', __('dues.sepa_nothing'));
+        }
+
+        $remittance = trim(($kind === 'debit' ? $issuer['label'] : __('dues.sepa_refund_label'))." {$year} {$periodeCode}");
+        $date = Carbon::parse($v['date'])->toDateString();
+        $bank = ['IBAN' => $account->IBAN, 'BIC' => $account->BIC];
+        $xml = $kind === 'debit'
+            ? $sepa->debitXml($ops, $bank, $date, $remittance)
+            : $sepa->transferXml($ops, $bank, $date, $remittance);
+
+        Audit::activity('dues.sepa_'.$kind.'_exported', [
+            'year' => $year, 'periode' => $periodeCode, 'section' => $account->S_ID,
+            'count' => $ops->count(), 'total' => round($ops->sum('amount'), 2),
+        ]);
+
+        $file = ($kind === 'debit' ? 'prelevements' : 'virements')."_{$year}_{$periodeCode}.xml";
+
+        return response($xml, 200, [
+            'Content-Type' => 'application/xml; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="'.$file.'"',
+        ]);
+    }
+
+    /** @return callable(Builder): void */
+    private function sepaScope(?int $sectionId, bool $subsections): callable
+    {
+        return function ($query) use ($sectionId, $subsections): void {
+            app(SectionScopeService::class)->apply($query, 'p.P_SECTION', $sectionId, $subsections);
+        };
     }
 
     // ── Private helpers ───────────────────────────────────────────────────────

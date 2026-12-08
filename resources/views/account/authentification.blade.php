@@ -136,37 +136,30 @@
                         </div>
                     </div>
 
-                    <div class="ob-widget-card mb-3">
-                        <div class="ob-widget-card-header">
-                            <div class="ob-widget-card-title">
-                                <i class="fas fa-key me-1"></i> {{ __('account.recovery_title') }}
-                            </div>
+                    <x-ob-card class="mb-3" :title="__('account.recovery_title')" icon="key">
+                        <p class="text-muted mb-3" style="font-size:var(--font-size-sm);">
+                            {{ __('account.recovery_desc') }}
+                        </p>
+                        @if (! empty($recoveryCodes))
+                        <div class="p-3 rounded mb-3"
+                             style="background:var(--bg-subtle,#f8f9fa);font-family:monospace;font-size:var(--font-size-sm);">
+                            @foreach ($recoveryCodes as $rc)
+                            <div>{{ $rc }}</div>
+                            @endforeach
                         </div>
-                        <div class="ob-widget-card-body">
-                            <p class="text-muted mb-3" style="font-size:var(--font-size-sm);">
-                                {{ __('account.recovery_desc') }}
-                            </p>
-                            @if (! empty($recoveryCodes))
-                            <div class="p-3 rounded mb-3"
-                                 style="background:var(--bg-subtle,#f8f9fa);font-family:monospace;font-size:var(--font-size-sm);">
-                                @foreach ($recoveryCodes as $rc)
-                                <div>{{ $rc }}</div>
-                                @endforeach
-                            </div>
-                            @else
-                            <p class="text-muted" style="font-size:var(--font-size-sm);">
-                                {{ __('account.recovery_hidden') }}
-                            </p>
-                            @endif
-                            <form method="POST" action="{{ route('totp.codes.regenerate') }}">
-                                @csrf
-                                <button type="submit" class="btn btn-sm btn-outline-secondary"
-                                        onclick="return confirm('{{ __('account.confirm_regenerate') }}')">
-                                    <i class="fas fa-sync-alt me-1"></i> {{ __('account.btn_regenerate') }}
-                                </button>
-                            </form>
-                        </div>
-                    </div>
+                        @else
+                        <p class="text-muted" style="font-size:var(--font-size-sm);">
+                            {{ __('account.recovery_hidden') }}
+                        </p>
+                        @endif
+                        <form method="POST" action="{{ route('totp.codes.regenerate') }}">
+                            @csrf
+                            <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                    data-confirm="{{ __('account.confirm_regenerate') }}">
+                                <i class="fas fa-sync-alt me-1"></i> {{ __('account.btn_regenerate') }}
+                            </button>
+                        </form>
+                    </x-ob-card>
 
                     @if (! $require2fa)
                     <div class="ob-widget-card border-danger-subtle">
@@ -192,7 +185,7 @@
                                         @enderror
                                     </div>
                                     <button type="submit" class="btn btn-sm btn-outline-danger"
-                                            onclick="return confirm('{{ __('account.confirm_disable') }}')">
+                                            data-confirm="{{ __('account.confirm_disable') }}">
                                         {{ __('account.btn_disable') }}
                                     </button>
                                 </div>
@@ -208,58 +201,48 @@
 
                     @elseif (! empty($user->two_factor_secret))
                     {{-- ── Secret provisioned, awaiting confirmation ──────── --}}
-                    <div class="ob-widget-card">
-                        <div class="ob-widget-card-header">
-                            <div class="ob-widget-card-title">
-                                <i class="fas fa-mobile-alt me-1"></i> {{ __('account.setup_pending_title') }}
-                            </div>
+                    <x-ob-card :title="__('account.setup_pending_title')" icon="mobile-alt">
+                        <x-slot:actions>
                             <span class="badge bg-warning text-dark">{{ __('account.badge_pending') }}</span>
+                        </x-slot:actions>
+                        <p class="mb-3" style="font-size:var(--font-size-sm);">
+                            {{ __('account.setup_qr_desc') }}
+                        </p>
+                        <div class="text-center mb-3">
+                            {!! $qrSvg !!}
                         </div>
-                        <div class="ob-widget-card-body">
-                            <p class="mb-3" style="font-size:var(--font-size-sm);">
-                                {{ __('account.setup_qr_desc') }}
-                            </p>
-                            <div class="text-center mb-3">
-                                {!! $qrSvg !!}
+                        <p class="text-muted text-center mb-4" style="font-size:var(--font-size-xs);">
+                            {{ __('account.manual_key_label') }} <code class="user-select-all">{{ $secret }}</code>
+                        </p>
+                        <form method="POST" action="{{ route('totp.confirm') }}">
+                            @csrf
+                            <label for="totp_code" class="form-label fw-semibold">{{ __('account.label_confirm_code') }}</label>
+                            <div class="d-flex gap-2">
+                                <input type="text" id="totp_code" name="code"
+                                       class="form-control font-monospace @error('code') is-invalid @enderror"
+                                       inputmode="numeric" maxlength="6" placeholder="000000"
+                                       autocomplete="one-time-code" autofocus
+                                       style="max-width:160px;">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-check me-1"></i> {{ __('account.btn_confirm') }}
+                                </button>
                             </div>
-                            <p class="text-muted text-center mb-4" style="font-size:var(--font-size-xs);">
-                                {{ __('account.manual_key_label') }} <code class="user-select-all">{{ $secret }}</code>
-                            </p>
-                            <form method="POST" action="{{ route('totp.confirm') }}">
-                                @csrf
-                                <label for="totp_code" class="form-label fw-semibold">{{ __('account.label_confirm_code') }}</label>
-                                <div class="d-flex gap-2">
-                                    <input type="text" id="totp_code" name="code"
-                                           class="form-control font-monospace @error('code') is-invalid @enderror"
-                                           inputmode="numeric" maxlength="6" placeholder="000000"
-                                           autocomplete="one-time-code" autofocus
-                                           style="max-width:160px;">
-                                    <button type="submit" class="btn btn-primary">
-                                        <i class="fas fa-check me-1"></i> {{ __('account.btn_confirm') }}
-                                    </button>
-                                </div>
-                                @error('code')
-                                    <div class="text-danger small mt-1">{{ $message }}</div>
-                                @enderror
-                            </form>
-                        </div>
-                    </div>
+                            @error('code')
+                                <div class="text-danger small mt-1">{{ $message }}</div>
+                            @enderror
+                        </form>
+                    </x-ob-card>
 
                     @else
                     {{-- ── Not set up ──────────────────────────────────────── --}}
-                    <div class="ob-widget-card">
-                        <div class="ob-widget-card-header">
-                            <div class="ob-widget-card-title">
-                                <i class="fas fa-mobile-alt me-1"></i> {{ __('account.setup_title') }}
-                            </div>
+                    <x-ob-card :title="__('account.setup_title')" icon="mobile-alt">
+                        <x-slot:actions>
                             <span class="badge bg-secondary">{{ __('account.badge_inactive') }}</span>
-                        </div>
-                        <div class="ob-widget-card-body">
-                            <p class="text-muted mb-0" style="font-size:var(--font-size-sm);">
-                                {{ __('account.setup_not_configured') }}
-                            </p>
-                        </div>
-                    </div>
+                        </x-slot:actions>
+                        <p class="text-muted mb-0" style="font-size:var(--font-size-sm);">
+                            {{ __('account.setup_not_configured') }}
+                        </p>
+                    </x-ob-card>
                     @endif
 
                 </div>

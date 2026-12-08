@@ -37,9 +37,7 @@
         </select>
         <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-plus me-1"></i>{{ __('common.add') }}</button>
     </form>
-    @if ($errors->any())
-        <div class="text-danger mb-2" style="font-size:var(--font-size-xs);">{{ $errors->first() }}</div>
-    @endif
+    <x-ob-form-errors inline class="mb-2"/>
 
     @if ($columns->isEmpty())
         <div class="text-muted mb-2" style="font-size:var(--font-size-sm);">{{ __('admin.permissions.no_column', ['kind' => $kind === 'role' ? __('admin.permissions.kind_role') : __('admin.permissions.kind_group')]) }}</div>

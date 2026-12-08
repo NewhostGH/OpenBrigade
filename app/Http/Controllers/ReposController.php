@@ -90,7 +90,7 @@ class ReposController extends Controller
 
         return redirect()
             ->route('repos.index', ['month' => (int) $validated['month']])
-            ->with('status', __('repos.saved'));
+            ->with('success', __('repos.saved'));
     }
 
     /**

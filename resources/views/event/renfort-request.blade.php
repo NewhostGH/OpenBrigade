@@ -121,10 +121,6 @@
     </form>
 
     {{-- Transmission to other sections ─────────────────────────────── --}}
-    {{-- success / error are rendered by the layout; only warning is ours --}}
-    @if(session('warning'))
-        <div class="alert alert-warning py-2 mb-3">{{ session('warning') }}</div>
-    @endif
 
     <div class="ob-widget-card mb-3">
         <div class="ob-widget-card-header">

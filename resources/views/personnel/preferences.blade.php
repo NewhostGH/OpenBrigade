@@ -1,6 +1,6 @@
 @extends('layout.app')
 
-@section('title', 'Préférences | ' . $personnel->P_PRENOM . ' ' . strtoupper($personnel->P_NOM) . ' | ' . config('app.name'))
+@section('title', __('personnel.prefs_title') . ' | ' . $personnel->P_PRENOM . ' ' . strtoupper($personnel->P_NOM) . ' | ' . config('app.name'))
 
 @section('content')
 
@@ -10,73 +10,97 @@
     ['label' => __('personnel.prefs_title')],
 ]"/>
 
-<div class="mx-3 mt-3" style="max-width:600px;">
+<div class="mx-3 mt-3">
 
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible py-2 mb-3">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
+    <ul class="nav nav-tabs mb-3">
+        @foreach (['general' => 'sliders-h', 'notifications' => 'bell'] as $key => $icon)
+            <li class="nav-item">
+                <a class="nav-link {{ $tab === $key ? 'active' : '' }}"
+                   href="{{ route('personnel.preferences', [$personnel, 'tab' => $key]) }}">
+                    <i class="fas fa-{{ $icon }} me-1"></i> {{ __('personnel.prefs_tab_'.$key) }}
+                </a>
+            </li>
+        @endforeach
+    </ul>
 
     <form method="POST" action="{{ route('personnel.preferences.update', $personnel) }}">
         @csrf @method('PATCH')
+        <input type="hidden" name="tab" value="{{ $tab }}">
 
-        <div class="ob-widget-card mb-3">
-            <div class="ob-widget-card-header">
-                <div class="ob-widget-card-title">
-                    <i class="fas fa-sliders-h me-1"></i>
-                    @if(auth()->id() === $personnel->P_ID)
-                        {{ __('personnel.prefs_title') }}
-                    @else
-                        {{ __('personnel.prefs_title_other', ['name' => $personnel->P_PRENOM . ' ' . strtoupper($personnel->P_NOM)]) }}
-                    @endif
-                </div>
+        <x-ob-card :title="auth()->id() === $personnel->P_ID
+                ? __('personnel.prefs_title')
+                : __('personnel.prefs_title_other', ['name' => $personnel->P_PRENOM . ' ' . strtoupper($personnel->P_NOM)])"
+                   icon="sliders-h">
+            <x-slot:actions>
                 <a href="{{ route('personnel.show', $personnel) }}" class="btn btn-sm btn-light">
                     <i class="fas fa-arrow-left me-1"></i> {{ __('common.back') }}
                 </a>
-            </div>
+            </x-slot:actions>
 
-            {{-- Affichage --}}
-            <div class="ob-widget-card-body border-bottom">
-                <h6 class="fw-semibold mb-3" style="font-size:var(--font-size-sm);">
-                    <i class="fas fa-desktop me-1 text-muted"></i> {{ __('personnel.prefs_display_section') }}
-                </h6>
-                <div class="row g-3">
-                    <div class="col-12">
-                        <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" role="switch"
-                                   name="pp_1" id="pp_1" value="1"
-                                   @checked($values[1] == '1')>
-                            <label class="form-check-label" for="pp_1" style="font-size:var(--font-size-sm);">
-                                {{ __('personnel.prefs_tooltips') }}
-                            </label>
-                        </div>
-                    </div>
-                    <div class="col-12 col-sm-6">
-                        <label class="form-label" style="font-size:var(--font-size-sm);">{{ __('personnel.prefs_orgchart_order') }}</label>
-                        <select name="pp_4" class="form-select form-select-sm">
-                            <option value="hierarchique" @selected($values[4] === 'hierarchique')>{{ __('personnel.prefs_order_hierarchique') }}</option>
-                            <option value="alphabetique" @selected($values[4] === 'alphabetique')>{{ __('personnel.prefs_order_alphabetique') }}</option>
-                        </select>
-                    </div>
-                    <div class="col-12 col-sm-6">
-                        <label class="form-label" style="font-size:var(--font-size-sm);">{{ __('personnel.prefs_per_page') }}</label>
-                        <select name="pp_15" class="form-select form-select-sm">
-                            <option value="10" @selected($values[15] == '10')>10</option>
-                            <option value="20" @selected($values[15] == '20')>20</option>
-                            <option value="40" @selected($values[15] == '40')>40</option>
-                        </select>
-                    </div>
+            <x-ob-form-errors />
+
+            @if ($tab === 'general')
+                @feature('multi_site')
+                <div class="mb-3">
+                    <label class="form-label" for="favoriteSection">{{ __('personnel.prefs_favorite_section') }}</label>
+                    <select class="form-select form-select-sm" id="favoriteSection" name="favorite_section">
+                        <option value="">{{ __('personnel.prefs_favorite_none') }}</option>
+                        @foreach ($favoriteOptions as $opt)
+                            <option value="{{ $opt['id'] }}" @selected((string) old('favorite_section', $favorite) === (string) $opt['id'])>
+                                {{ str_repeat('· ', $opt['depth']) }}{{ $opt['label'] }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <div class="form-text">{{ __('personnel.prefs_favorite_hint') }}</div>
                 </div>
-            </div>
+                @endfeature
 
-            <div class="ob-widget-card-footer text-end">
+                <div class="mb-3">
+                    <label class="form-label" for="sectionOrder">{{ __('personnel.prefs_section_order') }}</label>
+                    <select class="form-select form-select-sm" id="sectionOrder" name="section_order">
+                        @foreach (\App\Services\PreferenceService::SECTION_ORDERS as $order)
+                            <option value="{{ $order }}" @selected(old('section_order', $values[\App\Services\PreferenceService::SECTION_ORDER]) === $order)>
+                                {{ __('personnel.prefs_order_'.$order) }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="mb-1">
+                    <span class="form-label d-block">{{ __('personnel.prefs_timezone') }}</span>
+                    <span class="text-muted" style="font-size:var(--font-size-sm);">{{ $timezone }}</span>
+                    <div class="form-text">{{ __('personnel.prefs_timezone_hint') }}</div>
+                </div>
+
+            @else
+                <p class="text-muted" style="font-size:var(--font-size-sm);">{{ __('personnel.prefs_notifications_hint') }}</p>
+
+                @forelse ($notificationTypes as $type)
+                    @if ($type['allowed'])
+                        <input type="hidden" name="offered[]" value="{{ $type['id'] }}">
+                    @endif
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" role="switch"
+                               id="notif{{ $type['id'] }}" name="subscribed[]" value="{{ $type['id'] }}"
+                               @checked($type['subscribed'] && $type['allowed']) @disabled(! $type['allowed'])>
+                        <label class="form-check-label" for="notif{{ $type['id'] }}" title="{{ $type['description'] }}">
+                            {{ $type['label'] }}
+                            @unless ($type['allowed'])
+                                <span class="text-muted" style="font-size:var(--font-size-xs);">({{ __('personnel.prefs_notification_no_right') }})</span>
+                            @endunless
+                        </label>
+                    </div>
+                @empty
+                    <p class="text-muted mb-0">{{ __('common.no_results') }}</p>
+                @endforelse
+            @endif
+
+            <div class="text-end mt-3">
                 <button type="submit" class="btn btn-sm btn-success">
                     <i class="fas fa-save me-1"></i> {{ __('common.save') }}
                 </button>
             </div>
-        </div>
+        </x-ob-card>
     </form>
 </div>
 

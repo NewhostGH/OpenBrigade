@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Event;
 use App\Models\Personnel;
 use App\Models\Section;
+use App\Services\CompetenceHierarchyService;
 use App\Services\GeneralSettingService;
 use App\Services\ICalExportService;
 use App\Services\ReinforcementTransmissionService;
@@ -408,13 +409,16 @@ class EventController extends Controller
 
         $logTypes = DB::table('type_evenement_log')->orderBy('TEL_CODE')->get(['TEL_CODE', 'TEL_DESCRIPTION']);
 
+        $competences = app(CompetenceHierarchyService::class)
+            ->eventCompetences($participants->pluck('P_ID')->map(fn ($id) => (int) $id)->all(), $event->TE_CODE);
+
         return view('event.show', compact(
             'event', 'typeLabel', 'participants', 'candidates', 'vehicules', 'allVehicles',
             'functions', 'equipes', 'renforts', 'materiels', 'allMateriels',
             'requiredPositions', 'availablePositions', 'activeCount',
             'renfortRequest', 'renfortVehicleTypes', 'renfortMaterials', 'renfortCandidates',
             'optionGroups', 'eventOptions',
-            'eventLog', 'logTypes'
+            'eventLog', 'logTypes', 'competences'
         ));
     }
 
@@ -1518,7 +1522,10 @@ class EventController extends Controller
                 $row->avatarSrc = Personnel::avatarUrl($row->P_ID, $row->P_PHOTO, $row->P_CIVILITE);
             });
 
-        return view('event.trombinoscope', compact('event', 'participants'));
+        $competences = app(CompetenceHierarchyService::class)
+            ->eventCompetences($participants->pluck('P_ID')->map(fn ($id) => (int) $id)->all(), $event->TE_CODE);
+
+        return view('event.trombinoscope', compact('event', 'participants', 'competences'));
     }
 
     /**

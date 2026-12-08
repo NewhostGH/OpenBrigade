@@ -69,7 +69,7 @@
 
 .ob-info-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
     gap: 10px 16px;
 }
 
@@ -188,4 +188,26 @@
 
 .ob-geo-popup .clearfix {
     clear: both;
+}
+/* ── Form validation summary (<x-ob-form-errors>) ──────────────────────── */
+
+.ob-form-errors {
+    padding:   8px 12px;
+    font-size: var(--font-size-sm);
+}
+
+.ob-form-errors ul {
+    margin:       0;
+    padding-left: 1rem;
+}
+
+.ob-form-errors-inline {
+    margin-bottom: 8px;
+    font-size:     var(--font-size-xs);
+}
+
+/* Pressed or selected dropdown items: grey, not Bootstrap's primary blue. */
+.dropdown-menu {
+    --bs-dropdown-link-active-bg:    var(--sidebar-bg-active);
+    --bs-dropdown-link-active-color: var(--sidebar-item-active);
 }

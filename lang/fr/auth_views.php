@@ -161,4 +161,9 @@ return [
     'connected_col_activite' => 'Dernière activité',
     'connected_col_ip' => 'IP',
 
+    'notice_page_title' => 'Information',
+    'notice_section_title' => 'Information de votre association',
+    'notice_btn_read' => "J'ai lu ce message",
+    'notice_read_on' => 'Vous avez lu ce message le :date.',
+
 ];

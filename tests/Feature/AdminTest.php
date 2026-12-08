@@ -12,6 +12,8 @@ use App\Services\LoggingSettingService;
 use App\Services\NavigationService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -331,3 +333,28 @@ test('legacy admin pages redirect to their native routes', function (string $leg
     ['/legacy/backup.php',                     'admin.backup'],
     ['/legacy/upgrade.php',                    'admin.maintenance'],
 ]);
+
+// ── Team (types de compétence) store ─────────────────────────────────────────
+
+test('creating teams assigns sequential ids (equipe.EQ_ID is not auto-increment)', function () {
+    // Legacy shape: EQ_ID is a plain primary key with DEFAULT 0, no AUTO_INCREMENT.
+    Schema::create('equipe', function ($table): void {
+        $table->smallInteger('EQ_ID')->default(0)->primary();
+        $table->string('EQ_NOM', 50);
+        $table->smallInteger('EQ_ORDER')->default(0);
+    });
+
+    try {
+        $admin = adminFakeUser();
+        $this->actingAs($admin)->post('/admin/references/team', ['EQ_NOM' => 'Secourisme', 'EQ_ORDER' => 10])
+            ->assertRedirect(route('admin.references.team'));
+        $this->actingAs($admin)->post('/admin/references/team', ['EQ_NOM' => 'Incendie', 'EQ_ORDER' => 20])
+            ->assertRedirect(route('admin.references.team'));
+
+        expect(DB::table('equipe')->orderBy('EQ_ID')->pluck('EQ_NOM', 'EQ_ID')->all())
+            ->toBe([1 => 'Secourisme', 2 => 'Incendie']);
+    } finally {
+        // The suite assumes a schemaless :memory: database: never leak the table.
+        Schema::dropIfExists('equipe');
+    }
+});

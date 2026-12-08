@@ -39,33 +39,19 @@
         <div class="row g-3 mb-4">
             @if(!empty($membersByGroup))
                 <div class="col-lg-6">
-                    <div class="ob-widget-card">
-                        <div class="ob-widget-card-header">
-                            <div class="ob-widget-card-title">
-                                <i class="fas fa-layer-group me-1"></i> {{ __('statistics.chart_members_group') }}
-                            </div>
-                        </div>
-                        <div class="ob-widget-card-body">
-                            <div id="bilan-chart-members-group" data-labels="{{ json_encode(array_keys($membersByGroup)) }}"
-                                data-values="{{ json_encode(array_values($membersByGroup)) }}"></div>
-                        </div>
-                    </div>
+                    <x-ob-card :title="__('statistics.chart_members_group')" icon="layer-group">
+                        <div id="bilan-chart-members-group" data-labels="{{ json_encode(array_keys($membersByGroup)) }}"
+                            data-values="{{ json_encode(array_values($membersByGroup)) }}"></div>
+                    </x-ob-card>
                 </div>
             @endif
 
             @if(!empty($newMembersByYear))
                 <div class="col-lg-6">
-                    <div class="ob-widget-card">
-                        <div class="ob-widget-card-header">
-                            <div class="ob-widget-card-title">
-                                <i class="fas fa-user-plus me-1"></i> {{ __('statistics.chart_new_members_5y') }}
-                            </div>
-                        </div>
-                        <div class="ob-widget-card-body">
-                            <div id="bilan-chart-new-members" data-labels="{{ json_encode(array_keys($newMembersByYear)) }}"
-                                data-values="{{ json_encode(array_values($newMembersByYear)) }}"></div>
-                        </div>
-                    </div>
+                    <x-ob-card :title="__('statistics.chart_new_members_5y')" icon="user-plus">
+                        <div id="bilan-chart-new-members" data-labels="{{ json_encode(array_keys($newMembersByYear)) }}"
+                            data-values="{{ json_encode(array_values($newMembersByYear)) }}"></div>
+                    </x-ob-card>
                 </div>
             @endif
         </div>
@@ -86,42 +72,30 @@
         @if($vehiclesByType->isNotEmpty())
             <div class="row g-3 mb-4">
                 <div class="col-lg-6">
-                    <div class="ob-widget-card">
-                        <div class="ob-widget-card-header">
-                            <div class="ob-widget-card-title">
-                                <i class="fas fa-chart-bar me-1"></i> {{ __('statistics.chart_vehicles_type') }}
-                            </div>
-                        </div>
-                        <div class="ob-widget-card-body">
-                            <div id="bilan-chart-vehicles" data-labels="{{ json_encode($vehiclesByType->pluck('label')) }}"
-                                data-values="{{ json_encode($vehiclesByType->pluck('nb')) }}"></div>
-                        </div>
-                    </div>
+                    <x-ob-card :title="__('statistics.chart_vehicles_type')" icon="chart-bar">
+                        <div id="bilan-chart-vehicles" data-labels="{{ json_encode($vehiclesByType->pluck('label')) }}"
+                            data-values="{{ json_encode($vehiclesByType->pluck('nb')) }}"></div>
+                    </x-ob-card>
                 </div>
                 <div class="col-lg-6">
-                    <div class="ob-widget-card">
-                        <div class="ob-widget-card-header">
-                            <div class="ob-widget-card-title">{{ __('statistics.vehicles_detail_title') }}</div>
-                        </div>
-                        <div class="ob-widget-card-body p-0">
-                            <table class="table table-sm ob-table mb-0">
-                                <thead>
+                    <x-ob-card :title="__('statistics.vehicles_detail_title')" body-class="ob-widget-card-body p-0">
+                        <table class="table table-sm ob-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>{{ __('statistics.th_type') }}</th>
+                                    <th>{{ __('statistics.th_qty') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($vehiclesByType as $row)
                                     <tr>
-                                        <th>{{ __('statistics.th_type') }}</th>
-                                        <th>{{ __('statistics.th_qty') }}</th>
+                                        <td>{{ $row->label }}</td>
+                                        <td>{{ $row->nb }}</td>
                                     </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($vehiclesByType as $row)
-                                        <tr>
-                                            <td>{{ $row->label }}</td>
-                                            <td>{{ $row->nb }}</td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </x-ob-card>
                 </div>
             </div>
         @else
@@ -144,29 +118,24 @@
         @if($materielsByType->isNotEmpty())
             <div class="row g-3 mb-4">
                 <div class="col-12">
-                    <div class="ob-widget-card">
-                        <div class="ob-widget-card-header">
-                            <div class="ob-widget-card-title">{{ __('statistics.materiel_by_cat_title') }}</div>
-                        </div>
-                        <div class="ob-widget-card-body p-0">
-                            <table class="table table-sm ob-table mb-0">
-                                <thead>
+                    <x-ob-card :title="__('statistics.materiel_by_cat_title')" body-class="ob-widget-card-body p-0">
+                        <table class="table table-sm ob-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>{{ __('statistics.th_category') }}</th>
+                                    <th>{{ __('statistics.th_qty') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($materielsByType as $row)
                                     <tr>
-                                        <th>{{ __('statistics.th_category') }}</th>
-                                        <th>{{ __('statistics.th_qty') }}</th>
+                                        <td>{{ $row->label }}</td>
+                                        <td>{{ $row->nb }}</td>
                                     </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($materielsByType as $row)
-                                        <tr>
-                                            <td>{{ $row->label }}</td>
-                                            <td>{{ $row->nb }}</td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </x-ob-card>
                 </div>
             </div>
         @else
@@ -189,29 +158,24 @@
         @if($consommablesByType->isNotEmpty())
             <div class="row g-3 mb-4">
                 <div class="col-12">
-                    <div class="ob-widget-card">
-                        <div class="ob-widget-card-header">
-                            <div class="ob-widget-card-title">{{ __('statistics.consommables_by_cat_title') }}</div>
-                        </div>
-                        <div class="ob-widget-card-body p-0">
-                            <table class="table table-sm ob-table mb-0">
-                                <thead>
+                    <x-ob-card :title="__('statistics.consommables_by_cat_title')" body-class="ob-widget-card-body p-0">
+                        <table class="table table-sm ob-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>{{ __('statistics.th_category') }}</th>
+                                    <th>{{ __('statistics.th_qty') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($consommablesByType as $row)
                                     <tr>
-                                        <th>{{ __('statistics.th_category') }}</th>
-                                        <th>{{ __('statistics.th_qty') }}</th>
+                                        <td>{{ $row->label }}</td>
+                                        <td>{{ $row->nb }}</td>
                                     </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($consommablesByType as $row)
-                                        <tr>
-                                            <td>{{ $row->label }}</td>
-                                            <td>{{ $row->nb }}</td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </x-ob-card>
                 </div>
             </div>
         @else

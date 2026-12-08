@@ -19,6 +19,46 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- Mes préférences, now in two tabs:
+  - Général: choose a favorite section, selected automatically at each login, and the order of
+    sections in drop-down lists (hierarchical or alphabetical). The time zone is shown.
+  - Notifications: choose which e-mail notifications you receive.
+
+  The "Mes préférences" link of the user menu now opens this page. The "big tooltips" option and
+  the legacy navbar-button preferences are retired: pinned shortcuts replace the buttons.
+- Organisation ▸ section ▸ Organigramme: every role of the organisation type is listed, vacant
+  ones included. With the "Gestion des sections" permission, add or remove the holders of each
+  role from the section's active members.
+- Dashboard ▸ Personnaliser: show or hide the statistics bar, and set how many activities the
+  "Activités de la section" widget lists.
+- Administration ▸ Sécurité ▸ Bandeau de connexion: a message shown on the login page and the
+  dashboard, with a level (information or warning), optional start and end dates, and an
+  optional "lecture obligatoire" that asks each member to confirm they read it, once per version
+  of the text. Replaces the legacy first-login notice.
+- Activités: the participant list and the trombinoscope show each member's competences, coloured
+  by expiry (validated, held, expiring soon, expired), filtered by the event category display
+  settings. Hierarchies set to "masquer les compétences inférieures" show only the highest one.
+- Personnel: saving a competence expiry date also prolongs the lower expirable competences of
+  its hierarchy when the hierarchy asks for it, and the confirmation says how many were prolonged.
+- Cotisations: SEPA bank files. A new "Fichier SEPA" page builds the direct-debit file
+  (pain.008) for dues paid by "prélèvement" and the transfer file (pain.001) for refunds paid by
+  "virement", lists the members left out (no or invalid IBAN), and lets you pick the section
+  account and the date. The creditor name, SEPA creditor identifier (ICS), debit label and
+  mandate prefix are set in Administration > Paramètres > Organisation; legacy hardcoded them and
+  produced the obsolete CFONB format (#35).
+- Personnel: "Coordonnées bancaires" card on the member profile (IBAN with checksum validation,
+  BIC), editable with the Cotisations permission; each change is logged (#35).
+- Personnel: custom member fields. Admins define extra fields (checkbox, short or long text)
+  in Administration > Paramétrage > "Champs personnalisés", choosing the object type they
+  apply to (only members for now, other types can be added later); they appear on each member's
+  profile, where the member can fill the ones marked editable, and as optional columns of the
+  personnel list and its exports. Legacy had no screen for this (#9).
+- Interface: consistent, subtle animations (dropdowns, modals, messages, page load) with a
+  spinner on form buttons while saving; all motion is off when the system asks for reduced
+  motion (#83).
+- Interface: usable on phones and tablets: the side menu becomes a slide-in drawer, the user
+  menu opens as a panel, tables and tab strips scroll sideways, card headers and detail pages
+  reflow (#82).
 - Admin: `php artisan ob:maintenance on|off` and `php artisan backup:now`, used by the new
   release runbook (`docs/admin/release-runbook.md`) to fence a deploy and back up before it (#74).
 - Release pipeline: pushing a `vX.Y.Z` tag builds a release archive, deploys it to staging then
@@ -31,6 +71,22 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Fixed
 
+- Personnel: a member's competences and cotisations can be edited again: the edit buttons open
+  their form, and saving an edited competence is no longer silently blocked by the browser.
+- Equipment categories (Administration > Paramétrage): a description over 50 characters or an
+  icon name over 30 crashed the page; names may now be written like the existing ones
+  ("Déblais", "Promo-Com"), a category can be renamed (its equipment types follow, as in
+  eBrigade), the list shows how many types use each one, and the internal "ALL" row is no
+  longer listed or deletable (#36).
+- On phones, the side menu could not be opened and an empty panel covered the left of every
+  page; the user menu (profile, section, logout) was unreachable.
+- The help icon in the top bar did nothing; it now opens the "À propos" page.
+- Clicked menu buttons and items were highlighted in black or blue; they now use grey.
+- Delete and reset confirmations whose message contains an apostrophe (plugin install, SSL
+  skip, badge reset) ran without asking.
+- Success messages showed twice on several admin and duty pages; "password expired" and other
+  warning messages were never shown.
+- Paramétrage ▸ Types de compétence: a second new type failed (the id was always 0).
 - Docker: after an upgrade, the bind-mounted `vendor/` is refreshed from the rebuilt image
   instead of keeping the previous release's Composer packages.
 - `.env.example.prod` ships `APP_DEBUG=false` and `LOG_LEVEL=info` (it had debug on, which

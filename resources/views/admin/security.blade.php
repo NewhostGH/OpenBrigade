@@ -35,6 +35,12 @@ document.addEventListener('DOMContentLoaded', function () {
             </a>
         </li>
         <li class="nav-item">
+            <a class="nav-link {{ $tab === 'banner' ? 'active' : '' }}"
+               href="{{ route('admin.security', ['tab' => 'banner']) }}">
+                <i class="fas fa-bullhorn me-1"></i> {{ __('admin.security.tab_banner') }}
+            </a>
+        </li>
+        <li class="nav-item">
             <a class="nav-link {{ $tab === 'sessions' ? 'active' : '' }}"
                href="{{ route('admin.security', ['tab' => 'sessions']) }}">
                 <i class="fas fa-clock me-1"></i> {{ __('admin.security.tab_sessions') }}
@@ -139,7 +145,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <form method="POST" action="{{ route('admin.policy.destroy', $pol->id) }}">
                             @csrf @method('DELETE')
                             <button type="submit" class="btn btn-xs btn-outline-danger"
-                                    onclick="return confirm('{{ __('admin.policy.delete_confirm') }}')">
+                                    data-confirm="{{ __('admin.policy.delete_confirm') }}">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </form>
@@ -222,7 +228,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <form method="POST" action="{{ route('account.charter.reset') }}">
                             @csrf
                             <button type="submit" class="btn btn-sm btn-outline-warning"
-                                onclick="return confirm('{{ __('admin.security.charter_force_confirm') }}')">
+                                data-confirm="{{ __('admin.security.charter_force_confirm') }}">
                                 <i class="fas fa-redo me-1"></i> {{ __('admin.security.charter_force_btn') }}
                             </button>
                         </form>
@@ -231,6 +237,71 @@ document.addEventListener('DOMContentLoaded', function () {
 
             </tbody>
         </table>
+        @endif
+
+        {{-- ── Bandeau de connexion ─────────────────────────────────────────── --}}
+        @if ($tab === 'banner')
+        <div class="ob-hab-toolbar px-3 pt-2 pb-0">
+            <span class="fw-semibold"><i class="fas fa-bullhorn me-1 text-secondary"></i> {{ __('admin.security.banner_title') }}</span>
+            <span class="text-muted" style="font-size:var(--font-size-xs);">{{ __('admin.security.banner_hint') }}</span>
+        </div>
+        <form method="POST" action="{{ route('admin.security.banner.save') }}" class="p-3" style="max-width:720px;">
+            @csrf @method('PATCH')
+            <x-ob-form-errors />
+
+            <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" id="bannerActive" name="active" value="1"
+                       {{ old('active', $banner['active']) ? 'checked' : '' }}>
+                <label class="form-check-label" for="bannerActive">{{ __('admin.security.banner_active') }}</label>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="bannerText">{{ __('admin.security.banner_text') }}</label>
+                <textarea class="form-control" id="bannerText" name="text" rows="4" maxlength="2000">{{ old('text', $banner['text']) }}</textarea>
+                <div class="form-text">{{ __('admin.security.banner_text_hint') }}</div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-sm-4">
+                    <label class="form-label" for="bannerLevel">{{ __('admin.security.banner_level') }}</label>
+                    <select class="form-select" id="bannerLevel" name="level">
+                        @foreach (\App\Services\LoginBannerService::LEVELS as $level)
+                            <option value="{{ $level }}" @selected(old('level', $banner['level']) === $level)>{{ __('admin.security.banner_level_'.$level) }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-sm-4">
+                    <label class="form-label" for="bannerStart">{{ __('admin.security.banner_start') }}</label>
+                    <input type="date" class="form-control" id="bannerStart" name="start" value="{{ old('start', $banner['start']) }}">
+                </div>
+                <div class="col-sm-4">
+                    <label class="form-label" for="bannerEnd">{{ __('admin.security.banner_end') }}</label>
+                    <input type="date" class="form-control" id="bannerEnd" name="end" value="{{ old('end', $banner['end']) }}">
+                </div>
+            </div>
+
+            <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" id="bannerAck" name="acknowledge" value="1"
+                       {{ old('acknowledge', $banner['acknowledge']) ? 'checked' : '' }}>
+                <label class="form-check-label" for="bannerAck">{{ __('admin.security.banner_acknowledge') }}</label>
+                <div class="form-text">{{ __('admin.security.banner_acknowledge_hint') }}</div>
+            </div>
+
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="bannerForce" name="force_reread" value="1">
+                <label class="form-check-label" for="bannerForce">{{ __('admin.security.banner_force') }}</label>
+            </div>
+
+            @if ($banner['updated_at'] !== '')
+                <p class="text-muted" style="font-size:var(--font-size-xs);">
+                    {{ __('admin.security.banner_version', ['date' => \Carbon\Carbon::parse($banner['updated_at'])->format('d/m/Y à H:i')]) }}
+                </p>
+            @endif
+
+            <button type="submit" class="btn btn-primary btn-sm">
+                <i class="fas fa-save me-1"></i> {{ __('common.save') }}
+            </button>
+        </form>
         @endif
 
         {{-- ── Sessions & audit ─────────────────────────────────────────────── --}}
@@ -418,7 +489,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             <form method="POST" action="{{ route('admin.ldap.destroy', $dom->id) }}">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="btn btn-xs btn-outline-danger"
-                                        onclick="return confirm('{{ __('admin.security.ldap_delete_confirm') }}')">
+                                        data-confirm="{{ __('admin.security.ldap_delete_confirm') }}">
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </form>

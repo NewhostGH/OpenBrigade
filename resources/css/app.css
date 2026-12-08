@@ -7,6 +7,8 @@
 @import './ob-sidebar.css';
 @import './ob-layout.css';
 @import './ob-components.css';
+@import './ob-card.css';
+@import './ob-motion.css';
 
 /* ── OB UI components (one file per module) ───────────────────────── */
 @import './ob-breadcrumb.css';

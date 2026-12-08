@@ -13,7 +13,7 @@
     <x-duty-period-nav active="month" />
 </div>
 
-<div class="mx-3 d-flex align-items-center gap-3">
+<div class="mx-3 d-flex flex-wrap align-items-center gap-2 gap-md-3">
     @if(auth()->user()->hasPermission(26))
         {{-- TODO: Migrate code --}}
         <a href="{{ url('/legacy/astreinte_edit.php') }}" class="btn btn-sm btn-primary">

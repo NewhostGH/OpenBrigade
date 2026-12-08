@@ -291,13 +291,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // ── Confirm before delete ──────────────────────────────────────────────────
-    document.querySelectorAll('[data-confirm]').forEach(function (form) {
-        form.addEventListener('submit', function (e) {
-            if (!window.confirm(form.dataset.confirm)) { e.preventDefault(); }
-        });
-    });
-
     // ── Upload tab: drag-and-drop + file preview ───────────────────────────────
     var dropZone     = document.getElementById('dropZone');
     var photoFiles   = document.getElementById('photoFiles');

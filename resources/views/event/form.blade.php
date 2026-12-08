@@ -48,15 +48,7 @@
 
     <div class="ob-widget-card-body">
 
-        @if ($errors->any())
-            <div class="alert alert-danger py-2 mb-4">
-                <ul class="mb-0 ps-3">
-                    @foreach ($errors->all() as $error)
-                        <li style="font-size:var(--font-size-sm)">{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+        <x-ob-form-errors class="mb-4"/>
 
         <form method="POST" action="{{ $formAction }}">
             @csrf
@@ -435,7 +427,7 @@
                 {{ __('event.danger_zone_desc') }}
             </p>
             <form method="POST" action="{{ route('event.destroy', $event->E_CODE) }}"
-                  onsubmit="return confirm('{{ __('event.confirm_delete_event') }}');">
+                  data-confirm="{{ __('event.confirm_delete_event') }}">
                 @csrf @method('DELETE')
                 <button type="submit" class="btn btn-danger btn-sm">
                     <i class="fas fa-trash me-1"></i> {{ __('event.btn_delete_event') }}

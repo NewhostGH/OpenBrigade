@@ -13,6 +13,7 @@ use App\Services\Auth\LdapAuthService;
 use App\Services\FeatureService;
 use App\Services\HealthCheckService;
 use App\Services\LoggingSettingService;
+use App\Services\LoginBannerService;
 use App\Services\MailSettingService;
 use App\Services\OrganisationSetupService;
 use App\Services\SecuritySettingService;
@@ -173,7 +174,7 @@ class AdminController extends Controller
     /** IDs that live on the dedicated security page, not on the generic settings page. */
     private const SECURITY_IDS = [48, 34, 36, 49, 25, 33, 69];
 
-    private const SECURITY_TABS = ['passwords', 'charter', 'sessions', 'auth', 'network', 'hardening'];
+    private const SECURITY_TABS = ['passwords', 'charter', 'banner', 'sessions', 'auth', 'network', 'hardening'];
 
     public function security(Request $request, SecuritySettingService $hardeningSvc): View
     {
@@ -221,8 +222,10 @@ class AdminController extends Controller
             ]
             : null;
 
+        $banner = app(LoginBannerService::class)->settings();
+
         return view('admin.security', compact(
-            'settings', 'charterUpdatedAt', 'tab', 'policies', 'ldapDomains', 'hardening', 'clamav',
+            'settings', 'charterUpdatedAt', 'tab', 'policies', 'ldapDomains', 'hardening', 'clamav', 'banner',
         ));
     }
 
@@ -426,6 +429,10 @@ class AdminController extends Controller
         // Availability + repos settings (dispo periods and the repos engine)
         // only make sense while the disponibilités feature is enabled.
         $featureDependent = $features->isEnabled('disponibilites') ? [] : [47, 144, 145, 146, 147, 148, 149, 150];
+        // SEPA bank file settings belong to the Cotisations exports.
+        if (! $features->isEnabled('cotisations')) {
+            $featureDependent = [...$featureDependent, 151, 152, 153, 154];
+        }
 
         $rows = DB::table('configuration')
             ->where('HIDDEN', 0)
@@ -496,7 +503,6 @@ class AdminController extends Controller
             21 => ['type' => 'obsolete', 'note' => 'Les répertoires de stockage sont configurés dans config/filesystems.php. Ce réglage n\'a plus d\'effet.'],
             44 => ['type' => 'obsolete', 'note' => 'Laravel utilise bcrypt automatiquement. Les anciens hachages MD5 sont migrés à la prochaine connexion. Ce réglage n\'a plus d\'effet.'],
             54 => ['type' => 'obsolete', 'note' => 'L\'affichage des erreurs est contrôlé par APP_DEBUG dans .env. Ce réglage n\'a plus d\'effet.'],
-            69 => ['type' => 'obsolete', 'note' => 'Géré via Administration > Sécurité.'],
             67 => ['type' => 'obsolete', 'note' => 'Le verrou de crontab de mailing est géré par Laravel Queue. Ce réglage n\'a plus d\'effet.'],
         ];
 
