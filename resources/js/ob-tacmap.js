@@ -23,7 +23,7 @@
 // for the OpenStreetMap object. Pages draw on top through el.obTacmap.map and re-add their layers
 // on the ob:tacmap-style event. Texts from the tiles are inserted with textContent only.
 import 'maplibre-gl/dist/maplibre-gl.css';
-import * as maplibregl from 'maplibre-gl';
+import { maplibregl } from './ob-maplibre';
 import { mapSources, pickSource } from './ob-map-sources';
 
 const STORE = 'ob.tacmap.show';

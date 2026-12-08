@@ -111,7 +111,7 @@ export const leafletWorldBase = async (L, map) => {
             l['source-layer'] === 'transportation' ? { ...l, filter: l.filter ? ['all', l.filter, roadClass] : roadClass } : l, c,
         ));
         await import('maplibre-gl/dist/maplibre-gl.css');
-        window.maplibregl = await import('maplibre-gl');
+        window.maplibregl = (await import('./ob-maplibre')).maplibregl;
         await import('@maplibre/maplibre-gl-leaflet');
         L.maplibreGL({ style, attribution: source.attribution }).addTo(map);
         map.getContainer().classList.add('ob-map-vector'); // already in theme colours: no print tint

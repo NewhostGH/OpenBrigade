@@ -26,7 +26,7 @@
 // map as shown, live or replayed (js/ob-sitac-print.js).
 // Texts are inserted with textContent only.
 import { intlLocale } from './ob-lang.js';
-import * as maplibregl from 'maplibre-gl';
+import { maplibregl } from './ob-maplibre';
 import { initTacmap } from './ob-tacmap';
 import { captureSitac } from './ob-sitac-print';
 import { ACTION_CODES, CATALOG, FAMILIES, HIT_LAYERS, INFRA_CODES, ITEMS, addSymbolImages, displayData, pointSvg, symbolLayers } from './ob-sitac-symbols';
