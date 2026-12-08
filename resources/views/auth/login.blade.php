@@ -29,7 +29,7 @@
 </head>
 
 @php
-    $loginOrgName   = isset($appIdentity) ? $appIdentity->shortName() : config('app.name');
+    $loginOrgName   = isset($appIdentity) ? $appIdentity->brandName() : config('app.name');
     $loginCustomLogo = isset($appIdentity) ? $appIdentity->logoUrl() : null;
     $loginLogoUrl   = $loginCustomLogo ?? asset('images/logo.svg');
     $loginSplashUrl = isset($appIdentity) ? $appIdentity->splashUrl() : null;

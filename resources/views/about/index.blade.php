@@ -17,7 +17,7 @@
 --}}
 @extends('layout.app')
 
-@section('title', __('about.title') . ' | ' . config('app.name'))
+@section('title', __('about.title') . ' | ' . config('brigade.product'))
 
 @section('content')
 <x-ob-breadcrumb :items="[['label' => __('about.title')]]"/>
@@ -26,7 +26,7 @@
 <article class="ob-brochure mx-3 mt-3 mb-4">
     <header class="ob-brochure-masthead">
         <span class="ob-brochure-kicker">{{ __('about.kicker') }}</span>
-        <h1 class="ob-brochure-title">{{ config('app.name') }}</h1>
+        <h1 class="ob-brochure-title">{{ config('brigade.product') }}</h1>
         <span class="ob-brochure-issue">{{ __('about.issue', ['version' => config('brigade.version')]) }}</span>
     </header>
 

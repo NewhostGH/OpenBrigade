@@ -40,6 +40,12 @@ return [
     'version' => trim((string) @file_get_contents(dirname(__DIR__).'/VERSION')),
 
     /*
+     * The software's own name, shown where OpenBrigade speaks of itself (About page and widget).
+     * Never the organisation's: that is the application name set in Administration (app.name).
+     */
+    'product' => 'OpenBrigade',
+
+    /*
      * Maximum file upload size in megabytes.
      * Must align with upload_max_filesize / post_max_size in php.ini.
      */
