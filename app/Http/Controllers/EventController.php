@@ -2,22 +2,29 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Models\Event;
 use App\Models\Personnel;
 use App\Models\Section;
 use App\Services\ActivityStatisticsService;
 use App\Services\AttachmentService;
 use App\Services\CompetenceHierarchyService;
+use App\Services\DashboardService;
 use App\Services\DpsSizingService;
 use App\Services\EventBillingService;
 use App\Services\EventConsumableService;
+use App\Services\EventDeletionService;
 use App\Services\EventNotificationService;
 use App\Services\FeatureService;
 use App\Services\GeneralSettingService;
 use App\Services\GeocodingService;
 use App\Services\ICalExportService;
+use App\Services\ListSearch\Lists\EventList;
+use App\Services\ListSearch\ListSearchService;
+use App\Services\MainCouranteService;
 use App\Services\ReinforcementTransmissionService;
 use App\Services\SectionScopeService;
+use App\Services\SelfRegistrationService;
 use App\Services\SitacService;
 use App\Services\TableExportService;
 use App\Services\TrainingResultService;
@@ -35,6 +42,8 @@ use Illuminate\View\View;
 
 class EventController extends Controller
 {
+    use UsesListSearch;
+
     /** Activity type of a reinforcement sent to another section's event. */
     public const RENFORT_TYPE = 'REN';
 
@@ -44,38 +53,28 @@ class EventController extends Controller
 
     // ── Event list ────────────────────────────────────────────────────────────
 
-    public function index(Request $request): View
+    public function index(Request $request, EventList $list): View
     {
-        $period = (string) $request->string('period', 'upcoming');
-        $search = trim((string) $request->string('q'));
-        $type = (string) $request->string('type', 'ALL');
-        $filtSect = $this->sectionScope->sectionFilter($request);
+        $perPage = $this->perPage($request);
+        $items = $this->buildFilteredQuery($request, $list)->paginate($perPage)->withQueryString();
 
-        $items = $this->buildFilteredQuery($request)->paginate(50)->withQueryString();
-
-        // Event types for the filter dropdown
-        $types = DB::table('type_evenement')
-            ->where('TE_CODE', '<>', 'MC')
-            ->orderBy('TE_LIBELLE')
-            ->get(['TE_CODE', 'TE_LIBELLE']);
-
-        $sections = Section::query()->orderBy('S_CODE')->get(['S_ID', 'S_CODE', 'S_DESCRIPTION']);
-
-        return view('event.index', compact(
-            'items', 'period', 'search', 'type', 'filtSect', 'types', 'sections'
-        ) + ['columns' => $this->evenementColumns()]);
+        return view('event.index', [
+            'items' => $items,
+            'searchList' => $list,
+            'perPage' => $perPage,
+            'columns' => $this->shownColumns($list, $this->evenementColumns()),
+        ]);
     }
 
     /**
-     * Build the section-scoped, period/type/search-filtered event query shared
-     * by the list and the exports. Pagination is applied by the caller.
+     * Section-scoped event query shared by the list and the exports, with the
+     * list search criteria and sort (D2.4f; the period is a criterion since D2.7).
      */
-    private function buildFilteredQuery(Request $request): Builder
+    private function buildFilteredQuery(Request $request, EventList $list): Builder
     {
-        $period = (string) $request->string('period', 'upcoming');
-        $search = trim((string) $request->string('q'));
-        $type = (string) $request->string('type', 'ALL');
         $filtSect = $this->sectionScope->sectionFilter($request);
+        $past = collect(app(ListSearchService::class)->criteria($list, $request))
+            ->contains(fn ($c) => $c['f'] === 'periode' && $c['o'] === 'is' && $c['v'] === 'past');
 
         $query = Event::query()
             ->with(['horaires', 'section'])
@@ -105,68 +104,51 @@ class EventController extends Controller
             ->where('evenement.E_CANCELED', 0)
             ->where('evenement.E_EQUIPE', 0);
 
-        match ($period) {
-            'past' => $query->having(DB::raw('MIN(eh.EH_DATE_DEBUT)'), '<', now()->toDateString()),
-            'upcoming' => $query->having(DB::raw('MAX(eh.EH_DATE_FIN)'), '>=', now()->toDateString()),
-            default => null, // 'all'
-        };
-
-        if ($type !== '' && $type !== 'ALL') {
-            $query->where('evenement.TE_CODE', $type);
-        }
-
-        $this->sectionScope->apply($query, 'evenement.S_ID', $filtSect);
-
-        if ($search !== '') {
-            $query->where(function ($q) use ($search): void {
-                $q->where('evenement.E_LIBELLE', 'like', "%{$search}%")
-                    ->orWhere('evenement.E_LIEU', 'like', "%{$search}%")
-                    ->orWhere('evenement.E_CODE', 'like', "%{$search}%");
-            });
-        }
-
-        if ($period === 'past') {
-            $query->orderByDesc('first_date');
+        $scope = $this->sectionScope->resolveScope($filtSect);
+        if ($scope !== null && $filtSect === null) {
+            // As in eBrigade, a member also sees the activities of the sections above
+            // his own and those open to every section: the ones he may sign up for.
+            $up = app(DashboardService::class)->getSectionFamilyUp((int) auth()->user()->P_SECTION);
+            $query->where(fn ($q) => $q->whereIn('evenement.S_ID', $scope)->orWhereIn('evenement.S_ID', array_merge($up, [0]))
+                ->orWhere('evenement.E_OPEN_TO_EXT', 1));
         } else {
-            $query->orderBy('first_date');
+            $this->sectionScope->apply($query, 'evenement.S_ID', $filtSect);
         }
 
-        return $query;
+        return $this->listSearch($query, $list, $request,
+            fn ($q) => $past ? $q->orderByDesc('first_date') : $q->orderBy('first_date'));
     }
 
-    /**
-     * Stream the filtered event list as an XLSX download. Honours the active
-     * period / type / section / search filters and the ?cols= selection.
-     */
-    public function exportListXls(Request $request)
+    /** Stream the searched event list (shown columns) as an XLSX download. */
+    public function exportListXls(Request $request, EventList $list)
     {
-        return $this->exportList($request, 'xlsx');
+        return $this->exportList($request, $list, 'xlsx');
     }
 
-    /**
-     * Stream the filtered event list as a CSV download.
-     */
-    public function exportListCsv(Request $request)
+    /** Stream the searched event list as a CSV download. */
+    public function exportListCsv(Request $request, EventList $list)
     {
-        return $this->exportList($request, 'csv');
+        return $this->exportList($request, $list, 'csv');
     }
 
-    private function exportList(Request $request, string $format)
+    /** The searched event list as a PDF. */
+    public function exportListPdf(Request $request, EventList $list)
+    {
+        return $this->exportList($request, $list, 'pdf');
+    }
+
+    private function exportList(Request $request, EventList $list, string $format)
     {
         $service = new TableExportService;
-        // 'activite' is alwaysVisible and 'icon' is non-exportable, so prepend
-        // the activity label/type explicitly to keep the sheet self-describing.
-        $columns = $service->resolveColumns($this->evenementColumns(), $request, [
-            ['Type',     fn ($e) => $e->TE_LIBELLE ?? ''],
-            ['Activité', fn ($e) => $e->E_LIBELLE ?? $e->E_CODE],
-        ]);
-
-        $items = $this->buildFilteredQuery($request)->get();
+        $columns = $this->exportColumns($list, $this->evenementColumns());
+        $items = $this->buildFilteredQuery($request, $list)->get();
         $filename = 'Evenements_'.date('Ymd');
 
-        return $format === 'csv'
-            ? $service->toCsv($columns, $items, $filename)
-            : $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Événements', 'freezeHeader' => true]);
+        return match ($format) {
+            'csv' => $service->toCsv($columns, $items, $filename),
+            'pdf' => $service->toPdf($columns, $items, $filename, 'Activités'),
+            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Événements', 'freezeHeader' => true]),
+        };
     }
 
     private static function typeIcon(string $code): string
@@ -199,12 +181,31 @@ class EventController extends Controller
 
     private function evenementColumns(): array
     {
+        $empty = __('common.empty_value');
+        $status = [
+            'CLOSE' => [__('event.status_closed'), 'ob-badge-archive'],
+            'OPEN' => [__('event.status_open'), 'ob-badge-actif'],
+        ];
+
         return [
-            ['key' => 'icon', 'label' => '', 'type' => 'html', 'value' => fn ($e) => '<i class="fas fa-'.self::typeIcon($e->TE_CODE ?? '').'" style="color:var(--text-muted-soft)" title="'.e($e->TE_LIBELLE ?? '').'"></i>', 'alwaysVisible' => true, 'exportable' => false, 'mobile' => true],
-            ['key' => 'activite', 'label' => 'Activité', 'type' => 'html', 'value' => fn ($e) => '<a href="'.route('event.show', $e->E_CODE).'" class="text-decoration-none fw-semibold">'.e($e->E_LIBELLE ?? $e->E_CODE).'</a>', 'alwaysVisible' => true, 'exportable' => true, 'exportValue' => fn ($e) => $e->E_LIBELLE ?? $e->E_CODE, 'sortField' => 'E_INTITULE', 'mobile' => true],
-            ['key' => 'lieu', 'label' => 'Lieu', 'type' => 'text', 'value' => fn ($e) => $e->E_LIEU ?? __('common.empty_value'), 'mobile' => false, 'exportable' => true, 'exportValue' => fn ($e) => $e->E_LIEU ?? ''],
-            ['key' => 'date', 'label' => 'Date', 'type' => 'html', 'value' => fn ($e) => $e->first_date ? Carbon::parse($e->first_date)->locale('fr')->isoFormat('ddd D MMM YYYY').($e->first_time ? ' <span class="text-muted">'.substr($e->first_time, 0, 5).'</span>' : '') : __('common.empty_value'), 'mobile' => false, 'exportable' => true, 'exportValue' => fn ($e) => $e->first_date ? Carbon::parse($e->first_date)->format('d/m/Y') : ''],
-            ['key' => 'statut', 'label' => 'Statut', 'type' => 'badge', 'value' => fn ($e) => $e->E_CANCELED ? 'ANNULEE' : ($e->E_CLOSED ? 'CLOSE' : 'OPEN'), 'badgeMap' => ['ANNULEE' => ['Annulée', 'ob-badge-bloqued'], 'CLOSE' => ['Clôturée', 'ob-badge-archive'], 'OPEN' => ['Ouverte', 'ob-badge-actif']], 'exportable' => true, 'exportValue' => fn ($e) => $e->E_CANCELED ? 'Annulée' : ($e->E_CLOSED ? 'Clôturée' : 'Ouverte'), 'mobile' => false],
+            ['key' => 'icon', 'label' => '', 'type' => 'html', 'exportable' => false, 'mobile' => true,
+                'value' => fn ($e) => '<i class="fas fa-'.self::typeIcon($e->TE_CODE ?? '').'" style="color:var(--ob-muted)" title="'.e($e->TE_LIBELLE ?? '').'"></i>'],
+            ['key' => 'activite', 'sortField' => 'activite', 'label' => __('event.col_activity'), 'type' => 'html', 'mobile' => true,
+                'value' => fn ($e) => '<a href="'.route('event.show', $e->E_CODE).'" class="text-decoration-none fw-semibold">'.e($e->E_LIBELLE ?? $e->E_CODE).'</a>',
+                'exportValue' => fn ($e) => $e->E_LIBELLE ?? $e->E_CODE],
+            ['key' => 'type', 'sortField' => 'type', 'label' => __('event.col_type'), 'type' => 'text', 'mobile' => false,
+                'value' => fn ($e) => $e->TE_LIBELLE ?? $empty, 'exportValue' => fn ($e) => $e->TE_LIBELLE ?? ''],
+            ['key' => 'lieu', 'sortField' => 'lieu', 'label' => __('event.col_place'), 'type' => 'text', 'mobile' => false,
+                'value' => fn ($e) => $e->E_LIEU ?? $empty, 'exportValue' => fn ($e) => $e->E_LIEU ?? ''],
+            ['key' => 'date', 'sortField' => 'date', 'label' => __('event.col_date'), 'type' => 'html', 'mobile' => false,
+                'value' => fn ($e) => $e->first_date ? e(Carbon::parse($e->first_date)->locale('fr')->isoFormat('ddd D MMM YYYY')).($e->first_time ? ' <span class="text-muted">'.e(substr($e->first_time, 0, 5)).'</span>' : '') : $empty,
+                'exportValue' => fn ($e) => $e->first_date ? Carbon::parse($e->first_date)->format('d/m/Y') : ''],
+            ['key' => 'section', 'sortField' => 'section', 'label' => __('event.col_section'), 'type' => 'text', 'mobile' => false,
+                'value' => fn ($e) => $e->section->S_CODE ?? $empty, 'exportValue' => fn ($e) => $e->section->S_CODE ?? ''],
+            ['key' => 'statut', 'sortField' => 'statut', 'label' => __('event.col_status'), 'type' => 'badge', 'mobile' => false, 'badgeMap' => $status,
+                'value' => fn ($e) => $e->E_CLOSED ? 'CLOSE' : 'OPEN', 'exportValue' => fn ($e) => $status[$e->E_CLOSED ? 'CLOSE' : 'OPEN'][0]],
+            ['key' => 'code', 'sortField' => 'code', 'label' => __('event.col_code'), 'type' => 'text', 'mobile' => false,
+                'value' => fn ($e) => $e->E_CODE, 'exportValue' => fn ($e) => $e->E_CODE],
         ];
     }
 
@@ -464,6 +465,7 @@ class EventController extends Controller
         ) + [
             'attachments' => app(AttachmentService::class)->panel(auth()->user(), 'evenement', (int) $code),
             'dps' => $eventRow !== null ? $this->dpsSection($eventRow) : null,
+            'self' => $this->selfRegistration((int) $code),
             'victimsAllowed' => ($victimEvent = app(VictimService::class)->event((int) $code)) !== null
                 && ((int) $victimEvent->TE_VICTIMES === 1 || (int) $victimEvent->TE_MAIN_COURANTE === 1)
                 && app(VictimService::class)->canView(auth()->user(), $victimEvent),
@@ -516,7 +518,7 @@ class EventController extends Controller
         $validated = $this->validateEventRequest($request, isCreate: true);
 
         $code = DB::transaction(function () use ($validated, $request) {
-            $code = (int) DB::table('evenement')->max('E_CODE') + 1;
+            $code = EventDeletionService::nextCode();
 
             DB::table('evenement')->insert([
                 'E_CODE' => $code,
@@ -581,7 +583,7 @@ class EventController extends Controller
         app(GeocodingService::class)->queue('E', (int) $code);
 
         return redirect()->route('event.show', $code)
-            ->with('success', 'Activité créée avec succès.');
+            ->with('success', __('event.flash_created'));
     }
 
     // ── Edit / Update ─────────────────────────────────────────────────────────
@@ -679,7 +681,7 @@ class EventController extends Controller
         app(GeocodingService::class)->queue('E', (int) $code);
 
         return redirect()->route('event.show', $code)
-            ->with('success', 'Activité mise à jour.');
+            ->with('success', __('event.flash_updated'));
     }
 
     // ── Delete ────────────────────────────────────────────────────────────────
@@ -688,18 +690,10 @@ class EventController extends Controller
     {
         $event = Event::findOrFail($code);
 
-        DB::transaction(function () use ($event) {
-            $c = $event->E_CODE;
-            DB::table('evenement_participation')->where('E_CODE', $c)->delete();
-            DB::table('evenement_vehicule')->where('E_CODE', $c)->delete();
-            DB::table('evenement_materiel')->where('E_CODE', $c)->delete();
-            DB::table('evenement_chef')->where('E_CODE', $c)->delete();
-            DB::table('evenement_horaire')->where('E_CODE', $c)->delete();
-            $event->delete();
-        });
+        app(EventDeletionService::class)->delete((int) $event->E_CODE);
 
         return redirect()->route('event.index')
-            ->with('success', 'Activité supprimée.');
+            ->with('success', __('event.flash_deleted'));
     }
 
     // ── Participant management ────────────────────────────────────────────────
@@ -724,7 +718,7 @@ class EventController extends Controller
 
         if ($already) {
             return redirect()->route('event.show', [$code, 'tab' => 'personnel'])
-                ->with('error', 'Ce membre est déjà inscrit sur ce créneau.');
+                ->with('error', __('event.flash_already_registered'));
         }
 
         // Photo obligatoire (setting 68): a member without a profile photo
@@ -757,7 +751,26 @@ class EventController extends Controller
         app(EventNotificationService::class)->added((int) $code, (int) $validated['P_ID'], $request->user());
 
         return redirect()->route('event.show', [$code, 'tab' => 'personnel'])
-            ->with('success', 'Participant ajouté.');
+            ->with('success', __('event.flash_participant_added'));
+    }
+
+    /** The member's own registration block. @return array<string, mixed>|null */
+    private function selfRegistration(int $code): ?array
+    {
+        $service = app(SelfRegistrationService::class);
+        $event = $service->event($code);
+        if ($event === null) {
+            return null;
+        }
+        $user = auth()->user();
+
+        return [
+            'registered' => $service->isRegistered($user, $event),
+            'refusal' => $service->refusal($user, $event),
+            'canUnregister' => $service->canUnregister($user, $event),
+            'shifts' => $service->shifts($code),
+            'instructions' => trim((string) ($event->E_CONSIGNES ?? '')),
+        ];
     }
 
     /** @return array{inputs: array<string, mixed>, result: array<string, mixed>, canEdit: bool}|null */
@@ -846,7 +859,7 @@ class EventController extends Controller
         }
 
         return redirect()->route('event.show', [$code, 'tab' => 'personnel'])
-            ->with('success', 'Participation mise à jour.');
+            ->with('success', __('event.flash_participation_updated'));
     }
 
     /** type_paiement id of a cheque: the cheque number is only kept for it. */
@@ -876,7 +889,7 @@ class EventController extends Controller
         }
 
         return redirect()->route('event.show', [$code, 'tab' => 'personnel'])
-            ->with('success', 'Participant retiré.');
+            ->with('success', __('event.flash_participant_removed'));
     }
 
     /**
@@ -934,7 +947,7 @@ class EventController extends Controller
         ]);
 
         return redirect()->route('event.show', [$code, 'tab' => 'equipes'])
-            ->with('success', 'Équipe créée.');
+            ->with('success', __('event.flash_team_created'));
     }
 
     public function teamUpdate(Request $request, string $code, int $ee): RedirectResponse
@@ -959,7 +972,7 @@ class EventController extends Controller
             ]);
 
         return redirect()->route('event.show', [$code, 'tab' => 'equipes'])
-            ->with('success', 'Équipe mise à jour.');
+            ->with('success', __('event.flash_team_updated'));
     }
 
     public function teamDestroy(string $code, int $ee): RedirectResponse
@@ -978,7 +991,7 @@ class EventController extends Controller
         });
 
         return redirect()->route('event.show', [$code, 'tab' => 'equipes'])
-            ->with('success', 'Équipe supprimée.');
+            ->with('success', __('event.flash_team_deleted'));
     }
 
     // ── Renforts (reinforcement sub-events) ──────────────────────────────────
@@ -995,17 +1008,17 @@ class EventController extends Controller
 
         if ($renfort->E_PARENT) {
             return redirect()->route('event.show', [$code, 'tab' => 'renforts'])
-                ->with('error', 'Cet événement est déjà rattaché à un autre événement principal.');
+                ->with('error', __('event.flash_renfort_already_linked'));
         }
         if ($renfort->E_CANCELED) {
             return redirect()->route('event.show', [$code, 'tab' => 'renforts'])
-                ->with('error', 'Cet événement est annulé et ne peut pas être rattaché.');
+                ->with('error', __('event.flash_renfort_cancelled'));
         }
 
         $renfort->update(['E_PARENT' => $event->E_CODE]);
 
         return redirect()->route('event.show', [$code, 'tab' => 'renforts'])
-            ->with('success', 'Renfort rattaché.');
+            ->with('success', __('event.flash_renfort_linked'));
     }
 
     public function reinforcementDetach(string $code, string $renfort): RedirectResponse
@@ -1017,7 +1030,7 @@ class EventController extends Controller
             ->update(['E_PARENT' => null]);
 
         return redirect()->route('event.show', [$code, 'tab' => 'renforts'])
-            ->with('success', 'Renfort détaché.');
+            ->with('success', __('event.flash_renfort_unlinked'));
     }
 
     // ── Vehicle assignment ─────────────────────────────────────────────────────
@@ -1033,13 +1046,13 @@ class EventController extends Controller
         $already = $event->vehicules()->where('vehicule.V_ID', $validated['V_ID'])->exists();
         if ($already) {
             return redirect()->route('event.show', $code)
-                ->with('error', 'Ce véhicule est déjà assigné à cette activité.');
+                ->with('error', __('event.flash_vehicle_already_assigned'));
         }
 
         $event->vehicules()->attach($validated['V_ID']);
 
         return redirect()->route('event.show', $code)
-            ->with('success', 'Véhicule assigné.');
+            ->with('success', __('event.flash_vehicle_assigned'));
     }
 
     public function vehicleDetach(string $code, int $vehicule): RedirectResponse
@@ -1048,7 +1061,7 @@ class EventController extends Controller
         $event->vehicules()->detach($vehicule);
 
         return redirect()->route('event.show', $code)
-            ->with('success', 'Véhicule désassigné.');
+            ->with('success', __('event.flash_vehicle_unassigned'));
     }
 
     // ── Form lookups ─────────────────────────────────────────────────────────
@@ -1216,7 +1229,7 @@ class EventController extends Controller
             ->where('P_ID', $validated['P_ID'])
             ->update(['EE_ID' => $ee]);
 
-        return back()->with('success', 'Participant ajouté à l\'équipe.');
+        return back()->with('success', __('event.flash_team_member_added'));
     }
 
     public function teamAddEquipment(Request $request, string $code, int $ee): RedirectResponse
@@ -1247,7 +1260,7 @@ class EventController extends Controller
             ]);
         }
 
-        return back()->with('success', 'Matériel ajouté à l\'équipe.');
+        return back()->with('success', __('event.flash_team_material_added'));
     }
 
     // ── Participant team quick-assign ────────────────────────────────────────
@@ -1263,7 +1276,7 @@ class EventController extends Controller
             ->where('P_ID', $pid)
             ->update(['EE_ID' => $validated['EE_ID'] ?: null]);
 
-        return back()->with('success', 'Équipe mise à jour.');
+        return back()->with('success', __('event.flash_team_updated'));
     }
 
     // ── Matériel assignment ───────────────────────────────────────────────────
@@ -1284,7 +1297,7 @@ class EventController extends Controller
             ->exists();
 
         if ($already) {
-            return back()->with('error', 'Ce matériel est déjà assigné à cette activité.');
+            return back()->with('error', __('event.flash_material_already_assigned'));
         }
 
         DB::table('evenement_materiel')->insert([
@@ -1294,7 +1307,7 @@ class EventController extends Controller
             'EE_ID' => $validated['EE_ID'] ?: null,
         ]);
 
-        return back()->with('success', 'Matériel assigné.');
+        return back()->with('success', __('event.flash_material_assigned'));
     }
 
     public function equipmentUpdateQty(Request $request, string $code, int $ma): RedirectResponse
@@ -1308,7 +1321,7 @@ class EventController extends Controller
             ->where('MA_ID', $ma)
             ->update(['EM_NB' => $validated['EM_NB']]);
 
-        return back()->with('success', 'Quantité mise à jour.');
+        return back()->with('success', __('event.flash_quantity_updated'));
     }
 
     public function equipmentDetach(string $code, int $ma): RedirectResponse
@@ -1320,7 +1333,7 @@ class EventController extends Controller
             ->where('MA_ID', $ma)
             ->delete();
 
-        return back()->with('success', 'Matériel retiré.');
+        return back()->with('success', __('event.flash_material_removed'));
     }
 
     // ── Exports ───────────────────────────────────────────────────────────────
@@ -1453,7 +1466,7 @@ class EventController extends Controller
             : 0;
 
         $newCode = DB::transaction(function () use ($source, $dayShift, $validated) {
-            $newCode = (int) DB::table('evenement')->max('E_CODE') + 1;
+            $newCode = EventDeletionService::nextCode();
 
             $row = DB::table('evenement')->where('E_CODE', $source->E_CODE)->first();
             $data = (array) $row;
@@ -1532,7 +1545,7 @@ class EventController extends Controller
         });
 
         return redirect()->route('event.show', $newCode)
-            ->with('success', 'Activité dupliquée avec succès.');
+            ->with('success', __('event.flash_duplicated'));
     }
 
     // ── Shared validation ────────────────────────────────────────────────────
@@ -1698,7 +1711,7 @@ class EventController extends Controller
             }
         });
 
-        return redirect()->route('event.show', $code)->with('success', 'Demande de renfort enregistrée.');
+        return redirect()->route('event.show', $code)->with('success', __('event.flash_renfort_request_saved'));
     }
 
     /**
@@ -1807,7 +1820,7 @@ class EventController extends Controller
             ['NB']
         );
 
-        return back()->with('success', 'Poste requis ajouté.');
+        return back()->with('success', __('event.flash_required_post_added'));
     }
 
     /** Update the required count for a position. */
@@ -1828,7 +1841,7 @@ class EventController extends Controller
                 ->update(['NB' => $nb]);
         }
 
-        return back()->with('success', 'Poste requis mis à jour.');
+        return back()->with('success', __('event.flash_required_post_updated'));
     }
 
     /** Remove a required position from an event. */
@@ -1841,7 +1854,7 @@ class EventController extends Controller
             ->where('E_CODE', $event->E_CODE)->where('EH_ID', 1)->where('PS_ID', $psId)
             ->delete();
 
-        return back()->with('success', 'Poste requis supprimé.');
+        return back()->with('success', __('event.flash_required_post_deleted'));
     }
 
     // ── Event options (groupes + options + dropdown choices) ─────────────────
@@ -1861,7 +1874,7 @@ class EventController extends Controller
             'EOG_ORDER' => $data['EOG_ORDER'] ?? 1,
         ]);
 
-        return back()->with('success', 'Groupe d\'options ajouté.');
+        return back()->with('success', __('event.flash_option_group_added'));
     }
 
     public function optionGroupUpdate(Request $request, string $code, int $groupId): RedirectResponse
@@ -1880,7 +1893,7 @@ class EventController extends Controller
                 'EOG_ORDER' => $data['EOG_ORDER'] ?? 1,
             ]);
 
-        return back()->with('success', 'Groupe mis à jour.');
+        return back()->with('success', __('event.flash_option_group_updated'));
     }
 
     public function optionGroupDestroy(string $code, int $groupId): RedirectResponse
@@ -1897,7 +1910,7 @@ class EventController extends Controller
             ->where('EOG_ID', $groupId)->where('E_CODE', $event->E_CODE)
             ->delete();
 
-        return back()->with('success', 'Groupe supprimé.');
+        return back()->with('success', __('event.flash_option_group_deleted'));
     }
 
     public function optionStore(Request $request, string $code): RedirectResponse
@@ -1928,7 +1941,7 @@ class EventController extends Controller
             ]);
         }
 
-        return back()->with('success', 'Option ajoutée.');
+        return back()->with('success', __('event.flash_option_added'));
     }
 
     public function optionUpdate(Request $request, string $code, int $optionId): RedirectResponse
@@ -1953,7 +1966,7 @@ class EventController extends Controller
                 'EOG_ID' => $data['EOG_ID'] ?: null,
             ]);
 
-        return back()->with('success', 'Option mise à jour.');
+        return back()->with('success', __('event.flash_option_updated'));
     }
 
     public function optionDestroy(string $code, int $optionId): RedirectResponse
@@ -1969,7 +1982,7 @@ class EventController extends Controller
             ->where('EO_ID', $optionId)->where('E_CODE', $event->E_CODE)
             ->delete();
 
-        return back()->with('success', 'Option supprimée.');
+        return back()->with('success', __('event.flash_option_deleted'));
     }
 
     public function dropdownChoiceStore(Request $request, string $code, int $optionId): RedirectResponse
@@ -1991,7 +2004,7 @@ class EventController extends Controller
             'EOD_ORDER' => $data['EOD_ORDER'] ?? 1,
         ]);
 
-        return back()->with('success', 'Choix ajouté.');
+        return back()->with('success', __('event.flash_choice_added'));
     }
 
     public function dropdownChoiceDestroy(string $code, int $optionId, int $choiceId): RedirectResponse
@@ -2004,7 +2017,7 @@ class EventController extends Controller
         DB::table('evenement_option_dropdown')
             ->where('EOD_ID', $choiceId)->where('EO_ID', $optionId)->delete();
 
-        return back()->with('success', 'Choix supprimé.');
+        return back()->with('success', __('event.flash_choice_deleted'));
     }
 
     public function participantChoicesSave(Request $request, string $code, int $pid): RedirectResponse
@@ -2050,7 +2063,7 @@ class EventController extends Controller
             ]);
         }
 
-        return back()->with('success', 'Choix enregistrés.');
+        return back()->with('success', __('event.flash_choices_saved'));
     }
 
     // ── Main courante ─────────────────────────────────────────────────────────
@@ -2082,7 +2095,7 @@ class EventController extends Controller
             'EL_DATE_ADD' => now(),
         ]);
 
-        return back()->with('success', 'Entrée de main courante ajoutée.');
+        return back()->with('success', __('event.flash_log_entry_added'));
     }
 
     public function logUpdate(Request $request, string $code, int $logId): RedirectResponse
@@ -2113,14 +2126,20 @@ class EventController extends Controller
             'EL_UPDATED_BY' => auth()->id(),
         ]);
 
-        return back()->with('success', 'Entrée modifiée.');
+        return back()->with('success', __('event.flash_log_entry_updated'));
     }
 
     public function logDestroy(string $code, int $logId): RedirectResponse
     {
         $event = Event::findOrFail($code);
         DB::table('evenement_log')->where('EL_ID', $logId)->where('E_CODE', $event->E_CODE)->delete();
+        DB::table('ob_log_link')->where('log_id', $logId)->delete();
+        // An emptied day log of the main courante goes too: back to the day page.
+        $day = substr((string) DB::table('evenement_horaire')->where('E_CODE', $event->E_CODE)->value('EH_DATE_DEBUT'), 0, 10);
+        if (app(MainCouranteService::class)->dropIfEmpty((int) $event->E_CODE)) {
+            return redirect()->route('main-courante.index', ['date' => $day])->with('success', __('main_courante.entry_deleted'));
+        }
 
-        return back()->with('success', 'Entrée supprimée.');
+        return back()->with('success', __('event.flash_log_entry_deleted'));
     }
 }

@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\UsesListSearch;
+use App\Services\ListSearch\Lists\ReplacementList;
 use App\Services\ReplacementService;
+use App\Services\SectionScopeService;
 use App\Services\TableExportService;
 use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
@@ -14,6 +17,8 @@ use Illuminate\View\View;
 
 class ReplacementController extends Controller
 {
+    use UsesListSearch;
+
     // ── Request, follow and decide (#120, legacy remplacement_edit.php) ─────
 
     public function create(Request $request, ReplacementService $replacements): View
@@ -110,27 +115,24 @@ class ReplacementController extends Controller
         return [$r, $event];
     }
 
-    public function index(Request $request): View
+    public function index(Request $request, ReplacementList $list): View
     {
-        $tab = (string) $request->string('tab', 'mine'); // mine | section
+        $items = $this->buildFilteredQuery($request, $list)->paginate($this->perPage($request, 25))->withQueryString();
 
-        $items = $this->buildFilteredQuery($request)->paginate(30)->withQueryString();
-
-        return view('replacement.index', compact('items', 'tab')
-            + ['columns' => $this->remplacementColumns()]);
+        return view('replacement.index', [
+            'items' => $items,
+            'searchList' => $list,
+            'perPage' => $this->perPage($request, 25),
+            'columns' => $this->shownColumns($list, $this->remplacementColumns()),
+        ]);
     }
 
     /**
-     * Replacement-request query for the active tab (mine | section), shared by
-     * the list and the exports. Pagination is applied by the caller.
+     * Replacement requests with the list search (D2.4g; « Concerne » mine /
+     * my section is a criterion since D2.7), shared by the list and the exports.
      */
-    private function buildFilteredQuery(Request $request): Builder
+    private function buildFilteredQuery(Request $request, ReplacementList $list): Builder
     {
-        $user = auth()->user();
-        $pid = (int) $user->P_ID;
-        $sectionId = (int) $user->P_SECTION;
-        $tab = (string) $request->string('tab', 'mine'); // mine | section
-
         $query = DB::table('remplacement as r')
             ->join('pompier as p1', 'r.REPLACED', '=', 'p1.P_ID')
             ->leftJoin('pompier as p2', 'r.SUBSTITUTE', '=', 'p2.P_ID') // no substitute yet
@@ -141,67 +143,78 @@ class ReplacementController extends Controller
                     ->on('eh.EH_ID', '=', DB::raw('CASE WHEN r.EH_ID = 0 THEN 1 ELSE r.EH_ID END'));
             })
             ->select(
-                'r.R_ID', 'r.ACCEPTED', 'r.APPROVED', 'r.REJECTED',
-                'r.REQUEST_DATE',
-                'e.E_CODE', 'e.E_LIBELLE',
-                'eh.EH_DATE_DEBUT',
-                DB::raw("CONCAT(p1.P_PRENOM, ' ', p1.P_NOM) as replaced_name"),
-                DB::raw("COALESCE(CONCAT(p2.P_PRENOM, ' ', p2.P_NOM), '') as substitute_name")
-            )
-            ->orderByDesc('r.REQUEST_DATE');
+                'r.R_ID', 'r.ACCEPTED', 'r.APPROVED', 'r.REJECTED', 'r.REQUEST_DATE',
+                'e.E_CODE', 'e.E_LIBELLE', 'eh.EH_DATE_DEBUT',
+                'p1.P_PRENOM as replaced_first', 'p1.P_NOM as replaced_last',
+                'p2.P_PRENOM as substitute_first', 'p2.P_NOM as substitute_last',
+            );
 
-        if ($tab === 'section') {
-            $query->where(function ($q) use ($sectionId) {
-                $q->where('p1.P_SECTION', $sectionId)
-                    ->orWhere('p2.P_SECTION', $sectionId);
-            });
-        } else {
-            // Show replacements where the user is involved
-            $query->where(function ($q) use ($pid) {
-                $q->where('r.REPLACED', $pid)
-                    ->orWhere('r.SUBSTITUTE', $pid);
-            });
+        // Never wider than the member's visible sections (plus the requests they are in).
+        $pid = (int) auth()->user()->P_ID;
+        $scope = app(SectionScopeService::class)->resolveScope(null);
+        if ($scope !== null) {
+            $query->where(fn ($w) => $w->whereIn('p1.P_SECTION', $scope)->orWhere('r.REPLACED', $pid)->orWhere('r.SUBSTITUTE', $pid));
         }
 
-        return $query;
+        return $this->listSearch($query, $list, $request, fn ($q) => $q->orderByDesc('r.REQUEST_DATE'));
     }
 
-    public function exportXls(Request $request)
+    public function exportXls(Request $request, ReplacementList $list)
     {
-        return $this->export($request, 'xlsx');
+        return $this->export($request, $list, 'xlsx');
     }
 
-    public function exportCsv(Request $request)
+    public function exportCsv(Request $request, ReplacementList $list)
     {
-        return $this->export($request, 'csv');
+        return $this->export($request, $list, 'csv');
     }
 
-    private function export(Request $request, string $format)
+    public function exportPdf(Request $request, ReplacementList $list)
+    {
+        return $this->export($request, $list, 'pdf');
+    }
+
+    private function export(Request $request, ReplacementList $list, string $format)
     {
         $service = new TableExportService;
-        // 'activite' / 'remplace' are alwaysVisible, so resolveColumns skips them.
-        $columns = $service->resolveColumns($this->remplacementColumns(), $request, [
-            ['Activité', fn ($r) => $r->E_LIBELLE ?? $r->E_CODE],
-            ['Remplacé', fn ($r) => $r->replaced_name],
-        ]);
+        $columns = $this->exportColumns($list, $this->remplacementColumns());
+        $items = $this->buildFilteredQuery($request, $list)->get();
+        $filename = 'Remplacements_'.date('Ymd');
 
-        $items = $this->buildFilteredQuery($request)->get();
-        $tab = (string) $request->string('tab', 'mine');
-        $filename = 'Remplacements_'.$tab.'_'.date('Ymd');
-
-        return $format === 'csv'
-            ? $service->toCsv($columns, $items, $filename)
-            : $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Remplacements', 'freezeHeader' => true]);
+        return match ($format) {
+            'csv' => $service->toCsv($columns, $items, $filename),
+            'pdf' => $service->toPdf($columns, $items, $filename, 'Remplacements'),
+            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Remplacements', 'freezeHeader' => true]),
+        };
     }
 
     private function remplacementColumns(): array
     {
+        $empty = __('common.empty_value');
+        $name = fn (?string $first, ?string $last) => trim(($first ?? '').' '.($last ?? ''));
+        $status = [
+            'APPROVED' => [__('replacement.status_approved'), 'ob-badge-actif'],
+            'REJECTED' => [__('replacement.status_rejected'), 'ob-badge-bloqued'],
+            'ACCEPTED' => [__('replacement.status_accepted'), 'ob-badge-int'],
+            'PENDING' => [__('replacement.status_pending'), 'ob-badge-ben'],
+        ];
+        $state = fn ($r) => $r->APPROVED ? 'APPROVED' : ($r->REJECTED ? 'REJECTED' : ($r->ACCEPTED ? 'ACCEPTED' : 'PENDING'));
+
         return [
-            ['key' => 'activite', 'label' => 'Activité', 'type' => 'html', 'value' => fn ($r) => '<a href="'.route('event.show', $r->E_CODE).'" class="text-decoration-none">'.e($r->E_LIBELLE ?? $r->E_CODE).'</a>', 'alwaysVisible' => true, 'mobile' => true, 'exportable' => true, 'exportValue' => fn ($r) => $r->E_LIBELLE ?? $r->E_CODE],
-            ['key' => 'date', 'label' => 'Date', 'type' => 'html', 'value' => fn ($r) => $r->EH_DATE_DEBUT ? Carbon::parse($r->EH_DATE_DEBUT)->locale('fr')->isoFormat('ddd D MMM YYYY') : __('common.empty_value'), 'mobile' => false, 'exportable' => true, 'exportValue' => fn ($r) => $r->EH_DATE_DEBUT ? Carbon::parse($r->EH_DATE_DEBUT)->format('d/m/Y') : ''],
-            ['key' => 'remplace', 'label' => 'Remplacé', 'type' => 'text', 'value' => fn ($r) => $r->replaced_name, 'alwaysVisible' => true, 'mobile' => true, 'exportable' => true, 'exportValue' => fn ($r) => $r->replaced_name],
-            ['key' => 'remplacant', 'label' => 'Remplaçant', 'type' => 'text', 'value' => fn ($r) => $r->substitute_name, 'mobile' => false, 'exportable' => true, 'exportValue' => fn ($r) => $r->substitute_name],
-            ['key' => 'statut', 'label' => 'Statut', 'type' => 'badge', 'value' => fn ($r) => $r->APPROVED ? 'APPROVED' : ($r->REJECTED ? 'REJECTED' : ($r->ACCEPTED ? 'ACCEPTED' : 'PENDING')), 'badgeMap' => ['APPROVED' => ['Approuvé', 'ob-badge-actif'], 'REJECTED' => ['Refusé', 'ob-badge-bloqued'], 'ACCEPTED' => ['Accepté', 'ob-badge-int'], 'PENDING' => ['En attente', 'ob-badge-ben']], 'exportable' => true, 'exportValue' => fn ($r) => $r->APPROVED ? 'Approuvé' : ($r->REJECTED ? 'Refusé' : ($r->ACCEPTED ? 'Accepté' : 'En attente')), 'mobile' => true],
+            ['key' => 'activite', 'sortField' => 'activite', 'label' => __('replacement.col_activity'), 'type' => 'html', 'mobile' => true,
+                'value' => fn ($r) => '<a href="'.route('event.show', $r->E_CODE).'" class="text-decoration-none">'.e($r->E_LIBELLE ?? $r->E_CODE).'</a>',
+                'exportValue' => fn ($r) => $r->E_LIBELLE ?? $r->E_CODE],
+            ['key' => 'date', 'sortField' => 'date', 'label' => __('replacement.col_date'), 'type' => 'html', 'mobile' => false,
+                'value' => fn ($r) => $r->EH_DATE_DEBUT ? e(Carbon::parse($r->EH_DATE_DEBUT)->locale('fr')->isoFormat('ddd D MMM YYYY')) : $empty,
+                'exportValue' => fn ($r) => $r->EH_DATE_DEBUT ? Carbon::parse($r->EH_DATE_DEBUT)->format('d/m/Y') : ''],
+            ['key' => 'remplace', 'sortField' => 'remplace', 'label' => __('replacement.col_replaced'), 'type' => 'text', 'mobile' => true,
+                'value' => fn ($r) => $name($r->replaced_first, $r->replaced_last), 'exportValue' => fn ($r) => $name($r->replaced_first, $r->replaced_last)],
+            ['key' => 'remplacant', 'sortField' => 'remplacant', 'label' => __('replacement.col_substitute'), 'type' => 'text', 'mobile' => false,
+                'value' => fn ($r) => $name($r->substitute_first, $r->substitute_last), 'exportValue' => fn ($r) => $name($r->substitute_first, $r->substitute_last)],
+            ['key' => 'demande', 'sortField' => 'demande', 'label' => __('replacement.col_requested'), 'type' => 'date', 'mobile' => false,
+                'value' => fn ($r) => $r->REQUEST_DATE, 'exportValue' => fn ($r) => $r->REQUEST_DATE ? Carbon::parse($r->REQUEST_DATE)->format('d/m/Y') : ''],
+            ['key' => 'statut', 'label' => __('replacement.col_status'), 'type' => 'badge', 'mobile' => true, 'badgeMap' => $status,
+                'value' => $state, 'exportValue' => fn ($r) => $status[$state($r)][0]],
         ];
     }
 }

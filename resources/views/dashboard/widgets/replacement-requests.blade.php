@@ -2,8 +2,8 @@
 <x-ob-card :title="__('dashboard.replacement_requests.title')" icon="user-clock">
     <x-slot:actions>
         <a class="ob-widget-card-link"
-           href="{{ route('replacement.index') }}">
-            <i class="fas fa-external-link-alt"></i>
+           href="{{ route('replacement.index') }}" aria-label="{{ __('dashboard.open_page') }}">
+            <i class="fas fa-external-link-alt" aria-hidden="true"></i>
         </a>
     </x-slot:actions>
     <div class="ob-dash-alert-item-row">
@@ -18,7 +18,7 @@
         </div>
         <a href="{{ route('replacement.index') }}"
            style="text-decoration:none">
-            <span class="ob-dash-alert-badge" style="color:var(--color-purple-dark)">{{ $replacementRequests['count'] }}</span>
+            <span class="ob-dash-alert-badge" style="color:var(--ob-purple-dark)">{{ $replacementRequests['count'] }}</span>
         </a>
     </div>
 </x-ob-card>

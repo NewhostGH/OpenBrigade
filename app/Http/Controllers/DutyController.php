@@ -2,103 +2,117 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\DutyRosterService;
+use App\Http\Controllers\Concerns\UsesListSearch;
+use App\Services\DutyBoardService;
+use App\Services\ListSearch\Lists\OnCallList;
+use App\Services\OnCallService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class DutyController extends Controller
 {
-    /** Per-role colour palette for the calendar (assigned by GP_ID). */
-    private const ROLE_PALETTE = [
-        '#2563eb', '#16a34a', '#d97706', '#7c3aed', '#0891b2',
-        '#dc2626', '#db2777', '#4f46e5', '#ca8a04', '#0d9488',
-    ];
+    use UsesListSearch;
 
     public function __construct(
         private readonly SectionScopeService $sectionScope,
+        private readonly DutyBoardService $boards,
+        private readonly OnCallService $onCallService,
     ) {}
 
     /**
-     * On-call roster as a month calendar (FullCalendar). Astreinte slots are
-     * fetched from {@see self::calendarEvents()} and coloured per role.
+     * Garde du jour: today's crew boards (vehicle seats, astreinte band) for
+     * the sections in view, as one dossier page without the board tabs.
      */
-    public function calendar(Request $request): View
+    public function today(Request $request): View
     {
-        return view('duty.calendar', [
-            'sectionId' => $this->sectionScope->sectionFilter($request),
+        return $this->dayBoard($request, CarbonImmutable::today(), true);
+    }
+
+    /** Tableau de garde ▸ Journée: the same boards for any date (?date=). */
+    public function day(Request $request): View
+    {
+        $date = rescue(fn () => CarbonImmutable::parse((string) $request->query('date', 'today'))->startOfDay(), CarbonImmutable::today(), false);
+
+        return $this->dayBoard($request, $date, false);
+    }
+
+    private function dayBoard(Request $request, CarbonImmutable $date, bool $today): View
+    {
+        $boards = $this->boards->day($date, $request->user(), $this->rosterSections($request));
+        // The shift running now opens first (night after 20:00, before 08:00 the previous night's).
+        $now = CarbonImmutable::now();
+        $open = collect($boards)->search(fn ($b) => $now->between($b['start'], $b['end']));
+
+        return view('duty.day', [
+            'date' => $date,
+            'today' => $today,
+            'boards' => $boards,
+            'open' => $open === false ? 0 : $open,
+            'roles' => $this->onCallService->roles(),
+            'absent' => $this->absentees($date, $this->rosterSections($request)),
         ]);
     }
 
     /**
-     * FullCalendar events feed: section-scoped astreinte slots overlapping the
-     * requested range (FullCalendar appends ?start=&end=), coloured per role.
+     * Tableau de garde ▸ Semaine: a whiteboard of the seven days, one column
+     * per shift, the members on each (no seats) and the astreintes; members
+     * come from the tray beside it.
      */
-    public function calendarEvents(Request $request): JsonResponse
+    public function index(Request $request): View
     {
-        $from = $request->query('start')
-            ? Carbon::parse($request->query('start'))->toDateTimeString()
-            : now()->startOfMonth()->toDateTimeString();
-        $to = $request->query('end')
-            ? Carbon::parse($request->query('end'))->toDateTimeString()
-            : now()->endOfMonth()->toDateTimeString();
+        $weekOffset = (int) $request->integer('week', 0);
+        $monday = CarbonImmutable::now()->startOfWeek()->addWeeks($weekOffset);
 
-        $query = DB::table('astreinte as a')
-            ->join('pompier as p', 'a.P_ID', '=', 'p.P_ID')
-            ->join('groupe as g', 'a.GP_ID', '=', 'g.GP_ID')
-            ->where('a.AS_DEBUT', '<=', $to)
-            ->where('a.AS_FIN', '>=', $from)
-            ->orderBy('a.AS_DEBUT')
-            ->select(
-                'a.AS_ID', 'a.AS_DEBUT', 'a.AS_FIN',
-                'p.P_NOM', 'p.P_PRENOM', 'g.GP_ID', 'g.GP_DESCRIPTION'
-            );
-
-        $this->sectionScope->apply($query, 'a.S_ID', $this->sectionScope->sectionFilter($request));
-
-        $events = $query->get()->map(function ($s) {
-            $color = self::ROLE_PALETTE[(int) $s->GP_ID % count(self::ROLE_PALETTE)];
-            $name = strtoupper($s->P_NOM).' '.$s->P_PRENOM;
-
-            return [
-                'title' => $s->GP_DESCRIPTION ? $s->GP_DESCRIPTION.' · '.$name : $name,
-                'start' => Carbon::parse($s->AS_DEBUT)->toIso8601String(),
-                'end' => Carbon::parse($s->AS_FIN)->toIso8601String(),
-                'color' => $color,
-            ];
-        });
-
-        return response()->json($events->concat($this->rosterShifts($request, $from, $to))->values());
+        return view('duty.index', [
+            'monday' => $monday,
+            'weekOffset' => $weekOffset,
+            'board' => $this->boards->week($monday, $request->user(), $this->rosterSections($request)),
+        ] + $this->trayData($request));
     }
 
     /**
-     * Duty roster shifts (Garde ▸ Tableau de garde) in the range, for the
-     * calendar: green when staffed, red when short, linked to the activity.
+     * Members for the whiteboard tray, the astreinte roles and the section a
+     * new astreinte goes to (the section filter, else the member's own).
      *
-     * @return list<array{title: string, start: string, end: string, url: string, color: string}>
+     * @return array{tray: Collection<int, \stdClass>, roles: Collection<int|string, string>, onCallSection: int, canOnCall: bool}
      */
-    private function rosterShifts(Request $request, string $from, string $to): array
+    private function trayData(Request $request): array
     {
-        $shifts = app(DutyRosterService::class)->shiftsBetween(
-            CarbonImmutable::parse(substr($from, 0, 10))->subDay(), CarbonImmutable::parse(substr($to, 0, 10)),
-            $request->user(), $this->rosterSections($request),
-        );
+        $filter = $this->sectionScope->sectionFilter($request);
+        $section = $filter !== null && $filter > 0 ? $filter : (int) $request->user()->P_SECTION;
 
-        return array_map(fn (array $s) => [
-            'title' => $s['type'].' · '.__($s['shift'] === 2 ? 'duty.roster_night' : 'duty.roster_day')
-                .' · '.__('duty.roster_staffing', ['filled' => $s['filled'], 'required' => $s['required'] ?: '-'])
-                .($s['published'] ? '' : ' ('.__('duty.roster_status_hidden').')'),
-            'start' => $s['start']->toIso8601String(),
-            'end' => $s['end']->toIso8601String(),
-            'url' => route('event.show', $s['code']),
-            'color' => $s['required'] > 0 && $s['filled'] < $s['required'] ? '#C0392B' : '#2E7D32',
-        ], $shifts);
+        return [
+            'tray' => $this->onCallService->people(),
+            'roles' => $this->onCallService->roles(),
+            'onCallSection' => $section,
+            'canOnCall' => $request->user()->hasPermissionInSection(26, $section),
+        ];
+    }
+
+    /**
+     * Members of the sections away on $date (validated or pending absence).
+     *
+     * @param  list<int>|null  $sections
+     * @return list<array{id: int, name: string, reason: string}>
+     */
+    private function absentees(CarbonImmutable $date, ?array $sections): array
+    {
+        return DB::table('indisponibilite as i')->join('pompier as p', 'p.P_ID', '=', 'i.P_ID')
+            ->leftJoin('type_indisponibilite as t', 't.TI_CODE', '=', 'i.TI_CODE')
+            ->whereDate('i.I_DEBUT', '<=', $date->toDateString())->whereDate('i.I_FIN', '>=', $date->toDateString())
+            ->whereIn('i.I_STATUS', ['VAL', 'ATT'])
+            ->when($sections !== null, fn ($q) => $q->whereIn('p.P_SECTION', $sections))
+            ->orderBy('p.P_NOM')->get(['p.P_ID', 'p.P_NOM', 'p.P_PRENOM', 't.TI_LIBELLE'])
+            ->unique('P_ID')
+            ->map(fn ($r) => ['id' => (int) $r->P_ID, 'name' => mb_strtoupper((string) $r->P_NOM).' '.$r->P_PRENOM, 'reason' => (string) ($r->TI_LIBELLE ?? '')])
+            ->values()->all();
     }
 
     /**
@@ -118,149 +132,26 @@ class DutyController extends Controller
     }
 
     /**
-     * On-call roster (tableau de garde) for a given week.
-     *
-     * Displays all astreinte slots for the user's section within the
-     * selected week, grouped by day, so operators can see who is on duty.
-     */
-    public function index(Request $request): View
-    {
-        $user = auth()->user();
-        $sectionId = (int) $user->P_SECTION;
-
-        // Week navigation: default to current week's Monday
-        $weekOffset = (int) $request->integer('week', 0);
-        $monday = now()->startOfWeek()->addWeeks($weekOffset);
-        $sunday = $monday->copy()->endOfWeek();
-
-        $prevWeek = $weekOffset - 1;
-        $nextWeek = $weekOffset + 1;
-
-        // Fetch all slots for the week
-        $slots = DB::table('astreinte as a')
-            ->join('pompier as p', 'a.P_ID', '=', 'p.P_ID')
-            ->join('groupe as g', 'a.GP_ID', '=', 'g.GP_ID')
-            ->where('a.S_ID', $sectionId)
-            ->whereBetween('a.AS_DEBUT', [
-                $monday->toDateTimeString(),
-                $sunday->toDateTimeString(),
-            ])
-            ->orderBy('a.AS_DEBUT')
-            ->orderBy('p.P_NOM')
-            ->select(
-                'a.AS_ID',
-                'a.AS_DEBUT',
-                'a.AS_FIN',
-                'p.P_ID',
-                'p.P_NOM',
-                'p.P_PRENOM',
-                'p.P_PHOTO',
-                'p.P_PHONE',
-                'g.GP_DESCRIPTION',
-                DB::raw('DATE(a.AS_DEBUT) as day_date')
-            )
-            ->get();
-
-        // Group slots by day
-        $byDay = $slots->groupBy('day_date');
-
-        // Build the 7-day grid
-        $days = [];
-        for ($i = 0; $i < 7; $i++) {
-            $date = $monday->copy()->addDays($i);
-            $dateKey = $date->format('Y-m-d');
-            $days[] = [
-                'date' => $date,
-                'label' => ucfirst($date->locale('fr')->isoFormat('ddd D MMM')),
-                'slots' => $byDay->get($dateKey, collect()),
-                'isToday' => $date->isToday(),
-            ];
-        }
-
-        // Roles for column headings
-        $roles = DB::table('astreinte as a')
-            ->join('groupe as g', 'a.GP_ID', '=', 'g.GP_ID')
-            ->where('a.S_ID', $sectionId)
-            ->whereBetween('a.AS_DEBUT', [
-                $monday->toDateTimeString(),
-                $sunday->toDateTimeString(),
-            ])
-            ->distinct()
-            ->orderBy('g.GP_DESCRIPTION')
-            ->pluck('g.GP_DESCRIPTION')
-            ->toArray();
-
-        $rosterShifts = app(DutyRosterService::class)->shiftsBetween(
-            CarbonImmutable::parse($monday->toDateString()), CarbonImmutable::parse($sunday->toDateString()),
-            $request->user(), $this->rosterSections($request));
-
-        return view('duty.index', compact(
-            'days', 'monday', 'sunday', 'prevWeek', 'nextWeek', 'weekOffset', 'roles', 'rosterShifts'
-        ));
-    }
-
-    /**
-     * "Garde du jour": a focused view of the guard/on-call slots that cover
-     * today for the user's section, grouped by role. Distinct from the weekly
-     * "Tableau de garde" (index) which shows the whole week as a grid; both read
-     * the same `astreinte` table.
-     */
-    public function today(Request $request): View
-    {
-        $user = auth()->user();
-        $sectionId = (int) $user->P_SECTION;
-
-        $day = now()->startOfDay();
-        $dayEnd = now()->endOfDay();
-
-        $slots = DB::table('astreinte as a')
-            ->join('pompier as p', 'a.P_ID', '=', 'p.P_ID')
-            ->join('groupe as g', 'a.GP_ID', '=', 'g.GP_ID')
-            ->where('a.S_ID', $sectionId)
-            ->where('a.AS_DEBUT', '<=', $dayEnd->toDateTimeString())
-            ->where('a.AS_FIN', '>=', $day->toDateTimeString())
-            ->orderBy('g.GP_DESCRIPTION')
-            ->orderBy('a.AS_DEBUT')
-            ->orderBy('p.P_NOM')
-            ->select(
-                'a.AS_ID', 'a.AS_DEBUT', 'a.AS_FIN',
-                'p.P_ID', 'p.P_NOM', 'p.P_PRENOM', 'p.P_PHONE',
-                'g.GP_DESCRIPTION'
-            )
-            ->get();
-
-        $byRole = $slots->groupBy('GP_DESCRIPTION');
-
-        // Shifts starting today, plus last night's still running this morning.
-        $rosterShifts = array_values(array_filter(
-            app(DutyRosterService::class)->shiftsBetween(CarbonImmutable::today()->subDay(), CarbonImmutable::today(), $request->user(), $this->rosterSections($request)),
-            fn (array $s) => $s['start']->isToday() || $s['end']->isAfter(CarbonImmutable::today()),
-        ));
-
-        return view('duty.today', compact('slots', 'byRole', 'day', 'rosterShifts'));
-    }
-
-    /**
      * Astreintes management list: admin view for managing on-call slots.
      */
-    public function onCall(Request $request): View
+    public function onCall(Request $request, OnCallList $list): View
     {
         [$month, $year, $first] = $this->onCallPeriod($request);
 
-        $slots = $this->buildOnCallQuery($request)->paginate(50)->withQueryString();
+        $slots = $this->listSearch($this->buildOnCallQuery($request), $list, $request, fn ($q) => $q->orderBy('a.AS_DEBUT'))
+            ->paginate($this->perPage($request))->withQueryString();
 
         $prevMonth = $month === 1 ? 12 : $month - 1;
         $prevYear = $month === 1 ? $year - 1 : $year;
         $nextMonth = $month === 12 ? 1 : $month + 1;
         $nextYear = $month === 12 ? $year + 1 : $year;
 
-        $firstDay = CarbonImmutable::create($year, $month, 1);
-        $rosterShifts = app(DutyRosterService::class)->shiftsBetween($firstDay, $firstDay->endOfMonth(), $request->user(), $this->rosterSections($request));
+        $board = $this->boards->month(CarbonImmutable::create($year, $month, 1), $request->user(), $this->rosterSections($request));
 
         return view('duty.on-call', compact(
-            'slots', 'month', 'year', 'first', 'rosterShifts',
+            'slots', 'month', 'year', 'first', 'board',
             'prevMonth', 'prevYear', 'nextMonth', 'nextYear'
-        ) + ['columns' => $this->onCallColumns()]);
+        ) + ['columns' => $this->shownColumns($list, $this->onCallColumns()), 'searchList' => $list, 'perPage' => $this->perPage($request)] + $this->trayData($request));
     }
 
     /**
@@ -272,7 +163,7 @@ class DutyController extends Controller
     {
         [$month, $year, $first] = $this->onCallPeriod($request);
 
-        $slots = $this->buildOnCallQuery($request)->get();
+        $slots = $this->buildOnCallQuery($request)->orderBy('a.AS_DEBUT')->get();
 
         return view('duty.on-call-print', compact('slots', 'month', 'year', 'first'));
     }
@@ -318,7 +209,6 @@ class DutyController extends Controller
         $this->sectionScope->apply($query, 'a.S_ID', $filtSect);
 
         return $query->whereBetween('a.AS_DEBUT', [$first->toDateTimeString(), $last->toDateTimeString()])
-            ->orderBy('a.AS_DEBUT')
             ->select(
                 'a.AS_ID', 'a.AS_DEBUT', 'a.AS_FIN',
                 'p.P_ID', 'p.P_NOM', 'p.P_PRENOM',
@@ -329,45 +219,56 @@ class DutyController extends Controller
     /**
      * Stream the month's on-call roster as an XLSX download (guard export).
      */
-    public function exportOnCallXls(Request $request)
+    public function exportOnCallXls(Request $request, OnCallList $list)
     {
-        return $this->exportOnCall($request, 'xlsx');
+        return $this->exportOnCall($request, $list, 'xlsx');
     }
 
     /**
      * Stream the month's on-call roster as a CSV download.
      */
-    public function exportOnCallCsv(Request $request)
+    public function exportOnCallCsv(Request $request, OnCallList $list)
     {
-        return $this->exportOnCall($request, 'csv');
+        return $this->exportOnCall($request, $list, 'csv');
     }
 
-    private function exportOnCall(Request $request, string $format)
+    /** The month's on-call roster as a PDF. */
+    public function exportOnCallPdf(Request $request, OnCallList $list)
+    {
+        return $this->exportOnCall($request, $list, 'pdf');
+    }
+
+    private function exportOnCall(Request $request, OnCallList $list, string $format)
     {
         [$month, $year] = $this->onCallPeriod($request);
 
         $service = new TableExportService;
-        // 'debut' / 'personnel' are alwaysVisible, so resolveColumns skips them.
-        $columns = $service->resolveColumns($this->onCallColumns(), $request, [
-            ['Début',     fn ($s) => Carbon::parse($s->AS_DEBUT)->format('d/m/Y H:i')],
-            ['Personnel', fn ($s) => $s->P_PRENOM.' '.strtoupper((string) $s->P_NOM)],
-        ]);
-
-        $items = $this->buildOnCallQuery($request)->get();
+        $columns = $this->exportColumns($list, $this->onCallColumns());
+        $items = $this->listSearch($this->buildOnCallQuery($request), $list, $request, fn ($q) => $q->orderBy('a.AS_DEBUT'))->get();
         $filename = 'Astreintes_'.sprintf('%04d-%02d', $year, $month);
 
-        return $format === 'csv'
-            ? $service->toCsv($columns, $items, $filename)
-            : $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Astreintes', 'freezeHeader' => true]);
+        return match ($format) {
+            'csv' => $service->toCsv($columns, $items, $filename),
+            'pdf' => $service->toPdf($columns, $items, $filename, 'Astreintes'),
+            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Astreintes', 'freezeHeader' => true]),
+        };
     }
 
     private function onCallColumns(): array
     {
+        $name = fn ($s) => $s->P_PRENOM.' '.strtoupper((string) $s->P_NOM);
+
         return [
-            ['key' => 'debut', 'label' => 'Début', 'type' => 'html', 'value' => fn ($s) => Carbon::parse($s->AS_DEBUT)->locale('fr')->isoFormat('ddd D MMM, HH:mm'), 'alwaysVisible' => true, 'mobile' => true],
-            ['key' => 'fin', 'label' => 'Fin', 'type' => 'text', 'value' => fn ($s) => Carbon::parse($s->AS_FIN)->locale('fr')->isoFormat('ddd D MMM, HH:mm'), 'mobile' => false, 'exportable' => true, 'exportValue' => fn ($s) => Carbon::parse($s->AS_FIN)->format('d/m/Y H:i')],
-            ['key' => 'personnel', 'label' => 'Personnel', 'type' => 'text', 'value' => fn ($s) => $s->P_PRENOM.' '.strtoupper($s->P_NOM), 'alwaysVisible' => true, 'mobile' => true],
-            ['key' => 'role', 'label' => 'Rôle', 'type' => 'text', 'value' => fn ($s) => $s->GP_DESCRIPTION ?? __('common.empty_value'), 'mobile' => false, 'exportable' => true, 'exportValue' => fn ($s) => $s->GP_DESCRIPTION ?? ''],
+            ['key' => 'debut', 'sortField' => 'debut', 'label' => __('duty.on_call_col_start'), 'type' => 'text', 'mobile' => true,
+                'value' => fn ($s) => Carbon::parse($s->AS_DEBUT)->locale('fr')->isoFormat('ddd D MMM, HH:mm'),
+                'exportValue' => fn ($s) => Carbon::parse($s->AS_DEBUT)->format('d/m/Y H:i')],
+            ['key' => 'fin', 'sortField' => 'fin', 'label' => __('duty.on_call_col_end'), 'type' => 'text', 'mobile' => false,
+                'value' => fn ($s) => Carbon::parse($s->AS_FIN)->locale('fr')->isoFormat('ddd D MMM, HH:mm'),
+                'exportValue' => fn ($s) => Carbon::parse($s->AS_FIN)->format('d/m/Y H:i')],
+            ['key' => 'personnel', 'sortField' => 'personnel', 'label' => __('duty.on_call_col_member'), 'type' => 'text', 'mobile' => true,
+                'value' => $name, 'exportValue' => $name],
+            ['key' => 'role', 'sortField' => 'role', 'label' => __('duty.on_call_col_role'), 'type' => 'text', 'mobile' => false,
+                'value' => fn ($s) => $s->GP_DESCRIPTION ?? __('common.empty_value'), 'exportValue' => fn ($s) => $s->GP_DESCRIPTION ?? ''],
         ];
     }
 }

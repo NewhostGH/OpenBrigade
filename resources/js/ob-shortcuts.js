@@ -1,72 +1,104 @@
-import $ from 'jquery';
+// Pinned shortcuts (siglets): pin from the sidebar thumbtack, unpin from the
+// sidebar or the navbar ×. Pinning flies the item up into the bar (motion
+// explains the move, UI migration plan §2); reduced motion skips the flight.
 
-// Siglet pin / unpin: shared between sidebar thumbtack and navbar × button.
+const bar = document.getElementById('navSiglets');
+const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function toggleShortcut(key, onDone) {
-    const token = $('meta[name="csrf-token"]').attr('content');
-    $.post('/shortcuts/toggle', { key, _token: token }).done(onDone);
+async function toggle(key) {
+    const res = await fetch('/shortcuts/toggle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf() },
+        body: JSON.stringify({ key }),
+    });
+    if (!res.ok) throw new Error(String(res.status));
+    return res.json();
 }
 
-function addSiglet(key, label, url, icon) {
-    $('#navSiglets .ob-siglets-hint').remove();
-    const $siglet = $(
-        `<a class="ob-siglet" href="${url}" title="${label}" data-key="${key}">` +
-        (icon ? `<i class="fas fa-${icon}"></i> ` : '') +
-        `<span>${label}</span>` +
-        `<button class="ob-siglet-unpin" data-key="${key}" title="Désépingler" aria-label="Désépingler">×</button>` +
-        `</a>`
-    );
-    $('#navSiglets').append($siglet);
-}
-
-function removeSiglet(key) {
-    $(`#navSiglets .ob-siglet[data-key="${key}"]`).remove();
-    if ($('#navSiglets .ob-siglet').length === 0) {
-        $('#navSiglets').append(
-            '<span class="ob-siglets-hint">Épinglez des raccourcis depuis le menu latéral <i class="fas fa-thumbtack fa-xs"></i></span>'
-        );
+function renderHint() {
+    if (!bar) return;
+    const hint = bar.querySelector('.ob-siglet-hint');
+    const empty = bar.querySelector('.ob-siglet') === null;
+    if (empty && !hint) {
+        const span = document.createElement('span');
+        span.className = 'ob-siglet-hint';
+        span.textContent = bar.dataset.hint + ' ';
+        span.insertAdjacentHTML('beforeend', '<i class="fas fa-thumbtack" aria-hidden="true"></i>');
+        bar.append(span);
+    } else if (!empty && hint) {
+        hint.remove();
     }
 }
 
-$(document).ready(function () {
-    // Pin an item from the sidebar
-    $(document).on('click', '.ob-sidebar-pin-btn', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
+function siglet(item) {
+    const a = document.createElement('a');
+    a.className = 'ob-siglet';
+    a.href = item.url;
+    a.dataset.key = item.key;
+    if (item.icon) a.insertAdjacentHTML('beforeend', `<i class="fas fa-${item.icon}" aria-hidden="true"></i>`);
+    const label = document.createElement('span');
+    label.textContent = item.label;
+    a.append(label);
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'btn-close ob-siglet-unpin';
+    close.dataset.key = item.key;
+    close.setAttribute('aria-label', `${bar.dataset.unpinLabel} : ${item.label}`);
+    a.append(close);
+    return a;
+}
 
-        const $btn = $(this);
-        const key  = $btn.data('key');
-
-        toggleShortcut(key, function (res) {
-            const pinned = res.pinned;
-            $btn.toggleClass('pinned', pinned);
-            $btn.attr('title', pinned ? 'Retirer du raccourci' : 'Épingler dans la barre');
-
-            if (pinned) {
-                const $row  = $btn.closest('.ob-sidebar-item-row');
-                const icon  = $row.find('.ob-sidebar-item-icon').attr('class')
-                    ?.match(/fa-([a-z0-9-]+)\s/)?.[1] ?? '';
-                const label = $row.find('.ob-link-lateral').text().trim();
-                const url   = $row.find('.ob-link-lateral').attr('href');
-                addSiglet(key, label, url, icon);
-            } else {
-                removeSiglet(key);
-            }
-        });
+/** A ghost of the menu item travels to its new place in the bar. */
+function fly(from, to) {
+    if (reduced() || !from || !to || to.offsetParent === null) return;
+    const a = from.getBoundingClientRect();
+    const b = to.getBoundingClientRect();
+    const ghost = to.cloneNode(true);
+    Object.assign(ghost.style, { position: 'fixed', left: `${b.left}px`, top: `${b.top}px`, margin: 0, zIndex: 2000, pointerEvents: 'none' });
+    document.body.append(ghost);
+    to.style.visibility = 'hidden';
+    ghost.animate(
+        [{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)`, opacity: 0.4 }, { transform: 'none', opacity: 1 }],
+        { duration: 350, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+    ).finished.finally(() => {
+        ghost.remove();
+        to.style.visibility = '';
     });
+}
 
-    // Unpin from the navbar × button
-    $(document).on('click', '.ob-siglet-unpin', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
+function setPinButtons(key, pinned) {
+    document.querySelectorAll(`.ob-pin[data-key="${CSS.escape(key)}"]`).forEach((btn) => {
+        btn.classList.toggle('pinned', pinned);
+        btn.setAttribute('aria-pressed', pinned ? 'true' : 'false');
+        btn.setAttribute('aria-label', pinned ? btn.dataset.labelUnpin : btn.dataset.labelPin);
+    });
+}
 
-        const key = $(this).data('key');
+function removeSiglet(key) {
+    bar?.querySelector(`.ob-siglet[data-key="${CSS.escape(key)}"]`)?.remove();
+    renderHint();
+}
 
-        toggleShortcut(key, function () {
+document.addEventListener('click', async (e) => {
+    const pin = e.target.closest('.ob-pin');
+    const unpin = e.target.closest('.ob-siglet-unpin');
+    if (!pin && !unpin) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const key = (pin ?? unpin).dataset.key;
+    try {
+        const res = await toggle(key);
+        setPinButtons(key, res.pinned);
+        if (res.pinned && res.item && bar) {
+            const el = siglet(res.item);
+            bar.append(el);
+            renderHint();
+            fly(pin?.closest('.ob-side-item'), el);
+        } else if (!res.pinned) {
             removeSiglet(key);
-            $(`.ob-sidebar-pin-btn[data-key="${key}"]`)
-                .removeClass('pinned')
-                .attr('title', 'Épingler dans la barre');
-        });
-    });
+        }
+    } catch {
+        // keep the current state; the next page load shows the truth
+    }
 });

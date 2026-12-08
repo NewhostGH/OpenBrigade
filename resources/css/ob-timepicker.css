@@ -1,0 +1,142 @@
+/*
+ * Time range filter (x-ob-timepicker): range button + panel with absolute dates and quick ranges.
+ */
+@layer components {
+    .ob-timepicker {
+        position: relative;
+    }
+
+    .ob-timepicker-btn {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.3rem 0.7rem;
+        border: 1px solid var(--ob-surface-border);
+        border-radius: 6px;
+        background: var(--ob-surface-solid);
+        color: var(--ob-sheet-text);
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+        list-style: none;
+    }
+
+    .ob-timepicker-btn::-webkit-details-marker {
+        display: none;
+    }
+
+    .ob-timepicker-btn:hover,
+    .ob-timepicker[open] > .ob-timepicker-btn {
+        border-color: var(--ob-ink);
+        color: var(--ob-ink);
+    }
+
+    .ob-timepicker-panel {
+        position: absolute;
+        top: calc(100% + 4px);
+        right: 0;
+        z-index: 30;
+        display: grid;
+        grid-template-columns: 15rem 13rem;
+        max-width: calc(100vw - 1.5rem);
+        border: 1px solid var(--ob-surface-border);
+        border-radius: 6px;
+        background: var(--ob-surface-solid);
+        box-shadow: 0 14px 28px -10px var(--ob-drop);
+    }
+
+    .ob-timepicker-panel.is-years {
+        grid-template-columns: 9rem;
+    }
+
+    .ob-timepicker-panel.is-years .ob-timepicker-quick {
+        border-left: 0;
+    }
+
+    .ob-timepicker-panel.has-periods {
+        grid-template-columns: 7rem 14rem;
+    }
+
+    .ob-timepicker-panel.has-periods .ob-timepicker-years {
+        border-left: 0;
+        border-right: 1px solid var(--ob-surface-border);
+    }
+
+    :where(.ob-timepicker-panel.has-periods) .ob-timepicker-quick:last-child {
+        max-height: 20rem;
+        overflow-y: auto;
+    }
+
+    .ob-timepicker-h {
+        margin: 0 0 0.5rem;
+        color: var(--ob-muted);
+        font-size: var(--font-size-xs);
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .ob-timepicker-abs {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        padding: 0.75rem;
+    }
+
+    .ob-timepicker-abs label {
+        color: var(--ob-muted);
+        font-size: var(--font-size-xs);
+    }
+
+    .ob-timepicker-quick {
+        padding: 0.75rem 0;
+        border-left: 1px solid var(--ob-surface-border);
+    }
+
+    .ob-timepicker-quick .ob-timepicker-h {
+        padding: 0 0.75rem;
+    }
+
+    .ob-timepicker-quick ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .ob-timepicker-quick a {
+        display: block;
+        padding: 0.35rem 0.75rem;
+        color: var(--ob-sheet-text);
+        font-size: var(--font-size-sm);
+        text-decoration: none;
+    }
+
+    .ob-timepicker-quick a:hover,
+    .ob-timepicker-quick a:focus-visible {
+        background: var(--ob-sheet-under-1);
+        color: var(--ob-ink);
+    }
+
+    .ob-timepicker-quick a.is-active {
+        border-left: 3px solid var(--ob-ink);
+        padding-left: calc(0.75rem - 3px);
+        font-weight: 700;
+    }
+
+    @media (width <= 575.98px) {
+        .ob-timepicker-panel {
+            grid-template-columns: 1fr;
+            width: 15rem;
+        }
+
+        .ob-timepicker-quick {
+            border-top: 1px solid var(--ob-surface-border);
+            border-left: 0;
+        }
+
+        .ob-timepicker-range {
+            display: none;
+        }
+    }
+}

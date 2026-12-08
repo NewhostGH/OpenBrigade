@@ -1,6 +1,9 @@
-body {
-    background:   var(--page-bg);
-    color:        var(--page-text);
-    font-family:  var(--font-family);
-    padding-top:  var(--navbar-height);
+/* Page ground: the desk the objects lie on. */
+@layer base {
+    body {
+        background: var(--ob-page-bg);
+        background-attachment: fixed;
+        color: var(--ob-text);
+        font-family: var(--ob-font);
+    }
 }

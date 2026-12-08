@@ -17,8 +17,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Models\PaymentType;
-use App\Services\FeatureService;
+use App\Services\DirectDebitService;
+use App\Services\ListSearch\ListPreferenceService;
+use App\Services\ListSearch\Lists\DuesList;
 use App\Services\SectionScopeService;
 use App\Services\SepaExportService;
 use App\Services\TableExportService;
@@ -26,6 +29,7 @@ use App\Support\Audit;
 use App\Support\Money;
 use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -34,6 +38,8 @@ use Illuminate\View\View;
 
 class DuesController extends Controller
 {
+    use UsesListSearch;
+
     private const ALLOWED_ORDERS = [
         'P_NOM', 'P_STATUT', 'P_SECTION', 'TP_DESCRIPTION',
         'PC_DATE', 'PC_ID', 'P_DATE_ENGAGEMENT', 'P_FIN',
@@ -41,128 +47,171 @@ class DuesController extends Controller
 
     private const DESC_ORDERS = ['P_DATE_ENGAGEMENT', 'P_FIN', 'PC_DATE', 'PC_ID'];
 
-    public function index(Request $request)
+    public function index(Request $request, DuesList $list, ListPreferenceService $prefs)
     {
-        [$year, $periodeCode, $sectionId, $subsections, $tpId, $paid, $includeOld, $order]
+        [$year, $periodeCode, $sectionId, $subsections, $order]
             = $this->parseFilters($request);
 
         $periodes = DB::table('periode')->orderBy('P_ORDER')->get();
         $typesPaiement = PaymentType::orderBy('TP_DESCRIPTION')->get(['TP_ID', 'TP_DESCRIPTION']);
         $periode = $periodes->firstWhere('P_CODE', $periodeCode);
 
-        $items = $this->buildQuery($year, $periodeCode, $periode, $sectionId, $subsections, $tpId, $paid, $includeOld, $order)->get();
+        $query = $this->listSearch(
+            $this->buildQuery($year, $periodeCode, $periode, $sectionId, $subsections),
+            $list, $request, fn ($q) => $this->applyOrder($q, $order),
+        );
+        // Counters cover the whole search, not only the page.
+        $stats = DB::query()->fromSub((clone $query)->reorder(), 'd')
+            ->selectRaw('COALESCE(SUM(d.PC_DATE IS NOT NULL), 0) as paid, COALESCE(SUM(d.PC_DATE IS NULL), 0) as pending, COALESCE(SUM(CASE WHEN d.PC_DATE IS NOT NULL THEN d.MONTANT ELSE 0 END), 0) as total')
+            ->first();
+        $perPage = $this->perPage($request);
+        $items = $query->paginate($perPage)->withQueryString();
 
         return view('dues.index', [
             'items' => $items,
+            'perPage' => $perPage,
+            'paidCount' => (int) $stats->paid,
+            'unpaidCount' => (int) $stats->pending,
+            'totalPaid' => (float) $stats->total,
             'year' => $year,
             'currentYear' => now()->year,
             'periodeCode' => $periodeCode,
             'sectionId' => $sectionId,
             'subsections' => $subsections,
-            'tpId' => $tpId,
-            'paid' => $paid,
-            'includeOld' => $includeOld,
             'order' => $order,
             'periodes' => $periodes,
             'typesPaiement' => $typesPaiement,
+            'searchList' => $list,
+            'shown' => $prefs->columns($list, (int) $request->user()->P_ID),
         ]);
     }
 
-    public function batchSave(Request $request)
+    /**
+     * Live save of the sheet (no save button): the rows the page just changed, as JSON.
+     * Each row replaces the member's payment of the period; the payment mode, when sent,
+     * is also the member's mode from now on.
+     */
+    public function saveRows(Request $request): JsonResponse
     {
         $year = (int) $request->integer('year', now()->year);
         $periodeCode = (string) $request->string('periode', 'A');
-        $tpId = (int) $request->integer('type_paiement', 0);
-        $people = array_filter(array_map('intval', (array) $request->input('people', [])));
+        $rows = collect((array) $request->input('rows', []))->filter(fn ($r) => is_array($r) && (int) ($r['pid'] ?? 0) > 0)->keyBy(fn ($r) => (int) $r['pid']);
+
+        // Only members of the sections the user may see.
+        $allowedQuery = DB::table('pompier as p')->whereIn('p.P_ID', $rows->keys()->all() ?: [0]);
+        app(SectionScopeService::class)->apply($allowedQuery, 'p.P_SECTION', null, true);
+        $members = $allowedQuery->pluck('p.TP_ID', 'p.P_ID');
+        $modeIds = PaymentType::pluck('TP_ID')->map(fn ($v) => (int) $v)->all();
         $today = now()->toDateString();
 
-        $num = 0;
-        $total = 0.0;
-
-        foreach ($people as $pid) {
-            if ($pid <= 0) {
+        $saved = [];
+        foreach ($rows as $pid => $row) {
+            if (! $members->has($pid)) {
                 continue;
             }
+            $mode = isset($row['mode']) && in_array((int) $row['mode'], $modeIds, true) ? (int) $row['mode'] : null;
+            if ($mode !== null && $mode !== (int) $members[$pid]) {
+                DB::table('pompier')->where('P_ID', $pid)->update(['TP_ID' => $mode]);
+            }
+            $mode ??= (int) $members[$pid];
 
-            $paidFlag = $request->boolean("payments.{$pid}");
-            $montant = (float) $request->input("montant.{$pid}", 0);
-            $datePaid = trim((string) $request->input("date_paid.{$pid}", ''));
-            $comment = substr((string) $request->input("commentaire.{$pid}", ''), 0, 100);
+            $paid = filter_var($row['paid'] ?? false, FILTER_VALIDATE_BOOLEAN);
+            $montant = max(0.0, (float) ($row['montant'] ?? 0));
+            $comment = substr((string) ($row['comment'] ?? ''), 0, 100);
+            $date = $today;
+            if (! empty($row['date'])) {
+                try {
+                    $date = Carbon::parse((string) $row['date'])->toDateString();
+                } catch (\Exception) {
+                    $date = $today;
+                }
+            }
 
             DB::table('personnel_cotisation')
-                ->where('P_ID', $pid)
-                ->where('ANNEE', $year)
-                ->where('PERIODE_CODE', $periodeCode)
-                ->where('REMBOURSEMENT', 0)
+                ->where('P_ID', $pid)->where('ANNEE', $year)->where('PERIODE_CODE', $periodeCode)->where('REMBOURSEMENT', 0)
                 ->delete();
 
-            if ($paidFlag) {
-                if ($datePaid === '') {
-                    $datePaid = $today;
-                } else {
-                    try {
-                        $datePaid = Carbon::createFromFormat('d/m/Y', $datePaid)->toDateString();
-                    } catch (\Exception) {
-                        try {
-                            $datePaid = Carbon::parse($datePaid)->toDateString();
-                        } catch (\Exception) {
-                            $datePaid = $today;
-                        }
-                    }
-                }
-
+            if ($paid) {
                 DB::table('personnel_cotisation')->insert([
-                    'P_ID' => $pid,
-                    'ANNEE' => $year,
-                    'PERIODE_CODE' => $periodeCode,
-                    'PC_DATE' => $datePaid,
-                    'MONTANT' => $montant,
-                    'TP_ID' => $tpId ?: 0,
-                    'COMMENTAIRE' => $comment,
-                    'REMBOURSEMENT' => 0,
+                    'P_ID' => $pid, 'ANNEE' => $year, 'PERIODE_CODE' => $periodeCode, 'PC_DATE' => $date,
+                    'MONTANT' => $montant, 'TP_ID' => $mode, 'COMMENTAIRE' => $comment, 'REMBOURSEMENT' => 0,
                 ]);
-
-                $num++;
-                $total += $montant;
             }
+
+            $saved[] = ['pid' => $pid, 'paid' => $paid, 'montant' => $montant, 'date' => $paid ? $date : null, 'mode' => $mode];
         }
 
-        $filters = $request->only(['year', 'periode', 'section', 'subsections', 'type_paiement', 'paid', 'include_old']);
-
-        return redirect()->route('dues.index', $filters)
-            ->with('success', "Cotisations enregistrées pour {$num} personne(s). Total : ".Money::format($total));
+        return response()->json(['saved' => $saved]);
     }
 
-    public function export(Request $request)
+    /** Records the pending direct-debit dues of the searched period (#127). */
+    public function recordDebits(Request $request, DirectDebitService $debits): RedirectResponse
     {
-        [$year, $periodeCode, $sectionId, $subsections, $tpId, $paid, $includeOld, $order]
+        [$year, $periodeCode, $sectionId, $subsections] = $this->parseFilters($request);
+        $date = Carbon::parse($request->date('date') ?? now())->toDateString();
+        $periode = DB::table('periode')->where('P_CODE', $periodeCode)->first();
+
+        $pending = $debits->pending($this->buildQuery($year, $periodeCode, $periode, $sectionId, $subsections), $periodeCode);
+        $back = redirect()->route('dues.index', $request->only(['year', 'periode', 'section', 'subsections']));
+        if ($pending === []) {
+            return $back->with('error', __('dues.debit_none'));
+        }
+        $done = $debits->record($pending, $year, $periodeCode, $date);
+
+        return $back->with('success', __('dues.debit_done', [
+            'count' => $done['count'], 'total' => Money::format($done['total']), 'regul' => Money::format($done['regul']),
+        ]));
+    }
+
+    public function export(Request $request, DuesList $list, string $format = 'xlsx')
+    {
+        [$year, $periodeCode, $sectionId, $subsections, $order]
             = $this->parseFilters($request);
 
         $periodes = DB::table('periode')->orderBy('P_ORDER')->get();
         $periode = $periodes->firstWhere('P_CODE', $periodeCode);
 
-        $rows = $this->buildQuery($year, $periodeCode, $periode, $sectionId, $subsections, $tpId, $paid, $includeOld, $order)->get();
+        $rows = $this->listSearch(
+            $this->buildQuery($year, $periodeCode, $periode, $sectionId, $subsections),
+            $list, $request, fn ($q) => $this->applyOrder($q, $order),
+        )->get();
 
+        // The member columns the user shows, in order, then the payment columns.
+        $member = [
+            'name' => [__('dues.col_name'), fn ($r) => strtoupper($r->P_NOM).' '.ucfirst(strtolower($r->P_PRENOM))],
+            'statut' => [__('dues.col_status'), fn ($r) => $r->P_STATUT],
+            'section' => [__('dues.col_section'), fn ($r) => $r->S_CODE],
+            'entree' => [__('dues.col_entry'), fn ($r) => $r->P_DATE_ENGAGEMENT ? Carbon::parse($r->P_DATE_ENGAGEMENT)->format('d/m/Y') : ''],
+            'fin' => [__('dues.col_exit'), fn ($r) => $r->P_FIN ? Carbon::parse($r->P_FIN)->format('d/m/Y') : ''],
+            'mode' => [__('dues.mode_label'), fn ($r) => $r->TP_DESCRIPTION ?? ''],
+        ];
+        $shown = array_filter(app(ListPreferenceService::class)->columns($list, (int) $request->user()->P_ID), fn ($k) => isset($member[$k]));
         $columns = [
-            ['Nom Prénom',  fn ($r) => strtoupper($r->P_NOM).' '.ucfirst(strtolower($r->P_PRENOM))],
-            ['Statut',      fn ($r) => $r->P_STATUT],
-            // Only meaningful with several sites.
-            ...(app(FeatureService::class)->isEnabled('multi_site')
-                ? [['Section', fn ($r) => $r->S_CODE]] : []),
-            ['Entrée',      fn ($r) => $r->P_DATE_ENGAGEMENT ? Carbon::parse($r->P_DATE_ENGAGEMENT)->format('d/m/Y') : ''],
-            ['Sortie',      fn ($r) => $r->P_FIN ? Carbon::parse($r->P_FIN)->format('d/m/Y') : ''],
-            ['Payé',        fn ($r) => $r->PC_DATE ? 'Oui' : 'Non'],
-            ['Montant',     fn ($r) => $r->MONTANT ?? ''],
-            ['Date payé',   fn ($r) => $r->PC_DATE ? Carbon::parse($r->PC_DATE)->format('d/m/Y') : ''],
-            ['Commentaire', fn ($r) => $r->COMMENTAIRE ?? ''],
+            ...array_map(fn ($k) => $member[$k], array_values($shown)),
+            [__('dues.col_paid'), fn ($r) => $r->PC_DATE ? __('list_search.yes') : __('list_search.no')],
+            [__('dues.col_amount'), fn ($r) => $r->MONTANT ?? ''],
+            [__('dues.col_date_paid'), fn ($r) => $r->PC_DATE ? Carbon::parse($r->PC_DATE)->format('d/m/Y') : ''],
+            [__('dues.col_comment'), fn ($r) => $r->COMMENTAIRE ?? ''],
         ];
 
-        return (new TableExportService)->toXlsx(
-            $columns,
-            $rows,
-            "Cotisations_{$year}_{$periodeCode}",
-            ['sheetTitle' => 'Cotisations', 'headerRgb' => 'FFCC33', 'freezeHeader' => true, 'zoomScale' => 85, 'repeatHeader' => true]
-        );
+        $service = new TableExportService;
+        $filename = "Cotisations_{$year}_{$periodeCode}";
+
+        return match ($format) {
+            'csv' => $service->toCsv($columns, $rows, $filename),
+            'pdf' => $service->toPdf($columns, $rows, $filename, 'Cotisations '.$year.' · '.($periode->P_DESCRIPTION ?? $periodeCode)),
+            default => $service->toXlsx($columns, $rows, $filename, ['sheetTitle' => 'Cotisations', 'headerRgb' => 'FFCC33', 'freezeHeader' => true, 'zoomScale' => 85, 'repeatHeader' => true]),
+        };
+    }
+
+    public function exportCsv(Request $request, DuesList $list)
+    {
+        return $this->export($request, $list, 'csv');
+    }
+
+    public function exportPdf(Request $request, DuesList $list)
+    {
+        return $this->export($request, $list, 'pdf');
     }
 
     // ── SEPA bank files (#35) ─────────────────────────────────────────────────
@@ -257,23 +306,19 @@ class DuesController extends Controller
         $periodeCode = (string) $request->string('periode', 'A');
         $sectionId = app(SectionScopeService::class)->sectionFilter($request);
         $subsections = (bool) $request->integer('subsections', 1);
-        $tpId = (string) $request->string('type_paiement', 'ALL');
-        $paid = (string) $request->string('paid', '2');
-        $includeOld = (bool) $request->integer('include_old', 0);
         $order = (string) $request->string('order', 'P_NOM');
 
         if (! in_array($order, self::ALLOWED_ORDERS, true)) {
             $order = 'P_NOM';
         }
 
-        return [$year, $periodeCode, $sectionId, $subsections, $tpId, $paid, $includeOld, $order];
+        return [$year, $periodeCode, $sectionId, $subsections, $order];
     }
 
     private function buildQuery(
         int $year, string $periodeCode, ?object $periode,
-        ?int $sectionId, bool $subsections, mixed $tpId,
-        string $paid, bool $includeOld, string $order
-    ) {
+        ?int $sectionId, bool $subsections,
+    ): Builder {
         $query = DB::table('pompier as p')
             ->leftJoin('personnel_cotisation as pc', function ($join) use ($year, $periodeCode) {
                 $join->on('pc.P_ID', '=', 'p.P_ID')
@@ -295,24 +340,16 @@ class DuesController extends Controller
 
         app(SectionScopeService::class)->apply($query, 'p.P_SECTION', $sectionId, $subsections);
 
-        if ($tpId !== 'ALL' && is_numeric($tpId)) {
-            $query->where('p.TP_ID', (int) $tpId);
-        }
-
         if ($periode) {
             $this->applyPeriodFilter($query, $periode, $year);
         }
 
-        if ($paid === '1') {
-            $query->whereNotNull('pc.PC_DATE');
-        } elseif ($paid === '0') {
-            $query->whereNull('pc.PC_DATE');
-        }
+        return $query;
+    }
 
-        if (! $includeOld) {
-            $query->where('p.P_OLD_MEMBER', 0)->where('p.SUSPENDU', 0);
-        }
-
+    /** Legacy ?order= sort (payment columns), used when no list search sort is asked. */
+    private function applyOrder(Builder $query, string $order): Builder
+    {
         $tableMap = [
             'TP_DESCRIPTION' => 'tp',
             'PC_DATE' => 'pc',
@@ -326,13 +363,10 @@ class DuesController extends Controller
         $alias = $tableMap[$order] ?? 'p';
 
         if (in_array($order, self::DESC_ORDERS, true)) {
-            $query->orderByDesc("{$alias}.{$order}");
-        } else {
-            $orderCol = $order === 'P_SECTION' ? 's.S_CODE' : "{$alias}.{$order}";
-            $query->orderBy($orderCol);
+            return $query->orderByDesc("{$alias}.{$order}");
         }
 
-        return $query;
+        return $query->orderBy($order === 'P_SECTION' ? 's.S_CODE' : "{$alias}.{$order}");
     }
 
     private function applyPeriodFilter($query, object $periode, int $year): void

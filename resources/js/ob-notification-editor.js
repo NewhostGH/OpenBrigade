@@ -39,7 +39,7 @@ function mountEditor(root) {
             Color,
             Image,
         ],
-        editorProps: { attributes: { class: 'ob-mail-editor-body', style: 'outline:none; min-height:inherit;' } },
+        editorProps: { attributes: { class: 'ob-mail-editor-body', style: 'outline:none; min-height:inherit;', role: 'textbox', 'aria-multiline': 'true', 'aria-label': root.dataset.label || '' } },
         onUpdate: ({ editor: e }) => {
             input.value = e.getHTML();
             schedulePreview();

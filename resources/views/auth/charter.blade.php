@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="transition" data-theme-pref="{{ $themePref ?? 'auto' }}">
 
 <head>
+    @include('layout._theme')
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
@@ -17,7 +18,7 @@
     <div class="text-center mb-4">
         <img src="{{ asset('images/logo.png') }}" alt="{{ config('app.name') }}"
              style="max-height:64px; max-width:80%;" onerror="this.style.display='none'">
-        <div class="mt-2" style="font-size:var(--font-size-lg); font-weight:600; color:var(--text-primary);">
+        <div class="mt-2" style="font-size:var(--font-size-lg); font-weight:600; color:var(--ob-text);">
             {{ $charteMeta['site'] }}
         </div>
     </div>
@@ -136,7 +137,7 @@
         <a href="{{ route('account.data') }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-download me-1"></i>{{ __('gdpr.my_data') }}</a>
     </x-ob-card>
 
-    <div class="text-center mt-3" style="font-size:var(--font-size-xs); color:var(--text-muted-soft);">
+    <div class="text-center mt-3" style="font-size:var(--font-size-xs); color:var(--ob-muted);">
         {{ config('app.name') }}
     </div>
 

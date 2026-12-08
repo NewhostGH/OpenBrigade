@@ -15,9 +15,20 @@ return [
     'new_consumable' => 'Nouveau consommable',
 
     // Filtres
-    'search_placeholder' => 'Description, type…',
-    'all_sections' => 'Toutes mes sections',
-    'alerts_only' => 'Alertes seulement',
+    'col_type' => 'Type',
+    'col_description' => 'Description',
+    'col_section' => 'Section',
+    'col_quantity' => 'Quantité',
+    'col_quantity_min' => 'Qté / Min',
+    'col_minimum' => 'Minimum',
+    'col_place' => 'Lieu',
+    'col_expiry' => 'Péremption',
+    'col_status' => 'Statut',
+    'status_expired' => 'Périmé',
+    'status_expiring' => 'Expire bientôt',
+    'status_low' => 'Stock bas',
+    'status_ok' => 'OK',
+    'field_alert' => 'En alerte (péremption sous 90 jours ou stock bas)',
 
     // Compteur (singulier, pour pluralisation cliente)
     'item_label' => 'consommable',

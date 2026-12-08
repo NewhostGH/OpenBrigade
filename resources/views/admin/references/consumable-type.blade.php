@@ -107,7 +107,7 @@
                                    class="form-control form-control-sm" style="width:75px;" min="0" step="0.01" required>
                             <input type="hidden" name="TC_PEREMPTION" value="0">
                             <input class="form-check-input" type="checkbox" name="TC_PEREMPTION" value="1" {{ $item->TC_PEREMPTION ? 'checked' : '' }} style="margin-top:0;" title="{{ __('admin.references.consumable_type.label_expiry') }}">
-                            <button type="submit" class="btn btn-sm btn-outline-primary flex-shrink-0">
+                            <button type="submit" class="btn btn-sm btn-outline-primary flex-shrink-0" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}">
                                 <i class="fas fa-save"></i>
                             </button>
                         </form>

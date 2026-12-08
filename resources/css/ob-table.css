@@ -1,153 +1,173 @@
-/* =============================================================================
-   ob-table.css: Universal data table
-   Outer card and footer are handled by ob-commandbar.css.
-   ============================================================================= */
+/*
+ * Table on a sheet (x-ob-table): ink header with a double rule, ruled rows, a
+ * highlighter stroke on hover and selection. In a narrow page (phone or
+ * window) each row becomes a card of label/value lines (data-label on cells).
+ */
+@layer components {
+    .ob-table {
+        width: 100%;
+        margin: 0;
+        border-collapse: collapse;
+        color: var(--ob-sheet-text);
+    }
 
-/* ── Table base ─────────────────────────────────────────────────────────── */
-
-.ob-table {
-    width: 100%;
-    margin: 0;
-    border-collapse: collapse;
-}
-
-/* ── Header ─────────────────────────────────────────────────────────────── */
-
-.ob-table thead th {
-    background: #f1f5f9;
-    color: #475569;
-    font-size: 0.69rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.055em;
-    padding: 9px 12px;
-    border-bottom: 2px solid var(--component-border);
-    white-space: nowrap;
-    vertical-align: middle;
-    position: sticky;
-    top: 0;
-    z-index: 1;
-}
-
-.ob-table thead th.sortable {
-    cursor: pointer;
-    user-select: none;
-}
-
-.ob-table thead th.sortable:hover {
-    background: #e2eaf4;
-    color: #1e293b;
-}
-
-.ob-table thead .sort-icon {
-    opacity: 0.35;
-    transition: opacity var(--transition-fast);
-    font-size: 0.7em;
-}
-
-.ob-table thead th.sortable:hover .sort-icon {
-    opacity: 0.7;
-}
-
-.ob-table thead .sort-icon.active {
-    opacity: 1;
-    color: var(--accent);
-}
-
-/* ── Body cells ─────────────────────────────────────────────────────────── */
-
-.ob-table tbody td {
-    padding: 8px 12px;
-    vertical-align: middle;
-    border-bottom: 1px solid #f1f5f9;
-    font-size: var(--font-size-sm);
-    color: var(--page-text);
-}
-
-.ob-table tbody tr:last-child td {
-    border-bottom: 0;
-}
-
-.ob-table tbody tr:hover > td {
-    background: #f0f7ff;
-}
-
-.ob-table tbody tr.table-active > td {
-    background: #dbeafe;
-}
-
-.ob-table tbody tr[data-href] {
-    cursor: pointer;
-}
-
-/* ── Column visibility helper ───────────────────────────────────────────── */
-
-.col-hidden {
-    display: none !important;
-}
-
-/* ── Card view ──────────────────────────────────────────────────────────── */
-
-.ob-table.cards thead {
-    display: none;
-}
-
-.ob-table.cards tbody {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    padding: 16px;
-}
-
-.ob-table.cards tbody tr {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 120px;
-    min-height: 110px;
-    border: 1px solid var(--component-border);
-    border-radius: var(--radius-md);
-    padding: 12px 8px 8px;
-    text-align: center;
-    background: var(--component-bg);
-    cursor: pointer;
-    transition: box-shadow var(--transition-fast), border-color var(--transition-fast);
-}
-
-.ob-table.cards tbody tr:hover {
-    box-shadow: 0 4px 14px rgba(0, 0, 0, .10);
-    border-color: #bad3ea;
-}
-
-.ob-table.cards tbody td {
-    display: none !important;
-    padding: 2px 0;
-    border: none;
-    background: transparent !important;
-    font-size: var(--font-size-xs);
-}
-
-.ob-table.cards tbody td.card-show {
-    display: block !important;
-}
-
-/* ── Empty state ────────────────────────────────────────────────────────── */
-
-.ob-table-empty {
-    padding: 60px 20px;
-    text-align: center;
-    color: var(--text-muted-soft);
-    font-size: var(--font-size-sm);
-    font-style: italic;
-}
-
-/* ── Print ──────────────────────────────────────────────────────────────── */
-
-@media print {
     .ob-table thead th {
-        background: #f0f0f0 !important;
-        color: #000 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 0.6rem 0.75rem;
+        border-bottom: 2px solid var(--ob-sheet-ink);
+        background: var(--ob-sheet-bg);
+        color: var(--ob-sheet-ink);
+        font-size: 0.69rem;
+        font-weight: 700;
+        letter-spacing: 0.055em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+
+    .ob-table thead th.sortable {
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .ob-table .sortable:hover {
+        color: var(--ob-text);
+    }
+
+    .ob-table .sort-icon {
+        font-size: 0.7em;
+        opacity: 0.35;
+    }
+
+    .ob-table .sort-icon.active {
+        color: var(--ob-check-on);
+        opacity: 1;
+    }
+
+    .ob-table tbody td {
+        padding: 0.5rem 0.75rem;
+        border-bottom: 1px solid var(--ob-sheet-rule);
+        background-image: linear-gradient(transparent 18%, var(--ob-sheet-mark) 18% 82%, transparent 82%);
+        background-repeat: no-repeat;
+        background-size: 0 100%;
+        font-size: var(--font-size-sm);
+        vertical-align: middle;
+        transition: background-size 350ms ease-out;
+    }
+
+    .ob-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .ob-table tbody tr:hover > td {
+        background-color: color-mix(in srgb, var(--ob-sheet-rule) 35%, transparent);
+    }
+
+    .ob-table tbody tr.table-active > td {
+        background-size: 100% 100%;
+    }
+
+    .ob-table tbody tr[data-href] {
+        cursor: pointer;
+    }
+
+    .ob-row-actions {
+        white-space: nowrap;
+    }
+
+    .col-hidden {
+        display: none;
+    }
+
+    /* Card view (toolbar toggle): photo cards. */
+    .ob-table.cards thead {
+        display: none;
+    }
+
+    .ob-table.cards tbody {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        padding: 1rem;
+    }
+
+    .ob-table.cards tbody tr {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 120px;
+        min-height: 110px;
+        padding: 0.75rem 0.5rem 0.5rem;
+        border: 1px solid var(--ob-surface-border);
+        border-radius: var(--ob-radius-sm);
+        background: var(--ob-surface-solid);
+        text-align: center;
+    }
+
+    .ob-table.cards tbody td {
+        display: none;
+        padding: 2px 0;
+        border: 0;
+        font-size: var(--font-size-xs);
+    }
+
+    .ob-table.cards .card-show {
+        display: block;
+    }
+
+    .ob-table-empty {
+        padding: 3.5rem 1.25rem;
+        color: var(--ob-muted);
+        font-size: var(--font-size-sm);
+        font-style: italic;
+        text-align: center;
+    }
+
+    /* Narrow page: rows become cards, cells label/value lines. */
+    @container main (width < 576px) {
+        .ob-table:not(.cards) thead {
+            display: none;
+        }
+
+        .ob-table:not(.cards) tbody tr {
+            display: block;
+            padding: 0.4rem 0;
+            border-bottom: 1px solid var(--ob-sheet-rule);
+        }
+
+        .ob-table:not(.cards) tbody td {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: space-between;
+            padding: 0.2rem 0.75rem;
+            border: 0;
+            text-align: right;
+        }
+
+        :where(.ob-table:not(.cards)) td[data-label]::before {
+            content: attr(data-label);
+            color: var(--ob-muted);
+            font-size: var(--font-size-xs);
+            font-weight: 600;
+            text-align: left;
+        }
+
+        .ob-table:not(.cards) .ob-select-col,
+        .ob-table:not(.cards) .col-hidden {
+            display: none;
+        }
+
+        .ob-table:not(.cards) .ob-row-actions {
+            justify-content: flex-end;
+        }
+    }
+
+    @media print {
+        .ob-table thead th {
+            position: static;
+            background: none;
+        }
     }
 }

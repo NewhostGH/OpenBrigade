@@ -23,7 +23,7 @@
                 <input type="hidden" name="_back" value="{{ $back }}">
                 <input type="hidden" name="toggle" value="1">
                 <div class="form-check form-switch">
-                    <input class="form-check-input ob-setting-row-toggle" type="checkbox" name="VALUE" value="1"
+                    <input class="form-check-input ob-setting-row-toggle" type="checkbox" name="VALUE" value="1" aria-label="{{ __($label) }}"
                            {{ ($s->VALUE ?? $default) == '1' ? 'checked' : '' }}>
                 </div>
             </form>

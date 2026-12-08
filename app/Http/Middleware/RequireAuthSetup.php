@@ -40,6 +40,22 @@ class RequireAuthSetup
         'logout.compat',
     ];
 
+    /** Whitelisted routes, plus the Sécurité tab of one's own preferences (UI plan D1.3). */
+    public static function allows(Request $request): bool
+    {
+        $route = $request->route();
+        if (in_array($route?->getName(), self::ALLOWED_ROUTES, true)) {
+            return true;
+        }
+        if ($route?->getName() !== 'personnel.preferences' || $request->query('tab') !== 'security') {
+            return false;
+        }
+        $target = $route->parameter('personnel');
+        $targetId = is_object($target) ? (int) $target->getKey() : (int) $target;
+
+        return $targetId === (int) $request->user()?->getAuthIdentifier();
+    }
+
     public function handle(Request $request, Closure $next): Response
     {
         /** @var User|null $user */
@@ -49,14 +65,13 @@ class RequireAuthSetup
             return $next($request);
         }
 
-        $routeName = $request->route()?->getName();
-        if (in_array($routeName, self::ALLOWED_ROUTES, true)) {
+        if (self::allows($request)) {
             return $next($request);
         }
 
         try {
             if ($this->isPasswordExpired($user)) {
-                return redirect()->route('account.auth', ['tab' => 'password', 'expired' => 1])
+                return redirect()->route('personnel.preferences', ['personnel' => $user->P_ID, 'tab' => 'security', 'expired' => 1])
                     ->with('warning', __('Votre mot de passe a expiré. Veuillez en choisir un nouveau.'));
             }
         } catch (\Throwable) {
@@ -66,7 +81,7 @@ class RequireAuthSetup
         try {
             $policy = app(PasswordPolicyService::class)->policyForUser($user);
             if (! empty($policy['require_2fa']) && ! $user->hasEnabledTwoFactorAuthentication()) {
-                return redirect()->route('account.auth', ['tab' => '2fa'])
+                return redirect()->route('personnel.preferences', ['personnel' => $user->P_ID, 'tab' => 'security', 'part' => '2fa'])
                     ->with('warning', __('Votre groupe requiert la double authentification. Veuillez configurer votre application TOTP.'));
             }
         } catch (\Throwable) {

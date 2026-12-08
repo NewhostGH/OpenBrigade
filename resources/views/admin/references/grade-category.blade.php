@@ -72,7 +72,7 @@
                             @csrf @method('PATCH')
                             <input type="text" name="CG_DESCRIPTION" value="{{ $cat->CG_DESCRIPTION }}"
                                    class="form-control form-control-sm" maxlength="50" required style="min-width:200px;">
-                            <button type="submit" class="btn btn-sm btn-outline-primary flex-shrink-0">
+                            <button type="submit" class="btn btn-sm btn-outline-primary flex-shrink-0" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}">
                                 <i class="fas fa-save"></i>
                             </button>
                         </form>

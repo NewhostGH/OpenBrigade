@@ -27,7 +27,7 @@
             <p class="ob-widget-empty p-3">{{ __('duty.print_empty') }}</p>
         @else
             <table class="table table-sm mb-0">
-                <thead style="background:var(--table-header-bg);color:var(--table-header-text)">
+                <thead style="background:var(--ob-header-solid);color:var(--ob-header-text)">
                     <tr>
                         <th>{{ __('duty.print_col_debut') }}</th>
                         <th>{{ __('duty.print_col_fin') }}</th>

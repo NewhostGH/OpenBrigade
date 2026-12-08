@@ -21,6 +21,11 @@ return [
     'paid_recorded' => 'Paiement enregistré',
     'all_sections' => 'Toutes sections',
     'filter' => 'Filtrer',
+    'period_label' => 'Période',
+    'year_label' => 'Année',
+    'mode_label' => 'Mode de paiement',
+    'active_only' => 'Membres actifs',
+    'with_archived' => 'Avec les archivés',
 
     // Toggles
     'archived' => 'Archivés',
@@ -44,8 +49,20 @@ return [
     'comment_placeholder' => 'Commentaire…',
 
     // Footer actions
-    'check_all' => 'Tout cocher',
-    'save' => 'Enregistrer',
+    'mark_paid' => 'Marquer comme payé',
+    'debit_record' => 'Enregistrer les prélèvements',
+    'debit_save' => 'Enregistrer',
+    'debit_date' => 'Date du prélèvement',
+    'debit_none' => 'Aucune cotisation par prélèvement à enregistrer sur cette période.',
+    'debit_done' => '{1} 1 prélèvement enregistré (:total, dont :regul de régularisation).|[2,*] :count prélèvements enregistrés (:total, dont :regul de régularisation).',
+    'debit_comment' => ':months mois :amount €',
+    'debit_comment_regul' => ' et régularisation de :amount €',
+    'saving' => 'Enregistrement…',
+    'saved' => 'Enregistré',
+    'save_failed' => 'Échec de l’enregistrement',
+    'bulk_clear' => 'Effacer le paiement de la période',
+    'bulk_clear_confirm' => 'Effacer le paiement de cette période pour les membres cochés ?',
+    'bulk_clear_done' => '{0} Aucun paiement effacé.|{1} 1 paiement effacé.|[2,*] :count paiements effacés.',
 
     // Empty state
     'empty_dues' => 'Aucun membre trouvé pour ces critères.',

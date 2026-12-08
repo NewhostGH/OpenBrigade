@@ -3,6 +3,7 @@
 namespace App\Services\Api;
 
 use App\Exceptions\ApiException;
+use App\Services\EventDeletionService;
 use App\Support\Audit;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -45,7 +46,8 @@ class EventImportService
 
         return DB::transaction(function () use ($code, $event, $sessions, $people) {
             if ($code === 0) {
-                $code = (int) DB::table('evenement')->lockForUpdate()->max('E_CODE') + 1;
+                DB::table('evenement')->lockForUpdate()->max('E_CODE');
+                $code = EventDeletionService::nextCode();
                 DB::table('evenement')->insert($event + [
                     'E_CODE' => $code,
                     'E_NB' => 0,

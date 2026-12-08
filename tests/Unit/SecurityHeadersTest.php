@@ -34,8 +34,9 @@ it('emits CSP by default and omits it when disabled', function () {
     $on = runHeaders(headersSettings(), Request::create('http://example.test/'));
     expect($on->headers->get('Content-Security-Policy'))->toContain("default-src 'self'");
 
+    // With the CSP off, only framing stays restricted (windows, UI plan §4).
     $off = runHeaders(headersSettings(['sec_csp_enabled' => '0']), Request::create('http://example.test/'));
-    expect($off->headers->has('Content-Security-Policy'))->toBeFalse();
+    expect($off->headers->get('Content-Security-Policy'))->toBe("frame-ancestors 'self'");
 });
 
 it('uses the report-only header name in report-only mode', function () {
@@ -44,7 +45,7 @@ it('uses the report-only header name in report-only mode', function () {
         Request::create('http://example.test/'),
     );
 
-    expect($response->headers->has('Content-Security-Policy'))->toBeFalse()
+    expect($response->headers->get('Content-Security-Policy'))->toBe("frame-ancestors 'self'")
         ->and($response->headers->get('Content-Security-Policy-Report-Only'))->toContain("default-src 'self'");
 });
 

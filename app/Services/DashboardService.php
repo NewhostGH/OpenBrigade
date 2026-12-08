@@ -30,6 +30,7 @@ class DashboardService
         'expenses' => 'Notes de frais',
         'events' => 'Activités de la section',
         'training' => 'Formation',
+        'napkin' => 'La brigade en nombres',
         'about' => 'À propos',
     ];
 
@@ -52,7 +53,8 @@ class DashboardService
         ['key' => 'expenses',             'col' => 3, 'position' => 2,  'visible' => 1],
         ['key' => 'events',               'col' => 3, 'position' => 3,  'visible' => 1],
         ['key' => 'training',             'col' => 3, 'position' => 4,  'visible' => 1],
-        ['key' => 'about',                'col' => 3, 'position' => 5,  'visible' => 1],
+        ['key' => 'napkin',               'col' => 3, 'position' => 5,  'visible' => 1],
+        ['key' => 'about',                'col' => 3, 'position' => 6,  'visible' => 1],
     ];
 
     /**
@@ -954,7 +956,7 @@ class DashboardService
 
     // ── Expense reports (notes de frais) ────────────────────────────────────
 
-    public function getExpenses(User $user): array
+    public function getExpenses(User $user, int $limit = 10): array
     {
         $isManager = $user->hasPermission(73) || $user->hasPermission(74) || $user->hasPermission(75);
 
@@ -968,7 +970,7 @@ class DashboardService
                     ->whereIn('n.S_ID', $family)
                     ->whereIn('n.FS_CODE', ['ATTV', 'VAL', 'VAL1', 'VAL2'])
                     ->orderByDesc('n.NF_CREATE_DATE')
-                    ->limit(10)
+                    ->limit($limit)
                     ->select(
                         'n.NF_ID', 'n.NF_CREATE_DATE', 'n.FS_CODE', 'n.TOTAL_AMOUNT',
                         'p.P_NOM', 'p.P_PRENOM'
@@ -979,7 +981,7 @@ class DashboardService
                     ->where('n.P_ID', (int) $user->P_ID)
                     ->whereIn('n.FS_CODE', ['ATTV', 'VAL', 'VAL1', 'VAL2'])
                     ->orderByDesc('n.NF_CREATE_DATE')
-                    ->limit(5)
+                    ->limit($limit)
                     ->select('n.NF_ID', 'n.NF_CREATE_DATE', 'n.FS_CODE', 'n.TOTAL_AMOUNT')
                     ->get()->toArray();
             }

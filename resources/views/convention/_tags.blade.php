@@ -1,6 +1,6 @@
-{{-- Convention tag picker: inserts ##tag## at the cursor of the editor (ob-notification-editor.js). --}}
+{{-- Tag picker: inserts ##tag## at the cursor of the editor (ob-notification-editor.js). $tags: [names, lists], default the convention's. --}}
 @php
-    [$tagNames, $tagLists] = app(\App\Services\ConventionService::class)->tagNames();
+    [$tagNames, $tagLists] = $tags ?? app(\App\Services\ConventionService::class)->tagNames();
 @endphp
 <x-ob-card :title="__('convention.tags_title')" icon="tags" class="mb-3">
     <p class="text-muted mb-2" style="font-size:var(--font-size-xs);">{{ __('convention.tags_hint') }}</p>
@@ -10,6 +10,7 @@
                     style="font-size:var(--font-size-xs);">{{ __('convention.tag.'.$tag) }}</button>
         @endforeach
     </div>
+    @if ($tagLists !== [])
     <div class="fw-semibold mb-1" style="font-size:var(--font-size-xs);">{{ __('convention.tags_lists') }}</div>
     <div class="d-flex flex-wrap gap-1 mb-2">
         @foreach ($tagLists as $list => $rowTags)
@@ -19,6 +20,7 @@
             </button>
         @endforeach
     </div>
+    @endif
     <p class="text-muted mb-1" style="font-size:var(--font-size-xs);"><i class="fas fa-info-circle me-1"></i>{{ __('convention.tags_condition_hint') }}</p>
     <p class="text-muted mb-0" style="font-size:var(--font-size-xs);"><i class="fas fa-file-alt me-1"></i>{{ __('convention.page_break_hint') }}</p>
 </x-ob-card>

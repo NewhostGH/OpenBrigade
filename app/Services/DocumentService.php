@@ -119,7 +119,7 @@ class DocumentService implements ServiceInterface
      * Base library-listing query (joins, library filter, type filter, select)
      * for a section + folder. Shared by the paginated view and the export.
      */
-    private function listingQuery(int $sectionId, int $folderId, string $typeCode): Builder
+    private function listingQuery(int $sectionId, ?int $folderId, string $typeCode): Builder
     {
         $query = DB::table('document as d')
             ->leftJoin('type_document as td', 'd.TD_CODE', '=', 'td.TD_CODE')
@@ -128,8 +128,12 @@ class DocumentService implements ServiceInterface
             ->where('d.S_ID', $sectionId)
             // library documents only: not attached to any entity
             ->where('d.E_CODE', 0)->where('d.P_ID', 0)->where('d.V_ID', 0)
-            ->where('d.M_ID', 0)->where('d.NF_ID', 0)->where('d.VI_ID', 0)->where('d.EL_ID', 0)
-            ->where('d.DF_ID', $folderId);
+            ->where('d.M_ID', 0)->where('d.NF_ID', 0)->where('d.VI_ID', 0)->where('d.EL_ID', 0);
+
+        // null = every folder of the section (the « Par type » view).
+        if ($folderId !== null) {
+            $query->where('d.DF_ID', $folderId);
+        }
 
         if ($typeCode !== 'ALL') {
             $query->where('d.TD_CODE', $typeCode);
@@ -146,17 +150,19 @@ class DocumentService implements ServiceInterface
     /**
      * Paginated library listing for a section + folder, filtered by type.
      * Each row carries a computed `can_view` flag (the download gate) so the
-     * view never re-implements the security rules.
+     * view never re-implements the security rules. $refine (the list search)
+     * adds criteria and the order; without it, newest first.
      */
-    public function documents(User $user, int $sectionId, int $folderId, string $typeCode): LengthAwarePaginator
+    public function documents(User $user, int $sectionId, ?int $folderId, string $typeCode, ?callable $refine = null, int $perPage = 25): LengthAwarePaginator
     {
-        $page = $this->listingQuery($sectionId, $folderId, $typeCode)
-            ->orderByDesc('d.D_CREATED_DATE')
-            ->paginate(30)
+        $query = $this->listingQuery($sectionId, $folderId, $typeCode);
+        $refine !== null ? $refine($query) : $query->orderByDesc('d.D_CREATED_DATE');
+        $page = $query
+            ->paginate($perPage)
             ->withQueryString();
 
         // Warm the ACL cache for this page (folder chain + each document) once.
-        $resources = $this->acl->inheritanceChain(ObDocumentAcl::TYPE_FOLDER, $folderId);
+        $resources = $folderId === null ? [] : $this->acl->inheritanceChain(ObDocumentAcl::TYPE_FOLDER, $folderId);
         foreach ($page->getCollection() as $row) {
             $resources[] = [ObDocumentAcl::TYPE_DOCUMENT, (int) $row->D_ID];
         }
@@ -213,11 +219,12 @@ class DocumentService implements ServiceInterface
     }
 
     /** All documents in a folder (unpaginated) for export. */
-    public function documentsForExport(int $sectionId, int $folderId, string $typeCode): Collection
+    public function documentsForExport(int $sectionId, int $folderId, string $typeCode, ?callable $refine = null): Collection
     {
-        return $this->listingQuery($sectionId, $folderId, $typeCode)
-            ->orderBy('d.D_NAME')
-            ->get();
+        $query = $this->listingQuery($sectionId, $folderId, $typeCode);
+        $refine !== null ? $refine($query) : $query->orderBy('d.D_NAME');
+
+        return $query->get();
     }
 
     /**
@@ -358,9 +365,13 @@ class DocumentService implements ServiceInterface
     }
 
     /** All document types (including syndicate ones) for the management screen. */
-    public function manageableTypes(): Collection
+    /** Every document type; $refine (the list search) adds criteria and the order. */
+    public function manageableTypes(?callable $refine = null): Collection
     {
-        return DB::table('type_document')->orderBy('TD_LIBELLE')->get(['TD_CODE', 'TD_LIBELLE', 'TD_SECURITY', 'TD_SYNDICATE']);
+        $query = DB::table('type_document')->select(['TD_CODE', 'TD_LIBELLE', 'TD_SECURITY', 'TD_SYNDICATE']);
+        $refine !== null ? $refine($query) : $query->orderBy('TD_LIBELLE');
+
+        return $query->get();
     }
 
     /** Features (F_ID → label) for the type-security select; F_ID 0 means public. */

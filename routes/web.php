@@ -22,6 +22,7 @@ use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\DocumentTemplateController;
 use App\Http\Controllers\DocumentTypeController;
 use App\Http\Controllers\DuesController;
+use App\Http\Controllers\DutyBoardController;
 use App\Http\Controllers\DutyController;
 use App\Http\Controllers\DutyRosterController;
 use App\Http\Controllers\DutyStaffingController;
@@ -39,10 +40,14 @@ use App\Http\Controllers\ExpenseNoteController;
 use App\Http\Controllers\ExpenseTypeController;
 use App\Http\Controllers\FeatureController;
 use App\Http\Controllers\FinancialReportController;
+use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\GeolocationController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Legacy\LegacyBridgeController;
+use App\Http\Controllers\ListBulkController;
+use App\Http\Controllers\ListSearchController;
 use App\Http\Controllers\LoginBannerController;
+use App\Http\Controllers\MainCouranteController;
 use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\MessageComposeController;
 use App\Http\Controllers\MessageController;
@@ -59,11 +64,11 @@ use App\Http\Controllers\PlanningController;
 use App\Http\Controllers\PluginController;
 use App\Http\Controllers\PostalCodeController;
 use App\Http\Controllers\QualificationBulkController;
-use App\Http\Controllers\QuickSearchController;
 use App\Http\Controllers\ReferenceController;
 use App\Http\Controllers\ReplacementController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReposController;
+use App\Http\Controllers\SelfRegistrationController;
 use App\Http\Controllers\SetupController;
 use App\Http\Controllers\ShortcutController;
 use App\Http\Controllers\SitacController;
@@ -72,6 +77,7 @@ use App\Http\Controllers\StatisticsController;
 use App\Http\Controllers\TimesheetController;
 use App\Http\Controllers\TotpController;
 use App\Http\Controllers\TrainingResultController;
+use App\Http\Controllers\UiPreferenceController;
 use App\Http\Controllers\UnavailabilityController;
 use App\Http\Controllers\VehicleController;
 use App\Http\Controllers\VictimController;
@@ -130,10 +136,11 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/dashboard/layout', [DashboardController::class, 'saveLayout'])->name('dashboard.layout.save');
-    Route::get('/events', [EventController::class, 'index'])->name('event.index')->middleware('permission:0');
+    Route::get('/events', [EventController::class, 'index'])->name('event.index')->middleware('permission:41');
     // List exports (static segments before the {code} wildcard).
-    Route::get('/events/export/xls', [EventController::class, 'exportListXls'])->name('event.export.xls')->middleware('permission:0');
-    Route::get('/events/export/csv', [EventController::class, 'exportListCsv'])->name('event.export.csv')->middleware('permission:0');
+    Route::get('/events/export/xls', [EventController::class, 'exportListXls'])->name('event.export.xls')->middleware('permission:41');
+    Route::get('/events/export/csv', [EventController::class, 'exportListCsv'])->name('event.export.csv')->middleware('permission:41');
+    Route::get('/events/export/pdf', [EventController::class, 'exportListPdf'])->name('event.export.pdf')->middleware('permission:41');
     Route::get('/events/create', [EventController::class, 'create'])->name('event.create')->middleware('permission:15');
     Route::post('/events', [EventController::class, 'store'])->name('event.store')->middleware('permission:15');
     Route::get('/events/{code}', [EventController::class, 'show'])->name('event.show')->middleware('permission:0');
@@ -175,6 +182,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/events/{code}/consumables', [EventStatisticsController::class, 'addConsumable'])->whereNumber('code')->name('event.consumable.store')->middleware('permission:0');
     Route::patch('/events/{code}/consumables/{line}', [EventStatisticsController::class, 'updateConsumable'])->whereNumber(['code', 'line'])->name('event.consumable.update')->middleware('permission:0');
     Route::delete('/events/{code}/consumables/{line}', [EventStatisticsController::class, 'removeConsumable'])->whereNumber(['code', 'line'])->name('event.consumable.destroy')->middleware('permission:0');
+    // Opérations ▸ Main courante: the day logs (MC activities); rebuilt as one log per section and day in phase 5.
+    Route::get('/main-courante', [MainCouranteController::class, 'index'])->name('main-courante.index')->middleware(['permission:52', 'feature:main_courante']);
+    Route::get('/main-courante/history', [MainCouranteController::class, 'history'])->name('main-courante.history')->middleware(['permission:52', 'feature:main_courante']);
+    Route::post('/main-courante/entries', [MainCouranteController::class, 'store'])->name('main-courante.store')->middleware(['permission:52', 'feature:main_courante']);
+    Route::post('/main-courante/close', [MainCouranteController::class, 'close'])->name('main-courante.close')->middleware(['permission:52', 'feature:main_courante']);
+    // Self-registration (permission 39 "S'inscrire"; rules in SelfRegistrationService).
+    Route::post('/events/{code}/registration', [SelfRegistrationController::class, 'store'])->whereNumber('code')->name('event.registration.store')->middleware('permission:39');
+    Route::delete('/events/{code}/registration', [SelfRegistrationController::class, 'destroy'])->whereNumber('code')->name('event.registration.destroy')->middleware('permission:0');
     // Participant management: inscription, fonction, équipe (permission 10 = inscrire)
     Route::post('/events/{code}/participants', [EventController::class, 'participantStore'])->name('event.participant.store')->middleware('permission:10');
     Route::patch('/events/{code}/participants/{pid}', [EventController::class, 'participantUpdate'])->name('event.participant.update')->middleware('permission:10');
@@ -243,13 +258,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/events/{code}/log', [EventController::class, 'logStore'])->name('event.log.store')->middleware('permission:15');
     Route::patch('/events/{code}/log/{logId}', [EventController::class, 'logUpdate'])->name('event.log.update')->middleware('permission:15');
     Route::delete('/events/{code}/log/{logId}', [EventController::class, 'logDestroy'])->name('event.log.destroy')->middleware('permission:15');
-    // Guard views: day / week / month, all reading the same astreinte data.
+    // Guard views: Garde du jour, then the Tableau de garde tabs Journée / Semaine / Mois / Tableau du mois.
     // Route names stay stable; /duty redirects to the weekly (main) view.
     Route::redirect('/duty', '/duty/weekly');
     Route::get('/duty/today', [DutyController::class, 'today'])->name('duty.today')->middleware('permission:61');
     Route::get('/duty/weekly', [DutyController::class, 'index'])->name('duty.index')->middleware('permission:61');
-    Route::get('/duty/calendar', [DutyController::class, 'calendar'])->name('duty.calendar')->middleware('permission:61');
-    Route::get('/duty/calendar/events', [DutyController::class, 'calendarEvents'])->name('duty.calendar.events')->middleware('permission:61');
+    Route::get('/duty/day', [DutyController::class, 'day'])->name('duty.day')->middleware('permission:61');
+    // Magnetic boards: one magnet moved, saved at once (rights checked per place)
+    Route::post('/duty/board/move', [DutyBoardController::class, 'move'])->name('duty.board.move')->middleware('permission:61');
     Route::get('/duty/monthly/create', [OnCallController::class, 'create'])->name('duty.on-call.create')->middleware('permission:26');
     Route::post('/duty/monthly', [OnCallController::class, 'store'])->name('duty.on-call.store')->middleware('permission:26');
     Route::get('/duty/monthly/{id}/edit', [OnCallController::class, 'edit'])->whereNumber('id')->name('duty.on-call.edit')->middleware('permission:26');
@@ -259,6 +275,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/duty/monthly/print', [DutyController::class, 'printOnCall'])->name('duty.on-call.print')->middleware('permission:52');
     Route::get('/duty/monthly/export/xls', [DutyController::class, 'exportOnCallXls'])->name('duty.on-call.export.xls')->middleware('permission:52');
     Route::get('/duty/monthly/export/csv', [DutyController::class, 'exportOnCallCsv'])->name('duty.on-call.export.csv')->middleware('permission:52');
+    Route::get('/duty/monthly/export/pdf', [DutyController::class, 'exportOnCallPdf'])->name('duty.on-call.export.pdf')->middleware('permission:52');
     // Tableau de garde (replaces tableau_garde.php / _create / _status)
     Route::get('/duty/staffing/{code}', [DutyStaffingController::class, 'edit'])->whereNumber('code')->name('duty.staffing')->middleware('permission:0');
     Route::post('/duty/staffing/{code}', [DutyStaffingController::class, 'update'])->whereNumber('code')->name('duty.staffing.update')->middleware('permission:0');
@@ -275,20 +292,22 @@ Route::middleware('auth')->group(function () {
     Route::get('/unavailability', [UnavailabilityController::class, 'index'])->name('unavailability.index')->middleware(['permission:11', 'feature:disponibilites']);
     Route::get('/unavailability/export/xls', [UnavailabilityController::class, 'exportXls'])->name('unavailability.export.xls')->middleware(['permission:11', 'feature:disponibilites']);
     Route::get('/unavailability/export/csv', [UnavailabilityController::class, 'exportCsv'])->name('unavailability.export.csv')->middleware(['permission:11', 'feature:disponibilites']);
+    Route::get('/unavailability/export/pdf', [UnavailabilityController::class, 'exportPdf'])->name('unavailability.export.pdf')->middleware(['permission:11', 'feature:disponibilites']);
     Route::get('/unavailability/create', [UnavailabilityController::class, 'create'])->name('unavailability.create')->middleware(['permission:11', 'feature:disponibilites']);
     Route::post('/unavailability', [UnavailabilityController::class, 'store'])->name('unavailability.store')->middleware(['permission:11', 'feature:disponibilites']);
     Route::post('/unavailability/{code}/decide', [UnavailabilityController::class, 'decide'])->name('unavailability.decide')->middleware(['permission:12', 'feature:disponibilites'])->whereNumber('code');
     Route::post('/unavailability/{code}/cancel', [UnavailabilityController::class, 'cancel'])->name('unavailability.cancel')->middleware(['permission:11', 'feature:disponibilites'])->whereNumber('code');
     // Repos (régime de travail mixte): monthly Jour/Nuit half-day rest grid.
-    Route::get('/rest', [ReposController::class, 'index'])->name('repos.index')->middleware(['permission:0', 'feature:disponibilites']);
+    Route::get('/rest', [ReposController::class, 'index'])->name('repos.index')->middleware(['permission:11', 'feature:disponibilites']);
     Route::post('/rest', [ReposController::class, 'save'])->name('repos.save')->middleware(['permission:0', 'feature:disponibilites']);
     Route::get('/replacements/create', [ReplacementController::class, 'create'])->name('replacement.create')->middleware(['permission:41', 'feature:remplacements']);
     Route::post('/replacements', [ReplacementController::class, 'store'])->name('replacement.store')->middleware(['permission:41', 'feature:remplacements']);
     Route::get('/replacements/{id}', [ReplacementController::class, 'show'])->whereNumber('id')->name('replacement.show')->middleware(['permission:0', 'feature:remplacements']);
     Route::post('/replacements/{id}/{action}', [ReplacementController::class, 'act'])->whereNumber('id')->whereIn('action', ['update', 'accept', 'refuse', 'approve', 'reject', 'delete'])->name('replacement.act')->middleware(['permission:0', 'feature:remplacements']);
-    Route::get('/replacements', [ReplacementController::class, 'index'])->name('replacement.index')->middleware(['permission:0', 'feature:remplacements']);
+    Route::get('/replacements', [ReplacementController::class, 'index'])->name('replacement.index')->middleware(['permission:41', 'feature:remplacements']);
     Route::get('/replacements/export/xls', [ReplacementController::class, 'exportXls'])->name('replacement.export.xls')->middleware(['permission:0', 'feature:remplacements']);
     Route::get('/replacements/export/csv', [ReplacementController::class, 'exportCsv'])->name('replacement.export.csv')->middleware(['permission:0', 'feature:remplacements']);
+    Route::get('/replacements/export/pdf', [ReplacementController::class, 'exportPdf'])->name('replacement.export.pdf')->middleware(['permission:0', 'feature:remplacements']);
     Route::get('/availability', [AvailabilityController::class, 'index'])->name('availability.index')->middleware(['permission:38', 'feature:disponibilites']);
     Route::post('/availability/toggle', [AvailabilityController::class, 'toggle'])->name('availability.toggle')->middleware(['permission:38', 'feature:disponibilites']);
     Route::get('/availability/print', [AvailabilityController::class, 'print'])->name('availability.print')->middleware(['permission:38', 'feature:disponibilites']);
@@ -517,8 +536,11 @@ Route::middleware('auth')->group(function () {
     Route::delete('/admin/references/competence-hierarchy/{code}', [ReferenceController::class, 'competenceHierarchyDestroy'])->name('admin.references.competence-hierarchy.destroy')->middleware('permission:18');
     Route::middleware('feature:cotisations')->group(function () {
         Route::get('/dues', [DuesController::class, 'index'])->name('dues.index')->middleware('permission:53');
-        Route::post('/dues', [DuesController::class, 'batchSave'])->name('dues.save')->middleware('permission:53');
+        Route::post('/dues/rows', [DuesController::class, 'saveRows'])->name('dues.rows')->middleware('permission:53');
+        Route::post('/dues/debits', [DuesController::class, 'recordDebits'])->name('dues.debits')->middleware('permission:53');
         Route::get('/dues/export', [DuesController::class, 'export'])->name('dues.export')->middleware('permission:53');
+        Route::get('/dues/export/csv', [DuesController::class, 'exportCsv'])->name('dues.export.csv')->middleware('permission:53');
+        Route::get('/dues/export/pdf', [DuesController::class, 'exportPdf'])->name('dues.export.pdf')->middleware('permission:53');
         Route::get('/dues/sepa', [DuesController::class, 'sepa'])->name('dues.sepa')->middleware('permission:53');
         Route::post('/dues/sepa/{kind}', [DuesController::class, 'sepaDownload'])->name('dues.sepa.download')
             ->whereIn('kind', ['debit', 'transfer'])->middleware('permission:53');
@@ -535,6 +557,7 @@ Route::middleware('auth')->group(function () {
         // List exports (static segments before the {vehicle} wildcard).
         Route::get('/vehicles/export/xls', [VehicleController::class, 'exportXls'])->name('vehicle.export.xls')->middleware('permission:42');
         Route::get('/vehicles/export/csv', [VehicleController::class, 'exportCsv'])->name('vehicle.export.csv')->middleware('permission:42');
+        Route::get('/vehicles/export/pdf', [VehicleController::class, 'exportPdf'])->name('vehicle.export.pdf')->middleware('permission:42');
         Route::get('/vehicles/create', [VehicleController::class, 'create'])->name('vehicle.create')->middleware('permission:17');
         Route::post('/vehicles', [VehicleController::class, 'store'])->name('vehicle.store')->middleware('permission:17');
         Route::get('/vehicles/{vehicule}', [VehicleController::class, 'show'])->name('vehicle.show')->middleware('permission:42');
@@ -547,6 +570,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/equipment', [EquipmentController::class, 'index'])->name('equipment.index')->middleware(['permission:42', 'feature:materiel']);
     Route::get('/equipment/export/xls', [EquipmentController::class, 'exportXls'])->name('equipment.export.xls')->middleware(['permission:42', 'feature:materiel']);
     Route::get('/equipment/export/csv', [EquipmentController::class, 'exportCsv'])->name('equipment.export.csv')->middleware(['permission:42', 'feature:materiel']);
+    Route::get('/equipment/export/pdf', [EquipmentController::class, 'exportPdf'])->name('equipment.export.pdf')->middleware(['permission:42', 'feature:materiel']);
     Route::get('/equipment/create', [EquipmentController::class, 'create'])->name('equipment.create')->middleware(['permission:70', 'feature:materiel']);
     Route::post('/equipment', [EquipmentController::class, 'store'])->name('equipment.store')->middleware(['permission:70', 'feature:materiel']);
     Route::get('/equipment/{id}', [EquipmentController::class, 'edit'])->whereNumber('id')->name('equipment.edit')->middleware(['permission:42', 'feature:materiel']);
@@ -556,6 +580,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/consumables', [ConsumableController::class, 'index'])->name('consumable.index')->middleware(['permission:42', 'feature:consommables']);
     Route::get('/consumables/export/xls', [ConsumableController::class, 'exportXls'])->name('consumable.export.xls')->middleware(['permission:42', 'feature:consommables']);
     Route::get('/consumables/export/csv', [ConsumableController::class, 'exportCsv'])->name('consumable.export.csv')->middleware(['permission:42', 'feature:consommables']);
+    Route::get('/consumables/export/pdf', [ConsumableController::class, 'exportPdf'])->name('consumable.export.pdf')->middleware(['permission:42', 'feature:consommables']);
     Route::get('/consumables/create', [ConsumableController::class, 'create'])->name('consumable.create')->middleware(['permission:71', 'feature:consommables']);
     Route::post('/consumables', [ConsumableController::class, 'store'])->name('consumable.store')->middleware(['permission:71', 'feature:consommables']);
     Route::get('/consumables/{id}', [ConsumableController::class, 'edit'])->whereNumber('id')->name('consumable.edit')->middleware(['permission:42', 'feature:consommables']);
@@ -563,6 +588,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/consumables/{id}', [ConsumableController::class, 'destroy'])->whereNumber('id')->name('consumable.destroy')->middleware(['permission:71', 'feature:consommables']);
     Route::get('/documents', [DocumentController::class, 'index'])->name('document.index')->middleware('permission:44');
     Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('document.download')->middleware('permission:44');
+    Route::post('/documents/{document}/move', [DocumentController::class, 'move'])->name('document.move')->middleware('permission:44');
     Route::get('/documents/export/{format}', [DocumentController::class, 'export'])->name('document.export')->middleware('permission:44');
     // Per-object ACL ("Partager"): entry needs library access (44); the SHARE
     // right (or permission 47) is enforced in the controller.
@@ -579,22 +605,24 @@ Route::middleware('auth')->group(function () {
     // the controller, so an ACL grant can authorise a non-manager.
     Route::post('/documents/folders', [DocumentController::class, 'folderStore'])->name('document.folder.store')->middleware('permission:44');
     Route::patch('/documents/folders/{folder}', [DocumentController::class, 'folderUpdate'])->name('document.folder.update')->middleware('permission:44');
+    Route::post('/documents/folders/{folder}/move', [DocumentController::class, 'folderMove'])->name('document.folder.move')->middleware('permission:44');
     Route::delete('/documents/folders/{folder}', [DocumentController::class, 'folderDestroy'])->name('document.folder.destroy')->middleware('permission:44');
     // Document upload / edit / delete (replaces upd_document.php / save_documents.php).
     Route::post('/documents', [DocumentController::class, 'store'])->name('document.store')->middleware('permission:44');
     Route::patch('/documents/{document}', [DocumentController::class, 'update'])->name('document.update')->middleware('permission:44');
     Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('document.destroy')->middleware('permission:44');
     // Chat (#121): one room, permission 51; deleting a message needs 14.
-    Route::get('/chat', [ChatController::class, 'index'])->name('chat.index')->middleware('permission:51');
-    Route::get('/chat/messages', [ChatController::class, 'messages'])->name('chat.messages')->middleware(['permission:51', 'throttle:60,1']);
-    Route::post('/chat/messages', [ChatController::class, 'store'])->name('chat.store')->middleware(['permission:51', 'throttle:30,1']);
-    Route::delete('/chat/messages/{id}', [ChatController::class, 'destroy'])->whereNumber('id')->name('chat.destroy')->middleware('permission:51');
+    Route::get('/chat', [ChatController::class, 'index'])->name('chat.index')->middleware(['permission:51', 'feature:chat']);
+    Route::get('/chat/messages', [ChatController::class, 'messages'])->name('chat.messages')->middleware(['permission:51', 'feature:chat', 'throttle:60,1']);
+    Route::post('/chat/messages', [ChatController::class, 'store'])->name('chat.store')->middleware(['permission:51', 'feature:chat', 'throttle:30,1']);
+    Route::delete('/chat/messages/{id}', [ChatController::class, 'destroy'])->whereNumber('id')->name('chat.destroy')->middleware(['permission:51', 'feature:chat']);
     // Files attached to members, vehicles, equipment, activities (#125): rights checked in AttachmentService.
     Route::post('/attachments/{kind}/{id}', [AttachmentController::class, 'store'])->whereIn('kind', ['personnel', 'vehicule', 'materiel', 'evenement', 'victime'])->whereNumber('id')->name('attachment.store')->middleware('permission:0');
     Route::get('/attachments/{doc}', [AttachmentController::class, 'download'])->whereNumber('doc')->name('attachment.download')->middleware('permission:0');
     Route::patch('/attachments/{doc}', [AttachmentController::class, 'update'])->whereNumber('doc')->name('attachment.update')->middleware('permission:0');
     Route::delete('/attachments/{doc}', [AttachmentController::class, 'destroy'])->whereNumber('doc')->name('attachment.destroy')->middleware('permission:0');
     Route::get('/messages', [MessageController::class, 'index'])->name('message.index')->middleware('permission:44');
+    Route::get('/news', [MessageController::class, 'news'])->name('news.index')->middleware('permission:44');
     // Writing: permission 16 (news) or 8 (instructions) in the section, checked in the controller (#124).
     Route::get('/messages/create', [MessageController::class, 'create'])->name('message.create')->middleware('permission:0');
     Route::post('/messages', [MessageController::class, 'store'])->name('message.store')->middleware('permission:0');
@@ -621,7 +649,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/photo/{photo}', [PhotoController::class, 'photoUpdate'])->name('photo.update')->middleware('permission:47');
     Route::delete('/photo/{photo}', [PhotoController::class, 'photoDestroy'])->name('photo.destroy')->middleware('permission:47');
     Route::get('/organization', fn () => redirect()->route('organization.org-chart'))->name('organization.index');
-    Route::get('/organization/org-chart', [OrganizationController::class, 'index'])->name('organization.org-chart')->middleware('permission:52');
+    Route::get('/organization/org-chart', [OrganizationController::class, 'index'])->name('organization.org-chart')->middleware(['permission:52', 'feature:multi_site']);
     // Sections: native list + CRUD (replaces departement.php)
     Route::get('/organization/sections', [OrganizationController::class, 'sections'])->name('organization.sections')->middleware('permission:52');
     Route::get('/organization/sections/create', [OrganizationController::class, 'createSection'])->name('organization.sections.create')->middleware('permission:52');
@@ -647,6 +675,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/events/{code}/attestations', [AttestationController::class, 'event'])->name('attestation.event')->middleware('permission:0');
     Route::get('/attestations/training/{record}', [AttestationController::class, 'record'])->whereNumber('record')->name('attestation.record')->middleware('permission:0');
     Route::get('/personnel/{personnel}/attestations/fiscal', [AttestationController::class, 'fiscal'])->whereNumber('personnel')->name('attestation.fiscal')->middleware('permission:0');
+    Route::get('/personnel/{personnel}/attestations/membership', [AttestationController::class, 'membership'])->whereNumber('personnel')->name('attestation.membership')->middleware('permission:0');
+    Route::get('/personnel/{personnel}/welcome-letter', [AttestationController::class, 'welcomeLetter'])->whereNumber('personnel')->name('attestation.welcome-letter')->middleware('permission:0');
+    Route::get('/personnel/{personnel}/dues/{payment}/invoice', [AttestationController::class, 'duesInvoice'])->whereNumber(['personnel', 'payment'])->name('attestation.dues-invoice')->middleware('permission:0');
     Route::delete('/organization/sections/{section}/badge', [OrganizationController::class, 'resetBadge'])->name('organization.sections.badge.reset')->middleware('permission:52');
     Route::patch('/organization/sections/{section}/rib', [OrganizationController::class, 'updateRib'])->name('organization.sections.rib')->middleware('permission:52');
     Route::get('/organization/sections/{section}/rib/download', [OrganizationController::class, 'downloadRib'])->name('organization.sections.rib.download')->middleware('permission:52');
@@ -686,6 +717,8 @@ Route::middleware('auth')->group(function () {
         ->name('personnel.export.xls')->middleware('permission:0');
     Route::get('personnel/export/csv', [PersonnelController::class, 'exportCsv'])
         ->name('personnel.export.csv')->middleware('permission:0');
+    Route::get('personnel/export/pdf', [PersonnelController::class, 'exportPdf'])
+        ->name('personnel.export.pdf')->middleware('permission:0');
     Route::post('personnel/export/emails', [PersonnelController::class, 'exportEmailList'])
         ->name('personnel.export.emails')->middleware('permission:0');
     Route::post('personnel/export/contacts', [PersonnelController::class, 'exportContactsCsv'])
@@ -696,6 +729,8 @@ Route::middleware('auth')->group(function () {
         ->name('personnel.create')->middleware('permission:1');
     Route::post('personnel', [PersonnelController::class, 'store'])
         ->name('personnel.store')->middleware('permission:1');
+    // Before the resource: /personnel/{personnel} would catch it.
+    Route::get('/personnel/photos', [PersonnelController::class, 'trombinoscope'])->name('personnel.photo-directory')->middleware('permission:0');
     Route::resource('personnel', PersonnelController::class)
         ->only(['index', 'show', 'edit', 'update'])
         ->middleware('permission:0');
@@ -760,17 +795,22 @@ Route::middleware('auth')->group(function () {
     Route::get('/postal-codes', PostalCodeController::class)->name('postal-codes')->middleware(['permission:0', 'throttle:120,1']);
     Route::get('/geolocation', [GeolocationController::class, 'index'])
         ->name('geolocation.index')->middleware(['permission:0', 'feature:geolocalize_enabled']);
+    Route::get('/geolocation/activities', [GeolocationController::class, 'activities'])
+        ->name('geolocation.activities')->middleware(['permission:41', 'feature:geolocalize_enabled']);
+    Route::get('/geolocation/members', [GeolocationController::class, 'members'])
+        ->name('geolocation.members')->middleware(['permission:76', 'feature:geolocalize_enabled']);
     Route::post('personnel/{personnel}/gps', [GeolocationController::class, 'updateGps'])
         ->name('personnel.gps.update')->middleware('permission:0');
-    Route::get('/personnel/photos', [PersonnelController::class, 'trombinoscope'])->name('personnel.photo-directory')->middleware('permission:0');
     Route::get('/qualifications', [PersonnelController::class, 'qualifications'])->name('personnel.qualifications')->middleware(['permission:56', 'feature:competences']);
     Route::get('/qualifications/bulk', [QualificationBulkController::class, 'edit'])->name('personnel.qualifications.bulk')->middleware(['permission:56', 'feature:competences']);
     Route::post('/qualifications/bulk', [QualificationBulkController::class, 'update'])->name('personnel.qualifications.bulk.update')->middleware(['permission:56', 'feature:competences']);
     Route::get('/qualifications/export/xls', [PersonnelController::class, 'exportQualificationsXls'])->name('personnel.qualifications.export.xls')->middleware(['permission:56', 'feature:competences']);
     Route::get('/qualifications/export/csv', [PersonnelController::class, 'exportQualificationsCsv'])->name('personnel.qualifications.export.csv')->middleware(['permission:56', 'feature:competences']);
+    Route::get('/qualifications/export/pdf', [PersonnelController::class, 'exportQualificationsPdf'])->name('personnel.qualifications.export.pdf')->middleware(['permission:56', 'feature:competences']);
     Route::get('/companies', [CompanyController::class, 'index'])->name('company.index')->middleware(['permission:29', 'feature:client']);
     Route::get('/companies/export/xls', [CompanyController::class, 'exportXls'])->name('company.export.xls')->middleware(['permission:29', 'feature:client']);
     Route::get('/companies/export/csv', [CompanyController::class, 'exportCsv'])->name('company.export.csv')->middleware(['permission:29', 'feature:client']);
+    Route::get('/companies/export/pdf', [CompanyController::class, 'exportPdf'])->name('company.export.pdf')->middleware(['permission:29', 'feature:client']);
     Route::get('/companies/create', [CompanyController::class, 'create'])->name('company.create')->middleware(['permission:29', 'feature:client']);
     Route::post('/companies', [CompanyController::class, 'store'])->name('company.store')->middleware(['permission:29', 'feature:client']);
     Route::get('/companies/{id}', [CompanyController::class, 'edit'])->whereNumber('id')->name('company.edit')->middleware(['permission:0', 'feature:client']);
@@ -796,8 +836,9 @@ Route::middleware('auth')->group(function () {
     // Statistiques ▸ Reporting (#38): report builder, replaces export.php
     // Reporting opens on the first tab the user may use (Rapports 27, Facturation 29).
     Route::get('/statistics/reports', [ReportController::class, 'index'])->name('reports.index')->middleware('permission:0');
+    Route::get('/statistics/reports/bulletin', [ReportController::class, 'bulletin'])->name('reports.bulletin')->middleware('permission:44');
     Route::middleware('permission:27')->prefix('/statistics/reports')->name('reports.')->controller(ReportController::class)->group(function (): void {
-        Route::get('/export/{format}', 'export')->whereIn('format', ['xls', 'csv'])->name('export');
+        Route::get('/export/{format}', 'export')->whereIn('format', ['xls', 'csv', 'pdf'])->name('export');
         Route::post('/', 'store')->name('store');
         Route::delete('/{id}', 'destroy')->whereNumber('id')->name('destroy');
     });
@@ -812,8 +853,19 @@ Route::middleware('auth')->group(function () {
     Route::delete('/billable-elements/{billableElement}', [BillableElementController::class, 'destroy'])->name('billable-element.destroy')->middleware(['permission:29', 'feature:client']);
     Route::get('/legacy', fn () => redirect()->route('dashboard'))->name('dashboard.legacy');
     Route::view('/about', 'about.index')->name('about');
-    Route::get('/quick-search', QuickSearchController::class)->name('quick-search')->middleware(['permission:40', 'throttle:120,1']);
     Route::post('/shortcuts/toggle', [ShortcutController::class, 'toggle'])->name('shortcuts.toggle');
+    // List search choices (UI plan D2): columns and saved searches, any member, own data only.
+    Route::middleware(['permission:0', 'throttle:60,1'])->prefix('/lists/{list}')->name('list-search.')->group(function (): void {
+        Route::post('/columns', [ListSearchController::class, 'columns'])->name('columns');
+        Route::post('/searches', [ListSearchController::class, 'store'])->name('store');
+        Route::get('/searches/{id}', [ListSearchController::class, 'apply'])->whereNumber('id')->name('apply');
+        Route::post('/searches/{id}/default', [ListSearchController::class, 'star'])->whereNumber('id')->name('star');
+        Route::delete('/searches/{id}', [ListSearchController::class, 'destroy'])->whereNumber('id')->name('destroy');
+        // Mass « Modifier » / « Supprimer » (D2.10): the list's own permission is checked inside.
+        Route::post('/bulk', ListBulkController::class)->name('bulk');
+    });
+    Route::get('/dev/gallery', [GalleryController::class, 'index'])->name('dev.gallery')->middleware('permission:0');
+    Route::post('/preferences/ui', [UiPreferenceController::class, 'update'])->name('preferences.ui')->middleware(['permission:0', 'throttle:60,1']);
 
     // Account: combined authentication page (password + 2FA)
     Route::get('/account/authentification', [AccountController::class, 'showAuth'])->name('account.auth');

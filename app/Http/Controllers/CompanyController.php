@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Services\CompanyService;
+use App\Services\ListSearch\Lists\CompanyList;
 use App\Services\TableExportService;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -14,6 +16,8 @@ use stdClass;
 
 class CompanyController extends Controller
 {
+    use UsesListSearch;
+
     public function __construct(private readonly CompanyService $companies) {}
 
     // ── Add / edit / delete (#120, legacy ins_company.php / upd_company.php) ──
@@ -114,88 +118,85 @@ class CompanyController extends Controller
         ], ['C_NAME.required' => __('company.name_required')]);
     }
 
-    public function index(Request $request): View
+    public function index(Request $request, CompanyList $list): View
     {
-        $search = trim((string) $request->string('q'));
-        $type = (string) $request->string('type', 'ALL');
+        $items = $this->buildFilteredQuery($request, $list)->paginate($this->perPage($request))->withQueryString();
 
-        $items = $this->buildFilteredQuery($request)->paginate(50)->withQueryString();
-
-        $types = DB::table('type_company')->orderBy('TC_LIBELLE')->get(['TC_CODE', 'TC_LIBELLE']);
-
-        return view('company.index', compact('items', 'search', 'type', 'types')
-            + ['columns' => $this->companyColumns()]);
+        return view('company.index', [
+            'items' => $items,
+            'searchList' => $list,
+            'perPage' => $this->perPage($request),
+            'columns' => $this->shownColumns($list, $this->companyColumns()),
+        ]);
     }
 
     /**
-     * Section-scoped, searched/typed company query shared by the list and the
-     * exports. Pagination is applied by the caller.
+     * Section-scoped company query with the list search (D2.4i), shared by
+     * the list and the exports.
      */
-    private function buildFilteredQuery(Request $request): Builder
+    private function buildFilteredQuery(Request $request, CompanyList $list): Builder
     {
-        $sectionId = (int) auth()->user()->P_SECTION;
-        $search = trim((string) $request->string('q'));
-        $type = (string) $request->string('type', 'ALL');
-
         $query = DB::table('company as c')
             ->leftJoin('type_company as tc', 'c.TC_CODE', '=', 'tc.TC_CODE')
-            ->where('c.S_ID', $sectionId)
+            ->where('c.S_ID', (int) auth()->user()->P_SECTION)
             ->select(
-                'c.C_ID', 'c.C_NAME', 'c.C_EMAIL', 'c.C_PHONE',
+                'c.C_ID', 'c.C_NAME', 'c.C_EMAIL', 'c.C_PHONE', 'c.C_CONTACT_NAME',
                 'c.C_CITY', 'c.C_ZIP_CODE', 'c.TC_CODE',
                 'tc.TC_LIBELLE'
-            )
-            ->orderBy('c.C_NAME');
+            );
 
-        if ($search !== '') {
-            $query->where(function ($q) use ($search): void {
-                $q->where('c.C_NAME', 'like', "%{$search}%")
-                    ->orWhere('c.C_CONTACT_NAME', 'like', "%{$search}%")
-                    ->orWhere('c.C_EMAIL', 'like', "%{$search}%");
-            });
-        }
-
-        if ($type !== 'ALL') {
-            $query->where('c.TC_CODE', $type);
-        }
-
-        return $query;
+        return $this->listSearch($query, $list, $request, fn ($q) => $q->orderBy('c.C_NAME'));
     }
 
-    public function exportXls(Request $request)
+    public function exportXls(Request $request, CompanyList $list)
     {
-        return $this->export($request, 'xlsx');
+        return $this->export($request, $list, 'xlsx');
     }
 
-    public function exportCsv(Request $request)
+    public function exportCsv(Request $request, CompanyList $list)
     {
-        return $this->export($request, 'csv');
+        return $this->export($request, $list, 'csv');
     }
 
-    private function export(Request $request, string $format)
+    public function exportPdf(Request $request, CompanyList $list)
+    {
+        return $this->export($request, $list, 'pdf');
+    }
+
+    private function export(Request $request, CompanyList $list, string $format)
     {
         $service = new TableExportService;
-        // 'nom' is alwaysVisible, so resolveColumns skips it: prepend it.
-        $columns = $service->resolveColumns($this->companyColumns(), $request, [
-            ['Nom', fn ($c) => $c->C_NAME ?? ''],
-        ]);
-
-        $items = $this->buildFilteredQuery($request)->get();
+        $columns = $this->exportColumns($list, $this->companyColumns());
+        $items = $this->buildFilteredQuery($request, $list)->get();
         $filename = 'Clients_'.date('Ymd');
 
-        return $format === 'csv'
-            ? $service->toCsv($columns, $items, $filename)
-            : $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Clients', 'freezeHeader' => true]);
+        return match ($format) {
+            'csv' => $service->toCsv($columns, $items, $filename),
+            'pdf' => $service->toPdf($columns, $items, $filename, 'Clients'),
+            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Clients', 'freezeHeader' => true]),
+        };
     }
 
     private function companyColumns(): array
     {
+        $empty = __('common.empty_value');
+        $text = fn (string $key, string $prop, bool $mobile = false) => [
+            'key' => $key, 'sortField' => $key, 'label' => __('company.col_'.['nom' => 'name', 'contact' => 'contact', 'cp' => 'zip'][$key]), 'type' => 'text', 'mobile' => $mobile,
+            'value' => fn ($c) => ($c->{$prop} ?? '') !== '' ? $c->{$prop} : $empty, 'exportValue' => fn ($c) => $c->{$prop} ?? '',
+        ];
+
         return [
-            ['key' => 'nom', 'label' => 'Nom', 'type' => 'text', 'value' => fn ($c) => $c->C_NAME, 'alwaysVisible' => true, 'sortField' => 'C_NAME', 'mobile' => true],
-            ['key' => 'type', 'label' => 'Type', 'type' => 'text', 'value' => fn ($c) => $c->TC_LIBELLE ?? $c->TC_CODE ?? __('common.empty_value'), 'mobile' => false, 'exportable' => true, 'exportValue' => fn ($c) => $c->TC_LIBELLE ?? $c->TC_CODE ?? ''],
-            ['key' => 'ville', 'label' => 'Ville', 'type' => 'text', 'value' => fn ($c) => $c->C_CITY ? $c->C_CITY.($c->C_ZIP_CODE ? ' ('.$c->C_ZIP_CODE.')' : '') : __('common.empty_value'), 'mobile' => false, 'exportable' => true, 'exportValue' => fn ($c) => $c->C_CITY ?? ''],
-            ['key' => 'telephone', 'label' => 'Téléphone', 'type' => 'html', 'value' => fn ($c) => $c->C_PHONE ? '<a href="tel:'.e($c->C_PHONE).'" class="text-decoration-none">'.e($c->C_PHONE).'</a>' : __('common.empty_value'), 'mobile' => false, 'exportable' => true, 'exportValue' => fn ($c) => $c->C_PHONE ?? ''],
-            ['key' => 'email', 'label' => 'E-mail', 'type' => 'html', 'value' => fn ($c) => $c->C_EMAIL ? '<a href="mailto:'.e($c->C_EMAIL).'" class="text-decoration-none">'.e($c->C_EMAIL).'</a>' : __('common.empty_value'), 'mobile' => false, 'exportable' => true, 'exportValue' => fn ($c) => $c->C_EMAIL ?? ''],
+            $text('nom', 'C_NAME', true),
+            ['key' => 'type', 'sortField' => 'type', 'label' => __('company.col_type'), 'type' => 'text', 'mobile' => false,
+                'value' => fn ($c) => $c->TC_LIBELLE ?? $c->TC_CODE ?? $empty, 'exportValue' => fn ($c) => $c->TC_LIBELLE ?? $c->TC_CODE ?? ''],
+            $text('contact', 'C_CONTACT_NAME'),
+            ['key' => 'ville', 'sortField' => 'ville', 'label' => __('company.col_city'), 'type' => 'text', 'mobile' => false,
+                'value' => fn ($c) => $c->C_CITY ? $c->C_CITY.($c->C_ZIP_CODE ? ' ('.$c->C_ZIP_CODE.')' : '') : $empty, 'exportValue' => fn ($c) => $c->C_CITY ?? ''],
+            $text('cp', 'C_ZIP_CODE'),
+            ['key' => 'telephone', 'sortField' => 'telephone', 'label' => __('company.col_phone'), 'type' => 'html', 'mobile' => false,
+                'value' => fn ($c) => $c->C_PHONE ? '<a href="tel:'.e($c->C_PHONE).'" class="text-decoration-none">'.e($c->C_PHONE).'</a>' : $empty, 'exportValue' => fn ($c) => $c->C_PHONE ?? ''],
+            ['key' => 'email', 'sortField' => 'email', 'label' => __('company.col_email'), 'type' => 'html', 'mobile' => false,
+                'value' => fn ($c) => $c->C_EMAIL ? '<a href="mailto:'.e($c->C_EMAIL).'" class="text-decoration-none">'.e($c->C_EMAIL).'</a>' : $empty, 'exportValue' => fn ($c) => $c->C_EMAIL ?? ''],
         ];
     }
 }

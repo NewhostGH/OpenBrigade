@@ -39,7 +39,7 @@
             </form>
         </div>
         <div class="col-xl-4">
-            @include('convention._tags')
+            @include('convention._tags', ['tags' => $tags])
         </div>
     </div>
 </div>

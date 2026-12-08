@@ -3,6 +3,7 @@
 use App\Exceptions\UploadRejectedException;
 use App\Http\Middleware\ApplyFavoriteSection;
 use App\Http\Middleware\AuditRequests;
+use App\Http\Middleware\EmbedMode;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\MaintenanceMode;
 use App\Http\Middleware\RequireApiToken;
@@ -55,6 +56,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('web', RequireSetup::class);
         $middleware->appendToGroup('web', ApplyFavoriteSection::class);
         $middleware->appendToGroup('web', TrackSession::class);
+
+        // ?embed=1: page shown in a window, kept across redirects (UI plan §4)
+        $middleware->prependToGroup('web', EmbedMode::class);
 
         // Security headers on every web response
         $middleware->prependToGroup('web', SecurityHeaders::class);

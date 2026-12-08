@@ -17,6 +17,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\ContextStore;
 use App\Services\PreferenceService;
 use App\Services\SectionScopeService;
 use Closure;
@@ -35,6 +36,7 @@ class ApplyFavoriteSection
     public function __construct(
         private readonly PreferenceService $prefs,
         private readonly SectionScopeService $scope,
+        private readonly ContextStore $context,
     ) {}
 
     public function handle(Request $request, Closure $next): Response
@@ -46,10 +48,10 @@ class ApplyFavoriteSection
             $favorite = $this->prefs->favoriteSection((int) $user->P_ID);
 
             if ($favorite !== null
-                && ! $request->session()->has('hab.section')
+                && ! $this->context->has(ContextStore::SECTION)
                 && $favorite !== (int) $user->P_SECTION
                 && $this->scope->canChoose($favorite)) {
-                $request->session()->put('hab.section', $favorite);
+                $this->context->put(ContextStore::SECTION, $favorite);
             }
         }
 

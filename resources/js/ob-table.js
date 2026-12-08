@@ -5,7 +5,7 @@
  * Configuration is read from data-* attributes: zero inline scripts in Blade.
  *
  * The col-toggle checkboxes, card-toggle button, and export links can live
- * anywhere on the page (e.g. inside ob-toolbar). They are located globally
+ * anywhere on the page. They are located globally
  * via data-for-table="tableId".
  *
  * Container attributes

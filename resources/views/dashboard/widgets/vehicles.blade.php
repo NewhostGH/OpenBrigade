@@ -1,8 +1,8 @@
 @if (!empty($vehicles['items']))
     <x-ob-card :title="__('dashboard.vehicles.title')" icon="truck">
         <x-slot:actions>
-            <a class="ob-widget-card-link" href="{{ route('vehicle.index') }}">
-                <i class="fas fa-external-link-alt"></i>
+            <a class="ob-widget-card-link" href="{{ route('vehicle.index') }}" aria-label="{{ __('dashboard.open_page') }}">
+                <i class="fas fa-external-link-alt" aria-hidden="true"></i>
             </a>
         </x-slot:actions>
         @foreach ($vehicles['items'] as $item)
@@ -14,7 +14,7 @@
                     @endif
                 </div>
                 <span class="ob-dash-alert-badge ob-dash-badge-{{ $item['level'] }}">{{ $item['count'] }}</span>
-                <i class="fas fa-chevron-right" style="font-size:10px;color:var(--text-muted-soft)"></i>
+                <i class="fas fa-chevron-right" style="font-size:10px;color:var(--ob-muted)"></i>
             </a>
         @endforeach
     </x-ob-card>

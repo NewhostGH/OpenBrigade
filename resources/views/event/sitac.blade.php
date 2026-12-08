@@ -28,7 +28,7 @@
             </div>
         @endif
         <p class="text-muted mb-1" style="font-size:var(--font-size-xs);" data-hint>{{ $canEdit ? __('sitac.help_edit') : __('sitac.help_view') }}</p>
-        <div id="sitacMap" style="height:70vh;border-radius:var(--radius-md);" aria-label="{{ __('sitac.title') }}"></div>
+        <div id="sitacMap" style="height:70vh;border-radius:var(--ob-radius-sm);" aria-label="{{ __('sitac.title') }}"></div>
     </div>
     <div class="col-lg-3" style="font-size:var(--font-size-sm);">
         <x-ob-card :title="__('sitac.teams')" icon="users" body-class="p-2"><ul class="list-unstyled mb-0" data-list="teams"></ul></x-ob-card>

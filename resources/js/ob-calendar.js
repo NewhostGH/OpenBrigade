@@ -49,6 +49,10 @@ function mount(el) {
         displayEventEnd: true,
         eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
         events: { url: eventsUrl },
+        // Day cells: FullCalendar names them by the date link only (axe label-content-name-mismatch).
+        dayCellDidMount(info) {
+            info.el.removeAttribute('aria-labelledby');
+        },
         eventClick(info) {
             if (info.event.url) {
                 info.jsEvent.preventDefault();
@@ -68,6 +72,10 @@ function mount(el) {
     });
 
     calendar.render();
+    // FullCalendar's arrow icons are role="img" without a name; the buttons carry it.
+    const hideIcons = () => el.querySelectorAll('.fc-icon:not([aria-hidden])').forEach((i) => i.setAttribute('aria-hidden', 'true'));
+    hideIcons();
+    new MutationObserver(hideIcons).observe(el, { childList: true, subtree: true });
 }
 
 document.addEventListener('DOMContentLoaded', () => {

@@ -2,181 +2,181 @@
 
 /*
 |--------------------------------------------------------------------------
-| Application Navigation
+| Application navigation (UI migration plan §4, information architecture §3)
 |--------------------------------------------------------------------------
 |
-| Defines the sidebar navigation tree. Each group and item can carry an
-| optional 'permission' key: the integer feature ID checked via
-| User::hasPermission(). Items without a permission are visible to any
-| authenticated user.
+| Groups of the sidebar. A group is either a direct link (`route`) or a list
+| of `items`; empty groups disappear.
 |
-| Keys, codes and URLs are English (CONVENTIONS §11); labels stay French
-| (user-facing copy). Legacy URLs use the /legacy/ prefix so they route
-| through the LegacyBridgeController. 'feature' keys mirror ob_feature.key
-| and stay as legacy data. null entries inside 'items' render as dividers.
+| Item keys:
+|   key         stable id (pinned shortcuts are stored by key: never rename)
+|   label       lang key in lang/fr/nav.php, or
+|   vocab       a term of the organisation's vocabulary (vocab())
+|   route       route name; `params` optional
+|   active      route-name patterns that highlight the item; the most
+|               specific match wins, so two entries leading to related pages
+|               never light up together (default: the route itself)
+|   icon        Font Awesome name (fas)
+|   permission  same permission as the route's middleware (an int, or a list
+|               where any one is enough); tests/Feature/NavigationAlignmentTest
+|               checks it
+|   feature     ob_feature flag the route also requires
+|
+| Group `owners`: role archetypes that use the group. When the user acts as
+| one role (navbar "Tous mes rôles"), the groups it never uses fade out but
+| stay clickable (user decision, 2026-11-01). No owners: never faded.
 |
 */
 
 return [
     'top' => [
 
+        ['code' => 'dashboard', 'label' => 'groups.dashboard', 'icon' => 'tachometer-alt', 'route' => 'dashboard'],
+
+        // ── Mon planning: the agent's own time ─────────────────────────────
+        [
+            'code' => 'planning',
+            'label' => 'groups.planning',
+            'icon' => 'calendar-check',
+            'items' => [
+                ['key' => 'planning.calendar',     'label' => 'items.calendar',      'route' => 'planning.index',       'active' => ['planning.*'],       'icon' => 'calendar'],
+                ['key' => 'planning.availability', 'label' => 'items.availability',  'route' => 'availability.index',   'active' => ['availability.*'],   'icon' => 'calendar-check', 'permission' => 38, 'feature' => 'disponibilites'],
+                ['key' => 'planning.absences',     'label' => 'items.absences',      'route' => 'unavailability.index', 'active' => ['unavailability.*'], 'icon' => 'user-times',     'permission' => 11, 'feature' => 'disponibilites'],
+                ['key' => 'planning.rest',         'label' => 'items.rest',          'route' => 'repos.index',          'active' => ['repos.*'],          'icon' => 'bed',            'permission' => 11, 'feature' => 'disponibilites'],
+                ['key' => 'planning.timesheet',    'label' => 'items.timesheet',     'route' => 'timesheet.index',      'active' => ['timesheet.*'],      'icon' => 'clock',                                'feature' => 'horaires'],
+                ['key' => 'planning.replacement',  'label' => 'items.replacements',  'route' => 'replacement.index',    'active' => ['replacement.*'],    'icon' => 'exchange-alt',   'permission' => 41, 'feature' => 'remplacements'],
+            ],
+        ],
+
+        // ── Opérations: activities, duty, day logs ─────────────────────────
+        [
+            'code' => 'operations',
+            'label' => 'groups.operations',
+            'icon' => 'bullhorn',
+            'owners' => ['chef', 'adjoint', 'membre', 'formation'],
+            'items' => [
+                ['key' => 'activities.list', 'vocab' => 'activities',    'route' => 'event.index',            'active' => ['event.*', 'victim.*', 'training.*', 'attestation.*'], 'icon' => 'calendar-alt', 'permission' => 41],
+                ['key' => 'duty.today',      'vocab' => 'duty_today',    'route' => 'duty.today',             'active' => ['duty.today'],                                       'icon' => 'calendar-day', 'permission' => 61],
+                ['key' => 'duty.board',      'vocab' => 'duty_board',    'route' => 'duty.index',             'active' => ['duty.index', 'duty.day', 'duty.roster*', 'duty.on-call*', 'duty.staffing*'], 'icon' => 'th', 'permission' => 61],
+                ['key' => 'activities.mc',   'vocab' => 'main_courante', 'route' => 'main-courante.index',    'active' => ['main-courante.*'],                                  'icon' => 'clipboard-list', 'permission' => 52, 'feature' => 'main_courante'],
+                ['key' => 'activities.map',  'label' => 'items.activity_map', 'route' => 'geolocation.activities', 'active' => ['geolocation.activities'],                       'icon' => 'map-marked-alt', 'permission' => 41, 'feature' => 'geolocalize_enabled'],
+            ],
+        ],
+
         // ── Personnel ──────────────────────────────────────────────────────
         [
             'code' => 'personnel',
-            'label' => 'Personnel',
+            'vocab' => 'personnel',
             'icon' => 'users',
+            'owners' => ['chef', 'adjoint', 'secretariat', 'formation'],
             'items' => [
-                ['key' => 'personnel.list',        'label' => 'Liste',           'url' => '/personnel',      'icon' => 'list'],
-                ['key' => 'personnel.skills',      'label' => 'Compétences',     'url' => '/qualifications', 'icon' => 'certificate',      'permission' => 56, 'feature' => 'competences'],
-                ['key' => 'personnel.dues',        'label' => 'Cotisations',     'url' => '/dues',           'icon' => 'receipt',          'permission' => 53, 'feature' => 'cotisations'],
-                ['key' => 'personnel.expenses',    'label' => 'Notes de frais',  'url' => '/expenses',       'icon' => 'file-invoice',     'permission' => 77, 'feature' => 'notes'],
-                ['key' => 'personnel.geolocation', 'label' => 'Géolocalisation', 'url' => '/geolocation',    'icon' => 'map-marker-alt',   'permission' => 76, 'feature' => 'geolocalize_enabled'],
-            ],
-        ],
-
-        // ── Activités ──────────────────────────────────────────────────────
-        [
-            'code' => 'activities',
-            'label' => 'Activités',
-            'icon' => 'calendar-alt',
-            'items' => [
-                ['key' => 'activities.list',     'label' => 'Liste',            'url' => '/events',                                        'icon' => 'list-ul',    'permission' => 41],
-                ['key' => 'activities.mc',       'label' => 'Main courante',    'url' => '/events?type=MC',                                'icon' => 'ambulance',  'permission' => 52, 'feature' => 'main_courante'],
-                ['key' => 'activities.news',     'label' => 'Actualités',       'url' => '/messages?category=amicale',                     'icon' => 'newspaper',  'permission' => 44],
-            ],
-        ],
-
-        // ── Garde ──────────────────────────────────────────────────────────
-        [
-            'code' => 'duty',
-            'label' => 'Garde',
-            'icon' => 'clipboard-list',
-            'items' => [
-                ['key' => 'duty.today',    'label' => 'Garde du jour',       'url' => '/duty/today',    'icon' => 'calendar-day',   'permission' => 61],
-                ['key' => 'duty.board',    'label' => 'Garde de la semaine', 'url' => '/duty/weekly',   'icon' => 'calendar-week',  'permission' => 61],
-                ['key' => 'duty.on-call',  'label' => 'Garde du mois',       'url' => '/duty/monthly',  'icon' => 'calendar-alt',   'permission' => 52],
-                ['key' => 'duty.calendar', 'label' => 'Calendrier',          'url' => '/duty/calendar', 'icon' => 'calendar',       'permission' => 61],
-                ['key' => 'duty.roster',   'label' => 'Tableau de garde',    'url' => '/duty/roster',   'icon' => 'th',             'permission' => 61],
-                ['key' => 'duty.types',    'label' => 'Types de garde',      'url' => '/garde/types',   'icon' => 'cogs',           'permission' => 5],
-            ],
-        ],
-
-        // ── Planning ───────────────────────────────────────────────────────
-        [
-            'code' => 'planning',
-            'label' => 'Planning',
-            'icon' => 'calendar-check',
-            'items' => [
-                ['key' => 'planning.calendar',     'label' => 'Calendrier',      'url' => '/calendar',         'icon' => 'calendar',                           'feature_any' => ['disponibilites', 'activités']],
-                ['key' => 'planning.availability', 'label' => 'Disponibilités',  'url' => '/availability',     'icon' => 'check-square',   'permission' => 38, 'feature' => 'disponibilites'],
-                ['key' => 'planning.timesheet',    'label' => 'Horaires',        'url' => '/timesheet',        'icon' => 'clock',                              'feature' => 'horaires'],
-                ['key' => 'planning.absences',     'label' => 'Absences',        'url' => '/unavailability',   'icon' => 'user-times',     'permission' => 11, 'feature' => 'disponibilites'],
-                ['key' => 'planning.rest',         'label' => 'Repos',           'url' => '/rest',             'icon' => 'bed',            'permission' => 11, 'feature' => 'disponibilites'],
-                ['key' => 'planning.replacement',  'label' => 'Remplacements',   'url' => '/replacements',     'icon' => 'exchange-alt',   'permission' => 41, 'feature' => 'remplacements'],
-            ],
-        ],
-
-        // ── Clients ────────────────────────────────────────────────────────
-        [
-            'code' => 'companies',
-            'label' => 'Clients',
-            'icon' => 'user-circle',
-            'permission' => 29,
-            'feature' => 'client',
-            'items' => [
-                ['key' => 'companies.list', 'label' => 'Liste', 'url' => '/companies', 'icon' => 'list', 'permission' => 29, 'feature' => 'client'],
-                ['key' => 'companies.billable', 'label' => 'Éléments facturables', 'url' => '/billable-elements', 'icon' => 'file-invoice-dollar', 'permission' => 29, 'feature' => 'client'],
+                ['key' => 'personnel.list',        'label' => 'items.directory',     'route' => 'personnel.index',          'active' => ['personnel.*', 'attachment.*'],  'icon' => 'address-book'],
+                ['key' => 'personnel.photos',      'label' => 'items.photo_directory', 'route' => 'personnel.photo-directory', 'active' => ['personnel.photo-directory'], 'icon' => 'id-card'],
+                ['key' => 'personnel.skills',      'label' => 'items.skills',        'route' => 'personnel.qualifications', 'active' => ['personnel.qualifications*'], 'icon' => 'certificate',  'permission' => 56, 'feature' => 'competences'],
+                ['key' => 'personnel.dues',        'label' => 'items.dues',          'route' => 'dues.index',               'active' => ['dues.*'],                     'icon' => 'receipt',      'permission' => 53, 'feature' => 'cotisations'],
+                ['key' => 'personnel.expenses',    'label' => 'items.expenses',      'route' => 'expense.index',            'active' => ['expense.*'],                  'icon' => 'file-invoice', 'permission' => [77, 73, 74, 75], 'feature' => 'notes'],
+                ['key' => 'personnel.geolocation', 'label' => 'items.geolocation',   'route' => 'geolocation.members',      'active' => ['geolocation.members'],        'icon' => 'map-marker-alt', 'permission' => 76, 'feature' => 'geolocalize_enabled'],
             ],
         ],
 
         // ── Logistique ─────────────────────────────────────────────────────
         [
             'code' => 'logistics',
-            'label' => 'Logistique',
+            'vocab' => 'logistics',
             'icon' => 'truck',
+            'owners' => ['logistique', 'chef', 'adjoint'],
             'items' => [
-                ['key' => 'logistics.vehicles',   'label' => 'Véhicules',    'url' => '/vehicles',    'icon' => 'truck',    'permission' => 42, 'feature' => 'vehicules'],
-                ['key' => 'logistics.equipment',  'label' => 'Matériels',    'url' => '/equipment',   'icon' => 'toolbox',  'permission' => 42, 'feature' => 'materiel'],
-                ['key' => 'logistics.consumables', 'label' => 'Consommables', 'url' => '/consumables', 'icon' => 'boxes',    'permission' => 42, 'feature' => 'consommables'],
+                ['key' => 'logistics.vehicles',    'vocab' => 'vehicles',          'route' => 'vehicle.index',    'active' => ['vehicle.*'],    'icon' => 'truck',   'permission' => 42, 'feature' => 'vehicules'],
+                ['key' => 'logistics.equipment',   'label' => 'items.equipment',   'route' => 'equipment.index',  'active' => ['equipment.*'],  'icon' => 'toolbox', 'permission' => 42, 'feature' => 'materiel'],
+                ['key' => 'logistics.consumables', 'label' => 'items.consumables', 'route' => 'consumable.index', 'active' => ['consumable.*'], 'icon' => 'boxes',   'permission' => 42, 'feature' => 'consommables'],
             ],
         ],
 
         // ── Communication ──────────────────────────────────────────────────
         [
-            'code' => 'comm',
-            'label' => 'Communication',
+            'code' => 'communication',
+            'label' => 'groups.communication',
             'icon' => 'envelope',
+            'owners' => ['chef', 'adjoint', 'secretariat'],
             'items' => [
-                ['key' => 'comm.chat',    'label' => 'Chat',    'url' => '/chat',                      'icon' => 'comments',  'permission' => 51],
-                ['key' => 'comm.alert',   'label' => 'Alerte',  'url' => '/communication/alert',       'icon' => 'bell',      'permission' => 43],
-                ['key' => 'comm.message', 'label' => 'Message', 'url' => '/communication/compose',      'icon' => 'paper-plane', 'permission' => 43],
-                ['key' => 'comm.sms_history', 'label' => 'Historique SMS', 'url' => '/communication/sms-history', 'icon' => 'sms', 'permission' => 23],
+                ['key' => 'comm.message',     'label' => 'items.message',     'route' => 'communication.compose',     'active' => ['communication.compose*'], 'icon' => 'paper-plane', 'permission' => 43],
+                ['key' => 'comm.alert',       'label' => 'items.alert',       'route' => 'communication.alert',       'active' => ['communication.alert*'],   'icon' => 'bell',        'permission' => 43],
+                ['key' => 'comm.chat',        'label' => 'items.chat',        'route' => 'chat.index',                'active' => ['chat.*'],                 'icon' => 'comments',    'permission' => 51, 'feature' => 'chat'],
+                ['key' => 'comm.news',        'label' => 'items.news',        'route' => 'news.index',                'active' => ['news.*', 'message.*'],     'icon' => 'newspaper',   'permission' => 44],
+                ['key' => 'comm.sms_history', 'label' => 'items.sms_history', 'route' => 'communication.sms-history', 'active' => ['communication.sms-history*'], 'icon' => 'sms',     'permission' => 23],
             ],
         ],
 
         // ── Documents ──────────────────────────────────────────────────────
         [
-            'code' => 'docs',
-            'label' => 'Documents',
+            'code' => 'documents',
+            'label' => 'groups.documents',
             'icon' => 'folder-open',
-            'permission' => 44,
             'items' => [
-                ['key' => 'docs.library', 'label' => 'Bibliothèque', 'url' => '/documents', 'icon' => 'book', 'permission' => 44],
-                ['key' => 'docs.photos',  'label' => 'Album photos',  'url' => '/photos',  'icon' => 'images', 'permission' => 44],
+                ['key' => 'docs.library', 'label' => 'items.library', 'route' => 'document.index', 'active' => ['document.*'], 'icon' => 'folder-open', 'permission' => 44],
+                ['key' => 'docs.photos',  'label' => 'items.photos',  'route' => 'photo.index',    'active' => ['photo.*'],    'icon' => 'images',      'permission' => 44],
+            ],
+        ],
+
+        // ── Clients ────────────────────────────────────────────────────────
+        [
+            'code' => 'clients',
+            'label' => 'groups.clients',
+            'icon' => 'user-circle',
+            'owners' => ['secretariat', 'chef'],
+            'items' => [
+                ['key' => 'companies.list',     'label' => 'items.clients',  'route' => 'company.index',          'active' => ['company.*'],          'icon' => 'building',   'permission' => 29, 'feature' => 'client'],
+                ['key' => 'companies.billable', 'label' => 'items.billable', 'route' => 'billable-element.index', 'active' => ['billable-element.*'], 'icon' => 'file-invoice-dollar', 'permission' => 29, 'feature' => 'client'],
             ],
         ],
 
         // ── Organisation ───────────────────────────────────────────────────
         [
-            'code' => 'org',
-            'label' => 'Organisation',
+            'code' => 'organisation',
+            'label' => 'groups.organisation',
             'icon' => 'sitemap',
-            'permission' => 52,
+            'owners' => ['chef', 'secretariat'],
             'items' => [
-                ['key' => 'org.sections',  'label' => 'Sections',      'url' => '/organization/sections',    'icon' => 'layer-group',  'permission' => 52, 'feature' => 'multi_site'],
-                ['key' => 'org.org-chart', 'label' => 'Organigramme',  'url' => '/organization/org-chart',   'icon' => 'project-diagram', 'permission' => 52, 'feature' => 'multi_site'],
-                ['key' => 'org.map',       'label' => 'Cartographie',  'url' => '/organization/map',         'icon' => 'map',          'permission' => 27, 'feature' => 'multi_site'],
+                ['key' => 'org.sections',  'vocab' => 'sections',       'route' => 'organization.sections',  'active' => ['organization.sections*', 'organization.section*'], 'icon' => 'building',        'permission' => 52],
+                ['key' => 'org.org-chart', 'label' => 'items.org_chart', 'route' => 'organization.org-chart', 'active' => ['organization.org-chart*'],                       'icon' => 'project-diagram', 'permission' => 52, 'feature' => 'multi_site'],
+                ['key' => 'org.map',       'label' => 'items.map',       'route' => 'organization.map',       'active' => ['organization.map*'],                             'icon' => 'map',             'permission' => 27, 'feature' => 'carte'],
             ],
         ],
 
         // ── Statistiques ───────────────────────────────────────────────────
         [
-            'code' => 'stats',
-            'label' => 'Statistiques',
+            'code' => 'statistics',
+            'label' => 'groups.statistics',
             'icon' => 'chart-bar',
-            'permission' => [27, 29],
+            'owners' => ['chef', 'secretariat'],
             'items' => [
-                ['key' => 'stats.dashboard', 'label' => 'Tableau de bord',      'url' => '/statistics/dashboard',          'icon' => 'chart-line',  'permission' => 27],
-                ['key' => 'stats.report',    'label' => 'Bilan annuel',          'url' => '/statistics/annual-report',       'icon' => 'chart-pie',   'permission' => 27],
-                ['key' => 'stats.reporting', 'label' => 'Reporting',             'url' => '/statistics/reports',               'icon' => 'file-export', 'permission' => [27, 29]],
-                ['key' => 'stats.dues',      'label' => 'Cotisations',           'url' => '/statistics/financial-report',    'icon' => 'coins',       'permission' => 53],
+                ['key' => 'stats.dashboard', 'label' => 'items.stats_dashboard', 'route' => 'statistics.dashboard',          'active' => ['statistics.dashboard*', 'statistics.index'], 'icon' => 'chart-line', 'permission' => 27],
+                ['key' => 'stats.report',    'label' => 'items.annual_report',   'route' => 'statistics.annual-report.overview', 'active' => ['statistics.annual-report*'],          'icon' => 'chart-pie',  'permission' => 27],
+                ['key' => 'stats.dues',      'label' => 'items.financial_report', 'route' => 'statistics.financial-report',  'active' => ['statistics.financial-report*'],             'icon' => 'euro-sign',  'permission' => 53],
+                ['key' => 'stats.reporting', 'label' => 'items.reporting',       'route' => 'reports.index',                 'active' => ['reports.*', 'statistics.billing*', 'statistics.expenses*'], 'icon' => 'table', 'permission' => [27, 29, 73, 74, 75]],
             ],
         ],
 
         // ── Administration ─────────────────────────────────────────────────
         [
             'code' => 'admin',
-            'label' => 'Administration',
+            'label' => 'groups.admin',
             'icon' => 'cog',
-            'permission' => 5,
             'items' => [
-                ['key' => 'admin.configuration', 'label' => 'Options',         'url' => '/admin/settings',     'icon' => 'sliders-h',    'permission' => 14],
-                ['key' => 'admin.features',      'label' => 'Fonctionnalités', 'url' => '/admin/features',     'icon' => 'toggle-on',    'permission' => 14],
-                ['key' => 'admin.references',    'label' => 'Paramétrage',     'url' => '/admin/references',   'icon' => 'wrench',       'permission' => 5],
-                ['key' => 'admin.notifications', 'label' => 'Notifications',   'url' => '/admin/notifications', 'icon' => 'bell',        'permission' => 14],
-                ['key' => 'admin.document-templates', 'label' => 'Modèles de documents', 'url' => '/admin/document-templates', 'icon' => 'file-signature', 'permission' => [14, 54]],
-                null,
-                ['key' => 'admin.security',    'label' => 'Sécurité',    'url' => '/admin/security',    'icon' => 'shield-alt', 'permission' => 14],
-                ['key' => 'admin.permissions', 'label' => 'Permissions', 'url' => '/admin/permissions', 'icon' => 'id-badge',   'permission' => 9],
-                ['key' => 'admin.monitoring',  'label' => 'Monitoring',  'url' => '/admin/monitoring',  'icon' => 'history',    'permission' => 49],
-                ['key' => 'account.connected-users', 'label' => 'Connexions', 'url' => '/admin/connected-users',    'icon' => 'users',        'permission' => 20],
-                null,
-                ['key' => 'admin.backup',      'label' => 'Sauvegarde',      'url' => '/admin/backup',      'icon' => 'database',     'permission' => 14],
-                ['key' => 'admin.maintenance', 'label' => 'Maintenance',     'url' => '/admin/maintenance', 'icon' => 'tools',        'permission' => 14],
-                null,
-                ['key' => 'admin.plugins',     'label' => 'Plugins',         'url' => '/admin/plugins',     'icon' => 'puzzle-piece', 'permission' => 14],
+                ['key' => 'admin.configuration',      'label' => 'items.settings',           'route' => 'admin.settings',                 'active' => ['admin.settings*'],                     'icon' => 'sliders-h',      'permission' => 14],
+                ['key' => 'admin.features',           'label' => 'items.features',           'route' => 'admin.features',                 'active' => ['admin.features*'],                     'icon' => 'puzzle-piece',   'permission' => 14],
+                ['key' => 'admin.references',         'label' => 'items.references',         'route' => 'admin.references',               'active' => ['admin.references*'],                   'icon' => 'list-alt',       'permission' => 5],
+                ['key' => 'duty.types',               'label' => 'items.duty_types',         'route' => 'duty.types.index',               'active' => ['duty.types.*'],                        'icon' => 'cogs',           'permission' => 5],
+                ['key' => 'admin.document-templates', 'label' => 'items.document_templates', 'route' => 'admin.document-templates.index', 'active' => ['admin.document-templates*', 'admin.diplomas*'], 'icon' => 'file-alt', 'permission' => [14, 54]],
+                ['key' => 'admin.notifications',      'label' => 'items.notifications',      'route' => 'admin.notifications',            'active' => ['admin.notifications*'],                'icon' => 'bell',           'permission' => 14],
+                ['key' => 'admin.security',           'label' => 'items.security',           'route' => 'admin.security',                 'active' => ['admin.security*'],                     'icon' => 'shield-alt',     'permission' => 14],
+                ['key' => 'admin.permissions',        'label' => 'items.permissions',        'route' => 'admin.permissions',              'active' => ['admin.permissions*'],                  'icon' => 'id-badge',       'permission' => 9],
+                ['key' => 'admin.monitoring',         'label' => 'items.monitoring',         'route' => 'admin.monitoring',               'active' => ['admin.monitoring*'],                   'icon' => 'heartbeat',      'permission' => 49],
+                ['key' => 'account.connected-users',  'label' => 'items.connected_users',    'route' => 'account.connected-users',        'active' => ['account.connected-users*'],            'icon' => 'user-clock',     'permission' => 20],
+                ['key' => 'admin.backup',             'label' => 'items.backup',             'route' => 'admin.backup',                   'active' => ['admin.backup*'],                       'icon' => 'database',       'permission' => 14],
+                ['key' => 'admin.maintenance',        'label' => 'items.maintenance',        'route' => 'admin.maintenance',              'active' => ['admin.maintenance*'],                  'icon' => 'tools',          'permission' => 14],
+                ['key' => 'admin.plugins',            'label' => 'items.plugins',            'route' => 'admin.plugins',                  'active' => ['admin.plugins*'],                      'icon' => 'plug',           'permission' => 14],
             ],
         ],
-
     ],
 ];

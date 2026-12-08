@@ -8,13 +8,6 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    // Breadcrumb / page titles
-    'breadcrumb_account' => 'Mon compte',
-    'breadcrumb_auth' => 'Authentification',
-    'breadcrumb_totp' => 'Authentification à deux facteurs',
-    'title_auth' => 'Authentification',
-    'title_totp' => 'Authentification à deux facteurs',
-
     // Tabs
     'tab_password' => 'Mot de passe',
     'tab_2fa' => 'Double authentification',

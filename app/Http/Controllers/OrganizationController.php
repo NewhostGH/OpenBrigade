@@ -35,7 +35,7 @@ class OrganizationController extends Controller
                 ['code' => 'A2',     'label' => 'Recherche cynophile'],
                 ['code' => 'B',      'label' => 'Actions de soutien aux populations sinistrées'],
                 ['code' => 'C',      'label' => 'Encadrement des bénévoles lors des actions de soutien'],
-                ['code' => 'D',      'label' => 'Availabilitysitif prévisionnel de secours - agrément'],
+                ['code' => 'D',      'label' => 'Dispositif prévisionnel de secours - agrément'],
                 ['code' => 'D-Aqua', 'label' => 'Sécurité de la pratique des activités aquatiques'],
             ],
         ],

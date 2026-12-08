@@ -17,7 +17,8 @@
         "predis/predis": "^3.5",
         "sabre/vobject": "^4.5",
         "sentry/sentry-laravel": "^4.26",
-        "symfony/html-sanitizer": "*"
+        "symfony/html-sanitizer": "*",
+        "tecnickcom/tc-lib-pdf": "^8.84"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
@@ -35,7 +36,10 @@
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/"
-        }
+        },
+        "files": [
+            "app/helpers.php"
+        ]
     },
     "autoload-dev": {
         "psr-4": {
@@ -60,7 +64,10 @@
         ],
         "pint": "vendor/bin/pint",
         "test": "vendor/bin/pest",
-        "analyse": "vendor/bin/phpstan analyse --memory-limit=512M"
+        "analyse": "vendor/bin/phpstan analyse --memory-limit=512M",
+        "pdf-fonts": [
+            "@php vendor/tecnickcom/tc-lib-pdf-font/util/build_fonts.php"
+        ]
     },
     "extra": {
         "laravel": {

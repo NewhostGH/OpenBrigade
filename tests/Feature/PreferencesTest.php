@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\UiPreferenceController;
 use App\Http\Middleware\ApplyFavoriteSection;
 use App\Models\User;
+use App\Services\ContextStore;
 use App\Services\FeatureService;
 use App\Services\NotificationSubscriptionService;
 use App\Services\PermissionResolver;
@@ -10,6 +12,7 @@ use App\Services\SectionScopeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 use Mockery\MockInterface;
 
 /*
@@ -98,19 +101,19 @@ test('the favorite section is selected once per session when allowed', function 
     DB::table('pompier')->where('P_ID', 7)->update(['P_FAVORITE_SECTION' => 12]);
     $scope = Mockery::mock(SectionScopeService::class);
     $scope->shouldReceive('canChoose')->with(12)->andReturn(true);
-    $middleware = new ApplyFavoriteSection(new PreferenceService, $scope);
+    $middleware = new ApplyFavoriteSection(new PreferenceService, $scope, new ContextStore);
 
     $request = Request::create('/dashboard');
     $request->setLaravelSession($session = app('session.store'));
     $request->setUserResolver(fn () => prefsUser());
 
     $middleware->handle($request, fn () => response('ok'));
-    expect($session->get('hab.section'))->toBe(12);
+    expect((new ContextStore)->get(ContextStore::SECTION))->toBe(12);
 
     // The member switches back to all sections: not overridden again.
-    $session->forget('hab.section');
+    (new ContextStore)->forget(ContextStore::SECTION);
     $middleware->handle($request, fn () => response('ok'));
-    expect($session->has('hab.section'))->toBeFalse();
+    expect((new ContextStore)->has(ContextStore::SECTION))->toBeFalse();
 });
 
 test('a favorite the member can no longer choose is ignored', function () {
@@ -122,8 +125,8 @@ test('a favorite the member can no longer choose is ignored', function () {
     $request->setLaravelSession($session = app('session.store'));
     $request->setUserResolver(fn () => prefsUser());
 
-    (new ApplyFavoriteSection(new PreferenceService, $scope))->handle($request, fn () => response('ok'));
-    expect($session->has('hab.section'))->toBeFalse();
+    (new ApplyFavoriteSection(new PreferenceService, $scope, new ContextStore))->handle($request, fn () => response('ok'));
+    expect((new ContextStore)->has(ContextStore::SECTION))->toBeFalse();
 });
 
 test('notification types list the notification family and validation rights', function () {
@@ -170,9 +173,38 @@ test('the dashboard customize mode saves the statistics bar and activity count',
     expect((new PreferenceService)->showStats(7))->toBeFalse()
         ->and((new PreferenceService)->activitiesCount(7))->toBe(40);
 
+    $this->postJson(route('dashboard.layout.save'), ['layout' => [], 'activities_count' => 'all'])->assertOk();
+    expect((new PreferenceService)->activitiesCount(7))->toBe(PreferenceService::ALL_ITEMS);
+    $this->postJson(route('dashboard.layout.save'), ['layout' => [], 'activities_count' => '40'])->assertOk();
     $this->postJson(route('dashboard.layout.save'), ['layout' => [], 'activities_count' => '7'])->assertOk();
     expect((new PreferenceService)->showStats(7))->toBeFalse() // absent: unchanged
         ->and((new PreferenceService)->activitiesCount(7))->toBe(40); // not offered: ignored
 
     Schema::dropIfExists('ob_dashboard_layout');
 });
+
+test('the theme and sidebar rail are saved from the shell and read back', function () {
+    $prefs = new PreferenceService;
+    app()->instance(PreferenceService::class, $prefs);
+    expect($prefs->theme(7))->toBe('auto')->and($prefs->sidebarRail(7))->toBeFalse();
+
+    $controller = app(UiPreferenceController::class);
+    $request = Request::create('/preferences/ui', 'POST', ['theme' => 'nuit', 'rail' => true]);
+    $request->setUserResolver(fn () => prefsUser());
+    $data = $controller->update($request, $prefs)->getData(true);
+
+    expect($data)->toBe(['theme' => 'nuit', 'rail' => true])
+        ->and($prefs->theme(7))->toBe('nuit')
+        ->and($prefs->sidebarRail(7))->toBeTrue();
+
+    $request = Request::create('/preferences/ui', 'POST', ['rail' => false]);
+    $request->setUserResolver(fn () => prefsUser());
+    expect($controller->update($request, $prefs)->getData(true))->toBe(['theme' => 'nuit', 'rail' => false]);
+});
+
+test('an unknown theme is refused', function () {
+    $request = Request::create('/preferences/ui', 'POST', ['theme' => 'rose']);
+    $request->setUserResolver(fn () => prefsUser());
+
+    app(UiPreferenceController::class)->update($request, new PreferenceService);
+})->throws(ValidationException::class);

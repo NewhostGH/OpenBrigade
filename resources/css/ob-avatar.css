@@ -1,3 +1,4 @@
+@layer components {
 /* =============================================================================
    ob-avatar.css: User photos and grade badge images
    ============================================================================= */
@@ -7,28 +8,20 @@
 .ob-avatar {
     width: 44px;
     height: 44px;
-    border-radius: var(--radius-avatar);
+    border-radius: var(--ob-radius-sm);
     object-fit: cover;
-    border: 1px solid var(--avatar-border);
-    background: var(--avatar-bg);
+    border: 1px solid var(--ob-control-border);
+    background: var(--ob-header-solid);
 }
 
 /* Small: list rows */
 .ob-avatar-sm {
     width: 34px;
     height: 34px;
-    border-radius: var(--radius-sm);
+    border-radius: var(--ob-radius-sm);
     object-fit: cover;
-    border: 1px solid var(--avatar-border);
-    background: var(--avatar-bg);
-}
-
-/* Round: card view */
-.ob-avatar-round {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    object-fit: cover;
+    border: 1px solid var(--ob-control-border);
+    background: var(--ob-header-solid);
 }
 
 /* ── Grade badge image ──────────────────────────────────────────────────── */
@@ -38,4 +31,5 @@
     width: auto;
     border-radius: 3px;
     vertical-align: middle;
+}
 }

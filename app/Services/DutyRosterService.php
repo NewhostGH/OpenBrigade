@@ -95,7 +95,7 @@ class DutyRosterService
                     continue;
                 }
 
-                $code = (int) DB::table('evenement')->max('E_CODE') + 1;
+                $code = EventDeletionService::nextCode();
                 DB::table('evenement')->insert([
                     'E_CODE' => $code, 'TE_CODE' => 'GAR', 'S_ID' => $type->S_ID, 'E_EQUIPE' => $type->EQ_ID,
                     'E_LIBELLE' => mb_substr((string) $type->EQ_NOM, 0, 60), 'E_LIEU' => mb_substr((string) ($type->EQ_LIEU ?? ''), 0, 50),
@@ -188,10 +188,9 @@ class DutyRosterService
         $codes = $this->codes($typeId, $year, $month);
 
         DB::transaction(function () use ($codes, $type, $year, $month): void {
-            foreach (['evenement_participation', 'evenement_vehicule', 'evenement_materiel', 'evenement_chef', 'evenement_competences', 'evenement_equipe', 'evenement_horaire'] as $table) {
-                DB::table($table)->whereIn('E_CODE', $codes)->delete();
+            foreach ($codes as $code) {
+                app(EventDeletionService::class)->delete((int) $code);
             }
-            DB::table('evenement')->whereIn('E_CODE', $codes)->delete();
             DB::table('planning_garde_status')
                 ->where(['S_ID' => $type->S_ID, 'EQ_ID' => $type->EQ_ID, 'PGS_YEAR' => $year, 'PGS_MONTH' => $month])
                 ->delete();

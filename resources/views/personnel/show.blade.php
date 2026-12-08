@@ -26,13 +26,13 @@
                     <i class="fas fa-edit me-1"></i> {{ __('personnel.btn_edit') }}
                 </a>
                 @if(auth()->id() !== $personnel->P_ID && auth()->user()->hasPermission(43) && ($personnel->P_EMAIL || $personnel->P_PHONE))
-                <a href="{{ route('communication.compose', ['to' => $personnel->P_ID]) }}" class="btn btn-sm btn-outline-secondary noprint" title="{{ __('message.compose_write_member') }}">
-                    <i class="fas fa-paper-plane"></i>
+                <a href="{{ route('communication.compose', ['to' => $personnel->P_ID]) }}" class="btn btn-sm btn-outline-secondary noprint" title="{{ __('message.compose_write_member') }}" aria-label="{{ __('message.compose_write_member') }}">
+                    <i class="fas fa-paper-plane" aria-hidden="true"></i>
                 </a>
                 @endif
                 @if(auth()->id() === $personnel->P_ID || auth()->user()->hasPermission(2))
-                <a href="{{ route('personnel.preferences', $personnel) }}" class="btn btn-sm btn-outline-secondary noprint" title="{{ __('personnel.btn_preferences_title') }}">
-                    <i class="fas fa-sliders-h"></i>
+                <a href="{{ route('personnel.preferences', $personnel) }}" class="btn btn-sm btn-outline-secondary noprint" title="{{ __('personnel.btn_preferences_title') }}" aria-label="{{ __('personnel.btn_preferences_title') }}">
+                    <i class="fas fa-sliders-h" aria-hidden="true"></i>
                 </a>
                 @endif
                 <div class="dropdown">
@@ -78,8 +78,8 @@
                         <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-user-slash me-1"></i>{{ __('gdpr.anonymise') }}</button>
                     </form>
                 @endif
-                <a href="{{ route('personnel.index') }}" class="btn btn-sm btn-outline-secondary">
-                    <i class="fas fa-arrow-left"></i>
+                <a href="{{ route('personnel.index') }}" class="btn btn-sm btn-outline-secondary" title="{{ __('common.back') }}" aria-label="{{ __('common.back') }}">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i>
                 </a>
             </div>
         </x-slot:actions>
@@ -89,8 +89,8 @@
             <div class="col-auto" style="flex:0 0 auto;">
                 <img src="{{ $personnel->getAvatarUrl() }}"
                      alt="{{ __('personnel.photo_alt', ['name' => $personnel->P_NOM]) }}"
-                     style="width:96px; height:96px; object-fit:cover; border-radius:var(--radius-md);
-                            border:2px solid var(--component-border);">
+                     style="width:96px; height:96px; object-fit:cover; border-radius:var(--ob-radius-sm);
+                            border:2px solid var(--ob-surface-border);">
             </div>
 
             {{-- ── Identity dl ─────────────────────────────────────── --}}
@@ -155,31 +155,17 @@
                 <div class="row g-2">
                     @php
                         $stats = [
-                            ['icon' => 'fas fa-calendar-check', 'label' => __('personnel.stat_activites'),
-                             'value' => $participation->count(), 'color' => '#2563eb', 'bg' => '#eff6ff'],
-                            ['icon' => 'fas fa-certificate', 'label' => __('personnel.stat_competences'),
-                             'value' => $personnel->qualifications->count(), 'color' => '#7c3aed', 'bg' => '#f5f3ff'],
-                            ['icon' => 'fas fa-euro-sign', 'label' => __('personnel.stat_cotisations'),
-                             'value' => \App\Support\Money::format($personnel->cotis_net),
-                             'color' => $personnel->cotis_net < 0 ? '#dc2626' : '#16a34a',
-                             'bg'    => $personnel->cotis_net < 0 ? '#fff1f2' : '#f0fdf4'],
-                            ['icon' => 'fas fa-clock', 'label' => __('personnel.stat_last_connect'),
-                             'value' => $personnel->P_LAST_CONNECT?->format('d/m/Y') ?? __('personnel.stat_never'),
-                             'color' => '#64748b', 'bg' => '#f8fafc'],
+                            ['icon' => 'calendar-check', 'label' => __('personnel.stat_activites'), 'value' => $participation->count(), 'tone' => 'info'],
+                            ['icon' => 'certificate', 'label' => __('personnel.stat_competences'), 'value' => $personnel->qualifications->count(), 'tone' => 'mod'],
+                            ['icon' => 'euro-sign', 'label' => __('personnel.stat_cotisations'), 'value' => \App\Support\Money::format($personnel->cotis_net), 'tone' => $personnel->cotis_net < 0 ? 'danger' : 'ok'],
+                            ['icon' => 'clock', 'label' => __('personnel.stat_last_connect'), 'value' => $personnel->P_LAST_CONNECT?->format('d/m/Y') ?? __('personnel.stat_never'), 'tone' => 'muted'],
                         ];
                     @endphp
                     @foreach ($stats as $stat)
                     <div class="col-6">
-                        <div style="border-left:3px solid {{ $stat['color'] }};
-                                    background:{{ $stat['bg'] }};
-                                    border-radius:0 var(--radius-sm) var(--radius-sm) 0;
-                                    padding:10px 14px;">
-                            <div style="font-size:var(--font-size-xs); color:{{ $stat['color'] }}; font-weight:600; margin-bottom:3px;">
-                                <i class="{{ $stat['icon'] }} me-1"></i>{{ $stat['label'] }}
-                            </div>
-                            <div style="font-size:1rem; font-weight:700; color:{{ $stat['color'] }}; letter-spacing:.01em;">
-                                {{ $stat['value'] }}
-                            </div>
+                        <div class="ob-pers-stat ob-pers-stat-{{ $stat['tone'] }}">
+                            <div class="ob-pers-stat-label"><i class="fas fa-{{ $stat['icon'] }} me-1" aria-hidden="true"></i>{{ $stat['label'] }}</div>
+                            <div class="ob-pers-stat-value">{{ $stat['value'] }}</div>
                         </div>
                     </div>
                     @endforeach
@@ -261,7 +247,7 @@
                             <dd>
                                 {{ $personnel->P_BIRTHDATE?->format('d/m/Y') ?? __('common.empty_value') }}
                                 @if ($personnel->P_BIRTHDATE)
-                                    <small class="text-muted">({{ __('personnel.age_ans', ['age' => $personnel->P_BIRTHDATE->diffInYears(now())]) }})</small>
+                                    <small class="text-muted">({{ __('personnel.age_ans', ['age' => (int) $personnel->P_BIRTHDATE->diffInYears(now())]) }})</small>
                                 @endif
                             </dd>
                         </div>
@@ -351,7 +337,7 @@
                     @endif
                     @if ($personnel->qualifications->isNotEmpty())
                         <table class="table table-sm table-hover align-middle mb-0" style="font-size:var(--font-size-sm);">
-                            <thead style="background:var(--table-header-bg);color:var(--table-header-text);">
+                            <thead style="background:var(--ob-header-solid);color:var(--ob-header-text);">
                                 <tr>
                                     <th class="ps-3">{{ __('personnel.col_competence') }}</th>
                                     <th>{{ __('personnel.col_valeur') }}</th>
@@ -398,16 +384,16 @@
                                                         q_val: {{ json_encode($qual->Q_VAL ?? '') }},
                                                         q_exp: {{ json_encode($qual->Q_EXPIRATION?->format('Y-m-d') ?? '') }},
                                                         label: {{ json_encode(($qual->poste?->TYPE ?? '') . ($qual->poste?->DESCRIPTION ? ' - ' . $qual->poste->DESCRIPTION : '')) }}
-                                                    })">
-                                                <i class="fas fa-edit"></i>
+                                                    })" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}">
+                                                <i class="fas fa-pen" aria-hidden="true"></i>
                                             </button>
                                             <form method="POST"
                                                   action="{{ route('personnel.qualification.destroy', [$personnel, $qual->PS_ID]) }}"
                                                   class="d-inline"
                                                   data-confirm="{{ __('personnel.confirm_del_competence') }}">
                                                 @csrf @method('DELETE')
-                                                <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger">
-                                                    <i class="fas fa-trash"></i>
+                                                <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}">
+                                                    <i class="fas fa-trash" aria-hidden="true"></i>
                                                 </button>
                                             </form>
                                             @endif
@@ -447,7 +433,7 @@
                     </x-slot:actions>
                     @if($formations->isNotEmpty())
                         <table class="table table-sm table-hover align-middle mb-0" style="font-size:var(--font-size-sm);">
-                            <thead style="background:var(--table-header-bg);color:var(--table-header-text);">
+                            <thead style="background:var(--ob-header-solid);color:var(--ob-header-text);">
                                 <tr>
                                     <th class="ps-3">{{ __('personnel.col_date') }}</th>
                                     <th>{{ __('personnel.col_competence') }}</th>
@@ -504,7 +490,7 @@
                                                             'pf_responsable' => $pf->PF_RESPONSABLE ?? '',
                                                             'pf_diplome'     => $pf->PF_DIPLOME ?? '',
                                                             'pf_comment'     => $pf->PF_COMMENT ?? '',
-                                                        ]) }})">
+                                                        ]) }})" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}">
                                                     <i class="fas fa-edit"></i>
                                                 </button>
                                                 <form method="POST"
@@ -512,7 +498,7 @@
                                                       class="d-inline"
                                                       data-confirm="{{ __('personnel.confirm_del_formation') }}">
                                                     @csrf @method('DELETE')
-                                                    <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger">
+                                                    <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}">
                                                         <i class="fas fa-trash"></i>
                                                     </button>
                                                 </form>
@@ -543,6 +529,18 @@
                                 <i class="fas fa-file-pdf me-1 text-danger"></i>{{ __('attestation.button_fiscal', ['year' => $fiscalYear]) }}
                             </button>
                         @endif
+                        @if($duesDocuments ?? false)
+                            <button type="button" class="btn btn-sm btn-outline-secondary noprint me-1"
+                                    data-convention-pdf="{{ route('attestation.welcome-letter', $personnel->P_ID) }}" data-error="{{ __('attestation.error') }}"
+                                    title="{{ __('convention.member_letter.button_hint') }}">
+                                <i class="fas fa-envelope-open-text me-1" aria-hidden="true"></i>{{ __('convention.member_letter.button') }}
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary noprint me-1"
+                                    data-attestation-pdf="{{ route('attestation.membership', $personnel->P_ID) }}" data-error="{{ __('attestation.error') }}"
+                                    title="{{ __('attestation.button_membership_hint') }}">
+                                <i class="fas fa-file-pdf me-1 text-danger" aria-hidden="true"></i>{{ __('attestation.button_membership') }}
+                            </button>
+                        @endif
                         <button type="button" class="btn btn-sm btn-success noprint"
                                 data-bs-toggle="modal" data-bs-target="#cotisModal"
                                 onclick="openCotisModal(null)">
@@ -551,7 +549,7 @@
                     </x-slot:actions>
                     @if ($cotisations->isNotEmpty())
                         <table class="table table-sm table-hover align-middle mb-0" style="font-size:var(--font-size-sm);">
-                            <thead style="background:var(--table-header-bg);color:var(--table-header-text);">
+                            <thead style="background:var(--ob-header-solid);color:var(--ob-header-text);">
                                 <tr>
                                     <th class="ps-3">{{ __('personnel.col_annee') }}</th>
                                     <th>{{ __('personnel.col_periode') }}</th>
@@ -559,7 +557,7 @@
                                     <th class="text-end">{{ __('personnel.col_montant') }}</th>
                                     <th>{{ __('personnel.col_mode') }}</th>
                                     <th>{{ __('personnel.col_commentaire') }}</th>
-                                    <th class="noprint" style="width:80px;"></th>
+                                    <th class="noprint" style="width:110px;"></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -577,6 +575,13 @@
                                         <td>{{ $cotis->typePaiement?->TP_DESCRIPTION ?? __('common.empty_value') }}</td>
                                         <td class="text-muted">{{ $cotis->COMMENTAIRE ?: '' }}</td>
                                         <td class="text-end pe-3 noprint">
+                                            @if(($duesDocuments ?? false) && ! $cotis->REMBOURSEMENT)
+                                                <button type="button" class="btn btn-xs btn-light py-0 px-1 me-1"
+                                                        data-attestation-pdf="{{ route('attestation.dues-invoice', [$personnel->P_ID, $cotis->PC_ID]) }}" data-error="{{ __('attestation.error') }}"
+                                                        title="{{ __('attestation.button_invoice') }}" aria-label="{{ __('attestation.button_invoice') }}">
+                                                    <i class="fas fa-file-pdf text-danger" aria-hidden="true"></i>
+                                                </button>
+                                            @endif
                                             <button type="button" class="btn btn-xs btn-light py-0 px-1 me-1"
                                                     data-bs-toggle="modal" data-bs-target="#cotisModal"
                                                     onclick="openCotisModal({
@@ -588,16 +593,16 @@
                                                         tp_id: {{ $cotis->TP_ID ?: 'null' }},
                                                         remb: {{ $cotis->REMBOURSEMENT ? 'true' : 'false' }},
                                                         comment: {{ json_encode($cotis->COMMENTAIRE ?? '') }}
-                                                    })">
-                                                <i class="fas fa-edit"></i>
+                                                    })" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}">
+                                                <i class="fas fa-pen" aria-hidden="true"></i>
                                             </button>
                                             <form method="POST"
                                                   action="{{ route('personnel.dues.destroy', [$personnel, $cotis->PC_ID]) }}"
                                                   class="d-inline"
                                                   data-confirm="{{ __('personnel.confirm_del_cotisation') }}">
                                                 @csrf @method('DELETE')
-                                                <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger">
-                                                    <i class="fas fa-trash"></i>
+                                                <button type="submit" class="btn btn-xs btn-light py-0 px-1 text-danger" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}">
+                                                    <i class="fas fa-trash" aria-hidden="true"></i>
                                                 </button>
                                             </form>
                                         </td>
@@ -607,7 +612,7 @@
                             <tfoot>
                                 <tr class="fw-bold">
                                     <td colspan="3" class="text-end ps-3"
-                                        style="font-size:var(--font-size-xs);color:var(--text-muted-soft);">{{ __('personnel.total_net') }}</td>
+                                        style="font-size:var(--font-size-xs);color:var(--ob-muted);">{{ __('personnel.total_net') }}</td>
                                     <td class="text-end {{ $personnel->cotis_net < 0 ? 'text-danger' : '' }}">
                                         {{ \App\Support\Money::format($personnel->cotis_net) }}
                                     </td>
@@ -693,7 +698,7 @@
                     </x-slot:actions>
                     @if ($participation->isNotEmpty())
                         <table class="table table-sm table-hover align-middle mb-0" style="font-size:var(--font-size-sm);">
-                            <thead style="background:var(--table-header-bg);color:var(--table-header-text);">
+                            <thead style="background:var(--ob-header-solid);color:var(--ob-header-text);">
                                 <tr>
                                     <th class="ps-3">{{ __('personnel.col_activite') }}</th>
                                     <th>{{ __('personnel.col_date') }}</th>
@@ -722,13 +727,13 @@
                                                 {{ $ep->E_LIBELLE ?: $ep->E_CODE }}
                                             </a>
                                         </td>
-                                        <td style="color:var(--text-muted-soft)">
+                                        <td style="color:var(--ob-muted)">
                                             {{ $ep->E_DATE_DEBUT ? \Carbon\Carbon::parse($ep->E_DATE_DEBUT)->format('d/m/Y') : __('common.empty_value') }}
                                         </td>
-                                        <td class="text-end" style="color:var(--text-muted-soft)">
+                                        <td class="text-end" style="color:var(--ob-muted)">
                                             {{ $ep->EP_DUREE ? number_format((float) $ep->EP_DUREE, 1) . ' h' : __('common.empty_value') }}
                                         </td>
-                                        <td class="text-end" style="color:var(--text-muted-soft)">
+                                        <td class="text-end" style="color:var(--ob-muted)">
                                             {{ $ep->EP_KM ? $ep->EP_KM . ' km' : __('common.empty_value') }}
                                         </td>
                                         <td><span class="ob-badge {{ $presClass }}">{{ $presLbl }}</span></td>
@@ -842,7 +847,7 @@
             <div id="section-geo" data-pers-section data-nav-icon="fas fa-map-marker-alt" data-nav-label="Géolocalisation">
                 <x-ob-card class="mb-3" :title="__('personnel.section_geo')" icon="map-marker-alt">
                     <x-slot:actions>
-                        <a href="{{ route('geolocation.index') }}" class="btn btn-sm btn-light noprint">
+                        <a href="{{ route('geolocation.members') }}" class="btn btn-sm btn-light noprint">
                             <i class="fas fa-map-marked-alt me-1"></i> {{ __('personnel.btn_carte_globale') }}
                         </a>
                     </x-slot:actions>
@@ -1462,5 +1467,5 @@ function openEditTrainingModal(data) {
 
 @push('scripts')
 <script>window.PERS_SHOW_CONFIG = { cotisUrl: '{{ url('personnel/' . $personnel->P_ID . '/dues') }}', qualUrl: '{{ url('personnel/' . $personnel->P_ID . '/qualifications') }}' };</script>
-@vite(['resources/js/ob-personnel-show.js', 'resources/js/ob-pdf-personnel.js', 'resources/js/ob-pdf-attestation.js', 'resources/js/ob-pdf-diploma.js'])
+@vite(['resources/js/ob-personnel-show.js', 'resources/js/ob-pdf-personnel.js', 'resources/js/ob-pdf-attestation.js', 'resources/js/ob-pdf-convention.js', 'resources/js/ob-pdf-diploma.js'])
 @endpush

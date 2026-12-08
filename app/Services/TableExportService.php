@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -169,6 +170,29 @@ class TableExportService
             [
                 'Content-Type' => 'text/csv; charset=UTF-8',
             ]
+        );
+    }
+
+    // ── PDF export ────────────────────────────────────────────────────────────
+
+    /**
+     * Stream the same flat columns as a PDF download (landscape from 7 columns).
+     *
+     * @param  array  $columns  [ [label, getter], … ]
+     * @param  string  $filename  Without extension
+     */
+    public function toPdf(array $columns, iterable $items, string $filename, string $title, ?string $subtitle = null): Response
+    {
+        $rows = [];
+        foreach ($items as $item) {
+            $rows[] = array_map(fn ($col) => $col[1]($item), $columns);
+        }
+
+        $pdf = app(PdfService::class);
+
+        return $pdf->download(
+            $pdf->table($title, array_column($columns, 0), $rows, null, ['subtitle' => $subtitle ?? now()->translatedFormat('d/m/Y')]),
+            $filename
         );
     }
 

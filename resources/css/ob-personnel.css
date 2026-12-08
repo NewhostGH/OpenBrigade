@@ -1,144 +1,179 @@
-/* =============================================================================
-   ob-personnel.css: Personnel profile page components
-   ============================================================================= */
-
-/* ── Side-nav + content layout (personnel, event, vehicle detail pages) ──── */
-.ob-sidenav-layout {
-    display:     flex;
-    gap:         1rem;
-    align-items: flex-start;
-}
-
-.ob-sidenav-layout > :not(.ob-pers-sidenav-wrap) {
-    flex:      1 1 auto;
-    min-width: 0; /* let wide tables scroll instead of pushing the page */
-}
-
-/* Below md the side nav becomes a horizontally scrolling tab strip on top. */
-@media (max-width: 767.98px) {
+/*
+ * Personnel and other detail pages (UI migration plan phase 5, mockup
+ * personnel-edit.html): anchor menu beside stacked cards, which becomes a
+ * sticky strip on narrow pages; summary figures; chip multiselect.
+ */
+@layer pages {
     .ob-sidenav-layout {
-        flex-direction: column;
-        align-items:    stretch;
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
     }
 
-    .ob-sidenav-layout > .ob-pers-sidenav-wrap {
-        position:   static;
-        flex:       0 0 auto;
-        max-height: none;
-        overflow:   visible;
+    .ob-sidenav-layout > :not(.ob-pers-sidenav-wrap) {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .ob-pers-sidenav-wrap {
+        position: sticky;
+        top: calc(var(--ob-nav-h) + 0.5rem);
+        flex: 0 0 180px;
+        max-height: calc(100vh - var(--ob-nav-h) - 1rem);
+        overflow-y: auto;
     }
 
     .ob-pers-sidenav-wrap nav {
-        display:    flex;
-        overflow-x: auto;
-        scrollbar-width: thin;
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        padding: 0.35rem;
     }
 
-    .ob-pers-sidenav-wrap .ob-pers-sidenav-link {
-        border-left:   none;
-        border-bottom: 3px solid transparent;
-        min-height:    44px; /* touch target */
+    .ob-pers-sidenav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.45rem 0.7rem;
+        border-radius: var(--ob-radius-sm);
+        color: var(--ob-side-text);
+        font-size: var(--font-size-sm);
+        text-decoration: none;
+        white-space: nowrap;
     }
 
-    .ob-pers-sidenav-wrap .ob-pers-sidenav-link.active,
-    .ob-pers-sidenav-wrap .ob-pers-sidenav-link:hover {
-        border-bottom-color: var(--accent);
+    .ob-pers-sidenav-link:hover {
+        background: var(--ob-hover);
+        color: var(--ob-side-active-text);
     }
-}
 
-/* ── Profile sidebar navigation ─────────────────────────────────────────── */
-.ob-pers-sidenav-wrap {
-    flex: 0 0 170px;
-    position: sticky;
-    top: 1rem;
-    max-height: calc(100vh - 2rem);
-    overflow-y: auto;
-}
+    .ob-pers-sidenav-link.active {
+        background: var(--ob-side-active-bg);
+        color: var(--ob-side-active-text);
+        box-shadow: var(--ob-side-active-shadow);
+        font-weight: 600;
+    }
 
-.ob-pers-sidenav-link {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 14px;
-    font-size: var(--font-size-sm);
-    color: var(--text-secondary, #374151);
-    text-decoration: none;
-    border-left: 3px solid transparent;
-    white-space: nowrap;
-    transition: color var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
-}
+    .ob-pers-sidenav-link .ob-badge {
+        margin-left: auto;
+    }
 
-.ob-pers-sidenav-link:hover {
-    color: var(--accent);
-    background: var(--table-hover-bg, rgba(0,0,0,.03));
-    border-left-color: var(--component-border);
-}
+    /* Narrow page: the menu is a sticky strip that scrolls sideways. */
+    @container main (width < 768px) {
+        .ob-sidenav-layout {
+            flex-direction: column;
+            align-items: stretch;
+        }
 
-.ob-pers-sidenav-link.active {
-    color: var(--accent);
-    background: var(--table-hover-bg, rgba(0,0,0,.03));
-    border-left-color: var(--accent);
-    font-weight: 600;
-}
+        .ob-pers-sidenav-wrap {
+            z-index: 5;
+            flex: 0 0 auto;
+            max-height: none;
+            overflow: visible;
+        }
 
-.ob-pers-sidenav-link .ob-badge { margin-left: auto; }
+        .ob-pers-sidenav-wrap nav {
+            flex-direction: row;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
 
-/* ── Multi-select checkbox list (Accès tab) ──────────────────────────────── */
-.ob-multiselect-wrap {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 8px;
-    border: 1px solid var(--component-border, #dee2e6);
-    border-radius: 6px;
-    background: var(--input-bg, #fff);
-    min-height: 42px;
-    max-height: 200px;
-    overflow-y: auto;
-}
+        .ob-pers-sidenav-link {
+            min-height: 40px;
+        }
+    }
 
-.ob-multiselect-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
-    border-radius: 20px;
-    border: 1px solid var(--component-border, #dee2e6);
-    background: var(--card-bg, #fff);
-    font-size: var(--font-size-sm);
-    cursor: pointer;
-    user-select: none;
-    transition: border-color .15s, background .15s, color .15s;
-    white-space: nowrap;
-}
+    /* Summary figures on the profile card */
+    .ob-pers-stat {
+        --tone: var(--ob-ink);
 
-.ob-multiselect-item:hover {
-    border-color: var(--accent, #0d6efd);
-    background: color-mix(in srgb, var(--accent, #0d6efd) 8%, transparent);
-}
+        padding: 0.6rem 0.85rem;
+        border-left: 3px solid var(--tone);
+        border-radius: 0 var(--ob-radius-sm) var(--ob-radius-sm) 0;
+        background: var(--ob-inset-bg);
+    }
 
-.ob-multiselect-item.ob-selected {
-    border-color: var(--accent, #0d6efd);
-    background: color-mix(in srgb, var(--accent, #0d6efd) 12%, transparent);
-    color: var(--accent, #0d6efd);
-    font-weight: 500;
-}
+    .ob-pers-stat-label {
+        margin-bottom: 0.15rem;
+        color: var(--ob-muted);
+        font-size: var(--font-size-xs);
+        font-weight: 600;
+    }
 
-.ob-multiselect-cb {
-    display: none;
-}
+    .ob-pers-stat-value {
+        color: var(--tone);
+        font-size: 1rem;
+        font-weight: 700;
+    }
 
-.ob-multiselect-check {
-    font-size: 10px;
-    display: none;
-}
+    .ob-pers-stat-mod {
+        --tone: var(--ob-mod);
+    }
 
-.ob-multiselect-item.ob-selected .ob-multiselect-check {
-    display: inline;
-}
+    .ob-pers-stat-ok {
+        --tone: var(--ob-ok-ink);
+    }
 
-/* ── Identity QR code page ──────────────────────────────────────────────── */
-.ob-pers-qr svg {
-    max-width: 100%;
-    height: auto;
+    .ob-pers-stat-danger {
+        --tone: var(--ob-red-ink);
+    }
+
+    .ob-pers-stat-muted {
+        --tone: var(--ob-muted);
+    }
+
+    /* Chip multiselect (Accès tab) */
+    .ob-multiselect-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        min-height: 42px;
+        max-height: 200px;
+        padding: 0.5rem;
+        overflow-y: auto;
+        border: 1px solid var(--ob-inset-border);
+        border-radius: var(--ob-radius-sm);
+        background: var(--ob-inset-bg);
+        box-shadow: var(--ob-inset-shadow);
+    }
+
+    .ob-multiselect-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.25rem 0.65rem;
+        border: 1px solid var(--ob-control-border);
+        border-radius: 50rem;
+        background: var(--ob-control-bg);
+        font-size: var(--font-size-sm);
+        white-space: nowrap;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .ob-multiselect-item:hover {
+        background: var(--ob-hover);
+    }
+
+    .ob-multiselect-item.ob-selected {
+        border-color: var(--ob-check-on);
+        background: color-mix(in srgb, var(--ob-check-on) 12%, transparent);
+        color: var(--ob-text);
+        font-weight: 600;
+    }
+
+    .ob-multiselect-cb,
+    .ob-multiselect-check {
+        display: none;
+    }
+
+    .ob-multiselect-item.ob-selected .ob-multiselect-check {
+        display: inline;
+        color: var(--ob-check-on);
+    }
+
+    .ob-pers-qr svg {
+        max-width: 100%;
+        height: auto;
+    }
 }

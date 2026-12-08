@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\UsesListSearch;
+use App\Services\AbsenceDecisionService;
+use App\Services\ListSearch\Lists\UnavailabilityList;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
 use App\Services\WorkAvailabilityService;
@@ -23,6 +26,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class UnavailabilityController extends Controller
 {
+    use UsesListSearch;
+
     /** Volunteer statuses barred from validation-circuit (paid-leave) types. */
     private const VOLUNTEER_STATUTES = ['SPV', 'BEN', 'ADH', 'JSP'];
 
@@ -34,58 +39,61 @@ class UnavailabilityController extends Controller
     /**
      * Availability / absences list for the section.
      */
-    public function index(Request $request): View
+    public function index(Request $request, UnavailabilityList $list): View
     {
         $user = auth()->user();
-        $pid = (int) $user->P_ID;
-        $tab = (string) $request->string('tab', 'section'); // section | mine
-        $status = (string) $request->string('status', 'pending'); // pending | accepted | all
-        $query = $this->buildFilteredQuery($request);
-
         $canManage = (bool) $user->hasPermission(12);
-        $items = $query->paginate(30)->withQueryString();
+        $items = $this->buildFilteredQuery($request, $list)->paginate($this->perPage($request, 25))->withQueryString();
+        $columns = $this->indispoColumns($canManage, (int) $user->P_ID);
 
-        return view('unavailability.index', compact('items', 'tab', 'status', 'canManage')
-            + ['columns' => $this->indispoColumns($canManage, $pid)]);
+        return view('unavailability.index', [
+            'items' => $items,
+            'canManage' => $canManage,
+            'searchList' => $list,
+            'perPage' => $this->perPage($request, 25),
+            // The row actions are not a list field: always last.
+            'columns' => [...$this->shownColumns($list, $columns), ...array_filter($columns, fn ($c) => $c['key'] === 'actions')],
+        ]);
     }
 
-    /** Stream the filtered absences list as an XLSX download (legacy indispo_list_xls.php). */
-    public function exportXls(Request $request): Response
+    /** Stream the searched absences list as an XLSX download (legacy indispo_list_xls.php). */
+    public function exportXls(Request $request, UnavailabilityList $list): Response
     {
-        return $this->export($request, 'xlsx');
+        return $this->export($request, $list, 'xlsx');
     }
 
-    /** Stream the filtered absences list as a CSV download. */
-    public function exportCsv(Request $request): Response
+    /** Stream the searched absences list as a CSV download. */
+    public function exportCsv(Request $request, UnavailabilityList $list): Response
     {
-        return $this->export($request, 'csv');
+        return $this->export($request, $list, 'csv');
     }
 
-    private function export(Request $request, string $format): Response
+    public function exportPdf(Request $request, UnavailabilityList $list): Response
+    {
+        return $this->export($request, $list, 'pdf');
+    }
+
+    private function export(Request $request, UnavailabilityList $list, string $format): Response
     {
         $service = new TableExportService;
-        // 'personnel' and 'debut' are alwaysVisible, so resolveColumns skips them.
-        $columns = $service->resolveColumns($this->indispoColumns(false, 0), $request, [
-            [__('unavailability.col_person'), fn ($i) => $i->person_name ?? ''],
-            [__('unavailability.col_start'), fn ($i) => $i->I_DEBUT ? Carbon::parse($i->I_DEBUT)->format('d/m/Y') : ''],
-        ]);
-        $items = $this->buildFilteredQuery($request)->get();
+        $columns = $this->exportColumns($list, $this->indispoColumns(false, 0));
+        $items = $this->buildFilteredQuery($request, $list)->get();
         $filename = 'Absences_'.date('Ymd');
 
-        return $format === 'csv'
-            ? $service->toCsv($columns, $items, $filename)
-            : $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Absences', 'freezeHeader' => true]);
+        return match ($format) {
+            'csv' => $service->toCsv($columns, $items, $filename),
+            'pdf' => $service->toPdf($columns, $items, $filename, 'Absences'),
+            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Absences', 'freezeHeader' => true]),
+        };
     }
 
-    /** Absences of the member's section (or their own), filtered by status, current and future only. */
-    private function buildFilteredQuery(Request $request): Builder
+    /**
+     * Current and future absences with the list search (D2.4h; « Concerne »
+     * and the status are criteria since D2.7).
+     */
+    private function buildFilteredQuery(Request $request, UnavailabilityList $list): Builder
     {
-        $user = auth()->user();
-        $sectionId = (int) $user->P_SECTION;
-        $pid = (int) $user->P_ID;
-
-        $tab = (string) $request->string('tab', 'section');
-        $status = (string) $request->string('status', 'pending');
+        $pid = (int) auth()->user()->P_ID;
 
         $query = DB::table('indisponibilite as i')
             ->leftJoin('pompier as p', 'i.P_ID', '=', 'p.P_ID')
@@ -94,22 +102,14 @@ class UnavailabilityController extends Controller
             ->select(
                 'i.I_CODE', 'i.P_ID', 'i.I_DEBUT', 'i.I_FIN',
                 'i.I_ACCEPT', 'i.I_STATUS', 'i.I_COMMENT', 'i.I_JOUR_COMPLET',
-                'ti.TI_LIBELLE', 'p.P_SECTION',
-                DB::raw("CONCAT(p.P_PRENOM, ' ', p.P_NOM) as person_name")
-            )
-            ->orderByDesc('i.I_DEBUT');
+                'ti.TI_LIBELLE', 'p.P_SECTION', 'p.P_PRENOM', 'p.P_NOM',
+            );
 
-        if ($tab === 'mine') {
-            $query->where('i.P_ID', $pid);
-        } else {
-            $query->where('p.P_SECTION', $sectionId);
+        // Never wider than the member's visible sections (plus their own absences).
+        $scope = app(SectionScopeService::class)->resolveScope(null);
+        if ($scope !== null) {
+            $query->where(fn ($w) => $w->whereIn('p.P_SECTION', $scope)->orWhere('i.P_ID', $pid));
         }
-
-        match ($status) {
-            'pending' => $query->where('i.I_STATUS', 'ATT'),
-            'accepted' => $query->where('i.I_STATUS', 'VAL'),
-            default => null,
-        };
 
         // Only current/future absences.
         $query->where(function ($q) {
@@ -117,7 +117,7 @@ class UnavailabilityController extends Controller
                 ->orWhereNull('i.I_FIN');
         });
 
-        return $query;
+        return $this->listSearch($query, $list, $request, fn ($q) => $q->orderByDesc('i.I_DEBUT'));
     }
 
     /** Absence declaration form. */
@@ -205,52 +205,27 @@ class UnavailabilityController extends Controller
     }
 
     /** Accept or reject a pending absence (permission 12). */
-    public function decide(Request $request, int $code): RedirectResponse
+    public function decide(Request $request, int $code, AbsenceDecisionService $decisions): RedirectResponse
     {
         $validated = $request->validate([
             'decision' => ['required', 'in:accept,reject'],
         ]);
 
         $absence = $this->findManageable($code);
-
-        if ($validated['decision'] === 'accept') {
-            DB::table('indisponibilite')->where('I_CODE', $code)->update([
-                'I_STATUS' => 'VAL',
-                'I_ACCEPT' => now(),
-                'I_STATUS_BY' => (int) auth()->user()->P_ID,
-            ]);
-            $this->markParticipationsAbsent($absence);
-            $this->coherence->syncAbsence($absence);
-        } else {
-            DB::table('indisponibilite')->where('I_CODE', $code)->update([
-                'I_STATUS' => 'REF',
-                'I_ACCEPT' => null,
-                'I_STATUS_BY' => (int) auth()->user()->P_ID,
-            ]);
-        }
+        // Nobody validates or refuses their own absence.
+        abort_unless($decisions->canDecide(auth()->user(), $absence), 403);
+        $decisions->decide($absence, $validated['decision'], auth()->user());
 
         return back()->with('success', __('unavailability.'.($validated['decision'] === 'accept' ? 'accepted' : 'rejected')));
     }
 
     /** Cancel an absence (own, or any in section with permission 12). */
-    public function cancel(Request $request, int $code): RedirectResponse
+    public function cancel(Request $request, int $code, AbsenceDecisionService $decisions): RedirectResponse
     {
-        $absence = DB::table('indisponibilite as i')
-            ->leftJoin('pompier as p', 'i.P_ID', '=', 'p.P_ID')
-            ->where('i.I_CODE', $code)
-            ->select('i.*', 'p.P_SECTION')
-            ->first();
+        $absence = $decisions->find($code);
         abort_if($absence === null, 404);
-
-        $self = (int) auth()->user()->P_ID;
-        $isSelf = (int) $absence->P_ID === $self;
-        $canManage = auth()->user()->hasPermissionInSection(12, $absence->P_SECTION !== null ? (int) $absence->P_SECTION : null);
-        abort_unless($isSelf || $canManage, 403);
-
-        DB::table('indisponibilite')->where('I_CODE', $code)->update([
-            'I_CANCEL' => now(),
-            'I_STATUS' => 'ANN',
-        ]);
+        abort_unless($decisions->canCancel(auth()->user(), $absence), 403);
+        $decisions->cancel($absence);
 
         return back()->with('success', __('unavailability.cancelled'));
     }
@@ -306,51 +281,34 @@ class UnavailabilityController extends Controller
         return $absence;
     }
 
-    /**
-     * When a full-day absence is accepted, excuse the person from any activities
-     * they were signed up for within the absence window (mirrors the legacy
-     * behaviour of clearing the duty board).
-     */
-    private function markParticipationsAbsent(object $absence): void
-    {
-        if ((int) $absence->I_JOUR_COMPLET !== 1) {
-            return;
-        }
-
-        $codes = DB::table('evenement_horaire')
-            ->whereBetween('EH_DATE_DEBUT', [$absence->I_DEBUT, $absence->I_FIN ?: $absence->I_DEBUT])
-            ->where('EH_DATE_DEBUT', '>=', now()->toDateString())
-            ->pluck('E_CODE');
-
-        if ($codes->isEmpty()) {
-            return;
-        }
-
-        DB::table('evenement_participation')
-            ->where('P_ID', (int) $absence->P_ID)
-            ->whereIn('E_CODE', $codes)
-            ->update(['EP_ABSENT' => 1, 'EP_EXCUSE' => 1, 'EP_REMINDER' => 0]);
-    }
-
     /** @return array<int, array<string, mixed>> */
     private function indispoColumns(bool $canManage, int $selfId): array
     {
+        $empty = __('common.empty_value');
+        $name = fn ($i) => trim(($i->P_PRENOM ?? '').' '.($i->P_NOM ?? ''));
+        $state = fn ($i) => match ($i->I_STATUS) {
+            'VAL' => 'ACCEPTED', 'REF' => 'REJECTED', 'ANN' => 'CANCELLED', default => 'PENDING',
+        };
+        $badges = [
+            'ACCEPTED' => [__('unavailability.state_accepted'), 'ob-badge-actif'],
+            'REJECTED' => [__('unavailability.state_rejected'), 'ob-badge-bloqued'],
+            'CANCELLED' => [__('unavailability.state_cancelled'), 'ob-badge-archive'],
+            'PENDING' => [__('unavailability.state_pending'), 'ob-badge-ben'],
+        ];
+
         return [
-            ['key' => 'personnel', 'label' => 'Personnel', 'type' => 'text', 'value' => fn ($i) => $i->person_name ?? __('common.empty_value'), 'alwaysVisible' => true, 'mobile' => true],
-            ['key' => 'type', 'label' => 'Type', 'type' => 'text', 'value' => fn ($i) => $i->TI_LIBELLE ?? __('common.empty_value'), 'mobile' => false, 'exportable' => true, 'exportValue' => fn ($i) => $i->TI_LIBELLE ?? ''],
-            ['key' => 'debut', 'label' => 'Début', 'type' => 'date', 'value' => fn ($i) => $i->I_DEBUT, 'alwaysVisible' => true, 'mobile' => true, 'exportable' => true, 'exportValue' => fn ($i) => $i->I_DEBUT ? Carbon::parse($i->I_DEBUT)->format('d/m/Y') : ''],
-            ['key' => 'fin', 'label' => 'Fin', 'type' => 'date', 'value' => fn ($i) => $i->I_FIN, 'mobile' => false, 'exportable' => true, 'exportValue' => fn ($i) => $i->I_FIN ? Carbon::parse($i->I_FIN)->format('d/m/Y') : ''],
-            ['key' => 'statut', 'label' => 'Statut', 'type' => 'badge', 'value' => fn ($i) => match ($i->I_STATUS) {
-                'VAL' => 'ACCEPTED', 'REF' => 'REJECTED', 'ANN' => 'CANCELLED', default => 'PENDING',
-            }, 'badgeMap' => [
-                'ACCEPTED' => ['Acceptée', 'ob-badge-actif'],
-                'REJECTED' => ['Refusée', 'ob-badge-bloqued'],
-                'CANCELLED' => ['Annulée', 'ob-badge-archive'],
-                'PENDING' => ['En attente', 'ob-badge-ben'],
-            ], 'exportable' => true, 'exportValue' => fn ($i) => match ($i->I_STATUS) {
-                'VAL' => 'Acceptée', 'REF' => 'Refusée', 'ANN' => 'Annulée', default => 'En attente',
-            }, 'mobile' => true],
-            ['key' => 'commentaire', 'label' => 'Commentaire', 'type' => 'text', 'value' => fn ($i) => $i->I_COMMENT ?: '', 'mobile' => false, 'default' => false, 'exportable' => true, 'exportValue' => fn ($i) => $i->I_COMMENT ?? ''],
+            ['key' => 'personnel', 'sortField' => 'personnel', 'label' => __('unavailability.col_person'), 'type' => 'text', 'mobile' => true,
+                'value' => fn ($i) => $name($i) ?: $empty, 'exportValue' => $name],
+            ['key' => 'type', 'sortField' => 'type', 'label' => __('unavailability.col_type'), 'type' => 'text', 'mobile' => false,
+                'value' => fn ($i) => $i->TI_LIBELLE ?? $empty, 'exportValue' => fn ($i) => $i->TI_LIBELLE ?? ''],
+            ['key' => 'debut', 'sortField' => 'debut', 'label' => __('unavailability.col_start'), 'type' => 'date', 'mobile' => true,
+                'value' => fn ($i) => $i->I_DEBUT, 'exportValue' => fn ($i) => $i->I_DEBUT ? Carbon::parse($i->I_DEBUT)->format('d/m/Y') : ''],
+            ['key' => 'fin', 'sortField' => 'fin', 'label' => __('unavailability.col_end'), 'type' => 'date', 'mobile' => false,
+                'value' => fn ($i) => $i->I_FIN, 'exportValue' => fn ($i) => $i->I_FIN ? Carbon::parse($i->I_FIN)->format('d/m/Y') : ''],
+            ['key' => 'statut', 'sortField' => 'statut', 'label' => __('unavailability.col_status'), 'type' => 'badge', 'mobile' => true,
+                'value' => $state, 'badgeMap' => $badges, 'exportValue' => fn ($i) => $badges[$state($i)][0]],
+            ['key' => 'commentaire', 'sortField' => 'commentaire', 'label' => __('unavailability.col_comment'), 'type' => 'text', 'mobile' => false,
+                'value' => fn ($i) => $i->I_COMMENT ?: '', 'exportValue' => fn ($i) => $i->I_COMMENT ?? ''],
             ['key' => 'actions', 'label' => '', 'type' => 'html', 'exportable' => false, 'alwaysVisible' => true, 'mobile' => true, 'value' => fn ($i) => view('unavailability._actions', [
                 'i' => $i,
                 'canManage' => $canManage,

@@ -3,6 +3,13 @@
 @section('title', __('dashboard.index.title') . ' | ' . config('app.name'))
 
 @section('content')
+<x-ob-pagebar :items="[['label' => __('dashboard.index.title')]]">
+    <button id="ob-dash-edit-toggle" class="btn btn-sm btn-light ob-btn-edit-mode" type="button" aria-pressed="false"
+            data-label-edit="{{ __('dashboard.index.btn_customize') }}" data-label-done="{{ __('dashboard.index.btn_done') }}">
+        <i class="fas fa-sliders-h me-1" aria-hidden="true"></i>{{ __('dashboard.index.btn_customize') }}
+    </button>
+</x-ob-pagebar>
+
 <div class="ob-dash-wrap">
 
     {{-- ── Stats KPI bar ─────────────────────────────────────────────────── --}}
@@ -21,7 +28,7 @@
                 {{ __('dashboard.index.password_expiry_soon') }} <strong>{{ __('dashboard.index.password_days', ['count' => $passwordExpiry['days']]) }}</strong>
                 {{ __('dashboard.index.password_on', ['date' => $passwordExpiry['expiry']]) }}
             @endif
-            <a href="{{ route('account.auth', ['tab' => 'password']) }}" class="ms-2">{{ __('dashboard.index.password_change_now') }}</a>
+            <a href="{{ route('personnel.preferences', [auth()->id(), 'tab' => 'security']) }}" class="ms-2">{{ __('dashboard.index.password_change_now') }}</a>
         </div>
     @endif
 
@@ -90,7 +97,7 @@
             <label class="form-label mb-0" for="ob-dash-activities-count">{{ __('dashboard.index.activities_count') }}</label>
             <select class="form-select form-select-sm w-auto" id="ob-dash-activities-count">
                 @foreach (\App\Services\PreferenceService::ACTIVITIES_COUNTS as $count)
-                    <option value="{{ $count }}" @selected((string) $activitiesCount === $count)>{{ $count }}</option>
+                    <option value="{{ $count }}" @selected($activitiesCount === $count)>{{ __('dashboard.index.count_levels.'.$count) }}</option>
                 @endforeach
             </select>
         </div>
@@ -108,11 +115,6 @@
         </div>
     </div>
 </div>
-
-{{-- Fixed edit-mode toggle: position:fixed, takes no layout space --}}
-<button id="ob-dash-edit-toggle" class="ob-btn-edit-mode" type="button">
-    <i class="fas fa-sliders-h"></i> {{ __('dashboard.index.btn_customize') }}
-</button>
 
 @endsection
 

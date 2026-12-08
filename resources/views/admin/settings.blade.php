@@ -60,9 +60,9 @@
                         @if($tabId === 4)
                             {{-- Organisation-type management + "configured elsewhere" guide --}}
                             <div class="ob-widget-card mb-3 p-3 d-flex flex-wrap align-items-center gap-3"
-                                 style="background:var(--surface-2, transparent);">
+                                 style="background:var(--ob-inset-bg);">
                                 <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                                     style="width:44px;height:44px;background:var(--sidebar-bg);color:var(--sidebar-text);">
+                                     style="width:44px;height:44px;background:var(--ob-surface-solid);color:var(--ob-muted);">
                                     <i class="fas fa-sitemap"></i>
                                 </div>
                                 <div class="flex-grow-1">
@@ -103,7 +103,7 @@
                                                       style="font-size:10px;" title="{{ $ann['note'] }}">
                                                     {{ $ann['type'] === 'obsolete' ? __('admin.obsolete') : __('admin.not_implemented') }}
                                                 </span>
-                                                <div style="font-size:var(--font-size-xs);color:var(--text-muted-soft);margin-top:2px;">
+                                                <div style="font-size:var(--font-size-xs);color:var(--ob-muted);margin-top:2px;">
                                                     <i class="fas fa-info-circle me-1"></i>{{ $ann['note'] }}
                                                 </div>
                                             @elseif($row->DESCRIPTION)
@@ -124,12 +124,12 @@
                                                 <div class="d-flex align-items-center gap-3 flex-wrap">
                                                     @if($imgUrl)
                                                         <img src="{{ $imgUrl }}" alt="{{ $label }}"
-                                                             style="max-height:48px;max-width:120px;object-fit:contain;border:1px solid var(--border-color);border-radius:var(--radius-sm);padding:2px;">
+                                                             style="max-height:48px;max-width:120px;object-fit:contain;border:1px solid var(--ob-divider);border-radius:var(--ob-radius-sm);padding:2px;">
                                                         <form method="POST" action="{{ route('admin.settings.delete-file', $row->ID) }}">
                                                             @csrf @method('DELETE')
                                                             <input type="hidden" name="_tab" value="{{ $tabId }}">
                                                             <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                                    data-confirm="{{ __('admin.settings.delete_image_confirm') }}">
+                                                                    data-confirm="{{ __('admin.settings.delete_image_confirm') }}" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}">
                                                                 <i class="fas fa-trash"></i>
                                                             </button>
                                                         </form>
@@ -142,7 +142,7 @@
                                                         <input type="hidden" name="_tab" value="{{ $tabId }}">
                                                         <input type="file" name="file" class="form-control form-control-sm"
                                                                accept="image/*" style="max-width:220px;">
-                                                        <button type="submit" class="btn btn-sm btn-primary">
+                                                        <button type="submit" class="btn btn-sm btn-primary" title="{{ __('common.upload') }}" aria-label="{{ __('common.upload') }}">
                                                             <i class="fas fa-upload"></i>
                                                         </button>
                                                     </form>
@@ -180,7 +180,7 @@
                                                             </optgroup>
                                                         @endforeach
                                                     </select>
-                                                    <button type="submit" class="btn btn-sm btn-primary">
+                                                    <button type="submit" class="btn btn-sm btn-primary" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}">
                                                         <i class="fas fa-save"></i>
                                                     </button>
                                                 </form>
@@ -197,7 +197,7 @@
                                                         <option value="2" @selected($row->VALUE=='2')>{{ __('admin.settings.error_errors_warn') }}</option>
                                                         <option value="3" @selected($row->VALUE=='3')>{{ __('admin.settings.error_all') }}</option>
                                                     </select>
-                                                    <button type="submit" class="btn btn-sm btn-primary">
+                                                    <button type="submit" class="btn btn-sm btn-primary" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}">
                                                         <i class="fas fa-save"></i>
                                                     </button>
                                                 </form>
@@ -214,7 +214,7 @@
                                                         <option value="3" @selected($row->VALUE=='3')>{{ __('admin.settings.dispo_periodes_3') }}</option>
                                                         <option value="4" @selected($row->VALUE=='4')>{{ __('admin.settings.dispo_periodes_4') }}</option>
                                                     </select>
-                                                    <button type="submit" class="btn btn-sm btn-primary">
+                                                    <button type="submit" class="btn btn-sm btn-primary" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}">
                                                         <i class="fas fa-save"></i>
                                                     </button>
                                                 </form>
@@ -230,7 +230,7 @@
                                                         <option value="jour" @selected($row->VALUE=='jour')>{{ __('admin.settings.repos_scope_jour') }}</option>
                                                         <option value="nuit" @selected($row->VALUE=='nuit')>{{ __('admin.settings.repos_scope_nuit') }}</option>
                                                     </select>
-                                                    <button type="submit" class="btn btn-sm btn-primary">
+                                                    <button type="submit" class="btn btn-sm btn-primary" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}">
                                                         <i class="fas fa-save"></i>
                                                     </button>
                                                 </form>
@@ -245,7 +245,7 @@
                                                         <option value="md5"    @selected($row->VALUE=='md5')>MD5</option>
                                                         <option value="pbkdf2" @selected($row->VALUE=='pbkdf2')>PBKDF2</option>
                                                     </select>
-                                                    <button type="submit" class="btn btn-sm btn-primary">
+                                                    <button type="submit" class="btn btn-sm btn-primary" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}">
                                                         <i class="fas fa-save"></i>
                                                     </button>
                                                 </form>
@@ -261,7 +261,7 @@
                                                         <option value="1" @selected($row->VALUE=='1')>{{ __('admin.settings.pwd_minimum') }}</option>
                                                         <option value="2" @selected($row->VALUE=='2')>{{ __('admin.settings.pwd_strong') }}</option>
                                                     </select>
-                                                    <button type="submit" class="btn btn-sm btn-primary">
+                                                    <button type="submit" class="btn btn-sm btn-primary" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}">
                                                         <i class="fas fa-save"></i>
                                                     </button>
                                                 </form>
@@ -276,7 +276,7 @@
                                                            value="{{ $row->VALUE }}"
                                                            class="form-control form-control-sm"
                                                            style="max-width:280px;">
-                                                    <button type="submit" class="btn btn-sm btn-primary">
+                                                    <button type="submit" class="btn btn-sm btn-primary" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}">
                                                         <i class="fas fa-save"></i>
                                                     </button>
                                                 </form>

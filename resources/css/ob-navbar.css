@@ -1,348 +1,400 @@
-/* ── Top navbar ────────────────────────────────────────────────────────── */
-.ob-navbar-ebrigade {
-    background-color: var(--brand-bg);
-    color: var(--brand-text-active);
-    height: var(--navbar-height);
-    min-height: var(--navbar-height);
-    padding: 0;
-    border-bottom: 1px solid var(--sidebar-border);
-}
+/*
+ * Navbar (UI migration plan §2, mockup shell): fixed, frosted bar. Home, menu
+ * toggle (phone), pinned shortcuts, then member search, section + role pill,
+ * quick add, help and the user menu. Below lg the right side folds into a panel.
+ */
+@layer components {
+    .ob-navbar {
+        --ob-ctl-h: 36px;
 
-.ob-nodowntoggle::after {
-    display: none;
-}
+        min-height: var(--ob-nav-h);
+        padding: 0.35rem 0.75rem;
+        border-bottom: 1px solid var(--ob-bar-border);
+        background: var(--ob-bar-bg);
+        box-shadow: inset 0 1px 0 var(--ob-bar-highlight), 0 1px 4px var(--ob-drop);
+        color: var(--ob-bar-text);
+        text-shadow: var(--ob-bar-text-shadow);
+        backdrop-filter: var(--ob-bar-blur);
+    }
 
-.ob-custom-toggler {
-    border-color: var(--brand-text-active);
-    margin: 0;
-}
+    .ob-navbar-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        width: 100%;
+    }
 
-/* Bootstrap's default (light) navbar colours make focused togglers and links
-   black on our dark bar; pressed or focused items get the grey highlight. */
-.ob-navbar-ebrigade {
-    --bs-navbar-color: var(--brand-text);
-    --bs-navbar-hover-color: var(--brand-text-active);
-    --bs-navbar-active-color: var(--brand-text-active);
-    --bs-navbar-toggler-border-color: transparent;
-    --bs-navbar-toggler-focus-width: 0;
-}
+    .ob-navbar .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        height: var(--ob-ctl-h);
+        min-width: var(--ob-ctl-h);
+        padding: 0 0.6rem;
+        border-radius: var(--ob-radius-sm);
+        white-space: nowrap;
+    }
 
-.ob-navbar-ebrigade .navbar-toggler:focus-visible,
-.ob-navbar-ebrigade .navbar-toggler:active {
-    background-color: var(--brand-bg-active);
-    border-radius: var(--radius-sm);
-}
+    .ob-bar-btn {
+        border: 1px solid var(--ob-bar-btn-border);
+        background: var(--ob-bar-btn-bg);
+        box-shadow: inset 0 1px 0 var(--ob-highlight);
+        color: var(--ob-bar-text);
+    }
 
-/* Text shown next to icon-only items in the mobile user panel (ob-layout.css). */
-.ob-nav-mobile-label {
-    display: none;
-}
+    .ob-bar-btn:hover,
+    .ob-bar-btn[aria-expanded="true"] {
+        background: var(--ob-hover);
+        color: var(--ob-bar-text);
+    }
 
-.ob-hover-white:hover {
-    color: var(--brand-text-active);
-}
+    .ob-navbar .btn.ob-round {
+        padding: 0;
+        border-radius: 50%;
+    }
 
-.ob-navtop-hover:hover {
-    background-color: var(--brand-bg-hover);
-    border-radius: var(--radius-sm);
-    color: var(--brand-text-active);
-}
+    /* Pinned shortcuts: scroll sideways, fade out at the edge. */
+    .ob-siglets {
+        flex: 1 1 0;
+        gap: 0.4rem;
+        min-width: 0;
+        padding-right: 2rem;
+        overflow-x: auto;
+        scrollbar-width: none;
+        mask-image: linear-gradient(90deg, var(--ob-text) calc(100% - 2rem), transparent);
+    }
 
-.ob-text-violet {
-    color: var(--brand-text);
-}
+    .ob-siglet {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: 0.4rem;
+        height: 30px;
+        padding: 0.2rem 0.35rem 0.2rem 0.65rem;
+        border: 1px solid var(--ob-bar-btn-border);
+        border-radius: 50rem;
+        background: var(--ob-bar-btn-bg);
+        box-shadow: inset 0 1px 0 var(--ob-highlight);
+        color: var(--ob-bar-text);
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+        white-space: nowrap;
+        text-decoration: none;
+    }
 
-.ob-nav-text {
-    color: var(--brand-text);
-}
+    .ob-siglet:hover {
+        color: var(--ob-bar-text);
+        background: var(--ob-hover);
+    }
 
-.ob-nav-text:hover {
-    text-decoration: none;
-}
+    .ob-siglet .btn-close {
+        width: 0.5em;
+        height: 0.5em;
+        opacity: 0.5;
+    }
 
-.ob-nav-left {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    height: var(--navbar-height);
-}
+    .ob-siglet-hint {
+        align-self: center;
+        font-size: var(--font-size-sm);
+        opacity: 0.6;
+        white-space: nowrap;
+    }
 
-.ob-nav-center {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: var(--navbar-height);
-}
+    .ob-navbar-panel {
+        flex-grow: 0;
+        gap: 0.5rem;
+    }
 
-.ob-nav-right {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    padding-right: 20px;
-    flex: 0 0 auto;
-    /* override Bootstrap .navbar-collapse { flex-grow: 1 } */
-}
+    .ob-navbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
 
-.ob-nav-icon {
-    justify-content: center;
-    display: flex;
-    height: 24px;
-    align-items: center;
-}
+    /* Unread counter on a round button */
+    .ob-bar-count {
+        position: absolute;
+        top: -0.3rem;
+        right: -0.3rem;
+        min-width: 1.1rem;
+        padding: 0 0.25rem;
+        border-radius: 50rem;
+        background: var(--ob-danger-bg);
+        color: var(--ob-on-color);
+        font-size: 0.65rem;
+        font-weight: 700;
+        line-height: 1.1rem;
+        text-shadow: none;
+    }
 
-.ob-margin-li {
-    margin-bottom: 2px;
-    font-size: var(--font-size-nav);
-}
+    /* Section + role: one compact pill, two halves. */
+    .ob-ctx-btn {
+        display: flex;
+        align-items: center;
+        height: 32px;
+        padding: 0 0.55rem 0 0;
+        border: 1px solid var(--ob-bar-btn-border);
+        border-radius: 50rem;
+        background: var(--ob-bar-btn-bg);
+        box-shadow: inset 0 1px 0 var(--ob-highlight), 0 1px 1px var(--ob-drop);
+        color: var(--ob-bar-text);
+        font-size: var(--font-size-sm);
+        text-shadow: var(--ob-bar-text-shadow);
+        white-space: nowrap;
+    }
 
-.ob-logo-small {
-    left: -5px;
-    padding: 3px 8px;
-}
+    .ob-ctx-btn[aria-expanded="true"] {
+        box-shadow: var(--ob-inset-shadow);
+    }
 
-.ob-logo-small:hover {
-    background-color: var(--brand-bg-hover);
-    border-radius: var(--radius-sm);
-}
+    .ob-ctx-part {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        max-width: 10rem;
+        height: 100%;
+        padding: 0 0.65rem;
+    }
 
-.ob-button-left,
-.ob-button-right {
-    border: none;
-}
+    .ob-ctx-part + .ob-ctx-part {
+        border-left: 1px solid var(--ob-bar-btn-border);
+        box-shadow: inset 1px 0 0 var(--ob-highlight);
+    }
 
-.ob-nav-border,
-.ob-nav-border2 {
-    border-left: 1px var(--brand-separator) solid;
-    position: absolute;
-    right: 4%;
-    width: 30px;
-    height: 27px;
-    top: 23%;
-}
+    .ob-ctx-part:first-child {
+        border-radius: 50rem 0 0 50rem;
+    }
 
-/* ── Siglets (pinned shortcuts) ────────────────────────────────────────── */
-.ob-nav-siglets {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex: 1;
-    height: var(--navbar-height);
-    padding: 0 16px;
-    overflow-x: auto;
-    scrollbar-width: none;
-}
+    .ob-ctx-part:hover {
+        background: var(--ob-hover);
+    }
 
-.ob-nav-siglets::-webkit-scrollbar {
-    display: none;
-}
+    .ob-ctx-part i {
+        font-size: var(--font-size-xs);
+        opacity: 0.65;
+    }
 
-.ob-siglet {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 13px;
-    border-radius: var(--radius-pill);
-    background: var(--siglet-bg);
-    border: 1px solid var(--siglet-border);
-    color: var(--brand-text);
-    font-size: var(--font-size-nav);
-    white-space: nowrap;
-    text-decoration: none;
-    transition: background var(--transition-fast), color var(--transition-fast);
-}
+    .ob-ctx-part b {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
 
-.ob-siglet:hover {
-    background: var(--siglet-bg-hover);
-    color: var(--brand-text-active);
-    text-decoration: none;
-}
+    .ob-chev {
+        font-size: 0.6rem;
+        opacity: 0.6;
+    }
 
-.ob-siglet i {
-    font-size: var(--font-size-xs);
-    opacity: 0.85;
-}
+    .ob-ctx-menu {
+        width: min(560px, 94vw);
+        max-height: min(70vh, 32rem);
+        padding: 0.5rem;
+        overflow-y: auto;
+    }
 
-.ob-siglets-hint {
-    font-size: var(--font-size-xs);
-    color: var(--siglet-hint-color);
-    font-style: italic;
-    padding: 0 4px;
-    white-space: nowrap;
-}
+    .ob-ctx-menu.show {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 0.5rem;
+    }
 
-.ob-siglet-unpin {
-    display: none;
-    align-items: center;
-    justify-content: center;
-    background: none;
-    border: none;
-    padding: 0 0 0 2px;
-    margin-left: 1px;
-    color: var(--brand-text);
-    font-size: 13px;
-    line-height: 1;
-    cursor: pointer;
-    opacity: 0.6;
-    transition: opacity var(--transition-fast), color var(--transition-fast);
-}
+    .ob-ctx-menu-single {
+        width: min(320px, 94vw);
+    }
 
-.ob-siglet:hover .ob-siglet-unpin {
-    display: flex;
-}
+    .ob-ctx-menu-single.show {
+        grid-template-columns: 1fr;
+    }
 
-.ob-siglet-unpin:hover {
-    opacity: 1;
-    color: var(--accent);
-}
+    .ob-ctx-col {
+        min-width: 0;
+        padding: 0.15rem;
+        border-radius: var(--ob-radius-sm);
+        transition: background-color var(--motion-duration-fast);
+    }
 
-/* ── User menu ─────────────────────────────────────────────────────────── */
-.ob-user-div {
-    padding: 0.3rem 0.5rem;
-    display: flex;
-    align-items: center;
-}
+    .ob-ctx-col + .ob-ctx-col {
+        padding-left: 0.6rem;
+        border-left: 1px solid var(--ob-divider);
+    }
 
-.ob-user-infos {
-    display: inline-block;
-    margin-right: 8px;
-}
+    .ob-ctx-col.ob-focus {
+        background: color-mix(in srgb, var(--ob-check-on) 6%, transparent);
+    }
 
-.ob-user-infos p {
-    display: block;
-    margin: 0;
-    padding: 0;
-    text-align: right;
-    line-height: 1.3em;
-}
+    .ob-ctx-col.ob-focus .ob-menu-head {
+        color: var(--ob-check-on);
+    }
 
-.ob-user-infos p.ob-user-name {
-    font-weight: bold;
-    font-size: var(--font-size-sm);
-    color: var(--brand-text);
-}
+    .ob-menu-head {
+        padding: 0.35rem 0.55rem;
+        color: var(--ob-muted);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
 
-.ob-user-picture {
-    display: inline-flex;
-    align-items: center;
-}
+    .ob-pick {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        width: 100%;
+        padding: 0.4rem 0.55rem 0.4rem calc(0.55rem + var(--lvl, 0) * 1.2rem);
+        border-radius: var(--ob-radius-sm);
+        color: var(--ob-text);
+        font-size: var(--font-size-base);
+        text-decoration: none;
+    }
 
-.ob-profil-picture {
-    height: 29px;
-    width: 26px;
-    overflow: hidden;
-    border-radius: var(--radius-avatar-sm);
-    border: 2px var(--brand-text-active) solid;
-    object-fit: cover;
-}
+    .ob-pick:hover,
+    .ob-pick:focus-visible {
+        background: var(--ob-hover);
+        color: var(--ob-text);
+    }
 
-/* ── Navbar dropdowns ──────────────────────────────────────────────────── */
-.ob-nav-label {
-    margin: 0 4px;
-    font-size: var(--font-size-nav);
-}
+    .ob-pick > span {
+        flex: 1;
+        min-width: 0;
+    }
 
-.ob-nav-chevron {
-    font-size: 0.6em;
-    opacity: 0.7;
-    transition: transform var(--transition-med);
-}
+    .ob-pick small {
+        display: block;
+        color: var(--ob-muted);
+        font-size: var(--font-size-xs);
+    }
 
-.nav-item .dropdown-toggle.show .ob-nav-chevron {
-    transform: rotate(180deg);
-}
+    .ob-pick .ob-check {
+        margin-left: auto;
+        color: var(--ob-switch-on);
+        opacity: 0;
+        transform: scale(0.4);
+        transition: opacity var(--motion-duration-fast), transform var(--motion-duration-slow);
+    }
 
-.ob-nav-link-active {
-    background-color: var(--brand-bg-active);
-    border-radius: var(--radius-sm);
-    color: var(--brand-text-active) !important;
-}
+    .ob-pick.active {
+        background: var(--ob-side-active-bg);
+        box-shadow: var(--ob-side-active-shadow);
+        font-weight: 600;
+    }
 
-.ob-nav-link-active .ob-nav-label,
-.ob-nav-link-active .ob-nav-chevron,
-.ob-nav-link-active i {
-    color: var(--brand-text-active) !important;
-}
+    .ob-pick.active .ob-check {
+        opacity: 1;
+        transform: none;
+    }
 
-.ob-nav-dropdown-menu {
-    background-color: var(--brand-bg);
-    border: 1px solid var(--brand-border);
-    border-radius: var(--radius-md);
-    padding: 4px 0;
-    min-width: 200px;
-    margin-top: 2px !important;
-}
+    .ob-pick-empty {
+        display: block;
+        padding: 0.4rem 0.55rem;
+        color: var(--ob-muted);
+        font-size: var(--font-size-sm);
+    }
 
-.ob-nav-dropdown-menu .dropdown-item {
-    color: var(--brand-text);
-    font-size: var(--font-size-nav-item);
-    padding: 6px 16px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    transition: background-color var(--transition-fast), color var(--transition-fast);
-}
+    /* User menu */
+    .ob-navbar .ob-user {
+        padding: 0 0.5rem 0 0.25rem;
+        border-radius: 50rem;
+    }
 
-.ob-nav-dropdown-menu .dropdown-item:hover,
-.ob-nav-dropdown-menu .dropdown-item:focus,
-.ob-nav-dropdown-menu .dropdown-item:active {
-    background-color: var(--brand-bg-hover);
-    color: var(--brand-text-active);
-}
+    .ob-user-avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
 
-.ob-nav-dropdown-menu .dropdown-item.active {
-    background-color: var(--brand-bg-active);
-    color: var(--brand-text-active);
-    font-weight: 600;
-}
+    .ob-user-initials {
+        display: inline-grid;
+        place-items: center;
+        background: var(--ob-primary-bg);
+        color: var(--ob-on-color);
+        font-size: var(--font-size-xs);
+        font-weight: 700;
+        text-shadow: none;
+    }
 
-.ob-nav-dropdown-menu .dropdown-divider {
-    border-color: var(--brand-border);
-    margin: 4px 0;
-}
 
-/* Headers and inert text inherit the light brand text (not Bootstrap's dark grey)
-   so they stay readable on the dark dropdown background. */
-.ob-nav-dropdown-menu .dropdown-header,
-.ob-nav-dropdown-menu .dropdown-item-text {
-    color: var(--brand-text);
-    opacity: 0.7;
-}
+    .ob-user-menu {
+        min-width: 17rem;
+    }
 
-.ob-nav-item-icon {
-    width: 16px;
-    text-align: center;
-    opacity: 0.8;
-}
 
-.ob-nav-dropdown-menu .dropdown-item:hover .ob-nav-item-icon,
-.ob-nav-dropdown-menu .dropdown-item.active .ob-nav-item-icon {
-    opacity: 1;
-}
+    /* Desktop: one line. */
+    @media (width >= 992px) {
+        .ob-navbar-row {
+            flex-wrap: nowrap;
+        }
+    }
 
-/* ── Navbar colour ─────────────────── */
-.ob-nav-muted {
-    color: var(--brand-text-muted);
-}
+    /* Below lg: the right side folds into a panel under the bar. */
+    @media (width < 992px) {
+        .ob-navbar-panel {
+            flex: 0 0 calc(100% + 1.5rem);
+            max-width: none;
+            margin: 0.35rem -0.75rem -0.35rem;
+            padding: 0.5rem 0.75rem 0.75rem;
+            border-top: 1px solid var(--ob-bar-border);
+        }
 
-.ob-nav-check {
-    color: var(--brand-text-check);
-}
+        .ob-navbar-panel.show,
+        .ob-navbar-panel.collapsing {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            max-height: calc(100dvh - var(--ob-nav-h));
+            overflow-y: auto;
+        }
 
-/* Root (depth-0) section entries in the section switcher */
-.ob-nav-section-root {
-    font-weight: 600;
-}
+        .ob-ctx,
+        .ob-ctx-btn {
+            width: 100%;
+        }
 
-.ob-nav-section-root-badge {
-    font-size: 9px;
-    font-weight: 400;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--brand-text-muted);
-    border: 1px solid var(--brand-text-muted);
-    border-radius: var(--radius-sm);
-    padding: 0 4px;
-    line-height: 1.6;
-    margin-left: 4px;
-    flex-shrink: 0;
+        .ob-ctx-part {
+            flex: 1;
+            justify-content: center;
+            max-width: none;
+        }
+
+        .ob-ctx-menu.show {
+            width: 100%;
+            max-width: 560px;
+        }
+
+        /* An open menu takes its own line in the panel, so the panel grows
+           instead of clipping it behind a scroll. */
+        .ob-navbar-actions {
+            flex-wrap: wrap;
+        }
+
+        .ob-navbar-actions > .dropdown {
+            display: contents;
+        }
+
+        .ob-navbar-actions .ob-user {
+            margin-left: auto;
+        }
+
+        .ob-navbar-actions .dropdown-menu.show {
+            position: static;
+            flex: 0 0 100%;
+            order: 1;
+            max-width: none;
+            margin: 0;
+        }
+    }
+
+    @media (width < 576px) {
+        .ob-ctx-menu.show {
+            grid-template-columns: 1fr;
+        }
+
+        .ob-ctx-col + .ob-ctx-col {
+            padding-top: 0.5rem;
+            padding-left: 0.15rem;
+            border-top: 1px solid var(--ob-divider);
+            border-left: 0;
+        }
+    }
 }

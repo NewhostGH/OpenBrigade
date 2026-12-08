@@ -12,7 +12,7 @@
         : $meta['message'];
 @endphp
 <div class="ob-error-wrap">
-    <main class="ob-error-card" role="main">
+    <section class="ob-error-card">
         <div class="ob-error-diagram">
             @include('errors.partials.diagram', ['node' => $meta['node']])
         </div>
@@ -35,5 +35,5 @@
         <div class="ob-error-foot">
             {{ date('Y') }} - {{ config('app.name') }}
         </div>
-    </main>
+    </section>
 </div>

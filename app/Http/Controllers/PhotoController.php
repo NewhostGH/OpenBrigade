@@ -38,8 +38,11 @@ class PhotoController extends Controller
         $sectionId = $this->resolveSectionId($request);
         $canManage = $request->user()->hasPermission((int) config('photos.feature_manage'));
 
+        $search = trim($request->string('q')->toString());
+
         return view('photo.index', [
-            'albums' => $this->photos->albums($sectionId),
+            'albums' => $this->photos->albums($sectionId, $search),
+            'search' => $search,
             'sectionId' => $sectionId,
             'canManage' => $canManage,
             'imageFolders' => $canManage ? $this->photos->imageFolders($sectionId) : collect(),
@@ -244,7 +247,7 @@ class PhotoController extends Controller
             }
         }
 
-        return redirect()->route('photo.index', ['section' => $sectionId])
+        return redirect()->route('photo.index')
             ->with('success', "{$created} album(s) créé(s) avec {$imported} photo(s) importée(s).");
     }
 
@@ -374,13 +377,9 @@ class PhotoController extends Controller
         }, "{$albumSlug}.zip", ['Content-Type' => 'application/zip']);
     }
 
+    /** The section chosen in the navbar (else the member's own): albums follow it, no picker on the page. */
     private function resolveSectionId(Request $request): int
     {
-        $requested = $this->sectionScope->sectionFilter($request);
-        if ($requested !== null && $requested >= 0 && $this->sectionScope->canChoose($requested)) {
-            return $requested;
-        }
-
         return (int) ($this->sectionScope->defaultSectionId() ?? $request->user()->P_SECTION);
     }
 }

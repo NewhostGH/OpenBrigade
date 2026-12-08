@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', function () {
     {{-- Flash messages are rendered globally by layout.app --}}
 
     {{-- Tabs : Plafonds, Groupes, Rôles --}}
-    <ul class="nav nav-tabs" role="tablist">
+    <ul class="nav nav-tabs">
         @feature('multi_site')
         <li class="nav-item">
             <a class="nav-link {{ $tab === 'ceiling' ? 'active' : '' }}"
@@ -84,7 +84,7 @@ document.addEventListener('DOMContentLoaded', function () {
         </li>
     </ul>
 
-    <div class="border border-top-0 rounded-bottom bg-white p-3">
+    <div class="ob-tab-panel p-3">
 
         @if ($tab === 'ceiling')
             @include('admin.permissions.partials.ceiling')

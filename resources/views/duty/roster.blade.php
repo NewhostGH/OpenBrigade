@@ -8,6 +8,8 @@
     ['label' => __('duty.roster_title')],
 ]"/>
 
+@include('duty._tabs')
+
 @php
     $monthKey = $month->format('Y-m');
     $target = ['type' => $type->EQ_ID ?? 0, 'month' => $monthKey];
@@ -144,7 +146,7 @@
                         </thead>
                         <tbody style="font-size:var(--font-size-sm);">
                             @foreach ($rows as $row)
-                                <tr @if ($row['date']->isWeekend()) style="background:var(--bg-subtle);" @endif>
+                                <tr @if ($row['date']->isWeekend()) style="background:var(--ob-header-solid);" @endif>
                                     <td class="text-nowrap fw-semibold">{{ ucfirst($row['date']->translatedFormat('D j M')) }}</td>
                                     @foreach ($shifts as $shift)
                                         @php($cell = $row['shifts'][$shift] ?? null)

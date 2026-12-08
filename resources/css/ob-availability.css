@@ -1,3 +1,4 @@
+@layer pages {
 /* ── Disponibilités grid (personnel × days) ────────────────────────────────── */
 
 .ob-sp-wrap {
@@ -14,7 +15,7 @@
 
 .ob-sp-table th,
 .ob-sp-table td {
-    border: 1px solid var(--brand-border, #e3e6ea);
+    border: 1px solid var(--ob-divider);
     text-align: center;
     padding: 3px;
 }
@@ -23,9 +24,9 @@
     position: sticky;
     left: 0;
     z-index: 2;
-    background: var(--sidebar-bg, #fafafa);
-    text-align: left !important;
-    padding: 4px 10px !important;
+    background: var(--ob-surface-solid);
+    text-align: left;
+    padding: 4px 10px;
     width: 200px;
     white-space: nowrap;
     overflow: hidden;
@@ -34,13 +35,13 @@
 
 .ob-sp-table thead .ob-sp-name {
     z-index: 3;
-    background: var(--table-header-bg, #495565);
-    color: var(--table-header-text, #fff);
+    background: var(--ob-header-bg);
+    color: var(--ob-header-text);
 }
 
 .ob-sp-table thead th {
-    background: var(--table-header-bg, #495565);
-    color: var(--table-header-text, #fff);
+    background: var(--ob-header-bg);
+    color: var(--ob-header-text);
     min-width: 40px;
     padding: 5px 4px;
     font-weight: 600;
@@ -55,11 +56,11 @@
 }
 
 .ob-sp-weekend {
-    background: color-mix(in srgb, var(--sidebar-bg, #fafafa) 60%, transparent);
+    background: color-mix(in srgb, var(--ob-surface-solid) 60%, transparent);
 }
 
 .ob-sp-today {
-    background: color-mix(in srgb, var(--brand-bg, #2B2350) 9%, transparent);
+    background: color-mix(in srgb, var(--ob-primary-bg) 9%, transparent);
 }
 
 .ob-sp-cell {
@@ -79,7 +80,7 @@
     border-radius: 4px;
     font-size: 0.8rem;
     font-weight: 600;
-    color: #fff;
+    color: var(--ob-on-color);
     vertical-align: middle;
 }
 
@@ -93,9 +94,9 @@
     margin: 1px;
     padding: 0;
     border-radius: 4px;
-    border: 1px solid var(--brand-border, #cbd5e1);
+    border: 1px solid var(--ob-divider);
     background: transparent;
-    color: var(--text-muted-soft, #94a3b8);
+    color: var(--ob-muted);
     font-size: 0.75rem;
     font-weight: 600;
     cursor: pointer;
@@ -103,27 +104,27 @@
 }
 
 .ob-av-slot:hover {
-    border-color: var(--slot-color, #64748b);
-    color: var(--slot-color, #64748b);
+    border-color: var(--slot-color, var(--ob-muted));
+    color: var(--slot-color, var(--ob-muted));
 }
 
 .ob-av-slot.is-on {
-    background: var(--slot-color, #2563eb);
-    border-color: var(--slot-color, #2563eb);
-    color: #fff;
+    background: var(--slot-color, var(--ob-ink));
+    border-color: var(--slot-color, var(--ob-ink));
+    color: var(--ob-on-color);
 }
 
 /* Locked slot: absent, resting or already working, can't be declared available. */
 .ob-av-slot.is-blocked {
     background: repeating-linear-gradient(
         45deg,
-        color-mix(in srgb, var(--bs-danger, #dc3545) 12%, transparent),
-        color-mix(in srgb, var(--bs-danger, #dc3545) 12%, transparent) 3px,
+        color-mix(in srgb, var(--ob-danger-bg) 12%, transparent),
+        color-mix(in srgb, var(--ob-danger-bg) 12%, transparent) 3px,
         transparent 3px,
         transparent 6px
     );
-    border-color: color-mix(in srgb, var(--bs-danger, #dc3545) 35%, transparent);
-    color: var(--bs-danger, #dc3545);
+    border-color: color-mix(in srgb, var(--ob-danger-bg) 35%, transparent);
+    color: var(--ob-danger-bg);
     cursor: not-allowed;
     font-size: 0.6rem;
 }
@@ -133,7 +134,9 @@
     .ob-av-slot {
         border: none;
     }
+
     .ob-av-slot:not(.is-on) {
         visibility: hidden;
     }
+}
 }

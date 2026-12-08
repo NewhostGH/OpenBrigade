@@ -56,4 +56,13 @@ return [
     'roles_hint' => 'Membres de l\'organisation référents pour ce client.',
     'roles_save' => 'Enregistrer les responsables',
     'roles_saved' => 'Responsables enregistrés.',
+
+    // List columns (D2.4i)
+    'col_name' => 'Nom',
+    'col_type' => 'Type',
+    'col_contact' => 'Contact',
+    'col_city' => 'Ville',
+    'col_zip' => 'Code postal',
+    'col_phone' => 'Téléphone',
+    'col_email' => 'E-mail',
 ];

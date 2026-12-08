@@ -29,15 +29,17 @@
             ['route' => 'admin.references.vehicle-function',  'icon' => 'car',            'label' => 'Fonctions véhicule',   'count' => 0,                            'desc' => 'Chef de bord, Équipier véhicule…'],
             ['route' => 'admin.references.grade-category',    'icon' => 'layer-group',    'label' => 'Catégories de grade',  'count' => $counts['categorie_grade'],  'desc' => 'Sapeurs-pompiers, Armée, Personnel soignant…', 'feature' => 'grades'],
             ['route' => 'admin.references.grade',             'icon' => 'medal',          'label' => 'Grades',               'count' => $counts['grade'],             'desc' => 'Grades, niveaux et icônes',    'feature' => 'grades'],
+            ['route' => 'document.types',                     'icon' => 'tags',           'label' => __('document.types_page_title'), 'count' => $counts['type_document'] ?? 0, 'desc' => __('document.types_tile_desc'), 'permission' => 47],
         ];
         @endphp
         @foreach($sections as $s)
         @continue(isset($s['feature']) && ! app(\App\Services\FeatureService::class)->isEnabled($s['feature']))
+        @continue(isset($s['permission']) && ! auth()->user()->hasPermission($s['permission']))
         <div class="col-12 col-sm-6 col-lg-4">
             <a href="{{ route($s['route']) }}" class="text-decoration-none">
                 <div class="ob-widget-card p-3 h-100 d-flex align-items-center gap-3" style="transition:box-shadow .15s;cursor:pointer;">
                     <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                         style="width:44px;height:44px;background:var(--sidebar-bg);color:var(--sidebar-text);">
+                         style="width:44px;height:44px;background:var(--ob-surface-solid);color:var(--ob-muted);">
                         <i class="fas fa-{{ $s['icon'] }}"></i>
                     </div>
                     <div>

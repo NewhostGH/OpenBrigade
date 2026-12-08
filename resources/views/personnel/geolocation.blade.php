@@ -11,13 +11,13 @@
 <ul class="nav nav-tabs mx-3 mt-3 noprint">
     @if ($canActivities)
         <li class="nav-item">
-            <a class="nav-link {{ $tab === 'activities' ? 'active' : '' }}" href="{{ route('geolocation.index', array_filter(['tab' => 'activities', 'section' => $sectionId])) }}">
+            <a class="nav-link {{ $tab === 'activities' ? 'active' : '' }}" href="{{ route('geolocation.activities', array_filter(['section' => $sectionId])) }}">
                 <i class="fas fa-calendar-alt me-1"></i>{{ __('personnel.geo_tab_activities') }}
             </a>
         </li>
     @endif
     <li class="nav-item">
-        <a class="nav-link {{ $tab === 'members' ? 'active' : '' }}" href="{{ route('geolocation.index', array_filter(['tab' => 'members', 'section' => $sectionId])) }}">
+        <a class="nav-link {{ $tab === 'members' ? 'active' : '' }}" href="{{ route('geolocation.members', array_filter(['section' => $sectionId])) }}">
             <i class="fas fa-users me-1"></i>{{ __('personnel.geo_tab_members') }}
         </a>
     </li>

@@ -4,10 +4,12 @@ use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\MessageController;
 use App\Models\User;
 use App\Services\FeatureService;
+use App\Services\ListSearch\Lists\GalleryList;
 use App\Services\NavigationService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -52,25 +54,33 @@ function docMsgFakeUser(bool $can = true): User
  */
 function docStubIndex(): void
 {
+    if (! Schema::hasTable('ob_list_columns')) {
+        (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+    }
     app()->bind(DocumentController::class, function () {
         $ctrl = Mockery::mock(DocumentController::class)->makePartial();
         $page = new LengthAwarePaginator([], 0, 30);
         $page->setPath('/documents');
         $ctrl->shouldReceive('index')->andReturn(
             view('document.index', [
-                'folders' => Collection::make([]),
                 'tree' => [],
-                'openFolders' => [],
-                'rows' => Collection::make([]),
-                'breadcrumb' => [],
-                'documents' => $page,
+                'openIds' => [],
                 'folderId' => 0,
-                'typeCode' => 'ALL',
+                'folderPaths' => [],
+                'counts' => [],
+                'crumbsOf' => [],
+                'byFolder' => [],
+                'results' => [],
+                'matchingFolders' => Collection::make([]),
+                'filtering' => false,
+                'filters' => ['q' => '', 'type' => 'ALL', 'from' => null, 'to' => null, 'by' => ''],
+                'documents' => $page,
                 'types' => Collection::make([]),
+                'folders' => Collection::make([]),
                 'sectionId' => 1,
-                'columns' => [],
+                'searchList' => new GalleryList,
                 'canManage' => false,
-                'canConfig' => false,
+                'folderRights' => [],
                 'canEditAny' => false,
             ])
         );
@@ -133,7 +143,7 @@ test('document library renders the document.index view', function () {
 test('document library passes all required view variables', function () {
     docStubIndex();
     $this->actingAs(docMsgFakeUser())->get('/documents')
-        ->assertViewHasAll(['folders', 'tree', 'openFolders', 'rows', 'breadcrumb', 'documents', 'folderId', 'typeCode', 'types', 'sectionId', 'columns', 'canManage', 'canConfig', 'canEditAny']);
+        ->assertViewHasAll(['tree', 'openIds', 'folderId', 'folderPaths', 'counts', 'crumbsOf', 'byFolder', 'results', 'matchingFolders', 'filtering', 'filters', 'documents', 'types', 'folders', 'sectionId', 'searchList', 'canManage', 'folderRights', 'canEditAny']);
 });
 
 // ── Document folders (permission gating) ──────────────────────────────────────
@@ -207,4 +217,9 @@ test('authenticated users can access the message board', function () {
 test('message board renders the message.index view', function () {
     msgStubIndex();
     $this->actingAs(docMsgFakeUser())->get('/messages')->assertViewIs('message.index');
+});
+
+afterEach(function () {
+    Schema::dropIfExists('ob_list_columns');
+    Schema::dropIfExists('ob_saved_search');
 });

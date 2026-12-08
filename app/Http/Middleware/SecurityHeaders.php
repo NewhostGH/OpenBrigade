@@ -69,6 +69,11 @@ class SecurityHeaders
             );
         }
 
+        // Only OpenBrigade may frame its pages (windows, UI plan §4), even with the CSP off.
+        if (! $response->headers->has('Content-Security-Policy')) {
+            $response->headers->set('Content-Security-Policy', "frame-ancestors 'self'");
+        }
+
         // HSTS only over a genuine HTTPS request, so an HTTP-only deployment can never
         // be locked out by flipping the toggle.
         if ($this->settings->bool('sec_hsts_enabled') && $request->secure()) {

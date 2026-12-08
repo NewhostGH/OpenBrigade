@@ -1,27 +1,26 @@
 @extends('layout.app')
 
-@section('title', 'Types de documents | ' . config('app.name'))
+@section('title', __('document.types_page_title') . ' | ' . config('app.name'))
 
 @section('content')
 
 <x-ob-breadcrumb :items="[
-    ['label' => __('document.title'), 'url' => route('document.index')],
+    ['label' => 'Administration'],
+    ['label' => 'Paramétrage', 'url' => route('admin.references')],
     ['label' => __('document.types_page_title')],
-]"/>
-
-<x-ob-toolbar title="{{ __('document.types_page_title') }}" :total="$types->count()"
-    :columns="$columns" table-id="docTypeTable">
+]">
     <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#typeCreateModal">
-        <i class="fas fa-plus me-1"></i> {{ __('document.types_btn_new') }}
+        <i class="fas fa-plus me-1" aria-hidden="true"></i> {{ __('document.types_btn_new') }}
     </button>
-</x-ob-toolbar>
+</x-ob-breadcrumb>
 
-<div class="mx-1">
-    <x-ob-commandbar table-id="docTypeTable" :total="$types->count()" total-label="type">
-        <x-ob-table :columns="$columns" :items="$types" table-id="docTypeTable"
+<x-ob-list-search :list="$searchList" :action="route('document.types')">
+    <x-ob-commandbar table-id="docTypeTable" :total="$types->count()" :total-label="__('document.types_item_label')">
+        <x-ob-table :columns="$columns" :items="$types" table-id="docTypeTable" storage-key="docTypeColsV3" :show-select="true" select-id-field="TD_CODE" :current-order="request('sort')"
             empty-text="{{ __('document.types_empty') }}"/>
+        <x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'docTypeTable'])</x-slot:actions>
     </x-ob-commandbar>
-</div>
+</x-ob-list-search>
 
 {{-- Create type --}}
 <div class="modal fade" id="typeCreateModal" tabindex="-1" aria-hidden="true">

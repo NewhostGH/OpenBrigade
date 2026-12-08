@@ -15,6 +15,8 @@ return [
     // Onglets
     'tab_mine' => 'Mes remplacements',
     'tab_section' => 'Ma section',
+    'field_concerns' => 'Concerne',
+    'field_decision' => 'Décision',
 
     // Actions
     'request' => 'Demander un remplacement',
@@ -23,6 +25,16 @@ return [
     'new' => 'Demander un remplacement',
     'detail' => 'Demande de remplacement',
     'col_status' => 'Statut',
+    'col_activity' => 'Activité',
+    'col_date' => 'Date',
+    'col_replaced' => 'Remplacé',
+    'col_substitute' => 'Remplaçant',
+    'col_requested' => 'Demandé le',
+    'item_label' => 'remplacement',
+    'status_approved' => 'Approuvé',
+    'status_rejected' => 'Refusé',
+    'status_accepted' => 'Accepté',
+    'status_pending' => 'En attente',
     'button' => 'Remplacement',
     'activity' => 'Activité',
     'choose_activity' => 'Choisissez l\'activité',

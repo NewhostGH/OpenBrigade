@@ -42,7 +42,7 @@
                                 @csrf @method('PATCH')
                                 <input type="hidden" name="_back" value="maintenance">
                                 <textarea name="VALUE" rows="3" class="form-control form-control-sm" style="min-width:280px;">{{ $text->VALUE }}</textarea>
-                                <button type="submit" class="btn btn-sm btn-outline-primary"><i class="fas fa-save"></i></button>
+                                <button type="submit" class="btn btn-sm btn-outline-primary" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}"><i class="fas fa-save"></i></button>
                             </form>
                         @else
                             <span class="text-muted">{{ __('common.empty_value') }}</span>
@@ -141,7 +141,7 @@
     <div class="ob-widget-card mb-3">
         <div class="ob-widget-card-header">
             <div class="ob-widget-card-title"><i class="fas fa-database me-2"></i>{{ __('admin.maintenance.migration_section') }}</div>
-            <div class="ob-widget-card-actions" style="font-size:var(--font-size-xs);color:var(--text-muted-soft);">
+            <div class="ob-widget-card-actions" style="font-size:var(--font-size-xs);color:var(--ob-muted);">
                 {!! __('admin.maintenance.migration_hint') !!}
             </div>
         </div>
@@ -224,7 +224,7 @@
                         {{ __('admin.maintenance.telemetry_payload') }}
                         <div class="text-muted" style="font-size:var(--font-size-xs);">{{ __('admin.maintenance.telemetry_payload_hint') }}</div>
                     </td>
-                    <td><pre class="mb-0 p-2 rounded" style="font-size:var(--font-size-xs);background:var(--bg-subtle);">{{ json_encode($telemetry->payload(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</pre></td>
+                    <td><pre class="mb-0 p-2 rounded" style="font-size:var(--font-size-xs);background:var(--ob-header-solid);">{{ json_encode($telemetry->payload(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</pre></td>
                 </tr>
             </tbody>
         </table>

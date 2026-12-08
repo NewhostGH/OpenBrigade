@@ -80,9 +80,10 @@ class HelloWorldServiceProvider extends ServiceProvider
         // Sidebar entry: NavigationService reads config('navigation.top')
         // at request time, so pushing into it from boot() just works.
         $groups = config('navigation.top', []);
-        $groups[0]['items'][] = [
-            'key' => 'hello-world.index', 'label' => 'Hello World',
-            'url' => '/hello-world', 'icon' => 'hand', 'permission' => 0,
+        // Same permission and feature as the route's middleware.
+        $groups[1]['items'][] = [
+            'key' => 'hello-world.index', 'label' => 'hello-world::nav.index',
+            'route' => 'hello-world.index', 'icon' => 'hand',
         ];
         config(['navigation.top' => $groups]);
     }

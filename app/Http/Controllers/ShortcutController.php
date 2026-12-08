@@ -12,8 +12,9 @@ class ShortcutController extends Controller
     {
         $key = $request->input('key', '');
         $user = auth()->user();
-        $pinned = $nav->toggleShortcut($user, $key);
+        $pinned = $nav->toggleShortcut($user, (string) $key);
+        $item = collect($nav->getPinnedShortcuts($user))->firstWhere('key', $key);
 
-        return response()->json(['pinned' => $pinned]);
+        return response()->json(['pinned' => $pinned, 'item' => $item]);
     }
 }

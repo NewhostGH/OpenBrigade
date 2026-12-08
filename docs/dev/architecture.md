@@ -57,7 +57,7 @@ app/
   | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
   | `Auth/AuthService`       | Login against `pompier`, legacy-hash upgrade                                                                                               |
   | `Auth/LdapAuthService`   | LDAP authentication delegation (see [../security/ldap.md](../security/ldap.md))                                                            |
-  | `NavigationService`      | Render `config/navigation.php` with permission + feature filtering                                                                         |
+  | `NavigationService`      | Render `config/navigation.php`: permission + feature filtering, active entry by route name, role fading                                   |
   | `FeatureService`         | Read/toggle feature-module flags (`ob_feature`), kept in sync with legacy `configuration`                                                  |
   | `DashboardService`       | Aggregate dashboard widget data                                                                                                            |
   | `BrigadeService`         | Brigade identity / global settings                                                                                                         |
@@ -69,11 +69,15 @@ app/
   | `NotificationService`    | Mail/SMS transport and the `mail_allowed` switch; plain-text mail for account messages (password reset)                                    |
   | `NotificationEngine`     | HTML notifications (`raise(event, NotificationContext)`): targets, templates with `##tags##`, layout, `ob_mail_queue` + `SendQueuedMail` job |
   | `DutyRosterService`       | Duty roster (tableau de garde): monthly GAR activities per duty type, shifts, required competences, rotation, publish/hide/delete |
+  | `DutyBoardService`        | Magnetic duty boards: day crew board (seats, people present, astreinte band), week whiteboard (days × shifts), month whiteboard (calendar grid); moves in `DutyBoardController` |
+  | `MainCouranteService`     | Main courante as the log of the day: one MC activity per section and day, opened by its first entry, dropped with its last; entries linked to an activity (`ob_log_link`); `ob:main-courante:group` regroups older entries (reversible) |
   | `DutyAutoFillService`     | "Remplir" a duty roster: competence slots, availability per half-day, legacy select_pid scoring |
   | `ActivityStatisticsService` | Activity statistics: fields per activity type (`type_bilan`, numbered, last one deletable), values per main activity (`bilan_evenement`), rights (15, chief, AH participants) |
   | `EventConsumableService`  | Consumables used on an activity (`evenement_consommable`): from a stock (decrement, capped, returned on removal) or by type alone, reinforcement lines included |
   | `PersonalDataService`     | GDPR: member data export (JSON), anonymisation of former members, retention purge of members and victim identities (`gdpr:purge`, config 174-175), see [../admin/gdpr.md](../admin/gdpr.md) |
   | `VictimService`           | Victims (`victime`, numbered per activity, initials unless `store_confidential_data`), interventions (`evenement_log` I + `intervention_equipe`), reception centres (`centre_accueil_victime`), PSE/PSSP assessment from `bilan_victime_*`, statistics raised from `type_bilan.VICTIME_DETAIL` (never lowered) |
+  | `SelfRegistrationService` | A member registers himself to an activity or unregisters (permission 39): type takes personnel, not closed/cancelled/over, section family or open to all, not already registered on the activity family, photo rule |
+  | `EventDeletionService`    | Deleting an activity removes every row keyed by its number (training records and expense notes detached); `nextCode()` skips numbers still used by orphan rows |
   | `SitacService`            | SITAC board of an activity (`geolocalisation` TYPE F flags, 1-4 traces, Q teams + `evenement_equipe.IS_ID` status, I interventions, C victim centres; E = activity position, zoom only), view 76, edit 15/chiefs, types flagged `TE_MAP` |
   | `DpsSizingService`        | DPS sizing (RNMSC-DPS grid, port of CalcRIS): RIS, DPS type, first-aiders, sectors/posts/teams/pairs, saved in `evenement_facturation` (dim*) and `evenement.E_NB_DPS`; types flagged `TE_DPS` |
   | `ChatService`             | Communication ▸ Chat (`chat`, one room, permission 51): polling, last 200 kept, presence in the cache, unread counter (`ob_chat_read`), `chat.message` e-mail (62), delete with 14 |
@@ -84,7 +88,9 @@ app/
   | `VehicleSeatService`      | Crew seats per shift (`evenement_piquets_feu`): roles per vehicle type, one seat per person, automatic seating |
   | `EventBillingService`     | Activity billing (`evenement_facturation*`): quote, invoice, reminder, payment, lines with optional VAT, numbering, stage |
   | `BillingReportService`    | Statistiques ▸ Reporting ▸ Facturation: the legacy export-sql.php billing reports (typed columns, money totals) |
-  | `AttestationService`      | Training and fiscal attestations as page texts for `ob-pdf-attestation.js` (letterhead, section signature) |
+  | `AttestationService`      | Training and fiscal attestations, membership receipt and dues invoice as page texts for `ob-pdf-attestation.js` (letterhead, section signature) |
+  | `MemberLetterService`     | Letter to a new member from its editable template, for `ob-pdf-convention.js` |
+  | `BulletinService`         | Bulletin de renseignement: operational summary of a period as tables, rendered by `PdfService` |
   | `ExpenseNoteService`      | Expense notes (`note_de_frais*`): lines, numbering, workflow CRE→ATTV→VAL/VAL1→VAL2→REMB, rejection, receipts, engine notifications, report filters and export columns, PDF data for `ob-pdf-expense.js` |
   | `PostalCodeService`       | Postal codes (`ob_postal_code`): GeoNames import per country, suggestions for the address fields |
   | `GeocodingService`        | Nominatim geocoding of activities, sections and members (`geolocalisation`), queued `GeocodeAddress` job, 1 request/s, `geo:geocode` |
@@ -101,8 +107,11 @@ app/
   | `EventNotificationService` | When activity notifications are raised (legacy `evenement_notify.php`) and their context; content and recipients come from the engine |
   | `NotificationSubscriptionService`| Member opt-outs per notification type (`notification_block`): senders call `wants(P_ID, F_ID)` before mailing                      |
   | `SectionRoleService`     | Section responsables: holders of organigramme roles (`ob_user_assignment`) per section, candidates, assign/revoke                           |
-  | `PreferenceService`      | Member preferences (`personnel_preferences`, `P_FAVORITE_SECTION`): section order, dashboard (set from Personnaliser), favorite section                           |
-  | `TableExportService`     | Universal XLSX / CSV export                                                                                                                |
+  | `PreferenceService`      | Member preferences (`personnel_preferences`, `P_FAVORITE_SECTION`): section order, dashboard (set from Personnaliser), favorite section, theme (17) and sidebar rail (18) saved by `UiPreferenceController` (`POST /preferences/ui`) |
+  | `StatisticsDashboardService` | Napkin figures of a section and year (statistics page and home widget `napkin`); top participants follow the dashboard « number of items » choice |
+  | `StatisticsHealthService` | Dashboard napkin indicators of a section (team, participation, fill rate, skills, fleet, stock, dues, what waits for a decision) |
+  | `PdfService`             | Server PDF engine (tc-lib-pdf): HTML or ruled table → PDF bytes, download response; `TableExportService::toPdf()` for lists |
+  | `TableExportService`     | Universal XLSX / CSV / PDF export                                                                                                                |
   | `ICalExportService`      | iCal export                                                                                                                                |
   | `PersonnelExportService` | vCard / PDF data (livret, carte adhérent: rendered client-side with pdf-lib + section letterhead)                                         |
 

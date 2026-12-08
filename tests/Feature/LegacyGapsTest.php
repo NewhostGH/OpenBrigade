@@ -1,12 +1,10 @@
 <?php
 
-use App\Http\Controllers\QuickSearchController;
 use App\Models\User;
 use App\Services\DutyStaffingService;
 use App\Services\EventNotificationService;
 use App\Services\QualificationService;
 use App\Services\SectionScopeService;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -231,23 +229,9 @@ describe('duty staffing', function () {
     });
 });
 
-test('the quick search finds members of the visible sections by name prefix', function () {
-    $user = gapUser(1, [40]);
-    $request = Request::create('/quick-search', 'GET', ['q' => 'mar']);
-    $request->setUserResolver(fn () => $user);
-
-    $names = collect((new QuickSearchController)($request, app(SectionScopeService::class))->getData(true))->pluck('name')->all();
-
-    expect($names)->toBe(['MARTIN Anne']); // the external Marchal needs permission 37
-
-    $request = Request::create('/quick-search', 'GET', ['q' => 'm']);
-    $request->setUserResolver(fn () => $user);
-    expect((new QuickSearchController)($request, app(SectionScopeService::class))->getData(true))->toBe([]);
-});
-
 test('the new routes exist and the legacy pages redirect to them', function () {
     foreach (['unavailability.export.xls', 'unavailability.export.csv', 'personnel.qualifications.bulk', 'personnel.qualifications.bulk.update',
-        'duty.staffing', 'duty.staffing.update', 'quick-search', 'about'] as $name) {
+        'duty.staffing', 'duty.staffing.update', 'about'] as $name) {
         expect(Route::has($name))->toBeTrue("missing route {$name}");
     }
 

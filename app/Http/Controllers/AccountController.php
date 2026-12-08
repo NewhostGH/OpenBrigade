@@ -18,7 +18,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
-use Laravel\Fortify\Actions\EnableTwoFactorAuthentication;
 
 class AccountController extends Controller
 {
@@ -27,46 +26,19 @@ class AccountController extends Controller
         private readonly PasswordPolicyService $policyService,
     ) {}
 
-    // ── Authentication page (password + 2FA) ──────────────────────────────────
+    // ── Authentication page: now Mes préférences ▸ Sécurité (UI plan D1.3) ─────
 
-    public function showAuth(Request $request): View
+    /** Old address and target of the setup redirects: send to the Sécurité tab, keep the flash. */
+    public function showAuth(Request $request): RedirectResponse
     {
-        /** @var User $user */
-        $user = $request->user();
+        $request->session()->reflash();
 
-        $tab = $request->input('tab', 'password');
-        if (! in_array($tab, ['password', '2fa'], true)) {
-            $tab = 'password';
-        }
-
-        $isExpired = $request->boolean('expired');
-        $isFirstLogin = ((int) ($user->P_NB_CONNECT ?? 0)) <= 1;
-        $policy = $this->policyService->policyForUser($user);
-
-        // Provision a TOTP secret lazily when the 2FA tab is shown.
-        if ($tab === '2fa' && empty($user->two_factor_secret)) {
-            app(EnableTwoFactorAuthentication::class)($user);
-            $user->refresh();
-        }
-
-        $qrSvg = $tab === '2fa' && ! empty($user->two_factor_secret)
-            ? $user->twoFactorQrCodeSvg()
-            : null;
-
-        $secret = $tab === '2fa' && ! empty($user->two_factor_secret)
-            ? decrypt($user->two_factor_secret)
-            : null;
-
-        $recoveryCodes = ($tab === '2fa' && $user->two_factor_confirmed_at)
-            ? json_decode(decrypt($user->two_factor_recovery_codes ?? '[]'), true)
-            : [];
-
-        $require2fa = (bool) $policy['require_2fa'];
-
-        return view('account.authentification', compact(
-            'tab', 'isExpired', 'isFirstLogin', 'policy',
-            'qrSvg', 'secret', 'recoveryCodes', 'require2fa', 'user',
-        ));
+        return redirect()->route('personnel.preferences', array_filter([
+            'personnel' => $request->user()->P_ID,
+            'tab' => 'security',
+            'part' => $request->input('tab') === '2fa' ? '2fa' : null,
+            'expired' => $request->boolean('expired') ? 1 : null,
+        ]));
     }
 
     public function changePassword(Request $request): RedirectResponse

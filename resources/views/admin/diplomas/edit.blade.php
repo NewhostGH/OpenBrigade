@@ -59,7 +59,7 @@
                          style="aspect-ratio: 297 / 210; background:#fff center / 100% 100% no-repeat; {{ $background ? 'background-image:url('.$background.');' : '' }} touch-action:none;">
                         @foreach ($layout as $i => $f)
                             <div class="position-absolute text-nowrap px-1 rounded" data-label="{{ $i }}"
-                                 style="cursor:grab; user-select:none; line-height:1; border:1px dashed var(--brand-bg); background:rgba(255,255,255,.55);"
+                                 style="cursor:grab; user-select:none; line-height:1; border:1px dashed var(--ob-primary-bg); background:rgba(255,255,255,.55);"
                                  title="{{ __('diploma.col_field') }} {{ $f['field'] }}"></div>
                         @endforeach
                     </div>

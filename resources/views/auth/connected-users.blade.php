@@ -19,7 +19,7 @@
                     <span class="text-muted" style="font-size:var(--font-size-sm);">
                         {{ __('auth_views.connected_subtitle', ['count' => $connected->count()]) }}
                     </span>
-                    <a href="{{ route('account.connected-users') }}" class="btn btn-sm btn-outline-secondary ms-2">
+                    <a href="{{ route('account.connected-users') }}" class="btn btn-sm btn-outline-secondary ms-2" title="{{ __('common.refresh') }}" aria-label="{{ __('common.refresh') }}">
                         <i class="fas fa-sync-alt"></i>
                     </a>
                 </div>
@@ -72,7 +72,7 @@
                                     @endphp
                                     <tr>
                                         <td class="align-middle text-center">
-                                            <a href="{{ route('personnel.show', $row->P_ID) }}">
+                                            <a href="{{ route('personnel.show', $row->P_ID) }}" tabindex="-1" aria-hidden="true">
                                                 @if ($row->P_PHOTO)
                                                     <img src="{{ route('personnel.photo', $row->P_ID) }}" class="rounded"
                                                         style="height:34px; width:34px; object-fit:cover;" alt="">

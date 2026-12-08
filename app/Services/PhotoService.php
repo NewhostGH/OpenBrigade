@@ -31,11 +31,14 @@ class PhotoService implements ServiceInterface
     public function __construct(private readonly UploadSecurityService $uploadSecurity) {}
 
     /** All albums for a section, newest first, with cover-photo eager-loaded. */
-    public function albums(int $sectionId): Collection
+    public function albums(int $sectionId, string $search = ''): Collection
     {
+        $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], trim($search)).'%';
+
         return ObPhotoAlbum::with('coverPhoto')
             ->withCount('photos')
             ->where('S_ID', $sectionId)
+            ->when(trim($search) !== '', fn ($q) => $q->where(fn ($w) => $w->whereRaw("name like ? escape '!'", [$like])->orWhereRaw("description like ? escape '!'", [$like])))
             ->orderByDesc('created_at')
             ->get();
     }
@@ -211,7 +214,8 @@ class PhotoService implements ServiceInterface
         int $userId,
     ): ObPhoto {
         $name = $this->sanitizeFilename($filename);
-        $destDir = storage_path("app/photos/{$sectionId}/{$album->id}");
+        // The same disk the serve route and storeUpload() use (storage/app/private), not storage/app.
+        $destDir = Storage::disk('local')->path("photos/{$sectionId}/{$album->id}");
 
         if (! is_dir($destDir)) {
             mkdir($destDir, 0755, true);

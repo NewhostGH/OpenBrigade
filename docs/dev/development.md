@@ -72,6 +72,7 @@ Requires [VS Code](https://code.visualstudio.com/) and the
 
 ```bash
 composer install
+composer pdf-fonts   # once: generates the PDF fonts (needs network; Docker builds do it)
 cp .env.example.dev .env
 php artisan key:generate
 php artisan migrate --seed
@@ -169,6 +170,8 @@ php artisan db:seed --class=Database\\Seeders\\DevelopmentDataSeeder
   | Sections | Direction régionale (900) ▸ Drôme, Ardèche, Isère delegations ▸ 7 antennas |
   | Members | ~60 volunteers with PSC1/PSE1/PSE2 (some expired or expiring), permits, roles |
   | Activities | Regional flood response with 2 departmental reinforcements, emergency shelter, daily crisis cell, main courante; upcoming PSE1 refresher, PSC1 course, trail first-aid post, weekend duty; past exercises |
+  | Documents | `DemoDocumentsSeeder`: 7 folders with sub-folders and ~30 sheets (real one-page PDFs) in the Direction régionale library, filed by `secretariat.vr`; rerun alone with `php artisan db:seed --class=Database\\Seeders\\DemoDocumentsSeeder` |
+  | Photos | `DemoPhotosSeeder`: 4 albums, 18 generated landscape pictures (GD), filed by `secretariat.vr`; rerun alone with `php artisan db:seed --class=Database\\Seeders\\DemoPhotosSeeder` |
   | Logistics | VPSP, VTU, rescue boats (one broken down, one under service), pumps, generators, camp beds, consumables below minimum |
 
   Demo logins, all with password `Brigade-Test-2026!`:
@@ -203,18 +206,20 @@ bottom of `app.css`.
 | File                                                                                           | What goes there                                                        |
 | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `app.css`                                                                                      | Import hub only                                                        |
-| `variables.css`                                                                                | Design tokens (`--sidebar-*`, `--font-size-*`, `--motion-*`, colors)  |
+| `variables.css`                                                                                | Design tokens (`--ob-*`, `--font-size-*`, `--motion-*`)  |
 | `base.css`                                                                                     | `body`, resets, global utilities                                       |
-| `ob-layout.css`                                                                                | Content offset, responsive `@media`                                    |
 | `ob-motion.css`                                                                                | Motion system: Bootstrap timings, enter animations, reduced motion    |
 | `ob-card.css`                                                                                  | `<x-ob-card>` / `ob-widget-card`                                       |
-| `ob-navbar.css` / `ob-sidebar.css`                                                             | Shell chrome                                                           |
+| `ob-pagebar.css` / `ob-forms.css` / `ob-objects.css`                                           | Page bar and segmented tabs; fieldset and note; desk objects           |
+| `ob-navbar.css` / `ob-sidebar.css` / `ob-window.css`                                           | Shell: navbar, sidebar, rail, content offset (`.ob-content`), windows  |
 | `ob-components.css` + `ob-toolbar.css` / `ob-table.css` / `ob-badge.css` / `ob-avatar.css` / … | Reusable `ob-*` components, one file per component                     |
 | `ob-<module>.css`                                                                              | One file per feature module (`ob-personnel.css`, `ob-planning.css`, …) |
 
 ### JS structure (`resources/js/`)
 
-`app.js` is the single global entry (jQuery + Bootstrap + layout logic). Page-specific
+`app.js` is the single global entry (jQuery + Bootstrap + layout logic: `ob-sidebar.js` rail,
+menu search, context pill and theme picker; `ob-shortcuts.js` pins; `ob-windows.js` and
+`ob-embed.js` windows). Page-specific
 scripts are their own files (`ob-<module>-<page>.js`) loaded with
 `@push('scripts') @vite('resources/js/ob-foo.js') @endpush`.
 
@@ -244,9 +249,19 @@ docker compose exec app php artisan view:clear
 ### Navigation menu
 
 Top-level navigation is defined in **`config/navigation.php`** (not the
-database), rendered server-side by `NavigationService`. Each group/item
-carries an optional `permission` key (integer feature ID); adding an entry
-needs no rebuild. Field reference: inline comments in that file.
+database), rendered server-side by `NavigationService`. Field reference: inline
+comments in that file. Rules:
+
+- An entry names a **route**, never a URL. The highlighted entry follows the route name
+  (`active` patterns, most specific wins).
+- `permission` and `feature` repeat the route's middleware; `NavigationAlignmentTest`
+  fails when they drift. A list of permissions means the route is `permission:0` and the
+  controller checks the list.
+- Labels are `lang/fr/nav.php` keys, or `vocab` terms that change with the organisation
+  type (`lang/fr/vocabulary/{sdis,association,armee,hopital}.php`, helper `vocab()`).
+- A group's `owners` lists the role archetypes using it; the others fade (still clickable)
+  when the user acts as one role.
+- One entry, one page: tabs of a page (e.g. the duty `_tabs` partial) are not menu entries.
 
 ---
 
@@ -259,6 +274,40 @@ composer pint -- --test     # code style check (drop --test to auto-fix)
 composer analyse            # PHPStan / Larastan, level 5
 composer test               # Pest test suite
 ```
+
+```bash
+npm run lint-i18n           # hardcoded French text in Blade views (pre-commit hook)
+npm run lint-css            # Stylelint: tokens only, specificity <= 0,3,0, no !important (pre-commit hook, CI)
+```
+
+Every CSS file declares its cascade layer; colors are `--ob-*` tokens only (hex values live in
+`variables.css`).
+
+### Browser tests
+
+Run with `.remote/e2e.sh` (reseeds the stack, then Playwright in its container on the Docker
+host) or `npx playwright test` against a disposable stack: the workflows write data.
+
+- Personas: `DemoScenarioSeeder` plus `PersonaSeeder` (chef.garde, salarie.valence, auditeur),
+  password `Brigade-Test-2026!`; map in `tests/e2e/support/personas.ts`.
+- Watch live: `.remote/e2e-live.sh` starts a virtual screen on the Docker host; while it runs,
+  `.remote/e2e.sh` runs headed there with one worker (`E2E_LIVE=0` to skip), viewed at
+  `http://192.168.100.184:6080/vnc.html`. `.remote/e2e-ui.sh` serves Playwright UI mode
+  (`:9400`) for runs you start yourself. Both take `stop`.
+- Login rate limit: the runner clears the `auth` limiter counter of the Playwright host
+  (`E2E_RUNNER_IP`, default the Docker host) before each run, since every project replays the
+  login test.
+- Cancel: `.remote/e2e-cancel.sh` stops the running suite (the `openbrigade_e2e_run` container,
+  or the test in the live screen). A new `.remote/e2e.sh` run also stops a leftover one first:
+  one run at a time, they share `storage/e2e/results`.
+- Each persona logs in once (`storage/e2e/auth`); later runs reuse a saved session that still
+  opens the dashboard. When the login rate limit (Sécurité ▸ Renforcement) is hit, the setup
+  waits for `Retry-After`.
+- `tests/e2e/characterization/crawl.spec.ts` visits every menu page per persona and viewport:
+  status, JavaScript errors, overflow; screenshots and axe reports in
+  `storage/e2e/reference/{variant}/{viewport}/{login}`.
+- `tests/e2e/characterization/workflows.spec.ts`: the §6 workflows of the UI migration plan.
+- `tests/e2e/reference/mockups`: frozen copy of the Transition mockups (`SHA256SUMS`).
 
 `tests/Feature/ConventionsTest.php` mechanically enforces the most important
 [conventions](conventions.md) (no inline `<style>`, legacy refs flagged, no missing

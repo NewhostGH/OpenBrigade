@@ -47,10 +47,17 @@ mail layout footer.
 ## 5. Colors
 
 - Every color is a token in `resources/css/variables.css`, named for its role. No raw hex in
-  module CSS or Blade (legacy hex values: move them when you touch the file).
+  module CSS or Blade (legacy hex values: move them when you touch the file). Stylelint enforces
+  it on migrated files (`npm run lint-css`).
+- Two variants of the Transition design: **Transition** (light, default) and **Nuit** (dark), set
+  on `<html data-theme>`. The user's choice (`data-theme-pref`: `transition`, `nuit` or `auto`)
+  defaults to `auto`, which follows the device (`public/js/ob-theme.js`). A variant only
+  overrides `--ob-*` tokens; components never test `[data-theme]`.
+- `--ob-*` tokens come from the frozen mockup (`tests/e2e/reference/mockups/skeuo.css`, `--sk-*`
+  there).
 - Bootstrap classes carry meaning: `primary` main action (one per view), `secondary` neutral,
   `success` done/valid, `danger` destructive/error, `warning` attention, `info` neutral info.
-- Brand: navy `--brand-bg` for brand surfaces, coral `--accent` for active states only (never
+- Brand: navy (`--bs-primary`, `--ob-mod`, `--ob-primary-bg`) for brand surfaces, coral `--ob-accent` for active states only (never
   text on white, never danger).
 - Color never carries meaning alone; text meets WCAG AA contrast.
 
@@ -70,6 +77,32 @@ download `fa-download`, print `fa-print`.
 - Meaningful images get a short French `alt`; decorative ones `alt=""`. Never omit `alt`.
 - Avatars via `HasAvatar::getAvatarUrl()`. No hotlinking; external URLs go through `config/`.
 - Nothing above 500 KB in the repo.
+
+## 7b. Objects and motion (Transition design)
+
+Things on screen are drawn as the real object they replace; pick the object, not a decoration.
+Gallery of all of them: `/dev/gallery` (debug mode or super-admin).
+
+| Object | Use for | Component |
+|--------|---------|-----------|
+| Paper sheet | Lists and tables | `<x-ob-commandbar>` + `<x-ob-table>` |
+| Sticky note | Explanations, never errors | `<x-ob-note>` |
+| Rubber stamp | A state reached (Clôturé, Validé) | `<x-ob-stamp tone="red\|ok\|ink">` |
+| Washi tape | Events on a calendar | `.ob-tape .ob-tape-{garde,formation,dps,manoeuvre}` |
+| Split-flap counter | Key totals | `<x-ob-flap :value :label>` in `.ob-flapboard` (`.ob-flapboard-compact`: side by side, label under) |
+| Dial | A rate (0-100) | `<x-ob-gauge :value text label>` |
+| Wall calendar | Month views | `.ob-wallcal` + `.ob-cal-grid`, or FullCalendar inside `.ob-wallcal` (overrides in `ob-calendar.css`) |
+| Magnetic board | Duty planning, drag or tap-then-tap | `<x-ob-board>` (`eraser`, `actions` slot) + `.ob-magnet`; duty grids `ob-board.css`, moves `ob-board.js` → `POST /duty/board/move` (one move saved at once, 409 when the board changed) |
+| Corkboard + index cards | Org charts | `<x-ob-cork>`, `<x-ob-index>`, `ul.ob-org` |
+| Logbook | Main courante, history | `<x-ob-logbook :entries>` (entry: time, title, text, link, stamp, author, important; `head` slot for the first line, default slot for the entry form) |
+| Filing drawer / dossier | Documents, activity dossier | `<x-ob-drawer>` (`pressboard` for the dossier, `local hash` for in-page tabs with one URL each; a hash naming an element inside a pane opens it) |
+| Account book | Bilan financier | `.ob-ledger` (ob-statistics.css): cloth cover, ruled page, euros / cents columns, entries in `--ob-font-hand`, one line per entry with its date (time when known) and a link to its record; sections and types fold with `<details>`; an eye hides any line, type or section (struck out, left out of totals and exports; `hide[]` in the URL, swapped in place by `ob-ledger.js`) |
+| Time range filter | Bilan financier, Statistiques ▸ Tableau de bord, Cotisations (breadcrumb, right) | `<x-ob-timepicker from to action>`: Grafana-style button + panel (quick ranges, absolute dates); `years` + `year` for pages computed per year, `periods` + `period` adds a « Périodes courantes » column (Cotisations). Use it for every period / year choice |
+
+Motion explains a move and nothing else: a dialog opens out of its button, a tab pane enters from
+the side of the tab you left, a pin flies into the navbar, a window shrinks into the dock, a stamp
+thumps down when its state becomes true. Nothing animates on load or on its own, except live
+state. `prefers-reduced-motion` turns it all off (`ob-motion.css`).
 
 ## 8. Enforcement
 

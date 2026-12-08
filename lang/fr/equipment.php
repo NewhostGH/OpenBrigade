@@ -14,10 +14,15 @@ return [
     // Actions
     'new_equipment' => 'Nouveau matériel',
 
-    // Filtres
-    'search_placeholder' => 'Modèle, n° série…',
-    'all_sections' => 'Toutes mes sections',
+    // List columns (D2.4b)
     'item_label' => 'matériel',
+    'col_type' => 'Type',
+    'col_model' => 'Modèle',
+    'col_serial' => 'N° série',
+    'col_place' => 'Lieu',
+    'col_revision' => 'Révision',
+    'col_revision_soon' => 'Révision prochaine',
+    'col_quantity' => 'Qté',
 
     // Add / edit (#120)
     'new' => 'Nouveau matériel',

@@ -1,0 +1,45 @@
+<?php
+
+use App\Http\Middleware\EmbedMode;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\View;
+use Symfony\Component\HttpFoundation\Response;
+
+/*
+ * Pages in a window (?embed=1, UI plan §4): the flag reaches the views and
+ * survives redirects, except to the login page or another site.
+ */
+
+function embedRun(Request $request, Response $response): Response
+{
+    return (new EmbedMode)->handle($request, fn () => $response);
+}
+
+it('shares the embed flag with the views', function () {
+    embedRun(Request::create('http://ob.test/events?embed=1'), new Response('ok'));
+    expect(View::shared('embed'))->toBeTrue();
+
+    embedRun(Request::create('http://ob.test/events'), new Response('ok'));
+    expect(View::shared('embed'))->toBeFalse();
+});
+
+it('keeps embed on same-site redirects, also after a form post', function () {
+    $get = embedRun(Request::create('http://ob.test/events?embed=1'), new RedirectResponse('http://ob.test/events/5?tab=2#top'));
+    expect($get->headers->get('Location'))->toBe('http://ob.test/events/5?tab=2&embed=1#top');
+
+    $post = embedRun(Request::create('http://ob.test/events/5', 'POST', ['_embed' => '1']), new RedirectResponse('/events/5'));
+    expect($post->headers->get('Location'))->toEndWith('/events/5?embed=1');
+});
+
+it('lets the login page and other sites leave the window', function () {
+    $login = embedRun(Request::create('http://ob.test/events?embed=1'), new RedirectResponse('http://ob.test/login'));
+    expect($login->headers->get('Location'))->toBe('http://ob.test/login');
+
+    $away = embedRun(Request::create('http://ob.test/events?embed=1'), new RedirectResponse('https://example.org/'));
+    expect($away->headers->get('Location'))->toBe('https://example.org/');
+});
+
+it('does not add embed twice', function () {
+    expect(EmbedMode::withEmbed('/a?embed=1'))->toBe('/a?embed=1');
+});

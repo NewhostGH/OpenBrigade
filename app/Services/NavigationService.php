@@ -4,52 +4,62 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Models\UserShortcut;
-use Illuminate\Support\Facades\Request;
+use App\Support\Habilitations\BaseHabilitations;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 
+/**
+ * The sidebar menu and pinned shortcuts, from config/navigation.php (UI
+ * migration plan §4): items filtered by permission and module, labels from
+ * lang/fr/nav.php or the organisation's vocabulary, highlight by route name.
+ */
 class NavigationService
 {
     public function __construct(private readonly FeatureService $features) {}
 
     /**
-     * Full navigation tree for the sidebar.
-     * Each item includes `key`, `pinned` (bool), and `active` (bool).
+     * The menu for the sidebar. Groups: code, label, icon, url (direct link
+     * groups only), active, dim (the active role never uses it), items. Items:
+     * key, label, url, icon, active, pinned.
+     *
+     * @return list<array<string, mixed>>
      */
     public function getNavGroups(?User $user): array
     {
-        $currentPath = '/'.ltrim(Request::path(), '/');
-        $pinnedKeys = $user ? UserShortcut::keysForUser($user->P_ID) : [];
-        $pinnedSet = array_flip($pinnedKeys);
+        $pinned = array_flip($user ? UserShortcut::keysForUser($user->P_ID) : []);
+        $activeKey = $this->activeKey($user);
+        $archetype = $this->activeArchetype($user);
         $groups = [];
 
-        // The single "active" item is the one whose path is the LONGEST prefix
-        // of the current path: so on /duty/on-call only "Astreintes" lights up,
-        // not the parent /duty items in another group.
-        $activePath = $this->activePath($currentPath);
-
         foreach (config('navigation.top', []) as $group) {
-            if (isset($group['permission']) && ! $this->can($user, $group['permission'])) {
+            if (isset($group['route'])) {
+                if (! Route::has($group['route'])) {
+                    continue;
+                }
+                $groups[] = [
+                    'code' => $group['code'], 'label' => $this->label($group), 'icon' => $group['icon'],
+                    'url' => route($group['route']), 'active' => Route::currentRouteName() === $group['route'],
+                    'dim' => false, 'items' => [],
+                ];
+
                 continue;
             }
 
-            if (! $this->featureOk($group)) {
-                continue;
+            $items = [];
+            foreach ($this->visibleItems($group, $user) as $item) {
+                $items[] = $this->present($item) + [
+                    'active' => $item['key'] === $activeKey,
+                    'pinned' => isset($pinned[$item['key']]),
+                ];
             }
-
-            $items = $this->resolveItems($group['items'], $user, $currentPath, $pinnedSet, $activePath);
-
-            if (empty($items)) {
-                continue;
+            if ($items === []) {
+                continue; // empty groups disappear
             }
-
-            $active = collect($items)
-                ->filter(fn ($item) => $item !== null)
-                ->contains(fn ($item) => $item['active']);
-
+            $owners = $group['owners'] ?? null;
             $groups[] = [
-                'code' => $group['code'],
-                'label' => $group['label'],
-                'icon' => $group['icon'],
-                'active' => $active,
+                'code' => $group['code'], 'label' => $this->label($group), 'icon' => $group['icon'], 'url' => null,
+                'active' => collect($items)->contains('active', true),
+                'dim' => $archetype !== null && $owners !== null && ! in_array($archetype, $owners, true),
                 'items' => $items,
             ];
         }
@@ -57,111 +67,58 @@ class NavigationService
         return $groups;
     }
 
-    /**
-     * Ordered list of pinned shortcuts for the navbar siglet strip.
-     */
+    /** Pinned shortcuts for the navbar, in the user's order. @return list<array<string, string>> */
     public function getPinnedShortcuts(?User $user): array
     {
         if (! $user) {
             return [];
         }
+        $map = $this->itemMap($user);
 
-        $pinnedKeys = UserShortcut::keysForUser($user->P_ID);
-        if (empty($pinnedKeys)) {
-            return [];
-        }
-
-        // Build a flat map of all items by key
-        $itemMap = $this->buildItemMap($user);
-
-        $shortcuts = [];
-        foreach ($pinnedKeys as $key) {
-            if (isset($itemMap[$key])) {
-                $shortcuts[] = $itemMap[$key];
-            }
-        }
-
-        return $shortcuts;
+        return array_values(array_filter(array_map(fn ($key) => $map[$key] ?? null, UserShortcut::keysForUser($user->P_ID))));
     }
 
-    /**
-     * Toggle a shortcut pin for a user. Returns the new pinned state.
-     */
+    /** Toggle a shortcut pin for a user. Returns the new pinned state. */
     public function toggleShortcut(User $user, string $key): bool
     {
-        $itemMap = $this->buildItemMap($user);
-        if (! isset($itemMap[$key])) {
+        if (! isset($this->itemMap($user)[$key])) {
             return false;
         }
-
-        $existing = UserShortcut::where('user_id', $user->P_ID)
-            ->where('item_key', $key)
-            ->first();
-
+        $existing = UserShortcut::where('user_id', $user->P_ID)->where('item_key', $key)->first();
         if ($existing) {
             $existing->delete();
 
             return false;
         }
-
-        $nextOrder = UserShortcut::where('user_id', $user->P_ID)->max('sort_order') + 1;
         UserShortcut::create([
             'user_id' => $user->P_ID,
             'item_key' => $key,
-            'sort_order' => $nextOrder,
+            'sort_order' => UserShortcut::where('user_id', $user->P_ID)->max('sort_order') + 1,
         ]);
 
         return true;
     }
 
-    private function buildItemMap(?User $user): array
-    {
-        $map = [];
-        foreach (config('navigation.top', []) as $group) {
-            if (isset($group['permission']) && ! $this->can($user, $group['permission'])) {
-                continue;
-            }
-            foreach ($group['items'] as $item) {
-                if ($item === null) {
-                    continue;
-                }
-                if (isset($item['permission']) && ! $this->can($user, $item['permission'])) {
-                    continue;
-                }
-                if (! $this->featureOk($item)) {
-                    continue;
-                }
-                $map[$item['key']] = [
-                    'key' => $item['key'],
-                    'label' => $item['label'],
-                    'url' => $item['url'],
-                    'icon' => $item['icon'] ?? '',
-                ];
-            }
-        }
-
-        return $map;
-    }
-
     /**
-     * The longest nav item path that is a boundary-aware prefix of the current
-     * path. Only the item(s) carrying exactly this path are marked active, so a
-     * parent path (e.g. /duty) never lights up while on a child (/duty/on-call).
-     * Returns '' when nothing matches.
+     * The key of the single highlighted item: the one whose `active` pattern
+     * matching the current route is the most specific (longest), so two
+     * entries leading to related pages never light up together.
      */
-    private function activePath(string $currentPath): string
+    public function activeKey(?User $user, ?string $routeName = null): ?string
     {
-        $best = '';
-
+        $routeName ??= Route::currentRouteName();
+        if ($routeName === null) {
+            return null;
+        }
+        $best = null;
+        $bestScore = -1;
         foreach (config('navigation.top', []) as $group) {
-            foreach ($group['items'] ?? [] as $item) {
-                if ($item === null || ! isset($item['url'])) {
-                    continue;
-                }
-
-                $itemPath = parse_url($item['url'], PHP_URL_PATH) ?? '';
-                if ($this->pathMatches($currentPath, $itemPath) && strlen($itemPath) > strlen($best)) {
-                    $best = $itemPath;
+            foreach ($this->visibleItems($group, $user) as $item) {
+                foreach ($item['active'] ?? [$item['route']] as $pattern) {
+                    $score = Str::is($pattern, $routeName) ? strlen(rtrim($pattern, '*')) + (str_ends_with($pattern, '*') ? 0 : 1000) : -1;
+                    if ($score > $bestScore) {
+                        [$best, $bestScore] = [$item['key'], $score];
+                    }
                 }
             }
         }
@@ -169,74 +126,89 @@ class NavigationService
         return $best;
     }
 
-    /** True when $itemPath is $currentPath itself or a path-segment ancestor of it. */
-    private function pathMatches(string $currentPath, string $itemPath): bool
+    /** The highlighted menu entry (key, label, url, icon), e.g. to title a window. @return array<string, string>|null */
+    public function activeItem(?User $user): ?array
     {
-        if ($itemPath === '') {
-            return false;
+        $key = $this->activeKey($user);
+        if ($key === null || $user === null) {
+            return null;
         }
 
-        return $currentPath === $itemPath
-            || str_starts_with($currentPath, rtrim($itemPath, '/').'/');
+        return $this->itemMap($user)[$key] ?? null;
     }
 
-    private function resolveItems(array $rawItems, ?User $user, string $currentPath, array $pinnedSet, string $activePath): array
+    /** @return array<string, array<string, string>> key => presented item */
+    private function itemMap(User $user): array
     {
-        $resolved = [];
-
-        foreach ($rawItems as $item) {
-            if ($item === null) {
-                $resolved[] = null;
-
-                continue;
+        $map = [];
+        foreach (config('navigation.top', []) as $group) {
+            foreach ($this->visibleItems($group, $user) as $item) {
+                $map[$item['key']] = $this->present($item);
             }
-
-            if (isset($item['permission']) && ! $this->can($user, $item['permission'])) {
-                continue;
-            }
-
-            if (! $this->featureOk($item)) {
-                continue;
-            }
-
-            $itemPath = parse_url($item['url'], PHP_URL_PATH) ?? '';
-            $active = $itemPath !== '' && $itemPath === $activePath;
-
-            $resolved[] = [
-                'key' => $item['key'],
-                'label' => $item['label'],
-                'url' => $item['url'],
-                'icon' => $item['icon'] ?? '',
-                'active' => $active,
-                'pinned' => isset($pinnedSet[$item['key']]),
-            ];
         }
 
-        return $this->stripOrphanedDividers($resolved);
+        return $map;
     }
 
-    private function stripOrphanedDividers(array $items): array
+    /**
+     * @param  array<string, mixed>  $group
+     * @return list<array<string, mixed>>
+     */
+    private function visibleItems(array $group, ?User $user): array
     {
-        $result = [];
-        $prevWasDivider = true;
+        return array_values(array_filter($group['items'] ?? [], fn ($item) => is_array($item)
+            && Route::has($item['route'])
+            && (! isset($item['permission']) || $this->can($user, $item['permission']))
+            && $this->featureOk($item)));
+    }
 
-        foreach ($items as $item) {
-            if ($item === null) {
-                if (! $prevWasDivider) {
-                    $result[] = null;
-                    $prevWasDivider = true;
+    /**
+     * @param  array<string, mixed>  $item
+     * @return array{key: string, label: string, url: string, icon: string}
+     */
+    private function present(array $item): array
+    {
+        return [
+            'key' => $item['key'],
+            'label' => $this->label($item),
+            'url' => route($item['route'], $item['params'] ?? []),
+            'icon' => $item['icon'] ?? '',
+        ];
+    }
+
+    /** A vocabulary term, a key of lang/fr/nav.php, or a plugin's namespaced key (`plugin::file.key`). @param  array<string, mixed>  $node */
+    private function label(array $node): string
+    {
+        if (isset($node['vocab'])) {
+            return vocab($node['vocab']);
+        }
+
+        return (string) __(str_contains($node['label'], '::') ? $node['label'] : 'nav.'.$node['label']);
+    }
+
+    /** Archetype (chef, formation…) of the role the user acts as, null for "all my roles". */
+    private function activeArchetype(?User $user): ?string
+    {
+        if ($user === null) {
+            return null;
+        }
+        try {
+            $roleId = app(PermissionResolver::class)->activeRoleId($user);
+            if ($roleId === null) {
+                return null;
+            }
+            $type = app(OrganisationSetupService::class)->orgType();
+            $habilitations = new BaseHabilitations;
+            foreach ((array) (config("habilitations.roles_by_org_type.{$type}") ?? config('habilitations.roles_by_org_type.0')) as $index => $def) {
+                if ($habilitations->roleId($type, (int) $index) === $roleId) {
+                    return (string) $def['archetype'];
                 }
-            } else {
-                $result[] = $item;
-                $prevWasDivider = false;
             }
+        } catch (\Throwable) {
+            // no role tables (tests, setup): nothing fades
         }
 
-        if (! empty($result) && end($result) === null) {
-            array_pop($result);
-        }
-
-        return $result;
+        return null;
     }
 
     /** @param  int|list<int>  $permission  one permission, or a list where any one is enough */
@@ -254,29 +226,9 @@ class NavigationService
         return false;
     }
 
-    /**
-     * Feature gate for a nav node. `feature` requires that flag (AND); optional
-     * `feature_any` requires at least one of a list of flags (OR). Both apply
-     * when both are present.
-     *
-     * @param  array<string, mixed>  $node
-     */
+    /** @param  array<string, mixed>  $node */
     private function featureOk(array $node): bool
     {
-        if (isset($node['feature']) && ! $this->features->isEnabled($node['feature'])) {
-            return false;
-        }
-
-        if (isset($node['feature_any'])) {
-            foreach ((array) $node['feature_any'] as $flag) {
-                if ($this->features->isEnabled($flag)) {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        return true;
+        return ! isset($node['feature']) || $this->features->isEnabled($node['feature']);
     }
 }

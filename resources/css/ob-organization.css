@@ -1,16 +1,18 @@
+@layer pages {
 /* =============================================================================
    ob-organization.css: Organisation & organigramme (ECharts tree)
    ============================================================================= */
 
 .ob-org-chart-wrap {
     padding: 16px;
+
     /* The canvas grows with the visible tree (see sizeChart() in
        ob-organization-org-chart.js); scroll when it exceeds the card. */
     overflow: auto;
     height: 100%;
 }
 
-#ob-org-tree {
+:where(#ob-org-tree) {
     /* Exact pixel size set by sizeChart(). */
     width: 100%;
     height: 100%;
@@ -20,6 +22,7 @@
 .ob-org-page {
     display: flex;
     flex-direction: column;
+
     /* Fills the viewport below the breadcrumb; JS also recomputes an exact
        pixel height for the ECharts canvas itself since % heights alone are
        unreliable for canvas-based renderers. */
@@ -38,4 +41,5 @@
 .ob-org-page-body {
     flex: 1;
     min-height: 0;
+}
 }

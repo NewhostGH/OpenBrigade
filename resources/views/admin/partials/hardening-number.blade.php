@@ -22,7 +22,7 @@
             <input type="hidden" name="_tab" value="hardening">
             <input type="number" name="VALUE" min="{{ $min }}" max="{{ $max }}" value="{{ $s?->VALUE ?? $default }}"
                    class="form-control form-control-sm" style="max-width:140px;">
-            <button type="submit" class="btn btn-sm btn-outline-primary"><i class="fas fa-save"></i></button>
+            <button type="submit" class="btn btn-sm btn-outline-primary" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}"><i class="fas fa-save"></i></button>
         </form>
     </td>
 </tr>

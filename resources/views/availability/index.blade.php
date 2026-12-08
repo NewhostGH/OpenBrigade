@@ -17,7 +17,9 @@
 
 <x-ob-breadcrumb :items="[
     ['label' => __('availability.breadcrumb')],
-]"/>
+]">
+    @if ($canSeeOthers)<x-ob-team-switch :team="$team" />@endif
+</x-ob-breadcrumb>
 
 <div class="ob-toolbar mx-3 mt-3">
     <div class="ob-toolbar-title">
@@ -29,18 +31,18 @@
     </div>
     <div class="d-flex align-items-center gap-3 mt-2 flex-wrap">
         <a href="{{ route('availability.index', ['week' => $prevWeek] + request()->only('section')) }}"
-           class="btn btn-sm btn-outline-secondary"><i class="fas fa-chevron-left"></i></a>
+           class="btn btn-sm btn-outline-secondary" title="{{ __('common.previous') }}" aria-label="{{ __('common.previous') }}"><i class="fas fa-chevron-left"></i></a>
         <span class="fw-semibold" style="font-size:var(--font-size-sm); min-width:180px; text-align:center">
             {{ ucfirst($first->locale('fr')->isoFormat('D MMM')) }} - {{ ucfirst($end->locale('fr')->isoFormat('D MMM YYYY')) }}
         </span>
         <a href="{{ route('availability.index', ['week' => $nextWeek] + request()->only('section')) }}"
-           class="btn btn-sm btn-outline-secondary"><i class="fas fa-chevron-right"></i></a>
+           class="btn btn-sm btn-outline-secondary" title="{{ __('common.next') }}" aria-label="{{ __('common.next') }}"><i class="fas fa-chevron-right"></i></a>
         @if($week !== 0)
             <a href="{{ route('availability.index', request()->only('section')) }}"
                class="btn btn-sm btn-outline-primary">{{ __('availability.this_week') }}</a>
         @endif
 
-        @if($canSeeOthers)
+        @if($team)
             @feature('multi_site')
                 <form method="GET" action="{{ route('availability.index') }}" class="ms-auto">
                     <input type="hidden" name="week" value="{{ $week }}">

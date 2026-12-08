@@ -124,7 +124,7 @@
                             <input class="form-check-input" type="checkbox" name="CONVENTION" value="1" {{ $item->CONVENTION ? 'checked' : '' }} style="margin-top:0;" title="{{ __('admin.references.event_type.col_convention') }}">
                             <input class="form-check-input" type="checkbox" name="TE_DPS" value="1" {{ $item->TE_DPS ? 'checked' : '' }} style="margin-top:0;" title="{{ __('dps.type_flag') }}" aria-label="{{ __('dps.type_flag') }}">
                             <input class="form-check-input" type="checkbox" name="TE_MAP" value="1" {{ $item->TE_MAP ? 'checked' : '' }} style="margin-top:0;" title="{{ __('sitac.title') }}" aria-label="{{ __('sitac.title') }}">
-                            <button type="submit" class="btn btn-sm btn-outline-primary flex-shrink-0">
+                            <button type="submit" class="btn btn-sm btn-outline-primary flex-shrink-0" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}">
                                 <i class="fas fa-save"></i>
                             </button>
                         </form>

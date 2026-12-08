@@ -19,6 +19,119 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Added
 
+- Fiche personnel ▸ Cotisations: « Courrier de bienvenue », the letter to a new member, as PDF on the section letterhead. Its text is the new template « Courrier au nouvel adhérent » in Administration ▸ Modèles de documents (#127).
+- Statistiques ▸ Reporting ▸ Activités: « Bulletin de renseignement », the operational summary of a day or a period as PDF (activities by type, reinforcement columns, recorded figures, notable interventions, operations with ten victims or more, DPS by category), with permission 44 (#127).
+- Fiche personnel ▸ Cotisations: « Reçu d'adhésion » and, on each payment, « Facture de cotisation » as PDF on the section letterhead, for the member or with permission 59 (#127).
+- Cotisations ▸ « Enregistrer les prélèvements »: one payment by direct debit for every active member paying by debit who has not paid the period, at the section tariff share (own section, else the parent's) plus any pending regularisation, on the chosen debit day (#127).
+
+### Changed
+
+- Statistiques ▸ Reporting is a steel filing cabinet: one drawer per theme (Personnel, Activités, Logistique, Organisation); inside, a blank folder per subject and the ready-made and saved reports. The chosen folder opens below with its criteria and result, and exports to XLS, CSV and now PDF from the tabs on its edge. The Bulletin de renseignement is a folder of the Activités drawer.
+- Cotisations saves as you type (no save button, one request per burst of changes, a mark on each row), the payment method is chosen in the table, and the sheet has the per-page choice, pagination, and CSV and PDF next to XLS. « Tout cocher » is replaced by the mass action « Marquer comme payé » on the ticked members.
+- Statistiques ▸ Bilan financier is now a paper ledger: debit, credit and balance columns, with rows that fold section ▸ type (cotisations, facturation, notes de frais, remboursements) ▸ member or activity. Each line is one entry with its date (and time when known) and opens the member, activity or expense note behind it. The eye hides any line, category or section: it is struck out and left out of the totals and the exports. The period is chosen with a time filter at the top right (quick ranges or exact dates), and the XLS and CSV exports are tabs on the ledger like on the lists. They keep the cotisations-by-profession detail.
+- Statistiques ▸ Tableau de bord chooses the year with the same time filter; Cotisations chooses year and period (année complète, semestres, trimestres, mois) in it, under « Périodes courantes ».
+- The napkin folds no longer show as white bands in the Nuit theme.
+
+### Fixed
+
+- Photo albums created from the document library (« Auto-albums », import) stored their pictures where the album page could not read them, so they showed as broken images.
+- Downloads of PDFs, calendars and member exports sent a misspelt `Content-Disposition` header; « Dispositif prévisionnel de secours » had a typo in the organisation settings.
+
+### Added
+
+- Home page: a « La brigade en nombres » widget shows the napkin statistics in the usual widget card (statistics right); it shows more as the « number of items » choice grows: the four figures only (Très peu), then the health figures (Peu), the month drawing and what to watch (Normal), the weekdays, types and fun facts (Beaucoup), everything (Énormément, Tout). The year selector of the Statistiques page moved to the right of the title.
+- « Personnaliser » (home page): « Nombre d'éléments dans les widgets et les statistiques » is now Très peu · Peu · Normal · Beaucoup · Énormément · Tout and applies to every list widget (activities, my activities, consignes, actualités, birthdays, training, expense notes, alerts…) and to the number of top participants drawn on the napkin (at most 30).
+- Statistiques ▸ Tableau de bord: the whole page is a paper napkin with rough estimates scribbled on it instead of panels: circled figures written rounded (« ~120 »), hachured bar and ring drawings and red-underlined captions, all in a handwriting font, with the folds as soft shadows. The napkin now also shows the health of the brigade: share of the team that took part, share of requested places found, hours per volunteer, average seniority, vehicles ready, dues up to date, the ages of the team, the busiest weekdays, dated skills, the fleet, the top 10 as vertical bars, what to watch (absences, expense notes, replacements, skills, vehicle checks, stock) and a few fun facts. The « Bilan annuel » link is gone from this page. The exact figure shows on hover and in the screen-reader text; precise figures stay in the reports.
+- Lists: on a narrow screen the XLS / CSV / PDF export tabs fold into one « Exporter » dropdown instead of wrapping onto the « Colonnes » tab.
+- « Exporter en PDF » on Véhicules, Matériels, Consommables, Personnel, Compétences, Activités, Remplacements, Absences, Clients, Astreintes and Bibliothèque: prints the searched list (shown columns, sort) as a PDF on faint millimetre paper, in a hand-drawn black frame with ink headers. The server now has a shared PDF engine (tc-lib-pdf) that the other PDF documents will use.
+- Album photos: each album is a bound photo album on the shelf (leather cover, cover photo mounted with corners, name plate with the number of photos); an album opens as a printed page with the photos mounted with corners. The demo data now includes four photo albums.
+- Bibliothèque: the library is a wooden filing cabinet. Each root folder is an oak drawer with a brass name tag (document count) and handle; pressing it slides the drawer open, and several can be open at once. Inside, documents are paper sheets with a type stamp and sub-folders are small drawers that open sideways. Drag a document onto a drawer to move it (the edit form no longer has a folder field) and drag files onto a drawer to upload them; « Modifier » ticks sheets for the mass actions. The demo data now includes a filled library.
+- « Types de documents » moved from the Bibliothèque toolbar to Administration ▸ Paramétrage.
+- Véhicules: the list now has the new search (criteria cards, a « Colonnes » menu to show and order columns, saved searches);
+  Excel and CSV exports follow the search, the sort and the shown columns.
+- The same search now runs on Matériels, Consommables, Personnel, Compétences, Activités, Remplacements,
+  Absences, Clients, Bibliothèque, Types de documents, Cotisations, Astreintes, Historique SMS and
+  Monitoring ▸ Journaux.
+  The old quick search box and filter dropdowns are gone; the section filter is now a criterion.
+- List search: a search bar on top of the criteria card looks in the text fields of the list (« Effacer » then « Rechercher » sit to its right); « + » to add a criterion moved to the last line of the card.
+- List search: section criteria offer « est rattaché à », « est enfant de » and « est parent de »;
+  criteria and « Colonnes » use full field names; every filter is now a criterion (the lists open
+  with the same defaults as before, « Effacer » shows everything); once a search is set the
+  criteria card folds to one line « Liste filtrée : … », a click unfolds it.
+- Table footers, one layout: « Actions » (every mass action) then the selection count on the left;
+  pages, total and lines per page on the right. Lines per page is remembered for every table, and
+  Mes préférences ▸ Apparence can set it for good.
+- Mass actions on every list that is not read-only: tick rows, then « Modifier la sélection » (one
+  field, one value) or « Supprimer la sélection », with the same rights as one row. Personnel
+  archives instead of deleting, Absences cancel, Remplacements and Absences « Modifier » is the
+  decision, Cotisations clears the period's payment.
+- New look, first step: buttons, fields, cards, tables and menus take the "Transition" design,
+  and a dark variant (Nuit) follows the device's dark mode.
+- New menu: Tableau de bord, Mon planning, Opérations, Personnel, Logistique, Communication,
+  Documents, Clients, Organisation, Statistiques, Administration. Each entry opens its own page
+  (Main courante, Actualités, Carte des activités and Géolocalisation des membres are now
+  separate), only one entry is highlighted at a time, and words follow the organisation type
+  (Membres, Effectifs, Agents…). When you act as one role, the groups it does not use fade.
+- The Tableau de garde pages (Journée, Semaine, Mois, Tableau du mois) share tabs.
+- A page opened by its address now asks for the same right as its menu entry.
+- New navbar and side menu: pinned shortcuts fly into the bar, one pill for the active section
+  and role, a menu search, and a side menu that folds to icons. Your choices of look (Jour,
+  Nuit or like the device) and of a folded menu are kept on your account. In the folded menu,
+  pointing at a group shows its entries beside it. The pill reads « Toutes » / « Tous » when no
+  section or role is chosen. The member search box of the top bar is gone: search from the
+  Personnel list.
+- The look is chosen with a three-position slider, Jour · Système · Nuit (Système follows the
+  device). On a phone, the account menu opens in full inside the top panel, without scrolling.
+- The account menu is shorter: Mon profil, Mes droits, Mes préférences, Ma section and
+  Déconnexion, with the look slider at the bottom. Your name and role no longer repeat there.
+- Mes préférences has three tabs: Apparence (look slider and folded side menu, both applied at
+  once; section choices), Notifications and Sécurité (password and double authentification,
+  which used to be the separate Authentification page; its old address opens this tab).
+- Personnel ▸ Trombinoscope: the members as photos, with the list's search and sections.
+- Lists sit on paper sheets, page paths are a pill strip with the page commands beside them, tabs
+  are segmented, and dialogs open out of the button you pressed. In a narrow page each row of a
+  list becomes a card.
+- Desk objects for the coming pages (stamps, counters, dials, wall calendar, magnetic board,
+  corkboard, logbook, filing drawer), shown together on a gallery page for checking.
+- Tableau de bord in the new look: key figures as cards, instructions and news as notes pinned
+  on cork, Personnaliser beside the page path, readable links and calendar in both looks.
+- Personnel pages in the new look (list, Trombinoscope, member card and form, competences):
+  every control has a name for screen readers, and status pills stay readable at night.
+- Activities, duty and main courante pages checked in the new look; every icon-only button in
+  the app now has a name for screen readers.
+- Every page of the menu passes an accessibility check (named fields and buttons, readable
+  contrast in both looks) and fits a phone screen without sideways scrolling.
+- An activity opens as a dossier: its cover shows the type, section, place and how far it has
+  come (Planifiée, En cours, Terminée, Clôturée), and its content sits in folder tabs
+  (Programme, Inscrits, Équipage, Moyens, Bilan, Renforts, Options, Main courante, Documents),
+  only those the activity uses. Each tab has its own address; the page commands sit beside the
+  page path, the less frequent ones under « Plus ». After you save a form in a tab, the dossier
+  opens on that tab again.
+- Garde du jour and Tableau de garde ▸ Journée are a magnetic board: one column per vehicle, one
+  row per post, the people present without a seat, and an astreinte band. Drag a name onto a
+  seat, or tap it and then tap the seat (« Poser ici » with the keyboard). Seats the person
+  cannot take step back while the name is held. Each move is saved at once; if someone changed
+  the board meanwhile, you get a message and the board shows the current state. A vehicle
+  turns « Armé » once every seat is taken.
+- Mon planning ▸ Calendrier hangs as a wall calendar (spiral-bound sheet, today circled in red,
+  activities as tape). Managers switch between « Moi » (their own time, the default) and « Mon
+  équipe » on Calendrier, Disponibilités, Repos and Horaires; the choice is kept while you
+  browse.
+- Opérations ▸ Main courante is the log of the day of your section: pick the day, write
+  interventions and messages on the next line of the logbook (time, title, details, the activity
+  concerned, important), see the day's counts and activities, close or reopen the day, print it.
+  The first entry opens the day; deleting its last entry removes it. « Toutes les journées »
+  lists the days that hold entries. Older main courantes are regrouped one per section and day
+  by `ob:main-courante:group` (reversible).
+- Tableau de garde ▸ Semaine is a whiteboard of the seven days: put members on a shift from the
+  list beside it, move them to another shift, take them back off, and place astreintes. ▸ Mois
+  is a whiteboard on a calendar grid: the staffing of each shift, and astreintes you move from
+  day to day or wipe off with the eraser. The Calendrier tab is gone.
+- Windows (wide screens): open a page in a window from the side menu or its path bar, keep up to
+  four open over the current page, reduce them to the navbar and bring them back (Alt+1…9).
+- Members register themselves to an activity ("Je m'inscris", choosing the shifts and accepting
+  the instructions when there are some) and unregister until it is closed. The activity list now
+  also shows the activities of the sections above the member's and those open to every section.
 - Administration ▸ Maintenance: apply pending migrations after an update from the browser, with
   a backup first, and see when the code version differs from the installed one.
 - Personal data (GDPR): download all your data from Mon compte ▸ Charte; export a member's data
@@ -52,8 +165,7 @@ _Changes landing after 6.0.0 are listed here._
 - Activity consumables: a Consommables section on the activity page takes items from a stock
   (or records a type alone), adjusts the stock when the quantity changes and puts it back when a
   line is removed. Reporting gains a "Consommables utilisés" subject.
-- Quick member search in the top bar (name, first name or code), and a native "À propos" page
-  (version, licence, credits, links to the documentation and issues).
+- A native "À propos" page (version, licence, credits, links to the documentation and issues).
 - Qualifications ▸ Saisie par compétence: grant, change or remove one competence for many
   members at once.
 - Composer la garde: on a duty activity, a grid of the members with their availability and
@@ -275,6 +387,16 @@ _Changes landing after 6.0.0 are listed here._
 
 ### Fixed
 
+- « Nouveau … » buttons at the top of the lists showed dark text on purple: their text is white again.
+
+- The member card showed the age with decimals ("50.09 ans").
+
+- Buttons inside list rows (accept or refuse an absence, delete, etc.) did nothing: the list's
+  selection form swallowed them.
+- A member could validate or refuse their own absence.
+- Deleting an activity left its competences, teams, main courante and other rows behind, which
+  the next activity could inherit, or which made creating a duty roster fail.
+- The "Cartographie" menu entry led to a missing page when the map module was off.
 - Main courante: titles longer than 50 characters and the "sur les lieux" time could not be
   saved.
 - Tableau d'affichage: messages with no end date (0 days) were hidden after their first day,
@@ -315,6 +437,9 @@ _Changes landing after 6.0.0 are listed here._
   `ob:release:verify` rejects in production).
 
 ### Security
+
+- The last super-administrator who can still log in can no longer be removed, given an end
+  date or merged away: a locked-out or blocked super-admin account no longer counts as a spare.
 
 - A member's competences can only be added, changed or removed with the competence's own
   permission in the member's section (or by the member when the competence allows it).

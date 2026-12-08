@@ -1,14 +1,6 @@
 // window.EVT_SHOW_CONFIG = { participantsUrl, equipesUrl }: set by the Blade template
 
-import { initSectionNav } from './ob-section-nav.js';
-
 (function () {
-    initSectionNav(
-        document.getElementById('evtSideNav'),
-        document.querySelectorAll('[data-evt-section]'),
-        { rootMargin: '-40% 0px -55% 0px' }
-    );
-
     window.openEditParticipant = function (data) {
         var cfg  = window.EVT_SHOW_CONFIG || {};
         var form = document.getElementById('editParticipantForm');

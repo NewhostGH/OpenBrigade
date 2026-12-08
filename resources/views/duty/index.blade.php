@@ -1,121 +1,85 @@
 @extends('layout.app')
 
-@section('title', __('duty.title_schedule') . ' | ' . config('app.name'))
+@section('title', vocab('duty_board') . ' · ' . __('duty.tab_week') . ' | ' . config('app.name'))
 
 @section('content')
-
-<x-ob-breadcrumb :items="[
-    ['label' => __('duty.breadcrumb_duty'), 'url' => route('duty.index')],
-    ['label' => __('duty.title_schedule')],
-]"/>
-
-<div class="mx-3 mt-3">
-    <x-duty-period-nav active="week" />
-</div>
-
-<div class="mx-3 mt-3">
-    @include('duty.partials.roster-shifts', ['rosterShifts' => $rosterShifts ?? [], 'showDate' => true])
-</div>
-
-<div class="ob-toolbar mx-3">
-    <div class="ob-toolbar-title">
-        <h1>{{ __('duty.title_schedule') }}</h1>
+@php
+    $sunday = $monday->addDays(6);
+    $canStaff = collect($board['days'])->flatMap(fn ($d) => collect($d['cells'])->flatten(1))->contains(fn ($c) => $c['canStaff']);
+    $canMove = $canStaff || $canOnCall;
+@endphp
+<div class="mx-2 mx-sm-3 mt-3">
+<x-ob-pagebar :items="[['label' => __('nav.groups.operations')], ['label' => vocab('duty_board'), 'url' => route('duty.index')], ['label' => __('duty.tab_week')]]">
+    <div class="btn-group btn-group-sm" role="group" aria-label="{{ __('duty.tab_week') }}">
+        <a href="{{ route('duty.index', ['week' => $weekOffset - 1]) }}" class="btn btn-light" title="{{ __('duty.prev_week') }}" aria-label="{{ __('duty.prev_week') }}"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>
+        <a href="{{ route('duty.index') }}" class="btn btn-light ob-pagebar-date" title="{{ __('duty.current_week') }}">{{ __('duty.week_label', ['from' => $monday->translatedFormat('j M'), 'to' => $sunday->translatedFormat('j M Y')]) }}</a>
+        <a href="{{ route('duty.index', ['week' => $weekOffset + 1]) }}" class="btn btn-light" title="{{ __('duty.next_week') }}" aria-label="{{ __('duty.next_week') }}"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
     </div>
+    @if (auth()->user()->hasPermission(5))
+        <a href="{{ route('duty.types.index') }}" class="btn btn-sm btn-light"><i class="fas fa-cog me-1" aria-hidden="true"></i>{{ __('duty.guard_types_btn') }}</a>
+    @endif
+</x-ob-pagebar>
 
-    {{-- Bottom row: week navigation (left) + actions (bottom-right) --}}
-    <div class="d-flex align-items-center gap-3 mt-2 flex-wrap">
-        <a href="{{ route('duty.index', ['week' => $prevWeek]) }}"
-           class="btn btn-sm btn-outline-secondary">
-            <i class="fas fa-chevron-left"></i> {{ __('duty.prev_week') }}
-        </a>
+@include('duty._tabs')
 
-        <span class="fw-semibold" style="font-size:var(--font-size-sm)">
-            {{ __('duty.week_label', ['from' => $monday->locale('fr')->isoFormat('D MMMM'), 'to' => $sunday->locale('fr')->isoFormat('D MMMM YYYY')]) }}
-        </span>
-
-        <a href="{{ route('duty.index', ['week' => $nextWeek]) }}"
-           class="btn btn-sm btn-outline-secondary">
-            {{ __('duty.next_week') }} <i class="fas fa-chevron-right"></i>
-        </a>
-
-        @if($weekOffset !== 0)
-            <a href="{{ route('duty.index') }}" class="btn btn-sm btn-outline-primary">
-                {{ __('duty.current_week') }}
-            </a>
-        @endif
-
-        <div class="ms-auto d-flex gap-2">
-            @if(auth()->user()->hasPermission(26))
-                <a href="{{ route('duty.on-call.create') }}" class="btn btn-sm btn-primary">
-                    <i class="fas fa-plus me-1"></i> {{ __('duty.new_on_call') }}
-                </a>
-            @endif
-            @if(auth()->user()->hasPermission(5))
-                <a href="{{ route('duty.types.index') }}" class="btn btn-sm btn-outline-secondary">
-                    <i class="fas fa-cog me-1"></i> {{ __('duty.guard_types_btn') }}
-                </a>
-            @endif
-        </div>
-    </div>
-</div>
-
-<div class="mx-3 mt-3">
-    @php $hasAny = collect($days)->sum(fn($d) => count($d['slots'])) > 0; @endphp
-
-    @if(!$hasAny)
-        <div class="text-muted fst-italic p-3">{{ __('duty.no_on_call_week') }}</div>
-    @else
-        <div class="row g-2">
-            @foreach($days as $day)
-                <div class="col-xl col-lg-4 col-md-6 col-12">
-                    <div class="ob-widget-card {{ $day['isToday'] ? 'border-primary' : '' }}">
-                        <div class="ob-widget-card-header"
-                             style="{{ $day['isToday'] ? 'background:color-mix(in srgb, var(--brand-bg) 8%, #fff)' : '' }}">
-                            <div class="ob-widget-card-title">
-                                {{ $day['label'] }}
-                            </div>
-                            @if($day['isToday'])
-                                <span class="badge bg-primary" style="font-size:var(--font-size-xs)">{{ __('duty.today_badge') }}</span>
-                            @endif
+<x-ob-board :title="__('duty.week_label', ['from' => $monday->translatedFormat('j M'), 'to' => $sunday->translatedFormat('j M Y')])"
+            :hint="$canMove ? __('duty.board_hint_week') : null"
+            class="ob-wb" data-ob-board="{{ route('duty.board.move') }}" data-failed="{{ __('duty.board_failed') }}">
+    @if ($canOnCall && $roles->isNotEmpty())
+        <x-slot:actions>
+            <label class="ob-board-hint" for="wbRole">{{ __('duty.board_on_call_role') }}</label>
+            <select id="wbRole" class="form-select form-select-sm w-auto" data-board-role>
+                @foreach ($roles as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach
+            </select>
+        </x-slot:actions>
+    @endif
+    <div class="ob-wb-layout">
+        <div class="ob-wb-grid" style="--cols: {{ count($board['columns']) + 1 }}">
+            <div class="ob-bh">{{ __('duty.board_date') }}</div>
+            @foreach ($board['columns'] as $c)
+                <div class="ob-bh"><i class="fas fa-{{ $c['shift'] === 2 ? 'moon' : 'sun' }}" aria-hidden="true"></i> {{ $c['label'] }}</div>
+            @endforeach
+            <div class="ob-bh">{{ __('duty.board_on_call') }}</div>
+            @foreach ($board['days'] as $d)
+                <div class="ob-br {{ $d['today'] ? 'ob-today' : '' }}">
+                    <a href="{{ route('duty.day', ['date' => $d['date']->toDateString()]) }}" title="{{ __('duty.board_open_day', ['date' => $d['date']->translatedFormat('l j F')]) }}">{{ ucfirst($d['date']->translatedFormat('D j')) }}</a>
+                </div>
+                @foreach ($d['cells'] as $cell)
+                    @if ($cell === [])
+                        <div class="ob-na" aria-hidden="true"></div>
+                    @else
+                        <div class="ob-wb-cell">
+                            @foreach ($cell as $s)
+                                @php($place = ['kind' => 'shift', 'code' => $s['code'], 'shift' => $s['shift']])
+                                @php($short = $s['required'] > 0 && $s['filled'] < $s['required'])
+                                <div class="ob-slot ob-wb-shift" @if ($s['canStaff']) data-drop="{{ json_encode($place) }}" @endif role="group"
+                                     aria-label="{{ $d['date']->translatedFormat('l j') }} · {{ $s['type'] }} · {{ __($s['shift'] === 2 ? 'duty.roster_night' : 'duty.roster_day') }}">
+                                    @if ($s['canStaff'])@include('duty.partials.drop-here', ['label' => $d['date']->translatedFormat('l j') . ' · ' . $s['type']])@endif
+                                    <span class="ob-wb-shift-head">
+                                        @if (count($cell) > 1)<span>{{ $s['type'] }}</span>@endif
+                                        <span class="ob-dot {{ $short ? '' : 'ob-dot-ok' }}">{{ __('duty.roster_staffing', ['filled' => $s['filled'], 'required' => $s['required'] ?: '-']) }}</span>
+                                    </span>
+                                    @foreach ($s['people'] as $p)
+                                        @include('duty.partials.magnet', ['person' => $p, 'from' => $place, 'can' => $s['canStaff']])
+                                    @endforeach
+                                </div>
+                            @endforeach
                         </div>
-                        <div class="ob-widget-card-body p-0">
-                            @if($day['slots']->isEmpty())
-                                <p class="ob-widget-empty p-2">{{ __('duty.no_on_call_day') }}</p>
-                            @else
-                                @foreach($day['slots'] as $slot)
-                                    <div class="ob-duty-row px-2">
-                                        <img src="{{ route('personnel.photo', $slot->P_ID) }}"
-                                             width="32" height="32"
-                                             class="ob-duty-avatar"
-                                             onerror="this.src='{{ asset('images/autre.png') }}'">
-                                        <div class="ob-duty-info">
-                                            <div class="ob-duty-name">
-                                                <a href="{{ route('personnel.show', $slot->P_ID) }}"
-                                                   class="text-decoration-none"
-                                                   style="color:inherit">
-                                                    {{ $slot->P_PRENOM }} {{ strtoupper($slot->P_NOM) }}
-                                                </a>
-                                            </div>
-                                            <div class="ob-duty-role">
-                                                {{ $slot->GP_DESCRIPTION }}
-                                                &mdash;
-                                                {{ substr($slot->AS_DEBUT, 11, 5) }}-{{ substr($slot->AS_FIN, 11, 5) }}
-                                            </div>
-                                            @if($slot->P_PHONE)
-                                                <a href="tel:{{ $slot->P_PHONE }}" class="ob-duty-phone">
-                                                    <i class="fas fa-phone fa-xs me-1"></i>{{ $slot->P_PHONE }}
-                                                </a>
-                                            @endif
-                                        </div>
-                                    </div>
-                                @endforeach
-                            @endif
-                        </div>
-                    </div>
+                    @endif
+                @endforeach
+                @php($place = ['kind' => 'oncall-new', 'section' => $onCallSection, 'day' => $d['date']->toDateString()])
+                <div class="ob-slot ob-wb-oncall" @if ($canOnCall) data-drop="{{ json_encode($place) }}" @endif role="group"
+                     aria-label="{{ __('duty.board_on_call') }} · {{ $d['date']->translatedFormat('l j') }}">
+                    @if ($canOnCall)@include('duty.partials.drop-here', ['label' => __('duty.board_on_call') . ' · ' . $d['date']->translatedFormat('l j')])@endif
+                    @foreach ($d['onCall'] as $a)
+                        @include('duty.partials.magnet', ['person' => $a['person'], 'from' => ['kind' => 'oncall', 'id' => $a['id']], 'can' => $canOnCall, 'role' => $a['role']])
+                    @endforeach
                 </div>
             @endforeach
         </div>
-    @endif
+        @include('duty.partials.tray', ['tray' => $tray, 'can' => $canMove])
+    </div>
+</x-ob-board>
 </div>
-
+@vite('resources/js/ob-board.js')
 @endsection

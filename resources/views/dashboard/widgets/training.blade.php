@@ -8,12 +8,12 @@
     <x-slot:title>{{ __('dashboard.training.title', ['year' => $training['year']]) }}</x-slot:title>
     <x-slot:actions>
         <a class="ob-widget-card-link"
-           href="{{ route('personnel.qualifications', auth()->user()->P_ID) }}">
-            <i class="fas fa-external-link-alt"></i>
+           href="{{ route('personnel.qualifications', auth()->user()->P_ID) }}" aria-label="{{ __('dashboard.open_page') }}">
+            <i class="fas fa-external-link-alt" aria-hidden="true"></i>
         </a>
     </x-slot:actions>
     @if ($hasTrainee)
-        <p style="font-size:var(--font-size-xs);color:var(--text-muted-soft);margin-bottom:4px;">
+        <p style="font-size:var(--font-size-xs);color:var(--ob-muted);margin-bottom:4px;">
             {{ __('dashboard.training.trainee_since', ['year' => $training['year']]) }}
         </p>
         @php $totalMins = 0; @endphp
@@ -33,7 +33,7 @@
     @endif
 
     @if ($hasTrainer)
-        <p style="font-size:var(--font-size-xs);color:var(--text-muted-soft);margin:10px 0 4px;">
+        <p style="font-size:var(--font-size-xs);color:var(--ob-muted);margin:10px 0 4px;">
             {{ __('dashboard.training.trainer_since', ['year' => $training['year']]) }}
         </p>
         @php $totalMins = 0; @endphp

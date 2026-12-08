@@ -3,10 +3,12 @@
 use App\Http\Controllers\EventController;
 use App\Models\Event;
 use App\Models\User;
+use App\Services\ListSearch\Lists\GalleryList;
 use App\Services\NavigationService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -49,21 +51,20 @@ function eventFakeUser(array $attrs = []): User
  */
 function eventStubIndex(): void
 {
+    if (! Schema::hasTable('ob_list_columns')) {
+        (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+    }
     app()->bind(EventController::class, function () {
         $ctrl = Mockery::mock(EventController::class)->makePartial();
         $page = new LengthAwarePaginator([], 0, 50);
         $page->setPath('/events');
-        $empty = Collection::make([]);
         $ctrl->shouldReceive('index')->andReturn(
             view('event.index', [
                 'items' => $page,
                 'columns' => [],
+                'searchList' => new GalleryList,
                 'period' => 'upcoming',
-                'search' => '',
-                'type' => 'ALL',
-                'filtSect' => 0,
-                'types' => $empty,
-                'sections' => $empty,
+                'perPage' => 50,
             ])
         );
 
@@ -145,7 +146,7 @@ test('event list renders the event.index view', function () {
 test('event list passes all required view variables', function () {
     eventStubIndex();
     $this->actingAs(eventFakeUser())->get('/events')
-        ->assertViewHasAll(['items', 'period', 'search', 'type', 'filtSect', 'types', 'sections']);
+        ->assertViewHasAll(['items', 'searchList', 'perPage', 'columns']);
 });
 
 // ── Event detail: status flag badges (stubbed controller) ────────────────
@@ -333,4 +334,9 @@ test('the reinforcement transmission route is registered', function () {
 test('unauthenticated users cannot transmit a reinforcement request', function () {
     $this->withoutMiddleware(ValidateCsrfToken::class);
     $this->post('/events/1/renfort-request/transmit')->assertRedirect('/login');
+});
+
+afterEach(function () {
+    Schema::dropIfExists('ob_list_columns');
+    Schema::dropIfExists('ob_saved_search');
 });

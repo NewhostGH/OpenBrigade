@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Models\LdapAttributeMap;
 use App\Models\LdapDomain;
 use App\Models\LdapOuRule;
@@ -12,6 +13,7 @@ use App\Models\Section;
 use App\Services\Auth\LdapAuthService;
 use App\Services\FeatureService;
 use App\Services\HealthCheckService;
+use App\Services\ListSearch\Lists\MonitoringLogList;
 use App\Services\LoggingSettingService;
 use App\Services\LoginBannerService;
 use App\Services\MailSettingService;
@@ -32,6 +34,8 @@ use Illuminate\View\View;
 
 class AdminController extends Controller
 {
+    use UsesListSearch;
+
     private const MONITORING_TABS = ['logs', 'health', 'settings'];
 
     public function monitoring(Request $request, LoggingSettingService $obs, HealthCheckService $health): View
@@ -89,40 +93,16 @@ class AdminController extends Controller
     /** Unified structured log / activity viewer (ob_log_entry). */
     private function monitoringLogsTab(Request $request): array
     {
-        $search = trim((string) $request->string('q'));
-        $level = (string) $request->string('level', 'ALL');
-        $channel = (string) $request->string('channel', 'ALL');
-
-        $query = ObLogEntry::query()
-            ->with('actor:P_ID,P_NOM,P_PRENOM')
-            ->orderByDesc('created_at');
-
-        if ($search !== '') {
-            $query->where(function ($q) use ($search): void {
-                $q->where('message', 'like', "%{$search}%")
-                    ->orWhere('exception_message', 'like', "%{$search}%")
-                    ->orWhere('url', 'like', "%{$search}%");
-            });
-        }
-
-        if (in_array($level, ObLogEntry::LEVELS, true)) {
-            $query->where('level', $level);
-        }
-
-        if ($channel !== 'ALL') {
-            $query->where('channel', $channel);
-        }
-
-        $items = $query->paginate(50)->withQueryString();
+        $list = app(MonitoringLogList::class);
+        $query = ObLogEntry::query()->with('actor:P_ID,P_NOM,P_PRENOM');
+        $items = $this->listSearch($query, $list, $request, fn ($q) => $q->orderByDesc('created_at'))
+            ->paginate($this->perPage($request))->withQueryString();
 
         return [
             'items' => $items,
-            'search' => $search,
-            'level' => $level,
-            'channel' => $channel,
-            'levels' => ObLogEntry::LEVELS,
-            'channels' => array_keys(LoggingSettingService::CANALS),
-            'columns' => $this->logColumns(),
+            'perPage' => $this->perPage($request),
+            'searchList' => $list,
+            'columns' => $this->shownColumns($list, $this->logColumns()),
         ];
     }
 
@@ -786,16 +766,16 @@ class AdminController extends Controller
         }
 
         return [
-            ['key' => 'date', 'label' => 'Date', 'type' => 'html', 'alwaysVisible' => true, 'mobile' => true, 'exportable' => true,
+            ['key' => 'date', 'sortField' => 'date', 'label' => __('admin.monitoring.col_date'), 'type' => 'html', 'mobile' => true, 'exportable' => true,
                 'value' => fn ($log) => $log->created_at ? '<span style="white-space:nowrap">'.e($log->created_at->format('d/m/Y H:i:s')).'</span>' : __('common.empty_value'),
                 'exportValue' => fn ($log) => $log->created_at?->format('d/m/Y H:i:s') ?? ''],
-            ['key' => 'canal', 'label' => 'Canal', 'type' => 'badge', 'mobile' => true, 'exportable' => true,
+            ['key' => 'canal', 'sortField' => 'canal', 'label' => __('admin.monitoring.col_channel'), 'type' => 'badge', 'mobile' => true, 'exportable' => true,
                 'value' => fn ($log) => $log->channel, 'badgeMap' => $canalMap,
                 'exportValue' => fn ($log) => $log->channel],
-            ['key' => 'level', 'label' => 'Niveau', 'type' => 'badge', 'mobile' => true, 'exportable' => true,
+            ['key' => 'level', 'sortField' => 'level', 'label' => __('admin.monitoring.col_level'), 'type' => 'badge', 'mobile' => true, 'exportable' => true,
                 'value' => fn ($log) => $log->level, 'badgeMap' => $levelMap,
                 'exportValue' => fn ($log) => $log->level],
-            ['key' => 'message', 'label' => 'Message', 'type' => 'html', 'alwaysVisible' => true, 'mobile' => true, 'exportable' => true,
+            ['key' => 'message', 'sortField' => 'message', 'label' => __('admin.monitoring.col_message'), 'type' => 'html', 'alwaysVisible' => true, 'mobile' => true, 'exportable' => true,
                 'value' => function ($log) {
                     $html = e(Str::limit($log->message, 160));
                     if ($log->exception_class) {
@@ -808,10 +788,13 @@ class AdminController extends Controller
                     return $html;
                 },
                 'exportValue' => fn ($log) => $log->message],
-            ['key' => 'user', 'label' => 'Utilisateur', 'type' => 'text', 'mobile' => false, 'exportable' => true,
+            ['key' => 'url', 'sortField' => 'url', 'label' => __('admin.monitoring.col_route'), 'type' => 'text', 'mobile' => false, 'exportable' => true,
+                'value' => fn ($log) => $log->url ? $log->method.' '.Str::limit($log->url, 80) : __('common.empty_value'),
+                'exportValue' => fn ($log) => $log->url ?? ''],
+            ['key' => 'user', 'label' => __('admin.monitoring.col_user'), 'type' => 'text', 'mobile' => false, 'exportable' => true,
                 'value' => fn ($log) => $log->actor ? $log->actor->P_PRENOM.' '.$log->actor->P_NOM : __('common.empty_value'),
                 'exportValue' => fn ($log) => $log->actor ? $log->actor->P_PRENOM.' '.$log->actor->P_NOM : ''],
-            ['key' => 'details', 'label' => 'Détails', 'type' => 'html', 'mobile' => false, 'default' => false, 'exportable' => false,
+            ['key' => 'details', 'label' => __('admin.monitoring.col_context'), 'type' => 'html', 'mobile' => false, 'default' => false, 'exportable' => false,
                 'value' => function ($log) {
                     $parts = '';
                     if (! empty($log->context)) {
@@ -824,7 +807,7 @@ class AdminController extends Controller
                         return __('common.empty_value');
                     }
 
-                    return '<details><summary style="cursor:pointer;"><i class="fas fa-code"></i></summary>'.$parts.'</details>';
+                    return '<details><summary style="cursor:pointer;"><i class="fas fa-code" aria-hidden="true"></i><span class="visually-hidden">'.e(__('admin.monitoring_details')).'</span></summary>'.$parts.'</details>';
                 }],
         ];
     }

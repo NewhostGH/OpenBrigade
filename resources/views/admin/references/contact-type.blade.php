@@ -70,7 +70,7 @@
                                    class="form-control form-control-sm" maxlength="20" required style="min-width:160px;">
                             <input type="text" name="CT_ICON" value="{{ $item->CT_ICON }}"
                                    class="form-control form-control-sm" maxlength="40" required style="min-width:200px;">
-                            <button type="submit" class="btn btn-sm btn-outline-primary flex-shrink-0">
+                            <button type="submit" class="btn btn-sm btn-outline-primary flex-shrink-0" title="{{ __('common.save') }}" aria-label="{{ __('common.save') }}">
                                 <i class="fas fa-save"></i>
                             </button>
                         </form>

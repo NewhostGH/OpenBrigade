@@ -1,0 +1,17 @@
+/* Cotisations sheet: live save status next to the paid box. */
+@layer pages {
+    .ob-dues-state {
+        display: inline-block;
+        width: 1.1rem;
+        color: var(--ob-muted);
+        font-size: var(--font-size-sm);
+    }
+
+    .ob-dues-state.is-saved {
+        color: var(--ob-ok-ink);
+    }
+
+    .ob-dues-state.is-error {
+        color: var(--ob-red-ink);
+    }
+}

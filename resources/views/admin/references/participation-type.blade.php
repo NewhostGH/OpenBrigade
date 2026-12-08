@@ -125,7 +125,7 @@
                     </td>
                     <td class="align-middle text-end">
                         <button type="button" class="btn btn-sm btn-outline-secondary"
-                                data-bs-toggle="modal" data-bs-target="#editTp{{ $item->TP_ID }}">
+                                data-bs-toggle="modal" data-bs-target="#editTp{{ $item->TP_ID }}" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}">
                             <i class="fas fa-pen"></i>
                         </button>
                         <x-ob-delete-button :action="route('admin.references.participation-type.destroy', $item->TP_ID)" :confirm="__('admin.references.participation_type.delete_confirm', ['label' => $item->TP_LIBELLE])"/>

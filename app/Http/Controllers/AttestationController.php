@@ -19,13 +19,15 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Services\AttestationService;
+use App\Services\MemberLetterService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Attestation data (JSON) for the PDFs drawn by ob-pdf-attestation.js
- * (legacy pdf_attestation_formation.php, pdf_attestation_fiscale.php).
+ * (legacy pdf_attestation_formation.php, pdf_attestation_fiscale.php,
+ * pdf_document.php modes 19 and 20).
  */
 class AttestationController extends Controller
 {
@@ -77,6 +79,41 @@ class AttestationController extends Controller
         }
 
         return response()->json($this->attestations->fiscal($personnel, $year));
+    }
+
+    /** Membership receipt: the member, or permission 59 in their section (legacy pdf_document.php mode 19). */
+    public function membership(Request $request, int $personnel): JsonResponse
+    {
+        $this->authorizeDues($request->user(), $personnel);
+
+        return response()->json($this->attestations->membership($personnel));
+    }
+
+    /** Invoice of one dues payment, same access (legacy pdf_document.php mode 20). */
+    public function duesInvoice(Request $request, int $personnel, int $payment): JsonResponse
+    {
+        $this->authorizeDues($request->user(), $personnel);
+        $data = $this->attestations->duesInvoice($personnel, $payment);
+        abort_if($data['pages'] === [], 404);
+
+        return response()->json($data);
+    }
+
+    /** Letter to a new member, from the template of Modèles de documents; same access (legacy pdf_courrier_nouvel_adherent.php). */
+    public function welcomeLetter(Request $request, int $personnel, MemberLetterService $letters): JsonResponse
+    {
+        $this->authorizeDues($request->user(), $personnel);
+        $data = $letters->pdfData($personnel);
+        abort_if($data === null, 404);
+
+        return response()->json($data);
+    }
+
+    private function authorizeDues(User $user, int $personId): void
+    {
+        $section = DB::table('pompier')->where('P_ID', $personId)->value('P_SECTION');
+        abort_if($section === null, 404);
+        abort_unless((int) $user->P_ID === $personId || $user->hasPermissionInSection(59, (int) $section), 403);
     }
 
     private function mayReadTraining(User $user, int $personId): bool

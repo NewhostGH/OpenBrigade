@@ -9,7 +9,7 @@ return [
     'sms_from' => 'Début',
     'sms_to' => 'Fin',
     'sms_all_sections' => 'Tous les comptes SMS',
-    'sms_empty' => 'Aucun SMS sur la période sélectionnée.',
+    'sms_empty' => 'Aucun SMS ne correspond.',
 
     'sms_col_name' => 'Nom',
     'sms_col_section' => 'Section',

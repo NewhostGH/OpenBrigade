@@ -10,8 +10,8 @@
 @if (!empty($expenses['rows']))
 <x-ob-card :title="__('dashboard.expenses.title')" icon="receipt">
     <x-slot:actions>
-        <a class="ob-widget-card-link" href="{{ route('expense.index') }}">
-            <i class="fas fa-external-link-alt"></i>
+        <a class="ob-widget-card-link" href="{{ route('expense.index') }}" aria-label="{{ __('dashboard.open_page') }}">
+            <i class="fas fa-external-link-alt" aria-hidden="true"></i>
         </a>
     </x-slot:actions>
 {{-- i18n-ignore --}}
@@ -45,8 +45,8 @@
 @else
 <x-ob-card :title="__('dashboard.expenses.title')" icon="receipt">
     <x-slot:actions>
-        <a class="ob-widget-card-link" href="{{ route('expense.index') }}">
-            <i class="fas fa-external-link-alt"></i>
+        <a class="ob-widget-card-link" href="{{ route('expense.index') }}" aria-label="{{ __('dashboard.open_page') }}">
+            <i class="fas fa-external-link-alt" aria-hidden="true"></i>
         </a>
     </x-slot:actions>
     <p class="ob-widget-empty">{{ __('dashboard.expenses.empty') }}</p>

@@ -6,41 +6,25 @@
 
 @php $showFilter = $canSeeOthers && $personnel->count() > 1; @endphp
 
-<x-ob-breadcrumb :items="[
-    ['label' => __('planning.breadcrumb')],
-]"/>
-
-<div class="ob-toolbar mx-3 mt-3">
-    <div class="ob-toolbar-title">
-        <h1>{{ __('planning.title') }}</h1>
-        <div class="ms-auto d-flex gap-2">
-            @if($canSeeOthers)
-                <a href="{{ route('planning.export.xls') }}" data-sp-selection-link
-                   class="btn btn-sm btn-outline-secondary" title="{{ __('planning.export_xls_title') }}">
-                    <i class="fas fa-file-excel me-1"></i> XLS
-                </a>
-                <a href="{{ route('planning.export.csv') }}" data-sp-selection-link
-                   class="btn btn-sm btn-outline-secondary" title="{{ __('planning.export_csv_title') }}">
-                    <i class="fas fa-file-csv me-1"></i> CSV
-                </a>
-            @endif
-            <a href="{{ route('planning.print') }}" id="planning-print-link" data-sp-selection-link target="_blank"
-               class="btn btn-sm btn-outline-secondary" title="{{ __('planning.export_pdf_title') }}">
-                <i class="fas fa-file-pdf me-1"></i> PDF
-            </a>
-        </div>
-    </div>
-    @if($canSeeOthers)
-        @feature('multi_site')
-            <form method="GET" action="{{ route('planning.index') }}" class="mt-2">
-                <x-ob-section-select :selected="$sectionId" name="section" id="pl-section"
-                    all-label="{{ __('planning.all_sections') }}" :auto-submit="true" />
-            </form>
-        @endfeature
+<div class="mx-2 mx-sm-3 mt-3">
+<x-ob-pagebar :items="[['label' => __('planning.breadcrumb')]]">
+    @if ($canSeeOthers)
+        <x-ob-team-switch :team="$team" />
+        @if ($team)
+            @feature('multi_site')
+                <form method="GET" action="{{ route('planning.index') }}">
+                    <x-ob-section-select :selected="$sectionId" name="section" id="pl-section"
+                        all-label="{{ __('planning.all_sections') }}" :auto-submit="true" />
+                </form>
+            @endfeature
+            <a href="{{ route('planning.export.xls') }}" data-sp-selection-link class="btn btn-sm btn-light" title="{{ __('planning.export_xls_title') }}"><i class="fas fa-file-excel me-1" aria-hidden="true"></i>XLS</a>
+            <a href="{{ route('planning.export.csv') }}" data-sp-selection-link class="btn btn-sm btn-light" title="{{ __('planning.export_csv_title') }}"><i class="fas fa-file-csv me-1" aria-hidden="true"></i>CSV</a>
+        @endif
     @endif
-</div>
+    <a href="{{ route('planning.print') }}" id="planning-print-link" data-sp-selection-link target="_blank" class="btn btn-sm btn-light" title="{{ __('planning.export_pdf_title') }}"><i class="fas fa-file-pdf me-1" aria-hidden="true"></i>PDF</a>
+</x-ob-pagebar>
 
-<div class="mx-3 mt-3 row g-3">
+<div class="row g-3">
 
     {{-- ── Personnel filter (managers only) ─────────────────────────────── --}}
     <div class="col-lg-3 {{ $showFilter ? '' : 'd-none' }}">
@@ -82,13 +66,12 @@
 
     {{-- ── Calendar ─────────────────────────────────────────────────────── --}}
     <div class="{{ $showFilter ? 'col-lg-9' : 'col-12' }}">
-        <div class="ob-widget-card">
-            <div class="ob-widget-card-body">
-                <div data-ob-section-planning
-                     data-events-url="{{ route('planning.events') }}"
-                     data-filter="#planning-people"
-                     data-print="#planning-print-link"></div>
-            </div>
+        {{-- Wall calendar: FullCalendar on a spiral-bound sheet (ob-calendar.css). --}}
+        <div class="ob-wallcal">
+            <div data-ob-section-planning
+                 data-events-url="{{ route('planning.events') }}"
+                 data-filter="#planning-people"
+                 data-print="#planning-print-link"></div>
         </div>
 
         @unless($showFilter)
@@ -99,6 +82,7 @@
             </div>
         @endunless
     </div>
+</div>
 </div>
 
 @endsection

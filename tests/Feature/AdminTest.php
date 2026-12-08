@@ -6,9 +6,8 @@ use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ReferenceController;
 use App\Models\BackupSetting;
-use App\Models\ObLogEntry;
 use App\Models\User;
-use App\Services\LoggingSettingService;
+use App\Services\ListSearch\Lists\GalleryList;
 use App\Services\NavigationService;
 use App\Services\TelemetryService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -158,14 +157,14 @@ test('plugin lifecycle and registry actions are forbidden without permission 14'
 // ── Monitoring (audit log) ───────────────────────────────────────────────────
 
 test('monitoring page renders the admin.monitoring view', function () {
+    if (! Schema::hasTable('ob_list_columns')) {
+        (include database_path('migrations/2026_11_08_000100_create_list_search_tables.php'))->up();
+    }
     adminStubView(AdminController::class, 'monitoring', 'admin.monitoring', [
         'tab' => 'logs',
         'items' => new LengthAwarePaginator([], 0, 50),
-        'search' => '',
-        'level' => 'ALL',
-        'channel' => 'ALL',
-        'levels' => ObLogEntry::LEVELS,
-        'channels' => array_keys(LoggingSettingService::CANALS),
+        'searchList' => new GalleryList,
+        'perPage' => 25,
         'columns' => [],
     ]);
 
@@ -365,4 +364,9 @@ test('creating teams assigns sequential ids (equipe.EQ_ID is not auto-increment)
         // The suite assumes a schemaless :memory: database: never leak the table.
         Schema::dropIfExists('equipe');
     }
+});
+
+afterEach(function () {
+    Schema::dropIfExists('ob_list_columns');
+    Schema::dropIfExists('ob_saved_search');
 });

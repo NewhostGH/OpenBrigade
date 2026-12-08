@@ -155,7 +155,7 @@
                         <dt class="text-muted fw-normal" style="white-space:nowrap;">{{ __('vehicle.dt_type') }}</dt>
                         <dd class="mb-0">
                             <i class="{{ $tvIcon }} me-1"
-                                style="color:var(--text-muted-soft); width:14px; text-align:center;"></i>
+                                style="color:var(--ob-muted); width:14px; text-align:center;"></i>
                             {{ $vehicleType->TV_LIBELLE ?? ($vehicule->TV_CODE ?: __('common.empty_value')) }}
                         </dd>
 
@@ -213,7 +213,7 @@
                                 <span class="ob-badge ob-badge-int"><i class="fas fa-snowflake me-1"></i>{{ __('vehicle.flag_snow') }}</span>
                             @endif
                             @if($vehicule->V_FLAG2)
-                                <span class="ob-badge" style="background:var(--badge-info-bg);color:var(--badge-info-color);"><i
+                                <span class="ob-badge" style="background:var(--ob-info-soft-bg);color:var(--ob-info-soft-text);"><i
                                         class="fas fa-wind me-1"></i>{{ __('vehicle.flag_clim') }}</span>
                             @endif
                             @if($vehicule->V_FLAG3)
@@ -241,7 +241,7 @@
                             <div class="col-6">
                                 <div style="border-left: 3px solid {{ $card['color'] }};
                                             background: {{ $card['bg'] }};
-                                            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+                                            border-radius: 0 var(--ob-radius-sm) var(--ob-radius-sm) 0;
                                             padding: 10px 14px;">
                                     <div
                                         style="font-size:var(--font-size-xs); color:{{ $card['color'] }}; font-weight:600; margin-bottom:3px;">
@@ -310,7 +310,7 @@
                 <p class="ob-widget-empty p-3">{{ __('vehicle.empty_activities', ['year' => $year]) }}</p>
             @else
                 <table class="table table-sm table-hover mb-0">
-                    <thead style="background:var(--table-header-bg);color:var(--table-header-text)">
+                    <thead style="background:var(--ob-header-solid);color:var(--ob-header-text)">
                         <tr>
                             <th>{{ __('vehicle.col_activity') }}</th>
                             <th>{{ __('vehicle.col_function') }}</th>
@@ -326,13 +326,13 @@
                                         {{ $ev->E_LIBELLE ?? $ev->E_CODE }}
                                     </a>
                                 </td>
-                                <td style="font-size:var(--font-size-xs);color:var(--text-muted-soft)">
+                                <td style="font-size:var(--font-size-xs);color:var(--ob-muted)">
                                     {{ $ev->TFV_NAME ?? __('common.empty_value') }}
                                 </td>
-                                <td style="font-size:var(--font-size-xs);color:var(--text-muted-soft)">
+                                <td style="font-size:var(--font-size-xs);color:var(--ob-muted)">
                                     {{ $ev->EH_DATE_DEBUT ? \Carbon\Carbon::parse($ev->EH_DATE_DEBUT)->format('d/m/Y') : __('common.empty_value') }}
                                 </td>
-                                <td class="text-end" style="font-size:var(--font-size-xs);color:var(--text-muted-soft)">
+                                <td class="text-end" style="font-size:var(--font-size-xs);color:var(--ob-muted)">
                                     {{ $ev->EV_KM ? number_format($ev->EV_KM, 0, ',', "\u{202f}") . ' km' : __('common.empty_value') }}
                                 </td>
                             </tr>
@@ -386,7 +386,7 @@
                 <p class="ob-widget-empty p-3">{{ __('vehicle.empty_equipment') }}</p>
             @else
                 <table class="table table-sm table-hover mb-0">
-                    <thead style="background:var(--table-header-bg);color:var(--table-header-text)">
+                    <thead style="background:var(--ob-header-solid);color:var(--ob-header-text)">
                         <tr>
                             <th>{{ __('vehicle.col_eq_type') }}</th>
                             <th>{{ __('vehicle.col_eq_model') }}</th>
@@ -401,9 +401,9 @@
                             <tr>
                                 <td style="font-size:var(--font-size-sm)">{{ $mat->TM_DESCRIPTION ?? $mat->TM_CODE ?? __('common.empty_value') }}</td>
                                 <td style="font-size:var(--font-size-sm)">{{ $mat->MA_MODELE ?: __('common.empty_value') }}</td>
-                                <td style="font-size:var(--font-size-xs);color:var(--text-muted-soft)">
+                                <td style="font-size:var(--font-size-xs);color:var(--ob-muted)">
                                     {{ $mat->MA_NUMERO_SERIE ?: __('common.empty_value') }}</td>
-                                <td style="font-size:var(--font-size-xs);color:var(--text-muted-soft)">
+                                <td style="font-size:var(--font-size-xs);color:var(--ob-muted)">
                                     {{ $mat->MA_INVENTAIRE ?: __('common.empty_value') }}</td>
                                 <td class="text-end" style="font-size:var(--font-size-sm)">{{ $mat->MA_NB ?? 1 }}</td>
                                 @if(auth()->user()->hasPermission(17))

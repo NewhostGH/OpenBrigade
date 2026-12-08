@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Models\Section;
 use App\Services\ConsumableService;
+use App\Services\ListSearch\Lists\ConsumableList;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
 use Carbon\Carbon;
@@ -17,6 +19,8 @@ use stdClass;
 
 class ConsumableController extends Controller
 {
+    use UsesListSearch;
+
     public function __construct(
         private readonly SectionScopeService $sectionScope,
         private readonly ConsumableService $consumables,
@@ -94,103 +98,111 @@ class ConsumableController extends Controller
         ]);
     }
 
-    public function index(Request $request): View
+    public function index(Request $request, ConsumableList $list): View
     {
-        $search = trim((string) $request->string('q'));
-        $filtSect = $this->sectionScope->sectionFilter($request);
-        $alert = (bool) $request->boolean('alert', false);
+        $items = $this->buildFilteredQuery($request, $list)->paginate($this->perPage($request))->withQueryString();
 
-        $items = $this->buildFilteredQuery($request)->paginate(50)->withQueryString();
-        $sections = Section::query()->orderBy('S_CODE')->get(['S_ID', 'S_CODE', 'S_DESCRIPTION']);
-
-        return view('consumable.index', compact('items', 'search', 'filtSect', 'alert', 'sections')
-            + ['columns' => $this->consommableColumns()]);
+        return view('consumable.index', [
+            'items' => $items,
+            'searchList' => $list,
+            'perPage' => $this->perPage($request),
+            'columns' => $this->shownColumns($list, $this->consommableColumns()),
+        ]);
     }
 
     /**
-     * Section-scoped, searched/alert-filtered consumable query shared by the
-     * list and the exports.
+     * Section-scoped consumable query shared by the list and the exports: list
+     * search criteria and sort (D2.4c; « En alerte » is a criterion since D2.7).
      */
-    private function buildFilteredQuery(Request $request): Builder
+    private function buildFilteredQuery(Request $request, ConsumableList $list): Builder
     {
-        $search = trim((string) $request->string('q'));
-        $filtSect = $this->sectionScope->sectionFilter($request);
-        $alert = (bool) $request->boolean('alert', false);
         $today = now()->toDateString();
+        $soon = now()->addDays(90)->toDateString();
 
         $query = DB::table('consommable as c')
-            ->leftJoin('type_consommable as tc', 'c.TC_ID', '=', 'tc.TC_ID');
-
-        $this->sectionScope->apply($query, 'c.S_ID', $filtSect);
-
-        $query
+            ->leftJoin('type_consommable as tc', 'c.TC_ID', '=', 'tc.TC_ID')
+            ->leftJoin('section as s', 'c.S_ID', '=', 's.S_ID')
             ->select(
                 'c.C_ID', 'c.C_DESCRIPTION', 'c.C_NOMBRE',
                 'c.C_MINIMUM', 'c.C_DATE_PEREMPTION', 'c.C_LIEU_STOCKAGE',
-                'tc.TC_DESCRIPTION as TC_LIBELLE',
-                DB::raw("CASE
-                    WHEN c.C_DATE_PEREMPTION IS NOT NULL AND c.C_DATE_PEREMPTION < '{$today}' THEN 'expired'
-                    WHEN c.C_DATE_PEREMPTION IS NOT NULL AND c.C_DATE_PEREMPTION <= DATE_ADD('{$today}', INTERVAL 90 DAY) THEN 'expiring'
+                'tc.TC_DESCRIPTION as TC_LIBELLE', 's.S_CODE',
+            )
+            ->selectRaw("CASE
+                    WHEN c.C_DATE_PEREMPTION IS NOT NULL AND c.C_DATE_PEREMPTION < ? THEN 'expired'
+                    WHEN c.C_DATE_PEREMPTION IS NOT NULL AND c.C_DATE_PEREMPTION <= ? THEN 'expiring'
                     WHEN c.C_MINIMUM > 0 AND c.C_NOMBRE < c.C_MINIMUM THEN 'low'
                     ELSE 'ok'
-                END as alert_level")
-            )
-            ->orderBy('tc.TC_DESCRIPTION')
-            ->orderBy('c.C_DESCRIPTION');
+                END as alert_level", [$today, $soon]);
 
-        if ($search !== '') {
-            $query->where(function ($q) use ($search): void {
-                $q->where('c.C_DESCRIPTION', 'like', "%{$search}%")
-                    ->orWhere('tc.TC_DESCRIPTION', 'like', "%{$search}%");
-            });
-        }
+        $this->sectionScope->apply($query, 'c.S_ID', null);
 
-        if ($alert) {
-            $query->where(function ($q) use ($today): void {
-                $q->whereRaw("(c.C_DATE_PEREMPTION IS NOT NULL AND c.C_DATE_PEREMPTION <= DATE_ADD('{$today}', INTERVAL 90 DAY))")
-                    ->orWhereRaw('(c.C_MINIMUM > 0 AND c.C_NOMBRE < c.C_MINIMUM)');
-            });
-        }
-
-        return $query;
+        return $this->listSearch($query, $list, $request,
+            fn ($q) => $q->orderBy('tc.TC_DESCRIPTION')->orderBy('c.C_DESCRIPTION'));
     }
 
-    public function exportXls(Request $request)
+    public function exportXls(Request $request, ConsumableList $list)
     {
-        return $this->export($request, 'xlsx');
+        return $this->export($request, $list, 'xlsx');
     }
 
-    public function exportCsv(Request $request)
+    public function exportCsv(Request $request, ConsumableList $list)
     {
-        return $this->export($request, 'csv');
+        return $this->export($request, $list, 'csv');
     }
 
-    private function export(Request $request, string $format)
+    public function exportPdf(Request $request, ConsumableList $list)
+    {
+        return $this->export($request, $list, 'pdf');
+    }
+
+    private function export(Request $request, ConsumableList $list, string $format)
     {
         $service = new TableExportService;
-        // 'type' / 'description' are alwaysVisible, so resolveColumns skips them.
-        $columns = $service->resolveColumns($this->consommableColumns(), $request, [
-            ['Type',        fn ($c) => $c->TC_LIBELLE ?? ''],
-            ['Description', fn ($c) => $c->C_DESCRIPTION ?? ''],
-        ]);
-
-        $items = $this->buildFilteredQuery($request)->get();
+        $columns = $this->exportColumns($list, $this->consommableColumns());
+        $items = $this->buildFilteredQuery($request, $list)->get();
         $filename = 'Consommables_'.date('Ymd');
 
-        return $format === 'csv'
-            ? $service->toCsv($columns, $items, $filename)
-            : $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Consommables', 'freezeHeader' => true]);
+        return match ($format) {
+            'csv' => $service->toCsv($columns, $items, $filename),
+            'pdf' => $service->toPdf($columns, $items, $filename, 'Consommables'),
+            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Consommables', 'freezeHeader' => true]),
+        };
     }
 
     private function consommableColumns(): array
     {
+        $empty = __('common.empty_value');
+        $status = [
+            'expired' => [__('consumable.status_expired'), 'ob-badge-bloqued'],
+            'expiring' => [__('consumable.status_expiring'), 'ob-badge-ben'],
+            'low' => [__('consumable.status_low'), 'ob-badge-pres'],
+            'ok' => [__('consumable.status_ok'), 'ob-badge-actif'],
+        ];
+
         return [
-            ['key' => 'type', 'label' => 'Type', 'type' => 'text', 'value' => fn ($c) => $c->TC_LIBELLE ?? __('common.empty_value'), 'alwaysVisible' => true, 'mobile' => true],
-            ['key' => 'description', 'label' => 'Description', 'type' => 'text', 'value' => fn ($c) => $c->C_DESCRIPTION ?: __('common.empty_value'), 'alwaysVisible' => true, 'mobile' => true],
-            ['key' => 'qte_min', 'label' => 'Qté / Min', 'type' => 'html', 'value' => fn ($c) => (($c->C_MINIMUM > 0 && $c->C_NOMBRE < $c->C_MINIMUM) ? '<span class="text-danger fw-semibold">'.$c->C_NOMBRE.'</span>' : $c->C_NOMBRE).($c->C_MINIMUM > 0 ? ' <span class="text-muted">/ '.$c->C_MINIMUM.'</span>' : ''), 'mobile' => false, 'exportable' => true, 'exportValue' => fn ($c) => $c->C_NOMBRE],
-            ['key' => 'lieu', 'label' => 'Lieu', 'type' => 'text', 'value' => fn ($c) => $c->C_LIEU_STOCKAGE ?: __('common.empty_value'), 'mobile' => false, 'exportable' => true, 'exportValue' => fn ($c) => $c->C_LIEU_STOCKAGE ?? ''],
-            ['key' => 'peremption', 'label' => 'Péremption', 'type' => 'html', 'value' => fn ($c) => $c->C_DATE_PEREMPTION ? (($c->alert_level === 'expired' || $c->alert_level === 'expiring') ? '<i class="fas fa-exclamation-triangle text-warning me-1" title="Attention"></i>' : '').e(Carbon::parse($c->C_DATE_PEREMPTION)->format('d/m/Y')) : __('common.empty_value'), 'mobile' => false, 'exportable' => true, 'exportValue' => fn ($c) => $c->C_DATE_PEREMPTION ? Carbon::parse($c->C_DATE_PEREMPTION)->format('d/m/Y') : ''],
-            ['key' => 'statut', 'label' => 'Statut', 'type' => 'badge', 'value' => fn ($c) => $c->alert_level ?? 'ok', 'badgeMap' => ['expired' => ['Périmé', 'ob-badge-bloqued'], 'expiring' => ['Expire bientôt', 'ob-badge-ben'], 'low' => ['Stock bas', 'ob-badge-pres'], 'ok' => ['OK', 'ob-badge-actif']], 'exportable' => true, 'exportValue' => fn ($c) => $c->alert_level ?? 'ok', 'mobile' => true],
+            ['key' => 'type', 'label' => __('consumable.col_type'), 'sortField' => 'type', 'type' => 'text', 'mobile' => true,
+                'value' => fn ($c) => $c->TC_LIBELLE ?? $empty, 'exportValue' => fn ($c) => $c->TC_LIBELLE ?? ''],
+            ['key' => 'description', 'label' => __('consumable.col_description'), 'sortField' => 'description', 'type' => 'text', 'mobile' => true,
+                'value' => fn ($c) => $c->C_DESCRIPTION ?: $empty, 'exportValue' => fn ($c) => $c->C_DESCRIPTION ?? ''],
+            ['key' => 'section', 'label' => __('consumable.col_section'), 'sortField' => 'section', 'type' => 'text', 'mobile' => false,
+                'value' => fn ($c) => $c->S_CODE ?? $empty, 'exportValue' => fn ($c) => $c->S_CODE ?? ''],
+            ['key' => 'qte_min', 'label' => __('consumable.col_quantity_min'), 'sortField' => 'qte_min', 'type' => 'html', 'mobile' => false,
+                'value' => fn ($c) => (($c->C_MINIMUM > 0 && $c->C_NOMBRE < $c->C_MINIMUM) ? '<span class="text-danger fw-semibold">'.e($c->C_NOMBRE).'</span>' : e($c->C_NOMBRE))
+                    .($c->C_MINIMUM > 0 ? ' <span class="text-muted">/ '.e($c->C_MINIMUM).'</span>' : ''),
+                'exportValue' => fn ($c) => $c->C_NOMBRE],
+            ['key' => 'minimum', 'label' => __('consumable.col_minimum'), 'sortField' => 'minimum', 'type' => 'text', 'mobile' => false,
+                'value' => fn ($c) => $c->C_MINIMUM ?? $empty, 'exportValue' => fn ($c) => $c->C_MINIMUM ?? ''],
+            ['key' => 'lieu', 'label' => __('consumable.col_place'), 'sortField' => 'lieu', 'type' => 'text', 'mobile' => false,
+                'value' => fn ($c) => $c->C_LIEU_STOCKAGE ?: $empty, 'exportValue' => fn ($c) => $c->C_LIEU_STOCKAGE ?? ''],
+            ['key' => 'peremption', 'label' => __('consumable.col_expiry'), 'sortField' => 'peremption', 'type' => 'html', 'mobile' => false,
+                'value' => fn ($c) => $c->C_DATE_PEREMPTION
+                    ? (in_array($c->alert_level, ['expired', 'expiring'], true) ? '<i class="fas fa-exclamation-triangle text-warning me-1" title="'.e(__('consumable.status_expiring')).'"></i>' : '')
+                        .e(Carbon::parse($c->C_DATE_PEREMPTION)->format('d/m/Y'))
+                    : $empty,
+                'exportValue' => fn ($c) => $c->C_DATE_PEREMPTION ? Carbon::parse($c->C_DATE_PEREMPTION)->format('d/m/Y') : ''],
+            ['key' => 'statut', 'label' => __('consumable.col_status'), 'sortField' => 'statut', 'type' => 'badge', 'mobile' => true,
+                'value' => fn ($c) => $c->alert_level ?? 'ok', 'badgeMap' => $status,
+                'exportValue' => fn ($c) => $status[$c->alert_level ?? 'ok'][0]],
         ];
     }
 }

@@ -61,7 +61,7 @@ module names only; `images/` mapped at folder granularity.
 | `evenement_modal.php`              | `event/show.blade.php`                                                                       |
 | `evenement_choice.php`             | `EventController.php`                                                                        |
 | `evenement_duplicate.php`          | `EventController.php` (`duplicate`): copy with date-shift, optional participants/vehicles  |
-| `evenement_inscription.php`        | `EventController.php` (`participantStore`)                                                   |
+| `evenement_inscription.php`        | `SelfRegistrationController` + `SelfRegistrationService` (self); `EventController::participantStore` (managers) |
 | `evenement_info_participant.php`   | `EventController.php` (`participantUpdate`)                                                  |
 | `evenement_equipes.php`            | `EventController.php` (`equipe*`)                                                            |
 | `evenement_materiel_add.php`       | `EventController.php` (`materielAttach`)                                                     |
@@ -80,7 +80,7 @@ module names only; `images/` mapped at folder granularity.
 | `evenement_diplome.php`            | `TrainingResultController` + `TrainingResultService` (Activité ▸ Résultats, `/events/{code}/results`; with `evenement_display.php` tab 5) |
 | `evenement_options.php`            | `EventController.php` (`optionGroupStore/Update/Destroy`, `optionStore/Update/Destroy`, `dropdownChoiceStore/Destroy`) + `event/show.blade.php` (Options d'inscription card + modals) |
 | `evenement_option_choix.php`       | `EventController.php` (`participantChoicesSave`) + `event/show.blade.php` (`#choicesModal-{P_ID}` per participant)                                                                    |
-| `evenement_log` (inline in `evenement_display.php`) | `EventController.php` (`logStore/Update/Destroy`) + `event/show.blade.php` (Main courante card + add/edit modals) |
+| `evenement_log` (inline in `evenement_display.php`) | `EventController.php` (`logStore/Update/Destroy`) + `event/show.blade.php` (Main courante tab); day log of a section: `MainCouranteController` + `MainCouranteService` + `main-courante/index.blade.php` |
 | `evenement_notify.php`             | `EventNotificationService` + `EventController::notify` ("Notifier" menu); automatic mails on create / add / remove / absent |
 | `evenement_rapport.php`            | **WIP**                                                                                      |
 | `evenement_trombinoscope.php`      | `EventController.php` (`trombinoscope`) + `event/trombinoscope.blade.php`, competences via `x-ob-competence-tags` |
@@ -113,7 +113,7 @@ module names only; `images/` mapped at folder granularity.
 | `personnel_maitre.php`         | `animaux` plugin (official registry): handler/animal management                                    |
 | `personnel_tenues.php`         | `PersonnelController.php` (`tenues`) + `personnel/tenues.blade.php`                                  |
 | `save_personnel_tenues.php`    | `PersonnelController.php` (`tenues` save)                                                            |
-| `personnel_preferences.php`    | `PersonnelController.php` (`preferences`, tabs Général / Notifications; dashboard prefs in Personnaliser) + `PreferenceService`, `NotificationSubscriptionService`; bridge redirects. Retired: PP 1 big tooltips, PP 2 language, PP 10-14 navbar buttons (pinned shortcuts replace them) |
+| `personnel_preferences.php`    | `PersonnelController.php` (`preferences`, tabs Apparence / Notifications / Sécurité (own account: password, 2FA); dashboard prefs in Personnaliser) + `PreferenceService`, `NotificationSubscriptionService`; bridge redirects. Retired: PP 1 big tooltips, PP 2 language, PP 10-14 navbar buttons (pinned shortcuts replace them) |
 | `save_preferences.php`         | `PersonnelController.php` (`preferencesUpdate`); bridge redirects                                   |
 | `personnel_formation.php`      | `PersonnelController.php` (`storeTraining`/`updateTraining`/`destroyTraining`) + `personnel/show.blade.php` (Formations card + modals) |
 | `save_personnel_formation.php` | `PersonnelController.php` (`storeTraining`/`updateTraining`)                                                                           |
@@ -128,7 +128,7 @@ module names only; `images/` mapped at folder granularity.
 | `listemails.php`               | `PersonnelController.php` (emails.txt bulk export)                                                   |
 | `search_personnel.php`         | `PersonnelController.php` (`index` filters)                                                          |
 | `search_personnel_result.php`  | `PersonnelController.php`                                                                            |
-| `livesearch.php`               | `QuickSearchController` + `resources/js/ob-quick-search.js` (navbar search) |
+| `livesearch.php`               | Personnel list search (`/personnel?q=`) |
 | `user_info.php`                | **WIP**                                                                                              |
 | `specific_info.php`            | `LoginBannerController` + `LoginBannerService` (Sécurité ▸ Bandeau de connexion, `/account/notice`); bridge redirects |
 | `custom_field*` tables (no legacy screen) | `CustomFieldController.php` (Admin > Paramétrage) + `CustomFieldService.php`; values on the profile (`updateCustomFields`) and as personnel list/export columns. `custom_field.CF_ENTITY` (native column) names the object type; new types are added in `CustomFieldService::ENTITIES` |
@@ -164,7 +164,7 @@ module names only; `images/` mapped at folder granularity.
 | `section_stop.php`         | **WIP**                                                                                            |
 | `radier_section.php`       | Redirect → `organization.sections` |
 | `rebuild_section_flat.php` | Retired, redirects to the dashboard |
-| `choice_section_order.php` | Mes préférences ▸ Général (`PreferenceService::SECTION_ORDER`); bridge redirect                    |
+| `choice_section_order.php` | Mes préférences ▸ Apparence (`PreferenceService::SECTION_ORDER`); bridge redirect                    |
 | `equipe.php`               | `ReferenceController.php` (`team*`) + `admin/references/team.blade.php`                            |
 | `ins_groupe.php`           | `ReferenceController.php`                                                                          |
 | `del_groupe.php`           | `ReferenceController.php`                                                                          |
@@ -246,8 +246,8 @@ module names only; `images/` mapped at folder granularity.
 | `cotisations_xls.php`         | `DuesController.php` (`export`)                                                                 |
 | `cotisations_extract.php`     | `DuesController.php` (`sepa` / `sepaDownload`): SEPA pain.008 instead of CFONB; bridge redirects to `dues.sepa` |
 | `report_cotisations.php`      | Redirect → `statistics.financial-report` |
-| `prelevements.php`            | Redirect → `dues.index` (direct debits: #127) |
-| `save_prelevements.php`       | Redirect → `dues.index` (direct debits: #127) |
+| `prelevements.php`            | `DuesController::recordDebits` (`dues.debits`, form with the mass actions of `dues/index.blade.php`) + `DirectDebitService`; bridge redirects to `dues.index` |
+| `save_prelevements.php`       | `DirectDebitService::record` (payment per debit member, regularisation settled) |
 | `config_prelevements.php`     | SEPA settings (`configuration` 151-154, Admin ▸ Paramètres ▸ Organisation) + `SepaExportService` |
 | `virements.php`               | `dues/sepa.blade.php` (refunds by transfer card); bridge redirects to `dues.index`             |
 | `virements_extract.php`       | `DuesController.php` (`sepaDownload`, pain.001); bridge redirects to `dues.sepa`               |
@@ -282,12 +282,12 @@ module names only; `images/` mapped at folder granularity.
 
 | Legacy file                | New implementation                                                                                       |
 | -------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `astreintes.php`           | `app/Http/Controllers/DutyController.php` (`astreintes`) + `resources/views/duty/astreintes.blade.php`   |
+| `astreintes.php`           | `DutyController::onCall` (Tableau de garde ▸ Mois whiteboard + list) + `duty/on-call.blade.php`           |
 | `astreinte_edit.php`       | `OnCallController` + `OnCallService` (`/duty/monthly/create`, `/duty/monthly/{id}/edit`; role = OpenBrigade section role, eBrigade groups still shown) |
 | `astreinte_save.php`       | `OnCallService::save` / `delete` (permission 26 in the section); bridge redirects |
 | `astreintes_updates.php`   | `DutyController.php`                                                                                     |
-| `feuille_garde.php`        | `DutyController.php` (`index`) + `duty/index.blade.php`                                                  |
-| `save_garde.php`           | `DutyController.php`                                                                                     |
+| `feuille_garde.php`        | `DutyController.php` (`index`, week whiteboard) + `duty/index.blade.php`; Garde du jour / Journée: `today` / `day` + `duty/day.blade.php`; moves: `DutyBoardController` |
+| `save_garde.php`           | `DutyBoardController::move` (one magnet: seat, shift, astreinte)                                         |
 | `tableau_garde.php`        | `DutyRosterController::index` + `DutyRosterService::grid`; bridge redirect |
 | `tableau_garde_create.php` | `DutyRosterController::store` + `DutyRosterService::create` (rotation: `sectionOnDuty`) |
 | `tableau_garde_status.php` | `DutyRosterController` (`publish`, `hide`, `destroy`); publish mail: `garde.tableau_publie` |
@@ -336,7 +336,7 @@ module names only; `images/` mapped at folder granularity.
 | `save_folder.php` / `upd_folder.php`          | `DocumentController@folderStore/folderUpdate/folderDestroy`                                 |
 | `delete_file.php`                             | `DocumentController.php`                                                                    |
 | `delete_event_file.php`                       | `AttachmentController::destroy` (bridge redirects to the activity) |
-| `upload.php`                                  | `DocumentController.php`                                                                    |
+| `upload.php`                                  | `ReferenceController::gradeIconUpload` (grade images; bridge redirects to Paramétrage ▸ Grades) |
 | `showfile.php`                                | `DocumentController@download` (library), `AttachmentController::download` (member, vehicle, equipment, activity files; old links resolved by `AttachmentController::legacy`), `MessageController::file` |
 | `config_doc.php`                              | Not library config: attestation texts → `AttestationService`; convention texts → `DefaultDocumentTemplates` (editable, [document-templates.md](../admin/document-templates.md)) |
 | Document type config                          | `DocumentTypeController.php` + `document/types.blade.php` (`type_document` CRUD, perm 47)   |
@@ -445,15 +445,15 @@ module names only; `images/` mapped at folder granularity.
 | Legacy file                        | New implementation                                                                                                                 |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `pdf.php`                          | Redirect → `event.billing` |
-| `pdf_asa.php`                      | **WIP**                                                                                                                            |
+| `pdf_asa.php` | Not ported: union-specific letters (special leave request, mission order of one federation); bridge page stays until #69 |
 | `pdf_attestation_fiscale.php`      | `AttestationController::fiscal` + `AttestationService::fiscal` (profile ▸ Cotisations) |
 | `pdf_attestation_formation.php`    | `AttestationController` (`event`, `record`) + `AttestationService` (activity and profile ▸ Formations) |
 | `pdf_bilans.php`                   | Redirect → `statistics.annual-report` |
-| `pdf_bulletin.php`                 | **WIP**                                                                                                                            |
+| `pdf_bulletin.php` | `ReportController::bulletin` (`reports.bulletin`, permission 44) + `BulletinService` → `PdfService` (Reporting ▸ Bulletin de renseignement); the « cadres de permanence » block (legacy role 107) is left out |
 | `pdf_carte_adherent.php`           | `PersonnelController.php` (`cardData`, own card or visible sections) + `PersonnelExportService.php`: client-side pdf-lib (`resources/js/ob-pdf-personnel.js`)  |
-| `pdf_courrier_nouvel_adherent.php` | **WIP**                                                                                                                            |
+| `pdf_courrier_nouvel_adherent.php` | `AttestationController::welcomeLetter` + `MemberLetterService`, template `courrier_nouvel_adherent` of Modèles de documents (profile ▸ Cotisations); not saved to the member's files |
 | `pdf_diplome.php`                  | `DiplomaController::print` / `duplicata` + `DiplomaService::printData` + `ob-pdf-diploma.js` (modes 1-4 → numbered, preprinted, full, preview) |
-| `pdf_document.php`                 | Partly: expense note → `ExpenseNoteController::pdf` + `ExpenseNoteService::pdfData` + `ob-pdf-expense.js`; conventions (modes 6, 26) → `EventConventionController` + `ConventionService` + `ob-pdf-convention.js`; other documents **WIP** |
+| `pdf_document.php`                 | Partly: expense note → `ExpenseNoteController::pdf` + `ExpenseNoteService::pdfData` + `ob-pdf-expense.js`; conventions (modes 6, 26) → `EventConventionController` + `ConventionService` + `ob-pdf-convention.js`; membership receipt (19) and dues invoice (20) → `AttestationController::membership` / `duesInvoice` + `AttestationService` (profile ▸ Cotisations); other documents **WIP** |
 | `pdf_livret.php`                   | `PersonnelController.php` (`livretData`) + `PersonnelExportService.php`: client-side pdf-lib (`resources/js/ob-pdf-personnel.js`) |
 | `export_badges.php`                | Not ported: Protection Civile specific files for an external badge printer (hardcoded "Protection Civile de …" names, ADPC addresses). Badges print natively (`pdf.php` row); member data via the personnel XLS export |
 
@@ -462,7 +462,7 @@ module names only; `images/` mapped at folder granularity.
 | Legacy file             | New implementation                                                                              |
 | ----------------------- | ----------------------------------------------------------------------------------------------- |
 | `export.php`            | `ReportController` + `ReportBuilderService` (Statistiques ▸ Reporting, `/statistics/reports`): report builder over `ReportCatalogue` subjects, saved and ready-made reports (`ob_report`) |
-| `export-html.php`       | Reporting ▸ Imprimer (browser print of the result)                                              |
+| `export-html.php`       | Reporting ▸ Imprimer (browser print of the result) and the PDF export tab (`reports.export` format `pdf`) |
 | `export-sql.php`        | Partly: "facturation" group → `BillingReportController` + `BillingReportService`; `1note_*` / `1notN_*` → Reporting ▸ Notes de frais (`ExpenseNoteController::report` / `export`); other generic reports → report builder subjects (`ReportCatalogue`); organisation-specific ones (union, Protection Civile, SOAP) not ported |
 | `export-sql-liste.php`  | Replaced by the report builder: subject, columns, filters, grouping instead of a fixed list     |
 | `export-tcd.php`        | Reporting grouping (up to two "regrouper par" columns with count and sums) + XLS export          |

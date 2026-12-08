@@ -17,12 +17,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\BulletinService;
 use App\Services\FeatureService;
+use App\Services\PdfService;
 use App\Services\ReportBuilderService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use stdClass;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -38,6 +43,32 @@ class ReportController extends Controller
         private readonly SectionScopeService $scope,
     ) {}
 
+    /**
+     * Bulletin de renseignement (legacy pdf_bulletin.php, permission 44): the
+     * operational summary of the sections the user sees, over ?from= / ?to=
+     * (today by default), as a PDF.
+     */
+    public function bulletin(Request $request, BulletinService $bulletin, PdfService $pdf): Response
+    {
+        $data = $request->validate(['from' => ['nullable', 'date'], 'to' => ['nullable', 'date']]);
+        $from = CarbonImmutable::parse($data['from'] ?? 'today')->startOfDay();
+        $to = CarbonImmutable::parse($data['to'] ?? $from)->startOfDay();
+        if ($to->lessThan($from)) {
+            [$from, $to] = [$to, $from];
+        }
+        $user = $request->user();
+        $chosen = $this->scope->defaultSectionId();
+        $name = $chosen !== null ? (string) DB::table('section')->where('S_ID', $chosen)->value('S_DESCRIPTION') : '';
+        $printedBy = __('bulletin.printed_by', [
+            'name' => trim($user->P_PRENOM.' '.mb_strtoupper((string) $user->P_NOM)), 'date' => now()->format('d/m/Y H:i'),
+        ]);
+
+        return $pdf->download(
+            $bulletin->pdf($this->scope->visibleSectionIds(), $name, $from, $to, $printedBy),
+            'bulletin-'.$from->format('Y-m-d').($to->equalTo($from) ? '' : '-'.$to->format('Y-m-d')),
+        );
+    }
+
     public function index(Request $request): View|RedirectResponse
     {
         $user = $request->user();
@@ -51,18 +82,22 @@ class ReportController extends Controller
         $subjects = $this->reports->subjects();
 
         return view('reports.index', [
+            // A folder lies open on the desk once a report or a subject is chosen.
+            'opened' => $saved !== null || $request->filled('subject'),
+            'bulletin' => $request->boolean('bulletin') && $user->hasPermission(44),
+            'drawers' => $this->reports->drawers($user),
+            'drawer' => $this->reports->drawerOf($def['subject']),
             'def' => $def,
             'subjects' => $subjects,
             'subject' => $subjects[$def['subject']],
             'current' => $saved,
-            'savedReports' => $this->reports->saved($user),
             'result' => $request->boolean('show') || $saved !== null ? $this->reports->run($def) : null,
             'sectionOptions' => $this->scope->options(ignoreChosen: true),
             'query' => $this->query($def),
         ]);
     }
 
-    public function export(Request $request, string $format): StreamedResponse
+    public function export(Request $request, string $format): StreamedResponse|Response
     {
         $user = $request->user();
         $def = $this->definition($request, $request->filled('report') ? $this->reports->find((int) $request->query('report'), $user) : null);
@@ -70,6 +105,11 @@ class ReportController extends Controller
         $columns = $this->reports->exportColumns($result['columns']);
         $filename = 'Rapport_'.$def['subject'].'_'.now()->format('Ymd');
         $export = new TableExportService;
+        if ($format === 'pdf') {
+            $saved = $request->filled('report') ? $this->reports->find((int) $request->query('report'), $user) : null;
+
+            return $export->toPdf($columns, $result['rows'], $filename, $saved->name ?? __('reports.subjects.'.$def['subject']));
+        }
 
         return $format === 'csv'
             ? $export->toCsv($columns, $result['rows'], $filename)
@@ -103,11 +143,11 @@ class ReportController extends Controller
     /** @return array{subject: string, columns: list<string>, group: list<string>, sums: list<string>, filters: array<string, string>, sort: ?string, dir: string} */
     private function definition(Request $request, ?stdClass $saved): array
     {
-        if ($saved !== null && ! $request->filled('subject')) {
-            return $this->reports->normalize((array) json_decode((string) $saved->definition, true));
-        }
+        $input = $saved !== null && ! $request->filled('subject')
+            ? (array) json_decode((string) $saved->definition, true)
+            : $request->only(['subject', 'columns', 'group', 'sums', 'filters', 'sort', 'dir']);
 
-        return $this->reports->normalize($request->only(['subject', 'columns', 'group', 'sums', 'filters', 'sort', 'dir']));
+        return $this->reports->normalize($input);
     }
 
     /** The definition as query parameters (export links). @param  array<string, mixed>  $def @return array<string, mixed> */

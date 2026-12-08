@@ -76,7 +76,7 @@
                     </td>
                 </tr>
                 <tr class="collapse" id="cf-edit-{{ $item->CF_ID }}">
-                    <td colspan="7" class="bg-light p-3">
+                    <td colspan="7" class="ob-inset p-3">
                         <form method="POST" action="{{ route('admin.references.custom-field.update', $item->CF_ID) }}">
                             @csrf @method('PATCH')
                             @include('admin.references.partials.custom-field-form', ['field' => $item])

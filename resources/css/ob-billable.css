@@ -1,8 +1,9 @@
+@layer pages {
 /* ── Billable elements (Clients ▸ Éléments facturables) ───────────────── */
 
 .ob-billable-hint {
     font-size: var(--font-size-xs);
-    color: var(--text-muted-soft);
+    color: var(--ob-muted);
 }
 
 .ob-billable-price {
@@ -24,4 +25,5 @@
 
 .ob-billable-col-actions {
     width: 130px;
+}
 }

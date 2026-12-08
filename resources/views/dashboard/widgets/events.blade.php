@@ -1,7 +1,7 @@
 <x-ob-card :title="__('dashboard.events.title')" icon="calendar-check">
     <x-slot:actions>
         <a class="ob-widget-card-link" href="{{ route('event.index') }}">
-            {{ $events['sectionName'] }} <i class="fas fa-external-link-alt ms-1"></i>
+            {{ $events['sectionName'] }} <i class="fas fa-external-link-alt ms-1" aria-hidden="true"></i>
         </a>
     </x-slot:actions>
 {{-- i18n-ignore --}}

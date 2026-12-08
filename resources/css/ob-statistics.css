@@ -1,3 +1,4 @@
+@layer pages {
 /* =============================================================================
    ob-statistics.css: Statistics KPI dashboard & bilan annuel
    ============================================================================= */
@@ -12,9 +13,9 @@
 }
 
 .ob-kpi-card {
-    background: var(--component-bg);
-    border: 1px solid var(--component-border);
-    border-radius: var(--radius-md);
+    background: var(--ob-surface-solid);
+    border: 1px solid var(--ob-surface-border);
+    border-radius: var(--ob-radius);
     padding: 16px 20px;
     display: flex;
     flex-direction: column;
@@ -23,7 +24,7 @@
 
 .ob-kpi-card__label {
     font-size: var(--font-size-xs);
-    color: var(--text-muted-soft);
+    color: var(--ob-muted);
     text-transform: uppercase;
     letter-spacing: 0.05em;
 }
@@ -31,29 +32,230 @@
 .ob-kpi-card__value {
     font-size: 1.75rem;
     font-weight: 700;
-    color: var(--page-text);
+    color: var(--ob-text);
     line-height: 1.1;
+}
+
+/* ── Napkin (Tableau de bord): rough estimates scribbled on one sheet, no panels.
+   ob-sketch.js draws the circles, underlines, tally marks and charts. Everything on it is in
+   the handwriting font; the folds are soft shadows, not lines. ── */
+.ob-napkin,
+.ob-napkin * {
+    font-family: var(--ob-font-hand);
+}
+
+.ob-napkin {
+    --ob-pen: var(--ob-ink);
+
+    position: relative;
+    margin: 1rem 0.75rem 2rem;
+    padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 2rem;
+    background:
+        radial-gradient(circle at 50% 50%, var(--ob-sheet-rule) 0 1px, transparent 1.5px) 0 0 / 14px 14px,
+        linear-gradient(90deg, transparent 40%, var(--ob-fold-shade) 49%, var(--ob-fold-light) 51%, transparent 60%),
+        linear-gradient(transparent 40%, var(--ob-fold-shade) 49%, var(--ob-fold-light) 51%, transparent 60%),
+        var(--ob-sheet-bg);
+    box-shadow: 0 1px 2px var(--ob-drop), 0 14px 26px -14px var(--ob-drop);
+    color: var(--ob-pen);
+    font-size: 1.3rem;
+    overflow: clip;
+}
+
+.ob-napkin--widget {
+    margin: 0;
+    padding: 0.4rem 1rem 1.2rem;
+    box-shadow: none;
+    font-size: 1.15rem;
+}
+
+.ob-napkin--widget .ob-napkin-h {
+    margin-top: 1rem;
+    font-size: 1.5rem;
+}
+
+.ob-napkin--widget .ob-napkin-num {
+    font-size: 2.2rem;
+}
+
+.ob-napkin--widget .ob-napkin-kpis {
+    gap: 0.6rem 1rem;
+}
+
+.ob-napkin--widget .ob-napkin-kpi {
+    min-width: 6rem;
+}
+
+.ob-napkin--widget .ob-napkin-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+.ob-napkin-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1.5rem;
+}
+
+.ob-napkin h1,
+.ob-napkin h2 {
+    margin: 0;
+    font-weight: 700;
+}
+
+.ob-napkin h1 {
+    font-size: clamp(2.2rem, 5vw, 3rem);
+}
+
+.ob-napkin-h {
+    margin-top: 2rem;
+    font-size: 1.9rem;
+}
+
+.ob-napkin-kpis {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2rem 2.2rem;
+    margin: 1.2rem 0 0.5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.ob-napkin-kpi {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 9rem;
+    padding: 0.4rem 0.6rem;
+    text-align: center;
+}
+
+.ob-napkin-num {
+    position: relative;
+    margin-bottom: 0.3rem;
+    padding: 0.7rem 1.5rem;
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.ob-napkin-kpis--small .ob-napkin-num {
+    font-size: 2.3rem;
+}
+
+.ob-napkin-kpi small {
+    max-width: 11rem;
+    color: var(--ob-muted);
+    font-size: 1.1rem;
+    line-height: 1.1;
+}
+
+.ob-napkin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    gap: 1.5rem 2rem;
+    margin-top: 1.5rem;
+}
+
+.ob-napkin-wide {
+    grid-column: 1 / -1;
+}
+
+.ob-napkin-fig {
+    position: relative;
+    margin: 0;
+    padding: 0.6rem 0.4rem;
+}
+
+.ob-napkin-fig figcaption {
+    margin-bottom: 0.5rem;
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+.ob-napkin-note {
+    color: var(--ob-muted);
+}
+
+.ob-napkin-list {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ob-napkin-list--facts li::before {
+    content: "~ ";
+    color: var(--ob-red-ink);
+}
+
+.ob-napkin-count {
+    position: relative;
+    display: inline-block;
+    min-width: 2.4rem;
+    padding: 0.1rem 0.5rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* Rough strokes drawn behind / around an element by ob-sketch.js. */
+.ob-scribble {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.ob-napkin-fig > :not(.ob-scribble),
+.ob-napkin-count > :not(.ob-scribble),
+.ob-napkin-num > :not(.ob-scribble) {
+    position: relative;
+    z-index: 1;
+}
+
+/* Hand-drawn charts (ob-sketch.js): strokes are rough.js, the writing is marker and pencil. */
+.ob-sketch {
+    display: block;
+    overflow: visible;
+}
+
+.ob-sketch-underline {
+    display: block;
+    margin-top: -2px;
+}
+
+.ob-sketch-text {
+    font-family: var(--ob-font-hand);
+}
+
+.ob-sketch-marker {
+    font-weight: 700;
 }
 
 .ob-kpi-card__sub {
     font-size: var(--font-size-xs);
-    color: var(--text-muted-soft);
+    color: var(--ob-muted);
 }
 
 .ob-kpi-card--primary {
-    border-top: 3px solid var(--brand-bg);
+    border-top: 3px solid var(--ob-primary-bg);
 }
 
 .ob-kpi-card--success {
-    border-top: 3px solid var(--color-success-icon);
+    border-top: 3px solid var(--ob-ok-ink);
 }
 
 .ob-kpi-card--accent {
-    border-top: 3px solid var(--accent);
+    border-top: 3px solid var(--ob-accent);
 }
 
 .ob-kpi-card--info {
-    border-top: 3px solid #0369a1;
+    border-top: 3px solid var(--ob-ink);
 }
 
 /* ── Stats year switcher ─────────────────────────────────────────────────── */
@@ -71,20 +273,8 @@
     align-items: center;
     justify-content: space-between;
     padding: 20px 0 16px;
-    border-bottom: 2px solid var(--brand-bg);
+    border-bottom: 2px solid var(--ob-primary-bg);
     margin-bottom: 24px;
-}
-
-.ob-bilan-header__title {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--brand-bg);
-}
-
-.ob-bilan-header__meta {
-    font-size: var(--font-size-sm);
-    color: var(--text-muted-soft);
-    text-align: right;
 }
 
 .ob-bilan-header-title {
@@ -92,24 +282,10 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--text-muted-soft);
-    border-bottom: 1px solid var(--component-border);
+    color: var(--ob-muted);
+    border-bottom: 1px solid var(--ob-surface-border);
     padding-bottom: 6px;
     margin: 24px 0 12px;
-}
-
-.ob-bilan-card {
-    background: var(--component-bg);
-    border: 1px solid var(--component-border);
-    border-radius: var(--radius-md);
-    padding: 16px;
-}
-
-.ob-bilan-card__title {
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    color: var(--page-text);
-    margin-bottom: 12px;
 }
 
 /* ── Bilan tab navigation ────────────────────────────────────────────────── */
@@ -117,14 +293,13 @@
 .ob-bilan-tabs {
     display: flex;
     gap: 4px;
-    border-bottom: 2px solid var(--component-border);
+    border-bottom: 2px solid var(--ob-surface-border);
     padding-bottom: 0;
 }
 
-@media (max-width: 767.98px) {
+@media (width <= 767.98px) {
     .ob-bilan-tabs {
-        overflow-x:      auto;
-        overflow-y:      hidden;
+        overflow:      auto hidden;
         scrollbar-width: thin;
     }
 
@@ -140,9 +315,9 @@
     padding: 8px 16px;
     font-size: var(--font-size-sm);
     font-weight: 500;
-    color: var(--text-muted-soft);
+    color: var(--ob-muted);
     text-decoration: none;
-    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    border-radius: var(--ob-radius-sm) var(--ob-radius-sm) 0 0;
     border: 1px solid transparent;
     border-bottom: none;
     transition: color 0.15s, background 0.15s;
@@ -151,15 +326,15 @@
 }
 
 .ob-bilan-tab:hover {
-    color: var(--brand-bg);
-    background: var(--component-bg);
-    border-color: var(--component-border);
+    color: var(--ob-primary-bg);
+    background: var(--ob-surface-solid);
+    border-color: var(--ob-surface-border);
 }
 
 .ob-bilan-tab--active {
-    color: var(--brand-bg);
-    background: var(--component-bg);
-    border-color: var(--component-border);
+    color: var(--ob-primary-bg);
+    background: var(--ob-surface-solid);
+    border-color: var(--ob-surface-border);
     font-weight: 600;
 }
 
@@ -169,31 +344,27 @@
 
 @media print {
     .ob-space-left {
-        margin-left: 0 !important;
+        margin-left: 0;
     }
 
     nav,
     .ob-sidebar,
     .ob-navbar,
-    #ob-sidebar,
+    :where(#ob-sidebar),
     .ob-commandbar {
-        display: none !important;
+        display: none;
     }
 
     .btn-print-hide {
-        display: none !important;
+        display: none;
     }
 
     .ob-bilan-header {
         border-bottom-width: 3px;
     }
 
-    .ob-bilan-card {
-        break-inside: avoid;
-    }
-
     body {
-        background: white !important;
+        background: var(--ob-on-color);
     }
 
     .ob-kpi-card {
@@ -204,6 +375,7 @@
         break-inside: avoid;
     }
 }
+
 /* ── Financial report: "Cotisations par section" ─────────────────────────── */
 .ob-finrep-field {
     display: flex;
@@ -213,32 +385,196 @@
 
 .ob-finrep-field label {
     font-size: var(--font-size-xs);
-    color: var(--text-muted-soft);
+    color: var(--ob-muted);
     margin: 0;
 }
 
-.ob-finrep-table td,
-.ob-finrep-table th {
+/* Paper ledger: a bound account book. Cloth cover and spine, ruled page with a red margin,
+   double red rules between the debit / credit / balance columns, euros and cents in their own
+   columns, entries written in pen. Colours come from the sheet tokens, so Nuit is a blueprint. */
+.ob-ledger {
+    --line: 2.1rem;
+    --ob-ledger-red: color-mix(in srgb, var(--ob-red-ink) 70%, transparent);
+
+    position: relative;
+    padding: 10px 10px 14px 34px;
+    border-radius: 4px 10px 10px 4px;
+    background: var(--ob-binding);
+    box-shadow: 0 1px 1px var(--ob-drop), 0 18px 28px -14px var(--ob-drop);
+    overflow-x: auto;
+}
+
+/* Stitched spine. */
+.ob-ledger::before {
+    content: "";
+    position: absolute;
+    inset: 8px auto 8px 14px;
+    border-left: 2px dashed rgb(255 255 255 / 35%);
+}
+
+.ob-ledger-page {
+    min-width: 48rem;
+    color: var(--ob-sheet-text);
+    background:
+        linear-gradient(90deg, transparent 1.6rem, var(--ob-ledger-red) 1.6rem calc(1.6rem + 1px), transparent 0),
+        var(--ob-sheet-grid),
+        color-mix(in srgb, var(--ob-sheet-bg) 94%, var(--ob-ok-ink));
+    box-shadow: 0 0 0 1px var(--ob-sheet-rule), 3px 4px 0 -1px var(--ob-sheet-under-1), 6px 8px 0 -2px var(--ob-sheet-under-2);
+    padding-bottom: 4px;
+}
+
+.ob-ledger-row {
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) 9rem repeat(3, 9.5rem);
+    align-items: stretch;
+    min-height: var(--line);
+    line-height: var(--line);
+    padding-left: 2.2rem;
+    border-bottom: 1px solid var(--ob-sheet-rule);
+    list-style: none;
+    font-family: var(--ob-font-hand);
+    font-size: 1.2rem;
+    color: var(--ob-sheet-ink);
+}
+
+.ob-ledger-row::-webkit-details-marker { display: none; }
+
+/* Printed header: sans-serif capitals above a double red rule. */
+.ob-ledger-head {
+    font: 600 var(--font-size-xs)/calc(var(--line) * 1.1) var(--ob-font);
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--ob-sheet-text);
+    border-bottom: 3px double var(--ob-ledger-red);
+}
+
+.ob-ledger-head .ob-ledger-num {
+    justify-content: center;
+    padding: 0;
+}
+
+.ob-ledger-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.ob-finrep-section {
-    font-weight: 600;
-    vertical-align: middle;
+/* Money column: euros | cents, ruled. The first one carries the double rule. */
+.ob-ledger-num {
+    display: flex;
+    justify-content: flex-end;
+    border-left: 1px solid var(--ob-ledger-red);
+    font-variant-numeric: tabular-nums;
 }
 
-.ob-finrep-rejets {
-    color: var(--color-danger);
+.ob-ledger-date + .ob-ledger-num { border-left: 3px double var(--ob-ledger-red); }
+
+.ob-ledger-date {
+    padding: 0 .5rem;
+    font-size: .9em;
+    white-space: nowrap;
 }
 
-.ob-finrep-subtotal {
-    background: color-mix(in srgb, var(--brand-bg) 8%, #fff);
-    font-weight: 500;
+.ob-ledger-eur {
+    flex: 1;
+    text-align: right;
+    padding-right: 3px;
+    white-space: nowrap;
 }
 
-.ob-finrep-total td {
-    background: var(--component-bg);
-    border-top: 2px solid var(--component-border);
+.ob-ledger-cts {
+    flex: none;
+    width: 2.3rem;
+    font-size: .9em;
+}
+
+.ob-ledger-num.is-neg { color: var(--ob-red-ink); }
+
+summary.ob-ledger-row { cursor: pointer; }
+summary.ob-ledger-row:hover { background: var(--ob-sheet-mark); }
+
+/* Folios (sections) are headed in capitals with the ink underlined by a ruler stroke. */
+.ob-ledger-section > summary {
     font-weight: 700;
-    padding: 12px 16px;
+    color: var(--ob-sheet-text);
+    border-bottom: 2px solid var(--ob-ledger-red);
+}
+
+.ob-ledger-type > summary {
+    font-weight: 700;
+    padding-left: 3.4rem;
+}
+
+.ob-ledger-line {
+    padding-left: 4.6rem;
+    font-size: 1.1rem;
+}
+
+.ob-ledger-caret {
+    display: inline-block;
+    width: 1em;
+    margin-right: .25rem;
+    color: var(--ob-sheet-ink);
+    transition: transform .15s;
+}
+
+details[open] > summary .ob-ledger-caret { transform: rotate(90deg); }
+
+/* Totals: double rule above, closed with a double rule below. */
+.ob-ledger-total {
+    font-weight: 700;
+    color: var(--ob-sheet-text);
+    border-top: 1px solid var(--ob-sheet-ink);
+    border-bottom: 3px double var(--ob-sheet-ink);
+}
+
+.ob-ledger-total .ob-ledger-label {
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    font-size: .95rem;
+}
+
+.ob-ledger-blank { color: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+    .ob-ledger-caret { transition: none; }
+}
+
+/* Hide a line: eye in the margin; a hidden line is struck out and counts for nothing. */
+.ob-ledger-line,
+summary.ob-ledger-row { position: relative; }
+
+.ob-ledger-open {
+    color: inherit;
+    text-decoration: none;
+}
+
+.ob-ledger-open:hover,
+.ob-ledger-open:focus-visible { text-decoration: underline dotted; }
+
+.ob-ledger-eye {
+    cursor: pointer;
+    position: absolute;
+    left: .15rem;
+    width: 1rem;
+    color: var(--ob-sheet-ink);
+    font-size: .8rem;
+    text-align: center;
+    text-decoration: none;
+    opacity: 0;
+}
+
+.ob-ledger-row:hover > .ob-ledger-eye,
+.ob-ledger-eye:focus-visible,
+.is-hidden > .ob-ledger-eye,
+.is-hidden > summary > .ob-ledger-eye { opacity: 1; }
+
+@media (hover: none) { .ob-ledger-eye { opacity: .6; } }
+
+.ob-ledger-line.is-hidden > :not(.ob-ledger-eye),
+.ob-ledger-fold.is-hidden :is(.ob-ledger-label, .ob-ledger-date, .ob-ledger-num) {
+    text-decoration: line-through;
+    opacity: .45;
+}
 }

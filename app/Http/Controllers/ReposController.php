@@ -6,6 +6,7 @@ use App\Services\ReposSuggestionService;
 use App\Services\SectionScopeService;
 use App\Services\WorkAvailabilityService;
 use App\Support\Audit;
+use App\Support\TeamView;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -112,7 +113,9 @@ class ReposController extends Controller
         $first = now()->startOfMonth()->addMonths($month);
         $last = $first->copy()->endOfMonth();
 
-        $personnel = $this->visiblePersonnel($request)->values();
+        $canSee = (bool) auth()->user()->hasPermission(10);
+        $team = TeamView::team($request, $canSee);
+        $personnel = ($team ? $this->visiblePersonnel($request) : TeamView::self($request))->values();
         $pids = $personnel->pluck('P_ID')->map(fn ($id) => (int) $id)->all();
 
         // Existing RT rest per person/day.
@@ -173,7 +176,8 @@ class ReposController extends Controller
             'nextMonth' => $month + 1,
             'canEditAny' => $rows->contains(fn ($r) => $r->editable),
             'sectionId' => $this->scope->sectionFilter($request),
-            'canSeeOthers' => (bool) auth()->user()->hasPermission(10),
+            'canSeeOthers' => $canSee,
+            'team' => $team,
             'autoEnabled' => $this->suggestions->enabled(),
             'suggesting' => $suggesting,
         ];

@@ -68,6 +68,22 @@ function drawPage(doc, f, letterhead, lh, signature, p) {
     centered(p.person, 15, f.bold);
     if (p.personDetail) centered(p.personDetail, 10, f.regular, GRAY);
     y += 14;
+    // Invoice lines: label on the left, amount on the right, ruled above and below.
+    if (p.lines?.length) {
+        const rule = () => page.drawLine({ start: { x: left, y: A4H - y }, end: { x: left + width, y: A4H - y }, thickness: 0.6, color: GRAY });
+        rule();
+        y += 7;
+        for (const [label, amount] of p.lines) {
+            text(amount, left + width - f.bold.widthOfTextAtSize(String(amount), 11), 11, f.bold);
+            for (const line of wrap(label, f.regular, 11, width - 40 * MM)) {
+                text(line, left, 11, f.regular);
+                y += 16;
+            }
+        }
+        y += 3;
+        rule();
+        y += 16;
+    }
     for (const para of p.paragraphs) paragraph(para);
     y += 18;
     paragraph(p.placeDate, 11, f.regular);

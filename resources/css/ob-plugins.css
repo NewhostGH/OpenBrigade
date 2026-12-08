@@ -1,3 +1,4 @@
+@layer pages {
 /* Administration ▸ Plugins: store-style catalog */
 
 .ob-plugin-icon-fallback {
@@ -7,8 +8,8 @@
     align-items: center;
     justify-content: center;
     border-radius: 6px;
-    background: var(--table-header-bg);
-    color: var(--table-header-text);
+    background: var(--ob-header-bg);
+    color: var(--ob-header-text);
     flex-shrink: 0;
 }
 
@@ -22,7 +23,7 @@
 /* Source-registry chip: background hue is derived per registry in the view,
    so every card from the same dépôt carries the same colour. */
 .ob-plugin-registry-badge {
-    color: #fff;
+    color: var(--ob-on-color);
     display: inline-block;
     max-width: 100%;
     overflow: hidden;
@@ -47,4 +48,5 @@
 
 .ob-plugins-pagination nav p {
     display: none;
+}
 }

@@ -91,13 +91,29 @@ service method called from both paths.
   | -------------------- | ------------- | ------------------- |
   | Dashboard-specific   | `ob-dash-*`   | `ob-dash-stat-tile` |
   | Reusable widget card | `ob-widget-*` | `ob-widget-card`    |
-  | Sidebar / navbar     | `ob-*`        | `ob-navbar-lateral` |
+  | Sidebar / navbar     | `ob-*`        | `ob-side-item`      |
   | Login page           | `ob-login-*`  | `ob-login-card`     |
   | Personnel module     | `ob-pers-*`   | `ob-pers-sidenav`   |
 
-- CSS **design tokens** (`--sidebar-*`, `--siglet-*`, `--font-size-*`) are not classes:
+- CSS **design tokens** (`--ob-*`, `--font-size-*`, `--motion-*`) are not classes:
   do not rename or prefix them.
 - One CSS file and one JS file per module under `resources/css/` and `resources/js/`.
+
+### Cascade layers (Transition design)
+
+`app.css` declares `@layer tokens, bootstrap, base, components, objects, pages, motion;`. Order
+decides, not specificity:
+
+| Layer | Holds |
+| ----- | ----- |
+| `tokens` | `variables.css`: Transition and Nuit tokens, variant-independent brand colors |
+| `bootstrap` | Bootstrap itself (`@import … layer(bootstrap)`) |
+| `base` | `ob-bootstrap.css`: Bootstrap markup in the Transition look |
+| `components`, `objects`, `pages`, `motion` | Component, desk-object, page and motion files |
+
+Every file declares its layer (Font Awesome is the only unlayered CSS). An `!important` inside a
+layer beats every normal declaration and loses to Bootstrap's own `!important` utilities, so
+prefer the layer order; only the reduced-motion block uses it.
 
 ### Migrating a module's CSS to the prefix
 
@@ -117,11 +133,58 @@ module to catch it; fix by reverting just the variable name.
 - **XLSX / CSV** exports **MUST** use `App\Services\TableExportService`
   (`toXlsx()` / `toCsv()`). Never instantiate `PhpSpreadsheet` directly in a
   controller.
+- **PDF** documents **MUST** use `App\Services\PdfService` (tc-lib-pdf: `html()`, `table()`,
+  `download()`); a list export is `TableExportService::toPdf()` on the same flat columns
+  (controller: add a `pdf` branch and a route next to xls/csv, pass `:export-pdf-url`).
+  Fonts are generated once (`composer pdf-fonts`, built into the Docker image) into
+  `vendor/tecnickcom/tc-lib-pdf-font/target/fonts` (`config/pdf.php`, `PDF_FONTS_PATH`).
 - **iCal** exports **MUST** use `App\Services\ICalExportService` (`toResponse()`).
   Never instantiate `Sabre\VObject` directly.
 - Export column definitions follow the flat `[[label, getter], …]` format understood
   by `TableExportService`. Define columns once and reuse them for both the list view
   and the export (rule 1).
+
+### List search (D2, being rolled out)
+
+`App\Services\ListSearch`: one `ListDefinition` per list (key, `ListField`s, default columns).
+
+| Piece | Role |
+|---|---|
+| `ListField` | key, SQL column (code only), label key, type `text`/`number`/`date`/`enum`/`bool`/`hierarchy` → allowed operators; `hierarchy` (tree data, `ListField::sections()` for sections) adds « est rattaché à » (value and below), « est enfant de », « est parent de », resolved from its parent map |
+| `ListSearchService::apply()` | `c[i][f\|o\|v\|l]` rows + `sort`/`dir` → clauses; AND binds tighter than OR; invalid rows dropped |
+| `ListPreferenceService` | `ob_list_columns` (member, else admin default `P_ID` null, else list default) and `ob_saved_search` (share `none`/`section`/`all`, one default per member and list) |
+
+Register the list in `config/list_search.php` (key → class). Routes `list-search.columns|store|apply|star|destroy`
+under `/lists/{list}/…` (any member, own data; `back` = local path only). Saved-search panel pin: `localStorage`
+`ob-ls-pin:{key}`. Call `apply()` inside the list's `buildFilteredQuery()`, so pagination, sort and exports follow the search.
+
+Placing the rest of a list page:
+
+| Item | Place |
+|---|---|
+| Title, « Ajouter » / page buttons | `x-ob-pagebar` (title + commands slot) |
+| Filters, columns | `x-ob-list-search` slip (search bar `q` = contains on the list's plain text fields, then criteria rows; « + » on the last ruled line adds one) and « Colonnes » dropdown (`:columns-tab="false"` hides it) |
+| Exports | `x-ob-list-search` props `export-xls-url`, `export-csv-url`, `export-pdf-url`: « out tray » tabs (one « Exporter » dropdown on a narrow page); the links carry `c`, `sort`, `dir` |
+| Filters of any kind (former page toggles, tabs) | criteria: `ListField::custom()` (own clause, `showable: false` unless it is a column) and `HasDefaultCriteria` for the old defaults; `cs=1` (form, « Effacer », saved search) turns the defaults off |
+| Footer (`x-ob-commandbar`, D2.9) | left: the « Actions » dropdown panel (`actions` slot: every mass action), then the selection count, then `tools` (non-bulk buttons such as a sheet's « Enregistrer »); right: pages, total (filtered), then lines per page (`:per-page="$perPage"`, controller `UsesListSearch::perPage()`: `?perPage=` remembered for every table (PP 20), else Mes préférences ▸ Apparence (PP 19) when set, else the list's default) |
+| Page params that are not filters (the dues period) | `x-ob-list-search :keep="['param']"` so a search and the exports keep them (`perPage` is always kept) |
+| Card / table switch | none (rows turn into cards on narrow pages) |
+
+Wiring a list: a `ListDefinition` in `app/Services/ListSearch/Lists` (field keys = `x-ob-table`
+column keys and `sortField`s; columns not searchable get `searchable: false`), registered in
+`config/list_search.php`; the controller uses `Concerns\UsesListSearch`: `listSearch()` (criteria,
+sort, `?order=` → `sort`, fallback order), `shownColumns()` (the member's columns, in order,
+always visible) and `exportColumns()` (exports reuse the same query and shown columns).
+
+Mass actions (D2.10): every list that is not read-only implements `HasBulkActions` (permission,
+`bulkFields()`, `bulkUpdate()`, `bulkDelete()`, optional `bulkDeleteLabel()` when « Supprimer » archives or
+cancels); one-table lists use `Concerns\BulkByColumns` (visible sections only, `editableIds()` /
+`deleteOne()` reuse the single-row rules). The view sets `:show-select="true" select-id-field="…"` and
+`<x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => '…'])</x-slot:actions>`.
+Route `list-search.bulk` (`POST /lists/{list}/bulk`, ids: numbers, short codes or `a:b`).
+
+Operator labels: `lang/fr/list_search.php`. Field names in criteria and « Colonnes »: `lang/fr/list_fields.php`
+(list key → field key → full name; table headers keep their short `label`).
 
 ## 7. Legacy references must be flagged
 
@@ -168,10 +231,18 @@ patterns rather than hand-rolling markup.
 
 | Component      | Tag / class                          | File                                                               |
 | -------------- | ------------------------------------ | ------------------------------------------------------------------ |
-| Breadcrumb     | `<x-ob-breadcrumb>`                  | `resources/views/components/ob-breadcrumb.blade.php`               |
-| Toolbar        | `<x-ob-toolbar>`                     | `resources/views/components/ob-toolbar.blade.php`                  |
-| Command bar    | `<x-ob-commandbar>`                  | `resources/views/components/ob-commandbar.blade.php`               |
-| Table          | `<x-ob-table>`                       | `resources/views/components/ob-table.blade.php`                    |
+| Page bar       | `<x-ob-pagebar :items>` + commands slot (`<x-ob-breadcrumb>` is the old name) | `components/ob-pagebar.blade.php`, `ob-pagebar.css`   |
+| Segmented tabs | `.nav-tabs`, `.ob-segmented`, `.ob-subnav` (same look) | `resources/css/ob-pagebar.css`                       |
+| « Moi / Mon équipe » | `<x-ob-team-switch :team>` on Mon planning pages; controllers use `App\Support\TeamView::team($request, $canSee)` for what is displayed only | `components/ob-team-switch.blade.php`, `app/Support/TeamView.php` |
+| Theme slider   | `<x-ob-theme-slider>` (Jour · Système · Nuit; saves pref 17 via `POST /preferences/ui`, applied at once) | `components/ob-theme-slider.blade.php`, `ob-toggle.css`, `js/ob-sidebar.js` |
+| Sketch charts  | `js/ob-sketch.js` (`bars`, `ring`, `approx`, `onResize`; rough.js SVG, tokens read from CSS, exact values in `aria-label` / `<title>`); `scribbles()` circles `[data-sketch="circle"]` and underlines `[data-sketch-underline]`, `tally()` draws tally marks; `data-sketch-number` writes a number rounded (« ~120 »); font token `--ob-font-hand`; page = `.ob-napkin` (Tableau de bord) | `ob-statistics.css`, `js/ob-statistics-index.js` |
+| List search    | `<x-ob-list-search :list :action>` (criteria cards, « Colonnes » dropdown of draggable divider tabs applied on close, saved-search markers panel; see §6 List search) | `app/View/Components/ObListSearch.php`, `components/ob-list-search.blade.php` + `partials/ob-list-search-*`, `ob-list-search.css`, `js/ob-list-search.js` |
+| Fieldset       | `<x-ob-fieldset legend=… help=…>`    | `components/ob-fieldset.blade.php`, `ob-forms.css`                 |
+| Sticky note    | `<x-ob-note title=…>`                | `components/ob-note.blade.php`, `ob-forms.css`                     |
+| Desk objects   | stamp, flap, gauge, board, cork, index, logbook, drawer | `components/ob-*.blade.php`, `ob-objects.css`, `js/ob-objects.js` ([brand-identity.md §7b](brand-identity.md)) |
+| Cabinet        | `.ob-cab[data-ob-cab]` > `.ob-cab-unit[data-cab-unit]` > `.ob-cab-tray` + `.ob-cab-front[data-cab-toggle]` (drawers slide open, any number; `data-store` = own sessionStorage key); wood by default (Bibliothèque), `.ob-cab-steel` for the Reporting filing cabinet with manila folders `.ob-rfolder` and the open folder `.ob-rdossier` | `ob-documents.css`, `ob-reports.css`, `js/ob-documents.js` |
+| Command bar    | `<x-ob-commandbar>` (the paper sheet) | `resources/views/components/ob-commandbar.blade.php`              |
+| Table          | `<x-ob-table>` (rows turn into cards below 576 px of page width) | `resources/views/components/ob-table.blade.php` |
 | Section select | `<x-ob-section-select>`              | `resources/views/components/ob-section-select.blade.php` (see §10) |
 | Card           | `<x-ob-card>`                        | `resources/views/components/ob-card.blade.php`, `ob-card.css`      |
 | Flash messages | `<x-ob-flash>` (layouts only)        | `resources/views/components/ob-flash.blade.php`                    |
@@ -187,23 +258,36 @@ patterns rather than hand-rolling markup.
 ```blade
 @extends('layout.app')
 
-<x-ob-breadcrumb :items="[['label' => 'Foos', 'url' => route('foo.index')], ['label' => 'Foos']]"/>
+<x-ob-breadcrumb :items="[['label' => 'Foos']]">
+    <a href="{{ route('foo.create') }}" class="btn btn-sm btn-primary"><i class="fas fa-plus me-1" aria-hidden="true"></i> Nouveau</a>
+</x-ob-breadcrumb>
 
-<x-ob-toolbar title="Foos" :total="$items->total()" filter-action="{{ route('foo.index') }}"
-    filter-id="filterForm" :columns="$columns" table-id="fooTable">
-    <a href="{{ route('foo.create') }}" class="btn btn-sm btn-primary">
-        <i class="fas fa-plus me-1"></i> Nouveau
-    </a>
-    <x-slot:filters>
-        <input type="text" name="q" value="{{ $search }}" class="form-control form-control-sm"
-               placeholder="Rechercher…" data-ob-search="filterForm">
-    </x-slot:filters>
-</x-ob-toolbar>
-
-<x-ob-commandbar table-id="fooTable" :total="$items->total()" total-label="foo">
-    <x-ob-table :columns="$columns" :items="$items" table-id="fooTable" route-show="foo.show"/>
-</x-ob-commandbar>
+<x-ob-list-search :list="$searchList" :action="route('foo.index')"
+    :export-xls-url="route('foo.export.xls')" :export-csv-url="route('foo.export.csv')">
+    <x-ob-commandbar table-id="fooTable" :total="$items->total()" total-label="foo" :per-page="$perPage">
+        <x-ob-table :columns="$columns" :items="$items" table-id="fooTable" :current-order="request('sort')"
+            :show-select="true" select-id-field="FOO_ID" />
+        <x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'fooTable'])</x-slot:actions>
+        <x-slot:pagination>{{ $items->links() }}</x-slot:pagination>
+    </x-ob-commandbar>
+</x-ob-list-search>
 ```
+
+Pages lay out by their own width, not the screen's: `main` is a size container (`main`), so
+components switch with `@container main (width < …)` at Bootstrap's widths and work the same on a
+phone and in a 560 px window. Bulk selection shows from 768 px of page width; narrower pages use
+row actions.
+
+Accessibility (axe clean, checked by `tests/e2e/characterization/pages.spec.ts`): every field has
+a `<label for>` or `aria-label`, icon-only buttons have `title` and `aria-label` (same text,
+from `lang/fr`), tab strips that load pages are plain `.nav` (no `role="tablist"`). As a safety net
+`resources/js/ob-a11y.js` names unnamed controls in table rows after their row and column and
+makes scrolling tables focusable; new code does not rely on it.
+
+The bulk form of `<x-ob-commandbar>` is an empty `<form id="{tableId}_form">` placed before the
+table: row checkboxes and footer buttons join it with `form="{tableId}_form"`, so forms inside
+rows (accept, delete…) work. Never wrap a table in a form that rows also put forms in (a nested
+form is dropped by the browser). Whole-table edit forms with no row forms use `:wrap="true"`.
 
 Controller side: `$columns` is defined once and reused for the export (rule 1 + 6):
 
@@ -258,13 +342,21 @@ private function fooColumns(): array
 - **Busy state**: POST forms disable their submit button with a spinner while submitting
   (`ob-form-busy.js`). Opt out with `data-ob-no-busy`. `.ob-skeleton` is the placeholder for
   content loaded asynchronously.
-- **Breakpoints** are Bootstrap's: `sm 576 · md 768 · lg 992 · xl 1200`; max-width queries use
-  `.98` (`max-width: 767.98px`). Below `lg` the sidebar is an off-canvas drawer and the user
-  menu a panel under the navbar (`ob-layout.css`).
+- **Breakpoints** are Bootstrap's: `sm 576 · md 768 · lg 992 · xl 1200`, written in range
+  notation (`width < 992px`). Below `lg` the sidebar is a Bootstrap offcanvas (`#obSidebar`) and
+  the navbar's right side folds into a panel (`#navbarMain`). From `lg` up the sidebar can fold
+  to an icon rail (`html[data-rail="1"]`, saved per user).
 - **Narrow screens**: tables go in `table-responsive` or a `p-0` card body (both scroll
   sideways); tab strips scroll instead of wrapping; card headers wrap their actions. Side-nav
   detail pages use `ob-sidenav-layout`, which stacks below `md`. Touch targets are at least
   44px tall in the mobile menus.
+- **Windows** (desktop): any page opens in a window, from the sidebar (window button next to the
+  pin) or its breadcrumb row (detach). The window loads the page with `?embed=1`: the layout
+  drops the shell (`html.ob-embed`), `EmbedMode` keeps the flag on redirects and
+  `ob-embed.js` on links and forms, so a page needs nothing special to work in a window.
+  Up to four windows, kept per browser tab (`sessionStorage`), reduced ones in the navbar dock
+  (Alt+1…9). Login and 419 pages break out to the whole tab; a 403 stays inside.
+  `frame-ancestors 'self'` is sent on every response, even with the CSP off.
 
 ### Badge classes
 
@@ -318,7 +410,7 @@ Permissions are resolved through one path only: `App\Services\PermissionResolver
 reached via the model helper:
 
 ```php
-auth()->user()->hasPermission($fid);                  // active section (session ‹hab.section›, default home)
+auth()->user()->hasPermission($fid);                  // active section (ContextStore, default home)
 auth()->user()->hasPermissionInSection($fid, $sId);   // explicit section, ignores active-role filter
 Gate::allows('feature', $fid);                          // same, through the Gate
 ->middleware('permission:'.$fid)                         // RequirePermission middleware, same path
@@ -361,8 +453,9 @@ Base habilitation data is owned natively (not back-filled from legacy). SSOT:
 - **Super-admin is the account flag `pompier.P_SUPERADMIN`**, not a group.
   Short-circuits `PermissionResolver::allows()` to ALLOW everything (after
   `isBlocked`), **uncappable** by any section ceiling. At least one always
-  exists; controllers refuse to clear/delete the **last** one
-  (`PermissionResolver::isLastSuperAdmin`). Gate with `isSuperAdmin()`; never
+  exists; controllers refuse to clear, end-date, merge away or delete the **last**
+  one that can log in (`PermissionResolver::isLastSuperAdmin`: blocked, former,
+  end-dated and locked-out accounts do not count). Gate with `isSuperAdmin()`; never
   read `P_SUPERADMIN` directly (use `hasPermission()`).
 - **Four base groups**: Admin, Auditor, User, Guest (reserved ids in
   `config('habilitations.base_groups')`), `is_system`/`isProtected()` so the

@@ -13,7 +13,7 @@
 <div class="mx-3 mt-3" style="max-width:560px;" data-victim-scan data-unsupported="{{ __('victim.scan_unsupported') }}">
     <x-ob-card :title="__('victim.scan_title')" icon="qrcode" body-class="p-3">
         <p class="text-muted" style="font-size:var(--font-size-sm);">{{ __('victim.scan_help') }}</p>
-        <video data-scan-video playsinline muted style="width:100%;max-height:50vh;background:var(--page-bg);" hidden></video>
+        <video data-scan-video playsinline muted style="width:100%;max-height:50vh;background:var(--ob-page-solid);" hidden></video>
         <p class="text-warning mb-2" data-scan-message hidden></p>
         <form method="GET" action="{{ route('victim.create', $event->E_CODE) }}" class="d-flex gap-2 mt-2" data-scan-form>
             <input type="hidden" name="cav" value="{{ $cav }}">

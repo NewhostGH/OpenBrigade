@@ -145,10 +145,10 @@
                                             <td>
                                                 <div class="d-flex align-items-center gap-2">
                                                     <div
-                                                        style="background:var(--brand-bg);opacity:0.6;height:8px;border-radius:2px;width:{{ min($p->nb_events * 8, 160) }}px">
+                                                        style="background:var(--ob-primary-bg);opacity:0.6;height:8px;border-radius:2px;width:{{ min($p->nb_events * 8, 160) }}px">
                                                     </div>
                                                     <span
-                                                        style="font-size:var(--font-size-xs);color:var(--text-muted-soft)">{{ $p->nb_events }}</span>
+                                                        style="font-size:var(--font-size-xs);color:var(--ob-muted)">{{ $p->nb_events }}</span>
                                                 </div>
                                             </td>
                                         </tr>

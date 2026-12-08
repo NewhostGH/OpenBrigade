@@ -1,78 +1,129 @@
-/* =============================================================================
-   ob-commandbar.css: Table card wrapper + footer action/pagination bar
-   ============================================================================= */
+/*
+ * Sheet (x-ob-commandbar around x-ob-table, UI migration plan §2): ruled paper
+ * with a margin line and punched holes, two sheets stacked below. The footer
+ * holds the selection count, bulk actions (wide pages only) and pagination.
+ */
+@layer components {
+    .ob-sheet,
+    .ob-commandbar-wrap {
+        --ob-sheet-mx: 2.4rem;
 
-/* ── Outer card (replaces the old ob-table-wrap) ────────────────────────── */
-
-.ob-commandbar-wrap {
-    background: var(--component-bg);
-    border: 1px solid var(--component-border);
-    border-radius: 10px;
-    /* overflow:clip clips painted overflows (rounds table corners) but does  */
-    /* NOT create a new stacking context, so position:sticky still works.     */
-    overflow: clip;
-    margin: 8px 12px 12px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, .05);
-}
-
-/* ── Footer bar (selection count + bulk actions + pagination) ───────────── */
-
-.ob-commandbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-    padding: 8px 12px;
-    border-top: 1px solid var(--component-border);
-    background: #f8fafc;
-    font-size: var(--font-size-sm);
-}
-
-.ob-commandbar-left {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-}
-
-.ob-commandbar-right {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-.ob-commandbar-count {
-    color: var(--text-muted-soft);
-    white-space: nowrap;
-    font-size: var(--font-size-sm);
-}
-
-/* ── Pagination (Bootstrap-5 view inside the footer) ────────────────────── */
-/* Drop the paginator's default bottom margin so the page links sit centred
-   against the total-count label instead of dropping below the baseline. */
-.ob-commandbar-right .pagination {
-    margin-bottom: 0;
-}
-
-/* The footer already shows the total ("N entrées"), so hide the paginator's
-   redundant, and untranslated, "Showing X to Y of Z results" line (the only
-   <p> the Bootstrap-5 pagination view renders). */
-.ob-commandbar-right nav p {
-    display: none;
-}
-
-/* ── Print ──────────────────────────────────────────────────────────────── */
-
-@media print {
-    .ob-commandbar {
-        display: none !important;
+        margin: 0.5rem 0.75rem 1rem;
+        padding-left: var(--ob-sheet-mx);
+        overflow: clip;
+        border: 1px solid var(--ob-surface-border);
+        border-radius: 4px;
+        background:
+            radial-gradient(circle, var(--ob-sheet-hole) 0 0.3rem, transparent 0.34rem) left 0.6rem top 1.4rem / 0.8rem 5rem repeat-y,
+            linear-gradient(90deg, transparent calc(var(--ob-sheet-mx) - 2px), var(--ob-sheet-margin) calc(var(--ob-sheet-mx) - 2px) calc(var(--ob-sheet-mx) - 1px), transparent 0),
+            var(--ob-sheet-grid),
+            var(--ob-sheet-bg);
+        box-shadow:
+            0 1px 1px var(--ob-drop),
+            0 4px 0 -2px var(--ob-sheet-under-1),
+            0 4px 1px -1px var(--ob-drop),
+            0 8px 0 -4px var(--ob-sheet-under-2),
+            0 8px 1px -3px var(--ob-drop),
+            0 14px 20px -12px var(--ob-drop);
+        color: var(--ob-sheet-text);
     }
 
-    .ob-commandbar-wrap {
-        box-shadow: none;
-        margin: 0;
-        border: 1px solid #ccc;
+    .ob-commandbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.5rem 0.75rem;
+        border-top: 2px dashed var(--ob-sheet-rule);
+        font-size: var(--font-size-sm);
+    }
+
+    .ob-commandbar-left,
+    .ob-commandbar-right {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .ob-commandbar-count {
+        color: var(--ob-muted);
+        white-space: nowrap;
+    }
+
+    /* D2.9: every mass action in one panel, a column of full-width buttons. */
+    .ob-commandbar-actions-panel {
+        min-width: 14rem;
+        padding: 0.4rem;
+    }
+
+    .ob-commandbar-actions-panel > :where(.btn, form, .btn-group) {
+        display: flex;
+        width: 100%;
+        margin-bottom: 0.25rem;
+    }
+
+    .ob-commandbar-actions-panel :where(.btn) {
+        justify-content: flex-start;
+        width: 100%;
+        text-align: left;
+    }
+
+    .ob-bulk-edit > summary {
+        list-style: none;
+    }
+
+    .ob-bulk-edit > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .ob-bulk-edit[open] {
+        margin-bottom: 0.4rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 1px dashed var(--ob-sheet-rule);
+    }
+
+    .ob-commandbar-right .pagination {
+        margin-bottom: 0;
+    }
+
+    /* The footer shows the total: hide the paginator's own summary line. */
+    .ob-commandbar-right nav p {
+        display: none;
+    }
+
+    .ob-commandbar-total {
+        color: var(--ob-muted);
+        font-size: var(--font-size-xs);
+        white-space: nowrap;
+    }
+
+    /* Bulk selection is for wide pages; narrow ones (phone, window) use row actions. */
+    @container main (width < 768px) {
+        .ob-sheet,
+        .ob-commandbar-wrap {
+            --ob-sheet-mx: 1.5rem;
+        }
+
+        .ob-commandbar-count,
+        .ob-commandbar-left > .btn,
+        .ob-commandbar-left > .dropdown {
+            display: none;
+        }
+    }
+
+    @media print {
+        .ob-commandbar {
+            display: none;
+        }
+
+        .ob-sheet,
+        .ob-commandbar-wrap {
+            margin: 0;
+            padding-left: 0;
+            background: none;
+            box-shadow: none;
+        }
     }
 }

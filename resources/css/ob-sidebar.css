@@ -1,361 +1,334 @@
-/* ── Sidebar shell ─────────────────────────────────────────────────────── */
-.ob-col-lateral {
-    text-align:       left;
-    background-color: var(--sidebar-bg-hover);
-    position:         fixed;
-    top:              0;
-    bottom:           0;
-    left:             0;
-    height:           100%;
-    padding-top:      var(--navbar-height);
-    padding-left:     0;
-    padding-right:    0;
-    width:            fit-content;
-    z-index:          50;
-}
+/*
+ * Sidebar (UI migration plan §2, mockup shell): fixed column from lg up,
+ * folded to an icon rail on demand (html[data-rail="1"]), Bootstrap offcanvas
+ * drawer below lg. Groups a role never uses fade (.ob-dim) but stay usable.
+ */
+@layer components {
+    .ob-sidebar {
+        --bs-offcanvas-width: min(285px, 85vw);
 
-.ob-col-lateral.collapsed {
-    width: var(--sidebar-collapsed-width);
-}
+        border-right: 1px solid var(--ob-side-border);
+        background: var(--ob-side-bg);
+        color: var(--ob-side-text);
+        backdrop-filter: saturate(160%) blur(20px);
+    }
 
-/* When collapsed, hide sub-menus and group labels: Bootstrap's own
-   collapse state is preserved so expanding works after de-collapse. */
-.ob-col-lateral.collapsed .ob-div-lateral {
-    display: none !important;
-}
+    .ob-side-flyhead {
+        display: none;
+    }
 
-.ob-col-lateral.collapsed .ob-dropdown-lateral span {
-    display: none;
-}
+    .ob-sidebar .offcanvas-body {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding: 0.75rem;
+        overflow-y: auto;
+    }
 
-/* Collapsed flyout: when the sidebar is collapsed, hovering a group icon
-   floats its sub-menu out to the right. The sidebar clips its own overflow,
-   so the panel must escape via position:fixed; sidebar.js sets top/left and
-   toggles display; this class supplies the panel styling. */
-.ob-div-lateral.ob-flyout {
-    position:      fixed;
-    width:         var(--sidebar-width);
-    height:        auto;
-    overflow-x:    hidden;
-    overflow-y:    auto;
-    background:    var(--sidebar-bg);
-    border:        1px solid var(--sidebar-border);
-    border-left:   2px solid var(--accent);
-    border-radius: 0 var(--radius-md) var(--radius-md) 0;
-    box-shadow:    4px 6px 16px rgba(0, 0, 0, 0.18);
-    padding:       6px 0;
-    z-index:       1000;
-}
+    .ob-side-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+        padding: 0 0.25rem;
+        color: inherit;
+        font-weight: 700;
+        text-decoration: none;
+    }
 
-/* Sub-menu links sit flush-left in the flyout (no collapsed-icon indent). */
-.ob-div-lateral.ob-flyout .ob-link-lateral {
-    padding-left: 16px;
-}
+    .ob-side-brand:hover {
+        color: inherit;
+    }
 
-.ob-navbar-lateral {
-    height:   100%;
-    width:    var(--sidebar-width);
-    overflow: hidden;
-}
+    .ob-side-brand img {
+        flex: none;
+        border-radius: var(--ob-radius-sm);
+    }
 
-.ob-div-scroll {
-    height:           100%;
-    width:            100%;
-    overflow-y:       auto;
-    overflow-x:       hidden;
-    margin-bottom:    20px;
-    background-color: var(--sidebar-bg);
-    border-right:     1px var(--sidebar-border) solid;
-    scrollbar-width:  none;
-}
+    .ob-side-search {
+        position: relative;
+        margin-bottom: 0.5rem;
+    }
 
-.ob-div-scroll::-webkit-scrollbar {
-    display: none;
-}
+    .ob-side-search i {
+        position: absolute;
+        top: 50%;
+        left: 0.75rem;
+        color: var(--ob-muted);
+        font-size: var(--font-size-xs);
+        transform: translateY(-50%);
+    }
 
-.ob-nav-lateral {
-    width:            var(--sidebar-width);
-    background-color: var(--sidebar-bg);
-    padding-top:      10px;
-    padding-left:     0;
-    border-right:     1px var(--sidebar-border) solid;
-    z-index:          50;
-    padding-bottom:   30px;
-}
+    .ob-side-search .form-control {
+        padding-left: 2rem;
+        border-radius: 50rem;
+    }
 
-/* ── Sidebar brand ─────────────────────────────────────────────────────── */
-.ob-nav-logo {
-    align-self: flex-start;
-}
+    .ob-side-group {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        width: 100%;
+        padding: 0.45rem 0.6rem;
+        border: 0;
+        border-radius: var(--ob-radius-sm);
+        background: none;
+        color: var(--ob-side-text);
+        font-size: var(--font-size-base);
+        font-weight: 600;
+        text-align: left;
+        text-decoration: none;
+        text-shadow: var(--ob-side-text-shadow);
+    }
 
-.ob-logo-lateral {
-    display:     flex;
-    align-items: center;
-    gap:         8px;
-    color:       var(--sidebar-item-active);
-    font-size:   var(--font-size-sm);
-    font-weight: bold;
-    width:       var(--sidebar-width);
-    padding:     0.45rem 1rem; /* match .ob-dropdown-lateral */
-}
+    .ob-side-group:hover {
+        background: var(--ob-hover);
+        color: var(--ob-side-active-text);
+    }
 
-.ob-logo-lateral:hover {
-    color:            var(--sidebar-item-active);
-    background-color: var(--sidebar-bg-hover);
-}
+    .ob-side-direct.active {
+        background: var(--ob-side-active-bg);
+        color: var(--ob-side-active-text);
+        box-shadow: var(--ob-side-active-shadow);
+    }
 
-/* ── Sidebar groups ────────────────────────────────────────────────────── */
-.ob-item-lateral {
-    width:          var(--sidebar-width);
-    flex-direction: row;
-    line-height:    24px;
-}
+    .ob-side-label {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
 
-.ob-item-lateral [aria-expanded=true] {
-    background-color: var(--sidebar-bg-active);
-    box-shadow:       inset var(--sidebar-accent-bar) 0 0;
-}
+    .ob-side-chevron {
+        margin-left: auto;
+        font-size: 0.7rem;
+        opacity: 0.6;
+        transition: transform var(--motion-duration-base);
+    }
 
-.ob-dropdown-lateral {
-    color:    var(--sidebar-text);
-    font-size: var(--font-size-base);
-    padding:  0.45rem 1rem !important;
-}
+    .ob-side-group.collapsed .ob-side-chevron {
+        transform: rotate(-90deg);
+    }
 
-.ob-dropdown-lateral:hover {
-    text-decoration: none;
-}
+    .ob-mod {
+        display: inline-grid;
+        flex-shrink: 0;
+        place-items: center;
+        width: var(--ob-gicon);
+        height: var(--ob-gicon);
+    }
 
-.ob-icon-lateral {
-    height:        20px;
-    padding-right: 20px;
-    width:         30px;
-}
+    /* Sub-items hang from a guide line centered under the group icon. */
+    .ob-side-list {
+        margin: 0.1rem 0 0.4rem calc(0.6rem + var(--ob-gicon) / 2);
+        padding: 0 0 0 0.5rem;
+        border-left: 1px solid var(--ob-side-border);
+        list-style: none;
+    }
 
-.ob-div-lateral {
-    box-shadow: inset var(--sidebar-accent-bar) 0 0;
-    padding-top: 0;
-}
+    .ob-side-item {
+        display: flex;
+        align-items: center;
+        border-radius: var(--ob-radius-sm);
+    }
 
-/* ── Sidebar items ─────────────────────────────────────────────────────── */
-.ob-link-lateral {
-    color:       var(--sidebar-item-text);
-    font-size:   var(--font-size-sm);
-    line-height: 1.1rem;
-    padding-left: 40px;
-}
+    .ob-side-item:hover {
+        background: var(--ob-hover);
+    }
 
-.ob-link-lateral:hover {
-    background-color: var(--sidebar-bg-hover);
-    color:            var(--sidebar-item-active);
-    box-shadow:       inset var(--sidebar-accent-bar) 0 0;
-}
+    .ob-side-item .nav-link {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        gap: 0.55rem;
+        min-width: 0;
+        padding: 0.35rem 0.5rem;
+        border-radius: var(--ob-radius-sm);
+        color: var(--ob-side-text);
+        font-size: var(--font-size-sm);
+        line-height: 1.3;
+        text-shadow: var(--ob-side-text-shadow);
+    }
 
-.ob-link-lateral-active {
-    background-color: var(--sidebar-bg-hover);
-    color:            var(--sidebar-item-active);
-    font-weight:      600;
-    box-shadow:       inset var(--sidebar-accent-bar) 0 0;
-}
+    .ob-side-item .nav-link:hover {
+        color: var(--ob-side-active-text);
+    }
 
-.ob-sidebar-item-icon {
-    width:      16px;
-    text-align: center;
-    margin-right: 6px;
-    opacity:    0.65;
-}
+    .ob-side-item .nav-link span {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
 
-.ob-link-lateral:hover .ob-sidebar-item-icon,
-.ob-link-lateral-active .ob-sidebar-item-icon {
-    opacity: 1;
-}
+    .ob-side-item .nav-link i {
+        width: 1rem;
+        text-align: center;
+        opacity: 0.8;
+    }
 
-.ob-sidebar-divider {
-    margin:       4px 16px;
-    border-color: var(--sidebar-border);
-}
+    .ob-side-item .nav-link.active {
+        background: var(--ob-side-active-bg);
+        color: var(--ob-side-active-text);
+        box-shadow: var(--ob-side-active-shadow);
+        font-weight: 600;
+    }
 
-/* ── Pin button ────────────────────────────────────────────────────────── */
-.ob-sidebar-item-row {
-    position: relative;
-    width:    var(--sidebar-width);
-    overflow: hidden;
-}
+    .ob-side-item .active i {
+        color: var(--ob-side-active-icon);
+        opacity: 1;
+    }
 
-.ob-sidebar-item-row .ob-link-lateral {
-    padding-right: 24px; /* reserve space so text doesn't hide under the button */
-}
+    .ob-pin {
+        flex: none;
+        padding: 0.25rem 0.4rem;
+        border: 0;
+        background: none;
+        color: inherit;
+        font-size: var(--font-size-xs);
+        opacity: 0;
+    }
 
-.ob-sidebar-pin-btn {
-    position:    absolute;
-    right:       6px;
-    top:         50%;
-    transform:   translateY(-50%) rotate(45deg);
-    display:     flex;
-    background:  none;
-    border:      none;
-    padding:     2px 4px;
-    color:       var(--sidebar-border);
-    font-size:   var(--font-size-xs);
-    cursor:      pointer;
-    opacity:     0;
-    transition:  color var(--transition-fast), transform var(--transition-med), opacity var(--transition-fast);
-    line-height: 1;
-}
+    .ob-side-item:hover .ob-pin,
+    .ob-pin:focus-visible,
+    .ob-pin.pinned {
+        opacity: 0.7;
+    }
 
-.ob-sidebar-pin-btn.pinned {
-    color:     var(--accent);
-    opacity:   1;
-    transform: translateY(-50%) rotate(0deg);
-}
+    .ob-pin.pinned {
+        color: var(--ob-side-active-icon);
+    }
 
-.ob-sidebar-item-row:hover .ob-sidebar-pin-btn {
-    opacity: 0.55;
-}
+    @media (hover: none) {
+        .ob-pin {
+            opacity: 0.35;
+        }
+    }
 
-.ob-sidebar-item-row:hover .ob-sidebar-pin-btn.pinned,
-.ob-sidebar-pin-btn:hover {
-    opacity: 1;
-    color:   var(--accent);
-}
+    /* Groups the active role never uses fade but stay clickable. */
+    .ob-navgroup.ob-dim {
+        opacity: 0.45;
+        transition: opacity var(--motion-duration-fast);
+    }
 
-/* ── Sidebar search ─────────────────────────────────────────────────────── */
-.ob-sidebar-search-wrap {
-    padding:       6px 10px 4px;
-    border-bottom: 1px solid var(--sidebar-border);
-    background:    var(--sidebar-bg);
-}
+    .ob-navgroup.ob-dim:hover,
+    .ob-navgroup.ob-dim:focus-within {
+        opacity: 0.9;
+    }
 
-.ob-sidebar-search-inner {
-    display:     flex;
-    align-items: center;
-    background:  var(--sidebar-bg-hover);
-    border:      1px solid var(--sidebar-border);
-    border-radius: var(--radius-pill);
-    padding:     3px 8px;
-    gap:         6px;
-    transition:  border-color var(--transition-fast), box-shadow var(--transition-fast);
-}
+    .ob-side-empty {
+        padding: 0.5rem 0.6rem;
+        color: var(--ob-muted);
+        font-size: var(--font-size-sm);
+    }
 
-.ob-sidebar-search-inner:focus-within {
-    border-color: var(--accent);
-    box-shadow:   0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent);
-}
+    .ob-side-collapse {
+        margin-top: auto;
+        padding-top: 0.5rem;
+        border-top: 1px solid var(--ob-side-border);
+    }
 
-.ob-sidebar-search-icon {
-    color:          var(--sidebar-border);
-    font-size:      10px;
-    flex-shrink:    0;
-    pointer-events: none;
-    transition:     color var(--transition-fast);
-}
+    /* Content beside the shell. */
+    .ob-content {
+        padding-top: var(--ob-nav-h);
+        padding-bottom: 4rem;
 
-.ob-sidebar-search-inner:focus-within .ob-sidebar-search-icon {
-    color: var(--accent);
-}
+        /* Pages lay out by their own width (phone, window, desktop), UI plan §3. */
+        container: main / inline-size;
+    }
 
-.ob-sidebar-search-input {
-    flex:       1;
-    border:     none;
-    background: transparent;
-    font-size:  var(--font-size-xs);
-    color:      var(--sidebar-item-text);
-    padding:    0;
-    min-width:  0;
-    outline:    none;
-}
+    @media (width >= 992px) {
+        .ob-sidebar {
+            position: fixed;
+            top: var(--ob-nav-h);
+            bottom: 0;
+            left: 0;
+            z-index: 1020;
+            width: var(--ob-side-w);
+            transition: width var(--motion-duration-base) ease;
+        }
 
-.ob-sidebar-search-input::placeholder {
-    color: var(--sidebar-border);
-}
+        .ob-content {
+            margin-left: var(--ob-side-w);
+            transition: margin var(--motion-duration-base) ease;
+        }
 
-/* Hide browser-native "×" clear button: we provide our own */
-.ob-sidebar-search-input::-webkit-search-cancel-button { display: none; }
+        .ob-sidebar .offcanvas-header {
+            display: none;
+        }
 
-.ob-sidebar-search-clear {
-    display:         flex;
-    align-items:     center;
-    justify-content: center;
-    background:      none;
-    border:          none;
-    padding:         0 2px;
-    color:           var(--sidebar-border);
-    font-size:       9px;
-    cursor:          pointer;
-    flex-shrink:     0;
-    transition:      color var(--transition-fast);
-    line-height:     1;
-}
+        /* Rail: icons only; a group click unfolds the menu again (ob-sidebar.js). */
+        [data-rail="1"] .ob-sidebar {
+            width: var(--ob-rail-w);
+        }
 
-.ob-sidebar-search-clear:hover { color: var(--sidebar-item-active); }
+        [data-rail="1"] .ob-content {
+            margin-left: var(--ob-rail-w);
+        }
 
-/* Highlight matched text */
-mark.ob-sidebar-match {
-    background:    color-mix(in srgb, var(--accent) 30%, transparent);
-    color:         inherit;
-    border-radius: 2px;
-    padding:       0 1px;
-}
+        /* Font Awesome is unlayered: its display wins, so hide the icon through its variable. */
+        [data-rail="1"] .ob-sidebar .ob-side-chevron {
+            --fa-display: none;
+        }
 
-/* Hide search when sidebar is collapsed */
-.ob-col-lateral.collapsed .ob-sidebar-search-wrap {
-    display: none;
-}
+        [data-rail="1"] .ob-sidebar .ob-side-label,
+        [data-rail="1"] .ob-sidebar .ob-side-search,
+        [data-rail="1"] .ob-sidebar .collapse {
+            display: none;
+        }
 
-/* Empty-state message when no groups match */
-.ob-sidebar-search-empty {
-    display:    none;
-    font-size:  var(--font-size-xs);
-    color:      var(--sidebar-border);
-    font-style: italic;
-    padding:    8px 12px;
-    text-align: center;
-}
+        [data-rail="1"] .ob-side-group,
+        [data-rail="1"] .ob-side-brand {
+            justify-content: center;
+        }
 
-/* ── Collapse / de-collapse buttons ────────────────────────────────────── */
-.ob-collapse-menu {
-    position:     fixed;
-    bottom:       0;
-    left:         0;
-    background:   var(--sidebar-bg);
-    width:        var(--sidebar-width);
-    height:       var(--sidebar-collapse-btn-height);
-    line-height:  var(--sidebar-collapse-btn-height);
-    text-align:   left;
-    padding-left: 12px;
-    color:        var(--sidebar-text);
-    cursor:       pointer;
-    border-right: 1px var(--sidebar-border) solid;
-    border-top:   1px var(--sidebar-border) solid;
-}
+        /* Rail flyout: hovering (or tabbing into) a group shows its items beside
+           the rail. Fixed to the sidebar box (its backdrop-filter makes it the
+           containing block), so the scrolling menu does not clip it; ob-sidebar.js
+           sets --fly-top. Same specificity as the rule hiding .collapse, so it
+           comes after it. */
+        [data-rail="1"] .ob-navgroup:where(:hover, :focus-within) > .collapse {
+            position: fixed;
+            top: var(--fly-top, 0);
+            left: 100%;
+            z-index: 1;
+            display: block;
+            width: 16rem;
+            padding: 0.5rem;
+            border: 1px solid var(--ob-side-border);
+            border-radius: 0 var(--ob-radius) var(--ob-radius) 0;
+            background: var(--ob-surface);
+            box-shadow: var(--ob-shadow-drawer);
+        }
 
-.ob-collapse-menu:hover {
-    background: var(--sidebar-bg-hover);
-}
+        /* Invisible bridge over the menu's padding: the pointer stays on the
+           group on its way to the panel. */
+        :where([data-rail="1"]) .ob-navgroup > .collapse::before {
+            position: absolute;
+            top: 0;
+            right: 100%;
+            bottom: 0;
+            width: 1.5rem;
+            content: "";
+        }
 
-.ob-decollapse-menu {
-    position:     fixed;
-    bottom:       0;
-    left:         0;
-    background:   var(--sidebar-bg);
-    width:        var(--sidebar-collapsed-width);
-    height:       var(--sidebar-collapse-btn-height);
-    line-height:  var(--sidebar-collapse-btn-height);
-    text-align:   center;
-    color:        var(--sidebar-item-active);
-    cursor:       pointer;
-    display:      none;
-    border-right: 1px var(--sidebar-border) solid;
-    border-top:   1px var(--sidebar-border) solid;
-}
+        /* In the panel the list needs no indent nor guide line. */
+        [data-rail="1"] .ob-sidebar .ob-side-list {
+            margin: 0;
+            padding: 0;
+            border-left: 0;
+        }
 
-.ob-decollapse-menu:hover {
-    background: var(--sidebar-bg-hover);
-}
-
-.ob-icon-collapse {
-    position: absolute;
-    left:     32%;
-    top:      28%;
-    color:    var(--sidebar-text);
+        [data-rail="1"] .ob-sidebar .ob-side-flyhead {
+            display: block;
+            padding: 0.25rem 0.5rem 0.4rem;
+            font-size: var(--font-size-xs);
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            opacity: 0.7;
+        }
+    }
 }

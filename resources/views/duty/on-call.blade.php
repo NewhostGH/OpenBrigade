@@ -1,65 +1,87 @@
 @extends('layout.app')
 
-@section('title', __('duty.title_on_call') . ' | ' . config('app.name'))
+@section('title', vocab('duty_board') . ' · ' . __('duty.tab_month') . ' | ' . config('app.name'))
 
 @section('content')
-
-<x-ob-breadcrumb :items="[
-    ['label' => __('duty.breadcrumb_duty'), 'url' => route('duty.index')],
-    ['label' => __('duty.title_on_call')],
-]"/>
-
-<div class="mx-3 mt-3">
-    <x-duty-period-nav active="month" />
-</div>
-
-<div class="mx-3 mt-3">
-    @include('duty.partials.roster-shifts', ['rosterShifts' => $rosterShifts ?? [], 'showDate' => true])
-</div>
-
-<div class="mx-3 d-flex flex-wrap align-items-center gap-2 gap-md-3">
-    @if(auth()->user()->hasPermission(26))
-        <a href="{{ route('duty.on-call.create') }}" class="btn btn-sm btn-primary">
-            <i class="fas fa-plus me-1"></i> {{ __('duty.new_on_call') }}
-        </a>
+@php($monthLabel = ucfirst($first->translatedFormat('F Y')))
+<div class="mx-2 mx-sm-3 mt-3">
+<x-ob-pagebar :items="[['label' => __('nav.groups.operations')], ['label' => vocab('duty_board'), 'url' => route('duty.index')], ['label' => __('duty.tab_month')]]">
+    <div class="btn-group btn-group-sm" role="group" aria-label="{{ __('duty.tab_month') }}">
+        <a href="{{ route('duty.on-call', ['month' => $prevMonth, 'year' => $prevYear]) }}" class="btn btn-light" title="{{ __('duty.board_prev_month') }}" aria-label="{{ __('duty.board_prev_month') }}"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>
+        <span class="btn btn-light ob-pagebar-date">{{ $monthLabel }}</span>
+        <a href="{{ route('duty.on-call', ['month' => $nextMonth, 'year' => $nextYear]) }}" class="btn btn-light" title="{{ __('duty.board_next_month') }}" aria-label="{{ __('duty.board_next_month') }}"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+    </div>
+    @if (auth()->user()->hasPermission(26))
+        <a href="{{ route('duty.on-call.create') }}" class="btn btn-sm btn-primary"><i class="fas fa-plus me-1" aria-hidden="true"></i>{{ __('duty.new_on_call') }}</a>
     @endif
-    <a href="{{ route('duty.on-call', ['month' => $prevMonth, 'year' => $prevYear]) }}"
-       class="btn btn-sm btn-outline-secondary">
-        <i class="fas fa-chevron-left"></i>
-    </a>
-    <span class="fw-semibold" style="font-size:var(--font-size-sm)">
-        {{ ucfirst($first->locale('fr')->isoFormat('MMMM YYYY')) }}
-    </span>
-    <a href="{{ route('duty.on-call', ['month' => $nextMonth, 'year' => $nextYear]) }}"
-       class="btn btn-sm btn-outline-secondary">
-        <i class="fas fa-chevron-right"></i>
-    </a>
-    <a href="{{ route('duty.on-call.print', ['month' => $month, 'year' => $year] + request()->only('section')) }}"
-       class="btn btn-sm btn-outline-secondary ms-auto" title="{{ __('duty.export_pdf_title') }}" target="_blank">
-        <i class="fas fa-file-pdf me-1"></i> PDF
-    </a>
-    <a href="{{ route('duty.on-call.export.xls', ['month' => $month, 'year' => $year]) }}"
-       class="btn btn-sm btn-outline-secondary" title="{{ __('duty.export_xls_title') }}">
-        <i class="fas fa-file-excel me-1"></i> XLS
-    </a>
-    <a href="{{ route('duty.on-call.export.csv', ['month' => $month, 'year' => $year]) }}"
-       class="btn btn-sm btn-outline-secondary" title="{{ __('duty.export_csv_title') }}">
-        <i class="fas fa-file-csv me-1"></i> CSV
-    </a>
-</div>
+    <a class="btn btn-sm btn-light" target="_blank" href="{{ route('duty.on-call.print', ['month' => $month, 'year' => $year] + request()->only('section')) }}"><i class="fas fa-file-pdf me-1" aria-hidden="true"></i>{{ __('duty.export_pdf_title') }}</a>
+</x-ob-pagebar>
 
-<x-ob-commandbar table-id="astreintesTable" :total="$slots->total()" total-label="astreinte">
+@include('duty._tabs')
+
+<x-ob-board :title="$monthLabel" :hint="$canOnCall ? __('duty.board_hint_month') : null" :eraser="$canOnCall"
+            class="ob-wb" data-ob-board="{{ route('duty.board.move') }}" data-failed="{{ __('duty.board_failed') }}">
+    @if ($canOnCall && $roles->isNotEmpty())
+        <x-slot:actions>
+            <label class="ob-board-hint" for="wbRole">{{ __('duty.board_on_call_role') }}</label>
+            <select id="wbRole" class="form-select form-select-sm w-auto" data-board-role>
+                @foreach ($roles as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach
+            </select>
+        </x-slot:actions>
+    @endif
+    <div class="ob-wb-layout">
+        <div class="ob-wb-month">
+            @foreach ($board[0] as $d)
+                <div class="ob-bh">{{ ucfirst($d['date']->translatedFormat('D')) }}</div>
+            @endforeach
+            @foreach ($board as $week)
+                @foreach ($week as $d)
+                    @php($place = ['kind' => 'oncall-new', 'section' => $onCallSection, 'day' => $d['date']->toDateString()])
+                    <div class="ob-slot ob-wb-day {{ $d['outside'] ? 'ob-outside' : '' }} {{ $d['today'] ? 'ob-today' : '' }}"
+                         @if ($canOnCall) data-drop="{{ json_encode($place) }}" @endif role="group"
+                         aria-label="{{ $d['date']->translatedFormat('l j F') }}">
+                        @if ($canOnCall)@include('duty.partials.drop-here', ['label' => $d['date']->translatedFormat('l j F')])@endif
+                        <a class="ob-wb-daynum" href="{{ route('duty.day', ['date' => $d['date']->toDateString()]) }}" title="{{ __('duty.board_open_day', ['date' => $d['date']->translatedFormat('l j F')]) }}">{{ $d['date']->day }}</a>
+                        @foreach ($d['shifts'] as $s)
+                            @php($short = $s['required'] > 0 && $s['filled'] < $s['required'])
+                            <a class="ob-wb-chip {{ $short ? 'ob-short' : '' }}" href="{{ route('duty.day', ['date' => $d['date']->toDateString()]) }}" title="{{ $s['type'] }}@unless ($s['published']) ({{ __('duty.board_hidden') }})@endunless">
+                                <i class="fas fa-{{ $s['shift'] === 2 ? 'moon' : 'sun' }}" aria-hidden="true"></i>{{ __('duty.roster_staffing', ['filled' => $s['filled'], 'required' => $s['required'] ?: '-']) }}
+                            </a>
+                        @endforeach
+                        @foreach ($d['onCall'] as $a)
+                            @include('duty.partials.magnet', ['person' => $a['person'], 'from' => ['kind' => 'oncall', 'id' => $a['id']], 'can' => $canOnCall, 'role' => $a['role']])
+                        @endforeach
+                    </div>
+                @endforeach
+            @endforeach
+        </div>
+        @if ($canOnCall)
+            @include('duty.partials.tray', ['tray' => $tray, 'can' => true])
+        @endif
+    </div>
+</x-ob-board>
+
+<div class="mt-3">
+<x-ob-list-search :list="$searchList" :action="route('duty.on-call')" :keep="['month', 'year', 'section']"
+    :export-xls-url="route('duty.on-call.export.xls')" :export-csv-url="route('duty.on-call.export.csv')" :export-pdf-url="route('duty.on-call.export.pdf')">
+<x-ob-commandbar table-id="astreintesTable" :per-page="$perPage" :total="$slots->total()" :total-label="__('duty.on_call_item_label')">
     <x-ob-table
         :columns="$columns"
         :items="$slots"
-        storage-key="astreintesColsV2"
+        storage-key="astreintesColsV3"
+        :current-order="request('sort')"
         :row-actions="[
             ['url' => '/duty/monthly/{AS_ID}/edit', 'icon' => 'fas fa-edit', 'title' => __('duty.on_call_edit')],
         ]"
-        :show-select="false"
+        :show-select="true"
+        select-id-field="AS_ID"
         table-id="astreintesTable"
     />
+    <x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'astreintesTable'])</x-slot:actions>
     <x-slot:pagination>{{ $slots->links() }}</x-slot:pagination>
 </x-ob-commandbar>
-
+</x-ob-list-search>
+</div>
+</div>
+@vite('resources/js/ob-board.js')
 @endsection

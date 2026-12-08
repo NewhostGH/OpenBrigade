@@ -40,7 +40,7 @@
         @if ($sectionId !== null)<input type="hidden" name="section" value="{{ $sectionId }}">@endif
         <div class="table-responsive">
             <table class="table table-sm table-hover align-middle" style="font-size:var(--font-size-sm);">
-                <thead style="background:var(--table-header-bg);color:var(--table-header-text);">
+                <thead style="background:var(--ob-header-solid);color:var(--ob-header-text);">
                     <tr>
                         <th>{{ __('personnel.bulk_col_member') }}</th>
                         <th>{{ __('personnel.bulk_col_section') }}</th>

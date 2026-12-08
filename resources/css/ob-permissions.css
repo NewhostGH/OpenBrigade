@@ -1,3 +1,4 @@
+@layer pages {
 /* ==========================================================================
    ob-permissions.css: section-scoped habilitation admin + "Mes droits"
    Full-width, collapsible-by-category rights matrices with column pills.
@@ -29,14 +30,14 @@
 
 .ob-hab-pills-label {
     font-size: var(--font-size-xs);
-    color: var(--text-muted-soft);
+    color: var(--ob-muted);
     margin-right: .15rem;
 }
 
 .ob-hab-pill {
-    border: 1px solid var(--border-color, #d8d3ea);
-    background: #fff;
-    color: var(--text-muted-soft, #555);
+    border: 1px solid var(--ob-divider);
+    background: var(--ob-surface-solid);
+    color: var(--ob-muted);
     border-radius: 999px;
     padding: .12rem .65rem;
     font-size: var(--font-size-xs);
@@ -46,13 +47,13 @@
 }
 
 .ob-hab-pill:hover {
-    border-color: var(--brand, #5b3da8);
+    border-color: var(--ob-mod);
 }
 
 .ob-hab-pill.active {
-    background: var(--brand, #5b3da8);
-    border-color: var(--brand, #5b3da8);
-    color: #fff;
+    background: var(--ob-mod);
+    border-color: var(--ob-mod);
+    color: var(--ob-on-color);
 }
 
 .ob-hab-pill-all {
@@ -73,11 +74,11 @@
 
 .ob-hab-table th,
 .ob-hab-table td {
-    border: 1px solid var(--border-color, #e7e3f2);
+    border: 1px solid var(--ob-divider);
 }
 
 .ob-hab-table thead th {
-    background: var(--card-subheader-bg);
+    background: var(--ob-inset-bg);
     vertical-align: bottom;
 }
 
@@ -96,13 +97,13 @@
 .ob-hab-feat-cell {
     position: sticky;
     left: 0;
-    background: #fff;
+    background: var(--ob-surface-solid);
     min-width: 260px;
     z-index: 1;
 }
 
 .ob-hab-feat-head {
-    background: var(--card-subheader-bg);
+    background: var(--ob-inset-bg);
     z-index: 3;
     text-align: left;
     padding: 6px 8px;
@@ -121,7 +122,7 @@
 
 /* ── Collapsible category sections ──────────────────────────────────────── */
 .ob-hab-cat-row td {
-    background: var(--card-subheader-bg);
+    background: var(--ob-inset-bg);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .04em;
@@ -147,42 +148,42 @@ tbody.ob-hab-collapsed .ob-hab-chevron {
 }
 
 .ob-hab-hidden {
-    display: none !important;
+    display: none;
 }
 
 .ob-hab-row-capped .ob-hab-feat-cell {
-    color: var(--text-muted-soft);
+    color: var(--ob-muted);
 }
 
 .ob-hab-row-denied .ob-hab-feat-cell {
-    color: var(--color-danger, #dc3545);
+    color: var(--ob-red-ink);
     text-decoration: line-through;
-    text-decoration-color: var(--color-danger, #dc3545);
+    text-decoration-color: var(--ob-red-ink);
     opacity: 0.7;
 }
 
 /* ── Tri-state allow/deny/neutral selector ──────────────────────────────── */
 .ob-hab-effect {
-    border: 1px solid var(--border-color, #d8d3ea);
+    border: 1px solid var(--ob-divider);
     border-radius: 4px;
     font-size: var(--font-size-xs);
     padding: 1px 2px;
     cursor: pointer;
-    background: #fff;
-    color: var(--text-muted-soft, #555);
+    background: var(--ob-surface-solid);
+    color: var(--ob-muted);
     max-width: 100%;
 }
 
 .ob-hab-effect-allow {
-    border-color: #2e7d32;
-    color: #2e7d32;
-    background: #f1f8f2;
+    border-color: var(--ob-ok-ink);
+    color: var(--ob-ok-ink);
+    background: color-mix(in srgb, var(--ob-ok-ink) 12%, var(--ob-surface-solid));
 }
 
 .ob-hab-effect-deny {
-    border-color: #c62828;
-    color: #c62828;
-    background: #fdf1f1;
+    border-color: var(--ob-red-ink);
+    color: var(--ob-red-ink);
+    background: var(--ob-danger-soft-bg);
 }
 
 /* ── Legend ─────────────────────────────────────────────────────────────── */
@@ -191,7 +192,7 @@ tbody.ob-hab-collapsed .ob-hab-chevron {
     flex-wrap: wrap;
     gap: 1rem;
     font-size: var(--font-size-xs);
-    color: var(--text-muted-soft);
+    color: var(--ob-muted);
     margin: .25rem 0 .5rem;
 }
 
@@ -203,22 +204,23 @@ tbody.ob-hab-collapsed .ob-hab-chevron {
 }
 
 .ob-hab-person {
-    border: 1px solid var(--border-color, #d8d3ea);
+    border: 1px solid var(--ob-divider);
     border-radius: 999px;
     padding: .12rem .7rem;
     font-size: var(--font-size-xs);
     text-decoration: none;
-    color: var(--text-body, #333);
-    background: #fff;
+    color: var(--ob-text);
+    background: var(--ob-surface-solid);
     transition: background .12s, color .12s, border-color .12s;
 }
 
 .ob-hab-person:hover {
-    border-color: var(--brand, #5b3da8);
+    border-color: var(--ob-mod);
 }
 
 .ob-hab-person.active {
-    background: var(--brand, #5b3da8);
-    border-color: var(--brand, #5b3da8);
-    color: #fff;
+    background: var(--ob-mod);
+    border-color: var(--ob-mod);
+    color: var(--ob-on-color);
+}
 }

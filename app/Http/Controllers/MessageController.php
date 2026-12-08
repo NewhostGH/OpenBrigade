@@ -23,6 +23,14 @@ class MessageController extends Controller
         private readonly MessageBoardService $board,
     ) {}
 
+    /** Communication ▸ Actualités: the board, news first (one menu item = one page). */
+    public function news(Request $request): View
+    {
+        $request->query->set('category', $request->query('category', 'amicale'));
+
+        return $this->index($request);
+    }
+
     public function index(Request $request): View
     {
         $user = $request->user();

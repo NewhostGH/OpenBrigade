@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="transition" data-theme-pref="{{ $themePref ?? 'auto' }}">
 
 <head>
+    @include('layout._theme')
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
@@ -39,7 +40,7 @@
         @endif
     </x-ob-card>
 
-    <div class="text-center mt-3" style="font-size:var(--font-size-xs); color:var(--text-muted-soft);">
+    <div class="text-center mt-3" style="font-size:var(--font-size-xs); color:var(--ob-muted);">
         {{ config('app.name') }}
     </div>
 

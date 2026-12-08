@@ -22,19 +22,20 @@ class SmsHistoryService implements ServiceInterface
     ) {}
 
     /**
-     * Paginated SMS history for the given (inclusive) date range, optionally
-     * narrowed to a section. Ordered most-recent first.
+     * Paginated SMS history, optionally narrowed to a section and an
+     * (inclusive) date range. $refine (the list search) adds criteria and the
+     * order; without it, most recent first.
      *
      * @return LengthAwarePaginator<int,object>
      */
-    public function history(?int $sectionId, string $from, string $to, int $perPage = 50): LengthAwarePaginator
+    public function history(?int $sectionId, ?string $from, ?string $to, int $perPage = 50, ?callable $refine = null): LengthAwarePaginator
     {
         $query = DB::table('smslog as s')
             ->join('pompier as p', 'p.P_ID', '=', 's.P_ID')
             ->leftJoin('section as se', 'se.S_ID', '=', 'p.P_SECTION')
             ->leftJoin('section as sm', 'sm.S_ID', '=', 's.S_ID')
-            ->whereDate('s.S_DATE', '>=', $from)
-            ->whereDate('s.S_DATE', '<=', $to)
+            ->when($from !== null, fn ($q) => $q->whereDate('s.S_DATE', '>=', $from))
+            ->when($to !== null, fn ($q) => $q->whereDate('s.S_DATE', '<=', $to))
             ->select(
                 's.P_ID',
                 'p.P_NOM',
@@ -45,10 +46,10 @@ class SmsHistoryService implements ServiceInterface
                 'se.S_CODE as recipient_section',
                 'sm.S_CODE as account_code',
                 's.S_PROVIDER',
-            )
-            ->orderByDesc('s.S_DATE');
+            );
 
         $this->scope->apply($query, 'p.P_SECTION', $sectionId);
+        $refine !== null ? $refine($query) : $query->orderByDesc('s.S_DATE');
 
         return $query->paginate($perPage)->withQueryString();
     }

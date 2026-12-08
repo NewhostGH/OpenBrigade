@@ -1,122 +1,175 @@
 /*
- * ob-motion.css: Shared motion system.
+ * Motion (UI migration plan §2): every animation answers "where did this
+ * come from, where did it go". Nothing moves on load or on its own, except
+ * live state. Durations and easings come from the --motion-* tokens;
+ * prefers-reduced-motion turns it all off (bottom of this file).
  *
- * Durations and easings come from the --motion-* tokens (variables.css).
- * Keep motion short (150-250ms) and subtle; prefers-reduced-motion turns it
- * all off (bottom of this file).
- *
- * Enter animations use the `translate` property, not `transform`, so they
- * compose with the inline transform Popper sets on dropdowns.
+ * Enter animations use `translate`, not `transform`, so they compose with
+ * the inline transform Popper sets on dropdowns.
  */
-
-/* ── Bootstrap components: same timings as ours ─────────────────────────── */
-
-.fade {
-    transition: opacity var(--motion-duration-base) var(--motion-ease-standard);
-}
-
-.collapsing {
-    transition: height var(--motion-duration-base) var(--motion-ease-standard);
-}
-
-.modal.fade .modal-dialog {
-    transform:  translate(0, calc(var(--motion-distance) * -3));
-    transition: transform var(--motion-duration-slow) var(--motion-ease-out);
-}
-
-.modal.show .modal-dialog {
-    transform: none;
-}
-
-.dropdown-menu.show {
-    animation: ob-enter-down var(--motion-duration-base) var(--motion-ease-out);
-}
-
-.dropdown-item,
-.nav-link,
-.list-group-item-action,
-.page-link {
-    transition: color var(--transition-fast), background-color var(--transition-fast);
-}
-
-/* ── Feedback on our own components ─────────────────────────────────────── */
-
-.ob-flash {
-    animation: ob-enter-down var(--motion-duration-base) var(--motion-ease-out);
-}
-
-/* Light fade on page load, opacity only so fixed/sticky children are unaffected. */
-.ob-space-left {
-    animation: ob-fade-in var(--motion-duration-slow) var(--motion-ease-out);
-}
-
-/* Busy submit button (resources/js/ob-form-busy.js). */
-.btn.ob-is-busy {
-    cursor: progress;
-}
-
-.btn.ob-is-busy::after {
-    content:        "";
-    display:        inline-block;
-    width:          0.8em;
-    height:         0.8em;
-    margin-left:    0.4em;
-    vertical-align: -0.1em;
-    border:         2px solid currentColor;
-    border-right-color: transparent;
-    border-radius:  50%;
-    animation:      ob-spin 0.6s linear infinite;
-}
-
-/* Skeleton placeholder for content loaded asynchronously:
-   <span class="ob-skeleton" style="width:8rem"></span> */
-.ob-skeleton {
-    display:          inline-block;
-    min-height:       1em;
-    border-radius:    var(--radius-sm);
-    background:       linear-gradient(90deg, var(--card-subheader-bg) 25%, var(--component-bg) 50%, var(--card-subheader-bg) 75%);
-    background-size:  200% 100%;
-    animation:        ob-shimmer 1.2s ease-in-out infinite;
-    color:            transparent;
-}
-
-/* ── Keyframes ──────────────────────────────────────────────────────────── */
-
-@keyframes ob-enter-down {
-    from {
-        opacity:   0;
-        translate: 0 calc(var(--motion-distance) * -1);
+@layer motion {
+    .fade {
+        transition: opacity var(--motion-duration-base) var(--motion-ease-standard);
     }
 
-    to {
-        opacity:   1;
-        translate: 0 0;
+    .collapsing {
+        transition: height var(--motion-duration-base) var(--motion-ease-standard);
     }
-}
 
-@keyframes ob-fade-in {
-    from { opacity: 0; }
-    to   { opacity: 1; }
-}
+    /* Modals open out of the button that triggered them (ob-motion.js sets the origin). */
+    .modal.fade .modal-dialog {
+        opacity: 0;
+        transform: translate(var(--ob-from-x, 0), var(--ob-from-y, 40px)) scale(0.25);
+        transition: transform 320ms cubic-bezier(0.2, 0.9, 0.25, 1), opacity var(--motion-duration-base);
+    }
 
-@keyframes ob-spin {
-    to { transform: rotate(360deg); }
-}
+    .modal.show .modal-dialog {
+        opacity: 1;
+        transform: none;
+    }
 
-@keyframes ob-shimmer {
-    from { background-position: 100% 0; }
-    to   { background-position: -100% 0; }
-}
+    /* Menus grow out of the control that opened them. */
+    .dropdown-menu.show {
+        transform-origin: top left;
+        animation: ob-grow 160ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+    }
 
-/* ── Reduced motion ─────────────────────────────────────────────────────── */
+    .dropdown-menu-end.show {
+        transform-origin: top right;
+    }
 
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        animation-duration:        1ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration:       1ms !important;
-        scroll-behavior:           auto !important;
+    .dropdown-item,
+    .nav-link,
+    .list-group-item-action,
+    .page-link {
+        transition: color var(--motion-duration-fast), background-color var(--motion-duration-fast);
+    }
+
+    /* Tab panes slide in from the side of the tab you came from. */
+    .tab-pane.ob-in-right {
+        animation: ob-from-right 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .tab-pane.ob-in-left {
+        animation: ob-from-left 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    /* Pressing a control pushes it in. */
+    .btn {
+        transition: filter var(--motion-duration-fast), transform 80ms, box-shadow 120ms;
+    }
+
+    .btn:active {
+        transform: translateY(1px);
+    }
+
+    /* Clickable cards rise slightly to say "this opens". */
+    a.card {
+        transition: transform var(--motion-duration-base), box-shadow var(--motion-duration-base);
+    }
+
+    a.card:hover {
+        transform: translateY(-2px);
+    }
+
+    /* Messages drop in under the navbar, where the state they confirm lives. */
+    .ob-flash,
+    .toast.showing,
+    .toast.show {
+        animation: ob-drop 220ms ease-out both;
+    }
+
+    /* Busy submit button (ob-form-busy.js). */
+    .btn.ob-is-busy {
+        cursor: progress;
+    }
+
+    .btn.ob-is-busy::after {
+        content: "";
+        display: inline-block;
+        width: 0.8em;
+        height: 0.8em;
+        margin-left: 0.4em;
+        border: 2px solid currentcolor;
+        border-right-color: transparent;
+        border-radius: 50%;
+        vertical-align: -0.1em;
+        animation: ob-spin 0.6s linear infinite;
+    }
+
+    /* Placeholder for content loaded asynchronously: <span class="ob-skeleton" style="width:8rem"></span> */
+    .ob-skeleton {
+        display: inline-block;
+        min-height: 1em;
+        border-radius: var(--ob-radius-sm);
+        background: linear-gradient(90deg, var(--ob-inset-bg) 25%, var(--ob-surface-solid) 50%, var(--ob-inset-bg) 75%);
+        background-size: 200% 100%;
+        color: transparent;
+        animation: ob-shimmer 1.2s ease-in-out infinite;
+    }
+
+    @keyframes ob-grow {
+        from {
+            opacity: 0;
+            scale: 0.92;
+        }
+    }
+
+    @keyframes ob-drop {
+        from {
+            opacity: 0;
+            translate: 0 -12px;
+        }
+    }
+
+    @keyframes ob-from-right {
+        from {
+            opacity: 0;
+            translate: 28px 0;
+        }
+    }
+
+    @keyframes ob-from-left {
+        from {
+            opacity: 0;
+            translate: -28px 0;
+        }
+    }
+
+    @keyframes ob-enter-down {
+        from {
+            opacity: 0;
+            translate: 0 calc(var(--motion-distance) * -1);
+        }
+    }
+
+    @keyframes ob-spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @keyframes ob-shimmer {
+        from {
+            background-position: 100% 0;
+        }
+
+        to {
+            background-position: -100% 0;
+        }
+    }
+
+    /* Reduced motion: an important declaration in a layer beats every normal one. */
+    @media (prefers-reduced-motion: reduce) {
+        /* stylelint-disable declaration-no-important */
+        *,
+        *::before,
+        *::after {
+            scroll-behavior: auto !important;
+            transition-duration: 1ms !important;
+            animation-duration: 1ms !important;
+            animation-iteration-count: 1 !important;
+        }
+        /* stylelint-enable declaration-no-important */
     }
 }

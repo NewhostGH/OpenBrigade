@@ -1,0 +1,402 @@
+// Shell workflows (UI migration plan §2/§4, phase 2): theme and rail saved on
+// the server, menu search, one highlighted entry, groups fading with the role.
+import { test, expect, type Browser } from '@playwright/test';
+import { personas, stateFile } from '../support/personas';
+
+const as = async (browser: Browser, login: string) => {
+    const context = await browser.newContext({ storageState: stateFile(login) });
+    return { context, page: await context.newPage() };
+};
+
+test.describe.configure({ mode: 'serial' });
+
+/** Below lg the sidebar is a drawer: open it first. */
+async function openMenu(page: import('@playwright/test').Page) {
+    const toggler = page.locator('button[data-bs-toggle="offcanvas"][data-bs-target="#obSidebar"]');
+    if (await toggler.isVisible()) {
+        await toggler.click();
+        await expect(page.locator('#obSidebar')).toBeVisible();
+    }
+}
+
+/** Below lg the user menu sits in the folded navbar panel. */
+async function openUserMenu(page: import('@playwright/test').Page) {
+    const more = page.locator('button[data-bs-target="#navbarMain"]');
+    if ((await more.isVisible()) && (await more.getAttribute('aria-expanded')) !== 'true') {
+        await more.click();
+        await expect(page.locator('#navbarMain')).toHaveClass(/show/);
+    }
+    // Open it only when closed: a click on an open menu would fold it.
+    const user = page.locator('.ob-user');
+    if ((await user.getAttribute('aria-expanded')) !== 'true') await user.click();
+}
+
+test('S1 theme: the choice is applied at once and kept after reload', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.membre);
+    await page.goto('/dashboard');
+    const pick = async (theme: string) => {
+        await openUserMenu(page);
+        await Promise.all([page.waitForResponse((r) => r.url().includes('/preferences/ui')), page.locator(`[data-theme-choice="${theme}"]`).click()]);
+    };
+    await pick('nuit');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'nuit');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme-pref', 'nuit');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'nuit');
+    await pick('transition');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'transition');
+    await pick('auto');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme-pref', 'auto');
+    await context.close();
+});
+
+test('S1b phone: the open account menu grows the panel, Déconnexion is on screen without scrolling', async ({ browser }, info) => {
+    test.skip(!info.project.name.endsWith('phone'), 'the folded panel is a phone and tablet state');
+    const { context, page } = await as(browser, personas.membre);
+    await page.goto('/dashboard');
+    await openUserMenu(page);
+    const logout = page.locator('.ob-user-menu button[type="submit"]');
+    await expect(logout).toBeInViewport();
+    const panel = page.locator('#navbarMain');
+    expect(await panel.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: info.outputPath('account-menu.png') });
+    await context.close();
+});
+
+test('S1c account menu: links only, no name block, the theme slider at the bottom', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.membre);
+    await page.goto('/dashboard');
+    await openUserMenu(page);
+    const menu = page.locator('.ob-user-menu');
+    await expect(menu.locator('.ob-user-head')).toHaveCount(0);
+    await expect(menu.locator('a[href*="/account/authentification"]')).toHaveCount(0);
+    await expect(menu.getByRole('link', { name: 'Mon profil' })).toBeVisible();
+    await expect(menu.getByRole('link', { name: 'Mes préférences' })).toBeVisible();
+    await expect(menu.locator('> li').last().locator('.ob-theme-slider')).toHaveCount(1);
+    await context.close();
+});
+
+test('S1d Mes préférences: one URL per tab, the old address opens Sécurité', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.membre);
+    await page.goto('/account/authentification');
+    await expect(page).toHaveURL(/\/preferences\?tab=security/);
+    await expect(page.locator('.nav-tabs').first().locator('.nav-link.active')).toContainText('Sécurité');
+    await page.locator('.nav-tabs').first().locator('.nav-link', { hasText: 'Apparence' }).click();
+    await expect(page).toHaveURL(/tab=appearance/);
+    await expect(page.locator('main .ob-theme-slider')).toHaveCount(1);
+    // The folded-menu switch applies at once and is saved; put it back after.
+    const rail = page.locator('[data-rail-switch]');
+    const before = await rail.isChecked();
+    await Promise.all([page.waitForResponse((r) => r.url().includes('/preferences/ui')), rail.click()]);
+    await expect(page.locator('html')).toHaveAttribute('data-rail', before ? '0' : '1');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-rail', before ? '0' : '1');
+    await Promise.all([page.waitForResponse((r) => r.url().includes('/preferences/ui')), page.locator('[data-rail-switch]').click()]);
+    await expect(page.locator('html')).toHaveAttribute('data-rail', before ? '1' : '0');
+    await context.close();
+});
+
+test('S2 rail: the menu folds to icons, groups fly out on hover, it stays folded (desktop)', async ({ browser }, info) => {
+    test.skip(!info.project.name.endsWith('desktop'), 'the rail is a desktop state');
+    const { context, page } = await as(browser, personas.membre);
+    await page.goto('/dashboard');
+    const toggle = page.locator('#railToggle');
+    const set = async () => Promise.all([page.waitForResponse((r) => r.url().includes('/preferences/ui')), toggle.click()]);
+    await set();
+    await expect(page.locator('html')).toHaveAttribute('data-rail', '1');
+    // Polled: on the live screen (headed) the fold is still moving when the attribute is set.
+    await expect.poll(async () => (await page.locator('#obSidebar').boundingBox())?.width ?? 999).toBeLessThan(100);
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-rail', '1');
+    // Hovering a group icon flies its items out beside the rail, level with the icon.
+    const group = page.locator('#obSidebar .ob-navgroup[data-group]').first();
+    await group.locator('.ob-side-group').hover();
+    const fly = group.locator(':scope > .collapse');
+    await expect(fly).toBeVisible();
+    await expect(fly.locator('.ob-side-flyhead')).toBeVisible();
+    const [rail, out] = [await page.locator('#obSidebar').boundingBox(), await fly.boundingBox()];
+    expect(out!.x).toBeGreaterThanOrEqual(rail!.x + rail!.width - 2);
+    // The pointer crosses the menu's padding to reach an entry: the panel stays open.
+    const from = (await group.locator('.ob-side-group').boundingBox())!;
+    const entry = fly.locator('a.nav-link').first();
+    const to = (await entry.boundingBox())!;
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.move(to.x + 20, to.y + to.height / 2, { steps: 12 });
+    await expect(fly).toBeVisible();
+    const href = await entry.getAttribute('href');
+    await entry.click();
+    await page.waitForURL(href!);
+    await page.mouse.move(rail!.x + rail!.width + 600, 600);
+    await expect(fly).toBeHidden();
+    await set();
+    await expect(page.locator('html')).toHaveAttribute('data-rail', '0');
+    await context.close();
+});
+
+test('S3 menu search: only matching entries stay, Escape brings the menu back', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.admin);
+    await page.goto('/dashboard');
+    await openMenu(page);
+    const visible = () => page.locator('#obSidebar .ob-side-item:visible');
+    const before = await visible().count();
+    await page.fill('#sidebarSearch', 'trombino');
+    await expect(visible()).toHaveCount(1);
+    await expect(visible().first()).toContainText('Trombinoscope');
+    await page.fill('#sidebarSearch', 'zzzz');
+    await expect(page.locator('#obSidebar .ob-side-empty')).toBeVisible();
+    await page.locator('#sidebarSearch').press('Escape');
+    await expect(visible()).toHaveCount(before);
+    await context.close();
+});
+
+test('S4 one highlighted entry: related pages light up one menu item', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.chefCentre);
+    for (const [url, key] of [['/duty/roster', 'duty.board'], ['/duty/today', 'duty.today'], ['/personnel', 'personnel.list']] as const) {
+        await page.goto(url);
+        await expect(page.locator('#obSidebar [data-nav-key].active')).toHaveCount(1);
+        await expect(page.locator('#obSidebar [data-nav-key].active')).toHaveAttribute('data-nav-key', key);
+    }
+    await context.close();
+});
+
+test('S5 role switch: the groups the role never uses fade, then come back', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.formateur);
+    await page.goto('/dashboard');
+    await expect(page.locator('#obSidebar .ob-navgroup.ob-dim')).toHaveCount(0);
+    const trainer = await page.locator('a.ob-pick[data-ctx="role"]', { hasText: 'Formateur' }).first().getAttribute('href');
+    expect(trainer).toBeTruthy();
+    await page.goto(trainer!);
+    await page.goto('/dashboard');
+    expect(await page.locator('#obSidebar .ob-navgroup.ob-dim').count()).toBeGreaterThan(0);
+    await page.goto('/context/role?r=all');
+    await page.goto('/dashboard');
+    await expect(page.locator('#obSidebar .ob-navgroup.ob-dim')).toHaveCount(0);
+    await context.close();
+});
+
+test('S6 windows: open from the menu, reduce to the dock, restore, keep after reload, at most four', async ({ browser }, info) => {
+    test.skip(!info.project.name.endsWith('desktop'), 'windows are a desktop feature');
+    const { context, page } = await as(browser, personas.admin);
+    await page.goto('/dashboard');
+    await page.evaluate(() => sessionStorage.removeItem('ob-wins-v1'));
+    await page.reload();
+    const openFromMenu = async (key: string) => {
+        const item = page.locator('#obSidebar .ob-side-item', { has: page.locator(`a[data-nav-key="${key}"]`) });
+        const group = item.locator('xpath=ancestor::div[contains(@class,"ob-navgroup")]').locator('[data-bs-toggle="collapse"]');
+        if (!(await item.isVisible())) await group.click();
+        await item.hover();
+        await item.locator('.ob-side-open').click();
+    };
+    await openFromMenu('personnel.list');
+    const win = page.locator('.ob-win').first();
+    await expect(win).toBeVisible();
+    const frame = page.frameLocator('.ob-win iframe').first();
+    await expect(frame.locator('html.ob-embed')).toHaveCount(1);
+    await expect(frame.locator('.ob-navbar')).toHaveCount(0);
+    await expect(page).toHaveURL(/\/dashboard/); // you stay where you are
+
+    // A link followed inside the window stays in the window.
+    await frame.locator('a[href*="/personnel/"]').first().click();
+    await expect.poll(async () => page.locator('.ob-win iframe').first().evaluate((f) => (f as HTMLIFrameElement).contentWindow?.location.search ?? '')).toContain('embed=1');
+
+    await win.locator('[data-win-min]').click();
+    await expect(win).toBeHidden();
+    await expect(page.locator('#winDock .ob-dock-win')).toHaveCount(1);
+    await page.keyboard.press('Alt+1');
+    await expect(win).toBeVisible();
+
+    await page.reload();
+    await expect(page.locator('.ob-win')).toHaveCount(1);
+
+    for (const key of ['logistics.vehicles', 'docs.library', 'personnel.photos']) await openFromMenu(key);
+    await expect(page.locator('.ob-win')).toHaveCount(4);
+    await openFromMenu('planning.calendar');
+    await expect(page.locator('.ob-win')).toHaveCount(4);
+    await expect(page.locator('#obToasts .toast')).toBeVisible();
+
+    while ((await page.locator('.ob-win').count()) > 0) {
+        const before = await page.locator('.ob-win').count();
+        await page.locator('.ob-win:visible [data-win-close]').last().click();
+        await expect(page.locator('.ob-win')).toHaveCount(before - 1);
+    }
+    await expect(page.locator('.ob-win')).toHaveCount(0);
+    await context.close();
+});
+
+test('S7 framing: pages say only OpenBrigade may frame them', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.membre);
+    const response = await page.goto('/dashboard');
+    const csp = response?.headers()['content-security-policy'] ?? '';
+    expect(csp).toContain("frame-ancestors 'self'");
+    expect(response?.headers()['x-frame-options']).toBe('SAMEORIGIN');
+    await context.close();
+});
+
+test('S8 gallery: every component and object renders without errors or overflow', async ({ browser }, info) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const response = await page.goto('/dev/gallery');
+    expect(response?.status()).toBe(200);
+    for (const sel of ['.ob-sheet, .ob-commandbar-wrap', '.ob-stamp', '.ob-flap', '.ob-gauge', '.ob-wallcal', '.ob-board', '.ob-cork', '.ob-logbook', '.ob-folder', '.ob-dossier-cover']) {
+        await expect(page.locator(sel).first()).toBeVisible();
+    }
+    await page.getByRole('button', { name: 'Changer les chiffres' }).click();
+    await expect(page.locator('#galleryFlap')).toHaveAttribute('data-value', '1301');
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: `storage/e2e/gallery-${info.project.name}.png`, fullPage: true });
+    expect(errors).toEqual([]);
+    await context.close();
+});
+
+test('S9 list search: criteria cards, saved search marker, delete', async ({ browser }, info) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('/dev/gallery');
+    const ls = page.locator('[data-ob-ls="gallery"]');
+    await ls.getByRole('button', { name: 'Ajouter un critère' }).click();
+    await ls.getByRole('button', { name: 'Ajouter un critère' }).click();
+    await ls.locator('[data-ob-ls-card]').nth(1).getByLabel('Champ').selectOption('state');
+    await ls.screenshot({ path: `storage/e2e/list-search-${info.project.name}.png` });
+    await ls.locator('[data-ob-ls-card]').nth(1).getByRole('button', { name: 'Retirer ce critère' }).click();
+    const card = ls.locator('[data-ob-ls-card]').first();
+    await card.getByLabel('Champ').selectOption('since');
+    await expect(card.locator('input[type="date"]')).toBeVisible();
+    await card.getByLabel('Condition').selectOption('after');
+    await card.getByLabel('Valeur').fill('2026-01-01');
+    await ls.getByRole('button', { name: 'Rechercher' }).click();
+    await expect(page).toHaveURL(/c%5B0%5D%5Bf%5D=since/);
+    await expect(ls.locator('[data-ob-ls-card]')).toHaveCount(1);
+    await expect(ls.getByRole('link', { name: 'Exporter en XLS (Excel)', includeHidden: true }).first())
+        .toHaveAttribute('href', /export=xls&(cs=1&)?c%5B0%5D.*%5Bf%5D=since/);
+
+    const name = `e2e-S9-${Date.now()}`;
+    await ls.getByRole('button', { name: /Recherches enregistrées/ }).click();
+    const panel = ls.getByRole('complementary', { name: 'Recherches enregistrées' });
+    await expect(panel).toBeVisible();
+    await panel.getByRole('button', { name: 'Enregistrer la recherche actuelle' }).click();
+    await panel.getByLabel('Nom').fill(name);
+    await panel.getByRole('button', { name: 'Enregistrer', exact: true }).click();
+
+    await page.goto('/dev/gallery');
+    await ls.getByRole('button', { name: /Recherches enregistrées/ }).click();
+    await panel.getByRole('button', { name: `Ouvrir la liste avec « ${name} »` }).click();
+    await ls.getByRole('button', { name: /Recherches enregistrées/ }).click();
+    await expect(panel.getByRole('button', { name: `Ouvrir la liste avec « ${name} »` })).toHaveAttribute('aria-pressed', 'true');
+    await ls.screenshot({ path: `storage/e2e/list-search-panel-${info.project.name}.png` });
+    await panel.getByRole('link', { name }).click();
+    await expect(page).toHaveURL(/c%5B0%5D%5Bo%5D=after/);
+    await expect(panel).toBeHidden();
+
+    await ls.getByRole('button', { name: /Recherches enregistrées/ }).click();
+    await panel.getByRole('button', { name: `Supprimer « ${name} »` }).click();
+    await ls.getByRole('button', { name: /Recherches enregistrées/ }).click();
+    await expect(panel.getByRole('link', { name })).toHaveCount(0);
+    expect(errors).toEqual([]);
+    await context.close();
+});
+
+test('S9b Véhicules on the list search: a criterion narrows the list, exports follow it', async ({ browser }, info) => {
+    const { context, page } = await as(browser, personas.logisticien);
+    await page.goto('/vehicles');
+    const ls = page.locator('[data-ob-ls="vehicle"]');
+    const colBtn = ls.getByRole('button', { name: /^Colonnes \d/ });
+    await colBtn.click();
+    await expect(colBtn).toHaveAttribute('aria-expanded', 'true');
+    await expect(ls.locator('.ob-ls-cols-panel')).toBeVisible();
+    await page.screenshot({ path: `storage/e2e/list-search-columns-${info.project.name}.png` });
+    await page.keyboard.press('Escape');
+    await expect(ls.locator('.ob-ls-cols-panel')).toBeHidden();
+    await ls.getByRole('button', { name: 'Ajouter un critère' }).click();
+    const card = ls.locator('[data-ob-ls-card]').first();
+    await card.getByLabel('Champ').selectOption('indicatif');
+    await card.getByLabel('Condition').selectOption('contains');
+    await card.getByLabel('Valeur').fill('zz-aucun-vehicule');
+    await ls.getByRole('button', { name: 'Rechercher' }).click();
+    await expect(page).toHaveURL(/c%5B0%5D%5Bf%5D=indicatif/);
+    await expect(page.locator('#vehiculeTable tbody a[href*="/vehicles/"]')).toHaveCount(0);
+    await expect(ls.getByRole('link', { name: 'Exporter en CSV', includeHidden: true }).first())
+        .toHaveAttribute('href', /vehicles\/export\/csv\?(cs=1&)?c%5B0%5D/);
+    // D4.1: the PDF tab prints the same search with the server PDF engine.
+    const pdfLink = ls.getByRole('link', { name: 'Exporter en PDF', includeHidden: true }).first();
+    await expect(pdfLink).toHaveAttribute('href', /vehicles\/export\/pdf\?(cs=1&)?c%5B0%5D/);
+    const pdf = await page.request.get((await pdfLink.getAttribute('href'))!);
+    expect(pdf.headers()['content-type']).toContain('application/pdf');
+    expect((await pdf.body()).subarray(0, 5).toString()).toBe('%PDF-');
+    // Narrow page: the tabs fold into one « Exporter » dropdown (D4.1 follow-up).
+    const menu = ls.locator('.ob-ls-out-menu');
+    if (info.project.metadata.size === 'desktop') {
+        await expect(menu).toBeHidden();
+    } else if (info.project.metadata.size === 'phone') {
+        await expect(ls.locator('.ob-ls-out')).toBeHidden();
+        await menu.locator('summary').click();
+        await expect(menu.getByRole('link', { name: /PDF/ })).toBeVisible();
+    }
+    await context.close();
+});
+
+// D2.4: every list on the list search shows its slip and « Colonnes » panel;
+// a search keeps the page params (the dues period…) in the URL.
+const searchLists: [string, string, string, string?][] = [
+    ['/equipment', 'equipment', personas.logisticien],
+    ['/consumables', 'consumable', personas.logisticien],
+    ['/personnel', 'personnel', personas.chefCentre],
+    ['/qualifications', 'qualification', personas.chefCentre],
+    ['/events', 'event', personas.chefCentre],
+    ['/replacements', 'replacement', personas.chefCentre],
+    ['/unavailability', 'unavailability', personas.salarie],
+    ['/companies', 'company', personas.superadmin],
+    ['/documents', 'document', personas.superadmin],
+    ['/documents/types', 'document_type', personas.superadmin],
+    ['/dues?year=2026', 'dues', personas.superadmin, 'year=2026'],
+    ['/duty/monthly', 'on_call', personas.chefCentre],
+    ['/communication/sms-history', 'sms_history', personas.superadmin],
+    ['/admin/monitoring', 'monitoring_log', personas.superadmin],
+];
+
+test('S9c the lists on the list search: slip, columns panel, toggles kept by a search', async ({ browser }) => {
+    for (const [url, key, login, kept] of searchLists) {
+        const { context, page } = await as(browser, login);
+        const errors: string[] = [];
+        page.on('pageerror', (e) => errors.push(`${url}: ${e.message}`));
+        await page.goto(url);
+        const ls = page.locator(`[data-ob-ls="${key}"]`);
+        await expect(ls, url).toBeVisible();
+        // The library draws its documents as sheets in drawers: no « Colonnes » tab there.
+        if (key !== 'document') {
+            await ls.getByRole('button', { name: /^Colonnes \d/ }).click();
+            await expect(ls.locator('.ob-ls-cols-panel'), url).toBeVisible();
+            await page.keyboard.press('Escape');
+            await expect(ls.locator('.ob-ls-cols-panel'), url).toBeHidden();
+        }
+        await ls.getByRole('button', { name: 'Ajouter un critère' }).click();
+        const card = ls.locator('[data-ob-ls-card]').first();
+        const field = card.getByLabel('Champ');
+        await field.selectOption({ index: 0 });
+        await card.getByLabel('Condition').selectOption({ index: 0 });
+        const value = card.getByLabel('Valeur');
+        if (await value.evaluate((el) => el.tagName === 'SELECT')) {
+            await value.selectOption({ index: 0 });
+        } else {
+            const type = await value.getAttribute('type');
+            await value.fill(type === 'date' ? '2026-01-01' : type === 'number' ? '1' : 'zz');
+        }
+        await ls.getByRole('button', { name: 'Rechercher' }).click();
+        await expect(page, url).toHaveURL(/c%5B0%5D%5Bf%5D=/);
+        if (kept) {
+            await expect(page, url).toHaveURL(new RegExp(kept));
+        }
+        // D4.1: lists with a PDF export serve a real PDF for the searched list.
+        const pdfLink = ls.getByRole('link', { name: 'Exporter en PDF', includeHidden: true }).first();
+        if (await pdfLink.count()) {
+            const pdf = await page.request.get((await pdfLink.getAttribute('href'))!);
+            expect(pdf.status(), url).toBe(200);
+            expect((await pdf.body()).subarray(0, 5).toString(), url).toBe('%PDF-');
+        }
+        await context.close();
+        expect(errors).toEqual([]);
+    }
+});

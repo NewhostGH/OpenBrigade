@@ -1,0 +1,126 @@
+/*
+ * Page bar (x-ob-pagebar, UI migration plan §2): the breadcrumb as a raised
+ * pill strip names the page; the page commands share its row. Segmented tabs
+ * (.ob-segmented, Bootstrap .nav-tabs, .ob-subnav): one inset track, the
+ * chosen tab raised. The tab strip scrolls sideways when narrow.
+ */
+@layer components {
+    .ob-pagebar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0.75rem 0.75rem 0.25rem;
+    }
+
+    .ob-pagebar-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin-left: auto;
+    }
+
+    .ob-pagebar-actions:not(:has(*)) {
+        display: none;
+    }
+
+    .ob-breadcrumb {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem;
+        max-width: 100%;
+        min-width: 0;
+        padding: 0.3rem 0.85rem;
+        border: 1px solid var(--ob-control-border);
+        border-radius: 50rem;
+        background: var(--ob-control-bg);
+        box-shadow: inset 0 1px 0 var(--ob-highlight), 0 1px 1px var(--ob-drop);
+        color: var(--ob-control-text);
+        font-size: var(--font-size-sm);
+        text-shadow: var(--ob-control-text-shadow);
+    }
+
+    .ob-breadcrumb-item a {
+        color: var(--ob-control-text);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .ob-breadcrumb-item a:hover {
+        text-decoration: underline;
+    }
+
+    .ob-breadcrumb-sep {
+        font-size: 0.6rem;
+        opacity: 0.45;
+    }
+
+    .ob-breadcrumb-current {
+        max-width: 22rem;
+        overflow: hidden;
+        color: var(--ob-muted);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Segmented tabs */
+    .ob-segmented,
+    .nav-tabs,
+    .ob-subnav {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 2px;
+        padding: 3px;
+        overflow-x: auto;
+        border: 1px solid var(--ob-inset-border);
+        max-width: 100%;
+        border-radius: var(--ob-radius-sm);
+        background: var(--ob-inset-bg);
+        box-shadow: var(--ob-inset-shadow);
+        scrollbar-width: none;
+    }
+
+    .ob-segmented .nav-link,
+    .nav-tabs .nav-link,
+    .ob-subnav-tab {
+        flex: 1 0 auto;
+        margin: 0;
+        padding: 0.4rem 0.9rem;
+        border: 0;
+        border-radius: calc(var(--ob-radius-sm) - 3px);
+        background: none;
+        color: var(--ob-muted);
+        font-weight: 600;
+        text-align: center;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .ob-segmented .nav-link:hover,
+    .nav-tabs .nav-link:hover,
+    .ob-subnav-tab:hover {
+        background: var(--ob-hover);
+        color: var(--ob-text);
+    }
+
+    .ob-segmented .nav-link.active,
+    .nav-tabs .nav-link.active,
+    .ob-subnav-tab.active {
+        background: var(--ob-seg-active-bg);
+        color: var(--ob-seg-active-text);
+        box-shadow: inset 0 1px 0 var(--ob-highlight), 0 1px 2px var(--ob-drop), 0 0 0 1px var(--ob-control-border);
+        text-shadow: var(--ob-control-text-shadow);
+    }
+
+    .ob-subnav {
+        margin: 0 0.75rem;
+    }
+
+    @media print {
+        .ob-pagebar {
+            display: none;
+        }
+    }
+}

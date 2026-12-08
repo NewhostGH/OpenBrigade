@@ -4,58 +4,26 @@
 
 @section('content')
 
-<x-ob-breadcrumb :items="[
-    ['label' => __('equipment.breadcrumb')],
-]"/>
-
-<x-ob-toolbar
-    title="{{ __('equipment.title') }}"
-    :total="$items->total()"
-    filter-action="{{ route('equipment.index') }}"
-    filter-id="filterForm"
-    filter-cols="2fr 1fr"
-    :columns="$columns"
-    table-id="materielTable"
-    :export-xls-url="route('equipment.export.xls', request()->query())"
-    :export-csv-url="route('equipment.export.csv', request()->query())">
-
-    @feature('materiel')
-    @if(auth()->user()->hasPermission(70))
-        <a href="{{ route('equipment.create') }}" class="btn btn-sm btn-primary">
-            <i class="fas fa-plus me-1"></i> {{ __('equipment.new_equipment') }}
-        </a>
-    @endif
-    @endfeature
-
-
-    <x-slot:filters>
-        <input type="text" name="q" value="{{ $search }}"
-               class="form-control form-control-sm"
-               placeholder="{{ __('equipment.search_placeholder') }}"
-               data-ob-search="filterForm">
-        @feature('multi_site')
-        <select name="section" class="form-select form-select-sm">
-            <option value="" @selected($filtSect === null)>{{ __('equipment.all_sections') }}</option>
-            @foreach($sections as $s)
-                <option value="{{ $s->S_ID }}" @selected($filtSect === $s->S_ID)>
-                    {{ $s->S_CODE }} - {{ $s->S_DESCRIPTION }}
-                </option>
-            @endforeach
-        </select>
+    <x-ob-breadcrumb :items="[
+            ['label' => __('equipment.breadcrumb')],
+        ]">
+        @feature('materiel')
+        @if(auth()->user()->hasPermission(70))
+            <a href="{{ route('equipment.create') }}" class="btn btn-sm btn-primary">
+                <i class="fas fa-plus me-1" aria-hidden="true"></i> {{ __('equipment.new_equipment') }}
+            </a>
+        @endif
         @endfeature
-    </x-slot:filters>
-</x-ob-toolbar>
+    </x-ob-breadcrumb>
 
-<x-ob-commandbar table-id="materielTable" :total="$items->total()" :total-label="__('equipment.item_label')">
-    <x-ob-table
-        :columns="$columns"
-        :items="$items"
-        storage-key="materielColsV2"
-        :show-select="false"
-        table-id="materielTable"
-        row-url-pattern="/equipment/{MA_ID}"
-    />
-    <x-slot:pagination>{{ $items->links() }}</x-slot:pagination>
-</x-ob-commandbar>
+    <x-ob-list-search :list="$searchList" :action="route('equipment.index')"
+        :export-xls-url="route('equipment.export.xls')" :export-csv-url="route('equipment.export.csv')" :export-pdf-url="route('equipment.export.pdf')">
+        <x-ob-commandbar table-id="materielTable" :per-page="$perPage" :total="$items->total()" :total-label="__('equipment.item_label')">
+            <x-ob-table :columns="$columns" :items="$items" storage-key="materielColsV3" :current-order="request('sort')"
+                :show-select="true" select-id-field="MA_ID" table-id="materielTable" row-url-pattern="/equipment/{MA_ID}" />
+            <x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'materielTable'])</x-slot:actions>
+            <x-slot:pagination>{{ $items->links() }}</x-slot:pagination>
+        </x-ob-commandbar>
+    </x-ob-list-search>
 
 @endsection

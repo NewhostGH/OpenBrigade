@@ -6,7 +6,9 @@
 
 <x-ob-breadcrumb :items="[
     ['label' => __('timesheet.breadcrumb')],
-]"/>
+]">
+    @if ($canSeeOthers && $hasOwn)<x-ob-team-switch :team="$team" />@endif
+</x-ob-breadcrumb>
 
 <div class="ob-toolbar mx-3 mt-3">
     <div class="ob-toolbar-title">
@@ -38,12 +40,12 @@
         {{-- Week navigation --}}
         <div class="d-flex align-items-center gap-2 ms-auto">
             <a href="{{ route('timesheet.index', ['person' => $personId, 'week' => $prevWeek]) }}"
-               class="btn btn-sm btn-outline-secondary"><i class="fas fa-chevron-left"></i></a>
+               class="btn btn-sm btn-outline-secondary" title="{{ __('common.previous') }}" aria-label="{{ __('common.previous') }}"><i class="fas fa-chevron-left"></i></a>
             <span class="fw-semibold" style="font-size:var(--font-size-sm); min-width:180px; text-align:center">
                 {{ ucfirst($first->locale('fr')->isoFormat('D MMM')) }} - {{ ucfirst($end->locale('fr')->isoFormat('D MMM YYYY')) }}
             </span>
             <a href="{{ route('timesheet.index', ['person' => $personId, 'week' => $nextWeek]) }}"
-               class="btn btn-sm btn-outline-secondary"><i class="fas fa-chevron-right"></i></a>
+               class="btn btn-sm btn-outline-secondary" title="{{ __('common.next') }}" aria-label="{{ __('common.next') }}"><i class="fas fa-chevron-right"></i></a>
             @if($week !== 0)
                 <a href="{{ route('timesheet.index', ['person' => $personId]) }}"
                    class="btn btn-sm btn-outline-primary">{{ __('timesheet.this_week') }}</a>

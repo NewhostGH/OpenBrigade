@@ -194,6 +194,49 @@ class ReportBuilderService
             : $this->format($row[$c['key']] ?? null, $c['type'])], $columns);
     }
 
+    /**
+     * The filing cabinet: one drawer per theme with its available subjects
+     * and the reports the user may open, by subject.
+     *
+     * @return array<string, array{subjects: list<string>, reports: array<string, list<stdClass>>, count: int}>
+     */
+    public function drawers(User $user): array
+    {
+        $subjects = $this->subjects();
+        $saved = $this->saved($user)->groupBy('subject');
+        $placed = array_merge(...array_values(ReportCatalogue::DRAWERS));
+        $themes = ReportCatalogue::DRAWERS;
+        // A subject added to the catalogue without a drawer still shows, in the last one.
+        $themes[array_key_last($themes)] = [...$themes[array_key_last($themes)], ...array_diff(array_keys($subjects), $placed)];
+
+        $drawers = [];
+        foreach ($themes as $theme => $keys) {
+            $keys = array_values(array_filter($keys, fn (string $k) => isset($subjects[$k])));
+            if ($keys === []) {
+                continue;
+            }
+            $reports = [];
+            foreach ($keys as $k) {
+                $reports[$k] = ($saved[$k] ?? collect())->values()->all();
+            }
+            $drawers[$theme] = ['subjects' => $keys, 'reports' => $reports, 'count' => array_sum(array_map('count', $reports))];
+        }
+
+        return $drawers;
+    }
+
+    /** The drawer a subject is filed in. */
+    public function drawerOf(string $subject): string
+    {
+        foreach (ReportCatalogue::DRAWERS as $theme => $keys) {
+            if (in_array($subject, $keys, true)) {
+                return $theme;
+            }
+        }
+
+        return (string) array_key_last(ReportCatalogue::DRAWERS);
+    }
+
     // ── Saved reports ────────────────────────────────────────────────────────
 
     /** Own reports and the shared ones. @return \Illuminate\Support\Collection<int, stdClass> */

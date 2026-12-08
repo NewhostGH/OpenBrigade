@@ -1,9 +1,8 @@
 {{--
     ob-table: Universal data table (no outer card, no form, no controls bar).
 
-    The outer card + form is provided by <x-ob-commandbar>.
-    Column-toggle, export, and card-toggle controls live in <x-ob-toolbar>
-    and are wired via data-for-table="tableId" by ob-table.js.
+    The outer card + form is provided by <x-ob-commandbar>; criteria, columns
+    and exports by <x-ob-list-search> (UI plan D2).
 
     Props
     ─────
@@ -89,8 +88,8 @@
         <thead>
             <tr>
                 @if ($showSelect)
-                <th style="width:28px;">
-                    <input type="checkbox" data-check-all title="{{ __('components.select_all_title') }}">
+                <th class="ob-select-col" style="width:28px;">
+                    <input type="checkbox" data-check-all title="{{ __('components.select_all_title') }}" aria-label="{{ __('components.select_all_title') }}">
                 </th>
                 @endif
 
@@ -139,11 +138,14 @@
             <tr @if ($rowUrl) data-href="{{ $rowUrl }}" @endif>
 
                 @if ($showSelect)
-                <td onclick="event.stopPropagation()">
-                    <input type="checkbox" name="ids[]"
-                           class="{{ $tableId }}-row-check"
-                           value="{{ $item->{$selectIdField} ?? '' }}"
+                <td class="ob-select-col" onclick="event.stopPropagation()">
+                    {{-- A row without a key (e.g. a folder among documents) cannot be ticked. --}}
+                    @if (($item->{$selectIdField} ?? '') !== '' && ($item->{$selectIdField} ?? null) !== null)
+                    <input type="checkbox" name="ids[]" form="{{ $tableId }}_form"
+                           class="{{ $tableId }}-row-check" aria-label="{{ __('components.select_row') }}"
+                           value="{{ $item->{$selectIdField} }}"
                            @if ($selectEmailField) data-email="{{ $item->{$selectEmailField} ?? '' }}" @endif>
+                    @endif
                 </td>
                 @endif
 
@@ -159,7 +161,7 @@
                         ? ($col['value'])($item)
                         : ($item->{$col['value']} ?? '');
                 @endphp
-                <td data-col="{{ $col['key'] }}"
+                <td data-col="{{ $col['key'] }}" data-label="{{ $col['label'] }}"
                     @if ($tdClass) class="{{ $tdClass }}" @endif>
 
                     @switch($col['type'] ?? 'text')
@@ -218,7 +220,7 @@
                 @endforeach
 
                 @if (count($rowActions) > 0)
-                <td onclick="event.stopPropagation()">
+                <td class="ob-row-actions" onclick="event.stopPropagation()">
                     @foreach ($rowActions as $act)
                     @php
                         $actUrl = preg_replace_callback(
@@ -229,7 +231,7 @@
                     @endphp
                     <a href="{{ $actUrl }}"
                        class="btn btn-sm {{ $act['class'] ?? 'btn-outline-secondary' }} py-0 px-1"
-                       title="{{ $act['title'] ?? '' }}"
+                       title="{{ $act['title'] ?? '' }}" aria-label="{{ $act['title'] ?? '' }}"
                        @if (!empty($act['target'])) target="{{ $act['target'] }}" @endif
                        onclick="event.stopPropagation()">
                         <i class="{{ $act['icon'] ?? '' }} fa-xs"></i>

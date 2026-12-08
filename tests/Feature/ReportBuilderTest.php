@@ -197,5 +197,22 @@ test('billing and expense reports are tabs of Reporting; the old billing URL red
         return null;
     };
     expect($find(config('navigation'), 'companies.billing'))->toBeNull()
-        ->and($find(config('navigation'), 'stats.reporting')['permission'])->toBe([27, 29]);
+        ->and($find(config('navigation'), 'stats.reporting')['permission'])->toBe([27, 29, 73, 74, 75]);
+});
+
+test('the filing cabinet files subjects and saved reports by theme', function () {
+    $service = app(ReportBuilderService::class);
+    $mine = $service->save('Mes heures', $service->normalize(['subject' => 'participations', 'group' => ['personne'], 'sums' => ['heures']]), false, reportUser(1));
+
+    $drawers = $service->drawers(reportUser(1));
+    expect(array_keys($drawers))->toBe(['personnel', 'activites', 'logistique', 'organisation'])
+        ->and($drawers['personnel']['subjects'])->toBe(['membres', 'competences', 'formations'])
+        ->and(array_column($drawers['activites']['reports']['participations'], 'id'))->toContain($mine)
+        ->and($drawers['activites']['count'])->toBeGreaterThanOrEqual(1)
+        ->and(array_sum(array_column($drawers, 'count')))->toBe($service->saved(reportUser(1))->count())
+        ->and($service->drawerOf('vehicules'))->toBe('logistique')
+        ->and($service->drawerOf('unknown'))->toBe('organisation');
+
+    // Another member does not find the private report in the drawer.
+    expect(array_column($service->drawers(reportUser(2))['activites']['reports']['participations'], 'id'))->not->toContain($mine);
 });

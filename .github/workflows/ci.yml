@@ -66,3 +66,25 @@ jobs:
       - name: Skip tests (none found)
         if: steps.tests.outputs.has_tests != 'true'
         run: echo "No tests found yet; skipping test stage."
+
+  frontend:
+    name: Frontend lints
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: i18n lint
+        run: npm run lint-i18n
+
+      - name: CSS lint (UI migration plan §3)
+        run: npm run lint-css

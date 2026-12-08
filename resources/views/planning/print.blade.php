@@ -30,14 +30,14 @@
             <div class="ob-widget-card-body p-0">
 
                 {{-- Activités --}}
-                <div class="px-2 pt-2" style="font-size:var(--font-size-xs);font-weight:600;text-transform:uppercase;color:var(--text-muted-soft)">
+                <div class="px-2 pt-2" style="font-size:var(--font-size-xs);font-weight:600;text-transform:uppercase;color:var(--ob-muted)">
                     {{ __('planning.print_section_events') }} ({{ $person['events']->count() }})
                 </div>
                 @if($person['events']->isEmpty())
                     <p class="ob-widget-empty px-3 py-2 mb-0">{{ __('planning.print_events_empty') }}</p>
                 @else
                     <table class="table table-sm mb-0">
-                        <thead style="background:var(--table-header-bg);color:var(--table-header-text)">
+                        <thead style="background:var(--ob-header-solid);color:var(--ob-header-text)">
                             <tr>
                                 <th>{{ __('planning.print_col_date') }}</th>
                                 <th>{{ __('planning.print_col_time') }}</th>
@@ -61,14 +61,14 @@
                 @endif
 
                 {{-- Absences --}}
-                <div class="px-2 pt-3" style="font-size:var(--font-size-xs);font-weight:600;text-transform:uppercase;color:var(--text-muted-soft)">
+                <div class="px-2 pt-3" style="font-size:var(--font-size-xs);font-weight:600;text-transform:uppercase;color:var(--ob-muted)">
                     {{ __('planning.print_section_absences') }} ({{ $person['absences']->count() }})
                 </div>
                 @if($person['absences']->isEmpty())
                     <p class="ob-widget-empty px-3 py-2 mb-0">{{ __('planning.print_absences_empty') }}</p>
                 @else
                     <table class="table table-sm mb-0">
-                        <thead style="background:var(--table-header-bg);color:var(--table-header-text)">
+                        <thead style="background:var(--ob-header-solid);color:var(--ob-header-text)">
                             <tr>
                                 <th>{{ __('planning.print_col_period') }}</th>
                                 <th>{{ __('planning.print_col_type') }}</th>

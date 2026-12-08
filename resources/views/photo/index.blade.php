@@ -4,28 +4,25 @@
 
 @section('content')
 
-<x-ob-breadcrumb :items="[['label' => __('photo.breadcrumb_albums')]]"/>
-
-<x-ob-toolbar title="{{ __('photo.title_albums') }}" :total="count($albums)" total-label="{{ __('photo.total_label_album') }}"
-    filter-action="{{ route('photo.index') }}" filter-id="photoFilter">
+<x-ob-breadcrumb :items="[['label' => __('photo.breadcrumb_albums')]]">
+    <form method="GET" action="{{ route('photo.index') }}" class="ob-album-search" role="search">
+        <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" name="q" value="{{ $search }}" class="form-control form-control-sm" placeholder="{{ __('photo.search_placeholder') }}" aria-label="{{ __('photo.search_placeholder') }}">
+    </form>
 
     @if ($canManage)
         <button type="button" class="btn btn-sm btn-primary"
                 data-bs-toggle="modal" data-bs-target="#albumCreateModal">
-            <i class="fas fa-plus me-1"></i> {{ __('photo.btn_new_album') }}
+            <i class="fas fa-plus me-1" aria-hidden="true"></i> {{ __('photo.btn_new_album') }}
         </button>
         @if ($imageFolders->isNotEmpty())
             <button type="button" class="btn btn-sm btn-outline-primary"
                     data-bs-toggle="modal" data-bs-target="#autoAlbumModal">
-                <i class="fas fa-magic me-1"></i> {{ __('photo.btn_auto_albums') }}
+                <i class="fas fa-magic me-1" aria-hidden="true"></i> {{ __('photo.btn_auto_albums') }}
             </button>
         @endif
     @endif
-
-    <x-slot:filters>
-        <x-ob-section-select name="section" :selected="$sectionId" auto-submit/>
-    </x-slot:filters>
-</x-ob-toolbar>
+</x-ob-breadcrumb>
 
 @if ($albums->isEmpty())
     <div class="mx-3 mt-4 text-muted text-center py-5">
@@ -47,58 +44,53 @@
         @endif
     </div>
 @else
-    <div class="mx-3 mt-3 row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-xl-5 g-3">
+    {{-- Albums on a shelf: each is a bound photo album, its front cover shows the cover photo mounted with corners. --}}
+    <div class="mx-3 mt-3 row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-xl-5 g-4">
         @foreach ($albums as $album)
             <div class="col">
-                <div class="ob-photo-album-card card h-100 shadow-sm">
-                    {{-- Cover: full clickable block link --}}
-                    <a href="{{ route('photo.album', $album) }}" class="ob-photo-album-cover" tabindex="-1">
-                        @if ($album->coverPhoto)
-                            <img src="{{ $album->coverPhoto->url() }}" alt="{{ e($album->name) }}"
-                                 class="card-img-top ob-photo-cover-img">
-                        @else
-                            <div class="ob-photo-cover-placeholder card-img-top">
-                                <i class="fas fa-images fa-2x text-secondary opacity-50"></i>
-                            </div>
+                <div class="ob-album ob-album-c{{ $loop->index % 4 }}">
+                    <a href="{{ route('photo.album', $album) }}" class="ob-album-front ob-photo-album-cover {{ $album->description ? '' : 'ob-album-front--bare' }}" tabindex="-1" aria-hidden="true">
+                        <span class="ob-album-photo">
+                            @if ($album->coverPhoto)
+                                <img src="{{ $album->coverPhoto->url() }}" alt="" class="ob-photo-cover-img" loading="lazy">
+                            @else
+                                <i class="fas fa-images fa-2x ob-album-empty" aria-hidden="true"></i>
+                            @endif
+                        </span>
+                        @if ($album->description)
+                            <span class="ob-album-hand">« {{ Str::limit($album->description, 70) }} »</span>
                         @endif
                     </a>
-                    <div class="card-body p-2">
-                        {{-- Plain link: NOT stretched-link so footer buttons remain clickable --}}
-                        <a href="{{ route('photo.album', $album) }}" class="ob-photo-album-name text-decoration-none">
-                            {{ $album->name }}
-                        </a>
-                        @if ($album->description)
-                            <p class="text-muted mb-0 mt-1" style="font-size:var(--font-size-xs);line-height:1.3;">
-                                {{ Str::limit($album->description, 60) }}
-                            </p>
-                        @endif
-                    </div>
-                    <div class="card-footer d-flex justify-content-between align-items-center p-2">
-                        <span class="ob-badge ob-badge-archive">
-                            <i class="fas fa-image fa-xs me-1"></i>{{ $album->photos_count }}
-                        </span>
-                        @if ($canManage)
-                            <span class="ob-photo-album-actions">
-                                <button type="button"
-                                        class="btn btn-sm btn-outline-secondary py-0 px-2"
-                                        title="{{ __('photo.album_edit_title') }}"
-                                        data-album-edit
-                                        data-id="{{ $album->id }}"
-                                        data-name="{{ $album->name }}"
-                                        data-desc="{{ $album->description }}">
-                                    <i class="fas fa-pen fa-xs"></i>
-                                </button>
-                                <form method="POST" action="{{ route('photo.album.destroy', $album) }}"
-                                      data-confirm="{{ __('photo.confirm_delete_album', ['name' => $album->name]) }}">
-                                    @csrf @method('DELETE')
-                                    <button type="submit"
-                                            class="btn btn-sm btn-outline-danger py-0 px-2"
-                                            title="{{ __('photo.album_delete_title') }}">
-                                        <i class="fas fa-trash fa-xs"></i>
+                    {{-- The label: the name on one line, then count, edit, delete. The description is written on the cover. --}}
+                    <div class="ob-album-plate">
+                        <a href="{{ route('photo.album', $album) }}" class="ob-photo-album-name text-decoration-none" title="{{ $album->name }}">{{ $album->name }}</a>
+                        <div class="ob-album-foot">
+                            <span class="ob-album-count"><i class="fas fa-image fa-xs me-1" aria-hidden="true"></i>{{ $album->photos_count }}</span>
+                            @if ($canManage)
+                                <span class="ob-photo-album-actions">
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-secondary py-0 px-2"
+                                            title="{{ __('photo.album_edit_title') }}"
+                                            aria-label="{{ __('photo.album_edit_title') }}"
+                                            data-album-edit
+                                            data-id="{{ $album->id }}"
+                                            data-name="{{ $album->name }}"
+                                            data-desc="{{ $album->description }}">
+                                        <i class="fas fa-pen fa-xs" aria-hidden="true"></i>
                                     </button>
-                                </form>
-                            </span>
-                        @endif
+                                    <form method="POST" action="{{ route('photo.album.destroy', $album) }}"
+                                          data-confirm="{{ __('photo.confirm_delete_album', ['name' => $album->name]) }}">
+                                        @csrf @method('DELETE')
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger py-0 px-2"
+                                                title="{{ __('photo.album_delete_title') }}"
+                                                aria-label="{{ __('photo.album_delete_title') }}">
+                                            <i class="fas fa-trash fa-xs" aria-hidden="true"></i>
+                                        </button>
+                                    </form>
+                                </span>
+                            @endif
+                        </div>
                     </div>
                 </div>
             </div>

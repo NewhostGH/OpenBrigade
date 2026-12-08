@@ -35,7 +35,28 @@ class PreferenceService
 
     public const SHOW_STATS = 16;
 
-    public const ACTIVITIES_COUNTS = ['10', '20', '40'];
+    /** Theme variant: auto (follow the device), transition or nuit (UI migration plan §4). */
+    public const THEME = 17;
+
+    /** Sidebar folded to an icon rail on desktop: '1' or '0'. */
+    public const SIDEBAR_RAIL = 18;
+
+    /** Lines per page set in Mes préférences ('' = none); wins over the last choice (D2.9). */
+    public const LIST_PER_PAGE = 19;
+
+    /** Lines per page last chosen in any table footer, remembered for every table. */
+    public const LIST_PER_PAGE_LAST = 20;
+
+    /** Lines-per-page choices (same as the footer select, UsesListSearch::PER_PAGE). */
+    public const LIST_PER_PAGES = ['25', '50', '100', '200', '500'];
+
+    public const THEMES = ['auto', 'transition', 'nuit'];
+
+    /** Items listed by the widgets and the statistics: very little, little, normal, many, very many, all. */
+    public const ACTIVITIES_COUNTS = ['5', '10', '20', '40', '80', 'all'];
+
+    /** What « all » stands for (a cap, the lists stay a page). */
+    public const ALL_ITEMS = 1000;
 
     public const SECTION_ORDERS = ['hierarchique', 'alphabetique'];
 
@@ -44,6 +65,10 @@ class PreferenceService
         self::SECTION_ORDER => 'hierarchique',
         self::ACTIVITIES_COUNT => '20',
         self::SHOW_STATS => '1',
+        self::THEME => 'auto',
+        self::SIDEBAR_RAIL => '0',
+        self::LIST_PER_PAGE => '',
+        self::LIST_PER_PAGE_LAST => '',
     ];
 
     /** @var array<int, array<int, string>> per-request cache, by P_ID */
@@ -85,12 +110,42 @@ class PreferenceService
 
     public function activitiesCount(int $personId): int
     {
-        return (int) $this->get($personId, self::ACTIVITIES_COUNT);
+        $value = $this->get($personId, self::ACTIVITIES_COUNT);
+
+        return $value === 'all' ? self::ALL_ITEMS : (int) $value;
     }
 
     public function showStats(int $personId): bool
     {
         return $this->get($personId, self::SHOW_STATS) === '1';
+    }
+
+    public function theme(int $personId): string
+    {
+        $theme = $this->get($personId, self::THEME);
+
+        return in_array($theme, self::THEMES, true) ? $theme : 'auto';
+    }
+
+    public function sidebarRail(int $personId): bool
+    {
+        return $this->get($personId, self::SIDEBAR_RAIL) === '1';
+    }
+
+    /**
+     * Lines per page for a table: the preference when set, else the last
+     * footer choice, else $default (D2.9).
+     */
+    public function listPerPage(int $personId, int $default): int
+    {
+        foreach ([self::LIST_PER_PAGE, self::LIST_PER_PAGE_LAST] as $pp) {
+            $value = $this->get($personId, $pp);
+            if (in_array($value, self::LIST_PER_PAGES, true)) {
+                return (int) $value;
+            }
+        }
+
+        return $default;
     }
 
     /** @param  array<int, string>  $values  PP_ID => value (unknown ids are ignored) */

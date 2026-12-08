@@ -109,12 +109,12 @@
                                             <form method="POST" action="{{ route('admin.references.grade.icon.upload', $g->G_GRADE) }}" enctype="multipart/form-data" class="d-flex gap-1 align-items-center">
                                                 @csrf
                                                 <input type="file" name="icon" class="form-control form-control-sm" accept="image/png,image/jpeg,image/gif,image/webp" style="max-width:140px;">
-                                                <button type="submit" class="btn btn-sm btn-outline-primary flex-shrink-0"><i class="fas fa-upload"></i></button>
+                                                <button type="submit" class="btn btn-sm btn-outline-primary flex-shrink-0" title="{{ __('common.upload') }}" aria-label="{{ __('common.upload') }}"><i class="fas fa-upload"></i></button>
                                             </form>
                                             @if($hasIcon)
                                                 <form method="POST" action="{{ route('admin.references.grade.icon.destroy', $g->G_GRADE) }}" data-confirm="{{ __('admin.references.grade.delete_confirm', ['grade' => $g->G_GRADE]) }}">
                                                     @csrf @method('DELETE')
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-image"></i></button>
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="{{ __('common.change_image') }}" aria-label="{{ __('common.change_image') }}"><i class="fas fa-image"></i></button>
                                                 </form>
                                             @endif
                                         </div>
@@ -122,11 +122,11 @@
                                     <td class="text-center text-nowrap">
                                         <button type="button" class="btn btn-sm btn-outline-secondary"
                                                 data-bs-toggle="modal" data-bs-target="#gradeModal"
-                                                onclick='obGradeModal(@json($g))'><i class="fas fa-edit"></i></button>
+                                                onclick='obGradeModal(@json($g))' title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}"><i class="fas fa-edit"></i></button>
                                         <form method="POST" class="d-inline" action="{{ route('admin.references.grade.destroy', $g->G_GRADE) }}"
                                               data-confirm="{{ __('admin.references.grade.delete_grade_confirm') }}">
                                             @csrf @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="{{ __('common.delete') }}" aria-label="{{ __('common.delete') }}"><i class="fas fa-trash"></i></button>
                                         </form>
                                     </td>
                                 </tr>

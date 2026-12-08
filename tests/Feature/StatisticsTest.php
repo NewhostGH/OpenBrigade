@@ -49,6 +49,15 @@ function statStubDashboard(): void
                 'totalParticipants' => 0,
                 'totalHours' => 0,
                 'newMembersThisYear' => 0,
+                'health' => [
+                    'members' => 0, 'participation' => 0, 'fillRate' => null, 'avgSeniority' => null,
+                    'ages' => [], 'weekdays' => array_fill(0, 7, 0), 'cancelled' => 0,
+                    'skills' => ['valid' => 0, 'soon' => 0, 'expired' => 0],
+                    'vehicles' => ['ready' => 0, 'limited' => 0, 'down' => 0, 'due' => 0],
+                    'stock' => ['low' => 0, 'expiring' => 0], 'duesPaid' => null,
+                    'pending' => ['absences' => 0, 'expenses' => 0, 'replacements' => 0],
+                    'facts' => ['doyen' => null, 'birthdays' => 0],
+                ],
             ])
         );
 
@@ -106,6 +115,46 @@ test('dashboard passes all required view variables', function () {
             'year', 'years', 'eventsData', 'participantData',
             'newMembersByYear', 'topParticipants',
             'eventsByType', 'totalEvents', 'totalParticipants', 'totalHours',
-            'totalMembers', 'newMembersThisYear',
+            'totalMembers', 'newMembersThisYear', 'health',
         ]);
+});
+
+// ── Napkin widget: more shown as the « number of items » grows ───────────────
+
+function napkinData(): array
+{
+    return [
+        'year' => 2026, 'years' => [], 'eventsData' => array_fill(0, 12, 1), 'participantData' => array_fill(0, 12, 1),
+        'newMembersByYear' => [], 'topParticipants' => Collection::make([]), 'eventsByType' => ['A' => 1],
+        'totalMembers' => 4, 'totalEvents' => 5, 'totalParticipants' => 9, 'totalHours' => 30, 'newMembersThisYear' => 0,
+        'health' => [
+            'members' => 4, 'participation' => 50, 'fillRate' => null, 'avgSeniority' => null,
+            'ages' => [], 'weekdays' => array_fill(0, 7, 1), 'cancelled' => 0,
+            'skills' => ['valid' => 0, 'soon' => 0, 'expired' => 0],
+            'vehicles' => ['ready' => 0, 'limited' => 0, 'down' => 0, 'due' => 0],
+            'stock' => ['low' => 0, 'expiring' => 0], 'duesPaid' => null,
+            'pending' => ['absences' => 0, 'expenses' => 0, 'replacements' => 0],
+            'facts' => ['doyen' => null, 'birthdays' => 0],
+        ],
+    ];
+}
+
+test('the napkin widget shows only the figures at the lowest level, more as the level grows', function () {
+    $render = fn (int $level) => view('statistics._napkin', napkinData() + ['compact' => true, 'level' => $level])->render();
+
+    $lowest = $render(5);
+    expect($lowest)->toContain('ob-napkin-kpi');
+    expect($lowest)->not->toContain(__('statistics.napkin_health'));
+    expect($lowest)->not->toContain('chart-events-month');
+
+    expect($render(10))->toContain(__('statistics.napkin_health'));
+    expect($render(10))->not->toContain('chart-events-month');
+
+    expect($render(20))->toContain('chart-events-month');
+    expect($render(20))->not->toContain('chart-weekdays');
+
+    expect($render(40))->toContain('chart-weekdays');
+    expect($render(40))->not->toContain('chart-participants-month');
+
+    expect($render(1000))->toContain('chart-participants-month');
 });

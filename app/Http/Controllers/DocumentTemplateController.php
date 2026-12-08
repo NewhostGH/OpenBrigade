@@ -17,6 +17,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\MemberLetterService;
 use App\Support\Audit;
 use App\Support\Documents\DefaultDocumentTemplates;
 use App\Support\Notifications\EmailHtmlSanitizer;
@@ -28,7 +29,8 @@ use stdClass;
 
 /**
  * Administration ▸ Modèles de documents (#14): the convention texts that
- * eBrigade hardcoded in config_doc.php, editable with ##tags##.
+ * eBrigade hardcoded in config_doc.php and the letter to a new member (#127),
+ * editable with ##tags##.
  */
 class DocumentTemplateController extends Controller
 {
@@ -49,7 +51,11 @@ class DocumentTemplateController extends Controller
 
     public function edit(string $key): View
     {
-        return view('admin.document-templates.edit', ['template' => $this->template($key)]);
+        return view('admin.document-templates.edit', [
+            'template' => $this->template($key),
+            // Tags of the editor's picker: the member's for the letter, else the activity's.
+            'tags' => $key === MemberLetterService::TEMPLATE ? [MemberLetterService::TAGS, []] : null,
+        ]);
     }
 
     public function update(Request $request, string $key): RedirectResponse

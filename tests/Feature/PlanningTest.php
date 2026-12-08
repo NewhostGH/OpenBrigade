@@ -74,7 +74,7 @@ function planningStubIndexView(): void
         $ctrl = Mockery::mock(PlanningController::class)->makePartial();
         $person = (object) ['P_ID' => 1, 'P_NOM' => 'Test', 'P_PRENOM' => 'User', 'P_SECTION' => 1, 'color' => '#2563eb'];
         $ctrl->shouldReceive('index')->andReturn(
-            view('planning.index', ['personnel' => collect([$person]), 'sectionId' => null, 'canSeeOthers' => false])
+            view('planning.index', ['personnel' => collect([$person]), 'sectionId' => null, 'canSeeOthers' => false, 'team' => false])
         );
 
         return $ctrl;

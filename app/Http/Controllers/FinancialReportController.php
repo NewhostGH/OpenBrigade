@@ -26,8 +26,8 @@ use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Financial report: native successor to legacy `report_cotisations.php`
- * ("Cotisations par section"). Read-only aggregation gated by permission 53
+ * Financial report (Bilan financier): native successor to legacy `report_cotisations.php`.
+ * Read-only aggregation gated by permission 53
  * (financial data) and section-scoped through {@see SectionScopeService}.
  */
 class FinancialReportController extends Controller
@@ -39,15 +39,16 @@ class FinancialReportController extends Controller
 
     public function index(Request $request): View
     {
-        [$sectionId, $subsections, $from, $to] = $this->parseFilters($request);
+        [$sectionId, $subsections, $from, $to, $hidden] = $this->parseFilters($request);
 
-        $report = $this->service->report($sectionId, $subsections, $from, $to);
+        $ledger = $this->service->ledger($sectionId, $subsections, $from, $to, $hidden);
 
-        return view('statistics.financial-report', array_merge($report, [
+        return view('statistics.financial-report', array_merge($ledger, [
             'from' => $from,
             'to' => $to,
             'sectionId' => $sectionId,
             'subsections' => $subsections,
+            'hidden' => $hidden,
         ]));
     }
 
@@ -63,22 +64,49 @@ class FinancialReportController extends Controller
 
     // ── Private helpers ───────────────────────────────────────────────────────
 
+    /** The export is the ledger as shown: hidden lines are left out, the total follows. */
     private function export(Request $request, string $format): StreamedResponse
     {
-        [$sectionId, $subsections, $from, $to] = $this->parseFilters($request);
+        [$sectionId, $subsections, $from, $to, $hidden] = $this->parseFilters($request);
 
-        $report = $this->service->report($sectionId, $subsections, $from, $to);
+        $ledger = $this->service->ledger($sectionId, $subsections, $from, $to, $hidden);
 
-        $columns = $this->exportColumns($report['paymentTypes']);
-        $rows = $this->exportRows($report);
-        $filename = 'Cotisations_'.str_replace('-', '', $from).'_'.str_replace('-', '', $to);
+        $columns = [
+            ['Section', fn (array $r) => $r['section']],
+            ['Type', fn (array $r) => $r['type']],
+            ['Date', fn (array $r) => $r['date']],
+            ['Écriture', fn (array $r) => $r['label']],
+            ['Débit', fn (array $r) => $r['debit']],
+            ['Crédit', fn (array $r) => $r['credit']],
+            ['Solde', fn (array $r) => $r['balance']],
+        ];
 
+        $rows = [];
+        foreach ($ledger['sections'] as $section) {
+            if ($section['hidden']) {
+                continue;
+            }
+            foreach ($section['types'] as $group) {
+                if ($group['hidden']) {
+                    continue;
+                }
+                foreach ($group['lines'] as $line) {
+                    if ($line['hidden']) {
+                        continue;
+                    }
+                    $rows[] = ['section' => $section['label'], 'type' => __('statistics.financial_type_'.$group['type'])] + $line;
+                }
+            }
+        }
+        $rows[] = ['section' => __('statistics.financial_grand_total'), 'type' => '', 'date' => '', 'label' => ''] + $ledger['totals'];
+
+        $filename = 'Bilan_financier_'.str_replace('-', '', $from).'_'.str_replace('-', '', $to);
         $service = new TableExportService;
 
         return $format === 'csv'
             ? $service->toCsv($columns, $rows, $filename)
             : $service->toXlsx($columns, $rows, $filename, [
-                'sheetTitle' => 'Cotisations',
+                'sheetTitle' => 'Bilan financier',
                 'headerRgb' => 'FFCC33',
                 'freezeHeader' => true,
                 'repeatHeader' => true,
@@ -87,80 +115,12 @@ class FinancialReportController extends Controller
     }
 
     /**
-     * Flat export column set: Section, Profession, one per payment type,
-     * Rejets, Total. Reuses the report's own payment-type ordering (rule 6).
-     *
-     * @param  array<int,string>  $paymentTypes
-     * @return array<int,array{0:string,1:callable}>
-     */
-    private function exportColumns(array $paymentTypes): array
-    {
-        $columns = [
-            ['Section', fn (array $r) => $r['section']],
-            ['Effectif', fn (array $r) => $r['effectifs']],
-            ['Profession', fn (array $r) => $r['profession']],
-        ];
-
-        foreach ($paymentTypes as $tpId => $label) {
-            $columns[] = [$label, fn (array $r) => $r['amounts'][$tpId] ?? 0];
-        }
-
-        $columns[] = ['Rejets', fn (array $r) => $r['rejets']];
-        $columns[] = ['Total', fn (array $r) => $r['total']];
-
-        return $columns;
-    }
-
-    /**
-     * Flatten the report into export rows: each section's profession lines,
-     * a per-section subtotal, then a grand-total row.
-     *
-     * @param  array{paymentTypes: array<int,string>, sections: array<int,array<string,mixed>>, totals: array<string,mixed>}  $report
-     * @return array<int,array<string,mixed>>
-     */
-    private function exportRows(array $report): array
-    {
-        $rows = [];
-
-        foreach ($report['sections'] as $section) {
-            foreach ($section['lines'] as $line) {
-                $rows[] = [
-                    'section' => $section['label'],
-                    'effectifs' => $section['effectifs'],
-                    'profession' => $line['profession'],
-                    'amounts' => $line['amounts'],
-                    'rejets' => $line['rejets'],
-                    'total' => $line['total'],
-                ];
-            }
-
-            $rows[] = [
-                'section' => $section['label'],
-                'effectifs' => $section['effectifs'],
-                'profession' => 'Sous-total',
-                'amounts' => $section['subtotal']['amounts'],
-                'rejets' => $section['subtotal']['rejets'],
-                'total' => $section['subtotal']['total'],
-            ];
-        }
-
-        $rows[] = [
-            'section' => 'TOTAL',
-            'effectifs' => $report['totals']['effectifs'],
-            'profession' => '',
-            'amounts' => $report['totals']['amounts'],
-            'rejets' => $report['totals']['rejets'],
-            'total' => $report['totals']['total'],
-        ];
-
-        return $rows;
-    }
-
-    /**
      * Resolve the filters: section scope + inclusive date range. The range
      * defaults to the current calendar year; malformed dates fall back to it.
      *
-     * @return array{0:?int,1:bool,2:string,3:string}
+     * `hide[]` carries the ledger lines struck out by the user (`dues.c12`, a type `typ.<section>.<type>`, a section `sec.<section>`).
+     *
+     * @return array{0:?int,1:bool,2:string,3:string,4:list<string>}
      */
     private function parseFilters(Request $request): array
     {
@@ -175,7 +135,12 @@ class FinancialReportController extends Controller
             [$from, $to] = [$to, $from];
         }
 
-        return [$sectionId, $subsections, $from, $to];
+        $hidden = array_values(array_unique(array_filter(
+            (array) $request->input('hide', []),
+            fn ($h) => is_string($h) && preg_match('/^((dues|billing|expenses|refunds)\.[crenm]\d+|sec\.\d+|typ\.\d+\.(dues|billing|expenses|refunds))$/', $h) === 1,
+        )));
+
+        return [$sectionId, $subsections, $from, $to, $hidden];
     }
 
     private function parseDate(mixed $value, Carbon $default): string

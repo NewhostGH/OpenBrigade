@@ -66,7 +66,7 @@ test('authenticated users see the availability grid', function () {
                 'first' => $now->copy()->startOfWeek(),
                 'end' => $now->copy()->endOfWeek(),
                 'week' => 0, 'prevWeek' => -1, 'nextWeek' => 1,
-                'canSeeOthers' => false,
+                'canSeeOthers' => false, 'team' => false,
                 'sectionId' => null,
             ])
         );

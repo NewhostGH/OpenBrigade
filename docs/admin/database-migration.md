@@ -109,6 +109,11 @@ To move a production eBrigade 5.x database into OpenBrigade:
    `php artisan legacy:migration:validate --strict` to confirm row-count parity.
 5. Reset an admin password ([../dev/development.md](../dev/development.md) §3)
    and verify login.
+6. Group the main courante into day logs (one MC activity per section and day):
+   `php artisan ob:main-courante:group --dry-run` shows the moves and counts,
+   then run it without `--dry-run`. Entries with engaged teams or victims stay
+   in their activity. `--rollback` puts every moved entry back and removes the
+   day logs the command opened (moves are kept in `ob_mc_regroup`).
 
 ---
 

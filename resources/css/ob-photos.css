@@ -1,58 +1,149 @@
+@layer pages {
 /* ── Photo album module ──────────────────────────────────────────────────── */
 
-/* Album index: card grid */
-.ob-photo-album-card {
-    transition: box-shadow 0.15s ease, transform 0.15s ease;
-    border: 1px solid var(--bs-border-color);
+/* Album index: bound photo albums on a shelf */
+.ob-album {
+    --ob-cover: var(--ob-binding);
+
+    display: flex;
+    flex-direction: column;
+    height: 100%;
 }
 
-.ob-photo-album-card:hover {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12) !important;
-    transform: translateY(-2px);
-}
+.ob-album-c1 { --ob-cover: var(--ob-leather-red); }
+.ob-album-c2 { --ob-cover: var(--ob-leather-green); }
+.ob-album-c3 { --ob-cover: var(--ob-wood-front); }
 
-/* Cover image: 4:3 aspect ratio, click → album */
-.ob-photo-album-cover {
-    display: block;
+/* Front cover: leather, spine stitching on the left, page edge on the right. */
+.ob-album-front {
     position: relative;
-    overflow: hidden;
-    aspect-ratio: 4 / 3;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) 2.6rem; /* the photo, then room for the handwritten line (kept when empty) */
+    place-items: center;
+    height: 11.5rem; /* the same for every album, with or without a handwritten line */
+    padding: .9rem 1rem .4rem 1.6rem;
+    border-radius: 3px 8px 8px 3px;
+    background: var(--ob-cover);
+    box-shadow: inset 4px 0 6px -3px var(--ob-drop), inset 0 1px 0 var(--ob-highlight), 4px 0 0 -1px var(--ob-sheet-under-1), 0 8px 14px -8px var(--ob-drop);
+    transition: translate var(--motion-duration-base), box-shadow var(--motion-duration-base);
 }
+
+.ob-album-front--bare {
+    grid-template-rows: minmax(0, 1fr); /* no description: the photo takes the whole cover */
+    padding-bottom: .9rem;
+}
+
+.ob-album-front::before {
+    content: "";
+    position: absolute;
+    inset: .5rem auto .5rem .85rem;
+    border-left: 2px dashed var(--ob-highlight);
+}
+
+.ob-album:hover .ob-album-front {
+    translate: 0 -3px;
+}
+
+/* The description, written by hand on the cover in white ink. */
+.ob-album-hand {
+    display: -webkit-box;
+    align-self: center;
+    overflow: hidden;
+    padding-inline: .25rem;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    color: var(--ob-sheet-bg);
+    font-family: "Segoe Script", "Bradley Hand", "Lucida Handwriting", "Comic Sans MS", cursive;
+    font-size: .8rem;
+    font-style: italic;
+    line-height: 1.25;
+    text-align: center;
+    text-shadow: 0 1px 1px var(--ob-drop);
+    rotate: -1deg;
+}
+
+/* The cover photo, mounted with paper corners. */
+.ob-album-photo {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--ob-sheet-bg);
+    border: 4px solid var(--ob-sheet-bg);
+    box-shadow: 0 1px 3px var(--ob-drop);
+    color: var(--ob-muted);
+    rotate: -1.5deg;
+}
+
+.ob-album-c1 .ob-album-photo { rotate: 1.2deg; }
+.ob-album-c3 .ob-album-photo { rotate: -0.8deg; }
 
 .ob-photo-cover-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.2s ease;
 }
 
-.ob-photo-album-card:hover .ob-photo-cover-img {
-    transform: scale(1.04);
-}
-
-.ob-photo-cover-placeholder {
-    width: 100%;
-    aspect-ratio: 4 / 3;
+/* The name plate under the cover: a label in a brass holder, same height for every album. */
+.ob-album-plate {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--bs-tertiary-bg);
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: .1rem;
+    margin: .6rem .4rem 0;
+    padding: .25rem .6rem .3rem;
+    border: 2px solid var(--ob-brass-edge);
+    border-radius: 3px;
+    background: var(--ob-drawer-label-bg);
+    box-shadow: 0 0 0 1px var(--ob-brass-edge), inset 0 1px 2px var(--ob-drop);
+    color: var(--ob-drawer-label-text);
 }
 
-/* Card title: plain link, NOT stretched-link (stretched-link breaks footer buttons) */
 .ob-photo-album-name {
-    font-size: var(--font-size-sm);
-    color: var(--bs-body-color);
     display: block;
-    font-weight: 600;
+    overflow: hidden;
+    color: var(--ob-drawer-label-text);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .ob-photo-album-name:hover {
-    color: var(--bs-primary);
+    color: var(--ob-drawer-label-text);
     text-decoration: underline;
 }
 
-/* Card footer actions: positioned above card z-stack, large enough to tap */
+.ob-album-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: .15rem;
+    border-top: 1px dotted var(--ob-clip-metal);
+}
+
+.ob-album-count {
+    color: var(--ob-muted);
+    font-size: var(--font-size-xs);
+}
+
+.ob-album-search {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    color: var(--ob-muted);
+}
+
+.ob-album-search input {
+    width: 12rem;
+}
+
+/* Footer actions: positioned above the cover link, large enough to tap */
 .ob-photo-album-actions {
     display: flex;
     align-items: center;
@@ -67,32 +158,74 @@
     display: contents;
 }
 
+/* ── Album detail: an album page ────────────────────────────────────────── */
+
+.ob-album-page {
+    position: relative;
+    padding: 1.5rem 1.5rem 1rem 3.4rem;
+    margin-bottom: 2rem;
+    border: 1px solid var(--ob-surface-border);
+    border-radius: 3px 8px 8px 3px;
+    background:
+        radial-gradient(circle, var(--ob-sheet-hole) 0 .3rem, transparent .34rem) left 1rem top 1.4rem / 1rem 6rem repeat-y,
+        linear-gradient(90deg, var(--ob-drop), transparent 1.2rem) left 2.6rem top 0 / 1.2rem 100% no-repeat,
+        var(--ob-sheet-bg);
+    box-shadow: 0 1px 1px var(--ob-drop), 5px 0 0 -1px var(--ob-sheet-under-1), 10px 0 0 -2px var(--ob-sheet-under-2), 0 10px 18px -10px var(--ob-drop);
+}
+
 /* ── Album detail: photo grid ───────────────────────────────────────────── */
 
 .ob-photo-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 0.625rem;
-    margin-bottom: 2rem;
+    gap: 1.6rem 1.4rem;
+    margin-bottom: 1rem;
 }
 
+/* A print mounted on the page: white border, a paper corner on each top corner, a slight tilt. */
 .ob-photo-item {
     position: relative;
     aspect-ratio: 1;
-    overflow: hidden;
-    border-radius: var(--bs-border-radius);
-    background: var(--bs-tertiary-bg);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-    transition: box-shadow 0.15s ease;
+    padding: 6px;
+    background: var(--ob-surface-solid);
+    box-shadow: 0 1px 3px var(--ob-drop);
+    transition: box-shadow 0.15s ease, translate 0.15s ease;
+}
+
+.ob-photo-item:nth-child(3n + 1) { rotate: -1deg; }
+.ob-photo-item:nth-child(3n + 2) { rotate: 0.7deg; }
+.ob-photo-item:nth-child(3n) { rotate: -0.4deg; }
+
+.ob-photo-item::before,
+.ob-photo-item::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: -2px;
+    width: 1.1rem;
+    height: 1.1rem;
+    background: color-mix(in srgb, var(--ob-text) 60%, transparent);
+    pointer-events: none;
+}
+
+.ob-photo-item::before {
+    left: -2px;
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.ob-photo-item::after {
+    right: -2px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
 }
 
 .ob-photo-item:hover {
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 3px 10px var(--ob-drop);
+    translate: 0 -2px;
 }
 
 /* Cover photo gets a gold outline */
 .ob-photo-item--cover {
-    outline: 2.5px solid var(--bs-warning);
+    outline: 2.5px solid var(--ob-note-text);
     outline-offset: -2px;
 }
 
@@ -120,14 +253,15 @@
 /* Caption gradient always at bottom */
 .ob-photo-caption-overlay {
     position: absolute;
-    bottom: 0;
-    left: 0;
     right: 0;
+    left: 0;
     padding: 0.35rem 0.5rem 0.3rem;
     font-size: 11px;
     line-height: 1.3;
-    color: #fff;
-    background: linear-gradient(transparent, rgba(0, 0, 0, 0.6));
+    color: var(--ob-on-color);
+    background: linear-gradient(transparent, var(--ob-drop));
+    inset-inline: 6px;
+    bottom: 6px;
     pointer-events: none;
     white-space: nowrap;
     overflow: hidden;
@@ -171,11 +305,11 @@
     position: absolute;
     bottom: 5px;
     left: 5px;
-    color: var(--bs-warning);
+    color: var(--ob-note-text);
     font-size: 11px;
     line-height: 1;
     pointer-events: none;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    text-shadow: 0 1px 2px var(--ob-drop);
     z-index: 2;
 }
 
@@ -189,18 +323,18 @@
 /* ── Upload drop zone ────────────────────────────────────────────────────── */
 
 .ob-drop-zone {
-    border: 2px dashed var(--bs-border-color);
+    border: 2px dashed var(--ob-divider);
     border-radius: var(--bs-border-radius-lg);
     padding: 2rem 1.5rem;
     text-align: center;
-    color: var(--bs-secondary-color);
+    color: var(--ob-muted);
     transition: border-color 0.15s ease, background 0.15s ease;
     cursor: pointer;
 }
 
 .ob-drop-zone--over {
-    border-color: var(--bs-primary);
-    background: color-mix(in srgb, var(--bs-primary) 5%, transparent);
+    border-color: var(--ob-primary-bg);
+    background: color-mix(in srgb, var(--ob-primary-bg) 5%, transparent);
 }
 
 /* Upload file preview strip */
@@ -223,12 +357,12 @@
     height: 60px;
     object-fit: cover;
     border-radius: var(--bs-border-radius-sm);
-    border: 1px solid var(--bs-border-color);
+    border: 1px solid var(--ob-divider);
 }
 
 .ob-upload-thumb span {
     font-size: 10px;
-    color: var(--bs-secondary-color);
+    color: var(--ob-muted);
     text-align: center;
     line-height: 1.2;
     word-break: break-all;
@@ -246,22 +380,22 @@
 
 .ob-doc-item {
     position: relative;
-    border: 2px solid var(--bs-border-color);
+    border: 2px solid var(--ob-divider);
     border-radius: var(--bs-border-radius);
     overflow: hidden;
     cursor: pointer;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    background: var(--bs-tertiary-bg);
+    background: var(--ob-inset-bg);
 }
 
 .ob-doc-item:hover {
-    border-color: var(--bs-primary);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border-color: var(--ob-primary-bg);
+    box-shadow: 0 2px 8px var(--ob-drop);
 }
 
 .ob-doc-item--selected {
-    border-color: var(--bs-primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--bs-primary) 20%, transparent);
+    border-color: var(--ob-primary-bg);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ob-primary-bg) 20%, transparent);
 }
 
 .ob-doc-thumb {
@@ -287,7 +421,7 @@
 .ob-doc-name {
     font-size: 10px;
     font-weight: 600;
-    color: var(--bs-body-color);
+    color: var(--ob-text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -296,7 +430,7 @@
 
 .ob-doc-folder {
     font-size: 9px;
-    color: var(--bs-secondary-color);
+    color: var(--ob-muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -310,13 +444,13 @@
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background: var(--bs-primary);
-    color: #fff;
+    background: var(--ob-primary-bg);
+    color: var(--ob-on-color);
     display: none;
     align-items: center;
     justify-content: center;
     font-size: 10px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 1px 4px var(--ob-drop);
 }
 
 .ob-doc-item--selected .ob-doc-check {
@@ -346,7 +480,7 @@ html.ob-lb-open {
 .ob-lb-backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.92);
+    background: var(--ob-drop);
     cursor: pointer;
 }
 
@@ -374,7 +508,7 @@ html.ob-lb-open {
     object-fit: contain;
     display: block;
     border-radius: 4px;
-    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 8px 40px var(--ob-drop);
     user-select: none;
     transition: opacity 0.15s ease;
 }
@@ -393,7 +527,7 @@ html.ob-lb-open {
     align-items: center;
     width: 100%;
     padding: 0.5rem 0 0;
-    color: rgba(255, 255, 255, 0.8);
+    color: var(--ob-highlight);
     font-size: var(--font-size-sm);
     gap: 1rem;
     min-height: 28px;
@@ -419,8 +553,8 @@ html.ob-lb-open {
 .ob-lb-next {
     position: fixed;
     z-index: 2;
-    background: rgba(0, 0, 0, 0.45);
-    color: #fff;
+    background: var(--ob-drop);
+    color: var(--ob-on-color);
     border: none;
     border-radius: 50%;
     width: 46px;
@@ -437,7 +571,7 @@ html.ob-lb-open {
 .ob-lb-close:hover,
 .ob-lb-prev:hover,
 .ob-lb-next:hover {
-    background: rgba(0, 0, 0, 0.75);
+    background: var(--ob-drop);
 }
 
 .ob-lb-close {
@@ -476,8 +610,8 @@ html.ob-lb-open {
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    border: 2px solid #fff;
-    background: rgba(0, 0, 0, 0.35);
+    border: 2px solid var(--ob-surface-border);
+    background: var(--ob-drop);
     color: transparent;
     align-items: center;
     justify-content: center;
@@ -500,13 +634,13 @@ html.ob-lb-open {
 }
 
 .ob-photo-grid--select .ob-photo-item .ob-photo-actions {
-    display: none !important;
+    display: none;
 }
 
 .ob-photo-item--selected .ob-photo-select-check {
-    background: var(--color-primary, #5a4fcf) !important;
-    border-color: var(--color-primary, #5a4fcf) !important;
-    color: #fff !important;
+    background: var(--ob-primary-bg);
+    border-color: var(--ob-primary-bg);
+    color: var(--ob-on-color);
 }
 
 .ob-photo-item--selected .ob-photo-thumb {
@@ -523,10 +657,10 @@ html.ob-lb-open {
     align-items: center;
     gap: 1rem;
     padding: 0.6rem 1.25rem;
-    background: var(--bs-body-bg, #fff);
-    border: 1px solid var(--bs-border-color, #dee2e6);
+    background: var(--bs-body-bg, var(--ob-surface-solid));
+    border: 1px solid var(--ob-divider);
     border-radius: 2rem;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 4px 20px var(--ob-drop);
     z-index: 1050;
     min-width: 320px;
     white-space: nowrap;
@@ -535,7 +669,7 @@ html.ob-lb-open {
 .ob-bulk-count {
     font-size: var(--font-size-sm, 0.875rem);
     font-weight: 600;
-    color: var(--bs-body-color);
+    color: var(--ob-text);
 }
 
 /* ── Drag-and-drop reorder ──────────────────────────────────────────────── */
@@ -553,6 +687,7 @@ html.ob-lb-open {
 }
 
 .ob-photo-dragover {
-    outline: 2.5px dashed var(--color-primary, #5a4fcf);
+    outline: 2.5px dashed var(--ob-primary-bg);
     outline-offset: -2px;
+}
 }

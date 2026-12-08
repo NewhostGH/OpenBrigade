@@ -58,6 +58,7 @@ beforeEach(function () {
         $t->string('TE_CODE');
         $t->integer('S_ID');
         $t->integer('E_EQUIPE')->nullable();
+        $t->integer('E_PARENT')->nullable();
         $t->string('E_LIBELLE');
         $t->string('E_LIEU')->default('');
         $t->string('E_ADDRESS')->nullable();

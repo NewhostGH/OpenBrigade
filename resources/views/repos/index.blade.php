@@ -6,7 +6,9 @@
 
 <x-ob-breadcrumb :items="[
     ['label' => __('repos.breadcrumb')],
-]"/>
+]">
+    @if ($canSeeOthers)<x-ob-team-switch :team="$team" />@endif
+</x-ob-breadcrumb>
 
 <div class="ob-toolbar mx-3 mt-3">
     <div class="ob-toolbar-title">
@@ -14,7 +16,7 @@
     </div>
 
     <div class="d-flex align-items-center gap-3 mt-2 flex-wrap">
-        @if($canSeeOthers)
+        @if($team)
             @feature('multi_site')
                 <form method="GET" action="{{ route('repos.index') }}">
                     <input type="hidden" name="month" value="{{ $month }}">
@@ -26,12 +28,12 @@
 
         <div class="d-flex align-items-center gap-2 ms-auto">
             <a href="{{ route('repos.index', ['month' => $prevMonth] + request()->only('section')) }}"
-               class="btn btn-sm btn-outline-secondary"><i class="fas fa-chevron-left"></i></a>
+               class="btn btn-sm btn-outline-secondary" title="{{ __('common.previous') }}" aria-label="{{ __('common.previous') }}"><i class="fas fa-chevron-left"></i></a>
             <span class="fw-semibold" style="font-size:var(--font-size-sm); min-width:150px; text-align:center">
                 {{ ucfirst($first->locale('fr')->isoFormat('MMMM YYYY')) }}
             </span>
             <a href="{{ route('repos.index', ['month' => $nextMonth] + request()->only('section')) }}"
-               class="btn btn-sm btn-outline-secondary"><i class="fas fa-chevron-right"></i></a>
+               class="btn btn-sm btn-outline-secondary" title="{{ __('common.next') }}" aria-label="{{ __('common.next') }}"><i class="fas fa-chevron-right"></i></a>
             @if($month !== 0)
                 <a href="{{ route('repos.index', request()->only('section')) }}"
                    class="btn btn-sm btn-outline-primary">{{ __('repos.this_month') }}</a>

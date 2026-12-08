@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Models\Section;
 use App\Services\AttachmentService;
 use App\Services\EquipmentService;
+use App\Services\ListSearch\Lists\EquipmentList;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
 use Carbon\Carbon;
@@ -18,6 +20,8 @@ use stdClass;
 
 class EquipmentController extends Controller
 {
+    use UsesListSearch;
+
     public function __construct(
         private readonly SectionScopeService $sectionScope,
         private readonly EquipmentService $equipment,
@@ -115,88 +119,100 @@ class EquipmentController extends Controller
         ]);
     }
 
-    public function index(Request $request): View
+    public function index(Request $request, EquipmentList $list): View
     {
-        $search = trim((string) $request->string('q'));
-        $filtSect = $this->sectionScope->sectionFilter($request);
+        $items = $this->buildFilteredQuery($request, $list)->paginate($this->perPage($request))->withQueryString();
 
-        $items = $this->buildFilteredQuery($request)->paginate(50)->withQueryString();
-        $sections = Section::query()->orderBy('S_CODE')->get(['S_ID', 'S_CODE', 'S_DESCRIPTION']);
-
-        return view('equipment.index', compact('items', 'search', 'filtSect', 'sections')
-            + ['columns' => $this->equipmentColumns()]);
+        return view('equipment.index', [
+            'items' => $items,
+            'searchList' => $list,
+            'perPage' => $this->perPage($request),
+            'columns' => $this->shownColumns($list, $this->equipmentColumns()),
+        ]);
     }
 
     /**
-     * Section-scoped, searched equipment query shared by the list and exports.
+     * Section-scoped equipment query shared by the list and exports, with the
+     * list search criteria and sort (D2.4b).
      */
-    private function buildFilteredQuery(Request $request): Builder
+    private function buildFilteredQuery(Request $request, EquipmentList $list): Builder
     {
-        $search = trim((string) $request->string('q'));
-        $filtSect = $this->sectionScope->sectionFilter($request);
-
         $query = DB::table('materiel as m')
             ->leftJoin('type_materiel as tm', 'm.TM_ID', '=', 'tm.TM_ID')
-            ->leftJoin('section as s', 'm.S_ID', '=', 's.S_ID');
-
-        $this->sectionScope->apply($query, 'm.S_ID', $filtSect);
-
-        $query
+            ->leftJoin('section as s', 'm.S_ID', '=', 's.S_ID')
+            ->leftJoin('vehicule_position as vp', 'vp.VP_ID', '=', 'm.VP_ID')
             ->select(
-                'm.MA_ID', 'm.MA_MODELE', 'm.MA_NUMERO_SERIE',
-                'm.MA_LIEU_STOCKAGE', 'm.MA_REV_DATE', 'm.MA_NB',
+                'm.MA_ID', 'm.MA_MODELE', 'm.MA_NUMERO_SERIE', 'm.MA_INVENTAIRE', 'm.MA_ANNEE',
+                'm.MA_LIEU_STOCKAGE', 'm.MA_REV_DATE', 'm.MA_NB', 's.S_CODE', 'vp.VP_LIBELLE',
                 'tm.TM_DESCRIPTION as TM_LIBELLE', 'tm.TM_USAGE'
-            )
-            ->orderBy('tm.TM_DESCRIPTION')
-            ->orderBy('m.MA_MODELE');
+            );
 
-        if ($search !== '') {
-            $query->where(function ($q) use ($search): void {
-                $q->where('m.MA_MODELE', 'like', "%{$search}%")
-                    ->orWhere('m.MA_NUMERO_SERIE', 'like', "%{$search}%")
-                    ->orWhere('tm.TM_DESCRIPTION', 'like', "%{$search}%");
-            });
-        }
+        $this->sectionScope->apply($query, 'm.S_ID', null);
 
-        return $query;
+        return $this->listSearch($query, $list, $request,
+            fn ($q) => $q->orderBy('tm.TM_DESCRIPTION')->orderBy('m.MA_MODELE'));
     }
 
-    public function exportXls(Request $request)
+    public function exportXls(Request $request, EquipmentList $list)
     {
-        return $this->export($request, 'xlsx');
+        return $this->export($request, $list, 'xlsx');
     }
 
-    public function exportCsv(Request $request)
+    public function exportCsv(Request $request, EquipmentList $list)
     {
-        return $this->export($request, 'csv');
+        return $this->export($request, $list, 'csv');
     }
 
-    private function export(Request $request, string $format)
+    public function exportPdf(Request $request, EquipmentList $list)
+    {
+        return $this->export($request, $list, 'pdf');
+    }
+
+    private function export(Request $request, EquipmentList $list, string $format)
     {
         $service = new TableExportService;
-        // 'type' / 'modele' are alwaysVisible, so resolveColumns skips them.
-        $columns = $service->resolveColumns($this->equipmentColumns(), $request, [
-            ['Type',   fn ($m) => $m->TM_LIBELLE ?? ''],
-            ['Modèle', fn ($m) => $m->MA_MODELE ?? ''],
-        ]);
-
-        $items = $this->buildFilteredQuery($request)->get();
+        $columns = $this->exportColumns($list, $this->equipmentColumns());
+        $items = $this->buildFilteredQuery($request, $list)->get();
         $filename = 'Materiel_'.date('Ymd');
 
-        return $format === 'csv'
-            ? $service->toCsv($columns, $items, $filename)
-            : $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Matériel', 'freezeHeader' => true]);
+        return match ($format) {
+            'csv' => $service->toCsv($columns, $items, $filename),
+            'pdf' => $service->toPdf($columns, $items, $filename, 'Matériel'),
+            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Matériel', 'freezeHeader' => true]),
+        };
     }
 
     private function equipmentColumns(): array
     {
+        $empty = __('common.empty_value');
+        $text = fn (string $key, string $label, string $prop) => [
+            'key' => $key, 'label' => __($label), 'sortField' => $key, 'type' => 'text', 'mobile' => false,
+            'value' => fn ($m) => ($m->{$prop} ?? '') !== '' ? $m->{$prop} : $empty,
+            'exportValue' => fn ($m) => $m->{$prop} ?? '',
+        ];
+
         return [
-            ['key' => 'type', 'label' => 'Type', 'type' => 'text', 'value' => fn ($m) => $m->TM_LIBELLE ?? __('common.empty_value'), 'alwaysVisible' => true, 'mobile' => true],
-            ['key' => 'modele', 'label' => 'Modèle', 'type' => 'text', 'value' => fn ($m) => $m->MA_MODELE ?: __('common.empty_value'), 'alwaysVisible' => true, 'mobile' => true],
-            ['key' => 'serie', 'label' => 'N° série', 'type' => 'text', 'value' => fn ($m) => $m->MA_NUMERO_SERIE ?: __('common.empty_value'), 'mobile' => false, 'exportable' => true, 'exportValue' => fn ($m) => $m->MA_NUMERO_SERIE ?? ''],
-            ['key' => 'lieu', 'label' => 'Lieu', 'type' => 'text', 'value' => fn ($m) => $m->MA_LIEU_STOCKAGE ?: __('common.empty_value'), 'mobile' => false, 'exportable' => true, 'exportValue' => fn ($m) => $m->MA_LIEU_STOCKAGE ?? ''],
-            ['key' => 'revision', 'label' => 'Révision', 'type' => 'html', 'value' => fn ($m) => $m->MA_REV_DATE ? ((Carbon::parse($m->MA_REV_DATE)->lte(now()->addDays(30))) ? '<i class="fas fa-exclamation-triangle text-warning me-1" title="Révision prochaine"></i>' : '').e(Carbon::parse($m->MA_REV_DATE)->format('d/m/Y')) : __('common.empty_value'), 'mobile' => false, 'exportable' => true, 'exportValue' => fn ($m) => $m->MA_REV_DATE ? Carbon::parse($m->MA_REV_DATE)->format('d/m/Y') : ''],
-            ['key' => 'qte', 'label' => 'Qté', 'type' => 'text', 'value' => fn ($m) => $m->MA_NB ?? 1, 'mobile' => false, 'exportable' => true, 'exportValue' => fn ($m) => $m->MA_NB ?? 1],
+            ['mobile' => true] + $text('type', 'equipment.col_type', 'TM_LIBELLE'),
+            ['mobile' => true] + $text('modele', 'equipment.col_model', 'MA_MODELE'),
+            $text('section', 'equipment.field_section', 'S_CODE'),
+            $text('serie', 'equipment.col_serial', 'MA_NUMERO_SERIE'),
+            $text('inventaire', 'equipment.field_inventory', 'MA_INVENTAIRE'),
+            $text('lieu', 'equipment.col_place', 'MA_LIEU_STOCKAGE'),
+            $text('statut', 'equipment.field_position', 'VP_LIBELLE'),
+            $text('annee', 'equipment.field_year', 'MA_ANNEE'),
+            [
+                'key' => 'revision', 'label' => __('equipment.col_revision'), 'sortField' => 'revision', 'type' => 'html', 'mobile' => false,
+                'value' => fn ($m) => $m->MA_REV_DATE
+                    ? (Carbon::parse($m->MA_REV_DATE)->lte(now()->addDays(30))
+                        ? '<i class="fas fa-exclamation-triangle text-warning me-1" title="'.e(__('equipment.col_revision_soon')).'"></i>' : '')
+                        .e(Carbon::parse($m->MA_REV_DATE)->format('d/m/Y'))
+                    : $empty,
+                'exportValue' => fn ($m) => $m->MA_REV_DATE ? Carbon::parse($m->MA_REV_DATE)->format('d/m/Y') : '',
+            ],
+            [
+                'key' => 'qte', 'label' => __('equipment.col_quantity'), 'sortField' => 'qte', 'type' => 'text', 'mobile' => false,
+                'value' => fn ($m) => $m->MA_NB ?? 1, 'exportValue' => fn ($m) => $m->MA_NB ?? 1,
+            ],
         ];
     }
 }

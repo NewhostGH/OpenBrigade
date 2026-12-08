@@ -37,13 +37,11 @@ class RequireSetup
         // The auth-setup gate (expired password, forced 2FA, charter) outranks
         // the wizard: its pages must stay reachable on a fresh install or the
         // two middlewares redirect to each other forever.
-        $routeName = $request->route()?->getName();
-
         if ($user === null
             || $this->setup->isCompleted()
             || $request->routeIs('setup.*')
             || $request->routeIs('logout')
-            || in_array($routeName, RequireAuthSetup::ALLOWED_ROUTES, true)
+            || RequireAuthSetup::allows($request)
             || ! $mayConfigure) {
             return $next($request);
         }

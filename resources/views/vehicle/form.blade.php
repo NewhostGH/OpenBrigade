@@ -22,9 +22,9 @@
 
     // Date urgency left-border color (edit mode only)
     $dateBorder = function (string $field) use ($vehicule, $isEdit): string {
-        if (! $isEdit) return 'var(--component-border)';
+        if (! $isEdit) return 'var(--ob-surface-border)';
         $date = $vehicule->$field ?? null;
-        if (! $date) return 'var(--component-border)';
+        if (! $date) return 'var(--ob-surface-border)';
         if ($date->isPast())                    return '#dc2626';
         if ($date->lte(now()->addDays(30)))     return '#d97706';
         return '#16a34a';
@@ -240,7 +240,7 @@
                         <div class="col-6">
                             <div style="border-left:3px solid {{ $border }}; padding-left:8px; transition:border-color .2s;">
                                 <label class="form-label mb-1" for="{{ $df['id'] }}"
-                                       style="font-size:var(--font-size-xs); font-weight:600; color:{{ $border === 'var(--component-border)' ? 'var(--text-muted-soft)' : $border }};">
+                                       style="font-size:var(--font-size-xs); font-weight:600; color:{{ $border === 'var(--ob-surface-border)' ? 'var(--ob-muted)' : $border }};">
                                     <i class="{{ $df['icon'] }} me-1"></i>{{ $df['label'] }}
                                 </label>
                                 <input type="date" id="{{ $df['id'] }}" name="{{ $df['id'] }}"
@@ -274,7 +274,7 @@
                         <div class="col-6">
                             <label for="{{ $flag['key'] }}"
                                    class="d-flex align-items-center gap-2 rounded px-3 py-2 w-100"
-                                   style="cursor:pointer; border:1px solid {{ $checked ? $flag['color'] : 'var(--component-border)' }};
+                                   style="cursor:pointer; border:1px solid {{ $checked ? $flag['color'] : 'var(--ob-surface-border)' }};
                                           background:{{ $checked ? $flag['bg'] : 'transparent' }};
                                           transition:border-color .15s, background .15s;
                                           font-size:var(--font-size-sm);">
@@ -292,7 +292,7 @@
                 <div class="mb-3">
                     <label class="d-flex align-items-center gap-2 rounded px-3 py-2"
                            for="V_EXTERNE"
-                           style="cursor:pointer; border:1px solid var(--component-border);
+                           style="cursor:pointer; border:1px solid var(--ob-surface-border);
                                   font-size:var(--font-size-sm);">
                         <input type="checkbox" id="V_EXTERNE" name="V_EXTERNE" value="1"
                                class="form-check-input flex-shrink-0 mb-0"
@@ -317,7 +317,7 @@
         </div>{{-- /row --}}
 
         {{-- ── Actions ─────────────────────────────────────────────────── --}}
-        <div class="d-flex gap-2 mt-4 pt-3" style="border-top:1px solid var(--component-border);">
+        <div class="d-flex gap-2 mt-4 pt-3" style="border-top:1px solid var(--ob-surface-border);">
             <button type="submit" class="btn btn-primary btn-sm px-4">
                 <i class="fas fa-save me-1"></i>
                 {{ $isEdit ? __('vehicle.btn_save_edit') : __('vehicle.btn_create') }}
@@ -333,9 +333,9 @@
 
 {{-- ── Danger zone ─────────────────────────────────────────────────────────── --}}
 @if ($isEdit && auth()->user()->hasPermission(19))
-    <div class="ob-widget-card mt-3" style="border-color:var(--card-danger-border) !important;">
-        <div class="ob-widget-card-header" style="background:var(--card-danger-bg);">
-            <div class="ob-widget-card-title" style="color:var(--card-danger-title);">
+    <div class="ob-widget-card mt-3" style="border-color:var(--ob-danger-soft-border) !important;">
+        <div class="ob-widget-card-header" style="background:var(--ob-danger-soft-bg);">
+            <div class="ob-widget-card-title" style="color:var(--ob-danger-soft-text);">
                 <i class="fas fa-trash"></i> {{ __('vehicle.danger_zone_title') }}
             </div>
         </div>

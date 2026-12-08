@@ -1,249 +1,161 @@
 @extends('layout.app')
 
-@section('title', 'Cotisations | ' . config('app.name'))
+@section('title', __('dues.title_dues') . ' | ' . config('app.name'))
 
 @section('content')
 
 @php
     $today       = now()->format('Y-m-d'); // i18n-ignore
-    $paidCount   = $items->whereNotNull('PC_DATE')->count();
-    $unpaidCount = $items->whereNull('PC_DATE')->count();
-    $totalPaid   = $items->whereNotNull('PC_DATE')->sum('MONTANT');
 
-    $sortUrl = fn(string $field) => route('dues.index', array_merge(request()->query(), ['order' => $field]));
-    $sortIcon = fn(string $field) => '<i class="fas fa-sort' . ($order === $field ? '-down active' : '') . ' sort-icon ms-1"></i>';
+    // Payment columns keep the legacy ?order= sort; member columns use the list search sort.
+    $sortUrl = fn(string $field) => request()->fullUrlWithQuery(['order' => $field, 'sort' => null, 'dir' => null]);
+    $sortIcon = fn(string $field) => '<i class="fas fa-sort' . ($order === $field && ! request('sort') ? '-down active' : '') . ' sort-icon ms-1" aria-hidden="true"></i>';
+    $lsSortUrl = fn(string $key) => request()->fullUrlWithQuery(['sort' => $key, 'dir' => request('sort') === $key && request('dir') !== 'desc' ? 'desc' : 'asc']);
+    $lsSortIcon = fn(string $key) => '<i class="fas fa-sort' . (request('sort') === $key ? (request('dir') === 'desc' ? '-down' : '-up') . ' active' : '') . ' sort-icon ms-1" aria-hidden="true"></i>';
+    $memberCols = [
+        'name' => ['label' => __('dues.col_name'), 'class' => ''],
+        'statut' => ['label' => __('dues.col_status'), 'class' => 'd-none d-md-table-cell'],
+        'section' => ['label' => __('dues.col_section'), 'class' => 'd-none d-lg-table-cell'],
+        'entree' => ['label' => __('dues.col_entry'), 'class' => 'd-none d-lg-table-cell'],
+        'fin' => ['label' => __('dues.col_exit'), 'class' => 'd-none d-lg-table-cell'],
+        'mode' => ['label' => __('dues.mode_label'), 'class' => 'd-none d-lg-table-cell'],
+    ];
+    $shownCols = array_values(array_filter($shown, fn ($k) => isset($memberCols[$k])));
+    $toggleKeep = ['year', 'periode'];
 @endphp
 
 <x-ob-breadcrumb :items="[
     ['label' => __('dues.title_dues')],
-]"/>
-
-
-{{-- ── Toolbar ─────────────────────────────────────────────────────────────── --}}
-<x-ob-toolbar
-    title="{{ __('dues.title_dues') }}"
-    :total="$items->count()"
-    total-label="membre"
-    filter-action="{{ route('dues.index') }}"
-    filter-cols="2fr 1.2fr 1.2fr 1fr 1fr auto">
-
-    {{-- Actions: print + export --}}
-    <button class="btn btn-sm btn-light" onclick="window.print()" title="{{ __('common.print') }}">
-        <i class="fas fa-print"></i>
+]">
+    {{-- The period the sheet records (not a filter): year and period, the search is kept. --}}
+    <x-ob-timepicker :year="$year" :years="range($currentYear + 1, $currentYear - 2)" :action="route('dues.index')"
+        :periods="$periodes->mapWithKeys(fn ($p) => [$p->P_CODE => ucfirst($p->P_DESCRIPTION)])->all()" :period="$periodeCode" />
+    <button type="button" class="btn btn-sm btn-light" onclick="window.print()" title="{{ __('common.print') }}" aria-label="{{ __('common.print') }}">
+        <i class="fas fa-print" aria-hidden="true"></i>
     </button>
-    <a class="btn btn-sm btn-light"
-       href="{{ route('dues.export', request()->query()) }}"
-       title="{{ __('dues.export_excel') }}">
-        <i class="far fa-file-excel" style="color:var(--color-excel);"></i>
-    </a>
     <a class="btn btn-sm btn-light"
        href="{{ route('dues.sepa', request()->only(['year', 'periode', 'section', 'subsections'])) }}"
        title="{{ __('dues.sepa_title') }}">
-        <i class="fas fa-university me-1"></i>{{ __('dues.sepa_button') }}
+        <i class="fas fa-university me-1" aria-hidden="true"></i>{{ __('dues.sepa_button') }}
     </a>
+</x-ob-breadcrumb>
 
-    {{-- Filters --}}
-    <x-slot:filters>
-        @feature('multi_site')
-        <div>
-            <x-ob-section-select :selected="$sectionId" all-label="Toutes sections" :auto-submit="true" />
-        </div>
-        @endfeature
 
-        <div>
-            <select name="periode" class="form-select form-select-sm" onchange="this.form.submit()">
-                @foreach ($periodes as $p)
-                    <option value="{{ $p->P_CODE }}" {{ $periodeCode === $p->P_CODE ? 'selected' : '' }}>
-                        {{ ucfirst($p->P_DESCRIPTION) }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
-
-        <div>
-            <select name="year" class="form-select form-select-sm" onchange="this.form.submit()">
-                @for ($y = $currentYear - 2; $y <= $currentYear + 1; $y++)
-                    <option value="{{ $y }}" {{ $year === $y ? 'selected' : '' }}>{{ $y }}</option>
-                @endfor
-            </select>
-        </div>
-
-        <div>
-            <select name="type_paiement" class="form-select form-select-sm" onchange="this.form.submit()">
-                <option value="ALL" {{ $tpId === 'ALL' ? 'selected' : '' }}>{{ __('dues.all_modes') }}</option>
-                @foreach ($typesPaiement as $tp)
-                    <option value="{{ $tp->TP_ID }}" {{ (string)$tpId === (string)$tp->TP_ID ? 'selected' : '' }}>
-                        {{ $tp->TP_DESCRIPTION }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
-
-        <div>
-            <select name="paid" class="form-select form-select-sm" onchange="this.form.submit()">
-                <option value="2" {{ $paid === '2' ? 'selected' : '' }}>{{ __('dues.show_all') }}</option>
-                <option value="0" {{ $paid === '0' ? 'selected' : '' }}>{{ __('dues.not_paid') }}</option>
-                <option value="1" {{ $paid === '1' ? 'selected' : '' }}>{{ __('dues.paid_recorded') }}</option>
-            </select>
-        </div>
-
-        <div>
-            <button type="submit" class="btn btn-sm btn-secondary w-100">
-                <i class="fas fa-filter me-1"></i> {{ __('dues.filter') }}
-            </button>
-        </div>
-
-        <input type="hidden" name="subsections" value="{{ $subsections ? 1 : 0 }}">
-        <input type="hidden" name="include_old" value="{{ $includeOld ? 1 : 0 }}">
-        <input type="hidden" name="order"       value="{{ $order }}">
-    </x-slot:filters>
-
-    {{-- Secondary: toggles + stats --}}
-    <x-slot:secondary>
-        @feature('multi_site')
-        @if ($sectionId > 0)
-            <div class="ob-toggle-switch">
-                <label for="subsToggle">Sous-sections</label>
-                <label class="ob-switch">
-                    <input type="checkbox" id="subsToggle" {{ $subsections ? 'checked' : '' }}
-                           onchange="updateParam('subsections', this.checked ? 1 : 0)">
-                    <span class="ob-switch-slider"></span>
-                </label>
-            </div>
-        @endif
-        @endfeature
-
-        <div class="ob-toggle-switch">
-            <label for="oldToggle">Archivés</label>
-            <label class="ob-switch">
-                <input type="checkbox" id="oldToggle" {{ $includeOld ? 'checked' : '' }}
-                       onchange="updateParam('include_old', this.checked ? 1 : 0)">
-                <span class="ob-switch-slider"></span>
-            </label>
-        </div>
-
-        @if ($items->count() > 0)
-            <span style="color:var(--component-border)">|</span>
-            <span style="font-size:var(--font-size-xs);color:var(--text-muted-soft);">
-                <span class="badge bg-success">{{ $paidCount }} payé(s)</span>
-                <span class="badge bg-secondary ms-1">{{ $unpaidCount }} en attente</span>
-                @if ($totalPaid > 0)
-                    <span class="ms-2">Total encaissé : <strong>{{ \App\Support\Money::format($totalPaid) }}</strong></span>
-                @endif
-            </span>
-        @endif
-    </x-slot:secondary>
-
-</x-ob-toolbar>
+<x-ob-list-search :list="$searchList" :action="route('dues.index')" :keep="$toggleKeep"
+    :export-xls-url="route('dues.export', request()->query())" :export-csv-url="route('dues.export.csv', request()->query())" :export-pdf-url="route('dues.export.pdf', request()->query())">
 
 {{-- ── Table card ──────────────────────────────────────────────────────────── --}}
 <x-ob-commandbar
     table-id="cotisationsTable"
-    :total="$items->count()"
-    total-label="membre"
-    action="{{ route('dues.save') }}"
-    :show-sel-count="false">
-
-    {{-- Hidden filter params so the save redirect goes back to the same view --}}
-    <input type="hidden" name="year"          value="{{ $year }}">
-    <input type="hidden" name="periode"       value="{{ $periodeCode }}">
-    <input type="hidden" name="section"       value="{{ $sectionId }}">
-    <input type="hidden" name="subsections"   value="{{ $subsections ? 1 : 0 }}">
-    <input type="hidden" name="type_paiement" value="{{ $tpId }}">
-    <input type="hidden" name="paid"          value="{{ $paid }}">
-    <input type="hidden" name="include_old"   value="{{ $includeOld ? 1 : 0 }}">
-
-    @foreach ($items as $row)
-        <input type="hidden" name="people[]" value="{{ $row->P_ID }}">
-    @endforeach
+    :show-sel-count="true"
+    :total="$items->total()"
+    :total-label="__('dues.total_label_member')"
+    :per-page="$perPage"
+    :wrap="false"
+>
+    <x-slot:actions>
+        @include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'cotisationsTable'])
+        {{-- Everyone ticked has paid: the rows are ticked paid and saved live like any change. --}}
+        <button type="button" class="btn btn-sm btn-success mt-2" data-dues-pay-selected>
+            <i class="fas fa-check me-1" aria-hidden="true"></i>{{ __('dues.mark_paid') }}
+        </button>
+        {{-- Direct debits: one payment per debit member without one, on the debit day (#127). --}}
+        <details class="ob-bulk-edit ob-bulk mt-2">
+            <summary class="btn btn-sm btn-light"><i class="fas fa-university me-1" aria-hidden="true"></i>{{ __('dues.debit_record') }}</summary>
+            <form method="POST" action="{{ route('dues.debits') }}">
+                @csrf
+                <input type="hidden" name="year" value="{{ $year }}">
+                <input type="hidden" name="periode" value="{{ $periodeCode }}">
+                <input type="hidden" name="section" value="{{ $sectionId }}">
+                <input type="hidden" name="subsections" value="{{ $subsections ? 1 : 0 }}">
+                <label class="form-label small mb-0 mt-2" for="debit-date">{{ __('dues.debit_date') }}</label>
+                <input type="date" id="debit-date" name="date" value="{{ now()->toDateString() }}" class="form-control form-control-sm">
+                <button type="submit" class="btn btn-sm btn-primary mt-2">{{ __('dues.debit_save') }}</button>
+            </form>
+        </details>
+    </x-slot:actions>
 
     @if ($items->isEmpty())
-        <div class="ob-table-empty p-4">Aucun membre trouvé pour ces critères.</div>
+        <div class="ob-table-empty p-4">{{ __('dues.empty_dues') }}</div>
     @else
-    <div class="table-responsive">
+    <div class="table-responsive" data-ob-table data-ob-table-id="cotisationsTable" data-ob-select
+         data-ob-dues data-url="{{ route('dues.rows') }}" data-year="{{ $year }}" data-periode="{{ $periodeCode }}">
         <table class="ob-table" id="cotisationsTable">
             <thead>
                 <tr>
-                    <th>
-                        <a href="{{ $sortUrl('P_NOM') }}" class="text-reset text-decoration-none">
-                            Nom Prénom {!! $sortIcon('P_NOM') !!}
-                        </a>
-                    </th>
-                    <th class="d-none d-md-table-cell">
-                        <a href="{{ $sortUrl('P_STATUT') }}" class="text-reset text-decoration-none">
-                            Statut {!! $sortIcon('P_STATUT') !!}
-                        </a>
-                    </th>
-                    @feature('multi_site')
-                    <th class="d-none d-lg-table-cell">
-                        <a href="{{ $sortUrl('P_SECTION') }}" class="text-reset text-decoration-none">
-                            Section {!! $sortIcon('P_SECTION') !!}
-                        </a>
-                    </th>
-                    @endfeature
-                    <th class="d-none d-lg-table-cell">
-                        <a href="{{ $sortUrl('P_DATE_ENGAGEMENT') }}" class="text-reset text-decoration-none">
-                            Entrée {!! $sortIcon('P_DATE_ENGAGEMENT') !!}
-                        </a>
-                    </th>
-                    <th class="d-none d-lg-table-cell">
-                        <a href="{{ $sortUrl('P_FIN') }}" class="text-reset text-decoration-none">
-                            Sortie {!! $sortIcon('P_FIN') !!}
-                        </a>
-                    </th>
+                    <th class="ob-select-col noprint"><input type="checkbox" data-check-all aria-label="{{ __('components.select_all_title') }}"></th>
+                    @foreach ($shownCols as $key)
+                        <th class="{{ $memberCols[$key]['class'] }}">
+                            <a href="{{ $lsSortUrl($key) }}" class="text-reset text-decoration-none">
+                                {{ $memberCols[$key]['label'] }} {!! $lsSortIcon($key) !!}
+                            </a>
+                        </th>
+                    @endforeach
                     <th style="text-align:center;">
                         <a href="{{ $sortUrl('PC_ID') }}" class="text-reset text-decoration-none">
-                            Payé {!! $sortIcon('PC_ID') !!}
+                            {{ __('dues.col_paid') }} {!! $sortIcon('PC_ID') !!}
                         </a>
                     </th>
-                    <th style="text-align:center;width:90px;">Montant</th>
+                    <th style="text-align:center;width:90px;">{{ __('dues.col_amount') }}</th>
                     <th style="text-align:center;">
                         <a href="{{ $sortUrl('PC_DATE') }}" class="text-reset text-decoration-none">
-                            Date payé {!! $sortIcon('PC_DATE') !!}
+                            {{ __('dues.col_date_paid') }} {!! $sortIcon('PC_DATE') !!}
                         </a>
                     </th>
-                    <th class="d-none d-xl-table-cell">Commentaire</th>
+                    <th class="d-none d-xl-table-cell">{{ __('dues.col_comment') }}</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach ($items as $row)
                     @php
                         $isPaid   = ! is_null($row->PC_DATE);
-                        $amtColor = $isPaid ? 'color:var(--bs-success)' : 'color:var(--bs-secondary)';
+                        $amtColor = $isPaid ? 'color:var(--ob-ok-ink)' : 'color:var(--bs-secondary)';
                     @endphp
-                    <tr id="row-{{ $row->P_ID }}" class="{{ $isPaid ? '' : 'table-light' }}">
+                    <tr id="row-{{ $row->P_ID }}" class="{{ $isPaid ? '' : 'table-light' }}" data-pid="{{ $row->P_ID }}" data-paid="{{ $isPaid ? 1 : 0 }}" data-amount="{{ $isPaid ? (float) $row->MONTANT : 0 }}">
 
-                        {{-- Name --}}
-                        <td>
-                            <a href="{{ route('personnel.show', $row->P_ID) }}"
-                               style="font-size:var(--font-size-sm);">
-                                {{ strtoupper($row->P_NOM) }} {{ ucfirst(strtolower($row->P_PRENOM)) }}
-                            </a>
-                        </td>
-
-                        {{-- Statut badge --}}
-                        <td class="d-none d-md-table-cell">
-                            <span class="ob-badge @if($row->P_STATUT === 'BEN') ob-badge-ben @elseif($row->P_STATUT === 'PRES') ob-badge-pres @elseif($row->P_STATUT === 'EXT') ob-badge-ext @else ob-badge-int @endif">
-                                {{ $row->P_STATUT }}
-                            </span>
-                        </td>
-
-                        {{-- Section --}}
-                        @feature('multi_site')
-                        <td class="d-none d-lg-table-cell" style="font-size:var(--font-size-xs);">
-                            {{ $row->S_CODE }}
-                        </td>
-                        @endfeature
-
-                        {{-- Entrée --}}
-                        <td class="d-none d-lg-table-cell" style="font-size:var(--font-size-xs);white-space:nowrap;">
-                            {{ $row->P_DATE_ENGAGEMENT ? \Carbon\Carbon::parse($row->P_DATE_ENGAGEMENT)->format('d/m/Y') : __('common.empty_value') }}
-                        </td>
-
-                        {{-- Sortie --}}
-                        <td class="d-none d-lg-table-cell" style="font-size:var(--font-size-xs);white-space:nowrap;">
-                            {{ $row->P_FIN ? \Carbon\Carbon::parse($row->P_FIN)->format('d/m/Y') : __('common.empty_value') }}
-                        </td>
+                        <td class="ob-select-col noprint"><input type="checkbox" name="ids[]" form="cotisationsTable_form" value="{{ $row->P_ID }}"
+                            class="cotisationsTable-row-check" aria-label="{{ __('components.select_row') }}"></td>
+                        @foreach ($shownCols as $key)
+                            @switch($key)
+                                @case('name')
+                                    <td>
+                                        <a href="{{ route('personnel.show', $row->P_ID) }}" style="font-size:var(--font-size-sm);">
+                                            {{ strtoupper($row->P_NOM) }} {{ ucfirst(strtolower($row->P_PRENOM)) }}
+                                        </a>
+                                    </td>
+                                    @break
+                                @case('statut')
+                                    <td class="d-none d-md-table-cell">
+                                        <span class="ob-badge @if($row->P_STATUT === 'BEN') ob-badge-ben @elseif($row->P_STATUT === 'PRES') ob-badge-pres @elseif($row->P_STATUT === 'EXT') ob-badge-ext @else ob-badge-int @endif">
+                                            {{ $row->P_STATUT }}
+                                        </span>
+                                    </td>
+                                    @break
+                                @case('section')
+                                    <td class="d-none d-lg-table-cell" style="font-size:var(--font-size-xs);">{{ $row->S_CODE }}</td>
+                                    @break
+                                @case('entree')
+                                    <td class="d-none d-lg-table-cell" style="font-size:var(--font-size-xs);white-space:nowrap;">
+                                        {{ $row->P_DATE_ENGAGEMENT ? \Carbon\Carbon::parse($row->P_DATE_ENGAGEMENT)->format('d/m/Y') : __('common.empty_value') }}
+                                    </td>
+                                    @break
+                                @case('mode')
+                                    <td class="d-none d-lg-table-cell" onclick="event.stopPropagation()">
+                                        <select class="form-select form-select-sm" style="min-width:9rem;font-size:var(--font-size-xs);"
+                                                id="mode-{{ $row->P_ID }}" data-dues-mode aria-label="{{ __('dues.mode_label') }}">
+                                            @foreach ($typesPaiement as $tp)
+                                                <option value="{{ $tp->TP_ID }}" @selected((int) $row->TP_ID === (int) $tp->TP_ID)>{{ $tp->TP_DESCRIPTION }}</option>
+                                            @endforeach
+                                        </select>
+                                    </td>
+                                    @break
+                                @case('fin')
+                                    <td class="d-none d-lg-table-cell" style="font-size:var(--font-size-xs);white-space:nowrap;">
+                                        {{ $row->P_FIN ? \Carbon\Carbon::parse($row->P_FIN)->format('d/m/Y') : __('common.empty_value') }}
+                                    </td>
+                                    @break
+                            @endswitch
+                        @endforeach
 
                         {{-- Paid checkbox --}}
                         <td style="text-align:center;" onclick="event.stopPropagation()">
@@ -257,6 +169,7 @@
                                        data-today="{{ $today }}"
                                        {{ $isPaid ? 'checked' : '' }}
                                        onchange="onPaidToggle(this)">
+                                <span class="ob-dues-state ms-2" data-dues-state role="status" aria-live="polite"></span>
                             </div>
                         </td>
 
@@ -269,7 +182,7 @@
                                    id="montant-{{ $row->P_ID }}"
                                    value="{{ $row->MONTANT ?? '' }}"
                                    placeholder="0.00"
-                                   onchange="onAmountChange(this, {{ $row->P_ID }})">
+                                   oninput="onAmountChange(this, {{ $row->P_ID }})">
                         </td>
 
                         {{-- Date paid --}}
@@ -287,7 +200,7 @@
                         <td class="d-none d-xl-table-cell" onclick="event.stopPropagation()">
                             <input type="text" maxlength="100"
                                    class="form-control form-control-sm"
-                                   name="commentaire[{{ $row->P_ID }}]"
+                                   name="commentaire[{{ $row->P_ID }}]" id="comment-{{ $row->P_ID }}"
                                    value="{{ $row->COMMENTAIRE ?? '' }}"
                                    placeholder="{{ __('dues.comment_placeholder') }}">
                         </td>
@@ -299,27 +212,24 @@
     </div>
     @endif
 
+    <x-slot:pagination>{{ $items->links() }}</x-slot:pagination>
+
     {{-- Footer actions --}}
-    <x-slot:actions>
-        <div class="form-check d-flex align-items-center gap-2 noprint">
-            <input type="checkbox" id="checkAllBox" class="form-check-input"
-                   onchange="toggleCheckAll(this)">
-            <label for="checkAllBox" class="form-check-label" style="font-size:var(--font-size-sm);">
-                Tout cocher
-            </label>
-        </div>
-        <span id="paidCounter" class="badge bg-success ms-1">{{ $paidCount }} payé(s)</span>
-        @if (!$items->isEmpty())
-        <button type="submit" class="btn btn-sm btn-success">
-            <i class="fas fa-save me-1"></i> Enregistrer
-        </button>
-        @endif
-    </x-slot:actions>
+    <x-slot:tools>
+        <span id="paidCounter" class="badge bg-success ms-1">{{ __('dues.paid_count', ['count' => $paidCount]) }}</span>
+        <span id="pendingCounter" class="badge bg-secondary">{{ __('dues.pending_count', ['count' => $unpaidCount]) }}</span>
+        <span class="small">{{ __('dues.total_collected') }} <strong id="paidTotal">{{ \App\Support\Money::format($totalPaid) }}</strong></span>
+    </x-slot:tools>
 
 </x-ob-commandbar>
+</x-ob-list-search>
 
 @push('scripts')
-<script>window.COTIS_PAID_COUNT = {{ $paidCount }};</script>
+@php
+    $i18n = ['paid' => __('dues.paid_count', ['count' => ':count']), 'pending' => __('dues.pending_count', ['count' => ':count']), 'saving' => __('dues.saving'), 'saved' => __('dues.saved'), 'failed' => __('dues.save_failed')];
+@endphp
+<script>window.COTIS_I18N = {!! json_encode($i18n) !!};
+window.COTIS_STATS = {paid: {{ $paidCount }}, pending: {{ $unpaidCount }}, total: {{ $totalPaid }}};</script>
 @vite('resources/js/ob-dues-index.js')
 @endpush
 

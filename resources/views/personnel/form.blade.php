@@ -53,9 +53,9 @@
 
             {{-- ── Photo column ──────────────────────────────────── --}}
             <div style="flex: 0 0 130px;">
-                <div style="width:120px; height:120px; border-radius:var(--radius-md); overflow:hidden;
-                            border:2px solid var(--component-border); cursor:pointer; position:relative;
-                            background:var(--table-odd-row);"
+                <div style="width:120px; height:120px; border-radius:var(--ob-radius-sm); overflow:hidden;
+                            border:2px solid var(--ob-surface-border); cursor:pointer; position:relative;
+                            background:var(--ob-stripe);"
                      onclick="document.getElementById('photo_upload').click()">
                     <img id="photoPreview"
                          src="{{ $isEdit ? $personnel->getAvatarUrl() : asset('images/autre.png') }}"
@@ -71,7 +71,7 @@
                 </div>
                 <input type="file" id="photo_upload" name="photo_upload" accept="image/*" class="d-none"
                        onchange="previewPhoto(this)">
-                <p class="text-center mt-1" style="font-size:0.7rem; color:var(--text-muted-soft);">
+                <p class="text-center mt-1" style="font-size:0.7rem; color:var(--ob-muted);">
                     {{ __('personnel.photo_click_label') }}<br>{{ __('personnel.photo_format_hint') }}
                 </p>
                 @error('photo_upload')
