@@ -125,8 +125,8 @@ Fill in the PR template (problem, changes, how tested). Before submitting:
 - [ ] `composer pint -- --test` passes (formatting).
 - [ ] `composer analyse` passes (PHPStan / Larastan).
 - [ ] `composer test` passes (Pest, including the lint rules in `tests/Lint/`).
-- [ ] `composer license` passes: every source file starts with the GNU GPL v2 notice
-      (`php scripts/license-header.php --fix` adds it to new files).
+- [ ] Every source file starts with the GNU GPL v2 notice (`composer test` checks it;
+      `php scripts/license-header.php --fix` adds it to new files).
 - [ ] Existing features are not broken.
 - [ ] A line was added under `## [Unreleased]` in [`CHANGELOG.md`](../CHANGELOG.md) if user-visible (see [versioning.md](../docs/dev/versioning.md)).
 - [ ] No secrets or credentials are included.
