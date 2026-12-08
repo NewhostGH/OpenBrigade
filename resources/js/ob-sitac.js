@@ -26,7 +26,7 @@
 // map as shown, live or replayed (js/ob-sitac-print.js).
 // Texts are inserted with textContent only.
 import { intlLocale } from './ob-lang.js';
-import * as maplibregl from 'maplibre-gl';
+import { maplibregl } from './ob-maplibre';
 import { initTacmap } from './ob-tacmap';
 import { captureSitac } from './ob-sitac-print';
 import { ACTION_CODES, CATALOG, FAMILIES, HIT_LAYERS, INFRA_CODES, ITEMS, addSymbolImages, displayData, pointSvg, symbolLayers } from './ob-sitac-symbols';
@@ -169,14 +169,27 @@ if (root && mapEl) {
         el.addEventListener('mousedown', () => { tac.inspect = false; });
         el.addEventListener('touchstart', () => { tac.inspect = false; }, { passive: true });
         el.addEventListener('click', (e) => { e.stopPropagation(); fn?.(); setTimeout(() => { tac.inspect = true; }, 0); });
+        if (fn) {
+            // A symbol you can select is a button, from the keyboard too.
+            el.setAttribute('role', 'button');
+            el.tabIndex = 0;
+            el.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); }
+            });
+        }
     };
     const putMarker = (key, lngLat, el, opts = {}) => {
         const preset = el.getAttribute('aria-label');
         const m = new maplibregl.Marker({ element: el, draggable: !!opts.drag, anchor: opts.anchor ?? 'center', rotation: opts.rotation ?? 0, rotationAlignment: 'map' })
             .setLngLat(lngLat).addTo(map);
         const spoken = preset ?? (el.textContent.replace(/\s+/g, ' ').trim() || el.title);
-        if (spoken) el.setAttribute('aria-label', spoken);
-        else el.setAttribute('aria-hidden', 'true');
+        // MapLibre 6 leaves the role of a custom marker to the application: aria-label needs one.
+        if (spoken) {
+            el.setAttribute('aria-label', spoken);
+            if (!el.hasAttribute('role')) el.setAttribute('role', 'img');
+        } else {
+            el.setAttribute('aria-hidden', 'true');
+        }
         if (opts.drag) {
             m.on('dragstart', () => { busy++; });
             m.on('dragend', async () => { busy--; await opts.drag(m.getLngLat()); });
