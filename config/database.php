@@ -38,22 +38,20 @@ return [
 
         'mariadb' => [
             'driver' => 'mysql',
-            'url' => env('DB_URL'),
+            'url' => null,
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3306'),
-            'database' => env('DB_DATABASE', env('DB_NAME', 'openbrigade')),
-            'username' => env('DB_USERNAME', env('DB_USER', 'openbrigade')),
+            'database' => env('DB_DATABASE', 'openbrigade'),
+            'username' => env('DB_USERNAME', 'openbrigade'),
             'password' => env('DB_PASSWORD', ''),
-            'unix_socket' => env('DB_SOCKET', ''),
-            'charset' => env('DB_CHARSET', 'utf8mb4'),
-            'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
+            'unix_socket' => '',
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
             'prefix' => '',
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+            'options' => [],
         ],
 
     ],
@@ -68,8 +66,8 @@ return [
     |
     */
 
-    'mysqldump_path' => env('MYSQLDUMP_PATH', 'mysqldump'),
-    'mysql_path' => env('MYSQL_PATH', 'mysql'),
+    'mysqldump_path' => 'mysqldump',
+    'mysql_path' => 'mysql',
 
     /*
     |--------------------------------------------------------------------------
@@ -89,14 +87,14 @@ return [
     */
 
     'redis' => [
-        'client' => env('REDIS_CLIENT', 'phpredis'),
+        'client' => 'predis',
         'default' => [
-            'url' => env('REDIS_URL'),
+            'url' => null,
             'host' => env('REDIS_HOST', '127.0.0.1'),
-            'username' => env('REDIS_USERNAME'),
+            'username' => null,
             'password' => env('REDIS_PASSWORD'),
             'port' => env('REDIS_PORT', '6379'),
-            'database' => env('REDIS_DB', '0'),
+            'database' => '0',
         ],
     ],
 

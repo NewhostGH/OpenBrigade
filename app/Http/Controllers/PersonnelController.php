@@ -60,6 +60,7 @@ use App\Services\GeocodingService;
 use App\Services\ListSearch\Lists\PersonnelList;
 use App\Services\ListSearch\Lists\QualificationList;
 use App\Services\LocationShareService;
+use App\Services\MemberFileService;
 use App\Services\NotificationSubscriptionService;
 use App\Services\PdfService;
 use App\Services\PermissionResolver;
@@ -355,26 +356,28 @@ class PersonnelController extends Controller
                 'default' => false,
                 'exportable' => true,
             ],
-            [
-                'key' => 'licence',
-                'sortField' => 'licence',
-                'label' => __('personnel.col_licence'),
-                'type' => 'text',
-                'value' => fn ($p) => $p->P_LICENCE ?? '',
+            ...(app(FeatureService::class)->isEnabled('licences') ? [
+                [
+                    'key' => 'licence',
+                    'sortField' => 'licence',
+                    'label' => __('personnel.col_licence'),
+                    'type' => 'text',
+                    'value' => fn ($p) => $p->P_LICENCE ?? '',
 
-                'default' => false,
-                'exportable' => true,
-            ],
-            [
-                'key' => 'licenceExpiry',
-                'sortField' => 'licenceExpiry',
-                'label' => __('personnel.col_licence_expiry'),
-                'type' => 'date',
-                'value' => fn ($p) => $p->P_LICENCE_EXPIRY,
+                    'default' => false,
+                    'exportable' => true,
+                ],
+                [
+                    'key' => 'licenceExpiry',
+                    'sortField' => 'licenceExpiry',
+                    'label' => __('personnel.col_licence_expiry'),
+                    'type' => 'date',
+                    'value' => fn ($p) => $p->P_LICENCE_EXPIRY,
 
-                'default' => false,
-                'exportable' => true,
-            ],
+                    'default' => false,
+                    'exportable' => true,
+                ],
+            ] : []),
             ...$this->customFieldColumns(),
         ];
     }
@@ -494,7 +497,7 @@ class PersonnelController extends Controller
 
     /**
      * Section-scoped qualifications query with its status and the list search
-     * (D2.4e; validity is a criterion since D2.7), shared by the list and the exports.
+     * (validity is a criterion), shared by the list and the exports.
      */
     private function buildQualificationsQuery(Request $request, QualificationList $list): Builder
     {
@@ -546,7 +549,7 @@ class PersonnelController extends Controller
 
         return match ($format) {
             'csv' => $service->toCsv($columns, $items, $filename),
-            'pdf' => $service->toPdf($columns, $items, $filename, 'Compétences'),
+            'pdf' => $service->toPdf($columns, $items, $filename, __('messages.personnel.competences')),
             default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Qualifications', 'freezeHeader' => true]),
         };
     }
@@ -605,7 +608,7 @@ class PersonnelController extends Controller
         return response($svg, 200)->withHeaders($noCache)->header('Content-Type', 'image/svg+xml');
     }
 
-    public function show(Personnel $personnel): View
+    public function show(Personnel $personnel, MemberFileService $files): View
     {
         $this->formModal(request(), edit: [fn () => $this->edit($personnel)]);
         $personnel->load(['section', 'groupe', 'groupe2', 'qualifications.poste', 'cotisations.typePaiement']);
@@ -632,7 +635,7 @@ class PersonnelController extends Controller
             ->limit(50)
             ->get();
 
-        // GDPR (#7): who opened another member's record.
+        // GDPR: who opened another member's record.
         if ((int) auth()->id() !== (int) $personnel->P_ID) {
             Audit::activity('personnel.viewed', ['person' => (int) $personnel->P_ID, 'by' => (int) auth()->id()]);
         }
@@ -762,6 +765,10 @@ class PersonnelController extends Controller
             'fiscalYear' => $this->fiscalYear($personnel),
             'duesDocuments' => (int) auth()->user()->P_ID === (int) $personnel->P_ID || auth()->user()->hasPermissionInSection(59, (int) $personnel->P_SECTION),
             'formationTypes' => $formationTypes,
+            'memberExpenses' => $files->expenses(auth()->user(), $personnel),
+            'memberAvailability' => $files->availability(auth()->user(), $personnel, (int) request()->integer('month')),
+            'memberCalendar' => $files->calendar(auth()->user(), $personnel),
+            'memberAbsences' => $files->absences(auth()->user(), $personnel),
         ]);
     }
 
@@ -805,7 +812,7 @@ class PersonnelController extends Controller
         }
 
         return redirect()->route('personnel.show', $personnel)
-            ->with('success', 'Identifiants de contact mis à jour.');
+            ->with('success', __('messages.personnel.identifiants_contact_mis_jour'));
     }
 
     /**
@@ -905,7 +912,7 @@ class PersonnelController extends Controller
         ));
 
         return redirect()->route('personnel.show', $personnel)
-            ->with('success', 'Données salarié mises à jour.');
+            ->with('success', __('messages.personnel.donnees_salarie_mises_jour'));
     }
 
     /**
@@ -1091,7 +1098,7 @@ class PersonnelController extends Controller
 
         if ($existing) {
             return redirect()->route('personnel.show', $personnel)
-                ->with('error', 'Cette compétence est déjà enregistrée pour ce membre.');
+                ->with('error', __('messages.personnel.competence_deja_enregistree_pour_membre'));
         }
 
         Qualification::create([
@@ -1157,7 +1164,7 @@ class PersonnelController extends Controller
             ->delete();
 
         return redirect()->route('personnel.show', $personnel)
-            ->with('success', 'Compétence supprimée.');
+            ->with('success', __('messages.personnel.competence_supprimee'));
     }
 
     // ── Cotisations CRUD ─────────────────────────────────────────────────────
@@ -1181,7 +1188,7 @@ class PersonnelController extends Controller
         Dues::create($validated);
 
         return redirect()->route('personnel.show', $personnel)
-            ->with('success', 'Cotisation enregistrée.');
+            ->with('success', __('messages.personnel.cotisation_enregistree'));
     }
 
     public function updateDues(Request $request, Personnel $personnel, int $pcId)
@@ -1204,7 +1211,7 @@ class PersonnelController extends Controller
             ->update($validated);
 
         return redirect()->route('personnel.show', $personnel)
-            ->with('success', 'Dues mise à jour.');
+            ->with('success', __('messages.personnel.dues_mise_jour'));
     }
 
     public function destroyDues(Personnel $personnel, int $pcId)
@@ -1214,7 +1221,7 @@ class PersonnelController extends Controller
             ->delete();
 
         return redirect()->route('personnel.show', $personnel)
-            ->with('success', 'Cotisation supprimée.');
+            ->with('success', __('messages.personnel.cotisation_supprimee'));
     }
 
     // ── Trainings (formations) CRUD ──────────────────────────────────────────────
@@ -1244,7 +1251,7 @@ class PersonnelController extends Controller
         ]));
 
         return redirect()->route('personnel.show', $personnel)
-            ->with('success', 'Formation enregistrée.');
+            ->with('success', __('messages.personnel.formation_enregistree'));
     }
 
     public function updateTraining(Request $request, Personnel $personnel, int $pfId)
@@ -1273,7 +1280,7 @@ class PersonnelController extends Controller
             ]));
 
         return redirect()->route('personnel.show', $personnel)
-            ->with('success', 'Formation mise à jour.');
+            ->with('success', __('messages.personnel.formation_mise_jour'));
     }
 
     public function destroyTraining(Personnel $personnel, int $pfId)
@@ -1290,7 +1297,7 @@ class PersonnelController extends Controller
             ->delete();
 
         return redirect()->route('personnel.show', $personnel)
-            ->with('success', 'Formation supprimée.');
+            ->with('success', __('messages.personnel.formation_supprimee'));
     }
 
     public function exportFormationsXls(Personnel $personnel)
@@ -1315,10 +1322,10 @@ class PersonnelController extends Controller
         $columns = [
             ['Type',            fn ($r) => $r->PS_TYPE],
             ['Date',            fn ($r) => $r->PF_DATE ? Carbon::parse($r->PF_DATE)->format('d/m/Y') : ''],
-            ['Type de formation', fn ($r) => $r->TF_LIBELLE],
-            ['N° diplôme',      fn ($r) => $r->PF_DIPLOME ?? ''],
+            [__('messages.personnel.type_formation'), fn ($r) => $r->TF_LIBELLE],
+            [__('messages.personnel.diploma_no'),      fn ($r) => $r->PF_DIPLOME ?? ''],
             ['Lieu',            fn ($r) => $r->PF_LIEU ?? ''],
-            ['Délivré par',     fn ($r) => $r->PF_RESPONSABLE ?? ''],
+            [__('messages.personnel.delivre_par'),     fn ($r) => $r->PF_RESPONSABLE ?? ''],
             ['Commentaire',     fn ($r) => $r->PF_COMMENT ?? ''],
         ];
 
@@ -1366,7 +1373,7 @@ class PersonnelController extends Controller
     public function exportEmailList(Request $request): Response
     {
         $ids = $this->resolveExportIds($request);
-        abort_if(empty($ids), 422, 'Aucune personne sélectionnée.');
+        abort_if(empty($ids), 422, __('messages.personnel.aucune_personne_selectionnee'));
 
         $people = DB::table('pompier')
             ->whereIn('P_ID', $ids)
@@ -1389,7 +1396,7 @@ class PersonnelController extends Controller
     public function exportContactsCsv(Request $request): Response
     {
         $ids = $this->resolveExportIds($request);
-        abort_if(empty($ids), 422, 'Aucune personne sélectionnée.');
+        abort_if(empty($ids), 422, __('messages.personnel.aucune_personne_selectionnee'));
 
         $people = DB::table('pompier')
             ->whereIn('P_ID', $ids)
@@ -1399,7 +1406,7 @@ class PersonnelController extends Controller
             ->select('P_NOM', 'P_PRENOM', 'P_EMAIL')
             ->get();
 
-        $csv = "Prénom,Nom,Adresse de messagerie\r\n";
+        $csv = __('messages.personnel.prenom_nom_adresse_messagerie_r');
         foreach ($people as $p) {
             $csv .= Str::ucfirst(mb_strtolower($p->P_PRENOM)).','.mb_strtoupper($p->P_NOM).','.$p->P_EMAIL."\r\n";
         }
@@ -1519,22 +1526,22 @@ class PersonnelController extends Controller
 
         $fn = fn (string $key) => fn (array $r): mixed => $r[$key];
         $columns = [
-            ['Nature du déplacement', $fn('libelle')],
-            ['Nom',                   $fn('nom')],
-            ['Prénom',                $fn('prenom')],
-            ['Lieu de départ',        $fn('depart')],
-            ['Lieu de réunion',       $fn('lieu')],
-            ['Date départ',           $fn('datedeb')],
-            ['Heure départ',          $fn('hdep')],
+            [__('messages.personnel.nature_deplacement'), $fn('libelle')],
+            [__('messages.personnel.nom'),                   $fn('nom')],
+            [__('messages.personnel.prenom'),                $fn('prenom')],
+            [__('messages.personnel.lieu_depart'),        $fn('depart')],
+            [__('messages.personnel.lieu_reunion'),       $fn('lieu')],
+            [__('messages.personnel.date_depart'),           $fn('datedeb')],
+            [__('messages.personnel.heure_depart'),          $fn('hdep')],
             ['km aller',              $fn('kmaller')],
-            ['Date retour',           $fn('datefin')],
+            [__('messages.personnel.date_retour'),           $fn('datefin')],
             ['Heure retour',          $fn('hret')],
             ['Lieu retour',           $fn('retour')],
             ['km retour',             $fn('kmretour')],
             ['ASA',                   $fn('asa')],
             ['DAS',                   $fn('das')],
             ["Nombre d'heures",       $fn('duree')],
-            ['Total km',              $fn('km')],
+            [__('messages.personnel.total_km'),              $fn('km')],
         ];
 
         $service = new TableExportService;
@@ -1583,16 +1590,18 @@ class PersonnelController extends Controller
         ]);
     }
 
-    public function logbookData(Personnel $personnel)
+    /** Volunteer passport (legacy livret): the member, or a member of a section the user sees. */
+    public function logbook(Personnel $personnel, PdfService $pdf): Response
     {
+        abort_unless($this->mayPrintCard((int) $personnel->P_ID, (int) $personnel->P_SECTION), 403);
         $personnel->load('section');
 
-        return response()->json((new PersonnelExportService)->logbookData($personnel));
+        return $pdf->download((new PersonnelExportService)->logbook($personnel), 'livret-'.Str::slug((string) $personnel->P_NOM));
     }
 
     /**
      * Training activities of the member whose diploma can be printed again as
-     * a duplicata (#8): passed, printable diploma, own profile or permission 48.
+     * a duplicata: passed, printable diploma, own profile or permission 48.
      *
      * @param  Collection<int, \stdClass>  $formations
      * @return list<int>
@@ -1614,7 +1623,7 @@ class PersonnelController extends Controller
         return $out;
     }
 
-    /** The member card as a server PDF (badge model of the member's section, #118). */
+    /** The member card as a server PDF (badge model of the member's section). */
     public function card(Personnel $personnel, DocumentModelService $models, PdfService $pdf): Response
     {
         abort_unless($this->mayPrintCard((int) $personnel->P_ID, (int) $personnel->P_SECTION), 403);
@@ -1625,8 +1634,8 @@ class PersonnelController extends Controller
     }
 
     /**
-     * Personnel ▸ Badges (#10, legacy pdf.php?pdf=badge): the cards of the selected members of
-     * the sections the user sees, as a server PDF: ten to an A4 sheet, or one per page (#118).
+     * Personnel ▸ Badges (legacy pdf.php?pdf=badge): the cards of the selected members of
+     * the sections the user sees, as a server PDF: ten to an A4 sheet, or one per page.
      */
     public function badges(Request $request, DocumentModelService $models, PdfService $pdf): Response
     {
@@ -1654,7 +1663,7 @@ class PersonnelController extends Controller
 
     // ── Shared query builder (used by index() and the XLS/CSV exports) ─────────
 
-    /** Section-scoped members: the list adds the list search (D2.4d, position and status are criteria). */
+    /** Section-scoped members: the list adds the list search (position and status are criteria). */
     private function scopedQuery(Request $request): EloquentBuilder
     {
         $query = Personnel::query();
@@ -1853,7 +1862,7 @@ class PersonnelController extends Controller
 
         return redirect()
             ->route('personnel.show', $personnel)
-            ->with('success', 'Personnel créé avec succès.');
+            ->with('success', __('messages.personnel.personnel_cree_avec_succes'));
     }
 
     /**
@@ -2051,7 +2060,7 @@ class PersonnelController extends Controller
 
         $redirect = redirect()
             ->route('personnel.show', $personnel)
-            ->with('success', 'Fiche personnel mise à jour.');
+            ->with('success', __('messages.personnel.fiche_personnel_mise_jour'));
 
         return $warning !== null ? $redirect->with('error', $warning) : $redirect;
     }
@@ -2062,7 +2071,7 @@ class PersonnelController extends Controller
     public function homonymMerge(Personnel $personnel, Personnel $duplicate): View
     {
         abort_unless(auth()->user()->hasPermission(2), 403);
-        abort_if($personnel->P_ID === $duplicate->P_ID, 422, 'Impossible de fusionner une fiche avec elle-même.');
+        abort_if($personnel->P_ID === $duplicate->P_ID, 422, __('messages.personnel.impossible_fusionner_fiche_avec_elle'));
 
         $nb = [
             'competences' => DB::table('qualification')->where('P_ID', $duplicate->P_ID)->count(),
@@ -2087,7 +2096,7 @@ class PersonnelController extends Controller
     public function doMerge(Request $request, Personnel $personnel, Personnel $duplicate): RedirectResponse
     {
         abort_unless(auth()->user()->hasPermission(2), 403);
-        abort_if($personnel->P_ID === $duplicate->P_ID, 422, 'Impossible de fusionner une fiche avec elle-même.');
+        abort_if($personnel->P_ID === $duplicate->P_ID, 422, __('messages.personnel.impossible_fusionner_fiche_avec_elle'));
 
         if (($request->boolean('radier') || $request->boolean('supprimer'))
             && $this->resolver->isLastSuperAdmin((int) $duplicate->P_ID)) {
@@ -2115,7 +2124,7 @@ class PersonnelController extends Controller
         }
 
         return redirect()->route('personnel.show', $personnel)
-            ->with('success', 'Fusion effectuée avec succès.');
+            ->with('success', __('messages.personnel.fusion_effectuee_avec_succes'));
     }
 
     /** Clothing / uniform dotation management for a member. */
@@ -2217,7 +2226,7 @@ class PersonnelController extends Controller
         }
 
         return redirect()->route('personnel.show', $personnel)
-            ->with('success', 'Dotation mise à jour.');
+            ->with('success', __('messages.personnel.dotation_mise_jour'));
     }
 
     // ── Attestations (legacy pdf_attestation_*.php) ──────────────────────────
@@ -2250,7 +2259,7 @@ class PersonnelController extends Controller
 
     // ── User preferences (legacy personnel_preferences.php) ──────────────────
 
-    /** Mes préférences tabs (UI plan D1.3); « general » is the old name of « appearance ». */
+    /** Mes préférences tabs; « general » is the old name of « appearance ». */
     private const PREFERENCE_TABS = ['appearance', 'notifications', 'security', 'location'];
 
     private function preferenceTab(mixed $tab, Personnel $personnel): string

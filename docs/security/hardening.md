@@ -126,3 +126,26 @@ confirm the daemon answers.
 Upload the harmless [EICAR test file](https://www.eicar.org/download-anti-malware-testfile/):
 with scanning on it must be rejected as malware. A normal image must still
 upload successfully.
+
+---
+
+## Outbound connections (Réseau)
+
+**Administration → Sécurité → Réseau** (`/admin/security?tab=network`) lists every connection the
+application can open, built from the live settings by
+[`App\Services\NetworkInventoryService`](../../app/Services/NetworkInventoryService.php), so the
+network team can write the outbound firewall rules: Have I Been Pwned, each LDAP directory,
+ClamAV, SMTP, the SMS gateway, every map source, place lookup and geocoding (Nominatim), postal
+codes (GeoNames), telemetry, each plugin registry, the offsite backup disk, error tracking
+(GlitchTip / Sentry) and the release webhook. The « Depuis » column says whether the server or the
+users' browsers open it (map sources not cached by the server).
+
+Every flow with a destination has a **Tester** button, run from the server
+(`POST /admin/security/network/test/{flow}`, 30 per minute):
+
+| Flow | Test |
+| --- | --- |
+| Map sources, place lookup, geocoding, postal codes, plugin registries | an HTTP GET (a world tile for maps); any answer, even an error status, proves the way out |
+| SMTP | a TCP connection and the server's `220` banner |
+| SMS gateway, telemetry, offsite backup, error tracking, release webhook | a TCP connection only: a request could send an SMS, a report or an event |
+| Have I Been Pwned, LDAP, ClamAV | their own tests (a range query, a bind, a `PING`) |

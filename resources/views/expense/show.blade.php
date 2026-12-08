@@ -43,9 +43,9 @@
                 @endif
             @endforeach
             @if ($note !== null)
-                <button type="button" class="btn btn-sm btn-outline-secondary" data-expense-pdf="{{ route('expense.pdf', $note->NF_ID) }}" data-error="{{ __('expense.pdf.error') }}">
+                <a class="btn btn-sm btn-outline-secondary" href="{{ route('expense.pdf', $note->NF_ID) }}">
                     <i class="fas fa-file-pdf me-1"></i>{{ __('expense.pdf.download') }}
-                </button>
+                </a>
             @endif
             @if ($canDelete ?? false)
                 <form method="POST" action="{{ route('expense.destroy', $note->NF_ID) }}" data-confirm="{{ __('expense.delete_confirm') }}">
@@ -251,7 +251,6 @@
 @endsection
 
 @push('scripts')
-<script type="module" src="{{ Vite::asset('resources/js/ob-pdf-expense.js') }}"></script>
 <script>
     (function () {
         var form = document.getElementById('expenseForm');

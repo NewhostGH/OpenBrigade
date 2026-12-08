@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * Personnalisation's « Image de fond du badge » (S_PDF_BADGE) becomes the background of the
- * section's member card model of the unified editor (#118), with the card's usual layout.
+ * section's member card model of the unified editor, with the card's usual layout.
  */
 return new class extends Migration
 {

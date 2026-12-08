@@ -28,8 +28,8 @@ use Illuminate\Support\Facades\Log;
 
 /**
  * Clickatell driver: sends through the Clickatell one-API REST endpoint
- * (platform.clickatell.com). Configure CLICKATELL_API_KEY (stored as the SMS
- * password); the number is normalised to +E164. See docs/admin/sms.md.
+ * (platform.clickatell.com). The API key is the SMS password (Administration ▸
+ * Notifications); the number is normalised to +E164. See docs/admin/sms.md.
  *
  * Replaces the legacy provider 6 in fonctions_sms.php.
  */

@@ -16,7 +16,7 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
-// Postcode → city suggestions (#60, replaces eBrigade's zipcode.php):
+// Postcode → city suggestions (replaces eBrigade's zipcode.php):
 // <input data-postal-code data-postal-city="#CityInputId">. Typing a code or a
 // city lists the matches of the imported postal codes; picking one fills both.
 // Silent when no list has been imported.

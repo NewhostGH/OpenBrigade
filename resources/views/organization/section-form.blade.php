@@ -123,11 +123,6 @@ if ($isEdit) {
                            class="form-control form-control-sm" value="{{ $val('S_EMAIL3') }}">
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label form-label-sm" for="S_WHATSAPP">{{ __('organization.field_whatsapp') }}</label>
-                    <input type="text" id="S_WHATSAPP" name="S_WHATSAPP" maxlength="30"
-                           class="form-control form-control-sm" value="{{ $val('S_WHATSAPP') }}">
-                </div>
-                <div class="col-md-4">
                     <label class="form-label form-label-sm" for="S_ID_RADIO">{{ __('organization.field_radio_id') }}</label>
                     <input type="text" id="S_ID_RADIO" name="S_ID_RADIO" maxlength="5"
                            class="form-control form-control-sm font-monospace" value="{{ $val('S_ID_RADIO') }}">

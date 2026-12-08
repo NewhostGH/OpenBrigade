@@ -143,7 +143,7 @@ class BackupService implements ServiceInterface
     {
         $zip = new ZipArchive;
         if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
-            throw new RuntimeException("Impossible de créer l'archive {$zipPath}.");
+            throw new RuntimeException(__('messages.backup.archive_failed', ['path' => $zipPath]));
         }
 
         $zip->addFile($sqlPath, 'database.sql');
@@ -214,7 +214,7 @@ class BackupService implements ServiceInterface
 
             return null;
         } catch (\Throwable $e) {
-            return 'Copie hors-site échouée : '.$e->getMessage();
+            return __('messages.backup.offsite_failed', ['error' => $e->getMessage()]);
         }
     }
 
@@ -247,12 +247,12 @@ class BackupService implements ServiceInterface
     {
         $latest = $this->latestBackup();
         if ($latest === null) {
-            return [false, 'Aucune sauvegarde à vérifier.'];
+            return [false, __('messages.backup.aucune_sauvegarde_verifier')];
         }
 
         $scratch = (string) config('backup.drill_database', 'openbrigade_restore_drill');
         if ($scratch === '' || $scratch === config('database.connections.'.config('database.default').'.database')) {
-            return [false, 'Base de test invalide (drill_database).'];
+            return [false, __('messages.backup.base_test_invalide_drill_database')];
         }
 
         try {
@@ -260,19 +260,19 @@ class BackupService implements ServiceInterface
             $error = $this->importArchive(Storage::disk($this->disk())->path($latest), $scratch);
 
             if ($error !== null) {
-                return [false, "Échec de restauration de {$latest} : {$error}"];
+                return [false, __('messages.backup.drill_failed', ['file' => $latest, 'error' => $error])];
             }
 
             $tables = (int) DB::connection()
                 ->select('SELECT COUNT(*) AS c FROM information_schema.tables WHERE table_schema = ?', [$scratch])[0]->c;
 
             if ($tables === 0) {
-                return [false, "La restauration de {$latest} n'a produit aucune table."];
+                return [false, __('messages.backup.drill_empty', ['file' => $latest])];
             }
 
-            return [true, "Sauvegarde {$latest} restaurée avec succès ({$tables} tables)."];
+            return [true, __('messages.backup.drill_ok', ['file' => $latest, 'tables' => $tables])];
         } catch (\Throwable $e) {
-            return [false, 'Erreur pendant le test de restauration : '.$e->getMessage()];
+            return [false, __('messages.backup.drill_error', ['error' => $e->getMessage()])];
         } finally {
             try {
                 $this->runMysql(['-e', "DROP DATABASE IF EXISTS `{$scratch}`"]);
@@ -297,7 +297,7 @@ class BackupService implements ServiceInterface
             $zip->close();
 
             if ($sql === false) {
-                return "database.sql absent de l'archive.";
+                return __('messages.backup.database_sql_absent_archive');
             }
 
             $temp = tempnam(sys_get_temp_dir(), 'obrestore_').'.sql';

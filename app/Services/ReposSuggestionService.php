@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Computes suggested repos (Jour / Nuit half-days) for a person over a month,
- * from the factors configured in Admin ▸ Options (Planning tab):
+ * from the factors configured in Administration ▸ Options (Planning tab):
  *
  *  - post-garde security rest (rest the day after a 24h garde),
  *  - half-day by shift (night garde → Jour repos, day garde → Nuit repos),

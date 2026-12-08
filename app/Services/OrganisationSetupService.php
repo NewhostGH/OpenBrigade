@@ -90,7 +90,7 @@ class OrganisationSetupService
     /** @return array<int,string> type id => label, from config('brigade.organisation_types'). */
     public function types(): array
     {
-        return (array) config('brigade.organisation_types', [0 => 'Sans préconfiguration']);
+        return (array) config('brigade.organisation_types', [0 => __('messages.organisation_setup.sans_preconfiguration')]);
     }
 
     /** Human label for the active (or given) organisation type. */

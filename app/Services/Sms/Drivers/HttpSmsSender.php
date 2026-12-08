@@ -29,10 +29,9 @@ use Illuminate\Support\Facades\Log;
 /**
  * Generic HTTP driver: covers any simple gateway exposing a URL that carries
  * the message in its query string (e.g. the legacy "SMS Gateway Android"
- * provider 4). Configure SMS_HTTP_URL as a template with any of the
- * placeholders {to} {message} {from} {token}, each rawurlencoded on send, plus
- * SMS_HTTP_METHOD (GET or POST). The secret is stored as the SMS password and
- * substituted for {token}. See docs/admin/sms.md.
+ * provider 4). The URL template is the SMS API id (Administration ▸
+ * Notifications), with any of the placeholders {to} {message} {from} {token},
+ * each rawurlencoded on send; the SMS password is substituted for {token}. See docs/admin/sms.md.
  */
 class HttpSmsSender implements SmsSender
 {

@@ -28,29 +28,27 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
  * Sentry / GlitchTip configuration.
  *
  * GlitchTip is Sentry-API compatible, so the official sentry/sentry-laravel SDK
- * reports to it unchanged: point SENTRY_LARAVEL_DSN at the GlitchTip project
- * DSN (see docker-compose.yml and .env.example).
+ * reports to it unchanged: paste the GlitchTip project DSN in Administration ▸
+ * Monitoring ▸ Paramètres (setting `obs_sentry_dsn`).
  *
  * Reporting is gated at runtime by the `obs_error_tracking` setting
- * (Administration ▸ Journal d'activité ▸ Paramètres): when it is off, or no DSN
- * is set, App\Providers\AppServiceProvider clears the DSN so nothing is sent.
+ * (Administration ▸ Monitoring ▸ Paramètres): when it is off, or no DSN
+ * is set, App\Providers\AppServiceProvider leaves the DSN empty so nothing is sent.
  */
 return [
 
-    'dsn' => env('SENTRY_LARAVEL_DSN', env('SENTRY_DSN')),
+    'dsn' => null,
 
-    // Where the events come from, shown in the GlitchTip/Sentry UI.
-    'release' => env('SENTRY_RELEASE', env('APP_VERSION')),
+    // Set at boot to the installed version (App\Providers\AppServiceProvider).
+    'release' => null,
 
-    'environment' => env('SENTRY_ENVIRONMENT', env('APP_ENV', 'production')),
+    'environment' => env('APP_ENV', 'production'),
 
     // Capture the authenticated user's id/ip: never the request body by default.
-    'send_default_pii' => env('SENTRY_SEND_DEFAULT_PII', false),
+    'send_default_pii' => false,
 
     // Performance tracing. Off by default (0.0); raise the sample rate to profile.
-    'traces_sample_rate' => env('SENTRY_TRACES_SAMPLE_RATE') === null
-        ? null
-        : (float) env('SENTRY_TRACES_SAMPLE_RATE'),
+    'traces_sample_rate' => null,
 
     // Don't report the framework noise that is handled elsewhere / not actionable.
     'ignore_exceptions' => [
@@ -69,7 +67,7 @@ return [
     ],
 
     'tracing' => [
-        'queue_job_transactions' => env('SENTRY_TRACE_QUEUE_ENABLED', false),
+        'queue_job_transactions' => false,
         'sql_queries' => true,
         'views' => true,
         'default_integrations' => true,

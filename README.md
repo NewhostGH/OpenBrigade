@@ -7,47 +7,105 @@
 
 # OpenBrigade
 
-**OpenBrigade** is a free, open-source fork of eBrigade, based on the last available open-source release (5.3.2). It is a web application for managing volunteer emergency-response organizations (fire brigades, rescue teams, associations, etc.).
+**OpenBrigade** runs a volunteer emergency organisation: fire and rescue brigades, first-aid
+associations, civil protection teams. It plans activities and duty rosters, keeps the members'
+files, skills and dues, follows vehicles and equipment, and gives the people on the ground a
+tactical map and a log of the day. It is free software (GNU GPL v2 or later), in French, and
+self-hosted.
 
-> The original eBrigade editor announced on 15/07/2022 that the open-source version would no longer receive updates. Version 5.3.2 is the last available release. OpenBrigade picks up where it left off.
+OpenBrigade continues **eBrigade**, whose open-source edition stopped receiving updates in 2022.
+An eBrigade 5.5 site moves over in one command, with its data and files.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/screenshots/activity.webp" alt="An activity: programme, sign-ups, crews, resources, log and documents on one desk"></td>
+    <td width="50%"><img src="docs/images/screenshots/sitac.webp" alt="The tactical map (SITAC) of an activity, with its symbol stencil"></td>
+  </tr>
+  <tr>
+    <td>An activity on its desk</td>
+    <td>Tactical map (SITAC)</td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/screenshots/duty.webp" alt="Weekly duty roster: members dragged onto day and night shifts"></td>
+    <td><img src="docs/images/screenshots/calendar.webp" alt="A member's calendar of activities and absences"></td>
+  </tr>
+  <tr>
+    <td>Duty roster</td>
+    <td>Personal calendar</td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/screenshots/member.webp" alt="A member's file: identity card, figures and tabbed folder"></td>
+    <td><img src="docs/images/screenshots/logbook.webp" alt="The log of the day (main courante) of a section"></td>
+  </tr>
+  <tr>
+    <td>Member file</td>
+    <td>Log of the day</td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/screenshots/dashboard.webp" alt="Dashboard with the member's activities, alerts and figures"></td>
+    <td><img src="docs/images/screenshots/statistics.webp" alt="Statistics of the year, drawn as a notebook"></td>
+  </tr>
+  <tr>
+    <td>Dashboard</td>
+    <td>Statistics</td>
+  </tr>
+</table>
 
 ---
 
-## Features
+## What it does
 
-- Personnel and membership management
-- Event and intervention tracking
-- Scheduling, on-call rosters, and duty tables
-- Equipment and vehicle inventory
-- Training records and qualifications
-- Document management
-- Reports and exports (Excel, PDF)
-- Notifications (email / SMS)
+**Activities.** Plan any activity (first-aid cover, training, exercise, meeting, intervention) with
+its programme, sign-ups, crews and positions, vehicles, equipment and consumables. Ask other teams
+for reinforcements, find replacements, keep the log of the activity, register victims and
+reception centres, draw the tactical map, size a first-aid cover (RNMSC grid), print the
+convention, quote and invoice the client, record training results and print the diplomas.
+
+**Planning.** Each member's calendar and their team's, availability, absences with approval, rest
+days, timesheets for employees, replacements, and duty rosters by day, week or month with on-call
+periods. Members are dragged onto shifts; the roster shows what is missing.
+
+**Members.** The directory and photo board, the member file (skills with expiry dates, training,
+dues, issued items, documents, history), badges and member cards, dues with SEPA direct-debit
+files, expense claims, bank details, and the GDPR tools: data export, anonymisation, retention
+purge.
+
+**Logistics.** Vehicles with their insurance and inspections, equipment and uniforms, consumables
+with stock alerts.
+
+**Communication.** Messages and alerts by e-mail and SMS (SMSGateway.me, smsmode, Clickatell,
+SMSEagle or any HTTP gateway), a chat, the news and instructions board, and notifications sent by
+the application from editable templates.
+
+**Documents and maps.** A document library and photo albums. One editor for every printed document
+(letterhead, conventions, diplomas, badges), per section, printed as PDF. Maps of activities,
+members and sections on OpenStreetMap or IGN, with a tile cache for areas without network, and a
+member located on request through OwnTracks, with their consent and for a limited time.
+
+**Statistics.** A dashboard of the year, the annual report as PDF, the financial report, a report
+builder, and Excel, CSV and PDF exports of the lists.
+
+**Administration.** Any feature can be switched off. Rights by groups, organisational roles,
+per-section ceilings and individual overrides. Password policies, two-factor authentication
+(TOTP), LDAP and Active Directory, upload scanning (ClamAV), security headers. Monitoring, health
+checks and error tracking (GlitchTip). Backups with an off-site copy (S3) and a weekly restore
+drill. Maintenance mode, plugins, and an import/export API.
 
 ---
 
-## Quick Start (Docker)
+## Quick start (Docker)
 
 ```bash
 git clone https://github.com/NewHostGH/OpenBrigade.git
 cd OpenBrigade
-cp .env.example.prod .env   # edit credentials as needed
-docker compose --profile minimal up -d   # app + db; use --profile full for clamav + error tracking
+cp .env.example .env   # fill in every CHANGE_ME
+docker compose up -d   # COMPOSE_PROFILES in .env picks the services
+docker compose exec app php artisan key:generate
 ```
 
-The stack uses nested Compose profiles: `app` ⊂ `minimal` ⊂ `full` ⊂ `dev`.
-Pass `--profile` or set `COMPOSE_PROFILES` in `.env`; with no profile nothing starts.
-Open `http://localhost:8080` and follow the setup wizard. Frontend assets are
-built with Vite during the Docker image build (no CDN). For local (non-Docker)
-builds: `npm install && npm run build`.
-
-See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for full setup.
-
-Documentation:
-
-- [Documentation index](docs/README.md): full doc map (developer + admin)
-- [Developer setup](docs/dev/development.md): environment, database, auth, assets, tooling
-- [Database Migration Guide](docs/admin/database-migration.md): schema, migrations, parity
+Open `http://localhost:8080` and follow the setup wizard. The profiles nest: `app` ⊂ `minimal`
+(database, Redis, queue worker, scheduler) ⊂ `full` (ClamAV, GlitchTip) ⊂ `dev` (Mailpit, DbGate).
+Every variable is described in [docs/admin/environments.md](docs/admin/environments.md).
 
 ### Moving from eBrigade
 
@@ -55,26 +113,27 @@ Documentation:
 php artisan ob:legacy:import ebrigade.sql --files=/path/to/ebrigade
 ```
 
-See the [Database Migration Guide](docs/admin/database-migration.md#moving-an-ebrigade-site-to-openbrigade).
+See [Moving an eBrigade site](docs/admin/database-migration.md#moving-an-ebrigade-site-to-openbrigade).
 
----
+## Documentation
+
+- [Documentation index](docs/README.md): every guide, for administrators and developers
+- [Installation](docs/admin/installation.md) and [environments](docs/admin/environments.md)
+- [Developer setup](docs/dev/development.md)
 
 ## Contributing
 
-Contributions are welcome! See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for
-branching, commits, PRs, and how to report bugs or request features.
-
----
+Contributions are welcome. See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for branches, commits,
+pull requests, and how to report a bug or ask for a feature.
 
 ## License
 
-GNU General Public License v2.0 or later. See [LICENSE](LICENSE) for details ([version française](docs/legal/license-fr.txt)).
-
----
+GNU General Public License v2.0 or later. See [LICENSE](LICENSE) ([version française](docs/legal/license-fr.txt)).
 
 ## Credits
 
-Originally developed as **eBrigade** by Nicolas MARCHE (eBrigade Technologies), Copyright © 2004-2021.  
+Originally developed as **eBrigade** by Nicolas MARCHE (eBrigade Technologies), Copyright © 2004-2021.
 See [the eBrigade release notes](docs/legal/ebrigade-5.3.2-readme.txt).
 
-The logo is CC BY-SA 4.0, built from a fleur-de-lys by Bluebear2 and a sword by Archimatth (Wikimedia Commons): see [docs/legal/logo.md](docs/legal/logo.md).
+The logo is CC BY-SA 4.0, built from a fleur-de-lys by Bluebear2 and a sword by Archimatth (Wikimedia
+Commons): see [docs/legal/logo.md](docs/legal/logo.md).

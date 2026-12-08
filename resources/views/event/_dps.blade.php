@@ -15,7 +15,7 @@
     You should have received a copy of the GNU General Public License
     along with this program; if not, see <https://www.gnu.org/licenses/>.
 --}}
-{{-- ── Section: Dimensionnement DPS (#54). Expects $dps = ['inputs', 'result', 'canEdit']. ── --}}
+{{-- ── Section: Dimensionnement DPS. Expects $dps = ['inputs', 'result', 'canEdit']. ── --}}
 <div id="section-dps" class="ob-widget-card mb-3">
     <div class="ob-widget-card-header">
         <div class="ob-widget-card-title"><i class="fas fa-calculator"></i> {{ __('dps.title') }}</div>

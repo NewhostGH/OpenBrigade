@@ -30,7 +30,7 @@ use Illuminate\Validation\ValidationException;
 use Mockery\MockInterface;
 
 /*
- * Garde ▸ Astreintes add / edit / delete (#120, legacy astreinte_edit.php / astreinte_save.php).
+ * Garde ▸ Astreintes add / edit / delete (legacy astreinte_edit.php / astreinte_save.php).
  */
 
 beforeEach(function () {

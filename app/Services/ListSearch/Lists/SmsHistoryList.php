@@ -25,7 +25,7 @@ use App\Services\ListSearch\ListField;
 use App\Services\SectionScopeService;
 
 /**
- * Historique SMS list (UI plan D2.4n). Field keys match the column keys of
+ * Historique SMS list. Field keys match the column keys of
  * SmsHistoryController::columns().
  */
 class SmsHistoryList implements ListDefinition

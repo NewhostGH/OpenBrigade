@@ -124,7 +124,6 @@
                             __('organization.field_email_ops')      => $section->S_EMAIL,
                             __('organization.field_email_secretary') => $section->S_EMAIL2,
                             __('organization.field_email_training') => $section->S_EMAIL3,
-                            __('organization.field_whatsapp')       => $section->S_WHATSAPP,
                             __('organization.field_radio_id')       => $section->S_ID_RADIO,
                         ] as $label => $value)
                             @if ($value)
@@ -361,7 +360,7 @@
 
             <x-ob-form-errors first class="mb-3"/>
 
-            {{-- Letterhead and member card: models of the unified document editor (#118). --}}
+            {{-- Letterhead and member card: models of the unified document editor. --}}
             <x-ob-card class="mb-3" :title="__('organization.card_documents')" icon="file-alt">
                 <p class="mb-2" style="font-size:var(--font-size-sm);">{{ __('organization.documents_moved') }}</p>
                 @if (auth()->user()->hasPermission(14))

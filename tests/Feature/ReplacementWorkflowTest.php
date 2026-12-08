@@ -31,7 +31,7 @@ use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 /*
- * Replacements (#120, legacy remplacement_edit.php, replace_personnel, replace_notify).
+ * Replacements (legacy remplacement_edit.php, replace_personnel, replace_notify).
  */
 
 beforeEach(function () {

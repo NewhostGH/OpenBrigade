@@ -32,8 +32,7 @@ use LdapRecord\LdapRecordException;
  * Delegates password verification to one or more LDAP directories.
  *
  * Domains are configured via the admin UI (ldap_domains table) and tried in
- * priority order. Falls back to the legacy .env-based connection when no DB
- * domains exist and LDAP_ENABLED=true.
+ * priority order.
  *
  * For each domain, two auth methods are supported:
  *   bind: search for the user DN via the service account, then bind as that
@@ -44,43 +43,50 @@ use LdapRecord\LdapRecordException;
  * After a successful bind the service:
  *   1. Checks OU rules (allow / deny / assign).
  *   2. Applies attribute mappings to the local pompier record.
+ *
+ * The answer is one of three: ACCEPTED (a directory took the password), DENIED (a directory
+ * knows the account and refused the password, or its OU rules refuse the account) or UNKNOWN
+ * (no directory knows the login, or none answered): only then does the login fall back on the
+ * local password, so a local administrator still logs in, and a directory account never does with
+ * an old local password.
  */
 class LdapAuthService
 {
+    public const ACCEPTED = 'accepted';
+
+    public const DENIED = 'denied';
+
+    public const UNKNOWN = 'unknown';
+
     public function isEnabled(): bool
     {
-        if (LdapDomain::where('enabled', true)->exists()) {
-            return true;
-        }
-
-        return (bool) config('ldap.enabled', false);
+        return LdapDomain::where('enabled', true)->exists();
     }
 
     /**
      * Authenticate credentials against configured LDAP domains.
-     * Returns true when any domain accepts the credentials (and OU rules allow it).
+     * ACCEPTED when a domain accepts the credentials (and its OU rules allow the account),
+     * DENIED when a domain knows the account but refuses it, UNKNOWN otherwise.
      * Pass $user so that attribute maps and assignments can be applied.
+     *
+     * @return self::ACCEPTED|self::DENIED|self::UNKNOWN
      */
-    public function authenticate(string $login, string $password, ?User $user = null): bool
+    public function authenticate(string $login, string $password, ?User $user = null): string
     {
         $domains = LdapDomain::where('enabled', true)->orderBy('priority')->get();
-
-        if ($domains->isEmpty()) {
-            // Legacy fallback: single .env-based domain.
-            if (! config('ldap.enabled')) {
-                return false;
-            }
-
-            return $this->authenticateOnLegacy($login, $password);
-        }
+        $answer = self::UNKNOWN;
 
         foreach ($domains as $domain) {
-            if ($this->authenticateOnDomain($domain, $login, $password, $user)) {
-                return true;
+            $result = $this->authenticateOnDomain($domain, $login, $password, $user);
+            if ($result === self::ACCEPTED) {
+                return self::ACCEPTED;
+            }
+            if ($result === self::DENIED) {
+                $answer = self::DENIED;
             }
         }
 
-        return false;
+        return $answer;
     }
 
     /**
@@ -101,25 +107,10 @@ class LdapAuthService
         }
     }
 
-    /**
-     * Test the legacy .env-based connection.
-     */
-    public function testConnection(): ?string
-    {
-        try {
-            Container::getDefaultConnection()->connect();
-
-            return null;
-        } catch (LdapRecordException $e) {
-            return $e->getMessage();
-        } catch (\Throwable $e) {
-            return 'Erreur inattendue : '.$e->getMessage();
-        }
-    }
-
     // ── Private helpers ───────────────────────────────────────────────────────
 
-    private function authenticateOnDomain(LdapDomain $domain, string $login, string $password, ?User $user): bool
+    /** @return self::ACCEPTED|self::DENIED|self::UNKNOWN */
+    private function authenticateOnDomain(LdapDomain $domain, string $login, string $password, ?User $user): string
     {
         try {
             $conn = $this->registerConnection($domain);
@@ -128,12 +119,12 @@ class LdapAuthService
                 ? $this->bindUpn($conn, $login, $password, $domain)
                 : $this->bindSearch($conn, $login, $password, $domain);
 
-            if ($userDn === null) {
-                return false;
+            if ($userDn === self::DENIED || $userDn === self::UNKNOWN) {
+                return $userDn;
             }
 
             if (! $this->passesOuRules($conn, $domain, $userDn, $login)) {
-                return false;
+                return self::DENIED;
             }
 
             if ($user !== null) {
@@ -141,65 +132,64 @@ class LdapAuthService
                 $this->applyOuAssignments($conn, $domain, $userDn, $user);
             }
 
-            return true;
-        } catch (LdapRecordException $e) {
+            return self::ACCEPTED;
+        } catch (\Throwable $e) {
             logger()->warning('[LDAP] domain auth failed', [
                 'domain' => $domain->name,
                 'login' => $login,
                 'error' => $e->getMessage(),
             ]);
 
-            return false;
+            return self::UNKNOWN;
         }
     }
 
     /**
-     * Returns the user DN on success, null on failure.
-     * Tries binding as the service account, searches for the user, then binds as user.
+     * The user DN on success; DENIED (found, wrong password) or UNKNOWN (not in this directory).
+     * Binds as the service account, searches for the user, then binds as the user.
      */
-    private function bindSearch(Connection $conn, string $login, string $password, LdapDomain $domain): ?string
+    private function bindSearch(Connection $conn, string $login, string $password, LdapDomain $domain): string
     {
-        $rawFilter = $domain->user_filter ?: '(&(objectClass=person)(|(uid={login})(mail={login})))';
-        $filter = str_replace('{login}', ldap_escape($login, '', LDAP_ESCAPE_FILTER), $rawFilter);
-
-        $results = $conn->query()
-            ->rawFilter($filter)
-            ->setDn($domain->base_dn)
-            ->select(['dn'])
-            ->get();
-
-        if (empty($results)) {
-            return null;
+        $userDn = $this->findUserDn($conn, $login, $domain);
+        if ($userDn === null) {
+            return self::UNKNOWN;
         }
 
-        $userDn = $results[0]['dn'] ?? null;
-        if (! is_string($userDn) || $userDn === '') {
-            return null;
-        }
-
-        return $conn->auth()->attempt($userDn, $password) ? $userDn : null;
+        return $password !== '' && $conn->auth()->attempt($userDn, $password) ? $userDn : self::DENIED;
     }
 
     /**
-     * Binds directly with "{login}{upn_suffix}".
-     * Returns the constructed bind DN on success, null on failure.
+     * Binds directly with "{login}{upn_suffix}": the user DN on success. A refused bind is DENIED
+     * when the directory has the account and UNKNOWN when it does not: Active Directory answers
+     * « data 52e » for both, so the service account looks the login up (without one, only « data
+     * 525 », user not found, counts as UNKNOWN).
      */
-    private function bindUpn(Connection $conn, string $login, string $password, LdapDomain $domain): ?string
+    private function bindUpn(Connection $conn, string $login, string $password, LdapDomain $domain): string
     {
         $bindDn = $login.($domain->upn_suffix ?? '');
-        if (! $conn->auth()->attempt($bindDn, $password)) {
-            return null;
+        if ($password !== '' && $conn->auth()->attempt($bindDn, $password)) {
+            return $this->findUserDn($conn, $login, $domain) ?? $bindDn;
         }
 
-        // Resolve the actual DN for OU/attr checks.
+        if (! empty($domain->username)) {
+            $conn->auth()->bindAsConfiguredUser();
+
+            return $this->findUserDn($conn, $login, $domain) !== null ? self::DENIED : self::UNKNOWN;
+        }
+
+        return str_contains((string) $conn->getLdapConnection()->getDiagnosticMessage(), 'data 525') ? self::UNKNOWN : self::DENIED;
+    }
+
+    private function findUserDn(Connection $conn, string $login, LdapDomain $domain): ?string
+    {
         $filter = str_replace(
             '{login}',
             ldap_escape($login, '', LDAP_ESCAPE_FILTER),
             $domain->user_filter ?: '(&(objectClass=person)(|(uid={login})(mail={login})(userPrincipalName={login})))'
         );
-        $results = $conn->query()->rawFilter($filter)->setDn($domain->base_dn)->select(['dn'])->get();
+        $dn = $conn->query()->rawFilter($filter)->setDn($domain->base_dn)->select(['dn'])->get()[0]['dn'] ?? null;
 
-        return (string) ($results[0]['dn'] ?? $bindDn);
+        return is_string($dn) && $dn !== '' ? $dn : null;
     }
 
     /**
@@ -330,50 +320,10 @@ class LdapAuthService
 
     private function registerConnection(LdapDomain $domain): Connection
     {
+        // Rebuilt from the row each time: a domain edited since (same worker) is not served stale.
         $name = 'ob_domain_'.$domain->id;
-        if (! Container::hasConnection($name)) {
-            Container::addConnection(new Connection($domain->toConnectionConfig()), $name);
-        }
+        Container::addConnection(new Connection($domain->toConnectionConfig()), $name);
 
         return Container::getConnection($name);
-    }
-
-    private function authenticateOnLegacy(string $login, string $password): bool
-    {
-        try {
-            return config('ldap.auth_method') === 'upn'
-                ? $this->legacyUpn($login, $password)
-                : $this->legacyBind($login, $password);
-        } catch (LdapRecordException $e) {
-            logger()->warning('[LDAP] legacy auth failed', ['login' => $login, 'error' => $e->getMessage()]);
-
-            return false;
-        }
-    }
-
-    private function legacyBind(string $login, string $password): bool
-    {
-        $conn = Container::getDefaultConnection();
-        $rawFilter = config('ldap.user_filter', '(&(objectClass=person)(|(uid={login})(mail={login})))');
-        $filter = str_replace('{login}', ldap_escape($login, '', LDAP_ESCAPE_FILTER), $rawFilter);
-
-        $results = $conn->query()->rawFilter($filter)->setDn(config('ldap.connections.default.base_dn', ''))->select(['dn'])->get();
-        if (empty($results)) {
-            return false;
-        }
-
-        $userDn = $results[0]['dn'] ?? null;
-        if (! is_string($userDn) || $userDn === '') {
-            return false;
-        }
-
-        return $conn->auth()->attempt($userDn, $password);
-    }
-
-    private function legacyUpn(string $login, string $password): bool
-    {
-        $bindDn = $login.(string) config('ldap.upn_suffix', '');
-
-        return Container::getDefaultConnection()->auth()->attempt($bindDn, $password);
     }
 }

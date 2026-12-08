@@ -17,7 +17,7 @@
  */
 
 /*
- * Desk objects (UI migration plan phase 4): generic components drawn as the
+ * Desk objects: generic components drawn as the
  * real object they replace. Markup through Blade components (x-ob-stamp,
  * x-ob-flap, x-ob-gauge, x-ob-logbook, x-ob-drawer, x-ob-board, x-ob-cork,
  * x-ob-wallcal, x-ob-dossier); behaviors in resources/js/ob-objects.js.
@@ -1146,7 +1146,7 @@
         outline-offset: 3px;
     }
 
-    /* Configuration ▸ Localisation: rank of a map source in its list (1 = main). */
+    /* Options ▸ Localisation: rank of a map source in its list (1 = main). */
     .ob-map-source-rank {
         display: inline-flex;
         flex-shrink: 0;

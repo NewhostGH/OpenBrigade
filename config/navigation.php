@@ -20,7 +20,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| Application navigation (UI migration plan §4, information architecture §3)
+| Application navigation
 |--------------------------------------------------------------------------
 |
 | Groups of the sidebar. A group is either a direct link (`route`) or a list

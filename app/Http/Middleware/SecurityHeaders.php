@@ -90,7 +90,7 @@ class SecurityHeaders
             );
         }
 
-        // Only OpenBrigade may frame its pages (windows, UI plan §4), even with the CSP off.
+        // Only OpenBrigade may frame its pages (windows), even with the CSP off.
         if (! $response->headers->has('Content-Security-Policy')) {
             $response->headers->set('Content-Security-Policy', "frame-ancestors 'self'");
         }

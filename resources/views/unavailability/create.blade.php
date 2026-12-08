@@ -31,6 +31,9 @@
         <h2 class="ob-absence-slip-title"><i class="fas fa-user-clock me-2" aria-hidden="true"></i>{{ __('unavailability.declare_absence') }}</h2>
         <form method="POST" action="{{ route('unavailability.store') }}">
             @csrf
+            @if (request('return') === 'member')
+                <input type="hidden" name="return" value="member">
+            @endif
 
             <x-ob-form-errors class="mb-3"/>
 
@@ -41,7 +44,7 @@
                         <select name="person" class="form-select form-select-sm">
                             <option value="">{{ __('unavailability.field_person_self') }}</option>
                             @foreach($personnel as $p)
-                                <option value="{{ $p->P_ID }}" @selected(old('person') == $p->P_ID)>
+                                <option value="{{ $p->P_ID }}" @selected(old('person', request('person')) == $p->P_ID)>
                                     {{ mb_strtoupper($p->P_NOM) }} {{ $p->P_PRENOM }}
                                 </option>
                             @endforeach

@@ -40,7 +40,7 @@ use Illuminate\Support\Facades\DB;
 use stdClass;
 
 /**
- * Consumables used on an activity (#123, legacy evenement_consommable_add.php).
+ * Consumables used on an activity (legacy evenement_consommable_add.php).
  *
  * A line is taken from a stock (C_ID, the stock goes down, never below 0) or
  * only names a type (C_ID 0, nothing to decrement). Changing the quantity moves

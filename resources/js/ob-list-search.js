@@ -16,7 +16,7 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
-// List search (UI plan D2.2): criteria cards, column tabs, saved-search panel.
+// List search: criteria cards, column tabs, saved-search panel.
 // Works without JS as plain forms; this adds/removes cards, swaps the
 // operator and value controls with the field, reorders the column tabs and
 // opens the saved-search panel.

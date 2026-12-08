@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Single source of truth for the observability settings shown under
- * Administration ▸ Journal d'activité ▸ Paramètres.
+ * Administration ▸ Monitoring ▸ Paramètres.
  *
  * Mirrors {@see SecuritySettingService}: values live as NAME/VALUE rows in the
  * legacy `configuration` table, reads are memoised per request and fall back to
@@ -69,7 +69,7 @@ class LoggingSettingService
         'obs_file_retention_days' => 14,  // daily channel retention
         'obs_db_retention_days' => 90,    // prune ob_log_entry older than this (0 = keep)
         'obs_error_tracking' => 0,        // report exceptions to Sentry/GlitchTip
-        'obs_sentry_dsn' => '',           // Sentry/GlitchTip DSN (was a .env var)
+        'obs_sentry_dsn' => '',           // Sentry/GlitchTip DSN
         'obs_perf_enabled' => 1,          // track request duration / memory
         'obs_perf_slow_ms' => 1000,       // log requests slower than this
     ];

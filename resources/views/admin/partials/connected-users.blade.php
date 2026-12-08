@@ -60,22 +60,6 @@
                                     $isMobile = in_array($os, ['Android', 'iOS']);
 
                                     $osIcon = $isMobile ? 'fas fa-mobile-alt' : 'fas fa-desktop';
-                                    $osColor = $isMobile ? '#333' : '#888';
-
-                                    $brIcon = match (true) {
-                                        str_contains($br, 'Chrome') => 'fab fa-chrome',
-                                        str_contains($br, 'Firefox') => 'fab fa-firefox',
-                                        str_contains($br, 'Edge') => 'fab fa-edge',
-                                        str_contains($br, 'Safari') => 'fab fa-safari',
-                                        default => 'fab fa-internet-explorer',
-                                    };
-                                    $brColor = match (true) {
-                                        str_contains($br, 'Chrome') => '#29a744',
-                                        str_contains($br, 'Firefox') => '#ff6600',
-                                        str_contains($br, 'Edge') => '#3333ff',
-                                        str_contains($br, 'Safari') => '#b3b3ff',
-                                        default => '#3399ff',
-                                    };
                                 @endphp
                                 <tr>
                                     <td class="align-middle text-center">
@@ -98,11 +82,9 @@
                                         <span class="ob-badge ob-badge-archive">{{ $row->S_CODE }}</span>
                                     </td>
                                     <td class="align-middle text-center">
-                                        <i class="{{ $osIcon }}" style="color:{{ $osColor }};" title="{{ $os }}"></i>
+                                        <i class="{{ $osIcon }} text-muted" title="{{ $os }}" aria-hidden="true"></i><span class="visually-hidden">{{ $os }}</span>
                                     </td>
-                                    <td class="align-middle text-center">
-                                        <i class="{{ $brIcon }}" style="color:{{ $brColor }};" title="{{ $br }}"></i>
-                                    </td>
+                                    <td class="align-middle" style="font-size:var(--font-size-sm);">{{ $br ?: __('common.empty_value') }}</td>
                                     <td class="align-middle" style="font-size:var(--font-size-sm); white-space:nowrap;">
                                         {{ $row->A_DEBUT ? \Carbon\Carbon::parse($row->A_DEBUT)->format('H:i') : __('common.empty_value') }}
                                     </td>

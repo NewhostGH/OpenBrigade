@@ -36,7 +36,7 @@ use App\Services\ListSearch\Lists\SmsHistoryList;
 use App\Services\ListSearch\Lists\UnavailabilityList;
 use App\Services\ListSearch\Lists\VehicleList;
 
-// Lists using the list search (UI plan D2): key => ListDefinition class.
+// Lists using the list search: key => ListDefinition class.
 // The key appears in /lists/{key}/… URLs and in the stored choices.
 return [
     'lists' => [

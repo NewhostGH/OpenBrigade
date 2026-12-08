@@ -108,7 +108,7 @@ class EventFeedService implements ServiceInterface
         $lines = [];
 
         if ($event->section) {
-            $lines[] = 'Organisé par : '.Typography::join($event->section->S_CODE, $event->section->S_DESCRIPTION);
+            $lines[] = __('messages.event_feed.organised_by').' '.Typography::join($event->section->S_CODE, $event->section->S_DESCRIPTION);
         }
 
         $start = $event->horaires->first()?->EH_DATE_DEBUT;

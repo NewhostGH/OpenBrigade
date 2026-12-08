@@ -90,6 +90,7 @@
     </template>
 
     {{-- Built frontend JS bundle (imports jQuery/bootstrap and app code) --}}
+    <script type="application/json" id="ob-lang">@json(__('js'))</script>
     @vite(['resources/js/app.js'])
     @stack('scripts')
 </body>

@@ -40,7 +40,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use stdClass;
 
-/** Paramétrage ▸ Types d'activité ▸ Statistiques (#123, legacy upd_type_evenement.php, delete_statistique.php). */
+/** Paramétrage ▸ Types d'activité ▸ Statistiques (legacy upd_type_evenement.php, delete_statistique.php). */
 class EventTypeStatisticsController extends Controller
 {
     public function __construct(private readonly ActivityStatisticsService $statistics) {}

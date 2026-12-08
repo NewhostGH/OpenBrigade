@@ -22,7 +22,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Geocoding with OpenStreetMap Nominatim (#60, Administration ▸ Configuration ▸
+ * Geocoding with OpenStreetMap Nominatim (Administration ▸ Configuration ▸
  * Localisation). Off by default: once on, the address text of activities,
  * sections and members is sent to Nominatim to place them on the maps.
  * Idempotent (keyed by ID); down() removes them.

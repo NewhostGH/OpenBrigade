@@ -453,7 +453,6 @@ return [
     'form_section_contact' => 'Contact sur place',
     'form_contact_name_label' => 'Nom du contact',
     'form_contact_tel_label' => 'Téléphone',
-    'form_whatsapp_label' => 'WhatsApp',
     'form_section_conf' => 'Conférence web',
     'form_conf_url_label' => 'Lien de conférence',
     'form_conf_pin_label' => 'Code / PIN',

@@ -28,9 +28,8 @@ use Throwable;
  * DB-backed SMS gateway configuration (Administration ▸ Notifications).
  *
  * The legacy rows sms_provider / sms_user / sms_password / sms_api_id drive
- * the provider-agnostic SMS layer, with config/sms.php (env) as the fallback
- * for anything left empty: so an install configured through .env keeps
- * working untouched.
+ * the provider-agnostic SMS layer, with config/sms.php as the default for
+ * anything left empty.
  *
  * Provider mapping: `log` and `null` pass through; every real gateway reads
  * its secret from sms_password. `smsgatewayme` also takes device_id from
@@ -48,7 +47,7 @@ class SmsSettingService
 
     private bool $warned = false;
 
-    /** Effective driver name: DB row first, env config as fallback. */
+    /** Effective driver name: DB row first, config/sms.php as the default. */
     public function driver(): string
     {
         $stored = strtolower(trim($this->get('sms_provider')));
@@ -71,7 +70,7 @@ class SmsSettingService
 
     /**
      * Driver options for the smsgateway.me sender: stored credentials first,
-     * env config for anything left empty.
+     * config/sms.php for anything left empty.
      *
      * @return array<string,mixed>
      */
@@ -87,8 +86,8 @@ class SmsSettingService
     }
 
     /**
-     * Driver options for the smsmode sender: api key from sms_password (env
-     * fallback), optional sender id from sms_user, endpoint from config.
+     * Driver options for the smsmode sender: api key from sms_password,
+     * optional sender id from sms_user, endpoint from config.
      *
      * @return array<string,mixed>
      */
@@ -103,8 +102,8 @@ class SmsSettingService
     }
 
     /**
-     * Driver options for the Clickatell sender: api key from sms_password
-     * (env fallback), endpoint from config.
+     * Driver options for the Clickatell sender: api key from sms_password,
+     * endpoint from config.
      *
      * @return array<string,mixed>
      */
@@ -120,7 +119,7 @@ class SmsSettingService
 
     /**
      * Driver options for the SMSEagle sender: host from sms_api_id and access
-     * token from sms_password (env fallback for both).
+     * token from sms_password.
      *
      * @return array<string,mixed>
      */
@@ -136,7 +135,7 @@ class SmsSettingService
 
     /**
      * Driver options for the generic HTTP sender: URL template and method from
-     * config, secret token from sms_password (env fallback).
+     * config, secret token from sms_password.
      *
      * @return array<string,mixed>
      */
@@ -145,7 +144,7 @@ class SmsSettingService
         $config = (array) config('sms.drivers.http');
 
         return [
-            // URL template lives in the sms_api_id row (env fallback), so it is
+            // URL template lives in the sms_api_id row, so it is
             // editable from the admin UI and required for this driver.
             'url' => $this->stored('sms_api_id', $config['url'] ?? ''),
             'method' => $config['method'] ?? 'GET',
@@ -168,10 +167,9 @@ class SmsSettingService
     }
 
     /**
-     * Instantiate empty rows from the .env-driven config so the interface
-     * shows what the install currently uses (the .env is the "default
-     * option"; a stored value is the source of truth). Never overwrites a
-     * non-empty value.
+     * Instantiate empty rows from config/sms.php so the interface shows what
+     * the install currently uses (a stored value is the source of truth).
+     * Never overwrites a non-empty value.
      */
     public function seedFromEnv(): void
     {
@@ -244,7 +242,7 @@ class SmsSettingService
                     ->map(fn ($v) => (string) $v)
                     ->all();
             } catch (Throwable) {
-                // No DB (install, tests) → env config drives everything.
+                // No DB (install, tests) → config/sms.php drives everything.
                 $this->cache = [];
             }
         }

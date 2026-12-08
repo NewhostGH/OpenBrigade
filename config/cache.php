@@ -26,7 +26,7 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'default' => env('CACHE_DRIVER', 'file'),
+    'default' => env('CACHE_STORE', 'file'),
 
     /*
     |--------------------------------------------------------------------------
@@ -47,8 +47,8 @@ return [
 
         'database' => [
             'driver' => 'database',
-            'connection' => env('CACHE_DB_CONNECTION'),
-            'table' => env('CACHE_DB_TABLE', 'cache'),
+            'connection' => null,
+            'table' => 'cache',
         ],
 
         'file' => [
@@ -58,18 +58,18 @@ return [
 
         'memcached' => [
             'driver' => 'memcached',
-            'persistent_id' => env('MEMCACHED_PERSISTENT_ID'),
+            'persistent_id' => null,
             'sasl' => [
-                env('MEMCACHED_USERNAME'),
-                env('MEMCACHED_PASSWORD'),
+                null,
+                null,
             ],
             'options' => [
                 // Memcached::OPT_CONNECT_TIMEOUT => 2000,
             ],
             'servers' => [
                 [
-                    'host' => env('MEMCACHED_HOST', '127.0.0.1'),
-                    'port' => env('MEMCACHED_PORT', 11211),
+                    'host' => '127.0.0.1',
+                    'port' => 11211,
                     'weight' => 100,
                 ],
             ],
@@ -77,8 +77,8 @@ return [
 
         'redis' => [
             'driver' => 'redis',
-            'connection' => env('CACHE_REDIS_CONNECTION', 'cache'),
-            'lock_connection' => env('CACHE_REDIS_LOCK_CONNECTION', 'default'),
+            'connection' => 'cache',
+            'lock_connection' => 'default',
         ],
 
     ],
@@ -89,6 +89,6 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'prefix' => env('CACHE_PREFIX', 'openbrigade_cache'),
+    'prefix' => 'openbrigade_cache',
 
 ];

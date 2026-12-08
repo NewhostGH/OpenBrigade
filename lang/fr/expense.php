@@ -164,8 +164,6 @@ return [
     ],
     'pdf' => [
         'download' => 'PDF',
-        'generating' => 'Génération…',
-        'error' => 'Le PDF n\'a pas pu être généré.',
         'event' => 'Activité',
         'beneficiary' => 'Bénéficiaire',
         'paid_by_section' => ':section (frais pour :name)',

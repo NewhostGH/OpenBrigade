@@ -16,7 +16,7 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
-// Map sources (Configuration ▸ Localisation), printed once per page by <x-ob-map-sources>:
+// Map sources (Options ▸ Localisation), printed once per page by <x-ob-map-sources>:
 // per type an ordered list, main first then fallbacks; a source with a coverage only serves
 // the places inside one of its boxes [west, south, east, north].
 let cache = null;

@@ -16,7 +16,7 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
-// Unified document editor (#118): placed items of a model, dragged on a page drawn to scale.
+// Unified document editor: placed items of a model, dragged on a page drawn to scale.
 // The items live as JSON in the hidden [data-dm-items] field: {kind, x, y, w, h, html} in mm;
 // kind is text, or on a member card photo / qr.
 

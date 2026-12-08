@@ -25,7 +25,7 @@ Full setup (Docker Compose or manual install) is in
 **[docs/dev/development.md](../docs/dev/development.md)**. Short version:
 
 ```bash
-cp .env.example.dev .env
+cp .env.example .env   # then the development values listed at its top
 docker compose --profile dev up -d
 docker compose exec app php artisan migrate --seed
 docker compose exec app sh -lc "npm ci && npm run build"

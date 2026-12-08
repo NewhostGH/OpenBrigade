@@ -28,7 +28,7 @@ use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
 /**
- * Locate a member on request (#122): the e-mails of a request, with a QR code under each link
+ * Locate a member on request: the e-mails of a request, with a QR code under each link
  * (the store pages of OwnTracks, the consent page) so the member can scan them from another
  * screen. The codes are embedded PNGs: mail clients show neither SVG nor data: images.
  */

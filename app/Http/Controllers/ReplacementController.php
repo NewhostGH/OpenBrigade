@@ -40,7 +40,7 @@ class ReplacementController extends Controller
     use FormModals;
     use UsesListSearch;
 
-    // ── Request, follow and decide (#120, legacy remplacement_edit.php) ─────
+    // ── Request, follow and decide (legacy remplacement_edit.php) ─────
 
     public function create(Request $request, ReplacementService $replacements): View
     {
@@ -166,8 +166,8 @@ class ReplacementController extends Controller
     }
 
     /**
-     * Replacement requests with the list search (D2.4g; « Concerne » mine /
-     * my section is a criterion since D2.7), shared by the list and the exports.
+     * Replacement requests with the list search (« Concerne » mine /
+     * my section is a criterion), shared by the list and the exports.
      */
     private function buildFilteredQuery(Request $request, ReplacementList $list): Builder
     {
@@ -221,8 +221,8 @@ class ReplacementController extends Controller
 
         return match ($format) {
             'csv' => $service->toCsv($columns, $items, $filename),
-            'pdf' => $service->toPdf($columns, $items, $filename, 'Remplacements'),
-            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Remplacements', 'freezeHeader' => true]),
+            'pdf' => $service->toPdf($columns, $items, $filename, __('messages.replacement.remplacements')),
+            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => __('messages.replacement.remplacements'), 'freezeHeader' => true]),
         };
     }
 

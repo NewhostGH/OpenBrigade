@@ -16,7 +16,7 @@
     along with this program; if not, see <https://www.gnu.org/licenses/>.
 --}}
 {{--
-    ob-team-switch: « Moi / Mon équipe » on the Mon planning pages (UI plan item 4).
+    ob-team-switch: « Moi / Mon équipe » on the Mon planning pages.
     Shown only to managers; keeps the other query parameters (week, month, section).
 
     Props

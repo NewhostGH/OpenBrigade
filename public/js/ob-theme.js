@@ -17,7 +17,7 @@
  */
 
 /*
- * Theme before first paint (UI migration plan §4). <html data-theme-pref>
+ * Theme before first paint. <html data-theme-pref>
  * holds the user's choice: "transition", "nuit" or "auto" (follow the device,
  * the default). This sets <html data-theme> to the variant to show and
  * follows the device while the choice is "auto". Plain script, loaded

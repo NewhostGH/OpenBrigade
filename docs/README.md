@@ -13,6 +13,7 @@ short rules and doc-maintenance checklist, which points here for details.
 | [development.md](dev/development.md)       | **How to run it**: setup (Docker or manual), database,            authentication, seeding, frontend assets, quality tooling |
 | [versioning.md](dev/versioning.md)         | **How releases are versioned**: SemVer policy, the `CHANGELOG.md` workflow, `ob:version:show`, and cutting a tagged release    |
 | [brand-identity.md](dev/brand-identity.md) | **How the product looks and sounds**: tone, French/English copy, symbols, colors, icons, images                           |
+| [plugins.md](dev/plugins.md)               | **How to build a plugin**: manifest, service provider, tests, publishing to a registry                                    |
 
 ## Admin docs (`admin/`)
 
@@ -29,7 +30,7 @@ short rules and doc-maintenance checklist, which points here for details.
 | [geolocation.md](admin/geolocation.md)                   | Map sources + map proxy cache, `ob:maps:prefetch`, Nominatim geocoding, `ob:geo:geocode`, postal codes |
 | [gdpr.md](admin/gdpr.md)                                 | Processing register, data export, anonymisation, retention purge (`ob:gdpr:purge`) |
 | [observability.md](admin/observability.md)               | Structured logging, error tracking, `/health` endpoint, performance monitoring |
-| [passwords.md](admin/passwords.md)                       | Admin password-reset procedures (shell-side, until self-service is wired)      |
+| [passwords.md](admin/passwords.md)                       | Self-service password reset, and the admin procedures (Artisan, Tinker)        |
 | [api.md](admin/api.md)                                   | Import/export webservices (`/api/v1`): tokens, endpoints, errors, inventory    |
 | [maintenance.md](admin/maintenance.md)                   | Maintenance mode, login banner, DB optimization, telemetry, Artisan commands |
 | [plugins.md](admin/plugins.md)                           | Plugin marketplace: registries, install, enable/disable, uninstall             |

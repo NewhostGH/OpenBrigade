@@ -23,7 +23,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * #15: optional VAT rate per quote / invoice line (percentage, 0 = none).
+ * Optional VAT rate per quote / invoice line (percentage, 0 = none).
  * Legacy eBrigade had no VAT; existing lines stay at 0.
  */
 return new class extends Migration

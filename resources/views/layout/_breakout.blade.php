@@ -15,5 +15,5 @@
     You should have received a copy of the GNU General Public License
     along with this program; if not, see <https://www.gnu.org/licenses/>.
 --}}
-{{-- Login and expired-session pages never show inside a window: they take the whole tab (UI plan §4). --}}
+{{-- Login and expired-session pages never show inside a window: they take the whole tab. --}}
 <script>if (window.top !== window.self) { window.top.location.href = window.location.href.replace(/([?&])embed=1&?/, '$1').replace(/[?&]$/, ''); }</script>

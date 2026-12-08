@@ -31,7 +31,7 @@ use Illuminate\View\Component;
 use Illuminate\View\View;
 
 /**
- * List search (UI plan D2.2): criteria rows as index cards clipped above the
+ * List search: criteria rows as index cards clipped above the
  * sheet, the column picker as a strip of paper tabs, and saved searches as
  * book markers in a side panel.
  *

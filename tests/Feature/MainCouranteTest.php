@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * Main courante as the log of the day (UI plan item 3): one MC activity per
+ * Main courante as the log of the day: one MC activity per
  * section and day, opened by its first entry, and the reversible command that
  * groups older entries into day logs.
  */

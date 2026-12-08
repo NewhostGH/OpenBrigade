@@ -22,7 +22,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 /**
- * #28: setting 80 (`ameliorations`) still described the legacy eBrigade
+ * Setting 80 (`ameliorations`) still described the legacy eBrigade
  * telemetry, which shared names, e-mails and IPs. Describe the anonymous one.
  */
 return new class extends Migration

@@ -18,12 +18,12 @@ database, auth, seeding, frontend assets, quality tooling. See
 Requires [Docker](https://docs.docker.com/get-docker/) and Docker Compose.
 
 ```bash
-cp .env.example.dev .env    # adjust credentials if needed
+cp .env.example .env    # then the development values listed at its top
 docker compose --profile dev up -d
 ```
 
 The stack is split into nested Compose **profiles**: pass `--profile` (or set
-`COMPOSE_PROFILES` in `.env`, which `.env.example.dev` defaults to `dev`). With
+`COMPOSE_PROFILES` in `.env`: `dev` for development). With
 no profile, `docker compose up` starts nothing.
 
 | Profile   | Services                                       |
@@ -31,14 +31,14 @@ no profile, `docker compose up` starts nothing.
 | `app`     | app only                                       |
 | `minimal` | app + db                                       |
 | `full`    | app + db + clamav + GlitchTip (error tracking) |
-| `dev`     | full + DBGate                                  |
+| `dev`     | full + Mailpit + DBGate                        |
 
-| Service                         | URL / port              | Notes                                         |
-| ------------------------------- | ----------------------- | --------------------------------------------- |
-| Application (`openbrigade_app`) | <http://localhost:8080> | `APP_PORT`, Apache → port 80                  |
-| Database (`openbrigade_db`)     | `localhost:3306`        | MariaDB 11.4, `DB_PORT_EXTERNAL`: `minimal`+ |
-| GlitchTip (`..._glitchtip_web`) | <http://localhost:8000> | Error tracking, `GLITCHTIP_PORT`: `full`+    |
-| DBGate (`openbrigade_dbgate`)   | <http://localhost:8888> | Web DB browser, `DBGATE_PORT`: `dev` only    |
+| Service                         | URL / port              | Notes                                           |
+| ------------------------------- | ----------------------- | ----------------------------------------------- |
+| Application (`openbrigade_app`) | <http://localhost:8080> | `OB_APP_PORT`, Apache → port 80                 |
+| Database (`openbrigade_db`)     | `localhost:3306`        | MariaDB 11.4, `OB_DB_PORT_EXTERNAL`: `minimal`+ |
+| GlitchTip (`..._glitchtip_web`) | <http://localhost:8000> | Error tracking, `OB_GLITCHTIP_PORT`: `full`+    |
+| DBGate (`openbrigade_dbgate`)   | <http://localhost:8888> | Web DB browser, `OB_DBGATE_PORT`: `dev` only    |
 
 After the containers are up, run migrations and seed development data:
 
@@ -63,7 +63,7 @@ volume).
 ```bash
 composer install
 composer pdf-fonts   # once: generates the PDF fonts (needs network; Docker builds do it)
-cp .env.example.dev .env
+cp .env.example .env
 php artisan key:generate
 php artisan migrate --seed
 npm install
@@ -100,10 +100,10 @@ Authentication reads the **legacy `pompier` table directly**: no separate
 `users` table. The Laravel `User` model maps to `pompier`, so existing legacy
 accounts log in unchanged.
 
-| Concern             | Location                                                                                 |
-| ------------------- | ---------------------------------------------------------------------------------------- |
-| Auth provider model | `config/auth.php` → `App\Models\User`                                                    |
-| Table mapping       | `app/Models/User.php` → `protected $table = 'pompier'`                                   |
+| Concern             | Location                                                                                |
+| ------------------- | --------------------------------------------------------------------------------------- |
+| Auth provider model | `config/auth.php` → `App\Models\User`                                                   |
+| Table mapping       | `app/Models/User.php` → `protected $table = 'pompier'`                                  |
 | Login logic         | `app/Services/Auth/AuthService.php`: by `P_EMAIL` or `P_CODE`, requires `P_FIN IS NULL` |
 
 Password checking accepts **both** legacy MD5 hashes and modern `password_hash()`
@@ -195,9 +195,9 @@ bottom of `app.css`.
 | File                                                                                           | What goes there                                                        |
 | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `app.css`                                                                                      | Import hub only                                                        |
-| `variables.css`                                                                                | Design tokens (`--ob-*`, `--font-size-*`, `--motion-*`)  |
+| `variables.css`                                                                                | Design tokens (`--ob-*`, `--font-size-*`, `--motion-*`)                |
 | `base.css`                                                                                     | `body`, resets, global utilities                                       |
-| `ob-motion.css`                                                                                | Motion system: Bootstrap timings, enter animations, reduced motion    |
+| `ob-motion.css`                                                                                | Motion system: Bootstrap timings, enter animations, reduced motion     |
 | `ob-card.css`                                                                                  | `<x-ob-card>` / `ob-widget-card`                                       |
 | `ob-pagebar.css` / `ob-forms.css` / `ob-objects.css`                                           | Page bar and segmented tabs; fieldset and note; desk objects           |
 | `ob-navbar.css` / `ob-sidebar.css` / `ob-window.css`                                           | Shell: navbar, sidebar, rail, content offset (`.ob-content`), windows  |
@@ -275,27 +275,27 @@ Every CSS file declares its cascade layer; colors are `--ob-*` tokens only (hex 
 
 ### Browser tests
 
-Run with `.remote/e2e.sh` (reseeds the stack, then Playwright in its container on the Docker
-host) or `npx playwright test` against a disposable stack: the workflows write data.
+Run `npm run e2e` (Playwright) against a disposable stack, never a real one: the workflows
+write data. `E2E_BASE_URL` names the stack (default `http://localhost:8080`), `E2E_VARIANTS`
+the themes (default `transition,nuit`, each at phone, tablet and desktop size). Reseed the
+stack before a run (`php artisan db:seed`, then `php artisan db:seed --class=PersonaSeeder`:
+`db:seed` alone removes the persona logins), then `php artisan cache:clear`.
 
 - Personas: `DemoScenarioSeeder` plus `PersonaSeeder` (chef.garde, salarie.valence, auditeur),
   password `Brigade-Test-2026!`; map in `tests/e2e/support/personas.ts`.
-- Runs are headless; screenshots come from the review site (`.remote/review.sh`).
-  `.remote/e2e-ui.sh` serves Playwright UI mode (`:9400`) for runs you start yourself; it takes `stop`.
+- Runs are headless; `npx playwright test --ui` opens Playwright's UI mode.
 - Login rate limit: the runner clears the `auth` limiter counter of the Playwright host
   (`E2E_RUNNER_IP`, default the Docker host) before each run, since every project replays the
   login test.
-- Cancel: `.remote/e2e-cancel.sh` stops the running suite (the `openbrigade_e2e_run` container,
-  or the test in the live screen). A new `.remote/e2e.sh` run also stops a leftover one first:
-  one run at a time, they share `storage/e2e/results`.
+- One run at a time: runs share `storage/e2e/results`.
 - Each persona logs in once (`storage/e2e/auth`); later runs reuse a saved session that still
   opens the dashboard. When the login rate limit (Sécurité ▸ Renforcement) is hit, the setup
   waits for `Retry-After`.
 - `tests/e2e/characterization/crawl.spec.ts` visits every menu page per persona and viewport:
   status, JavaScript errors, overflow; screenshots and axe reports in
   `storage/e2e/reference/{variant}/{viewport}/{login}`.
-- Screenshot review: `.remote/review.sh` runs the page gate then `review.spec.ts` (navigation menus, every sidebar page, its tabs, « new » forms, modals and dashboard widgets) on the four Transition / Nuit × desktop / phone projects with four workers. Each screen is captured once (`support/shots.ts` claims it by URL or slug): `storage/e2e/shots/<project>/<slug>.png` + `.json`. Plugins are not captured.
-- `tests/e2e/characterization/workflows.spec.ts`: the §6 workflows of the UI migration plan.
+- Screenshot review: `E2E_REVIEW=1 npm run e2e -- review.spec` runs `review.spec.ts` (navigation menus, every sidebar page, its tabs, « new » forms, modals and dashboard widgets) on the four Transition / Nuit × desktop / phone projects with four workers. Each screen is captured once (`support/shots.ts` claims it by URL or slug): `storage/e2e/shots/<project>/<slug>.png` + `.json`. Plugins are not captured.
+- `tests/e2e/characterization/workflows.spec.ts`: the main workflows, end to end.
 - `tests/e2e/reference/mockups`: frozen copy of the Transition mockups (`SHA256SUMS`).
 
 `tests/Lint/<kind>/` holds the rules Pest checks on source files, one folder per kind:

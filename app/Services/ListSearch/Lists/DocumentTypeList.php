@@ -28,7 +28,7 @@ use App\Services\ListSearch\ListField;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Types de documents list (UI plan D2.4k, redone in D3). Field keys match the
+ * Types de documents list. Field keys match the
  * column keys of DocumentTypeController::columns(); the actions always show.
  */
 class DocumentTypeList implements HasBulkActions, ListDefinition

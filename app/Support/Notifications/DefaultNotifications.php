@@ -57,7 +57,7 @@ HTML;
                 '<p>Vous pouvez dès maintenant vous inscrire à :</p>',
                 [['permission', '39@section_arbre'], $holders21]],
             'activite.validation' => ['Activité validée', 'Validation : ##activite.type## : ##activite.libelle##',
-                '<p>Voici la liste des personnes retenues :</p><ul>##FOREACH participants##<li>##participant.nom##</li>##ENDFOREACH participants##</ul>##IF activite.whatsapp##<p>Groupe WhatsApp de l\'activité : ##activite.whatsapp##</p>##ENDIF activite.whatsapp##<p>Pour participer à :</p>',
+                '<p>Voici la liste des personnes retenues :</p><ul>##FOREACH participants##<li>##participant.nom##</li>##ENDFOREACH participants##</ul><p>Pour participer à :</p>',
                 array_merge([['item_role', 'participants'], ['item_role', 'responsables'], ['item_role', 'emetteur'], $holders21], $sectionMails)],
             'activite.validation_renfort' => ['Activité principale validée (responsables de renfort)', 'Validation : ##activite.type## : ##activite.libelle##',
                 '<p>L\'activité principale à laquelle est rattaché votre renfort est maintenant validée. Merci de valider le renfort dont vous êtes responsable et de ne plus modifier la liste des inscrits.</p>',

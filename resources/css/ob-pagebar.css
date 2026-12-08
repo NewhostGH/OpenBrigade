@@ -17,7 +17,7 @@
  */
 
 /*
- * Page bar (x-ob-pagebar, UI migration plan §2): the breadcrumb as a raised
+ * Page bar (x-ob-pagebar): the breadcrumb as a raised
  * pill strip names the page; the page commands share its row. Segmented tabs
  * (.ob-segmented, Bootstrap .nav-tabs, .ob-subnav): one inset track, the
  * chosen tab raised. The tab strip scrolls sideways when narrow.

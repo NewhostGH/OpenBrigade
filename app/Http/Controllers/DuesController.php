@@ -161,7 +161,7 @@ class DuesController extends Controller
         return response()->json(['saved' => $saved]);
     }
 
-    /** Records the pending direct-debit dues of the searched period (#127). */
+    /** Records the pending direct-debit dues of the searched period. */
     public function recordDebits(Request $request, DirectDebitService $debits): RedirectResponse
     {
         [$year, $periodeCode, $sectionId, $subsections] = $this->parseFilters($request);
@@ -231,7 +231,7 @@ class DuesController extends Controller
         return $this->export($request, $list, 'pdf');
     }
 
-    // ── SEPA bank files (#35) ─────────────────────────────────────────────────
+    // ── SEPA bank files ─────────────────────────────────────────────────
 
     /** Preview of the debits and refund transfers of a period, with download forms. */
     public function sepa(Request $request, SepaExportService $sepa): View

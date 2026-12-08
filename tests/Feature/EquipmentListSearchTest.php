@@ -30,7 +30,7 @@ use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 /*
- * D2.4b: the Matériels list runs on the list search; the list and its
+ * The Matériels list runs on the list search; the list and its
  * exports follow the same criteria, sort and shown columns.
  */
 

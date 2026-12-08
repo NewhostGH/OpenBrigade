@@ -213,4 +213,6 @@ return [
     'band_41' => 'Plus de 40',
     'c_engagement' => 'Engagement des membres',
     'n_engagement' => 'Nombre de membres selon leur nombre d\'activités.',
+    'on_site_care' => 'Soins sur place',
+    'care_refused' => 'Refus de soins',
 ];

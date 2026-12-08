@@ -37,14 +37,13 @@ use App\Models\User;
 use App\Services\AttestationService;
 use App\Services\MemberLetterService;
 use App\Services\PdfService;
-use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Attestation data (JSON) for the PDFs drawn by ob-pdf-attestation.js
- * (legacy pdf_attestation_formation.php, pdf_attestation_fiscale.php,
+ * Attestations as PDFs on the section letterhead (legacy pdf_attestation_formation.php, pdf_attestation_fiscale.php,
  * pdf_document.php modes 19 and 20).
  */
 class AttestationController extends Controller
@@ -56,7 +55,7 @@ class AttestationController extends Controller
      * in its section) or ?pid= one (also the member, or permission 4 / 48 in
      * their section).
      */
-    public function event(Request $request, string $code): JsonResponse
+    public function event(Request $request, string $code): Response
     {
         $event = DB::table('evenement')->where('E_CODE', (int) $code)->first(['E_CODE', 'S_ID', 'TE_CODE']);
         abort_if($event === null || $event->TE_CODE !== 'FOR', 404);
@@ -67,17 +66,17 @@ class AttestationController extends Controller
             || ($pid !== null && $this->mayReadTraining($user, $pid));
         abort_unless($allowed, 403);
 
-        return response()->json($this->attestations->forEvent((int) $code, $pid));
+        return $this->respond($this->attestations->forEvent((int) $code, $pid));
     }
 
     /** Attestation of a profile training record. */
-    public function record(Request $request, int $record): JsonResponse
+    public function record(Request $request, int $record): Response
     {
         $pid = DB::table('personnel_formation')->where('PF_ID', $record)->value('P_ID');
         abort_if($pid === null, 404);
         abort_unless($this->mayReadTraining($request->user(), (int) $pid), 403);
 
-        return response()->json($this->attestations->forRecord($record));
+        return $this->respond($this->attestations->forRecord($record));
     }
 
     /**
@@ -85,7 +84,7 @@ class AttestationController extends Controller
      * permission 59 in their section. Blocked by unresolved rejections or for
      * a former member, except with permission 159 (legacy).
      */
-    public function fiscal(Request $request, int $personnel): JsonResponse
+    public function fiscal(Request $request, int $personnel): Response|RedirectResponse
     {
         $user = $request->user();
         $section = (int) DB::table('pompier')->where('P_ID', $personnel)->value('P_SECTION');
@@ -93,28 +92,38 @@ class AttestationController extends Controller
         $year = (int) $request->query('year', now()->year - 1);
 
         if ($this->attestations->fiscalBlocked($personnel, $year) && ! $user->hasPermissionInSection(159, $section)) {
-            return response()->json(['blocked' => __('attestation.fiscal_blocked', ['year' => $year])], 409);
+            return back()->with('error', __('attestation.fiscal_blocked', ['year' => $year]));
         }
 
-        return response()->json($this->attestations->fiscal($personnel, $year));
+        return $this->respond($this->attestations->fiscal($personnel, $year));
     }
 
     /** Membership receipt: the member, or permission 59 in their section (legacy pdf_document.php mode 19). */
-    public function membership(Request $request, int $personnel): JsonResponse
+    public function membership(Request $request, int $personnel): Response
     {
         $this->authorizeDues($request->user(), $personnel);
 
-        return response()->json($this->attestations->membership($personnel));
+        return $this->respond($this->attestations->membership($personnel));
     }
 
     /** Invoice of one dues payment, same access (legacy pdf_document.php mode 20). */
-    public function duesInvoice(Request $request, int $personnel, int $payment): JsonResponse
+    public function duesInvoice(Request $request, int $personnel, int $payment): Response
     {
         $this->authorizeDues($request->user(), $personnel);
-        $data = $this->attestations->duesInvoice($personnel, $payment);
-        abort_if($data['pages'] === [], 404);
 
-        return response()->json($data);
+        return $this->respond($this->attestations->duesInvoice($personnel, $payment));
+    }
+
+    /**
+     * The document as a PDF download; nothing to print is a 404.
+     *
+     * @param  array<string, mixed>  $document
+     */
+    private function respond(array $document): Response
+    {
+        abort_if($document['pages'] === [], 404);
+
+        return app(PdfService::class)->download($this->attestations->pdf($document), (string) $document['filename']);
     }
 
     /** Letter to a new member, from the template of Modèles de documents; same access (legacy pdf_courrier_nouvel_adherent.php). */

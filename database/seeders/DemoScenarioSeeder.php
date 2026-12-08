@@ -630,7 +630,7 @@ class DemoScenarioSeeder extends Seeder
             'C_CREATED_BY' => $this->accounts['dev.manager'], 'C_CREATE_DATE' => $this->today->toDateString(),
         ]);
 
-        // The trail organiser, for its DPS convention (#14); sports activities print one.
+        // The trail organiser, for its DPS convention; sports activities print one.
         DB::table('company')->where('C_ID', self::TRAIL_CLIENT_ID)->delete();
         DB::table('company')->insert([
             'C_ID' => self::TRAIL_CLIENT_ID, 'TC_CODE' => 'ASSOC', 'C_NAME' => 'Association Trail des Monts d\'Ardèche', 'S_ID' => 920,
@@ -986,8 +986,11 @@ class DemoScenarioSeeder extends Seeder
                     ]);
                 }
                 if ($i < 2) {
+                    $created = $this->today->subDays(30);
                     DB::table('note_de_frais')->insert([
-                        'NF_CREATE_DATE' => $this->today->subDays(30), 'NF_CREATE_BY' => $pid, 'P_ID' => $pid, 'S_ID' => $section,
+                        'NF_CODE1' => $created->year, 'NF_CODE2' => $created->month,
+                        'NF_CODE3' => (int) DB::table('note_de_frais')->where(['NF_CODE1' => $created->year, 'NF_CODE2' => $created->month])->max('NF_CODE3') + 1,
+                        'NF_CREATE_DATE' => $created, 'NF_CREATE_BY' => $pid, 'P_ID' => $pid, 'S_ID' => $section,
                         'NF_NATIONAL' => 0, 'NF_DEPARTEMENTAL' => 0, 'TOTAL_AMOUNT' => 24.5 + 12 * $i, 'FS_CODE' => 'REMB', 'TM_CODE' => 'OP',
                         'NF_REMBOURSE_DATE' => $this->today->subDays(12)->setTime(9 + 3 * $i, 20), 'NF_REMBOURSE_BY' => $pid, 'NF_DON' => 0, 'NF_FRAIS_DEP' => 0,
                         'NF_JUSTIF_RECUS' => 1, 'NF_VERIFIED' => 0,

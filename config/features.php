@@ -65,7 +65,6 @@ return [
 
     'markers' => [
         'licences' => ['[name="P_LICENCE"]', '[name="P_LICENCE_DATE"]', '[name="P_LICENCE_EXPIRY"]'],
-        'whatsapp' => ['[name="E_WHATSAPP"]', '[name="S_WHATSAPP"]', 'a[href^="https://wa.me"]', 'a[href*="chat.whatsapp.com"]'],
         'matricule' => ['[data-ob-feature="matricule"]'],
         'bank_accounts' => ['[data-ob-feature="bank_accounts"]'],
         'externes' => ['[data-ob-feature="externes"]'],

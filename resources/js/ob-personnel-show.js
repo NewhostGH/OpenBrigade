@@ -19,6 +19,7 @@
 import '@fontsource-variable/caveat';
 import { scribbles } from './ob-sketch.js';
 import { initCasefile } from './ob-casefile.js';
+import { t } from './ob-lang.js';
 
 initCasefile(document.querySelector('[data-ob-casefile]'));
 
@@ -39,7 +40,7 @@ window.openCotisModal = function (cotis) {
         document.getElementById('cotisMode').value    = cotis.tp_id || '';
         document.getElementById('cotisRemb').checked  = cotis.remb;
         document.getElementById('cotisComment').value = cotis.comment;
-        document.getElementById('cotisModalLabel').textContent = 'Modifier la cotisation';
+        document.getElementById('cotisModalLabel').textContent = t('personnel.edit_dues');
     } else {
         form.action        = baseRoute;
         methodEl.innerHTML = '';
@@ -50,7 +51,7 @@ window.openCotisModal = function (cotis) {
         document.getElementById('cotisMode').value    = '';
         document.getElementById('cotisRemb').checked  = false;
         document.getElementById('cotisComment').value = '';
-        document.getElementById('cotisModalLabel').textContent = 'Ajouter une cotisation';
+        document.getElementById('cotisModalLabel').textContent = t('personnel.add_dues');
     }
 };
 
@@ -72,7 +73,7 @@ window.openQualModal = function (qual) {
         posteLblTx.textContent  = qual.label;
         document.getElementById('qualVal').value = qual.q_val || '';
         document.getElementById('qualExp').value = qual.q_exp || '';
-        document.getElementById('qualModalLabel').textContent = 'Modifier la compétence';
+        document.getElementById('qualModalLabel').textContent = t('personnel.edit_skill');
     } else {
         form.action             = baseUrl;
         methodEl.innerHTML      = '';
@@ -82,7 +83,7 @@ window.openQualModal = function (qual) {
         document.getElementById('qualPosteSelect').value = '';
         document.getElementById('qualVal').value = '';
         document.getElementById('qualExp').value = '';
-        document.getElementById('qualModalLabel').textContent = 'Ajouter une compétence';
+        document.getElementById('qualModalLabel').textContent = t('personnel.add_skill');
     }
 };
 

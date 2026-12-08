@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 /*
- * Diplomas (#8, legacy diplome_edit.php and pdf_diplome.php).
+ * Diplomas (legacy diplome_edit.php and pdf_diplome.php).
  */
 
 beforeEach(function () {

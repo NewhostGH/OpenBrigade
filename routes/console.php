@@ -28,7 +28,7 @@ Schedule::command('ob:backup:run-scheduled')->everyMinute();
 // Trim the observability log to its configured retention window (daily, 03:10).
 Schedule::command('ob:logs:prune')->dailyAt('03:10');
 
-// GDPR retention purge (#7): off until a retention period is set.
+// GDPR retention purge: off until a retention period is set.
 Schedule::command('ob:gdpr:purge')->monthlyOn(1, '03:20')->withoutOverlapping();
 
 // Notify members of qualifications / medical aptitudes expiring soon (daily, 07:00).
@@ -58,5 +58,5 @@ if (config('backup.restore_drill')) {
     Schedule::command('ob:backup:restore-drill')->weeklyOn(1, '04:00')->withoutOverlapping();
 }
 
-// Shared positions (#122): kept 24 hours, finished location requests expire.
+// Shared positions: kept 24 hours, finished location requests expire.
 Schedule::command('ob:positions:purge')->hourly()->withoutOverlapping();

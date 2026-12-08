@@ -25,7 +25,7 @@ use Throwable;
 
 /**
  * Typed reader for the general-purpose settings of the legacy `configuration`
- * table (Administration ▸ Configuration) that are consumed across the app:
+ * table (Administration ▸ Options) that are consumed across the app:
  * timezone, currency, phone formatting, mandatory profile photo, maintenance
  * mode, telemetry opt-in, automatic database optimisation and the /api/v1
  * tokens.
@@ -52,6 +52,7 @@ class GeneralSettingService
         'maintenance_text' => '',
         'ameliorations' => 0,
         'auto_optimize' => 0,
+        'session_expiration' => 0,
         'dispo_periodes' => 4,
         'repos_auto_enable' => 1,
         'repos_postgarde' => 1,
@@ -78,7 +79,7 @@ class GeneralSettingService
 
     /**
      * Installed application version (configuration row 1: the SSOT, stamped
-     * by the release migrations; '' → keep the APP_VERSION default).
+     * by the release migrations; '' → keep the VERSION file default).
      */
     public function appVersion(): string
     {
@@ -145,6 +146,15 @@ class GeneralSettingService
     public function autoOptimizeEnabled(): bool
     {
         return $this->bool('auto_optimize');
+    }
+
+    /**
+     * Minutes without activity before a session ends (Administration ▸ Sécurité ▸ Sessions);
+     * 0 keeps SESSION_LIFETIME.
+     */
+    public function sessionMinutes(): int
+    {
+        return $this->int('session_expiration');
     }
 
     /** Raw stored value, or the default when no row exists. */

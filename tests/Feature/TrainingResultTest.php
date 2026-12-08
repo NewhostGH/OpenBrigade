@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 /*
- * Training results (#119, legacy evenement_display.php tab 5 / evenement_diplome.php).
+ * Training results (legacy evenement_display.php tab 5 / evenement_diplome.php).
  */
 
 beforeEach(function () {

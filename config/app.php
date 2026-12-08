@@ -30,18 +30,6 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Application Version
-    |--------------------------------------------------------------------------
-    |
-    | Surfaced by the /health endpoint and reported to Sentry/GlitchTip as the
-    | release. Set APP_VERSION at deploy time (e.g. a tag or short commit SHA).
-    |
-    */
-
-    'version' => env('APP_VERSION'),
-
-    /*
-    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     */
@@ -70,7 +58,7 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'timezone' => env('APP_TIMEZONE', 'Europe/Paris'),
+    'timezone' => 'Europe/Paris',
 
     /*
     |--------------------------------------------------------------------------
@@ -78,9 +66,9 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'locale' => env('APP_LOCALE', 'fr'),
-    'fallback_locale' => env('APP_FALLBACK_LOCALE', 'fr'),
-    'faker_locale' => env('APP_FAKER_LOCALE', 'fr_FR'),
+    'locale' => 'fr',
+    'fallback_locale' => 'fr',
+    'faker_locale' => 'fr_FR',
 
     // Locales for which a lang/<code> directory exists. Add a code here (and the
     // matching lang directory) to make a second locale a drop-in. The SetLocale
@@ -95,11 +83,7 @@ return [
 
     'cipher' => 'AES-256-CBC',
     'key' => env('APP_KEY'),
-    'previous_keys' => [
-        ...array_filter(
-            explode(',', env('APP_PREVIOUS_KEYS', ''))
-        ),
-    ],
+    'previous_keys' => [],
 
     /*
     |--------------------------------------------------------------------------
@@ -108,8 +92,8 @@ return [
     */
 
     'maintenance' => [
-        'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
-        'store' => env('APP_MAINTENANCE_STORE', 'database'),
+        'driver' => 'file',
+        'store' => 'database',
     ],
 
 ];

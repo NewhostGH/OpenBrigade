@@ -45,7 +45,7 @@ use Illuminate\View\View;
 use stdClass;
 
 /**
- * Activité ▸ SITAC (#55, H11): the page, the board (drawing + live positions, polled with an
+ * Activité ▸ SITAC: the page, the board (drawing + live positions, polled with an
  * ETag), the drawing's features, the live positions' actions and the frozen situations.
  */
 class SitacController extends Controller

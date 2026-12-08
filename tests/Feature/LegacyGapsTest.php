@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * #126 small legacy gaps: bulk competence entry (save_qualif2.php), duty
+ * Small legacy gaps: bulk competence entry (save_qualif2.php), duty
  * staffing grid (evenement_garde.php), absences export (indispo_list_xls.php)
  * and the navbar quick search (livesearch.php).
  */

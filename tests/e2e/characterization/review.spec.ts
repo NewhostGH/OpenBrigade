@@ -21,7 +21,7 @@
 //   per page     every sidebar page, its tabs, its « new » forms, every modal it holds, the dashboard widgets
 // A screen already captured (by pages.spec or another persona) is skipped before any navigation;
 // plugins are not captured. Output: storage/e2e/shots/<project>/ (see support/shots.ts).
-// Run on demand only: E2E_REVIEW=1 .remote/e2e.sh --workers=4 --project='*-desktop' --project='*-phone' review.spec
+// Run on demand only: E2E_REVIEW=1 npm run e2e -- --workers=4 --project='*-desktop' --project='*-phone' review.spec
 import { test, type Page } from '@playwright/test';
 import { PASSWORD, personas, stateFile } from '../support/personas';
 import { capture, claimUrl, landedPath, slugOf } from '../support/shots';
@@ -92,8 +92,8 @@ const SAMPLES: Record<string, string> = { code: '960008', personnel: '9005', veh
 const NOT_A_SCREEN = /sitac\.(board|snapshots)|postal-codes|export|pdf|print|-data$|\.data$|file|download|serve|proxy|lookup|legacy|feed|health|login|logout|password|totp|setup|search|columns|rooms|messages$|\.events$|photo$|qr-code|vcard|preview|badges|ical|attachment|logbook|merge|duplicata|diploma|attestation|welcome-letter|invoice|sepa\.download|maps\./;
 
 /**
- * Every GET screen of the app, from the route table (.remote/review.sh writes storage/e2e/routes.json
- * with `php artisan route:list --json --method=GET`): parameters filled from SAMPLES, the rest skipped.
+ * Every GET screen of the app, from the route table (write it first:
+ * `php artisan route:list --json --method=GET > storage/e2e/routes.json`): parameters filled from SAMPLES, the rest skipped.
  */
 function routeLinks(): Link[] {
     const file = 'storage/e2e/routes.json';

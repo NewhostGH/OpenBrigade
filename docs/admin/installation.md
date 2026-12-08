@@ -27,18 +27,18 @@ or set `COMPOSE_PROFILES` in `.env`; with no profile, nothing starts.
 ```bash
 git clone https://github.com/NewHostGH/OpenBrigade.git
 cd OpenBrigade
-cp .env.example.prod .env     # set APP_KEY, DB creds, APP_URL, mail, etc.
+cp .env.example .env          # fill in every CHANGE_ME, APP_URL, mail
 docker compose --profile full up -d
 docker compose exec app php artisan key:generate
 docker compose exec app php artisan migrate --seed
 docker compose exec app sh -lc "npm ci && npm run build"
 ```
 
-| Service     | Default URL                              |
-| ----------- | ----------------------------------------- |
-| Application | <http://localhost:8080> (`APP_PORT`)     |
-| Database    | `localhost:3306` (`DB_PORT_EXTERNAL`)    |
-| DBGate (dev profile only) | <http://localhost:8888> (`DBGATE_PORT`) |
+| Service                   | Default URL                                |
+| ------------------------- | ------------------------------------------ |
+| Application               | <http://localhost:8080> (`OB_APP_PORT`)    |
+| Database                  | `localhost:3306` (`OB_DB_PORT_EXTERNAL`)   |
+| DBGate (dev profile only) | <http://localhost:8888> (`OB_DBGATE_PORT`) |
 
 Behind a reverse proxy: set `APP_URL`, terminate TLS at the proxy, and do
 **not** expose the database/DBGate ports publicly.
@@ -52,7 +52,7 @@ git clone https://github.com/NewHostGH/OpenBrigade.git
 cd OpenBrigade
 
 composer install --no-dev --optimize-autoloader
-cp .env.example.prod .env
+cp .env.example .env
 php artisan key:generate
 
 # configure DB credentials in .env, then:

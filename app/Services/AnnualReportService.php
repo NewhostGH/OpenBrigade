@@ -313,9 +313,9 @@ class AnnualReportService
         $outcome = [
             __('bilan.vital_distress') => $victimsQuery()->where('v.VI_DETRESSE_VITALE', 1)->count(),
             __('bilan.transported') => $victimsQuery()->where('v.VI_TRANSPORT', 1)->count(),
-            'Soins sur place' => $victimsQuery()->where('v.VI_SOINS', 1)->count(),
+            __('bilan.on_site_care') => $victimsQuery()->where('v.VI_SOINS', 1)->count(),
             __('bilan.deaths') => $victimsQuery()->where('v.VI_DECEDE', 1)->count(),
-            'Refus de soins' => $victimsQuery()->where('v.VI_REFUS', 1)->count(),
+            __('bilan.care_refused') => $victimsQuery()->where('v.VI_REFUS', 1)->count(),
         ];
         $blocks[] = $this->distribution(__('bilan.prise_en_charge_des_victimes'), __('bilan.situation'), $outcome, __('bilan.une_victime_peut_relever_de_plusieur'));
 
@@ -330,7 +330,7 @@ class AnnualReportService
         ]];
         $blocks[] = $this->chart('bar', __('bilan.montant_des_notes_de_frais_par_mois'), $this->months(), [['name' => __('bilan.montant'), 'data' => array_map(fn ($m) => round((float) ($notes[$m]->total ?? 0), 2), $months)]]);
 
-        // Figures recorded per activity type (#123).
+        // Figures recorded per activity type.
         $figures = DB::table('bilan_evenement as be')->join('evenement as e', 'e.E_CODE', '=', 'be.E_CODE')
             ->join('type_bilan as tb', fn ($j) => $j->on('tb.TE_CODE', '=', 'e.TE_CODE')->on('tb.TB_NUM', '=', 'be.TB_NUM'))
             ->leftJoin('type_evenement as te', 'te.TE_CODE', '=', 'e.TE_CODE')

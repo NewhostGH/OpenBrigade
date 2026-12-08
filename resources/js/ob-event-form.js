@@ -102,7 +102,7 @@
 })();
 
 // Client and convention blocks: shown while the selected activity type is flagged
-// « Client » or « Convention » (data-client / data-convention on its option, #14).
+// « Client » or « Convention » (data-client / data-convention on its option).
 (function () {
     var type = document.getElementById('TE_CODE');
     var blocks = document.querySelectorAll('[data-type-block]');

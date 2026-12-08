@@ -24,7 +24,6 @@ use App\Services\EventBillingService;
 use App\Services\FeatureService;
 use App\Services\NotificationService;
 use App\Services\PermissionResolver;
-use App\Services\PersonnelExportService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
@@ -32,7 +31,7 @@ use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 /*
- * Activity billing (#15, legacy evenement_facturation*.php): defaults from
+ * Activity billing (legacy evenement_facturation*.php): defaults from
  * the client company, lines with optional VAT, quote → invoice copy, stage,
  * invoice numbering, quote notification and access.
  */
@@ -255,10 +254,10 @@ test('the PDF data carries the client, lines, totals with deposit and the paid d
     $chief = Mockery::mock(User::class)->makePartial();
     $chief->forceFill(['P_ID' => 7]);
     $chief->shouldReceive('hasPermissionInSection')->andReturn(false);
-    $request = Request::create('/operations/events/100/billing/pdf-data', 'GET', ['doc' => 'acquittee']);
+    $request = Request::create('/operations/events/100/billing/pdf', 'GET', ['doc' => 'acquittee']);
     $request->setUserResolver(fn () => $chief);
 
-    $data = app(EventBillingController::class)->pdfData($request, '100', app(PersonnelExportService::class))->getData(true);
+    $data = app(EventBillingController::class)->documentData($request, '100');
 
     expect($data['title'])->toBe('FACTURE ACQUITTÉE')
         ->and($data['number'])->toBe('2026-0001')

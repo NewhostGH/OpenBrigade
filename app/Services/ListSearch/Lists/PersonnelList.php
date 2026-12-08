@@ -32,7 +32,7 @@ use App\Services\SectionScopeService;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Personnel list (UI plan D2.4d). Field keys match the column keys of
+ * Personnel list. Field keys match the column keys of
  * PersonnelController::personnelColumns(); custom fields are showable only.
  */
 class PersonnelList implements HasBulkActions, HasDefaultCriteria, ListDefinition

@@ -38,8 +38,6 @@ return [
     // ── Libellés transversaux ────────────────────────────────────────────────
     'administration' => 'Administration',
     'parametrage' => 'Paramétrage',
-    'not_implemented' => 'Non implémenté',
-    'obsolete' => 'Obsolète',
     'sensitive' => 'sensible',
     'capped' => 'plafonné',
     'general' => 'Général',
@@ -281,7 +279,7 @@ return [
 
     // ── Monitoring ───────────────────────────────────────────────────────────
     'monitoring' => [
-        'title' => "Journal d'activité",
+        'title' => 'Monitoring',
         'all_types' => 'Tous les types',
         'all_levels' => 'Tous les niveaux',
         'all_channels' => 'Tous les canaux',
@@ -307,6 +305,8 @@ return [
         // Santé & performance
         'health_title' => 'État des services',
         'health_json' => 'Voir le rapport JSON',
+        'optional' => 'facultatif',
+        'optional_hint' => 'Hors service, ce service rend l’état « dégradé » et non « en panne » : l’application fonctionne sans lui.',
         'checks' => [
             'database' => 'Base de données',
             'cache' => 'Cache',
@@ -601,17 +601,15 @@ return [
         'sessions_hint' => 'Durée des sessions, conservation des connexions et des journaux, données confidentielles.',
         'session_expiry_row' => 'Expiration de session',
         'session_expiry_unit' => '(minutes)',
-        'session_expiry_hint' => 'Timeout de session non encore géré par Laravel.',
+        'session_expiry_hint' => 'Un membre est déconnecté après cette durée sans activité (5 à 1 440 minutes).',
         'audit_days_row' => 'Conservation des connexions',
         'audit_days_unit' => '(jours)',
         'audit_days_hint' => 'Durée de visibilité dans « Utilisateurs connectés ».',
-        'log_days_row' => 'Conservation de l\'historique des actions',
-        'log_days_unit' => '(jours)',
-        'log_days_hint' => 'Purge automatique du journal non encore active.',
-        'log_actions_row' => 'Journalisation des actions',
-        'log_actions_hint' => 'Enregistrement détaillé des actions des utilisateurs.',
+        'log_row' => 'Journal des actions',
+        'log_hint' => 'Ce qui est enregistré et combien de temps : réglé dans Monitoring.',
+        'log_link' => 'Monitoring ▸ Paramètres',
         'confidential_row' => 'Données confidentielles (dossiers médicaux)',
-        'confidential_hint' => 'Autoriser l\'enregistrement de données médicales sensibles. Implique le respect des obligations RGPD.',
+        'confidential_hint' => 'Enregistrer le nom complet des victimes (sinon, leurs initiales seulement). Implique le respect des obligations RGPD.',
 
         // Onglet Authentification
         'auth_title' => 'Authentification',
@@ -629,8 +627,6 @@ return [
         'col_priority' => 'Priorité',
         'col_status' => 'État',
         'ldap_delete_confirm' => 'Supprimer ce domaine LDAP et toutes ses règles ?',
-        'sso_title' => 'SSO – SAML 2.0 / OAuth',
-        'sso_hint' => 'Authentification unique via Keycloak, Azure AD, Google Workspace…',
         'modal_new_domain' => 'Nouveau domaine LDAP',
         'modal_enabled_label' => 'Activé',
         'modal_create_btn' => 'Créer et configurer',
@@ -681,13 +677,24 @@ return [
             'release_webhook' => 'Webhook de vérification de version',
             'release_webhook_condition' => 'Après chaque mise à jour',
             'release_webhook_sent' => 'Statut et numéro de version',
+            'backup_offsite' => 'Copie externe des sauvegardes',
+            'backup_offsite_condition' => 'Chaque sauvegarde, si un disque externe est configuré (OB_BACKUP_OFFSITE_DISK)',
+            'backup_offsite_sent' => 'Archive de la base de données et des fichiers (non chiffrée par l’application)',
+            'error_tracking' => 'Suivi des erreurs (GlitchTip / Sentry)',
+            'error_tracking_condition' => 'Chaque erreur de l’application, si un DSN est configuré',
+            'error_tracking_sent' => 'Message, pile d’appel et adresse de la page de l’erreur',
+            'reachable' => ':target joignable depuis le serveur.',
+            'reachable_http' => ':target répond depuis le serveur (HTTP :status).',
+            'unreachable' => ':target injoignable depuis le serveur : :error',
+            'test_failed' => 'Le test n’a pas pu être lancé.',
+            'smtp_no_banner' => ':target accepte la connexion mais ne répond pas comme un serveur SMTP.',
             'no_cdn' => 'Pas de CDN : Bootstrap, Font Awesome et les bibliothèques sont servis par l\'application. Les cartes passant par le cache sont chargées par le serveur.',
         ],
     ],
 
     // ── Configuration ─────────────────────────────────────────────────────────
     'settings' => [
-        'title' => 'Configuration',
+        'title' => 'Options',
         'app_config' => "Configuration de l'application",
         'no_image' => 'Aucune image',
         'delete_image_confirm' => 'Supprimer cette image ?',
@@ -1209,7 +1216,7 @@ return [
         ],
     ],
 
-    // Configuration ▸ Localisation: map sources
+    // Options ▸ Localisation: map sources
     'maps' => [
         'title' => 'Fonds de carte',
         'intro' => 'Toutes les cartes utilisent ces sources. Pour chaque type, la première source qui couvre l’endroit affiché est utilisée ; les suivantes prennent le relais si elle ne répond pas. Les sources mises en cache passent par le serveur : chaque tuile est téléchargée une fois, puis servie depuis le stockage.',

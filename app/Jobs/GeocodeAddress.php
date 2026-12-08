@@ -30,7 +30,7 @@ use Illuminate\Queue\SerializesModels;
 
 /**
  * Geocode one activity (E), section (S) or member home (P) with Nominatim
- * (#60). Throttled to one request per second (Nominatim usage policy).
+ *. Throttled to one request per second (Nominatim usage policy).
  */
 class GeocodeAddress implements ShouldQueue
 {

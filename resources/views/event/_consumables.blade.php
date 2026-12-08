@@ -16,7 +16,7 @@
     along with this program; if not, see <https://www.gnu.org/licenses/>.
 --}}
 @php $consumables ??= ['lines' => collect(), 'canManage' => false, 'choices' => ['stocks' => collect(), 'types' => collect()]]; @endphp
-{{-- ── Section: Consommables (#123) ─────────────────────────────────── --}}
+{{-- ── Section: Consommables ─────────────────────────────────── --}}
 <div id="section-consommables" class="ob-widget-card mb-3">
     <div class="ob-widget-card-header">
         <div class="ob-widget-card-title"><i class="fas fa-pills"></i> {{ __('event.section_consumables') }}

@@ -104,9 +104,9 @@ class FinancialReportController extends Controller
             ['Section', fn (array $r) => $r['section']],
             ['Type', fn (array $r) => $r['type']],
             ['Date', fn (array $r) => $r['date']],
-            ['Écriture', fn (array $r) => $r['label']],
-            ['Débit', fn (array $r) => $r['debit']],
-            ['Crédit', fn (array $r) => $r['credit']],
+            [__('messages.financial_report.entry'), fn (array $r) => $r['label']],
+            [__('messages.financial_report.debit'), fn (array $r) => $r['debit']],
+            [__('messages.financial_report.credit'), fn (array $r) => $r['credit']],
             ['Solde', fn (array $r) => $r['balance']],
         ];
 

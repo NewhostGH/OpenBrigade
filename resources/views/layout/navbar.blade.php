@@ -33,10 +33,10 @@
     $quickAdd = array_filter([
         $user->hasPermission(1) ? ['personnel.index', 'user-plus', 'nav.add_personnel'] : null,
         $user->hasPermission(15) ? ['event.index', 'calendar-plus', 'nav.add_event'] : null,
-        $user->hasPermission(17) && $features->isEnabled('vehicules') ? ['vehicle.index', 'truck', 'nav.add_vehicle'] : null,
-        $user->hasPermission(70) && $features->isEnabled('materiel') ? ['equipment.index', 'toolbox', 'nav.add_equipment'] : null,
-        $user->hasPermission(71) && $features->isEnabled('consommables') ? ['consumable.index', 'boxes', 'nav.add_consumable'] : null,
-    ]);
+        $user->hasPermission(17) ? ['vehicle.index', 'truck', 'nav.add_vehicle'] : null,
+        $user->hasPermission(70) ? ['equipment.index', 'toolbox', 'nav.add_equipment'] : null,
+        $user->hasPermission(71) ? ['consumable.index', 'boxes', 'nav.add_consumable'] : null,
+    ], fn ($link) => $link !== null && $features->routeEnabled($link[0]));
 
     $chatUnread = 0;
     if ($user->hasPermission(51) && $features->isEnabled('chat') && ! request()->routeIs('chat.index')) {
@@ -144,7 +144,7 @@
             </div>
 
             <div class="ob-navbar-actions">
-                {{-- Unread chat messages (#121) --}}
+                {{-- Unread chat messages --}}
                 @if ($chatUnread > 0)
                     <a href="{{ route('chat.index') }}" class="btn ob-bar-btn ob-round position-relative"
                        title="{{ trans_choice('chat.unread', $chatUnread, ['count' => $chatUnread]) }}" aria-label="{{ trans_choice('chat.unread', $chatUnread, ['count' => $chatUnread]) }}">

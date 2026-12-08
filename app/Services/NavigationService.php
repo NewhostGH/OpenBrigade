@@ -23,12 +23,12 @@ namespace App\Services;
 use App\Models\User;
 use App\Models\UserShortcut;
 use App\Support\Habilitations\BaseHabilitations;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
 /**
- * The sidebar menu and pinned shortcuts, from config/navigation.php (UI
- * migration plan §4): items filtered by permission and module, labels from
+ * The sidebar menu and pinned shortcuts, from config/navigation.php: items filtered by permission and module, labels from
  * lang/fr/nav.php or the organisation's vocabulary, highlight by route name.
  */
 class NavigationService
@@ -200,14 +200,21 @@ class NavigationService
         ];
     }
 
-    /** A vocabulary term, a key of lang/fr/nav.php, or a plugin's namespaced key (`plugin::file.key`). @param  array<string, mixed>  $node */
+    /**
+     * A vocabulary term, a key of lang/fr/nav.php, a plugin's namespaced key (`plugin::file.key`),
+     * or else the label as written (a plugin's plain text). @param  array<string, mixed>  $node
+     */
     private function label(array $node): string
     {
         if (isset($node['vocab'])) {
             return vocab($node['vocab']);
         }
+        $label = (string) $node['label'];
+        if (str_contains($label, '::')) {
+            return (string) __($label);
+        }
 
-        return (string) __(str_contains($node['label'], '::') ? $node['label'] : 'nav.'.$node['label']);
+        return Lang::has('nav.'.$label) ? (string) __('nav.'.$label) : $label;
     }
 
     /** Archetype (chef, formation…) of the role the user acts as, null for "all my roles". */

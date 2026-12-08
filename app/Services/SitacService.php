@@ -40,7 +40,7 @@ use Illuminate\Support\Facades\Schema;
 use stdClass;
 
 /**
- * SITAC tactical board of an activity (#55, legacy sitac.php /
+ * SITAC tactical board of an activity (legacy sitac.php /
  * sitac_save.php / sitac_options.php), on the tactical map (<x-ob-tacmap>).
  *
  * The drawing (points, lines, areas, texts) is in ob_sitac_feature

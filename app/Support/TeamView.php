@@ -24,7 +24,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
 /**
- * « Moi / Mon équipe » switch of the Mon planning pages (UI plan item 4): a
+ * « Moi / Mon équipe » switch of the Mon planning pages: a
  * manager sees their own time by default and their team on request
  * (?view=team, then remembered for the session). Only what is displayed
  * changes; what a member may change is still checked by permission.

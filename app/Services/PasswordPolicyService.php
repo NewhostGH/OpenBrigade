@@ -105,44 +105,44 @@ class PasswordPolicyService implements ServiceInterface
         $policy ??= $this->defaultPolicy();
 
         if ($password === '') {
-            return __('Le nouveau mot de passe ne peut pas être vide.');
+            return __('passwords.policy_empty');
         }
 
         if ($policy['min_length'] > 0 && mb_strlen($password) < $policy['min_length']) {
-            return __('Le mot de passe est trop court (minimum :n caractères).', ['n' => $policy['min_length']]);
+            return __('passwords.policy_too_short', ['n' => $policy['min_length']]);
         }
 
         if ($matricule !== '') {
             $lower = strtolower($password);
             $mat = strtolower($matricule);
             if (str_contains($lower, $mat) || substr($lower, 0, 2) === substr($mat, 0, 2)) {
-                return __('Le mot de passe ne doit pas être basé sur votre identifiant.');
+                return __('passwords.policy_login_based');
             }
         }
 
         if (! empty($policy['require_uppercase']) && ! preg_match('/[A-Z]/', $password)) {
-            return __('Le mot de passe doit contenir au moins une lettre majuscule.');
+            return __('passwords.policy_uppercase');
         }
 
         if (! empty($policy['require_lowercase']) && ! preg_match('/[a-z]/', $password)) {
-            return __('Le mot de passe doit contenir au moins une lettre minuscule.');
+            return __('passwords.policy_lowercase');
         }
 
         if (! empty($policy['require_digits']) && ! preg_match('/[0-9]/', $password)) {
-            return __('Le mot de passe doit contenir au moins un chiffre.');
+            return __('passwords.policy_digit');
         }
 
         if (! empty($policy['require_special']) && ! preg_match('/[\W_]/', $password)) {
-            return __('Le mot de passe doit contenir au moins un caractère spécial (!, @, #, $, %…).');
+            return __('passwords.policy_special');
         }
 
         if (! empty($policy['blocklist_check'])) {
             if ($this->isTrivialPattern($password)) {
-                return __('Ce mot de passe est trop prévisible (séquence répétée ou consécutive). Choisissez-en un plus original.');
+                return __('passwords.policy_predictable');
             }
 
             if ($checkHibp && $this->isCompromised($password)) {
-                return __('Ce mot de passe est apparu dans une fuite de données connues. Choisissez-en un autre.');
+                return __('passwords.policy_breached');
             }
         }
 

@@ -26,7 +26,7 @@ use App\Services\SectionScopeService;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Mass actions for a list stored in one table (UI plan D2.10): « Modifier »
+ * Mass actions for a list stored in one table: « Modifier »
  * sets a plain column of the editable fields, « Supprimer » deletes row by
  * row through deleteOne(). Rows outside the member's visible sections are
  * left alone. The list implements HasBulkActions and says which table, key,

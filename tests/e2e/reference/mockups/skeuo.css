@@ -601,7 +601,7 @@ h1, h2, h3, h4, .form-label, .card-header, .modal-title {
 
 .sk-content { padding-top: var(--sk-nav-h); padding-bottom: 5rem; }
 
-/* Variant picker (mockup only). */
+/* Variant picker. */
 .sk-picker {
     position: fixed;
     right: 1rem;

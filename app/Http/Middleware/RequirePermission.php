@@ -58,7 +58,7 @@ class RequirePermission
 
         // F_ID 0 means "any authenticated user": no specific permission check needed.
         if ($fid !== 0) {
-            abort_unless($user->hasPermission($fid), 403, 'Permission refusée (F_ID: '.$fid.').');
+            abort_unless($user->hasPermission($fid), 403, __('messages.require_permission.denied', ['id' => $fid]));
         }
 
         return $next($request);

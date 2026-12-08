@@ -12,15 +12,13 @@ services:
       context: .
       args:
         BUILD_ENV: ${APP_ENV:-development}
-        NODE_TLS_REJECT_UNAUTHORIZED: ${NODE_TLS_REJECT_UNAUTHORIZED:-1}
-        COMPOSER_DISABLE_TLS: ${COMPOSER_DISABLE_TLS:-0}
 
     container_name: openbrigade_app
     restart: unless-stopped
     profiles: [app, minimal, full, dev]
 
     ports:
-      - "${APP_PORT:-8080}:80"
+      - "${OB_APP_PORT:-8080}:80"
 
     env_file:
       - .env
@@ -29,11 +27,9 @@ services:
       DB_HOST: db
       DB_PORT: 3306
       AUTO_RUN_MIGRATIONS: 1
-      NODE_TLS_REJECT_UNAUTHORIZED: ${NODE_TLS_REJECT_UNAUTHORIZED:-1}
-      COMPOSER_DISABLE_TLS: ${COMPOSER_DISABLE_TLS:-0}
       # Upload malware scanning defaults ON in Docker (a clamav service ships below).
       # The admin can still flip it off in Sécurité ▸ Renforcement.
-      SECURITY_UPLOAD_SCAN: ${SECURITY_UPLOAD_SCAN:-1}
+      SECURITY_UPLOAD_SCAN: "1"
 
     volumes:
       # Use local source files directly (dev-friendly, no code copy inside running container)
@@ -88,8 +84,6 @@ services:
       context: .
       args:
         BUILD_ENV: ${APP_ENV:-development}
-        NODE_TLS_REJECT_UNAUTHORIZED: ${NODE_TLS_REJECT_UNAUTHORIZED:-1}
-        COMPOSER_DISABLE_TLS: ${COMPOSER_DISABLE_TLS:-0}
     container_name: openbrigade_queue_worker
     restart: unless-stopped
     profiles: [minimal, full, dev]
@@ -129,11 +123,9 @@ services:
       context: .
       args:
         BUILD_ENV: ${APP_ENV:-development}
-        NODE_TLS_REJECT_UNAUTHORIZED: ${NODE_TLS_REJECT_UNAUTHORIZED:-1}
-        COMPOSER_DISABLE_TLS: ${COMPOSER_DISABLE_TLS:-0}
     container_name: openbrigade_scheduler
     restart: unless-stopped
-    profiles: [minimal, full, dev]
+    profiles: [app, minimal, full, dev]
     # Same runtime user as php-fpm — see queue-worker.
     user: www-data
     env_file:
@@ -157,14 +149,14 @@ services:
 
   # ── Mail catcher (dev) ───────────────────────────────────────────────────
   # Mailpit captures all outbound mail so nothing leaves the machine in dev.
-  # SMTP on 1025 (app → host "mailpit"), web UI on http://localhost:${MAILPIT_PORT:-8025}.
+  # SMTP on 1025 (app → host "mailpit"), web UI on http://localhost:${OB_MAILPIT_PORT:-8025}.
   mailpit:
     image: axllent/mailpit:v1.20
     container_name: openbrigade_mailpit
     restart: unless-stopped
     profiles: [dev]
     ports:
-      - "${MAILPIT_PORT:-8025}:8025"
+      - "${OB_MAILPIT_PORT:-8025}:8025"
     expose:
       - "1025"
 
@@ -197,19 +189,21 @@ services:
     profiles: [minimal, full, dev]
 
     ports:
-      - "${DB_PORT_EXTERNAL:-3306}:3306"
+      - "${OB_DB_PORT_EXTERNAL:-3306}:3306"
 
     env_file:
       - .env
 
     environment:
-      MARIADB_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:-CHANGE_ME_ROOT}"
-      MARIADB_DATABASE: "${DB_NAME:-openbrigade}"
-      MARIADB_USER: "${DB_USER:-openbrigade}"
+      MARIADB_ROOT_PASSWORD: "${OB_DB_ROOT_PASSWORD:-CHANGE_ME_ROOT}"
+      MARIADB_DATABASE: "${DB_DATABASE:-openbrigade}"
+      MARIADB_USER: "${DB_USERNAME:-openbrigade}"
       MARIADB_PASSWORD: "${DB_PASSWORD:-CHANGE_ME}"
 
     volumes:
       - db_data:/var/lib/mysql
+      # First start only: lets the app user create the restore-drill scratch database.
+      - ./docker/db-init:/docker-entrypoint-initdb.d:ro,z
 
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
@@ -221,9 +215,9 @@ services:
   # GlitchTip is a lightweight, Sentry-compatible server: the app's
   # sentry/sentry-laravel SDK reports to it unchanged. Part of the "full" and
   # "dev" profiles: `docker compose --profile full up -d`.
-  # After first start, open http://localhost:${GLITCHTIP_PORT:-8000}, create an
-  # account + project, copy its DSN into SENTRY_LARAVEL_DSN, then enable error
-  # tracking under Administration ▸ Journal d'activité ▸ Paramètres.
+  # After first start, open http://localhost:${OB_GLITCHTIP_PORT:-8000}, create an
+  # account + project, then paste its DSN and enable error tracking under
+  # Administration ▸ Journal d'activité ▸ Paramètres.
   glitchtip-postgres:
     image: postgres:16-alpine
     container_name: openbrigade_glitchtip_db
@@ -232,7 +226,7 @@ services:
     environment:
       POSTGRES_DB: glitchtip
       POSTGRES_USER: glitchtip
-      POSTGRES_PASSWORD: "${GLITCHTIP_DB_PASSWORD:-CHANGE_ME_GT}"
+      POSTGRES_PASSWORD: "${OB_GLITCHTIP_DB_PASSWORD:-CHANGE_ME_GT}"
     volumes:
       - glitchtip_pg:/var/lib/postgresql/data
     healthcheck:
@@ -260,17 +254,17 @@ services:
       glitchtip-redis:
         condition: service_started
     ports:
-      - "${GLITCHTIP_PORT:-8000}:8080"
+      - "${OB_GLITCHTIP_PORT:-8000}:8080"
     environment:
-      DATABASE_URL: "postgres://glitchtip:${GLITCHTIP_DB_PASSWORD:-CHANGE_ME_GT}@glitchtip-postgres:5432/glitchtip"
+      DATABASE_URL: "postgres://glitchtip:${OB_GLITCHTIP_DB_PASSWORD:-CHANGE_ME_GT}@glitchtip-postgres:5432/glitchtip"
       REDIS_URL: "redis://glitchtip-redis:6379/0"
-      SECRET_KEY: "${GLITCHTIP_SECRET_KEY:-CHANGE_ME_GLITCHTIP_SECRET_KEY}"
+      SECRET_KEY: "${OB_GLITCHTIP_SECRET_KEY:-CHANGE_ME_GLITCHTIP_SECRET_KEY}"
       PORT: "8080"
-      GLITCHTIP_DOMAIN: "${GLITCHTIP_DOMAIN:-http://localhost:8000}"
-      DEFAULT_FROM_EMAIL: "${GLITCHTIP_FROM_EMAIL:-glitchtip@openbrigade.local}"
-      EMAIL_URL: "${GLITCHTIP_EMAIL_URL:-consolemail://}"
+      GLITCHTIP_DOMAIN: "${OB_GLITCHTIP_DOMAIN:-http://localhost:8000}"
+      DEFAULT_FROM_EMAIL: glitchtip@openbrigade.local
+      EMAIL_URL: "consolemail://"
       # Self-hosted single-org instance: disable open registration after setup.
-      ENABLE_OPEN_USER_REGISTRATION: "${GLITCHTIP_OPEN_REGISTRATION:-true}"
+      ENABLE_OPEN_USER_REGISTRATION: "${OB_GLITCHTIP_OPEN_REGISTRATION:-true}"
     volumes:
       - glitchtip_uploads:/code/uploads
 
@@ -286,12 +280,12 @@ services:
       glitchtip-redis:
         condition: service_started
     environment:
-      DATABASE_URL: "postgres://glitchtip:${GLITCHTIP_DB_PASSWORD:-CHANGE_ME_GT}@glitchtip-postgres:5432/glitchtip"
+      DATABASE_URL: "postgres://glitchtip:${OB_GLITCHTIP_DB_PASSWORD:-CHANGE_ME_GT}@glitchtip-postgres:5432/glitchtip"
       REDIS_URL: "redis://glitchtip-redis:6379/0"
-      SECRET_KEY: "${GLITCHTIP_SECRET_KEY:-CHANGE_ME_GLITCHTIP_SECRET_KEY}"
-      GLITCHTIP_DOMAIN: "${GLITCHTIP_DOMAIN:-http://localhost:8000}"
-      DEFAULT_FROM_EMAIL: "${GLITCHTIP_FROM_EMAIL:-glitchtip@openbrigade.local}"
-      EMAIL_URL: "${GLITCHTIP_EMAIL_URL:-consolemail://}"
+      SECRET_KEY: "${OB_GLITCHTIP_SECRET_KEY:-CHANGE_ME_GLITCHTIP_SECRET_KEY}"
+      GLITCHTIP_DOMAIN: "${OB_GLITCHTIP_DOMAIN:-http://localhost:8000}"
+      DEFAULT_FROM_EMAIL: glitchtip@openbrigade.local
+      EMAIL_URL: "consolemail://"
     volumes:
       - glitchtip_uploads:/code/uploads
 
@@ -305,9 +299,47 @@ services:
       glitchtip-postgres:
         condition: service_healthy
     environment:
-      DATABASE_URL: "postgres://glitchtip:${GLITCHTIP_DB_PASSWORD:-CHANGE_ME_GT}@glitchtip-postgres:5432/glitchtip"
+      DATABASE_URL: "postgres://glitchtip:${OB_GLITCHTIP_DB_PASSWORD:-CHANGE_ME_GT}@glitchtip-postgres:5432/glitchtip"
       REDIS_URL: "redis://glitchtip-redis:6379/0"
-      SECRET_KEY: "${GLITCHTIP_SECRET_KEY:-CHANGE_ME_GLITCHTIP_SECRET_KEY}"
+      SECRET_KEY: "${OB_GLITCHTIP_SECRET_KEY:-CHANGE_ME_GLITCHTIP_SECRET_KEY}"
+
+  # ── Active Directory (tests) ─────────────────────────────────────────────
+  # A Samba AD domain controller, to try LDAP / AD login against a real directory
+  # (docs/security/ldap.md « Testing against Active Directory »). Profile « ldap »:
+  # COMPOSE_PROFILES=dev,ldap. Realm OPENBRIGADE.TEST, LDAPS on samba-ad:636 (self-signed).
+  samba-ad:
+    image: diegogslomp/samba-ad-dc:4.25.2
+    container_name: openbrigade_samba_ad
+    restart: unless-stopped
+    profiles: [ldap]
+    hostname: dc1
+    # Runs on a Docker host that is itself an unprivileged container (LXC, Proxmox): the AD ACLs
+    # go in user.NTACL (security.* attributes are out of reach there) and account IDs start at
+    # 30000 instead of 3000000 (only 65536 IDs are mapped, a chown above them fails).
+    cap_add: [SYS_ADMIN]
+    command:
+      - /bin/bash
+      - -c
+      - >-
+        sed -i 's/^lowerBound: .*/lowerBound: 30000/; s/^upperBound: .*/upperBound: 60000/'
+        /usr/local/samba/share/setup/idmap_init.ldif;
+        [ -e /usr/local/samba/private/secrets.keytab ] ||
+        samba-tool domain provision --server-role=dc --use-rfc2307 --dns-backend=SAMBA_INTERNAL
+        --realm="$$REALM" --domain="$$DOMAIN" --adminpass="$$ADMIN_PASS"
+        --option="dns forwarder=$$DNS_FORWARDER" --option="acl_xattr:security_acl_name=user.NTACL";
+        update-etc-files && samba -F
+    environment:
+      REALM: OPENBRIGADE.TEST
+      DOMAIN: OPENBRIGADE
+      ADMIN_PASS: "${OB_SAMBA_ADMIN_PASSWORD:-Dev-Only-Adm1n!}"
+      DNS_FORWARDER: 127.0.0.11
+    expose:
+      - "389"
+      - "636"
+    volumes:
+      - samba_etc:/usr/local/samba/etc
+      - samba_private:/usr/local/samba/private
+      - samba_var:/usr/local/samba/var
 
   dbgate:
     image: dbgate/dbgate:7.2.0
@@ -316,16 +348,16 @@ services:
     profiles: [dev]
 
     ports:
-      - "${DBGATE_PORT:-8888}:3000"
+      - "${OB_DBGATE_PORT:-8888}:3000"
 
     environment:
       CONNECTIONS: CON1
       ENGINE_CON1: mariadb@dbgate-plugin-mysql
       SERVER_CON1: db
       PORT_CON1: "3306"
-      USER_CON1: "${DB_USER:-openbrigade}"
+      USER_CON1: "${DB_USERNAME:-openbrigade}"
       PASSWORD_CON1: "${DB_PASSWORD:-CHANGE_ME}"
-      DATABASE_CON1: "${DB_NAME:-openbrigade}"
+      DATABASE_CON1: "${DB_DATABASE:-openbrigade}"
       LABEL_CON1: OpenBrigade DB
 
     depends_on:
@@ -340,3 +372,6 @@ volumes:
   glitchtip_pg:
   glitchtip_redis:
   glitchtip_uploads:
+  samba_etc:
+  samba_private:
+  samba_var:

@@ -23,7 +23,7 @@ namespace App\Services\ListSearch;
 use App\Models\User;
 
 /**
- * A list that is not read-only (UI plan D2.10): mass « Modifier » (set one
+ * A list that is not read-only: mass « Modifier » (set one
  * field on the selected rows) and « Supprimer », from the footer « Actions »
  * panel. The list applies the same permission and per-row checks as its
  * single-row actions and returns how many rows it changed.

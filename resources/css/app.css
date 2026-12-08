@@ -16,7 +16,7 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
-/* Cascade order of the Transition design (UI migration plan §3): layers decide,
+/* Cascade order of the Transition design: layers decide,
    not specificity. Every file declares its layer; Font Awesome stays unlayered. */
 @layer tokens, bootstrap, base, components, objects, pages, motion;
 

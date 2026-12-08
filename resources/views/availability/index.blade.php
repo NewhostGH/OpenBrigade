@@ -22,12 +22,6 @@
 @section('content')
 
 @php
-    // Period colour palette, assigned by position.
-    $palette = ['#2563eb', '#16a34a', '#d97706', '#7c3aed', '#0891b2', '#db2777'];
-    $periodColor = [];
-    foreach ($periods as $i => $per) {
-        $periodColor[$per->DP_ID] = $palette[$i % count($palette)];
-    }
     $showFilter = $canSeeOthers && $personnel->count() > 1;
     $blocked = $blocked ?? [];
 @endphp
@@ -97,7 +91,7 @@
         <x-ob-note class="mt-3">
             <div>{{ __('availability.legend_note') }}</div>
             @foreach($periods as $per)
-                <div class="ob-sp-legend-row" style="--slot-color:{{ $periodColor[$per->DP_ID] ?? '#64748b' }}"><x-ob-period-icon :code="$per->DP_CODE" /> {{ $per->DP_NAME }}</div>
+                <div class="ob-sp-legend-row" style="--slot-color:{{ $periodColor[$per->DP_ID] }}"><x-ob-period-icon :code="$per->DP_CODE" /> {{ $per->DP_NAME }}</div>
             @endforeach
         </x-ob-note>
     </div>
@@ -148,13 +142,13 @@
                                                 <button type="button"
                                                         class="ob-av-slot {{ $on ? 'is-on' : '' }}"
                                                         data-av-slot data-date="{{ $day['key'] }}" data-period="{{ $per->DP_ID }}"
-                                                        style="--slot-color:{{ $periodColor[$per->DP_ID] ?? '#64748b' }}"
+                                                        style="--slot-color:{{ $periodColor[$per->DP_ID] }}"
                                                         title="{{ $per->DP_NAME }}" aria-label="{{ $per->DP_NAME }}"><x-ob-period-icon :code="$per->DP_CODE" /></button>
                                             @endif
                                         @endforeach
                                     @else
                                         @foreach($slots as $periodId)
-                                            <span class="ob-av-badge" style="--slot-color:{{ $periodColor[$periodId] ?? '#64748b' }}" title="{{ optional($periodMap[$periodId] ?? null)->DP_NAME }}"><x-ob-period-icon :code="optional($periodMap[$periodId] ?? null)->DP_CODE ?? '·'" /></span>
+                                            <span class="ob-av-badge" style="--slot-color:{{ $periodColor[$periodId] }}" title="{{ optional($periodMap[$periodId] ?? null)->DP_NAME }}"><x-ob-period-icon :code="optional($periodMap[$periodId] ?? null)->DP_CODE ?? '·'" /></span>
                                         @endforeach
                                     @endif
                                     </div>

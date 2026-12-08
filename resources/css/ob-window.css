@@ -17,7 +17,7 @@
  */
 
 /*
- * Windows (UI migration plan §4): a page detached from the main area lies on
+ * Windows: a page detached from the main area lies on
  * a clipboard over the desk; reduced windows wait as icons in the navbar dock.
  * Desktop only. A page shown in a window (html.ob-embed) carries no shell.
  */

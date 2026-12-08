@@ -22,7 +22,7 @@
 
 @section('content')
 @php
-    // Locate on request (#122): permission 41 in the member's section, someone else, reachable.
+    // Locate on request: permission 41 in the member's section, someone else, reachable.
     $canLocate = auth()->id() !== $personnel->P_ID && auth()->user()->hasPermissionInSection(41, (int) $personnel->P_SECTION)
         && app(\App\Services\FeatureService::class)->isEnabled('geolocalize_enabled') && ($personnel->P_EMAIL || $personnel->P_PHONE);
 @endphp
@@ -37,10 +37,10 @@
         'participation' => ['label' => __('personnel.dossier_participation'), 'count' => $participation->count()],
         'issued-items' => ['label' => __('personnel.dossier_dotation'), 'count' => $tenues->count()],
         'documents' => ['label' => __('personnel.dossier_documents')],
-        'expenses' => ['label' => __('personnel.dossier_notedfrais')],
-        'availability' => ['label' => __('personnel.dossier_disponibilite')],
-        'calendar' => ['label' => __('personnel.dossier_calendrier')],
-        'absences' => ['label' => __('personnel.dossier_absences')],
+        'expenses' => $memberExpenses !== null ? ['label' => __('personnel.dossier_notedfrais'), 'count' => $memberExpenses['notes']->count()] : null,
+        'availability' => $memberAvailability !== null ? ['label' => __('personnel.dossier_disponibilite')] : null,
+        'calendar' => $memberCalendar ? ['label' => __('personnel.dossier_calendrier')] : null,
+        'absences' => $memberAbsences !== null ? ['label' => __('personnel.dossier_absences'), 'count' => $memberAbsences['absences']->count()] : null,
         'geo' => ['label' => __('personnel.dossier_geo')],
         'access' => ['label' => __('personnel.dossier_acces')],
         'contacts' => isset($contactHandles) && $contactHandles->isNotEmpty() ? ['label' => __('personnel.dossier_contacts')] : null,
@@ -49,6 +49,10 @@
         'namesakes' => $homonyms->isNotEmpty() ? ['label' => __('personnel.dossier_homonymes'), 'count' => $homonyms->count()] : null,
         'history' => ['label' => __('personnel.dossier_historique')],
     ]);
+    // A tab whose feature is switched off never shows, nor does its pane.
+    $tabFeatures = ['skills' => 'competences', 'dues' => 'cotisations', 'participation' => 'activités', 'issued-items' => 'materiel',
+        'expenses' => 'notes', 'availability' => 'disponibilites', 'calendar' => 'activités', 'absences' => 'disponibilites', 'geo' => 'geolocalize_enabled'];
+    $dossierTabs = array_filter($dossierTabs, fn ($tab, $key) => ! isset($tabFeatures[$key]) || app(\App\Services\FeatureService::class)->isEnabled($tabFeatures[$key]), ARRAY_FILTER_USE_BOTH);
 @endphp
 
 <x-ob-pagebar :items="[
@@ -88,10 +92,9 @@
                 </li>
                 @endif
                 <li>
-                    <button type="button" class="dropdown-item" data-livret-btn
-                        onclick="window.__downloadLivretPdf && window.__downloadLivretPdf({{ $personnel->P_ID }})">
+                    <a class="dropdown-item" href="{{ route('personnel.logbook', $personnel->P_ID) }}">
                         <i class="fas fa-file-pdf me-2 text-danger"></i> {{ __('personnel.export_livret') }}
-                    </button>
+                    </a>
                 </li>
                 <li>
                     <a class="dropdown-item" href="{{ route('personnel.card', $personnel) }}">
@@ -212,7 +215,7 @@
                             <dt>{{ __('personnel.field_profession') }}</dt>
                             <dd>{{ $personnel->P_PROFESSION ?: __('common.empty_value') }}</dd>
                         </div>
-                        @if ($personnel->P_LICENCE)
+                        @if ($personnel->P_LICENCE && app(\App\Services\FeatureService::class)->isEnabled('licences'))
                         <div class="ob-info-item">
                             <dt>{{ __('personnel.field_licence') }}</dt>
                             <dd>
@@ -260,6 +263,7 @@
             </div>{{-- /section-info --}}
 
             {{-- ▸ Compétences ─────────────────────────────────────────────── --}}
+            @if (isset($dossierTabs['skills']))
             <div id="section-skills" data-folder-pane="skills" hidden>
                 <x-ob-card class="mb-3" icon="certificate" body-class="ob-widget-card-body p-0">
                     <x-slot:title>{{ __('personnel.section_competences') }}
@@ -347,6 +351,7 @@
                     @endif
                 </x-ob-card>
             </div>{{-- /section-skills --}}
+            @endif
 
             {{-- ▸ Formations ──────────────────────────────────────────────── --}}
             <div id="section-training" data-folder-pane="training" hidden>
@@ -397,11 +402,11 @@
                                                 <small class="text-muted">- {{ $pf->PS_DESC }}</small>
                                             @endif
                                             @if($canAttest ?? false)
-                                                <button type="button" class="btn btn-xs btn-light py-0 px-1 ms-1 noprint"
-                                                        data-attestation-pdf="{{ route('attestation.record', $pf->PF_ID) }}" data-error="{{ __('attestation.error') }}"
+                                                <a class="btn btn-xs btn-light py-0 px-1 ms-1 noprint"
+                                                        href="{{ route('attestation.record', $pf->PF_ID) }}"
                                                         title="{{ __('attestation.button_one') }}" aria-label="{{ __('attestation.button_one') }}">
                                                     <i class="fas fa-file-pdf text-danger"></i>
-                                                </button>
+                                                </a>
                                             @endif
                                             @if($pf->E_CODE && in_array((int) $pf->E_CODE, $duplicatas ?? [], true))
                                                 <a class="btn btn-xs btn-light py-0 px-1 ms-1 noprint" href="{{ route('personnel.diploma', [$personnel->P_ID, $pf->E_CODE]) }}"
@@ -453,6 +458,7 @@
             </div>{{-- /section-training --}}
 
             {{-- ▸ Cotisations ────────────────────────────────────────────── --}}
+            @if (isset($dossierTabs['dues']))
             <div id="section-dues" data-folder-pane="dues" hidden>
                 <x-ob-card class="mb-3" icon="euro-sign" body-class="ob-widget-card-body p-0">
                     <x-slot:title>{{ __('personnel.section_cotisations') }}
@@ -461,22 +467,22 @@
                             @endif</x-slot:title>
                     <x-slot:actions>
                         @if($fiscalYear ?? null)
-                            <button type="button" class="btn btn-sm btn-outline-secondary noprint me-1"
-                                    data-attestation-pdf="{{ route('attestation.fiscal', [$personnel->P_ID, 'year' => $fiscalYear]) }}" data-error="{{ __('attestation.error') }}"
+                            <a class="btn btn-sm btn-outline-secondary noprint me-1"
+                                    href="{{ route('attestation.fiscal', [$personnel->P_ID, 'year' => $fiscalYear]) }}"
                                     title="{{ __('attestation.button_fiscal_hint', ['year' => $fiscalYear]) }}">
                                 <i class="fas fa-file-pdf me-1 text-danger"></i>{{ __('attestation.button_fiscal', ['year' => $fiscalYear]) }}
-                            </button>
+                            </a>
                         @endif
                         @if($duesDocuments ?? false)
                             <a class="btn btn-sm btn-outline-secondary noprint me-1" href="{{ route('attestation.welcome-letter', $personnel->P_ID) }}"
                                title="{{ __('convention.member_letter.button_hint') }}">
                                 <i class="fas fa-envelope-open-text me-1" aria-hidden="true"></i>{{ __('convention.member_letter.button') }}
                             </a>
-                            <button type="button" class="btn btn-sm btn-outline-secondary noprint me-1"
-                                    data-attestation-pdf="{{ route('attestation.membership', $personnel->P_ID) }}" data-error="{{ __('attestation.error') }}"
+                            <a class="btn btn-sm btn-outline-secondary noprint me-1"
+                                    href="{{ route('attestation.membership', $personnel->P_ID) }}"
                                     title="{{ __('attestation.button_membership_hint') }}">
                                 <i class="fas fa-file-pdf me-1 text-danger" aria-hidden="true"></i>{{ __('attestation.button_membership') }}
-                            </button>
+                            </a>
                         @endif
                         <button type="button" class="btn btn-sm btn-success noprint"
                                 data-bs-toggle="modal" data-bs-target="#cotisModal"
@@ -513,11 +519,11 @@
                                         <td class="text-muted">{{ $cotis->COMMENTAIRE ?: '' }}</td>
                                         <td class="text-end pe-3 noprint">
                                             @if(($duesDocuments ?? false) && ! $cotis->REMBOURSEMENT)
-                                                <button type="button" class="btn btn-xs btn-light py-0 px-1 me-1"
-                                                        data-attestation-pdf="{{ route('attestation.dues-invoice', [$personnel->P_ID, $cotis->PC_ID]) }}" data-error="{{ __('attestation.error') }}"
+                                                <a class="btn btn-xs btn-light py-0 px-1 me-1"
+                                                        href="{{ route('attestation.dues-invoice', [$personnel->P_ID, $cotis->PC_ID]) }}"
                                                         title="{{ __('attestation.button_invoice') }}" aria-label="{{ __('attestation.button_invoice') }}">
                                                     <i class="fas fa-file-pdf text-danger" aria-hidden="true"></i>
-                                                </button>
+                                                </a>
                                             @endif
                                             <button type="button" class="btn btn-xs btn-light py-0 px-1 me-1"
                                                     data-bs-toggle="modal" data-bs-target="#cotisModal"
@@ -617,8 +623,10 @@
                 @endif
                 @endfeature
             </div>{{-- /section-dues --}}
+            @endif
 
             {{-- ▸ Participation ───────────────────────────────────────────── --}}
+            @if (isset($dossierTabs['participation']))
             <div id="section-participation" data-folder-pane="participation" hidden>
                 <x-ob-card class="mb-3" icon="calendar-check" body-class="ob-widget-card-body p-0">
                     <x-slot:title>{{ __('personnel.section_participation') }}
@@ -688,8 +696,10 @@
                     @endif
                 </x-ob-card>
             </div>{{-- /section-participation --}}
+            @endif
 
             {{-- ▸ Dotation ───────────────────────────────────────────────── --}}
+            @if (isset($dossierTabs['issued-items']))
             <div id="section-issued-items" data-folder-pane="issued-items" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_dotation')" icon="box" body-class="ob-widget-card-body p-0">
                     <x-slot:actions>
@@ -729,6 +739,7 @@
                     @endif
                 </x-ob-card>
             </div>{{-- /section-issued-items --}}
+            @endif
 
             {{-- ▸ Documents ──────────────────────────────────────────────── --}}
             <div id="section-documents" data-folder-pane="documents" hidden>
@@ -738,49 +749,147 @@
             </div>{{-- /section-documents --}}
 
             {{-- ▸ Notes de frais ─────────────────────────────────────────── --}}
+            @if (isset($dossierTabs['expenses']))
             <div id="section-expenses" data-folder-pane="expenses" hidden>
-                <x-ob-card class="mb-3" :title="__('personnel.section_notes_frais')" icon="receipt">
-                    <x-slot:actions>
-                        <button class="btn btn-sm btn-success noprint" disabled title="{{ __('personnel.feature_coming') }}">
-                            <i class="fas fa-plus me-1"></i> {{ __('common.add') }}
-                        </button>
-                    </x-slot:actions>
-                    <p class="ob-widget-empty mb-0">{{ __('personnel.empty_notes_frais') }}</p>
+                <x-ob-card class="mb-3" :title="__('personnel.section_notes_frais')" icon="receipt" body-class="ob-widget-card-body p-0">
+                    @if ($memberExpenses['canCreate'])
+                        <x-slot:actions>
+                            <a href="{{ route('expense.index', ['modal' => 'add', 'person' => $personnel->P_ID]) }}" class="btn btn-sm btn-success noprint">
+                                <i class="fas fa-plus me-1" aria-hidden="true"></i>{{ __('expense.new') }}
+                            </a>
+                        </x-slot:actions>
+                    @endif
+                    @if ($memberExpenses['notes']->isEmpty())
+                        <p class="ob-widget-empty p-3 mb-0">{{ __('personnel.empty_notes_frais') }}</p>
+                    @else
+                        <table class="ob-table ob-table-sm w-100 mb-0">
+                            <thead>
+                                <tr>
+                                    <th>{{ __('expense.col_number') }}</th>
+                                    <th>{{ __('expense.col_date') }}</th>
+                                    <th>{{ __('expense.col_status') }}</th>
+                                    <th class="text-end">{{ __('expense.col_amount') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($memberExpenses['notes'] as $note)
+                                    <tr>
+                                        <td><a href="{{ route('expense.show', $note->NF_ID) }}" class="fw-semibold text-decoration-none">{{ app(\App\Services\ExpenseNoteService::class)->number($note) }}</a></td>
+                                        <td>{{ \Carbon\Carbon::parse($note->NF_CREATE_DATE)->format('d/m/Y') }}</td>
+                                        <td><x-ob-stamp :tone="['REMB' => 'ok', 'REJ' => 'red', 'ANN' => 'red'][$note->FS_CODE] ?? 'ink'">{{ __('expense.status.'.$note->FS_CODE) }}</x-ob-stamp></td>
+                                        <td class="text-end">{{ number_format((float) $note->TOTAL_AMOUNT, 2, ',', "\u{202f}") }}&nbsp;€</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                        <p class="p-3 mb-0 text-end">
+                            <a href="{{ route('expense.index', ['person' => $personnel->P_ID]) }}" class="text-decoration-none">{{ __('personnel.see_all_expenses') }}</a>
+                        </p>
+                    @endif
                 </x-ob-card>
             </div>{{-- /section-expenses --}}
+            @endif
 
             {{-- ▸ Disponibilité ──────────────────────────────────────────── --}}
+            @if (isset($dossierTabs['availability']))
+            @php
+                $av = $memberAvailability;
+            @endphp
             <div id="section-availability" data-folder-pane="availability" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_disponibilite')" icon="calendar-day">
                     <x-slot:actions>
-                        <button class="btn btn-sm btn-success noprint" disabled title="{{ __('personnel.feature_coming') }}">
-                            <i class="fas fa-plus me-1"></i> {{ __('common.add') }}
-                        </button>
+                        <div class="btn-group btn-group-sm noprint" role="group" aria-label="{{ __('personnel.section_disponibilite') }}">
+                            <a href="{{ route('personnel.show', [$personnel->P_ID, 'tab' => 'availability', 'month' => $av['month'] - 1]) }}" class="btn btn-light"
+                               title="{{ __('common.previous') }}" aria-label="{{ __('common.previous') }}"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>
+                            <a href="{{ route('personnel.show', [$personnel->P_ID, 'tab' => 'availability']) }}" class="btn btn-light"
+                               title="{{ __('availability.this_month') }}">{{ ucfirst($av['first']->locale('fr')->isoFormat('MMMM YYYY')) }}</a>
+                            <a href="{{ route('personnel.show', [$personnel->P_ID, 'tab' => 'availability', 'month' => $av['month'] + 1]) }}" class="btn btn-light"
+                               title="{{ __('common.next') }}" aria-label="{{ __('common.next') }}"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+                        </div>
                     </x-slot:actions>
-                    <p class="ob-widget-empty mb-0">{{ __('personnel.empty_disponibilite') }}</p>
+                    <div class="d-flex flex-wrap gap-3 mb-2">
+                        @foreach ($av['periods'] as $per)
+                            <span class="ob-sp-legend-row" style="--slot-color:{{ $av['periodColor'][$per->DP_ID] }}"><x-ob-period-icon :code="$per->DP_CODE" /> {{ $per->DP_NAME }}</span>
+                        @endforeach
+                    </div>
+                    @if ($av['canEdit'])
+                        <p class="text-muted mb-2" style="font-size:var(--font-size-xs);">{{ __('personnel.availability_hint') }}</p>
+                    @endif
+                    <div class="ob-wallcal" id="av-grid" @if ($av['canEdit']) data-toggle-url="{{ route('availability.toggle') }}" data-person="{{ $personnel->P_ID }}" @endif>
+                        @include('components.partials.ob-self-month', ['days' => $av['days'], 'first' => $av['first'], 'cellView' => 'availability._self-cell',
+                            'data' => ['pid' => $av['pid'], 'periods' => $av['periods'], 'byPersonDate' => $av['byPersonDate'], 'blocked' => $av['blocked'],
+                                'periodColor' => $av['periodColor'], 'readonly' => ! $av['canEdit']]])
+                    </div>
                 </x-ob-card>
             </div>{{-- /section-availability --}}
+            @endif
 
             {{-- ▸ Calendrier ─────────────────────────────────────────────── --}}
+            @if (isset($dossierTabs['calendar']))
             <div id="section-calendar" data-folder-pane="calendar" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_calendrier')" icon="calendar">
-                    <p class="ob-widget-empty mb-0">{{ __('personnel.empty_calendrier') }}</p>
+                    <div id="member-calendar-people" class="d-none">
+                        <input type="checkbox" data-sp-person value="{{ $personnel->P_ID }}" checked aria-hidden="true" tabindex="-1">
+                    </div>
+                    <div class="ob-wallcal">
+                        <div data-ob-section-planning data-events-url="{{ route('planning.events') }}" data-filter="#member-calendar-people"></div>
+                    </div>
                 </x-ob-card>
             </div>{{-- /section-calendar --}}
+            @endif
 
             {{-- ▸ Absences ───────────────────────────────────────────────── --}}
+            @if (isset($dossierTabs['absences']))
             <div id="section-absences" data-folder-pane="absences" hidden>
-                <x-ob-card class="mb-3" :title="__('personnel.section_absences')" icon="user-times">
-                    <x-slot:actions>
-                        <button class="btn btn-sm btn-success noprint" disabled title="{{ __('personnel.feature_coming') }}">
-                            <i class="fas fa-plus me-1"></i> {{ __('common.add') }}
-                        </button>
-                    </x-slot:actions>
-                    <p class="ob-widget-empty mb-0">{{ __('personnel.empty_absences') }}</p>
+                <x-ob-card class="mb-3" :title="__('personnel.section_absences')" icon="user-times" body-class="ob-widget-card-body p-0">
+                    @if ($memberAbsences['canDeclare'])
+                        <x-slot:actions>
+                            <a href="{{ route('unavailability.index', ['modal' => 'add', 'person' => $personnel->P_ID, 'return' => 'member']) }}" class="btn btn-sm btn-success noprint">
+                                <i class="fas fa-plus me-1" aria-hidden="true"></i>{{ __('unavailability.declare_absence') }}
+                            </a>
+                        </x-slot:actions>
+                    @endif
+                    @if ($memberAbsences['absences']->isEmpty())
+                        <p class="ob-widget-empty p-3 mb-0">{{ __('personnel.empty_absences') }}</p>
+                    @else
+                        <table class="ob-table ob-table-sm w-100 mb-0">
+                            <thead>
+                                <tr>
+                                    <th>{{ __('unavailability.col_type') }}</th>
+                                    <th>{{ __('unavailability.col_start') }}</th>
+                                    <th>{{ __('unavailability.col_end') }}</th>
+                                    <th>{{ __('unavailability.col_status') }}</th>
+                                    @if ($memberAbsences['isSelf'] || $memberAbsences['canManage'])
+                                        <th>{{ __('unavailability.col_comment') }}</th>
+                                    @endif
+                                    <th><span class="visually-hidden">{{ __('common.actions') }}</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($memberAbsences['absences'] as $abs)
+                                    @php
+                                        $state = ['VAL' => ['state_accepted', 'ok'], 'REF' => ['state_rejected', 'red'], 'ANN' => ['state_cancelled', 'ink']][$abs->I_STATUS] ?? ['state_pending', 'ink'];
+                                    @endphp
+                                    <tr>
+                                        <td>{{ $abs->TI_LIBELLE ?? __('common.empty_value') }}</td>
+                                        <td>{{ \Carbon\Carbon::parse($abs->I_DEBUT)->format('d/m/Y') }}</td>
+                                        <td>{{ $abs->I_FIN ? \Carbon\Carbon::parse($abs->I_FIN)->format('d/m/Y') : __('common.empty_value') }}</td>
+                                        <td><x-ob-stamp :tone="$state[1]">{{ __('unavailability.'.$state[0]) }}</x-ob-stamp></td>
+                                        @if ($memberAbsences['isSelf'] || $memberAbsences['canManage'])
+                                            <td>{{ $abs->I_COMMENT }}</td>
+                                        @endif
+                                        <td>@include('unavailability._actions', ['i' => $abs, 'canManage' => $memberAbsences['canManage'], 'isSelf' => $memberAbsences['isSelf']])</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    @endif
                 </x-ob-card>
             </div>{{-- /section-absences --}}
+            @endif
 
             {{-- ▸ Géolocalisation ────────────────────────────────────────── --}}
+            @if (isset($dossierTabs['geo']))
             <div id="section-geo" data-folder-pane="geo" hidden>
                 <x-ob-card class="mb-3" :title="__('personnel.section_geo')" icon="map-marker-alt">
                     <x-slot:actions>
@@ -813,6 +922,7 @@
                     @endif
                 </x-ob-card>
             </div>{{-- /section-geo --}}
+            @endif
 
             {{-- ▸ Accès ─────────────────────────────────────────────────── --}}
             <div id="section-access" data-folder-pane="access" hidden>
@@ -1167,7 +1277,7 @@
 </div>
 
 {{-- ── Qualification modal ─────────────────────────────────────────────────── --}}
-{{-- ── Locate on request (#122): the dialog of the Géolocalisation folder ─── --}}
+{{-- ── Locate on request: the dialog of the Géolocalisation folder ─── --}}
 @if ($canLocate)
     @include('locate._ask-modal', ['member' => $personnel, 'action' => route('personnel.location-requests.store', $personnel)])
 @endif
@@ -1415,5 +1525,5 @@ function openEditTrainingModal(data) {
 
 @push('scripts')
 <script>window.PERS_SHOW_CONFIG = { cotisUrl: '{{ url('personnel/' . $personnel->P_ID . '/personnel/dues') }}', qualUrl: '{{ url('personnel/' . $personnel->P_ID . '/personnel/qualifications') }}' };</script>
-@vite(['resources/js/ob-personnel-show.js', 'resources/js/ob-pdf-personnel.js', 'resources/js/ob-pdf-attestation.js'])
+@vite(['resources/js/ob-personnel-show.js', 'resources/js/ob-availability.js', 'resources/js/ob-section-planning.js'])
 @endpush

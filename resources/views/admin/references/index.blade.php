@@ -43,7 +43,7 @@
         ['group' => 'admin', 'route' => 'admin.references.document-type', 'icon' => 'tags', 'label' => __('document.types_page_title'), 'count' => $counts['type_document'] ?? 0, 'desc' => __('document.types_tile_desc'), 'permission' => 47],
     ];
     $visible = collect($tiles)
-        ->reject(fn ($t) => isset($t['feature']) && ! app(\App\Services\FeatureService::class)->isEnabled($t['feature']))
+        ->reject(fn ($t) => (isset($t['feature']) && ! app(\App\Services\FeatureService::class)->isEnabled($t['feature'])) || ! app(\App\Services\FeatureService::class)->routeEnabled($t['route']))
         ->reject(fn ($t) => isset($t['permission']) && ! auth()->user()->hasPermission($t['permission']))
         ->groupBy('group');
 @endphp

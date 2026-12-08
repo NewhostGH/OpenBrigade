@@ -57,7 +57,7 @@ class EventFeedController extends Controller
         $channel = [
             'title' => $identity->shortName(),
             'link' => $link,
-            'description' => $identity->shortName().' - Agenda public',
+            'description' => __('messages.event_feed.public_calendar', ['name' => $identity->shortName()]),
             'language' => 'fr',
         ];
 

@@ -33,6 +33,15 @@ class PdfService
 {
     private const INK = '#2b3a67';
 
+    /**
+     * Colours of the documents drawn from Blade views (resources/views/pdf): PDF readers know
+     * no CSS variables, so the print palette lives here, next to the engine.
+     */
+    public const COLOURS = [
+        'ink' => self::INK, 'text' => '#1f2430', 'muted' => '#5b6478', 'rule' => '#c9ced8',
+        'band' => '#f1f3f7', 'white' => '#ffffff', 'ok' => '#2f7d4a',
+    ];
+
     private const ROW = 6.0; // mm
 
     /**
@@ -165,11 +174,14 @@ class PdfService
         return $this->close($pdf, $margin, $options);
     }
 
+    /** The PDF as a download (or shown inline); $filename gets one « .pdf », given or not. */
     public function download(string $bytes, string $filename, bool $inline = false): Response
     {
+        $name = (string) preg_replace('/\.pdf$/i', '', str_replace('"', '', $filename));
+
         return response($bytes, 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => ($inline ? 'inline' : 'attachment').'; filename="'.str_replace('"', '', $filename).'.pdf"',
+            'Content-Disposition' => ($inline ? 'inline' : 'attachment').'; filename="'.$name.'.pdf"',
         ]);
     }
 

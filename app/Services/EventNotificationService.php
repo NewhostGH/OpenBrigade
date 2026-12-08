@@ -244,7 +244,6 @@ class EventNotificationService
             'activite.rdv_heure' => $e->E_HEURE_RDV ? substr((string) $e->E_HEURE_RDV, 0, 5) : '',
             'activite.rdv_lieu' => (string) $e->E_LIEU_RDV,
             'activite.commentaire' => (string) $e->E_COMMENT,
-            'activite.whatsapp' => (string) $e->E_WHATSAPP,
             'activite.exterieur' => $e->E_EXTERIEUR ? __('notification.outside_department') : '',
             'activite.motif' => (string) ($e->E_CANCEL_DETAIL ?? ''),
             'activite.lien' => route('event.show', $code),

@@ -38,7 +38,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-/** Communication ▸ Chat (#121, legacy chat.php / chat_message.php). Permission 51. */
+/** Communication ▸ Chat (legacy chat.php / chat_message.php). Permission 51. */
 class ChatController extends Controller
 {
     public function __construct(private readonly ChatService $chat) {}

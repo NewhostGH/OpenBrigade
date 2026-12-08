@@ -79,11 +79,11 @@ document.addEventListener('DOMContentLoaded', function () {
                         <tbody>
                             @foreach ($report['checks'] as $name => $check)
                                 <tr>
-                                    <td>{{ \Illuminate\Support\Facades\Lang::has('admin.monitoring.checks.'.$name) ? __('admin.monitoring.checks.'.$name) : ucfirst($name) }}</td>
+                                    <td>{{ \Illuminate\Support\Facades\Lang::has('admin.monitoring.checks.'.$name) ? __('admin.monitoring.checks.'.$name) : ucfirst($name) }}@if (! empty($check['optional'])) <span class="text-muted" style="font-size:var(--font-size-xs);" title="{{ __('admin.monitoring.optional_hint') }}">{{ __('admin.monitoring.optional') }}</span>@endif</td>
                                     <td><span class="ob-badge {{ $statusBadge[$check['status']] ?? 'ob-badge-ext' }}">{{ $check['status'] }}</span></td>
                                     <td class="text-muted" style="font-size:var(--font-size-xs);">
                                         @foreach ($check as $k => $v)
-                                            @if ($k !== 'status'){{ $k }}: {{ is_bool($v) ? ($v ? 'true' : 'false') : $v }}@if(!$loop->last) · @endif @endif
+                                            @if (! in_array($k, ['status', 'optional'], true)){{ $k }}: {{ is_bool($v) ? ($v ? 'true' : 'false') : $v }}@if(!$loop->last) · @endif @endif
                                         @endforeach
                                     </td>
                                 </tr>

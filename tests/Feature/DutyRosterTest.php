@@ -32,7 +32,7 @@ use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 /*
- * Duty roster (#21, legacy tableau_garde_create.php / _status.php): one GAR
+ * Duty roster (legacy tableau_garde_create.php / _status.php): one GAR
  * activity per day with day and night shifts, required competences,
  * vehicles, salaried staff and chiefs; hide / publish / delete; rotation.
  */

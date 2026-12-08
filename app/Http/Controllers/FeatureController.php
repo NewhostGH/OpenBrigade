@@ -36,10 +36,10 @@ class FeatureController extends Controller
             'logistique' => ['label' => 'Logistique',     'icon' => 'boxes'],
             'personnel' => ['label' => 'Personnel & RH', 'icon' => 'users'],
             'planning' => ['label' => 'Planning',       'icon' => 'calendar-alt'],
-            'operations' => ['label' => 'Opérations',     'icon' => 'ambulance'],
+            'operations' => ['label' => __('messages.feature.operations'),     'icon' => 'ambulance'],
             'finances' => ['label' => 'Finances',       'icon' => 'euro-sign'],
-            'geographie' => ['label' => 'Géographie',     'icon' => 'map'],
-            'systeme' => ['label' => 'Système',        'icon' => 'cog'],
+            'geographie' => ['label' => __('messages.feature.geographie'),     'icon' => 'map'],
+            'systeme' => ['label' => __('messages.feature.systeme'),        'icon' => 'cog'],
         ];
 
         return view('admin.features', compact('features', 'groups'));
@@ -52,6 +52,6 @@ class FeatureController extends Controller
         app(FeatureService::class)->setEnabled($feature, $enabled);
 
         return redirect()->back()
-            ->with('success', 'Fonctionnalité mise à jour.');
+            ->with('success', __('messages.feature.fonctionnalite_mise_jour'));
     }
 }

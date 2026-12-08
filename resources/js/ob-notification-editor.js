@@ -17,7 +17,7 @@
  */
 
 // Administration ▸ Notifications: TipTap editors, tag picker and live preview
-// for templates and the shared e-mail layout (#116).
+// for templates and the shared e-mail layout.
 
 import { Editor } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';

@@ -39,7 +39,7 @@ use Illuminate\View\View;
 class GeolocationController extends Controller
 {
     /**
-     * Géolocalisation (#60): a tab of the activities in progress (legacy
+     * Géolocalisation: a tab of the activities in progress (legacy
      * gmaps_evenement.php) and a tab of the members, at their home address
      * (geocoded) or their last shared position (legacy gmaps_personnel.php).
      */
@@ -84,7 +84,7 @@ class GeolocationController extends Controller
                 ->get(['te.TE_CODE', 'te.TE_LIBELLE', 'ce.CEV_CODE', 'ce.CEV_DESCRIPTION'])->groupBy('CEV_DESCRIPTION'),
             'count' => count($markers),
             'geocoding' => app(GeocodingService::class)->enabled(),
-            // Locate on request (#122): members of the sections one may ask in, reachable by SMS or e-mail.
+            // Locate on request: members of the sections one may ask in, reachable by SMS or e-mail.
             'locatable' => $tab === 'members' ? $this->locatable($user) : collect(),
         ]);
     }
@@ -185,6 +185,6 @@ class GeolocationController extends Controller
             ]
         );
 
-        return back()->with('success', 'Position GPS mise à jour.');
+        return back()->with('success', __('messages.geolocation.position_gps_mise_jour'));
     }
 }

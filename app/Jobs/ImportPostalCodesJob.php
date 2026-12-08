@@ -27,7 +27,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 
-/** Postal code import chosen in the setup wizard (#60), run in the background. */
+/** Postal code import chosen in the setup wizard, run in the background. */
 class ImportPostalCodesJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;

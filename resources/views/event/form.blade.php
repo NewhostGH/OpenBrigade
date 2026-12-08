@@ -253,12 +253,6 @@
                                    class="form-control form-control-sm"
                                    value="{{ $val('E_CONTACT_TEL') }}" maxlength="20">
                         </div>
-                        <div class="col-sm-3">
-                            <label class="form-label" for="E_WHATSAPP">{{ __('event.form_whatsapp_label') }}</label>
-                            <input type="text" id="E_WHATSAPP" name="E_WHATSAPP"
-                                   class="form-control form-control-sm"
-                                   value="{{ $val('E_WHATSAPP') }}" maxlength="30">
-                        </div>
                     </div>
 
                     {{-- Client (types flagged « Client » or « Convention ») --}}
@@ -277,7 +271,7 @@
                         </div>
                     </div>
 
-                    {{-- Convention (legacy evenement_edit.php, #14) --}}
+                    {{-- Convention (legacy evenement_edit.php) --}}
                     @php
                         $sentOn = $val('E_DATE_ENVOI_CONVENTION');
                         $sentOn = $sentOn instanceof \DateTimeInterface ? $sentOn->format('Y-m-d') : ($sentOn ? substr((string) $sentOn, 0, 10) : '');

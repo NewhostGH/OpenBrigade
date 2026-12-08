@@ -33,7 +33,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Tableau d'affichage: duty instructions (consignes) and news (actualités),
- * with create / edit / delete for their writers (#124, legacy message.php).
+ * with create / edit / delete for their writers (legacy message.php).
  */
 class MessageController extends Controller
 {

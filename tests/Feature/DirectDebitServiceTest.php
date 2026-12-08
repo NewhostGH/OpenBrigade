@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * #127: batch recording of direct-debit dues (legacy prelevements.php / save_prelevements.php).
+ * Batch recording of direct-debit dues (legacy prelevements.php / save_prelevements.php).
  */
 
 beforeEach(function () {

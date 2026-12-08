@@ -17,7 +17,7 @@
  */
 
 // Communication ▸ Écrire un message: recipient picker (chips), e-mail / SMS
-// switch, SMS counter and send confirmation (#25).
+// switch, SMS counter and send confirmation.
 
 const form = document.getElementById('composeForm');
 

@@ -26,35 +26,32 @@ return [
 
     'lifetime' => (int) env('SESSION_LIFETIME', 120),
 
-    'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
+    'expire_on_close' => false,
 
-    'encrypt' => env('SESSION_ENCRYPT', false),
+    'encrypt' => true,
 
     'files' => storage_path('framework/sessions'),
 
-    'connection' => env('SESSION_CONNECTION'),
+    'connection' => null,
 
-    'table' => env('SESSION_TABLE', 'sessions'),
+    'table' => 'sessions',
 
-    'store' => env('SESSION_STORE'),
+    'store' => null,
 
     'lottery' => [2, 100],
 
-    'cookie' => env(
-        'SESSION_COOKIE',
-        Str::slug((string) env('APP_NAME', 'openbrigade'), '_').'_session'
-    ),
+    'cookie' => Str::slug((string) env('APP_NAME', 'openbrigade'), '_').'_session',
 
-    'path' => env('SESSION_PATH', '/'),
+    'path' => '/',
 
-    'domain' => env('SESSION_DOMAIN'),
+    'domain' => null,
 
     'secure' => env('SESSION_SECURE_COOKIE'),
 
-    'http_only' => env('SESSION_HTTP_ONLY', true),
+    'http_only' => true,
 
-    'same_site' => env('SESSION_SAME_SITE', 'lax'),
+    'same_site' => 'strict',
 
-    'partitioned' => env('SESSION_PARTITIONED_COOKIE', false),
+    'partitioned' => false,
 
 ];

@@ -26,8 +26,6 @@ return [
     'button_one' => 'Attestation (PDF)',
     'button_fiscal' => 'Attestation fiscale :year',
     'button_fiscal_hint' => 'Attestation des cotisations payées en :year, pour la réduction d\'impôt.',
-    'generating' => 'Génération…',
-    'error' => 'Erreur lors de la génération de l\'attestation.',
 
     'undersigned' => 'Je soussigné(e), :signatory, atteste que :',
     'born' => 'né(e) le :date:place',

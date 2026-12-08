@@ -42,7 +42,7 @@ use Illuminate\Support\Facades\File;
 use stdClass;
 
 /**
- * Victims, interventions and victim reception centres (#56, legacy
+ * Victims, interventions and victim reception centres (legacy
  * victimes.php, intervention_edit.php, cav_edit.php, liste_victimes.php,
  * scan_victime.php), on eBrigade's tables:
  *  - interventions are main courante rows (evenement_log TEL_CODE 'I') with

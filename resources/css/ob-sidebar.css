@@ -17,7 +17,7 @@
  */
 
 /*
- * Sidebar (UI migration plan §2, mockup shell): fixed column from lg up,
+ * Sidebar: fixed column from lg up,
  * folded to an icon rail on demand (html[data-rail="1"]), Bootstrap offcanvas
  * drawer below lg. Groups a role never uses fade (.ob-dim) but stay usable.
  */
@@ -253,7 +253,7 @@
         padding-top: var(--ob-nav-h);
         padding-bottom: 4rem;
 
-        /* Pages lay out by their own width (phone, window, desktop), UI plan §3. */
+        /* Pages lay out by their own width (phone, window, desktop). */
         container: main / inline-size;
     }
 

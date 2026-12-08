@@ -30,8 +30,6 @@ export default defineConfig({
                 'resources/js/ob-document-editor.js',
                 'resources/js/ob-message-compose.js',
                 'resources/js/ob-alert.js',
-                'resources/js/ob-pdf-billing.js',
-                'resources/js/ob-pdf-expense.js',
                 'resources/js/ob-mini-map.js',
                 'resources/js/ob-chat.js',
                 'resources/js/ob-dps.js',
@@ -40,7 +38,6 @@ export default defineConfig({
                 'resources/js/ob-victim-scan.js',
                 'resources/js/ob-qualif-bulk.js',
                 'resources/js/ob-postal-code.js',
-                'resources/js/ob-pdf-attestation.js',
                 'resources/js/ob-auth-login.js',
                 'resources/js/ob-personnel-form.js',
                 'resources/js/ob-personnel-index.js',
@@ -52,7 +49,6 @@ export default defineConfig({
                 'resources/js/ob-statistics-index.js',
                 'resources/js/ob-bilan-sheet.js',
                 'resources/js/ob-report-builder.js',
-                'resources/js/ob-pdf-personnel.js',
                 'resources/js/ob-dashboard.js',
                 'resources/js/ob-calendar.js',
                 'resources/js/ob-board.js',
@@ -66,9 +62,9 @@ export default defineConfig({
         }),
     ],
     build: {
-        // ECharts (~575 kB) and pdf-lib (~430 kB) are unavoidably large, but each
-        // is split into its own chunk and only loaded on the pages that use it.
-        // Raise the warning ceiling above those page-scoped vendor chunks.
+        // ECharts (~575 kB) is unavoidably large, but it is split into its own
+        // chunk and only loaded on the pages that use it. Raise the warning
+        // ceiling above that page-scoped vendor chunk.
         chunkSizeWarningLimit: 650,
     },
 });

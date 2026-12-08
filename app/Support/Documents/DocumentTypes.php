@@ -25,7 +25,7 @@ use App\Services\DiplomaService;
 use App\Services\MemberLetterService;
 
 /**
- * The printed documents of the unified editor (#118): each type has a label, the page it starts
+ * The printed documents of the unified editor: each type has a label, the page it starts
  * from, the ##tags## its editor offers and whether it is drawn on the section's letterhead.
  * Diplomas are one type per competence with a diploma (diploma:<PS_ID>, permission 54).
  */
@@ -47,7 +47,7 @@ final class DocumentTypes
     /** The member card (ID-1), printed alone or ten to an A4 sheet. */
     public const BADGE = 'badge';
 
-    /** The card as it was drawn before #118: name block right of the photo, organisation on top. */
+    /** The card as it was first drawn: name block right of the photo, organisation on top. */
     public const BADGE_ITEMS = [
         ['kind' => 'text', 'x' => 3, 'y' => 3, 'w' => 79.6, 'h' => 0, 'html' => '<p style="text-align:center;font-size:8pt;"><b>##organisation.nom##</b></p>'],
         ['kind' => 'photo', 'x' => 3, 'y' => 14, 'w' => 20, 'h' => 26, 'html' => ''],

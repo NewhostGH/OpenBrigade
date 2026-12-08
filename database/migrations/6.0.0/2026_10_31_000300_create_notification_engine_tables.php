@@ -24,7 +24,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * HTML notification engine (#116): notifications per event, their targets,
+ * HTML notification engine: notifications per event, their targets,
  * admin-editable templates, the shared layout and the mail queue. Seeds the
  * factory notifications (DefaultNotifications::install, idempotent).
  */

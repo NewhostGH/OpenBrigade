@@ -42,8 +42,8 @@ use Illuminate\Support\Facades\DB;
 use stdClass;
 
 /**
- * Diplomas (#8): printing from a training activity and a member's duplicata (legacy
- * pdf_diplome.php), drawn from the competence's model of Modèles de documents (#118).
+ * Diplomas: printing from a training activity and a member's duplicata (legacy
+ * pdf_diplome.php), drawn from the competence's model of Modèles de documents.
  */
 class DiplomaController extends Controller
 {

@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 /*
- * Login banner (#115): visibility window, versioned acknowledgement, admin
+ * Login banner: visibility window, versioned acknowledgement, admin
  * save, and the redirect to the read-once notice page.
  */
 

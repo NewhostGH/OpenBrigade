@@ -28,7 +28,7 @@ use App\Services\ListSearch\ListField;
 use App\Services\ReplacementService;
 
 /**
- * Remplacements list (UI plan D2.4g). Field keys match the column keys of
+ * Remplacements list. Field keys match the column keys of
  * ReplacementController::remplacementColumns().
  */
 class ReplacementList implements HasBulkActions, HasDefaultCriteria, ListDefinition

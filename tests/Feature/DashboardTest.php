@@ -110,7 +110,6 @@ function dashboardPayloads(User $user): array
         'getReplacementsAlerts' => ['count' => 0, 'type' => ''],
         'getTraining' => ['asTrainee' => [], 'asTrainer' => [], 'year' => date('Y')],
         'getMcEvents' => ['events' => []],
-        'getSectionLinks' => ['links' => [], 'whatsappBase' => ''],
         'getAbout' => ['version' => '1.0.0', 'supportEmail' => ''],
         'getWidgetLayout' => ['columns' => [1 => [], 2 => [], 3 => []], 'hidden' => []],
     ];
@@ -158,7 +157,7 @@ test('dashboard passes all required view variables', function () {
         'stats', 'passwordExpiry', 'competenceAlerts', 'welcome',
         'events', 'duty', 'infos', 'birthdays', 'vehicles', 'consumables',
         'cp', 'horaires', 'remplacements', 'training', 'mc',
-        'sectionLinks', 'about', 'numberEvents',
+        'about', 'numberEvents',
     ]);
 });
 
@@ -197,13 +196,13 @@ test('password expiry warning banner is shown when service returns expiry data',
     $this->actingAs($user)->get('/dashboard')->assertSee('3 jours');
 });
 
-// ── Agenda widget (#17) ──────────────────────────────────────────────────────
+// ── Agenda widget ──────────────────────────────────────────────────────
 
 test('the agenda widget is registered with a label and a default position', function () {
     $keys = array_column(DashboardService::WIDGET_DEFAULTS, 'key');
 
     expect($keys)->toContain('agenda');
-    expect(DashboardService::WIDGET_LABELS)->toHaveKey('agenda');
+    expect(DashboardService::WIDGETS)->toContain('agenda');
 
     // Default positions within a column must stay unique.
     foreach ([1, 2, 3] as $col) {
@@ -217,7 +216,7 @@ test('the agenda widget is registered with a label and a default position', func
 
 test('the napkin widget is registered and unique in its column', function () {
     expect(array_column(DashboardService::WIDGET_DEFAULTS, 'key'))->toContain('napkin')
-        ->and(DashboardService::WIDGET_LABELS)->toHaveKey('napkin');
+        ->and(DashboardService::WIDGETS)->toContain('napkin');
 });
 
 test('the number of items applies to every list widget', function () {

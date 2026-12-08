@@ -28,7 +28,7 @@ use Mockery\MockInterface;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /*
- * Activity documents (#127, legacy pdf_document.php modes 1 and 18).
+ * Activity documents (legacy pdf_document.php modes 1 and 18).
  */
 
 beforeEach(function () {
@@ -127,7 +127,7 @@ test('the attendance sheet lists the trainees with a signature column per shift 
     $data = app(EventDocumentService::class)->document('attendance', documentEvent());
     $page = $data['pages'][0];
 
-    expect($data['filename'])->toBe('fiche-presence-50.pdf')
+    expect($data['filename'])->toBe('fiche-presence-50')
         ->and($page['title'])->toBe('FICHE DE PRÉSENCE')
         ->and($page['subtitle'])->toBe('Formation : PSE1 automne')
         ->and($page['info'])->toBe([
@@ -150,7 +150,7 @@ test('call-ups are one page per person, or one person only', function () {
 
     $one = $service->document('callup', documentEvent(), 2);
     expect($one['pages'])->toHaveCount(1)
-        ->and($one['filename'])->toBe('convocation-50-2.pdf')
+        ->and($one['filename'])->toBe('convocation-50-2')
         ->and($one['pages'][0]['person'])->toBe('GIRARD Thomas')
         ->and($one['pages'][0]['personDetail'])->toBe('3 rue Haute 26000 Valence')
         ->and($one['pages'][0]['paragraphs'][0])->toBe('Vous êtes convoqué(e) à l\'activité « PSE1 automne », qui aura lieu 14/11/2026 08:00–17:00, 15/11/2026 08:00–17:00, à l\'adresse suivante : Antenne 1 quai du Rhône.')
@@ -179,13 +179,13 @@ test('a manager gets every document, a participant only their own call-up', func
 
     // The activity responsable, and permission 15 in the section.
     expect($call($as(1), 'attendance')->getStatusCode())->toBe(200)
-        ->and($call($as(9, [15]), 'callup')->getData(true)['pages'])->toHaveCount(3)
+        ->and($call($as(9, [15]), 'callup')->headers->get('Content-Disposition'))->toContain('convocation-50.pdf')
         ->and(array_column(EventDocumentController::menu($as(1), documentEvent()), 'kind'))->toBe(['attendance', 'callup', 'trainees', 'callup-group', 'mission-order', 'minutes', 'evaluation', 'consumables', 'request']);
 
     // A participant: own call-up whatever ?pid= says, no attendance sheet.
-    $own = $call($as(2), 'callup', ['pid' => 3])->getData(true);
-    expect($own['pages'])->toHaveCount(1)
-        ->and($own['pages'][0]['person'])->toBe('GIRARD Thomas')
+    $own = $call($as(2), 'callup', ['pid' => 3]);
+    expect($own->headers->get('Content-Disposition'))->toContain('convocation-50-2.pdf')
+        ->and(substr((string) $own->getContent(), 0, 5))->toBe('%PDF-')
         ->and(array_column(EventDocumentController::menu($as(2), documentEvent()), 'label'))->toBe(['Ma convocation (PDF)', 'Mon ordre de mission (PDF)']);
     expect(fn () => $call($as(2), 'attendance'))->toThrow(HttpException::class)
         ->and(fn () => $call($as(9), 'callup'))->toThrow(HttpException::class) // a stranger
@@ -213,7 +213,7 @@ test('the group call-up is one page with every person, their phone and function'
     $page = $data['pages'][0];
 
     expect($data['pages'])->toHaveCount(1)
-        ->and($data['filename'])->toBe('convocation-collective-50.pdf')
+        ->and($data['filename'])->toBe('convocation-collective-50')
         ->and($page['title'])->toBe('CONVOCATION COLLECTIVE')
         ->and($page['table']['headers'])->toBe(['Nom Prénom', 'Téléphone', 'Fonction'])
         ->and($page['table']['rows'])->toBe([
@@ -231,7 +231,7 @@ test('the mission order is one page per person, and a participant may print thei
 
     expect($all['pages'])->toHaveCount(3)
         ->and($one['pages'])->toHaveCount(1)
-        ->and($one['filename'])->toBe('ordre-mission-50-3.pdf')
+        ->and($one['filename'])->toBe('ordre-mission-50-3')
         ->and($one['pages'][0]['title'])->toBe('ORDRE DE MISSION')
         ->and($one['pages'][0]['person'])->toBe('ROUX Ana')
         ->and($one['pages'][0]['intro'])->toStartWith('Je soussigné(e), Sophie LAMBERT')

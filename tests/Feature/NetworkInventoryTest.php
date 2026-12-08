@@ -23,6 +23,7 @@ use App\Services\MapSourceService;
 use App\Services\NetworkInventoryService;
 use App\Services\SecuritySettingService;
 use App\Services\SmsSettingService;
+use Illuminate\Support\Facades\Http;
 
 /*
  * Sécurité ▸ Réseau lists every outbound flow (review 2026-11-19): maps, geocoding, SMS, SMTP,
@@ -30,6 +31,12 @@ use App\Services\SmsSettingService;
  */
 
 function networkInventory(string $smsDriver = 'log', bool $telemetry = false): NetworkInventoryService
+{
+    return new NetworkInventoryService(...networkInventoryArgs($smsDriver, $telemetry));
+}
+
+/** @return array{0: SecuritySettingService, 1: SmsSettingService, 2: GeneralSettingService, 3: MapSourceService} */
+function networkInventoryArgs(string $smsDriver = 'log', bool $telemetry = false): array
 {
     $security = Mockery::mock(SecuritySettingService::class);
     $security->allows('bool')->andReturn(true);
@@ -46,7 +53,7 @@ function networkInventory(string $smsDriver = 'log', bool $telemetry = false): N
         (object) ['name' => 'OSM', 'url' => 'http://tile.example.org:8080/{z}.png', 'cache' => false],
     ]));
 
-    return new NetworkInventoryService($security, $sms, $general, $maps);
+    return [$security, $sms, $general, $maps];
 }
 
 it('lists maps, geocoding, mail, SMS and telemetry flows', function () {
@@ -72,4 +79,54 @@ it('turns a URL into host and port', function () {
     expect(NetworkInventoryService::host('https://a.example/x'))->toBe('a.example:443')
         ->and(NetworkInventoryService::host('http://b.example/'))->toBe('b.example:80')
         ->and(NetworkInventoryService::host('smseagle.lan'))->toBe('smseagle.lan');
+});
+
+it('offers a test for every flow that has a destination', function () {
+    $flows = collect(networkInventory('smsmode', true)->flows())->keyBy('service');
+
+    foreach (['Have I Been Pwned', 'ClamAV', 'SMS · smsmode', 'Carte : Plan IGN', 'Carte : OSM', 'Statistiques d\'usage anonymes'] as $service) {
+        expect($flows[$service]['test'])->not->toBeNull($service);
+    }
+    expect(collect(networkInventory()->flows())->firstWhere('service', 'SMS · log')['test'])->toBeNull();
+});
+
+it('tests an HTTP flow with a GET: any answer proves the way out', function () {
+    Http::fake(['nominatim.openstreetmap.org/*' => Http::response('OK', 200), 'data.geopf.fr/*' => Http::response('', 404)]);
+    $network = networkInventory();
+
+    expect($network->test('geocoding'))->toMatchArray(['ok' => true])
+        ->and($network->test('map-0'))->toMatchArray(['ok' => true])
+        ->and($network->test('nope'))->toBeNull();
+    Http::assertSent(fn ($request) => $request->url() === 'https://data.geopf.fr/tms/0/0/0.pbf');
+});
+
+it('only opens a connection to the SMS gateway, never a request', function () {
+    Http::fake();
+    $network = new class(...networkInventoryArgs('smsmode')) extends NetworkInventoryService
+    {
+        /** @var list<string> */
+        public array $opened = [];
+
+        /** @param-out string $error */
+        protected function connect(string $host, int $port, ?string &$error = null)
+        {
+            $this->opened[] = $host.':'.$port;
+            $error = 'refused';
+
+            return null;
+        }
+    };
+
+    expect($network->test('sms'))->toMatchArray(['ok' => false])
+        ->and($network->opened)->toBe(['rest.smsmode.com:443']);
+    Http::assertNothingSent();
+});
+
+it('lists the offsite backup disk and tests it with a connection only', function () {
+    config(['backup.offsite_disk' => 'offsite', 'filesystems.disks.offsite' => ['driver' => 's3', 'bucket' => 'ob', 'region' => 'eu-west-3']]);
+    $flow = collect(networkInventory()->flows())->firstWhere('service', 'Copie externe des sauvegardes');
+
+    expect($flow['active'])->toBeTrue()
+        ->and($flow['destinations'])->toBe(['ob.s3.eu-west-3.amazonaws.com:443'])
+        ->and($flow['test']['id'])->toBe('backup-offsite');
 });

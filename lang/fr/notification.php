@@ -87,7 +87,6 @@ return [
         'activite.rdv_heure' => 'Heure de rendez-vous',
         'activite.rdv_lieu' => 'Lieu de rendez-vous',
         'activite.commentaire' => 'Commentaire',
-        'activite.whatsapp' => 'Groupe WhatsApp',
         'activite.exterieur' => '« hors département » si coché',
         'activite.lien' => 'Lien vers l\'activité',
         'activite.motif' => 'Motif d\'annulation',
@@ -298,4 +297,7 @@ return [
     'queue_purge_confirm' => 'Supprimer les e-mails envoyés il y a plus de 30 jours ?',
     'queue_purged' => '{0} Aucun e-mail à purger.|{1} 1 e-mail supprimé.|[2,*] :count e-mails supprimés.',
     'queue_error' => 'Erreur',
+
+    'mail_footer' => 'Ce message vous est adressé par :app.',
+
 ];

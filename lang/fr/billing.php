@@ -128,8 +128,6 @@ return [
         'reminder' => 'Relance n° :number de la facture du :date',
         'paid' => 'Facture acquittée le :date',
         'comment' => 'Commentaire',
-        'generating' => 'Génération…',
-        'error' => 'Erreur lors de la génération du PDF.',
     ],
 
     // ── Suivi de facturation (legacy export-sql.php) ───────────────────────

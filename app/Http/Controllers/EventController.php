@@ -95,7 +95,7 @@ class EventController extends Controller
 
     /**
      * Section-scoped event query shared by the list and the exports, with the
-     * list search criteria and sort (D2.4f; the period is a criterion since D2.7).
+     * list search criteria and sort (the period is a criterion).
      */
     private function buildFilteredQuery(Request $request, EventList $list): Builder
     {
@@ -173,8 +173,8 @@ class EventController extends Controller
 
         return match ($format) {
             'csv' => $service->toCsv($columns, $items, $filename),
-            'pdf' => $service->toPdf($columns, $items, $filename, 'Activités'),
-            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Événements', 'freezeHeader' => true]),
+            'pdf' => $service->toPdf($columns, $items, $filename, __('messages.event.activites')),
+            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => __('messages.event.evenements'), 'freezeHeader' => true]),
         };
     }
 
@@ -381,7 +381,7 @@ class EventController extends Controller
             ->map(function ($row) use ($code, $activeCount) {
                 if ($row->PS_ID == 0) {
                     $row->actual = $activeCount;
-                    $row->label = 'Total participants';
+                    $row->label = __('messages.event.total_participants');
                 } else {
                     $row->actual = DB::table('evenement_participation as ep')
                         ->where('ep.E_CODE', $code)
@@ -471,7 +471,7 @@ class EventController extends Controller
         $billingAllowed = $eventRow !== null && EventBillingController::allowed(auth()->user(), $eventRow);
         $conventionAllowed = $eventRow !== null && EventConventionController::allowed(auth()->user(), $eventRow);
         $eventDocuments = $eventRow !== null ? EventDocumentController::menu(auth()->user(), $eventRow) : [];
-        // Replacement request: participant or manager of an upcoming, not cancelled activity (#120).
+        // Replacement request: participant or manager of an upcoming, not cancelled activity.
         $canAskReplacement = $eventRow !== null && app(FeatureService::class)->isEnabled('remplacements') && ! $eventRow->E_CANCELED
             && auth()->user()->hasPermission(41)
             && DB::table('evenement_horaire')->where('E_CODE', $code)->where('EH_DATE_DEBUT', '>=', now()->toDateString())->exists()
@@ -591,7 +591,6 @@ class EventController extends Controller
                 'E_CONSIGNES' => $validated['E_CONSIGNES'] ?? null,
                 'E_CONTACT_LOCAL' => $validated['E_CONTACT_LOCAL'] ?? null,
                 'E_CONTACT_TEL' => $validated['E_CONTACT_TEL'] ?? null,
-                'E_WHATSAPP' => $validated['E_WHATSAPP'] ?? null,
                 'E_WEBEX_URL' => $validated['E_WEBEX_URL'] ?? null,
                 'E_WEBEX_PIN' => $validated['E_WEBEX_PIN'] ?? null,
                 'E_WEBEX_START' => $validated['E_WEBEX_START'] ?? null,
@@ -687,7 +686,6 @@ class EventController extends Controller
                 'E_CONSIGNES' => $validated['E_CONSIGNES'] ?? null,
                 'E_CONTACT_LOCAL' => $validated['E_CONTACT_LOCAL'] ?? null,
                 'E_CONTACT_TEL' => $validated['E_CONTACT_TEL'] ?? null,
-                'E_WHATSAPP' => $validated['E_WHATSAPP'] ?? null,
                 'E_WEBEX_URL' => $validated['E_WEBEX_URL'] ?? null,
                 'E_WEBEX_PIN' => $validated['E_WEBEX_PIN'] ?? null,
                 'E_WEBEX_START' => $validated['E_WEBEX_START'] ?? null,
@@ -1204,7 +1202,7 @@ class EventController extends Controller
     }
 
     /**
-     * Client and convention columns of the activity form (#14).
+     * Client and convention columns of the activity form.
      *
      * @param  array<string, mixed>  $v
      * @return array<string, mixed>
@@ -1412,11 +1410,11 @@ class EventController extends Controller
             ->get();
 
         $columns = [
-            ['Nom',         fn ($p) => mb_strtoupper($p->P_NOM)],
-            ['Prénom',      fn ($p) => Str::ucfirst(mb_strtolower($p->P_PRENOM))],
+            [__('messages.event.nom'),         fn ($p) => mb_strtoupper($p->P_NOM)],
+            [__('messages.event.prenom'),      fn ($p) => Str::ucfirst(mb_strtolower($p->P_PRENOM))],
             ['Grade',       fn ($p) => $p->P_GRADE ?? ''],
             ['Fonction',    fn ($p) => $p->TP_LIBELLE ?? ''],
-            ['Équipe',      fn ($p) => $p->EE_NAME ?? ''],
+            [__('messages.event.team'),      fn ($p) => $p->EE_NAME ?? ''],
             ['Commentaire', fn ($p) => $p->EP_COMMENT ?? ''],
             ['Absent',      fn ($p) => $p->EP_ABSENT ? 'Oui' : ''],
         ];
@@ -1449,7 +1447,7 @@ class EventController extends Controller
             ['Indicatif',       fn ($v) => $v->V_INDICATIF ?? ''],
             ['Immatriculation', fn ($v) => $v->V_IMMATRICULATION ?? ''],
             ['Type',            fn ($v) => $v->TV_LIBELLE ?? ''],
-            ['Modèle',          fn ($v) => $v->V_MODELE ?? ''],
+            [__('messages.event.modele'),          fn ($v) => $v->V_MODELE ?? ''],
             ['Km',              fn ($v) => $v->EV_KM ?? ''],
         ];
 
@@ -1457,7 +1455,7 @@ class EventController extends Controller
             $columns,
             $vehicules,
             'Activite_'.$event->E_CODE.'_Vehicules_'.date('Ymd'),
-            ['sheetTitle' => 'Véhicules', 'freezeHeader' => true]
+            ['sheetTitle' => __('messages.event.vehicules'), 'freezeHeader' => true]
         );
     }
 
@@ -1627,12 +1625,11 @@ class EventController extends Controller
             'E_CONSIGNES' => ['nullable', 'string', 'max:500'],
             'E_CONTACT_LOCAL' => ['nullable', 'string', 'max:50'],
             'E_CONTACT_TEL' => ['nullable', 'string', 'max:20'],
-            'E_WHATSAPP' => ['nullable', 'string', 'max:30'],
             'E_WEBEX_URL' => ['nullable', 'string', 'max:500'],
             'E_WEBEX_PIN' => ['nullable', 'string', 'max:20'],
             'E_WEBEX_START' => ['nullable', 'date_format:H:i'],
             'E_AUTOCLOSE_BEFORE' => ['nullable', 'integer', 'min:0', 'max:999'],
-            // Client and convention (legacy evenement_edit.php « Convention » block, #14)
+            // Client and convention (legacy evenement_edit.php « Convention » block)
             'C_ID' => ['nullable', 'integer', 'exists:company,C_ID'],
             'E_CONVENTION' => ['nullable', 'string', 'max:30'],
             'E_DATE_ENVOI_CONVENTION' => ['nullable', 'date'],
@@ -1992,7 +1989,7 @@ class EventController extends Controller
         // Seed a default "Choisir…" entry for dropdown options.
         if ($data['EO_TYPE'] === 'dropdown') {
             DB::table('evenement_option_dropdown')->insert([
-                'EO_ID' => $optionId, 'EOD_ORDER' => 0, 'EOD_TEXTE' => 'Choisir une option',
+                'EO_ID' => $optionId, 'EOD_ORDER' => 0, 'EOD_TEXTE' => __('messages.event.choisir_option'),
             ]);
         }
 

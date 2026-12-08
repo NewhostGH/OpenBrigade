@@ -16,7 +16,7 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
-// Activité ▸ SITAC (#55, H11-H12): an army planning map. The activity's drawing follows the
+// Activité ▸ SITAC: an army planning map. The activity's drawing follows the
 // graphic chart of the operational tools (js/ob-sitac-symbols.js): pick a symbol on the stencil,
 // click the map (lines and areas: one click per vertex, double-click or « Terminer »). Select an
 // element to change its text, family colour, planned / active state, level, code, rotation, size;

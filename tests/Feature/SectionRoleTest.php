@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 /*
- * Section responsables (#41, legacy upd_responsable.php): roles offered for
+ * Section responsables (legacy upd_responsable.php): roles offered for
  * the active organisation type, candidates from the section subtree, and
  * assignment guarded by permission 22 in the section.
  */

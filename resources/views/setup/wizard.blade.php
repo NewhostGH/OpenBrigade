@@ -112,6 +112,7 @@
     </div>
 </div>
 
+<script type="application/json" id="ob-lang">@json(__('js'))</script>
 @vite('resources/js/app.js')
 </body>
 </html>

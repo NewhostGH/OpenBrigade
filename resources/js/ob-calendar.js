@@ -35,6 +35,7 @@ import frLocale from '@fullcalendar/core/locales/fr';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import listPlugin from '@fullcalendar/list';
+import { t } from './ob-lang.js';
 
 function mount(el) {
     const eventsUrl = el.dataset.eventsUrl;
@@ -61,7 +62,7 @@ function mount(el) {
                 right: 'dayGridMonth,listMonth',
             },
         noEventsContent: el.dataset.emptyText || undefined,
-        buttonText: { today: "Aujourd'hui", month: 'Mois', list: 'Liste' },
+        buttonText: { today: t('today'), month: t('month'), list: t('list') },
         // Render timed events as full blocks showing the start-end range.
         eventDisplay: compact ? 'list-item' : 'block',
         dayMaxEvents: compact ? 3 : false,

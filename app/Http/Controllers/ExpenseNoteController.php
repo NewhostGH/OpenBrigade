@@ -39,13 +39,14 @@ use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Models\User;
 use App\Services\ExpenseNoteService;
 use App\Services\ListSearch\Lists\ExpenseNoteList;
+use App\Services\PdfService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
 use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -180,13 +181,15 @@ class ExpenseNoteController extends Controller
 
         return $format === 'csv'
             ? $export->toCsv($this->notes->exportColumns(), $rows, $filename)
-            : $export->toXlsx($this->notes->exportColumns(), $rows, $filename, ['sheetTitle' => 'Notes de frais', 'freezeHeader' => true]);
+            : $export->toXlsx($this->notes->exportColumns(), $rows, $filename, ['sheetTitle' => __('messages.expense_note.notes_frais'), 'freezeHeader' => true]);
     }
 
-    /** The note as PDF data for ob-pdf-expense.js. */
-    public function pdf(Request $request, int $id): JsonResponse
+    /** The note as a PDF on the section letterhead. */
+    public function pdf(Request $request, int $id, PdfService $pdf): Response
     {
-        return response()->json($this->notes->pdfData($this->noteFor($request->user(), $id)));
+        $document = $this->notes->pdf($this->noteFor($request->user(), $id));
+
+        return $pdf->download($document['bytes'], $document['filename']);
     }
 
     public function create(Request $request): View

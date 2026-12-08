@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /*
- * #55 SITAC: teams, interventions and centres on eBrigade's geolocalisation
+ * SITAC: teams, interventions and centres on eBrigade's geolocalisation
  * table; the activity's own position is never moved. The drawing: SitacDrawingTest.
  */
 

@@ -18,7 +18,7 @@
 
 // Pinned shortcuts (siglets): pin from the sidebar thumbtack, unpin from the
 // sidebar or the navbar ×. Pinning flies the item up into the bar (motion
-// explains the move, UI migration plan §2); reduced motion skips the flight.
+// explains the move); reduced motion skips the flight.
 
 const bar = document.getElementById('navSiglets');
 const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';

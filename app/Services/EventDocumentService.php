@@ -42,8 +42,8 @@ use InvalidArgumentException;
 use stdClass;
 
 /**
- * Documents printed from an activity (#127, legacy pdf_document.php): each
- * kind is one method returning page descriptions for ob-pdf-attestation.js
+ * Documents printed from an activity (legacy pdf_document.php): each
+ * kind is one method returning page descriptions for AttestationService::pdf()
  * (section letterhead; title, info lines, paragraphs, ruled table, signatory).
  *
  * Adding a document: a KINDS entry, a method named after it taking
@@ -93,7 +93,7 @@ class EventDocumentService
     }
 
     /**
-     * The document as data for ob-pdf-attestation.js.
+     * The document, for AttestationService::pdf().
      *
      * @return array<string, mixed>
      */
@@ -106,7 +106,7 @@ class EventDocumentService
 
         return $this->attestations->document(
             Section::find((int) $event->S_ID), $pages,
-            __('event_documents.'.$kind.'.file').'-'.$event->E_CODE.($personId !== null ? '-'.$personId : '').'.pdf',
+            __('event_documents.'.$kind.'.file').'-'.$event->E_CODE.($personId !== null ? '-'.$personId : ''),
         );
     }
 

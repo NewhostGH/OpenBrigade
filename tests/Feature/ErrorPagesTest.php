@@ -23,7 +23,7 @@ use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Facades\Route;
 
 /*
- * Custom error pages (WORKLOG S9): status, French title, a way out.
+ * Custom error pages: status, French title, a way out.
  * Visitors are logged out here, so the standalone shell renders.
  */
 

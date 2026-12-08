@@ -23,7 +23,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Postal codes for the postcode → city autocomplete (#60). Any country
+ * Postal codes for the postcode → city autocomplete. Any country
  * (eBrigade's zipcode table held French codes as integers). Filled on request
  * by php artisan ob:postal-codes:import (GeoNames, CC-BY 4.0) or at setup.
  */

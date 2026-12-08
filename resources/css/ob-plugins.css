@@ -58,7 +58,7 @@
     vertical-align: baseline;
 }
 
-/* Pagination: same treatment as the commandbar footer (Journal d'activité):
+/* Pagination: same treatment as the commandbar footer (Monitoring):
    pager flush with the count label, redundant "Showing X to Y" line hidden. */
 .ob-plugins-pagination .pagination {
     margin-bottom: 0;

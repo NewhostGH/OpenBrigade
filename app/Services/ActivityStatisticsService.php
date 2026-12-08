@@ -39,7 +39,7 @@ use Illuminate\Support\Facades\DB;
 use stdClass;
 
 /**
- * Activity statistics (#123, legacy type_bilan / bilan_evenement).
+ * Activity statistics (legacy type_bilan / bilan_evenement).
  *
  * Each activity type defines numbered fields (TB_NUM 1..n, "personnes
  * secourues"...); a main activity (not a reinforcement) records one value per

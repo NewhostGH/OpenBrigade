@@ -30,7 +30,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Mass actions of a list (UI plan D2.10): « Modifier » one field, or
+ * Mass actions of a list: « Modifier » one field, or
  * « Supprimer », on the rows ticked in the table. The list decides per row.
  */
 class ListBulkController extends Controller

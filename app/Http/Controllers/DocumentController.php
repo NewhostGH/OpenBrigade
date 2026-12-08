@@ -141,7 +141,7 @@ class DocumentController extends Controller
             $this->documents->storeUpload($sectionId, $folderId, $file, $v['type'], (int) $request->user()->P_ID);
         }
 
-        return $this->backToFolder($sectionId, $folderId, 'success', 'Document(s) ajouté(s).');
+        return $this->backToFolder($sectionId, $folderId, 'success', __('messages.document.document_ajoute'));
     }
 
     /** Edit a document: change its type/security, optionally move it (permission 47). */
@@ -162,7 +162,7 @@ class DocumentController extends Controller
 
         $this->documents->updateDocument($document, $v['name'], $v['type'], $folderId);
 
-        return $this->backToFolder($sectionId, $folderId, 'success', 'Document mis à jour.');
+        return $this->backToFolder($sectionId, $folderId, 'success', __('messages.document.document_mis_jour'));
     }
 
     /** Delete a document and its file (permission 47). */
@@ -199,7 +199,7 @@ class DocumentController extends Controller
 
         $this->documents->deleteDocument($document);
 
-        return $this->backToFolder($sectionId, $folderId, 'success', 'Document supprimé.');
+        return $this->backToFolder($sectionId, $folderId, 'success', __('messages.document.document_supprime'));
     }
 
     /** Export the current folder's documents as XLSX or CSV (visible columns). */
@@ -220,7 +220,7 @@ class DocumentController extends Controller
 
         return match ($format) {
             'csv' => $service->toCsv($columns, $rows, $filename),
-            'pdf' => $service->toPdf($columns, $rows, $filename, 'Bibliothèque'),
+            'pdf' => $service->toPdf($columns, $rows, $filename, __('messages.document.bibliotheque')),
             default => $service->toXlsx($columns, $rows, $filename, ['sheetTitle' => 'Documents']),
         };
     }
@@ -252,15 +252,15 @@ class DocumentController extends Controller
 
         $name = $this->documents->sanitizeFolderName($v['name']);
         if ($name === '') {
-            return $this->backToFolder($sectionId, $parentId, 'error', 'Nom de dossier invalide.');
+            return $this->backToFolder($sectionId, $parentId, 'error', __('messages.document.nom_dossier_invalide'));
         }
         if ($this->documents->folderNameExists($sectionId, $parentId, $name)) {
-            return $this->backToFolder($sectionId, $parentId, 'error', 'Un dossier porte déjà ce nom ici.');
+            return $this->backToFolder($sectionId, $parentId, 'error', __('messages.document.dossier_porte_deja_nom_ici'));
         }
 
         $this->documents->createFolder($sectionId, $parentId, $name, (int) $request->user()->P_ID);
 
-        return $this->backToFolder($sectionId, $parentId, 'success', "Dossier « {$name} » créé.");
+        return $this->backToFolder($sectionId, $parentId, 'success', __('messages.document.folder_created', ['name' => $name]));
     }
 
     /** Rename a folder (permission 47). */
@@ -274,15 +274,15 @@ class DocumentController extends Controller
 
         $name = $this->documents->sanitizeFolderName($v['name']);
         if ($name === '') {
-            return $this->backToFolder($sectionId, $parentId, 'error', 'Nom de dossier invalide.');
+            return $this->backToFolder($sectionId, $parentId, 'error', __('messages.document.nom_dossier_invalide'));
         }
         if ($this->documents->folderNameExists($sectionId, $parentId, $name, (int) $folder->DF_ID)) {
-            return $this->backToFolder($sectionId, $parentId, 'error', 'Un dossier porte déjà ce nom ici.');
+            return $this->backToFolder($sectionId, $parentId, 'error', __('messages.document.dossier_porte_deja_nom_ici'));
         }
 
         $this->documents->renameFolder($folder, $name);
 
-        return $this->backToFolder($sectionId, $parentId, 'success', 'Dossier renommé.');
+        return $this->backToFolder($sectionId, $parentId, 'success', __('messages.document.dossier_renomme'));
     }
 
     /** Delete an empty folder (permission 47). */
@@ -323,12 +323,12 @@ class DocumentController extends Controller
 
         if (! $this->documents->folderIsEmpty($folder)) {
             return $this->backToFolder($sectionId, (int) $folder->DF_ID, 'error',
-                'Dossier non vide : videz-le avant de le supprimer.');
+                __('messages.document.dossier_non_vide_videz_avant'));
         }
 
         $folder->delete();
 
-        return $this->backToFolder($sectionId, $parentId, 'success', 'Dossier supprimé.');
+        return $this->backToFolder($sectionId, $parentId, 'success', __('messages.document.dossier_supprime'));
     }
 
     private function backToFolder(int $sectionId, int $folderId, string $flash, string $message): RedirectResponse
@@ -425,7 +425,7 @@ class DocumentController extends Controller
                 $out .= ' '.$this->shareLink(ObDocumentAcl::TYPE_FOLDER, $fid);
             }
             if ($d->can_delete ?? false) {
-                $out .= ' '.$this->deleteForm(route('document.folder.destroy', $fid), 'Supprimer ce dossier ? Il doit être vide.');
+                $out .= ' '.$this->deleteForm(route('document.folder.destroy', $fid), __('messages.document.supprimer_dossier_il_doit_etre'));
             }
 
             return $out;
@@ -436,14 +436,14 @@ class DocumentController extends Controller
         $dlUrl = e(route('document.download', $d->D_ID));
 
         if ($d->can_view ?? false) {
-            $out = '<a href="'.$dlUrl.'" class="btn btn-sm btn-outline-secondary py-0 px-1" title="Télécharger"><i class="fas fa-download fa-xs"></i></a>';
+            $out = '<a href="'.$dlUrl.'" class="btn btn-sm btn-outline-secondary py-0 px-1" title="'.e(__('common.download')).'"><i class="fas fa-download fa-xs"></i></a>';
             if ($isImage) {
-                $out .= ' <button type="button" class="btn btn-sm btn-outline-primary py-0 px-1" title="Aperçu"'
+                $out .= __('messages.document.button_type_button_class_btn')
                     .' data-lb-src="'.$dlUrl.'" data-lb-title="'.e($d->D_NAME).'">'
                     .'<i class="fas fa-eye fa-xs"></i></button>';
             }
         } else {
-            $out = '<span class="text-muted" title="Accès restreint"><i class="fas fa-lock fa-xs"></i></span>';
+            $out = __('messages.document.span_class_text_muted_title');
         }
         if ($d->can_write ?? false) {
             $out .= ' <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1" title="Renommer / modifier"'
@@ -454,7 +454,7 @@ class DocumentController extends Controller
             $out .= ' '.$this->shareLink(ObDocumentAcl::TYPE_DOCUMENT, (int) $d->D_ID);
         }
         if ($d->can_delete ?? false) {
-            $out .= ' '.$this->deleteForm(route('document.destroy', $d->D_ID), 'Supprimer définitivement ce document ?');
+            $out .= ' '.$this->deleteForm(route('document.destroy', $d->D_ID), __('messages.document.supprimer_definitivement_document'));
         }
 
         return $out;
@@ -471,6 +471,6 @@ class DocumentController extends Controller
     {
         return '<form method="POST" action="'.e($action).'" class="d-inline" data-confirm="'.e($confirm).'">'
             .csrf_field().method_field('DELETE')
-            .'<button type="submit" class="btn btn-sm btn-outline-danger py-0 px-1" title="Supprimer"><i class="fas fa-trash fa-xs"></i></button></form>';
+            .'<button type="submit" class="btn btn-sm btn-outline-danger py-0 px-1" title="'.e(__('common.delete')).'"><i class="fas fa-trash fa-xs"></i></button></form>';
     }
 }

@@ -43,10 +43,9 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Opérations ▸ Main courante: the log of the day of one section (UI plan item
- * 3). The page shows the day chosen (?date=) for the section of the context
- * pill (else the member's own); the first entry opens the day's MC activity.
- * Writing and closing need permission 15 in that section. « Toutes les
+ * Opérations ▸ Main courante: the log of the day of one section. The page shows the day chosen
+ * (?date=) for the section of the context pill (else the member's own); the first entry opens the
+ * day's MC activity. Writing and closing need permission 15 in that section. « Toutes les
  * journées » lists the day logs that hold entries.
  */
 class MainCouranteController extends Controller

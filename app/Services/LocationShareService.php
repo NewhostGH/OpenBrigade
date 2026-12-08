@@ -31,7 +31,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 /**
- * Locate a member on request through OwnTracks (#122, docs/admin/geolocation.md).
+ * Locate a member on request through OwnTracks (docs/admin/geolocation.md).
  *
  * A manager (permission 41) asks for a window; the member gets the install message, accepts or
  * refuses on the consent page, then gets the setup message (OwnTracks link, QR code, values). The

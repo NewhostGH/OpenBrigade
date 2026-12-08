@@ -1,7 +1,8 @@
 {
   "preset": "laravel",
   "exclude": [
-    "archive"
+    "archive",
+    "plugins"
   ],
   "rules": {
     "no_unused_imports": true

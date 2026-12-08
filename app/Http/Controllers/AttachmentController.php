@@ -41,7 +41,7 @@ use Illuminate\Support\Facades\DB;
 use stdClass;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
-/** Files attached to members, vehicles, equipment and activities (#125). */
+/** Files attached to members, vehicles, equipment and activities. */
 class AttachmentController extends Controller
 {
     public function __construct(private readonly AttachmentService $attachments) {}

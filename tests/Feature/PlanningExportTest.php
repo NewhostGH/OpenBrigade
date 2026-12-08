@@ -54,3 +54,13 @@ test('the XLSX exporter supports more than 26 columns', function () {
     expect($response->headers->get('Content-Type'))
         ->toContain('spreadsheetml.sheet');
 });
+
+test('an export named after a member keeps working when the name holds a slash or a colon', function () {
+    $response = app(TableExportService::class)->toXlsx([['Nom', fn ($r) => $r]], ['x'], 'Formations_DUPONT/MARTIN_Jean', ['sheetTitle' => 'DUPONT/MARTIN: Jean [chef]']);
+
+    ob_start();
+    $response->sendContent();
+    ob_end_clean();
+
+    expect($response->headers->get('Content-Disposition'))->toContain('Formations_DUPONT-MARTIN_Jean.xlsx');
+});

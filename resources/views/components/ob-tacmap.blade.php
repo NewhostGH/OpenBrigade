@@ -18,7 +18,7 @@
 {{--
     ob-tacmap: the tactical map (light table under an acetate sheet). MapLibre GL draws it
     (resources/js/ob-tacmap.js); three bases on a switch: Plan, Satellite, Relief (2.5D: tilt,
-    rotate, shaded relief, extruded buildings). The sources are those of Configuration ▸
+    rotate, shaded relief, extruded buildings). The sources are those of Options ▸
     Localisation (<x-ob-map-sources>): per type the first one serving the place, the next one
     if it fails. Names and icons can be hidden on every base; a click shows the data of what is
     under it.

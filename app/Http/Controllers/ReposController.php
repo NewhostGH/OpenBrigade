@@ -300,7 +300,7 @@ class ReposController extends Controller
             'I_STATUS' => 'VAL',
             'I_DEBUT' => $date,
             'I_FIN' => $date,
-            'I_COMMENT' => $night ? 'Demi repos de Nuit' : 'Demi repos de Jour',
+            'I_COMMENT' => $night ? __('messages.repos.demi_repos_nuit') : __('messages.repos.demi_repos_jour'),
             'IH_DEBUT' => $night ? '20:00:00' : '08:00:00',
             'IH_FIN' => $night ? '08:00:00' : '12:00:00',
             'I_JOUR_COMPLET' => 2,

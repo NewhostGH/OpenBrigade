@@ -26,7 +26,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * Shell preferences saved as the user changes them (UI migration plan §4):
+ * Shell preferences saved as the user changes them:
  * theme variant from the user menu, sidebar rail from the sidebar.
  */
 class UiPreferenceController extends Controller

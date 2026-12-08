@@ -98,6 +98,7 @@ class TableExportService
      */
     public function toXlsx(array $columns, iterable $items, string $filename, array $options = []): StreamedResponse
     {
+        $filename = self::safeName($filename);
         $sheetTitle = $options['sheetTitle'] ?? 'Export';
         $headerRgb = $options['headerRgb'] ?? 'DDEEFF';
         $freezeHeader = $options['freezeHeader'] ?? false;
@@ -106,7 +107,8 @@ class TableExportService
 
         $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
-        $sheet->setTitle($sheetTitle);
+        // Excel refuses : \ / ? * [ ] in a sheet name and more than 31 characters.
+        $sheet->setTitle(mb_substr(trim((string) preg_replace('/[:\\\\\/?*\[\]]+/', ' ', $sheetTitle)), 0, 31) ?: 'Export');
 
         $colCount = count($columns);
 
@@ -169,6 +171,8 @@ class TableExportService
      */
     public function toCsv(array $columns, iterable $items, string $filename, string $sep = ';'): StreamedResponse
     {
+        $filename = self::safeName($filename);
+
         return response()->streamDownload(
             function () use ($columns, $items, $sep) {
                 $handle = fopen('php://output', 'w');
@@ -201,6 +205,7 @@ class TableExportService
      */
     public function toPdf(array $columns, iterable $items, string $filename, string $title, ?string $subtitle = null): Response
     {
+        $filename = self::safeName($filename);
         $rows = [];
         foreach ($items as $item) {
             $rows[] = array_map(fn ($col) => $col[1]($item), $columns);
@@ -248,5 +253,11 @@ class TableExportService
         }
 
         return $value;
+    }
+
+    /** A file name without the slashes a download refuses (a member or section name may hold one). */
+    private static function safeName(string $filename): string
+    {
+        return trim((string) preg_replace('#[/\\\\]+#', '-', $filename)) ?: 'export';
     }
 }

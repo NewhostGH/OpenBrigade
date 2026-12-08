@@ -185,7 +185,7 @@ class PermissionController extends Controller
         // System groups are protected against rename/delete, but their grants
         // are meant to be tuned freely. Only the "blocked" sentinel rejects them.
         if ((int) $group->id === (int) config('habilitations.block_group_id', -1)) {
-            return $this->backToTab($v, 'error', 'Ce groupe est réservé et ne peut pas être modifié.');
+            return $this->backToTab($v, 'error', __('messages.permission.groupe_reserve_ne_peut_pas'));
         }
 
         $effect = $v['effect'] ?? null;
@@ -201,7 +201,7 @@ class PermissionController extends Controller
             );
         }
 
-        return $this->backToTab($v, 'success', 'Permission mise à jour.');
+        return $this->backToTab($v, 'success', __('messages.permission.permission_mise_jour'));
     }
 
     /**
@@ -240,7 +240,7 @@ class PermissionController extends Controller
             'tab' => 'overrides',
             'person' => (int) $v['person_id'],
             'section' => (int) $v['section_id'],
-        ])->with('success', 'Dérogation mise à jour.');
+        ])->with('success', __('messages.permission.derogation_mise_jour'));
     }
 
     /** Toggle a section ceiling entry. allow=1 removes the deny row; allow=0 adds it. */
@@ -258,7 +258,7 @@ class PermissionController extends Controller
         $parentDenied = $this->resolver->effectiveDenied((int) ($section->S_PARENT ?? 0) ?: null);
         if ($v['allow'] && in_array((int) $v['feature_id'], $parentDenied, true)) {
             return redirect()->route('admin.permissions', ['tab' => 'ceiling', 'section' => $v['section_id']])
-                ->with('error', 'Cette fonctionnalité est refusée par une section parente.');
+                ->with('error', __('messages.permission.fonctionnalite_refusee_par_section_parente'));
         }
 
         if ($v['allow']) {
@@ -276,7 +276,7 @@ class PermissionController extends Controller
         }
 
         return redirect()->route('admin.permissions', ['tab' => 'ceiling', 'section' => $v['section_id']])
-            ->with('success', 'Plafond mis à jour.');
+            ->with('success', __('messages.permission.plafond_mis_jour'));
     }
 
     public function groupStore(Request $request): RedirectResponse
@@ -302,7 +302,7 @@ class PermissionController extends Controller
         $tab = $v['kind'] === ObGroup::KIND_ROLE ? 'roles' : 'groups';
 
         return redirect()->route('admin.permissions', ['tab' => $tab])
-            ->with('success', "« {$v['name']} » créé.");
+            ->with('success', __('messages.permission.created', ['name' => $v['name']]));
     }
 
     public function groupUpdate(Request $request, int $groupId): RedirectResponse
@@ -316,13 +316,13 @@ class PermissionController extends Controller
         $group = ObGroup::find($groupId);
         abort_if($group === null, 404);
         if ($group->isProtected()) {
-            return redirect()->route('admin.permissions')->with('error', 'Group système protégé.');
+            return redirect()->route('admin.permissions')->with('error', __('messages.permission.group_systeme_protege'));
         }
 
         $group->update($v);
         $tab = $group->kind === ObGroup::KIND_ROLE ? 'roles' : 'groups';
 
-        return redirect()->route('admin.permissions', ['tab' => $tab])->with('success', 'Mis à jour.');
+        return redirect()->route('admin.permissions', ['tab' => $tab])->with('success', __('messages.permission.mis_jour'));
     }
 
     public function groupDestroy(int $groupId): RedirectResponse
@@ -330,21 +330,21 @@ class PermissionController extends Controller
         $group = ObGroup::find($groupId);
         abort_if($group === null, 404);
         if ($group->isProtected()) {
-            return redirect()->route('admin.permissions')->with('error', 'Group système protégé.');
+            return redirect()->route('admin.permissions')->with('error', __('messages.permission.group_systeme_protege'));
         }
 
         $inUse = DB::table('ob_personnel_group')->where('group_id', $groupId)->exists()
             || DB::table('ob_user_assignment')->where('group_id', $groupId)->exists();
         if ($inUse) {
             return redirect()->route('admin.permissions')
-                ->with('error', 'Affecté à du personnel : suppression impossible.');
+                ->with('error', __('messages.permission.affecte_personnel_suppression_impossible'));
         }
 
         DB::table('ob_group_permission')->where('group_id', $groupId)->delete();
         $tab = $group->kind === ObGroup::KIND_ROLE ? 'roles' : 'groups';
         $group->delete();
 
-        return redirect()->route('admin.permissions', ['tab' => $tab])->with('success', 'Supprimé.');
+        return redirect()->route('admin.permissions', ['tab' => $tab])->with('success', __('messages.permission.supprime'));
     }
 
     /** Export members of a group/role as XLS or CSV. */
@@ -384,16 +384,16 @@ class PermissionController extends Controller
         $members = $query->get();
 
         $columns = [
-            ['Nom',     fn ($r) => mb_strtoupper($r->P_NOM ?? '')],
-            ['Prénom',  fn ($r) => Str::ucfirst(mb_strtolower($r->P_PRENOM ?? ''))],
-            ['Statut',  fn ($r) => $r->P_STATUT ?? ''],
+            [__('messages.permission.nom'),     fn ($r) => mb_strtoupper($r->P_NOM ?? '')],
+            [__('messages.permission.prenom'),  fn ($r) => Str::ucfirst(mb_strtolower($r->P_PRENOM ?? ''))],
+            [__('messages.permission.statut'),  fn ($r) => $r->P_STATUT ?? ''],
             ['Email',   fn ($r) => $r->P_EMAIL ?? ''],
-            ['Téléphone', fn ($r) => $r->P_PHONE ?? ''],
+            [__('messages.permission.telephone'), fn ($r) => $r->P_PHONE ?? ''],
             ['Section', fn ($r) => trim(($r->S_CODE ?? '').' '.($r->S_DESCRIPTION ?? ''))],
         ];
 
         if ($group->kind === ObGroup::KIND_ROLE) {
-            $columns[] = ['Section du rôle', fn ($r) => $r->ROLE_SECTION ?? ''];
+            $columns[] = [__('messages.permission.section_role'), fn ($r) => $r->ROLE_SECTION ?? ''];
         }
 
         $filename = 'Habilitations_'.preg_replace('/[^A-Za-z0-9_-]/', '_', $group->name).'_'.date('Ymd');

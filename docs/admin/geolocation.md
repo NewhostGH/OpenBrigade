@@ -1,19 +1,19 @@
 # Geolocation
 
-Maps of activities and members (#60), activity maps and the tactical map share the map sources
+Maps of activities and members, activity maps and the tactical map share the map sources
 below. Positions come from addresses (geocoding) or from positions shared by members.
 
 ## Map sources
 
-Administration ▸ Configuration ▸ Localisation ▸ **Fonds de carte** (permission 14), table
+Administration ▸ Options ▸ Localisation ▸ **Fonds de carte** (permission 14), table
 `ob_map_source`, seeded from `config/maps.php` `defaults`.
 
-| Type | Used by | Formats |
-| --- | --- | --- |
-| Plan | every map (Leaflet maps: raster sources only) | vector style JSON, raster tiles |
-| Satellite | tactical map: Satellite, Relief | raster tiles |
-| Relief (altitudes) | tactical map: Relief | terrain-RGB tiles (`terrarium` / `mapbox`) |
-| Bâtiments 3D | tactical map: Relief | vector tiles or TileJSON + layer + height field |
+| Type               | Used by                                       | Formats                                         |
+| ------------------ | --------------------------------------------- | ----------------------------------------------- |
+| Plan               | every map (Leaflet maps: raster sources only) | vector style JSON, raster tiles                 |
+| Satellite          | tactical map: Satellite, Relief               | raster tiles                                    |
+| Relief (altitudes) | tactical map: Relief                          | terrain-RGB tiles (`terrarium` / `mapbox`)      |
+| Bâtiments 3D       | tactical map: Relief                          | vector tiles or TileJSON + layer + height field |
 
 - Per type the list is ordered: the first enabled source whose **Zone couverte** holds the
   map's centre is used (empty zone = worldwide); a source failing (8 tile errors, 401 / 403, or
@@ -25,12 +25,12 @@ Administration ▸ Configuration ▸ Localisation ▸ **Fonds de carte** (permis
   `/maps/proxy/{id}/…`. The server fetches each tile, style, font and icon once, keeps it in
   `storage/app/private/maps/{id}/` (files on disk, not Redis), serves it to everyone after that,
   and rewrites the URLs inside style / TileJSON documents. Only hosts named by the source or its
-  documents can be fetched. Tiles stay `MAP_CACHE_DAYS` days (30), a missing tile one day; when
+  documents can be fetched. Tiles stay 30 days (`cache_days`), a missing tile one day; when
   the upstream fails, the stale copy is served. Off: the browser calls the server directly and
   its host joins the CSP.
 - **Pré-chargement**: allows `php artisan ob:maps:prefetch WEST SOUTH EAST NORTH --min=10 --max=17
-  [--type=satellite]` to download an area before an operation (at most `MAP_PREFETCH_LIMIT`
-  tiles, 50 000). Off by default for OpenStreetMap, whose tile policy forbids bulk downloads.
+  [--type=satellite]` to download an area before an operation (at most 50 000 tiles,
+  `prefetch_limit`). Off by default for OpenStreetMap, whose tile policy forbids bulk downloads.
 - **Vider le cache** deletes every cached tile; editing a source's address or deleting it clears
   its own cache.
 - A click on the tactical map asks the server for the OpenStreetMap object there
@@ -39,22 +39,22 @@ Administration ▸ Configuration ▸ Localisation ▸ **Fonds de carte** (permis
   (`docker/php-fpm-pool.conf`, about 40-60 MB per busy worker). A cold area loads in a few
   seconds, a cached one at once.
 
-| Env | Default | Effect |
-| --- | --- | --- |
-| `MAP_DEFAULT_BASE` | `plan` | Base shown first on the tactical map |
-| `MAP_CACHE_DAYS` | 30 | Days a cached tile stays fresh |
-| `MAP_TIMEOUT` | 15 | Seconds to wait for a tile server |
-| `MAP_PREFETCH_LIMIT` | 50000 | Most tiles one `ob:maps:prefetch` run downloads |
-| `MAP_LOOKUP_URL` | Nominatim reverse | OpenStreetMap lookup on click; empty = off |
-| `PHP_FPM_MAX_CHILDREN` | 20 | PHP-FPM workers (Docker image) |
+| Setting                               | Default           | Effect                                          |
+| ------------------------------------- | ----------------- | ----------------------------------------------- |
+| `default_base` (`config/maps.php`)    | `plan`            | Base shown first on the tactical map            |
+| `cache_days` (`config/maps.php`)      | 30                | Days a cached tile stays fresh                  |
+| `timeout` (`config/maps.php`)         | 15                | Seconds to wait for a tile server               |
+| `prefetch_limit` (`config/maps.php`)  | 50000             | Most tiles one `ob:maps:prefetch` run downloads |
+| `lookup_url` (`config/maps.php`)      | Nominatim reverse | OpenStreetMap lookup on click; empty = off      |
+| `PHP_FPM_MAX_CHILDREN` (Docker image) | 20                | PHP-FPM workers                                 |
 
 ## Geocoding
 
-| Setting (Administration ▸ Configuration ▸ Localisation) | Default | Effect |
-| --- | --- | --- |
-| Géocodage des adresses | off | Sends the address text of activities, sections and members to OpenStreetMap Nominatim |
-| Géocodage : adresse de contact | empty | E-mail passed to Nominatim, as its usage policy asks |
-| Géocodage : pays | empty | Two-letter country codes (`fr,be`) to restrict the search |
+| Setting (Administration ▸ Options ▸ Localisation) | Default | Effect                                                                                |
+| ------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------- |
+| Géocodage des adresses                                  | off     | Sends the address text of activities, sections and members to OpenStreetMap Nominatim |
+| Géocodage : adresse de contact                          | empty   | E-mail passed to Nominatim, as its usage policy asks                                  |
+| Géocodage : pays                                        | empty   | Two-letter country codes (`fr,be`) to restrict the search                             |
 
 - Once on, saving an activity, a section or a member queues a lookup (`GeocodeAddress` job, one
   request per second). An unchanged address is not looked up again.
@@ -65,11 +65,11 @@ Administration ▸ Configuration ▸ Localisation ▸ **Fonds de carte** (permis
 
 ## Maps
 
-| Screen | Who |
-| --- | --- |
+| Screen                                               | Who                                                                                                 |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | Opérations ▸ Carte des activités (`/operations/map`) | permission 41: activities overlapping a period (time picker, today by default), by section and type |
-| Membres ▸ Géolocalisation (`/personnel/map`) | permission 76: home (geocoded) or shared position (kept 24 hours) |
-| Activité page | small map when the activity has a position |
+| Membres ▸ Géolocalisation (`/personnel/map`)         | permission 76: home (geocoded) or shared position (kept 24 hours)                                   |
+| Activité page                                        | small map when the activity has a position                                                          |
 
 The menu entry needs the geolocation feature (`geolocalize_enabled`).
 
@@ -81,7 +81,7 @@ with the free OwnTracks app (iOS, Android). Needs the geolocation feature and SM
 1. **Ask:** member file ▸ Géolocalisation folder ▸ « Demander sa position », or Membres ▸ Géolocalisation ▸
    « Demander une position » (member picked in the dialog, `POST /personnel/location-requests`); both
    `?modal=add-location-request`, permission 41 in the member's section:
-   start, end (at most `OB_LOCATE_MAX_HOURS`, 72), reason, channel (SMS or e-mail, from the
+   start, end (at most 72 hours, `config/locate.php`), reason, channel (SMS or e-mail, from the
    member's contact data).
 2. **First message:** install OwnTracks (store links), then open the consent link (by e-mail each
    link comes with its QR code, embedded PNG, `App\Mail\LocateMessage`)
@@ -101,10 +101,10 @@ with the free OwnTracks app (iOS, Android). Needs the geolocation feature and SM
 Every step (`location.requested`, `accepted`, `refused`, `withdrawn`, `stop_sent`) is written to
 the activity log. Requests are stored in `ob_location_request`.
 
-| Env | Default | Effect |
-| --- | --- | --- |
-| `OB_LOCATE_MAX_HOURS` | 72 | Longest window a manager may ask for |
-| `OB_OWNTRACKS_IOS` / `OB_OWNTRACKS_ANDROID` | store pages | Install links in the first message |
+| Setting (`config/locate.php`) | Default     | Effect                               |
+| ----------------------------- | ----------- | ------------------------------------ |
+| `max_hours`                   | 72          | Longest window a manager may ask for |
+| `app_ios` / `app_android`     | store pages | Install links in the first message   |
 
 ## Postal codes
 

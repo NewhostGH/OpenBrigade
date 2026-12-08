@@ -41,7 +41,7 @@ use Illuminate\Support\Facades\DB;
 use stdClass;
 
 /**
- * Training results (#119, legacy evenement_display.php tab 5 and
+ * Training results (legacy evenement_display.php tab 5 and
  * evenement_diplome.php): per trainee of a training activity, passed or not,
  * diploma number and validity of the competence. Saving writes the training
  * record (personnel_formation), grants the competence for an initial training,

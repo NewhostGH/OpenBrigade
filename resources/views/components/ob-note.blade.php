@@ -16,7 +16,7 @@
     along with this program; if not, see <https://www.gnu.org/licenses/>.
 --}}
 {{--
-    ob-note: sticky note pinned on the page, for explanations (UI migration plan §2).
+    ob-note: sticky note pinned on the page, for explanations.
 
     Props
     ─────

@@ -16,7 +16,7 @@
     along with this program; if not, see <https://www.gnu.org/licenses/>.
 --}}
 {{--
-    ob-stamp: rubber stamp for a state ("Clôturé", "Validé"), UI plan phase 4.
+    ob-stamp: rubber stamp for a state ("Clôturé", "Validé").
 
     Props
     ─────

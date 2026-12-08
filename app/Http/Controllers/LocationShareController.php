@@ -30,7 +30,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
- * Locate a member on request (#122): the manager's ask (member file, ?modal=add-location-request), the
+ * Locate a member on request: the manager's ask (member file, ?modal=add-location-request), the
  * member's consent page reached from the message link, and the withdrawal from Mon compte.
  */
 class LocationShareController extends Controller

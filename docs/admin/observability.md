@@ -1,7 +1,7 @@
-# Observability (Journal d'activité)
+# Observability (Monitoring)
 
 Structured logging, error tracking, a health-check endpoint and performance
-monitoring, administrable from **Administration → Journal d'activité**
+monitoring, administrable from **Administration ▸ Monitoring**
 (`/admin/monitoring`, permission `49`), three tabs, plus « Connexions » (`?tab=connected-users`, permission `20`, who is online):
 
 | Tab            | Shows                                                                           |
@@ -105,7 +105,8 @@ Coverage is broad without per-controller churn:
 ### Retention
 
 `ob:logs:prune` (daily 03:10, `routes/console.php`) deletes `ob_log_entry`
-rows older than `obs_db_retention_days`. Run it manually:
+rows older than `obs_db_retention_days` (carried over from eBrigade's `days_log` on import).
+Administration ▸ Sécurité ▸ Sessions points here for the action log. Run it manually:
 
 ```bash
 php artisan ob:logs:prune
@@ -121,25 +122,24 @@ Errors are reported through the official `sentry/sentry-laravel` SDK. Backend:
 
 Reporting is **opt-in twice over**: only when `obs_error_tracking` is on
 **and** a DSN is set. The **DSN is an admin setting** (`obs_sentry_dsn`,
-Journal d'activité ▸ Paramètres), not `.env`: `SENTRY_LARAVEL_DSN` is only a
-one-time fallback imported into that setting on first migrate. When disabled,
-`AppServiceProvider` clears the DSN, so
+Monitoring ▸ Paramètres), not `.env`. When disabled,
+`AppServiceProvider` leaves the DSN empty, so
 [`Integration::handles()`](../../bootstrap/app.php) is a safe no-op.
 
 ### Bringing up GlitchTip
 
 ```bash
-# Set GLITCHTIP_SECRET_KEY and GLITCHTIP_DB_PASSWORD in .env first.
+# Set OB_GLITCHTIP_SECRET_KEY and OB_GLITCHTIP_DB_PASSWORD in .env first.
 # GlitchTip ships with the "full" (and "dev") profile:
 docker compose --profile full up -d
 ```
 
-1. Open `http://localhost:8000` (or `GLITCHTIP_PORT`), create an account and
+1. Open `http://localhost:8000` (or `OB_GLITCHTIP_PORT`), create an account and
    an organization/project.
 2. Copy the project's **DSN**, **rewrite the host** for the Docker network
    (see below), paste it into **DSN Sentry / GlitchTip** under Journal
    d'activité → Paramètres, enable **Suivi des erreurs**.
-3. (Recommended) set `GLITCHTIP_OPEN_REGISTRATION=false` and restart.
+3. (Recommended) set `OB_GLITCHTIP_OPEN_REGISTRATION=false` and restart.
 
 > **DSN host on the compose network.** The PHP SDK runs inside the `app`
 > container, so the `localhost:8000` GlitchTip prints is wrong (inside `app`,
@@ -150,9 +150,8 @@ docker compose --profile full up -d
 > This is the reverse direction from the uptime monitor, which reaches the app
 > *from* GlitchTip via `host.docker.internal:8080`.
 
-DSN lives in admin settings (`obs_sentry_dsn`), not `.env`. Remaining env keys
-(`.env.example.*`) tune the SDK/server: `SENTRY_ENVIRONMENT`,
-`SENTRY_TRACES_SAMPLE_RATE`, `GLITCHTIP_*`.
+Events carry `APP_ENV` as their environment and the installed version as their
+release. The GlitchTip server itself reads the `OB_GLITCHTIP_*` keys of `.env`.
 
 Config: [`config/sentry.php`](../../config/sentry.php). Validation errors,
 auth/authorization failures, HTTP exceptions and rejected uploads are ignored
@@ -185,8 +184,13 @@ cache, storage writability, free disk, ClamAV (when upload scanning is
 enabled), Redis, the queue and the mail transport, via
 [`App\Services\HealthCheckService`](../../app/Services/HealthCheckService.php).
 
+The database, cache, storage, disk, Redis and the queue are **core**: one of them `down` makes
+the report `down`. ClamAV and the mail transport are **optional** (`"optional": true` in their
+entry, « facultatif » on Monitoring ▸ Santé): the application serves its pages without them, so
+one of them `down` makes the report `degraded` at worst.
+
 - **200**: overall `ok` or `degraded`.
-- **503**: at least one probe is `down`.
+- **503**: a core probe is `down`.
 
 ```json
 {
@@ -217,8 +221,8 @@ enabled), Redis, the queue and the mail transport, via
 
 Laravel's bare `/up` probe is still available. The version surfaced here (and
 as the Sentry release) is the **installed version stored in the database**
-(configuration row 1, stamped by the release migrations); `APP_VERSION` in
-`.env` is only the fallback when the database is unreachable.
+(configuration row 1, stamped by the release migrations); the `VERSION` file is
+only the fallback when the database is unreachable.
 
 ### Uptime monitoring (GlitchTip)
 
@@ -238,8 +242,9 @@ Monitor**:
 > like `app` with a `422`. `host.docker.internal` (Docker Desktop) has dots and
 > reaches the app via its published host port.
 
-Alerts route to the monitor's project; configure a real `GLITCHTIP_EMAIL_URL`
-(SMTP) or a webhook integration, since the compose default `consolemail://` only
+Alerts route to the monitor's project; set a real `EMAIL_URL` (SMTP) for the
+`glitchtip-web` and `glitchtip-worker` services in a `docker-compose.override.yml`,
+or use a webhook integration, since the compose default `consolemail://` only
 prints to the worker log.
 
 ---
@@ -252,5 +257,5 @@ prints to the worker log.
 status code and route. **Santé** summarizes the last 24 h (count, average,
 max) and lists the ten slowest requests.
 
-For distributed tracing, raise `SENTRY_TRACES_SAMPLE_RATE` so the SDK also
-reports performance transactions to GlitchTip.
+For distributed tracing, set `traces_sample_rate` in `config/sentry.php` (for
+example `0.1`) so the SDK also reports performance transactions to GlitchTip.

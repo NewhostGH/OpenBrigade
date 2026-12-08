@@ -52,7 +52,7 @@ it('emits CSP by default and omits it when disabled', function () {
     $on = runHeaders(headersSettings(), Request::create('http://example.test/'));
     expect($on->headers->get('Content-Security-Policy'))->toContain("default-src 'self'");
 
-    // With the CSP off, only framing stays restricted (windows, UI plan §4).
+    // With the CSP off, only framing stays restricted (windows).
     $off = runHeaders(headersSettings(['sec_csp_enabled' => '0']), Request::create('http://example.test/'));
     expect($off->headers->get('Content-Security-Policy'))->toBe("frame-ancestors 'self'");
 });

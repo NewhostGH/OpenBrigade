@@ -29,7 +29,7 @@ use App\Services\ListSearch\ListField;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Absences list (UI plan D2.4h). Field keys match the column keys of
+ * Absences list. Field keys match the column keys of
  * UnavailabilityController::indispoColumns(); the row actions always show.
  */
 class UnavailabilityList implements HasBulkActions, HasDefaultCriteria, ListDefinition

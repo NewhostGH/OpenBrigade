@@ -91,7 +91,7 @@ return [
     ],
     '424' => [
         'title' => 'Ce module a rencontré une erreur',
-        'message' => "Un module complémentaire (plugin) n'a pas pu afficher cette page. Le reste de l'application fonctionne : l'erreur est enregistrée, signalez-la à votre administrateur ou désactivez le module dans Configuration ▸ Plugins.",
+        'message' => "Un module complémentaire (plugin) n'a pas pu afficher cette page. Le reste de l'application fonctionne : l'erreur est enregistrée, signalez-la à votre administrateur ou désactivez le module dans Administration ▸ Plugins.",
     ],
     '418' => [
         'title' => 'Je suis une théière',

@@ -19,7 +19,7 @@
  */
 
 // Maps (every map of the app: tactical map, wall maps, mini maps, SITAC). The sources themselves
-// are rows of `ob_map_source`, edited in Administration ▸ Configuration ▸ Localisation; `defaults`
+// are rows of `ob_map_source`, edited in Administration ▸ Options ▸ Localisation; `defaults`
 // seeds them on install. Sources with `cache` go through the server's caching proxy
 // (/maps/proxy/…): tiles, styles, fonts and icons are fetched once, then served from storage.
 
@@ -29,18 +29,18 @@ $ofm = '<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://ww
 
 return [
     // Base shown first on the tactical map: plan, satellite or relief.
-    'default_base' => env('MAP_DEFAULT_BASE', 'plan'),
+    'default_base' => 'plan',
 
     // Days a cached tile stays fresh; a missing tile (404) is kept one day.
-    'cache_days' => (int) env('MAP_CACHE_DAYS', 30),
+    'cache_days' => 30,
     // Seconds to wait for an upstream tile server.
-    'timeout' => (int) env('MAP_TIMEOUT', 15),
+    'timeout' => 15,
     // Most tiles one `ob:maps:prefetch` run may download.
-    'prefetch_limit' => (int) env('MAP_PREFETCH_LIMIT', 50000),
+    'prefetch_limit' => 50000,
 
     // Reverse lookup of the OpenStreetMap object under a click (Nominatim API, called by the
     // server); empty = off.
-    'lookup_url' => env('MAP_LOOKUP_URL', 'https://nominatim.openstreetmap.org/reverse'),
+    'lookup_url' => 'https://nominatim.openstreetmap.org/reverse',
 
     // Types of sources, in the order of the settings page; format = what one source can be.
     'types' => [

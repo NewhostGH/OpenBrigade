@@ -30,7 +30,6 @@ return new class extends Migration
     /** @var array<string, string> */
     private const DESCRIPTIONS = [
         'repos' => 'Gestion des repos du personnel.',
-        'whatsapp' => 'Envoi de messages WhatsApp aux membres.',
         'notification' => 'Notifications par e-mail et dans le navigateur.',
         'cotisations' => 'Suivi du paiement des cotisations des adhérents.',
         'bank_accounts' => 'Enregistrement des comptes bancaires (RIB) des adhérents.',

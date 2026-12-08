@@ -30,7 +30,7 @@ use App\Services\SectionScopeService;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Véhicules list (UI plan D2.4a). Field keys match the column keys of
+ * Véhicules list. Field keys match the column keys of
  * VehicleController::vehicleColumns(); columns are those of its list query.
  */
 class VehicleList implements HasBulkActions, ListDefinition

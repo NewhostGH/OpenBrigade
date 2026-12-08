@@ -67,14 +67,14 @@ class AuthController extends Controller
 
         if ($ok === 'totp_setup_required') {
             return redirect()->route('personnel.preferences', ['personnel' => auth()->id(), 'tab' => 'security', 'part' => '2fa'])
-                ->with('warning', __('Votre groupe requiert l\'authentification à deux facteurs. Veuillez configurer votre application TOTP.'));
+                ->with('warning', __('auth_views.totp_required_setup'));
         }
 
         if (! $ok) {
             Audit::auth('login.failed', ['login' => $validated['login']], 'warning');
 
             return back()
-                ->withErrors(['login' => __('Identifiant ou mot de passe incorrect.')])
+                ->withErrors(['login' => __('auth_views.login_failed')])
                 ->withInput($request->safe()->except('password'));
         }
 
@@ -85,7 +85,7 @@ class AuthController extends Controller
         $user = $request->user();
         if ($user !== null && $this->isPasswordExpired($user)) {
             return redirect()->route('personnel.preferences', ['personnel' => auth()->id(), 'tab' => 'security', 'expired' => 1])
-                ->with('warning', __('Votre mot de passe a expiré. Veuillez en choisir un nouveau.'));
+                ->with('warning', __('auth_views.password_expired'));
         }
 
         $intended = EmbedMode::afterLogin((string) $request->session()->pull('url.intended', ''));
@@ -132,6 +132,6 @@ class AuthController extends Controller
 
         $this->authService->logout();
 
-        return redirect()->route('login')->with('success', __('Vous êtes déconnecté.'));
+        return redirect()->route('login')->with('success', __('auth_views.logged_out'));
     }
 }

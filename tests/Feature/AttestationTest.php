@@ -29,7 +29,7 @@ use Mockery\MockInterface;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /*
- * Attestations (#32, legacy pdf_attestation_formation.php and
+ * Attestations (legacy pdf_attestation_formation.php and
  * pdf_attestation_fiscale.php).
  */
 
@@ -240,7 +240,7 @@ test('the fiscal attestation is the member\'s own unless permission 59, and bloc
         return app(AttestationController::class)->fiscal($request, 1);
     };
 
-    expect($call(1, [])->getStatusCode())->toBe(409) // own, but blocked by the rejection
+    expect($call(1, [])->getStatusCode())->toBe(302) // own, but blocked by the rejection: back with the reason
         ->and($call(1, [159])->getStatusCode())->toBe(200);
     expect(fn () => $call(2, []))->toThrow(HttpException::class);
 });
@@ -255,7 +255,7 @@ test('the membership receipt tells since when, or from and to for a former membe
         ->and($data['pages'][0]['personDetail'])->toBe('3 rue Haute 26000 Valence')
         ->and($data['pages'][0]['paragraphs'])->toBe(['est membre de notre association depuis le 01/03/2020.'])
         ->and($data['pages'][0]['intro'])->toContain('Sophie LAMBERT, Chef de section')
-        ->and($data['filename'])->toBe('recu-adhesion-2.pdf');
+        ->and($data['filename'])->toBe('recu-adhesion-2');
 
     DB::table('pompier')->where('P_ID', 2)->update(['P_OLD_MEMBER' => 1, 'P_FIN' => '2025-12-31']);
     expect($service->membership(2)['pages'][0]['paragraphs'])->toBe(['a été membre de notre association du 01/03/2020 au 31/12/2025.'])
@@ -300,7 +300,7 @@ test('receipt and invoice are the member\'s own unless permission 59', function 
     $controller = app(AttestationController::class);
 
     expect($controller->membership($as(1, []), 1)->getStatusCode())->toBe(200)
-        ->and($controller->duesInvoice($as(2, [59]), 1, $id)->getData(true)['pages'])->toHaveCount(1);
+        ->and($controller->duesInvoice($as(2, [59]), 1, $id)->headers->get('Content-Type'))->toBe('application/pdf');
     expect(fn () => $controller->membership($as(2, []), 1))->toThrow(HttpException::class)
         ->and(fn () => $controller->duesInvoice($as(2, []), 1, $id))->toThrow(HttpException::class)
         ->and(fn () => $controller->duesInvoice($as(1, []), 1, 9999))->toThrow(HttpException::class);

@@ -41,7 +41,7 @@ jobs:
 
       - name: Prepare environment
         run: |
-          cp .env.example.dev .env
+          cp .env.example .env
           php artisan key:generate
 
       - name: Run formatter check (Pint)
@@ -89,5 +89,5 @@ jobs:
       - name: i18n lint
         run: npm run lint-i18n
 
-      - name: CSS lint (UI migration plan §3)
+      - name: CSS lint
         run: npm run lint-css

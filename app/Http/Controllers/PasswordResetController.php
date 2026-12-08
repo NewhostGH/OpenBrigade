@@ -62,7 +62,7 @@ class PasswordResetController extends Controller
         $recovery = trim((string) $request->input('recovery', ''));
 
         if ($recovery === '') {
-            return back()->withErrors(['recovery' => __('Veuillez saisir votre identifiant ou adresse e-mail.')]);
+            return back()->withErrors(['recovery' => __('auth_views.reset_req_missing')]);
         }
 
         $isEmail = filter_var($recovery, FILTER_VALIDATE_EMAIL) !== false;
@@ -94,18 +94,14 @@ class PasswordResetController extends Controller
             'D_DATE' => now(),
         ]);
 
-        $appName = config('app.name');
-        $resetUrl = route('password.reset', ['token' => $secret]);
-        $body = 'Bonjour '.Str::ucfirst((string) $person->P_PRENOM).",\n\n"
-            ."Vous avez demandé un renouvellement de votre mot de passe {$appName}.\n"
-            ."Confirmez cette demande en cliquant sur le lien suivant :\n\n"
-            ."{$resetUrl}\n\n"
-            ."Si vous n'avez pas fait cette demande, ignorez ce message.";
-
+        $appName = (string) config('app.name');
         $this->notificationService->sendEmail(
             (string) $person->P_EMAIL,
-            "Renouvellement de mot de passe | {$appName}",
-            $body,
+            __('auth_views.reset_mail_subject', ['app' => $appName]),
+            __('auth_views.reset_mail_body', [
+                'first' => Str::ucfirst((string) $person->P_PRENOM), 'app' => $appName,
+                'url' => route('password.reset', ['token' => $secret]),
+            ]),
         );
 
         return view('auth.password-reset', ['submitted' => true]);
@@ -137,16 +133,10 @@ class PasswordResetController extends Controller
         DB::table('demande')->where('P_ID', $row->P_ID)->where('D_TYPE', 'password')->delete();
 
         if (! empty($row->P_EMAIL)) {
-            $appName = config('app.name');
-            $body = 'Bonjour '.Str::ucfirst((string) $row->P_PRENOM).",\n\n"
-                ."Votre nouveau mot de passe temporaire est :\n\n"
-                ."    {$newPass}\n\n"
-                .'Connectez-vous et changez-le dès votre prochaine connexion.';
-
             $this->notificationService->sendEmail(
                 (string) $row->P_EMAIL,
-                "Nouveau mot de passe | {$appName}",
-                $body,
+                __('auth_views.reset_new_mail_subject', ['app' => (string) config('app.name')]),
+                __('auth_views.reset_new_mail_body', ['first' => Str::ucfirst((string) $row->P_PRENOM), 'password' => $newPass]),
             );
         }
 

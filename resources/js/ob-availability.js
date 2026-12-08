@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Self-declaration: clicking one of your own period slots toggles it.
+    // Clicking a period slot toggles it, for oneself or for the member of the grid (data-person).
     const toggleUrl = grid.dataset.toggleUrl;
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
     if (toggleUrl) {
@@ -63,7 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
             fetch(toggleUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf },
-                body: JSON.stringify({ date: slot.dataset.date, period: slot.dataset.period }),
+                body: JSON.stringify({ date: slot.dataset.date, period: slot.dataset.period, person: grid.dataset.person || null }),
             })
                 .then((r) => (r.ok ? r.json() : Promise.reject(r)))
                 .then((data) => { slot.classList.toggle('is-on', !!data.available); })

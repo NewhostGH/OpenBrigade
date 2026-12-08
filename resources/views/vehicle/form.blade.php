@@ -42,9 +42,9 @@
         if (! $isEdit) return 'var(--ob-surface-border)';
         $date = $vehicule->$field ?? null;
         if (! $date) return 'var(--ob-surface-border)';
-        if ($date->isPast())                    return '#dc2626';
-        if ($date->lte(now()->addDays(30)))     return '#d97706';
-        return '#16a34a';
+        if ($date->isPast())                    return 'var(--ob-red-ink)';
+        if ($date->lte(now()->addDays(30)))     return 'var(--ob-warn-ink)';
+        return 'var(--ob-ok-ink)';
     };
     $dateHint = function (string $field) use ($vehicule, $isEdit): string {
         if (! $isEdit) return '';

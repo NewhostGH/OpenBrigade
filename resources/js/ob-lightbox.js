@@ -16,6 +16,8 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
+import { t } from './ob-lang.js';
+
 /**
  * OBLightbox: lightweight vanilla JS image viewer.
  *
@@ -42,9 +44,9 @@
         overlay.setAttribute('aria-modal', 'true');
         overlay.innerHTML =
             '<div class="ob-lb-backdrop"></div>' +
-            '<button class="ob-lb-close" type="button" aria-label="Fermer"><i class="fas fa-times"></i></button>' +
-            '<button class="ob-lb-prev" type="button" aria-label="Précédent" hidden><i class="fas fa-chevron-left"></i></button>' +
-            '<button class="ob-lb-next" type="button" aria-label="Suivant" hidden><i class="fas fa-chevron-right"></i></button>' +
+            `<button class="ob-lb-close" type="button" aria-label="${t('close')}"><i class="fas fa-times"></i></button>` +
+            `<button class="ob-lb-prev" type="button" aria-label="${t('previous')}" hidden><i class="fas fa-chevron-left"></i></button>` +
+            `<button class="ob-lb-next" type="button" aria-label="${t('next')}" hidden><i class="fas fa-chevron-right"></i></button>` +
             '<div class="ob-lb-content">' +
                 '<div class="ob-lb-img-wrap"><img class="ob-lb-img" src="" alt="" draggable="false"></div>' +
                 '<div class="ob-lb-footer">' +

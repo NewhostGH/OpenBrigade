@@ -23,7 +23,7 @@
     never hide a column by screen size.
 
     The outer card + form is provided by <x-ob-commandbar>; criteria, columns
-    and exports by <x-ob-list-search> (UI plan D2).
+    and exports by <x-ob-list-search>.
 
     Props
     ─────

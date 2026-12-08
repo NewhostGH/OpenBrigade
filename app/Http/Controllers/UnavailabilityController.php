@@ -110,8 +110,8 @@ class UnavailabilityController extends Controller
     }
 
     /**
-     * Current and future absences with the list search (D2.4h; « Concerne »
-     * and the status are criteria since D2.7).
+     * Current and future absences with the list search (« Concerne »
+     * and the status are criteria).
      */
     private function buildFilteredQuery(Request $request, UnavailabilityList $list): Builder
     {
@@ -221,9 +221,12 @@ class UnavailabilityController extends Controller
             $this->coherence->syncAbsence((object) $row);
         }
 
-        return redirect()
-            ->route('unavailability.index', ['tab' => $personId === $self ? 'mine' : 'section'])
-            ->with('success', __('unavailability.saved'));
+        // Declared from a member file: back to its Absences folder.
+        $back = $request->input('return') === 'member'
+            ? route('personnel.show', [$personId, 'tab' => 'absences'])
+            : route('unavailability.index', ['tab' => $personId === $self ? 'mine' : 'section']);
+
+        return redirect($back)->with('success', __('unavailability.saved'));
     }
 
     /** Accept or reject a pending absence (permission 12). */

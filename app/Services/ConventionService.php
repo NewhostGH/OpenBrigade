@@ -45,7 +45,7 @@ use Illuminate\Support\Facades\Storage;
 use stdClass;
 
 /**
- * Editable conventions (#14, legacy pdf_document.php modes 6 and 26 with the
+ * Editable conventions (legacy pdf_document.php modes 6 and 26 with the
  * texts of config_doc.php): the activity's convention is its own copy of the
  * template (Administration ▸ Modèles de documents) with the ##tags## filled
  * in; it can be edited before printing, and drawn as PDF on the server (DocumentModelService).
@@ -78,7 +78,7 @@ class ConventionService
         return $event->TE_CODE === 'FOR' ? 'convention_formation' : 'convention_dps';
     }
 
-    /** The section's model of the convention (unified editor, #118): name and body_html. */
+    /** The section's model of the convention (unified editor): name and body_html. */
     public function template(string $key, int $sectionId = 0): ?stdClass
     {
         return app(DocumentModelService::class)->resolve($key, $sectionId);
@@ -168,7 +168,7 @@ class ConventionService
             'activite.convention' => (string) ($event->E_CONVENTION ?? ''),
             'activite.responsable' => $name($chief),
             'activite.responsable_tel' => (string) ($chief->P_PHONE ?? $event->E_TEL ?? ''),
-            'activite.contact' => trim(((string) ($event->E_CONTACT_LOCAL ?? '')).($event->E_CONTACT_TEL ? ' (tél. '.$event->E_CONTACT_TEL.')' : '')),
+            'activite.contact' => trim(((string) ($event->E_CONTACT_LOCAL ?? '')).($event->E_CONTACT_TEL ? ' '.__('messages.convention.phone', ['phone' => $event->E_CONTACT_TEL]) : '')),
             'activite.nb_intervenants' => (string) (int) $event->E_NB,
             'activite.nb_vpsp' => (string) ((int) ($event->E_NB_VPSP ?? 0) ?: $this->vehicles($code, true)),
             'activite.nb_autres_vehicules' => (string) ((int) ($event->E_NB_AUTRES_VEHICULES ?? 0) ?: $this->vehicles($code, false)),
@@ -214,7 +214,7 @@ class ConventionService
     }
 
     /**
-     * The convention as a server PDF (#118): the section's convention model (page, letterhead,
+     * The convention as a server PDF: the section's convention model (page, letterhead,
      * header, footer) around the activity's text; the signed copy carries the section's signature.
      *
      * @return array{bytes: string, filename: string}

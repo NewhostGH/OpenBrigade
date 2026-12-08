@@ -39,7 +39,7 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Bulletin de renseignement (#127, legacy pdf_bulletin.php): the operational
+ * Bulletin de renseignement (legacy pdf_bulletin.php): the operational
  * summary of a section and its sub-sections over a period, as titled tables
  * rendered by PdfService. Operational types are those that record victims
  * (type_evenement.TE_VICTIMES).

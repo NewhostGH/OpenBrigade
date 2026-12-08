@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * Letter to a new member (#127, legacy pdf_courrier_nouvel_adherent.php).
+ * Letter to a new member (legacy pdf_courrier_nouvel_adherent.php).
  */
 
 beforeEach(function () {
@@ -108,7 +108,7 @@ test('without direct debit the SEPA paragraph is left out, and the first payment
 });
 
 test('an edited template is used as saved', function () {
-    // The root section's model of the unified editor (#118).
+    // The root section's model of the unified editor.
     DB::table('ob_document_model')->insert([
         'type' => MemberLetterService::TEMPLATE, 'section_id' => 0, 'name' => 'Courrier', 'page' => '{}', 'items' => '[]', 'letterhead' => true,
         'body_html' => '<p>Bonjour ##membre.prenom##, cotisation ##cotisation.montant## €.</p>', 'created_at' => now(), 'updated_at' => now(),

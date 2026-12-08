@@ -46,7 +46,7 @@ class ConsumableController extends Controller
         private readonly ConsumableService $consumables,
     ) {}
 
-    // ── Add / edit / delete (#120, legacy upd_consommable.php) ──────────────
+    // ── Add / edit / delete (legacy upd_consommable.php) ──────────────
 
     public function create(Request $request): View
     {
@@ -133,7 +133,7 @@ class ConsumableController extends Controller
 
     /**
      * Section-scoped consumable query shared by the list and the exports: list
-     * search criteria and sort (D2.4c; « En alerte » is a criterion since D2.7).
+     * search criteria and sort (« En alerte » is a criterion).
      */
     private function buildFilteredQuery(Request $request, ConsumableList $list): Builder
     {
@@ -185,8 +185,8 @@ class ConsumableController extends Controller
 
         return match ($format) {
             'csv' => $service->toCsv($columns, $items, $filename),
-            'pdf' => $service->toPdf($columns, $items, $filename, 'Consommables'),
-            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => 'Consommables', 'freezeHeader' => true]),
+            'pdf' => $service->toPdf($columns, $items, $filename, __('messages.consumable.consommables')),
+            default => $service->toXlsx($columns, $items, $filename, ['sheetTitle' => __('messages.consumable.consommables'), 'freezeHeader' => true]),
         };
     }
 

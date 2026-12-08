@@ -17,8 +17,7 @@
  */
 
 /*
- * Personnel and other detail pages (UI migration plan phase 5, mockup
- * personnel-edit.html): anchor menu beside stacked cards, which becomes a
+ * Personnel and other detail pages: anchor menu beside stacked cards, which becomes a
  * sticky strip on narrow pages; summary figures; chip multiselect.
  */
 @layer pages {

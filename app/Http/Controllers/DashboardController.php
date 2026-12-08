@@ -62,7 +62,6 @@ class DashboardController extends Controller
             'expenses' => $dash->getExpenses($user, $limit),
             'training' => $this->cap($dash->getTraining($user), ['asTrainee', 'asTrainer'], $limit),
             'mc' => $this->cap($dash->getMcEvents($user), ['events'], $limit),
-            'sectionLinks' => $dash->getSectionLinks($user),
             'about' => $dash->getAbout($user),
             'napkin' => $user->hasPermission(27)
                 ? app(StatisticsDashboardService::class)->forSection((int) $user->P_SECTION, now()->year, $limit)

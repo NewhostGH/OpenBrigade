@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * #56 victims: interventions with engaged teams, reception centres, victim
+ * Victims: interventions with engaged teams, reception centres, victim
  * sheets (numbering, CNIL initials, transport sync), PSE assessment, growing
  * statistics.
  */

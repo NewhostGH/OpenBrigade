@@ -16,7 +16,7 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
-// Characterization workflows on the current UI (migration plan §1 gate, §6).
+// Characterization workflows on the current UI.
 // They pin today's behaviour so the redesign keeps it; selectors use field
 // names and visible French labels, which the new design keeps.
 import fs from 'node:fs';
@@ -108,7 +108,7 @@ test('W12 personnel list: search narrows the list, XLS and CSV export download',
     const rows = page.locator('table tbody tr:visible');
     const before = await rows.count();
     expect(before).toBeGreaterThan(1);
-    // D2.4d: the list search (criteria rows) replaced the ?q= box.
+    // The list search (criteria rows) replaced the ?q= box.
     await page.goto('/personnel?c[0][f]=name&c[0][o]=contains&c[0][v]=Girard');
     await expect(page.locator('table tbody tr', { hasText: 'Girard' }).first()).toBeVisible();
     expect(await rows.count()).toBeLessThan(before);
@@ -599,7 +599,7 @@ test('W16c photos: albums on the shelf, an album page with mounted photos, the l
 
 test('W11 member: the secretariat edits a member and the change shows on the profile', async ({ browser }) => {
     const { context, page } = await as(browser, personas.secretariat);
-    // D2.4d: the list search (criteria rows) replaced the ?q= box.
+    // The list search (criteria rows) replaced the ?q= box.
     await page.goto('/personnel?c[0][f]=name&c[0][o]=contains&c[0][v]=Girard');
     const row = page.locator('table tbody tr[data-href]', { hasText: /Girard/i }).filter({ hasText: 'Thomas' }).first();
     const profile = new URL((await row.getAttribute('data-href')) ?? '', page.url()).href;
@@ -866,7 +866,7 @@ test('W22 dues: a change is saved live (no save button), the payment method is c
     await page.reload();
     await expect(page.locator(`#row-${pid} .paid-check`)).not.toBeChecked();
 
-    // Direct debits (#127): the batch form sits with the mass actions (not submitted: demo data stays).
+    // Direct debits: the batch form sits with the mass actions (not submitted: demo data stays).
     if (phone) {
         await context.close();
 
@@ -887,21 +887,23 @@ test('W22b documents: membership receipt, dues invoice and welcome letter from t
     expect(pid).toMatch(/^\d+$/);
     await page.goto(`/personnel/${pid}?tab=dues`);
 
-    const receipt = page.locator('[data-attestation-pdf$="/attestations/membership"]');
+    // Server PDFs on the section letterhead.
+    const receipt = page.locator('a[href$="/attestations/membership"]');
     await expect(receipt).toHaveCount(1);
-    // The button may sit in a folded profile section: click it in the page.
-    const [download] = await Promise.all([page.waitForEvent('download'), receipt.evaluate((b) => (b as HTMLButtonElement).click())]);
-    expect(download.suggestedFilename()).toBe(`recu-adhesion-${pid}.pdf`);
+    const receiptPdf = await page.request.get((await receipt.getAttribute('href')) ?? '');
+    expect(receiptPdf.headers()['content-type']).toContain('application/pdf');
+    expect(receiptPdf.headers()['content-disposition']).toContain(`recu-adhesion-${pid}.pdf`);
+    expect((await receiptPdf.body()).subarray(0, 5).toString()).toBe('%PDF-');
 
-    const invoice = page.locator('[data-attestation-pdf$="/invoice"]').first();
+    const invoice = page.locator('a[href$="/invoice"]').first();
     if (await invoice.count()) {
-        const data = await (await page.request.get((await invoice.getAttribute('data-attestation-pdf')) ?? '')).json();
-        expect(data.pages[0].title).toBe('FACTURE DE COTISATION');
-        expect(data.pages[0].lines).toHaveLength(1);
+        const invoicePdf = await page.request.get((await invoice.getAttribute('href')) ?? '');
+        expect(invoicePdf.headers()['content-type']).toContain('application/pdf');
+        expect((await invoicePdf.body()).subarray(0, 5).toString()).toBe('%PDF-');
     }
 
     // The letter to a new member comes from its template (Modèles de documents).
-    // A server PDF on the section's model (unified editor, #118).
+    // A server PDF on the section's model (unified editor).
     const letterUrl = (await page.locator('a[href$="/welcome-letter"]').first().getAttribute('href')) ?? '';
     const letter = await page.request.get(letterUrl);
     expect(letter.headers()['content-type']).toContain('application/pdf');

@@ -16,7 +16,7 @@
     along with this program; if not, see <https://www.gnu.org/licenses/>.
 --}}
 {{--
-    ob-theme-slider: 3-position physical slider « Jour · Système · Nuit » (UI plan D1.1).
+    ob-theme-slider: 3-position physical slider « Jour · Système · Nuit ».
     Native radios (arrow keys move the knob); js/ob-sidebar.js applies the choice at once
     (public/js/ob-theme.js) and saves it through POST /preferences/ui (pref 17).
 

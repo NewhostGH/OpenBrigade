@@ -29,7 +29,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 /*
- * #124 news and instructions board: write rights per kind and section,
+ * News and instructions board: write rights per kind and section,
  * create / edit / delete, attachment, duration, e-mail notification.
  */
 

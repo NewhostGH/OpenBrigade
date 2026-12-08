@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /*
- * #121 native chat: one room in the legacy `chat` table, polling after an id,
+ * Native chat: one room in the legacy `chat` table, polling after an id,
  * unread counter, presence, trimming, permission 14 to delete.
  */
 

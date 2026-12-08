@@ -77,14 +77,14 @@ class TotpController extends Controller
         if ($code !== '') {
             $secret = decrypt($user->two_factor_secret ?? '');
             if (! $this->totp->verify($secret, $code)) {
-                return back()->withErrors(['code' => __('Code invalide. Veuillez réessayer.')]);
+                return back()->withErrors(['code' => __('auth_views.totp_invalid_retry')]);
             }
         } elseif ($recoveryCode !== '') {
             $codes = json_decode(decrypt($user->two_factor_recovery_codes ?? '[]'), true) ?? [];
             $matched = collect($codes)->first(fn ($c) => hash_equals(trim($c), trim($recoveryCode)));
 
             if ($matched === null) {
-                return back()->withErrors(['recovery_code' => __('Code de récupération invalide.')]);
+                return back()->withErrors(['recovery_code' => __('auth_views.totp_recovery_invalid')]);
             }
 
             // Burn the used recovery code.
@@ -93,7 +93,7 @@ class TotpController extends Controller
                 'two_factor_recovery_codes' => encrypt(json_encode($remaining)),
             ])->save();
         } else {
-            return back()->withErrors(['code' => __('Veuillez saisir un code.')]);
+            return back()->withErrors(['code' => __('auth_views.totp_code_missing')]);
         }
 
         $completedUser = $this->authService->completeTotpLogin();
@@ -105,7 +105,7 @@ class TotpController extends Controller
         $expiry = $completedUser->P_MDP_EXPIRY;
         if ($expiry !== null && $expiry !== '' && Carbon::parse($expiry)->startOfDay()->lte(now()->startOfDay())) {
             return redirect()->route('personnel.preferences', ['personnel' => auth()->id(), 'tab' => 'security', 'expired' => 1])
-                ->with('warning', __('Votre mot de passe a expiré. Veuillez en choisir un nouveau.'));
+                ->with('warning', __('auth_views.password_expired'));
         }
 
         $intended = EmbedMode::afterLogin((string) $request->session()->pull('url.intended', ''));
@@ -125,12 +125,12 @@ class TotpController extends Controller
 
         $code = (string) $request->input('code', '');
         if ($code === '') {
-            return back()->withErrors(['code' => __('Veuillez saisir le code affiché par votre application.')]);
+            return back()->withErrors(['code' => __('auth_views.totp_setup_code_missing')]);
         }
 
         $secret = decrypt($user->two_factor_secret ?? '');
         if (! $this->totp->verify($secret, $code)) {
-            return back()->withErrors(['code' => __('Code invalide. Vérifiez que l\'heure de votre appareil est correcte.')]);
+            return back()->withErrors(['code' => __('auth_views.totp_invalid_clock')]);
         }
 
         $user->forceFill([
@@ -138,7 +138,7 @@ class TotpController extends Controller
         ])->save();
 
         return redirect()->route('personnel.preferences', ['personnel' => auth()->id(), 'tab' => 'security', 'part' => '2fa'])
-            ->with('success', __('Authentification à deux facteurs activée.'));
+            ->with('success', __('auth_views.totp_enabled'));
     }
 
     /** Regenerate recovery codes. */
@@ -154,7 +154,7 @@ class TotpController extends Controller
         app(GenerateNewRecoveryCodes::class)($user);
 
         return redirect()->route('personnel.preferences', ['personnel' => auth()->id(), 'tab' => 'security', 'part' => '2fa'])
-            ->with('success', __('Codes de récupération régénérés. Conservez-les en lieu sûr.'));
+            ->with('success', __('auth_views.totp_codes_regenerated'));
     }
 
     /** Disable TOTP after verifying the current TOTP code. */
@@ -166,22 +166,22 @@ class TotpController extends Controller
         // Refuse if the user's policy mandates 2FA.
         $policy = app(PasswordPolicyService::class)->policyForUser($user);
         if (! empty($policy['require_2fa'])) {
-            return back()->withErrors(['code' => __('Votre groupe requiert l\'authentification à deux facteurs. Vous ne pouvez pas la désactiver.')]);
+            return back()->withErrors(['code' => __('auth_views.totp_required_cannot_disable')]);
         }
 
         $code = (string) $request->input('code', '');
         if ($code === '') {
-            return back()->withErrors(['code' => __('Saisissez votre code TOTP actuel pour désactiver.')]);
+            return back()->withErrors(['code' => __('auth_views.totp_disable_code_missing')]);
         }
 
         $secret = decrypt($user->two_factor_secret ?? '');
         if (! $this->totp->verify($secret, $code)) {
-            return back()->withErrors(['code' => __('Code invalide.')]);
+            return back()->withErrors(['code' => __('auth_views.totp_invalid')]);
         }
 
         app(DisableTwoFactorAuthentication::class)($user);
 
         return redirect()->route('personnel.preferences', ['personnel' => auth()->id(), 'tab' => 'security', 'part' => '2fa'])
-            ->with('success', __('Authentification à deux facteurs désactivée.'));
+            ->with('success', __('auth_views.totp_disabled'));
     }
 }

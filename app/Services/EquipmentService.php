@@ -40,7 +40,7 @@ use Illuminate\Support\Facades\DB;
 use stdClass;
 
 /**
- * Equipment add / edit / delete (#120, legacy ins_materiel.php,
+ * Equipment add / edit / delete (legacy ins_materiel.php,
  * upd_materiel.php, save_materiel.php, del_materiel.php).
  *
  * Rules kept from eBrigade: permission 70 in the item's section to edit,

@@ -50,7 +50,7 @@
                 <span class="badge text-bg-secondary ms-1">{{ count($saved) }}</span>
             </button>
         </div>
-        {{-- D2.8: folded once criteria are set; the summary line shows the list is filtered. --}}
+        {{-- Folded once criteria are set; the summary line shows the list is filtered. --}}
         <details class="ob-ls-body" data-ob-ls-body @if ($rows === []) open @endif>
             <summary class="ob-ls-summary">
                 @if ($summary !== [])

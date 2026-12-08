@@ -25,14 +25,14 @@ use Illuminate\Console\Command;
 
 /**
  * Take a backup immediately, regardless of the automatic schedule: the CLI
- * twin of Configuration ▸ Sauvegarde ▸ « Créer une sauvegarde ». The release
+ * twin of Maintenance ▸ Sauvegarde ▸ « Créer une sauvegarde ». The release
  * runbook runs it before every deploy (docs/admin/release-runbook.md).
  */
 class BackupRun extends Command
 {
     protected $signature = 'ob:backup:run';
 
-    protected $description = 'Create a backup now (database, plus files when BACKUP_INCLUDE_FILES)';
+    protected $description = 'Create a backup now (database and stored files)';
 
     public function handle(BackupService $backups): int
     {

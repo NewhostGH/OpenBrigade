@@ -28,9 +28,8 @@ use Illuminate\Support\Facades\DB;
  * TAB 6 ("Modules"): i.e. YESNO = 1 and HIDDEN = 0. Hidden organisation-type
  * switches (army/sslia/hospital/sdis/syndicate/assoc) are intentionally skipped.
  *
- * Each feature is marked `native` when a Laravel implementation exists, or
- * `wip` otherwise (e.g. Animaux), so the admin screen can surface a WIP marker
- * and the `feature:` gate only ever blocks things that actually exist natively.
+ * Every feature is `native`: each one has its OpenBrigade implementation (Animaux
+ * became a plugin and leaves the table in a later step).
  *
  * The `group` column places each feature in its functional domain so the admin
  * screen can group by domain rather than the legacy TAB 1 / TAB 6 split.
@@ -41,11 +40,11 @@ return new class extends Migration
     private const KEY_GROUPS = [
         'logistique' => ['vehicules', 'materiel', 'consommables'],
         'personnel' => ['competences', 'externes', 'staff_assignment', 'licences', 'grades', 'matricule'],
-        'planning' => ['disponibilites', 'remplacements', 'gardes', 'activités'],
+        'planning' => ['disponibilites', 'remplacements', 'gardes', 'activités', 'repos'],
         'operations' => ['main_courante', 'client', 'victime', 'renfort', 'animaux'],
         'finances' => ['cotisations', 'bank_accounts', 'bilan', 'notes'],
         'geographie' => ['geolocalize_enabled', 'carte'],
-        'systeme' => ['chat', 'multi_site'],
+        'systeme' => ['chat', 'multi_site', 'notification'],
     ];
 
     /** Optional Font Awesome glyph per feature key (sidebar / admin screen). */
@@ -61,7 +60,11 @@ return new class extends Migration
         'licences' => 'id-card', 'victime' => 'first-aid', 'renfort' => 'people-carry',
         'matricule' => 'hashtag', 'gardes' => 'shield-alt', 'grades' => 'star',
         'multi_site' => 'sitemap', 'staff_assignment' => 'users-cog',
+        'repos' => 'bed', 'notification' => 'bell',
     ];
+
+    /** eBrigade switches of features OpenBrigade does not have (WhatsApp groups). */
+    private const NOT_PORTED = ['whatsapp'];
 
     public function up(): void
     {
@@ -82,7 +85,7 @@ return new class extends Migration
 
         foreach ($rows as $row) {
             $key = trim((string) $row->NAME);
-            if ($key === '') {
+            if ($key === '' || in_array($key, self::NOT_PORTED, true)) {
                 continue;
             }
 
@@ -94,7 +97,7 @@ return new class extends Migration
                     'name' => $name,
                     'description' => $row->DESCRIPTION ?: null,
                     'group' => $keyToGroup[$key] ?? null,
-                    'status' => 'wip',
+                    'status' => 'native',
                     'icon' => self::ICONS[$key] ?? null,
                     'enabled' => ((string) $row->VALUE === '1'),
                     'ordering' => (int) $row->ORDERING,

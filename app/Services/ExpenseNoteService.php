@@ -171,8 +171,8 @@ class ExpenseNoteService
     }
 
     /**
-     * The note as a PDF for ob-pdf-expense.js (legacy pdf_document.php note):
-     * section letterhead, beneficiary, lines, total and the four steps.
+     * What the note's PDF shows (resources/views/pdf/expense.blade.php):
+     * beneficiary, lines, total and the four steps.
      *
      * @return array<string, mixed>
      */
@@ -214,7 +214,6 @@ class ExpenseNoteService
         ], $this->lines((int) $note->NF_ID));
 
         return [
-            'letterhead' => app(PersonnelExportService::class)->letterheadConfig($section),
             'title' => __('expense.note'),
             'number' => $this->number($note),
             'status' => (int) $note->NF_DON === 1 && $note->FS_CODE === 'REMB' ? __('expense.export.donated') : __('expense.status.'.$note->FS_CODE),
@@ -239,13 +238,28 @@ class ExpenseNoteService
                     : null,
                 [__('expense.pdf.reimbursed'), $note->FS_CODE === 'REMB' ? $step($note->NF_REMBOURSE_DATE, $note->NF_REMBOURSE_BY) : ''],
             ])),
-            'filename' => 'note-de-frais-'.str_replace(' / ', '-', $this->number($note)).'.pdf',
+            'filename' => 'note-de-frais-'.str_replace(' / ', '-', $this->number($note)),
             'labels' => [
                 'date' => __('expense.col_line_date'), 'place' => __('expense.col_line_place'), 'type' => __('expense.col_line_type'),
                 'description' => __('expense.col_line_description'), 'qty' => __('expense.col_line_qty'), 'amount' => __('expense.col_amount'),
                 'total' => __('expense.total'), 'signature' => __('expense.pdf.signature'),
-                'generating' => __('expense.pdf.generating'),
             ],
+        ];
+    }
+
+    /**
+     * The note as a PDF on its section's letterhead (legacy pdf_document.php note).
+     *
+     * @return array{bytes: string, filename: string}
+     */
+    public function pdf(stdClass $note): array
+    {
+        $data = $this->pdfData($note);
+        $html = view('pdf.expense', $data)->render();
+
+        return [
+            'bytes' => app(DocumentModelService::class)->onLetterhead((int) $note->S_ID, $html, $data['title'].' '.$data['number']),
+            'filename' => $data['filename'],
         ];
     }
 
@@ -408,7 +422,7 @@ class ExpenseNoteService
         return $values['FS_CODE'];
     }
 
-    /** Administration ▸ Configuration: does a note need a second validation (legacy behaviour)? */
+    /** Administration ▸ Options: does a note need a second validation (legacy behaviour)? */
     public function doubleValidation(): bool
     {
         return app(GeneralSettingService::class)->int('notes_double_validation') === 1;
@@ -460,6 +474,11 @@ class ExpenseNoteService
 
     public function number(object $note): string
     {
+        // Notes carried over from eBrigade may have no number: their record id stands in.
+        if (empty($note->NF_CODE1)) {
+            return (string) $note->NF_ID;
+        }
+
         return sprintf('%04d / %02d / %03d', (int) $note->NF_CODE1, (int) $note->NF_CODE2, (int) $note->NF_CODE3);
     }
 

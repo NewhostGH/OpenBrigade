@@ -15,7 +15,7 @@
     You should have received a copy of the GNU General Public License
     along with this program; if not, see <https://www.gnu.org/licenses/>.
 --}}
-{{-- Locate a member on request (#122): the consent page of the message link (the token is the key). --}}
+{{-- Locate a member on request: the consent page of the message link (the token is the key). --}}
 <!DOCTYPE html>
 <html lang="fr" data-theme="transition" data-theme-pref="auto">
 <head>

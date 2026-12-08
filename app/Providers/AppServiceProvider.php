@@ -65,7 +65,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(AppIdentityService::class);
 
         // Provider-agnostic SMS layer: driver resolved at send time from the
-        // administrable settings (memoised per request) with env fallback.
+        // administrable settings (memoised per request).
         $this->app->singleton(SmsManager::class);
         $this->app->singleton(SmsSettingService::class);
         $this->app->singleton(MailSettingService::class);
@@ -139,6 +139,7 @@ class AppServiceProvider extends ServiceProvider
         // Apply the administrable timezone (configuration row `timezone`),
         // falling back to the config/env default.
         $this->configureTimezone();
+        $this->configureSessionLifetime();
 
         // Application name (38) and public site URL (7): instantiated from
         // APP_NAME / APP_URL, overridden by the stored rows (Organisation tab).
@@ -168,7 +169,7 @@ class AppServiceProvider extends ServiceProvider
         Paginator::useBootstrapFive();
 
         // Reconcile the logging pipeline with the administrable observability
-        // settings (Journal d'activité ▸ Paramètres) before anything logs.
+        // settings (Monitoring ▸ Paramètres) before anything logs.
         $this->configureObservability();
 
         // Force URL root so redirects include the correct host:port when running
@@ -204,7 +205,7 @@ class AppServiceProvider extends ServiceProvider
         // Named 'api' rate limiter for the /api/v1 webservices (docs/admin/api.md):
         // 60 calls per minute per client IP, enough for a nightly sync script.
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
-        // Nominatim usage policy: one request per second (#60).
+        // Nominatim usage policy: one request per second.
         RateLimiter::for('geocoding', fn () => Limit::perSecond(1));
 
         // @feature('multi_site') … @endfeature: hide UI tied to a disabled
@@ -244,7 +245,7 @@ class AppServiceProvider extends ServiceProvider
             $view->with($ctx);
         });
 
-        // Theme and sidebar rail on <html> before first paint (UI migration plan §4).
+        // Theme and sidebar rail on <html> before first paint.
         View::composer(['layout.app', 'layout.popup', 'auth.*', 'errors.standalone', 'setup.wizard'], function ($view): void {
             $user = auth()->user();
             if ($user === null) {
@@ -259,7 +260,7 @@ class AppServiceProvider extends ServiceProvider
             }
         });
 
-        // Icon of the page, for its window (UI plan §4): the highlighted menu entry's.
+        // Icon of the page, for its window: the highlighted menu entry's.
         View::composer('layout.app', function ($view): void {
             try {
                 $view->with('pageIcon', app(NavigationService::class)->activeItem(auth()->user())['icon'] ?? 'file-alt');
@@ -286,7 +287,7 @@ class AppServiceProvider extends ServiceProvider
 
     /**
      * Overlay the stored application name / site URL onto config('app.*').
-     * Empty rows keep the .env defaults; a malformed URL is ignored so a typo
+     * Empty rows keep APP_NAME / APP_URL; a malformed URL is ignored so a typo
      * can never take every absolute link down. Guarded: no DB, no override.
      */
     private function configureAppIdentity(): void
@@ -295,10 +296,9 @@ class AppServiceProvider extends ServiceProvider
             $general = app(GeneralSettingService::class);
 
             // Installed version (row 1) is the SSOT, stamped by the release
-            // migrations; APP_VERSION is only the DB-less fallback.
+            // migrations; the VERSION file is only the DB-less fallback.
             if (($version = $general->appVersion()) !== '') {
                 Config::set('brigade.version', $version);
-                Config::set('app.version', $version);
             }
 
             if (($name = $general->appName()) !== '') {
@@ -310,12 +310,12 @@ class AppServiceProvider extends ServiceProvider
                 Config::set('app.url', rtrim($url, '/'));
             }
         } catch (\Throwable) {
-            // Keep the .env values.
+            // Keep APP_NAME / APP_URL.
         }
     }
 
     /**
-     * Apply the administrable timezone (Administration ▸ Configuration,
+     * Apply the administrable timezone (Administration ▸ Options,
      * row `timezone`) to the runtime. Invalid or unreadable values leave the
      * shipped config('app.timezone') default in place: a bad setting must
      * never break boot.
@@ -335,6 +335,22 @@ class AppServiceProvider extends ServiceProvider
 
         Config::set('app.timezone', $timezone);
         date_default_timezone_set($timezone);
+    }
+
+    /**
+     * Apply the session timeout of Administration ▸ Sécurité (row `session_expiration`) before
+     * the session starts. Out-of-range or unreadable values keep SESSION_LIFETIME.
+     */
+    private function configureSessionLifetime(): void
+    {
+        try {
+            $minutes = app(GeneralSettingService::class)->sessionMinutes();
+            if ($minutes >= 5 && $minutes <= 1440) {
+                Config::set('session.lifetime', $minutes);
+            }
+        } catch (\Throwable) {
+            // Keep the config default.
+        }
     }
 
     /**
@@ -376,9 +392,8 @@ class AppServiceProvider extends ServiceProvider
      * Resolve the effective Sentry/GlitchTip DSN from the admin settings.
      *
      * Error tracking is opt-in: report only when the `obs_error_tracking` toggle
-     * is on AND a DSN is set. The DSN is an admin setting (`obs_sentry_dsn`), with
-     * the `SENTRY_LARAVEL_DSN` env (config/sentry.php) as a fallback for existing
-     * deployments. When disabled, the DSN is cleared so Sentry stays silent.
+     * is on AND a DSN is set. The DSN is an admin setting (`obs_sentry_dsn`).
+     * When disabled, the DSN stays empty so Sentry stays silent.
      *
      * Must run in register(): see the call site for why.
      */
@@ -387,7 +402,7 @@ class AppServiceProvider extends ServiceProvider
         try {
             $obs = $this->app->make(LoggingSettingService::class);
 
-            $dsn = $obs->string('obs_sentry_dsn') ?: (string) config('sentry.dsn');
+            $dsn = $obs->string('obs_sentry_dsn');
 
             Config::set('sentry.dsn', $obs->bool('obs_error_tracking') && $dsn !== '' ? $dsn : null);
 

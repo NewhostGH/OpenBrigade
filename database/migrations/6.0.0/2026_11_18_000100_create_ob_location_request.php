@@ -23,7 +23,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Locate a member on request through OwnTracks (#122): one row per request, from the manager's
+ * Locate a member on request through OwnTracks: one row per request, from the manager's
  * ask to the member's consent, withdrawal and the stop order sent back to the app.
  */
 return new class extends Migration

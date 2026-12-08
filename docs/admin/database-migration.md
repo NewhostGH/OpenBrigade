@@ -24,6 +24,10 @@ Rules:
   (`php artisan migrate:fresh --seed`): a database that already ran the release migration does
   not see new steps.
 - Once the release is tagged, its folder is frozen. Changes go into the next release's folder.
+- A pre-release (`6.0.0-rc.1`) stamps its own version and leaves the folder open: the final
+  release may still change its steps and stamps the final version (`ob:version:set` moves the
+  stamp). A site that ran a
+  pre-release is a test site, rebuilt (or imported again) for the next one, never upgraded.
 - Steps never assume an empty database: they must also run on imported eBrigade data
   (`config('database.legacy_import')` is `true` during an import, for steps that only make sense
   on a new install, such as seeded catalogues).
@@ -45,7 +49,7 @@ they are. Then the release migration:
 | Groups and rights               | The admin group becomes Admin, the public and external groups become Guest. Rights are rebuilt in `ob_*` tables. |
 | Assignments, features, logs     | Copied to `ob_personnel_*`, `ob_feature` and `ob_log_entry`.                                                   |
 | Letterheads, badges, diplomas   | Section letterheads, badge backgrounds and diploma layouts become document models (`ob_document_model`).       |
-| Settings                        | New settings are added. The site name and URL take `APP_NAME` / `APP_URL`.                                    |
+| Settings                        | New settings are added. The site name and URL take `APP_NAME` / `APP_URL`. The action-log retention (`days_log`) becomes `obs_db_retention_days`; a switched-off action log (`log_actions`) keeps only warnings of the `activity` canal. |
 | `section_flat`                  | Removed (OpenBrigade walks the section tree).                                                                  |
 | Grades                          | An imported site keeps its own grades. New installs get the grade ladders.                                      |
 
@@ -111,7 +115,7 @@ Docker runs `migrate` when the `app` container starts (`AUTO_RUN_MIGRATIONS=1`).
 | `user-data/diplomes/<code>.jpg`, `diplome.jpg`   | diploma model backgrounds                               |
 | `images/user-specific/trombi/`                   | `private/profile_pictures/`                             |
 | `images/user-specific/` letterhead, badge, signature | section document models, `private/sections/<id>/images/` |
-| `images/user-specific/` grade icons              | `public/grades/` (the grade's icon path is rewritten)   |
+| `images/user-specific/` grade icons              | `public/grades/` (icon path rewritten)                  |
 | other files in `images/user-specific/`           | Documents library of the organisation, folder « Import eBrigade » |
 
 Files a row names but the disk does not have are listed as « missing on disk ».

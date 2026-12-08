@@ -16,6 +16,8 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
+import { t } from './ob-lang.js';
+
 // Dashboard widget layout: edit mode with drag-and-drop, hide/show, persistence
 
 (function () {
@@ -86,7 +88,7 @@
             const btn = document.createElement('button');
             btn.className = 'ob-widget-hide-btn';
             btn.type      = 'button';
-            btn.title     = 'Masquer ce widget';
+            btn.title     = t('dashboard.hide_widget');
             btn.innerHTML = '<i class="fas fa-eye-slash"></i>';
             btn.addEventListener('click', () => hideWidget(wrapper));
             header.append(btn);
@@ -131,7 +133,7 @@
             const empty = document.createElement('span');
             empty.id        = 'ob-tray-empty';
             empty.className = 'ob-hidden-tray-empty';
-            empty.textContent = 'Tous les widgets sont visibles.';
+            empty.textContent = t('dashboard.all_visible');
             trayItems.appendChild(empty);
         }
         saveLayout();
@@ -142,7 +144,7 @@
         pill.className      = 'ob-hidden-widget-pill';
         pill.dataset.widget = key;
         pill.innerHTML = `<span class="ob-hidden-widget-name">${label}</span>
-            <button class="ob-add-back-btn" type="button" title="Afficher"><i class="fas fa-eye"></i></button>`;
+            <button class="ob-add-back-btn" type="button" title="${t('show')}"><i class="fas fa-eye"></i></button>`;
         pill.querySelector('.ob-add-back-btn').addEventListener('click', () => addBackWidget(key, pill));
         return pill;
     }

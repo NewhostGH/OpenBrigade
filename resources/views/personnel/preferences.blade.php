@@ -29,7 +29,7 @@
 
 <div class="mx-3 mt-3">
 
-    {{-- One URL per tab (UI plan D1.3); Sécurité only on one's own preferences. --}}
+    {{-- One URL per tab; Sécurité only on one's own preferences. --}}
     <ul class="nav nav-tabs mb-3">
         @foreach (array_filter(['appearance' => 'palette', 'notifications' => 'bell', 'security' => $isSelf ? 'shield-alt' : null, 'location' => $isSelf && app(\App\Services\FeatureService::class)->isEnabled('geolocalize_enabled') ? 'map-marker-alt' : null]) as $key => $icon)
             <li class="nav-item">

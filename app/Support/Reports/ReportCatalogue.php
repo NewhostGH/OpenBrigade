@@ -38,7 +38,7 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Subjects of the report builder (#38, replaces the fixed reports of eBrigade's
+ * Subjects of the report builder (replaces the fixed reports of eBrigade's
  * export-sql.php). Each subject has a base query, whitelisted columns (SQL
  * expressions written here, never by the user), filters, the column(s) that
  * scope it to sections and the date column of the period filter.
@@ -207,7 +207,7 @@ final class ReportCatalogue
                 ],
             ],
 
-            // ── Statistiques des activités (#123) ─────────────────────────────
+            // ── Statistiques des activités ─────────────────────────────
             'statistiques' => [
                 'base' => fn () => DB::table('bilan_evenement as be')->join('evenement as e', 'e.E_CODE', '=', 'be.E_CODE')
                     ->join('type_bilan as tb', fn ($j) => $j->on('tb.TE_CODE', '=', 'e.TE_CODE')->on('tb.TB_NUM', '=', 'be.TB_NUM'))
@@ -233,7 +233,7 @@ final class ReportCatalogue
                 ],
             ],
 
-            // ── Consommables utilisés (#123) ──────────────────────────────────
+            // ── Consommables utilisés ──────────────────────────────────
             'consommations' => [
                 'base' => fn () => DB::table('evenement_consommable as ec')->join('evenement as e', 'e.E_CODE', '=', 'ec.E_CODE')
                     ->join('type_consommable as tc', 'tc.TC_ID', '=', 'ec.TC_ID')->leftJoin('categorie_consommable as cc', 'cc.CC_CODE', '=', 'tc.CC_CODE')

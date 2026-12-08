@@ -82,18 +82,18 @@ class PersonnelExportService
         ];
 
         if ($personnel->P_BIRTHDATE || $personnel->P_BIRTHPLACE) {
-            $born = $personnel->P_SEXE === 'F' ? 'Née' : 'Né';
+            $born = $personnel->P_SEXE === 'F' ? __('messages.personnel_export.nee') : __('messages.personnel_export.ne');
             if ($personnel->P_BIRTHDATE) {
                 $born .= ' le '.$personnel->P_BIRTHDATE->format('d-m-Y');
             }
             if ($personnel->P_BIRTHPLACE) {
-                $born .= ' à '.$personnel->P_BIRTHPLACE;
+                $born .= ' '.__('messages.personnel_export.born_in', ['place' => $personnel->P_BIRTHPLACE]);
             }
             $lines[] = $born;
         }
 
         if ($personnel->country?->NAME) {
-            $lines[] = 'Nationalité : '.$personnel->country->NAME;
+            $lines[] = __('messages.personnel_export.nationality', ['country' => $personnel->country->NAME]);
         }
         if ($personnel->section?->S_CODE) {
             $lines[] = 'Section : '.$personnel->section->S_CODE;
@@ -106,13 +106,13 @@ class PersonnelExportService
             $lines[] = 'Email : '.$personnel->P_EMAIL;
         }
         if ($personnel->P_PHONE) {
-            $lines[] = 'Téléphone : '.$personnel->P_PHONE;
+            $lines[] = __('messages.personnel_export.phone', ['phone' => $personnel->P_PHONE]);
         }
 
         return implode("\n", array_filter($lines, fn ($line) => trim($line) !== ''));
     }
 
-    // ── Livret data (client-side PDF) ─────────────────────────────────────────
+    // ── Livret ────────────────────────────────────────────────────────────────
 
     public function logbookData(Personnel $personnel): array
     {
@@ -136,7 +136,7 @@ class PersonnelExportService
             ->join('poste as p', 'q.PS_ID', '=', 'p.PS_ID')
             ->join('equipe as e', 'p.EQ_ID', '=', 'e.EQ_ID')
             ->where('q.P_ID', $pid)
-            ->where('e.EQ_NOM', 'Médailles et Récompenses')
+            ->where('e.EQ_NOM', __('messages.personnel_export.medailles_recompenses'))
             ->where(function ($qb) {
                 $qb->whereNull('q.Q_EXPIRATION')->orWhere('q.Q_EXPIRATION', '>=', now());
             })
@@ -161,7 +161,7 @@ class PersonnelExportService
             ->join('poste as p', 'q.PS_ID', '=', 'p.PS_ID')
             ->join('equipe as e', 'p.EQ_ID', '=', 'e.EQ_ID')
             ->where('q.P_ID', $pid)
-            ->where('e.EQ_NOM', '<>', 'Médailles et Récompenses')
+            ->where('e.EQ_NOM', '<>', __('messages.personnel_export.medailles_recompenses'))
             ->where(function ($qb) {
                 $qb->whereNull('q.Q_EXPIRATION')->orWhere('q.Q_EXPIRATION', '>=', now());
             })
@@ -215,8 +215,7 @@ class PersonnelExportService
             'section' => $section?->S_DESCRIPTION,
             'antenne' => $section?->S_DESCRIPTION,
             'departement' => $departement,
-            'letterhead' => $this->letterheadConfig($section),
-            'photo_url' => $this->resolvePhotoUrl($personnel),
+            'photo' => $this->photoPath($personnel),
             'medals' => $medals,
             'indiv_medals' => $indivMedals,
             'diplomes' => $diplomes,
@@ -231,10 +230,10 @@ class PersonnelExportService
         ];
     }
 
-    // ── Carte data (client-side PDF) ──────────────────────────────────────────
+    // ── Member card ───────────────────────────────────────────────────────────
 
     /**
-     * A member card for DocumentModelService::renderCards() (#118): the badge model of the member's
+     * A member card for DocumentModelService::renderCards(): the badge model of the member's
      * section, the tags, the photo file and the QR code (the member's profile address).
      *
      * @return array{model: \stdClass, tags: array<string, string>, photo: ?string, qr: string}
@@ -262,36 +261,25 @@ class PersonnelExportService
 
     // ── Private helpers ───────────────────────────────────────────────────────
 
-    /**
-     * Letterhead ("Papier à entête") config for client-side pdf-lib rendering.
-     * Falls back to the generic public/pdf/pdf_page.pdf when the section has
-     * no custom letterhead. Margins follow the legacy eBrigade defaults.
-     * Public: also used by the bilan annuel PDFs (StatisticsController).
-     */
-    public function letterheadConfig(?Section $section): array
+    /** The member's photo file, when there is a readable one. */
+    private function photoPath(Personnel $personnel): ?string
     {
-        // The section's « Papier à en-tête » model (unified editor, #118), drawn as a one-page PDF
-        // the browser generators put under their text; else the generic page.
-        $sid = (int) ($section->S_ID ?? 0);
-        $model = app(DocumentModelService::class)->resolve(DocumentTypes::LETTERHEAD, $sid);
-        $m = $model->page['margins'];
+        $photo = trim((string) $personnel->P_PHOTO);
+        $path = $photo !== '' ? storage_path('app/private/profile_pictures/'.basename($photo)) : null;
 
-        return [
-            'pdf_url' => $model->id ? route('organization.sections.letterhead', $sid) : asset('pdf/pdf_page.pdf'),
-            'marge_top' => 15.0,
-            'marge_left' => (float) $m['left'],
-            'texte_top' => (float) $m['top'],
-            'texte_bottom' => (float) $m['bottom'],
-        ];
+        return $path !== null && is_file($path) ? $path : null;
     }
 
-    private function resolvePhotoUrl(Personnel $personnel): ?string
+    /** The volunteer passport (legacy livret) as PDF bytes on the section's letterhead. */
+    public function logbook(Personnel $personnel): string
     {
-        if (! $personnel->P_PHOTO) {
-            return null;
-        }
+        $data = $this->logbookData($personnel);
 
-        return route('personnel.photo', $personnel->P_ID);
+        return app(DocumentModelService::class)->onLetterhead(
+            (int) $personnel->P_SECTION,
+            view('pdf.logbook', $data)->render(),
+            __('personnel.passport.title').' '.$data['nom'].' '.$data['prenom'],
+        );
     }
 
     private function getActivities(int $pid, string $cevCode, string $from, string $to)

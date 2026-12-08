@@ -40,7 +40,7 @@ use RuntimeException;
 use ZipArchive;
 
 /**
- * Postal codes for the postcode → city autocomplete (#60, replaces eBrigade's
+ * Postal codes for the postcode → city autocomplete (replaces eBrigade's
  * zipcode.php / buildzipcode.php, France only). Imported on request, per
  * country, from GeoNames (download.geonames.org/export/zip, CC-BY 4.0).
  */

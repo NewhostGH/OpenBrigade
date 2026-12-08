@@ -16,7 +16,7 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
-// A small OpenStreetMap map of one place (#60, replaces eBrigade's map.php):
+// A small OpenStreetMap map of one place (replaces eBrigade's map.php):
 // <div data-mini-map data-lat="…" data-lng="…">.
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
@@ -31,6 +31,6 @@ L.Icon.Default.mergeOptions({ iconRetinaUrl: markerIcon2x, iconUrl: markerIcon, 
 document.querySelectorAll('[data-mini-map]').forEach((el) => {
     const point = [Number(el.dataset.lat), Number(el.dataset.lng)];
     const map = L.map(el, { scrollWheelZoom: false }).setView(point, 15);
-    leafletBase(L, map); // map sources of Configuration ▸ Localisation
+    leafletBase(L, map); // map sources of Options ▸ Localisation
     L.marker(point).addTo(map);
 });

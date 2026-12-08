@@ -40,7 +40,7 @@ use Illuminate\Support\Facades\DB;
 use stdClass;
 
 /**
- * Consumable stocks add / edit / delete (#120, legacy upd_consommable.php,
+ * Consumable stocks add / edit / delete (legacy upd_consommable.php,
  * save_consommable.php, del_consommable.php): permission 71 in the stock's
  * section. A best-before date only for types that expire; a stock can sit in
  * an equipment lot. Deleting keeps the activity history (evenement_consommable).

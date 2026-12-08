@@ -32,7 +32,7 @@ use Tests\TestCase;
 |
 */
 
-// Every printed document reads its model (#118, DocumentModelService): the table exists in every
+// Every printed document reads its model (DocumentModelService): the table exists in every
 // feature test, as it does in the app, so tests that build their own schema need not create it.
 uses(TestCase::class)->beforeEach(function (): void {
     if (! Schema::hasTable('ob_document_model')) {

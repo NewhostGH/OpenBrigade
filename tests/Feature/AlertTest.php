@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 /*
- * Communication ▸ Alerte (#26, legacy alerte_create.php): a section and its
+ * Communication ▸ Alerte (legacy alerte_create.php): a section and its
  * subsections, narrowed by a valid competence and/or an availability date.
  */
 

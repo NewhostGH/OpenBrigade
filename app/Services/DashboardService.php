@@ -22,8 +22,8 @@ namespace App\Services;
 
 use App\Models\Personnel;
 use App\Models\User;
-use App\Support\Typography;
 use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -31,27 +31,26 @@ class DashboardService
 {
     // ── Widget layout defaults ──────────────────────────────────────────────
 
-    public const WIDGET_LABELS = [
-        'welcome' => 'Mon profil',
-        'duty' => 'Astreinte',
-        'birthdays' => 'Anniversaires',
-        'horaires' => 'Horaires à valider',
-        'unpaid' => 'Activités non facturées',
-        'stats-missing' => 'Bilans manquants',
-        'my-activities' => 'Mes activités',
-        'agenda' => 'Agenda',
-        'cp' => 'Congés à valider',
-        'vehicles' => 'Véhicules',
-        'consumables' => 'Consommables',
-        'remplacements' => 'Remplacements',
-        'replacement-requests' => 'Demandes de remplacement',
-        'infos' => 'Consignes & Actualités',
-        'mc' => 'Main courante',
-        'expenses' => 'Notes de frais',
-        'events' => 'Activités de la section',
-        'training' => 'Formation',
-        'napkin' => 'La brigade en nombres',
-        'about' => 'À propos',
+    /** Every widget, by key; its name is dashboard.widgets.<key> in lang/fr/dashboard.php. */
+    public const WIDGETS = ['welcome', 'duty', 'birthdays', 'horaires', 'unpaid', 'stats-missing', 'my-activities', 'agenda', 'cp', 'vehicles', 'consumables', 'remplacements', 'replacement-requests', 'infos', 'mc', 'expenses', 'events', 'training', 'napkin', 'about'];
+
+    /** The feature a widget belongs to: the widget never shows while the feature is off. */
+    public const WIDGET_FEATURES = [
+        'duty' => 'gardes',
+        'horaires' => 'horaires',
+        'unpaid' => 'client',
+        'stats-missing' => 'activités',
+        'my-activities' => 'activités',
+        'agenda' => 'activités',
+        'cp' => 'disponibilites',
+        'vehicles' => 'vehicules',
+        'consumables' => 'consommables',
+        'remplacements' => 'remplacements',
+        'replacement-requests' => 'remplacements',
+        'mc' => 'main_courante',
+        'expenses' => 'notes',
+        'events' => 'activités',
+        'training' => 'competences',
     ];
 
     public const WIDGET_DEFAULTS = [
@@ -90,9 +89,13 @@ class DashboardService
             ->get(['widget_key', 'col', 'position', 'visible'])
             ->keyBy('widget_key');
 
+        $features = app(FeatureService::class);
         $result = [];
         foreach (self::WIDGET_DEFAULTS as $default) {
             $key = $default['key'];
+            if (isset(self::WIDGET_FEATURES[$key]) && ! $features->isEnabled(self::WIDGET_FEATURES[$key])) {
+                continue;
+            }
             if ($saved->has($key)) {
                 $s = $saved[$key];
                 $result[] = [
@@ -100,10 +103,10 @@ class DashboardService
                     'col' => (int) $s->col,
                     'position' => (int) $s->position,
                     'visible' => (bool) $s->visible,
-                    'label' => self::WIDGET_LABELS[$key],
+                    'label' => __('dashboard.widgets.'.$key),
                 ];
             } else {
-                $result[] = array_merge($default, ['label' => self::WIDGET_LABELS[$key]]);
+                $result[] = array_merge($default, ['label' => __('dashboard.widgets.'.$key)]);
             }
         }
 
@@ -321,18 +324,18 @@ class DashboardService
         if ($user->P_STATUT !== 'EXT') {
             $checks = [
                 'P_PHOTO' => 'Photo',
-                'P_PRENOM2' => 'Deuxième prénom',
-                'P_PHONE' => 'Téléphone',
+                'P_PRENOM2' => __('messages.dashboard.deuxieme_prenom'),
+                'P_PHONE' => __('messages.dashboard.telephone'),
                 'P_EMAIL' => 'Adresse mail',
                 'P_ADDRESS' => 'Adresse',
                 'P_CITY' => 'Ville',
                 'P_ZIP_CODE' => 'Code postal',
-                'P_BIRTHDATE' => 'Date de naissance',
-                'P_BIRTHPLACE' => 'Lieu de naissance',
-                'P_BIRTH_DEP' => 'Département de naissance',
-                'P_RELATION_NOM' => 'Nom - contact urgence',
-                'P_RELATION_PRENOM' => 'Prénom - contact urgence',
-                'P_RELATION_PHONE' => 'Téléphone - contact urgence',
+                'P_BIRTHDATE' => __('messages.dashboard.date_naissance'),
+                'P_BIRTHPLACE' => __('messages.dashboard.lieu_naissance'),
+                'P_BIRTH_DEP' => __('messages.dashboard.departement_naissance'),
+                'P_RELATION_NOM' => __('messages.dashboard.nom_contact_urgence'),
+                'P_RELATION_PRENOM' => __('messages.dashboard.prenom_contact_urgence'),
+                'P_RELATION_PHONE' => __('messages.dashboard.telephone_contact_urgence'),
             ];
             foreach ($checks as $field => $label) {
                 $val = $user->$field ?? '';
@@ -492,7 +495,7 @@ class DashboardService
             $label = match ($offset) {
                 0 => "Aujourd'hui",
                 1 => 'Demain',
-                2 => 'Après-demain',
+                2 => __('messages.dashboard.apres_demain'),
             };
             $color = match ($offset) {
                 0 => 'blue', 1 => 'orange', default => 'violet'
@@ -506,8 +509,7 @@ class DashboardService
 
     private function frMonth(int $m): string
     {
-        return ['', 'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
-            'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][$m];
+        return CarbonImmutable::create(2000, $m, 1)->translatedFormat('F');
     }
 
     // ── Vehicle alerts ──────────────────────────────────────────────────────
@@ -526,13 +528,13 @@ class DashboardService
         $base = DB::table('vehicule as v')->join('vehicule_position as vp', 'vp.VP_ID', '=', 'v.VP_ID')
             ->whereIn('v.S_ID', $family)->where('vp.VP_OPERATIONNEL', '>=', 0);
 
-        // TODO: Migrate code: vehicle.index has no filter/sort params yet; link to index for now
+        // Every alert opens the vehicle list.
         $vehiculeUrl = route('vehicle.index');
 
         // Unavailable
         $nb = (clone $base)->where('vp.VP_OPERATIONNEL', '<', 2)->count();
         if ($nb) {
-            $items[] = ['label' => 'Véhicules indisponibles', 'sub' => '', 'count' => $nb, 'level' => 'danger', 'url' => $vehiculeUrl];
+            $items[] = ['label' => __('messages.dashboard.vehicules_indisponibles'), 'sub' => '', 'count' => $nb, 'level' => 'danger', 'url' => $vehiculeUrl];
         }
 
         // Borrowed: the key is off the key board (VehicleKeyService), until it is hung back.
@@ -547,43 +549,43 @@ class DashboardService
         // Expired insurance
         $nb = (clone $base)->whereRaw('v.V_ASS_DATE < NOW()')->count();
         if ($nb) {
-            $items[] = ['label' => 'Assurances', 'sub' => 'Périmées', 'count' => $nb, 'level' => 'danger', 'url' => $vehiculeUrl];
+            $items[] = ['label' => __('messages.dashboard.insurance'), 'sub' => __('messages.dashboard.perimees'), 'count' => $nb, 'level' => 'danger', 'url' => $vehiculeUrl];
         }
 
         // Expiring insurance ≤30 days
         $nb = (clone $base)->whereRaw("DATEDIFF(v.V_ASS_DATE,'$today') BETWEEN 1 AND 30")->count();
         if ($nb) {
-            $items[] = ['label' => 'Assurances', 'sub' => 'Bientôt périmées', 'count' => $nb, 'level' => 'warning', 'url' => $vehiculeUrl];
+            $items[] = ['label' => __('messages.dashboard.insurance'), 'sub' => __('messages.dashboard.bientot_perimees'), 'count' => $nb, 'level' => 'warning', 'url' => $vehiculeUrl];
         }
 
         // Expired CT
         $nb = (clone $base)->whereRaw("DATEDIFF(v.V_CT_DATE,'$today') <= 0")->count();
         if ($nb) {
-            $items[] = ['label' => 'Contrôles techniques', 'sub' => 'Périmés', 'count' => $nb, 'level' => 'danger', 'url' => $vehiculeUrl];
+            $items[] = ['label' => __('messages.dashboard.controles_techniques'), 'sub' => __('messages.dashboard.perimes'), 'count' => $nb, 'level' => 'danger', 'url' => $vehiculeUrl];
         }
 
         // Expiring CT ≤60 days
         $nb = (clone $base)->whereRaw("DATEDIFF(v.V_CT_DATE,'$today') BETWEEN 1 AND 60")->count();
         if ($nb) {
-            $items[] = ['label' => 'Contrôles techniques', 'sub' => 'Bientôt périmés', 'count' => $nb, 'level' => 'warning', 'url' => $vehiculeUrl];
+            $items[] = ['label' => __('messages.dashboard.controles_techniques'), 'sub' => __('messages.dashboard.bientot_perimes'), 'count' => $nb, 'level' => 'warning', 'url' => $vehiculeUrl];
         }
 
         // Expired access titles
         $nb = (clone $base)->whereRaw("DATEDIFF(v.V_TITRE_DATE,'$today') <= 0")->count();
         if ($nb) {
-            $items[] = ['label' => "Titres d'accès", 'sub' => 'Périmés', 'count' => $nb, 'level' => 'danger', 'url' => $vehiculeUrl];
+            $items[] = ['label' => __('messages.dashboard.titres_acces'), 'sub' => __('messages.dashboard.perimes'), 'count' => $nb, 'level' => 'danger', 'url' => $vehiculeUrl];
         }
 
         // Expiring access titles ≤60 days
         $nb = (clone $base)->whereRaw("DATEDIFF(v.V_TITRE_DATE,'$today') BETWEEN 1 AND 60")->count();
         if ($nb) {
-            $items[] = ['label' => "Titres d'accès", 'sub' => 'Bientôt périmés', 'count' => $nb, 'level' => 'warning', 'url' => $vehiculeUrl];
+            $items[] = ['label' => __('messages.dashboard.titres_acces'), 'sub' => __('messages.dashboard.bientot_perimes'), 'count' => $nb, 'level' => 'warning', 'url' => $vehiculeUrl];
         }
 
         // Revisions due
         $nb = (clone $base)->whereRaw("DATEDIFF(v.V_REV_DATE,'$today') <= 0")->count();
         if ($nb) {
-            $items[] = ['label' => 'Révisions', 'sub' => 'À faire', 'count' => $nb, 'level' => 'warning', 'url' => $vehiculeUrl];
+            $items[] = ['label' => __('messages.dashboard.revisions'), 'sub' => __('messages.dashboard.to_do'), 'count' => $nb, 'level' => 'warning', 'url' => $vehiculeUrl];
         }
 
         return ['items' => $items];
@@ -606,17 +608,17 @@ class DashboardService
 
         $nb = (clone $base)->whereRaw("DATEDIFF(C_DATE_PEREMPTION,'$today') BETWEEN 1 AND 30")->count();
         if ($nb) {
-            $items[] = ['label' => 'Consommables', 'sub' => 'Bientôt périmés', 'count' => $nb, 'level' => 'warning'];
+            $items[] = ['label' => __('messages.dashboard.consommables'), 'sub' => __('messages.dashboard.bientot_perimes'), 'count' => $nb, 'level' => 'warning'];
         }
 
         $nb = (clone $base)->whereRaw("DATEDIFF(C_DATE_PEREMPTION,'$today') <= 0")->count();
         if ($nb) {
-            $items[] = ['label' => 'Consommables', 'sub' => 'Périmés', 'count' => $nb, 'level' => 'danger'];
+            $items[] = ['label' => __('messages.dashboard.consommables'), 'sub' => __('messages.dashboard.perimes'), 'count' => $nb, 'level' => 'danger'];
         }
 
         $nb = (clone $base)->whereRaw('C_NOMBRE < C_MINIMUM')->count();
         if ($nb) {
-            $items[] = ['label' => 'Stock minimum', 'sub' => 'En dessous du seuil', 'count' => $nb, 'level' => 'warning'];
+            $items[] = ['label' => 'Stock minimum', 'sub' => __('messages.dashboard.dessous_seuil'), 'count' => $nb, 'level' => 'warning'];
         }
 
         return ['items' => $items];
@@ -715,7 +717,7 @@ class DashboardService
                     DB::raw("DATE_FORMAT(MAX(eh.EH_DATE_FIN),'%d-%m-%Y') AS FIN"))
                 ->first();
             $nb = (int) ($pending->NB ?? 0);
-            $type = 'À approuver';
+            $type = __('messages.dashboard.to_approve');
         } else {
             $pending = (clone $base)->where('r.SUBSTITUTE', $pid)->where('r.ACCEPTED', 0)
                 ->select(DB::raw('COUNT(1) as NB'),
@@ -723,7 +725,7 @@ class DashboardService
                     DB::raw("DATE_FORMAT(MAX(eh.EH_DATE_FIN),'%d-%m-%Y') AS FIN"))
                 ->first();
             $nb = (int) ($pending->NB ?? 0);
-            $type = 'À accepter';
+            $type = __('messages.dashboard.to_accept');
         }
 
         return ['count' => $nb, 'type' => $type, 'canApprove' => $canApprove];
@@ -806,44 +808,6 @@ class DashboardService
             ->get()->toArray();
 
         return ['events' => $rows];
-    }
-
-    // ── Ma section (WhatsApp + birthdays wrapper) ───────────────────────────
-
-    public function getSectionLinks(User $user): array
-    {
-        $sectionId = (int) $user->P_SECTION;
-        $links = [];
-
-        $section = DB::table('section as s')
-            ->leftJoin('section as p', 'p.S_ID', '=', 's.S_PARENT')
-            ->where('s.S_ID', $sectionId)
-            ->select(
-                's.S_ID', 's.S_CODE', 's.S_DESCRIPTION', 's.S_WHATSAPP', 's.S_PARENT',
-                'p.S_CODE as P_CODE', 'p.S_DESCRIPTION as P_DESCRIPTION', 'p.S_WHATSAPP as P_WHATSAPP'
-            )
-            ->first();
-
-        if ($section) {
-            if (! empty($section->P_WHATSAPP)) {
-                $label = $section->P_CODE;
-                if ($section->P_DESCRIPTION && $section->P_DESCRIPTION !== $section->P_CODE) {
-                    $label .= Typography::dash().$section->P_DESCRIPTION;
-                }
-                $links[] = ['label' => $label, 'whatsapp' => $section->P_WHATSAPP, 'sectionId' => (int) $section->S_PARENT];
-            }
-            if (! empty($section->S_WHATSAPP)) {
-                $label = $section->S_CODE;
-                if ($section->S_DESCRIPTION && $section->S_DESCRIPTION !== $section->S_CODE) {
-                    $label .= Typography::dash().$section->S_DESCRIPTION;
-                }
-                $links[] = ['label' => $label, 'whatsapp' => $section->S_WHATSAPP, 'sectionId' => $sectionId];
-            }
-        }
-
-        $whatsappBase = config('brigade.whatsapp_url', 'https://chat.whatsapp.com');
-
-        return ['links' => $links, 'whatsappBase' => $whatsappBase];
     }
 
     // ── My personal upcoming events ────────────────────────────────────────

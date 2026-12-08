@@ -17,7 +17,7 @@
  */
 
 // Tactical map (<x-ob-tacmap>): MapLibre GL with three bases (Plan, Satellite, Relief 2.5D) built
-// from the map sources of Configuration ▸ Localisation (js/ob-map-sources.js): per type, the
+// from the map sources of Options ▸ Localisation (js/ob-map-sources.js): per type, the
 // first source serving the map's centre, the next one when it fails. Names and icons can be
 // hidden on every base; a click shows the data of the features under it and can ask the server
 // for the OpenStreetMap object. Pages draw on top through el.obTacmap.map and re-add their layers

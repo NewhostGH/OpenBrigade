@@ -29,7 +29,7 @@ use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\Request;
 
 /**
- * Wiring shared by the lists on the list search (UI plan D2.4): criteria +
+ * Wiring shared by the lists on the list search: criteria +
  * sort on the list query, shown columns for the table and the exports.
  */
 trait UsesListSearch
@@ -58,7 +58,7 @@ trait UsesListSearch
         return $query;
     }
 
-    /** Choices of the footer « par page » select (x-ob-commandbar, D2.9). */
+    /** Choices of the footer « par page » select (x-ob-commandbar). */
     public const PER_PAGE = [25, 50, 100, 200, 500];
 
     /**

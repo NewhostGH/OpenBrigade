@@ -17,7 +17,7 @@
  */
 
 /*
- * Sheet (x-ob-commandbar around x-ob-table, UI migration plan §2): ruled paper
+ * Sheet (x-ob-commandbar around x-ob-table): ruled paper
  * with a margin line and punched holes, two sheets stacked below. The footer
  * holds the selection count, bulk actions (wide pages only) and pagination.
  */
@@ -70,7 +70,7 @@
         white-space: nowrap;
     }
 
-    /* D2.9: every mass action in one panel, a column of full-width buttons. */
+    /* Every mass action in one panel, a column of full-width buttons. */
     .ob-commandbar-actions-panel {
         min-width: 14rem;
         padding: 0.4rem;

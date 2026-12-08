@@ -28,7 +28,7 @@ use App\Services\OnCallService;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Astreintes list under the month board (UI plan D2.4m). Field keys match the
+ * Astreintes list under the month board. Field keys match the
  * column keys of DutyController::onCallColumns(); the month stays a page toggle.
  */
 class OnCallList implements HasBulkActions, ListDefinition

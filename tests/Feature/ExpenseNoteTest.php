@@ -35,7 +35,7 @@ use Mockery\MockInterface;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /*
- * Expense notes (#34, legacy note_frais_edit.php / note_frais_save.php).
+ * Expense notes (legacy note_frais_edit.php / note_frais_save.php).
  */
 
 beforeEach(function () {
@@ -278,7 +278,7 @@ test('the PDF data carries the lines, the total and who did each step', function
         ->and($d['steps'][1][1])->toContain('Un VALIDE')
         ->and($d['steps'][2][0])->toBe('Deuxième validation')
         ->and($d['steps'][3][1])->toBe('')
-        ->and($d['filename'])->toEndWith('-001.pdf');
+        ->and($d['filename'])->toEndWith('-001');
 });
 
 test('the first validator cannot give the second validation', function () {

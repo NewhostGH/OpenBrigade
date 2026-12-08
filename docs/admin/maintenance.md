@@ -69,7 +69,7 @@ The **Actions** card offers one-click, audited operations:
 
 The **Aider à améliorer OpenBrigade** opt-in (row 80, Options tab) enables
 a weekly anonymous ping (`ob:telemetry:ping`, Mondays 03:30) to
-`https://telemetry.openbrigade.fr` (overridable via `OB_TELEMETRY_URL`).
+`https://telemetry.openbrigade.fr`.
 The payload is strictly limited to: a non-reversible instance hash
 (sha256 of the app key, truncated), the app / PHP / Laravel versions, the
 organization type id and the active-member count rounded to the nearest
@@ -108,6 +108,7 @@ Run `php artisan <command> --help` for its options. Scheduled ones run from `rou
 | `ob:telemetry:ping`        | Anonymous weekly telemetry ping (opt-in)                                     | Mondays 03:30         |
 | `ob:urls:lint`             | Check routes and links against the URL conventions (development)             |                       |
 | `ob:user:reset-password`   | Reset a user's password ([passwords.md](passwords.md))                       |                       |
+| `ob:version:set`           | Write a new version to VERSION, CHANGELOG.md and the release migration ([versioning.md](../dev/versioning.md#cutting-a-release)) | |
 | `ob:version:show`          | Show the code, installed and changelog versions                              |                       |
 | `ob:views:lint`            | Compile every Blade view and syntax-check it (development)                   |                       |
 

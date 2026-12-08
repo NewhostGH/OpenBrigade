@@ -30,7 +30,7 @@ use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 /*
- * D2.4l: the Cotisations sheet runs on the list search; a save keeps the search.
+ * The Cotisations sheet runs on the list search; a save keeps the search.
  */
 
 beforeEach(function () {

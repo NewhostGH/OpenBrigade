@@ -33,7 +33,7 @@ use RuntimeException;
 use stdClass;
 
 /**
- * Unified document models (#118, docs/admin/documents.md): one per document type and section
+ * Unified document models (docs/admin/documents.md): one per document type and section
  * (0 = the organisation). A section without its own model uses its parent's, then the
  * organisation's, then the built-in default. Drawn as PDF on the server with tc-lib-pdf: page
  * setup, background image, the letterhead under it, header and footer on every page, the body
@@ -129,7 +129,10 @@ class DocumentModelService
     public function backgroundPath(stdClass $model): ?string
     {
         if (! $model->id) {
-            return null;
+            // The built-in letterhead is the OpenBrigade page shipped with the app.
+            $page = public_path('pdf/pdf_page.pdf');
+
+            return $model->type === DocumentTypes::LETTERHEAD && is_file($page) ? $page : null;
         }
         $path = $model->background ? "document-models/{$model->id}/".basename((string) $model->background) : null;
 
@@ -145,6 +148,16 @@ class DocumentModelService
     public function pdf(string $type, int $sectionId, array $tags = [], array $lists = [], string $title = ''): string
     {
         return $this->render($this->resolve($type, $sectionId), $sectionId, $tags, $lists, $title);
+    }
+
+    /**
+     * A document written in HTML (a Blade view of resources/views/pdf) on the section's
+     * letterhead: its background, header, footer and margins. A horizontal rule starts a new
+     * page; ##signature## becomes the $signature image.
+     */
+    public function onLetterhead(int $sectionId, string $html, string $title = '', ?string $signature = null): string
+    {
+        return $this->render($this->resolve(DocumentTypes::LETTERHEAD, $sectionId), $sectionId, [], [], $title, $html, $signature);
     }
 
     /**
@@ -293,14 +306,13 @@ class DocumentModelService
             $out = '';
             $bg = $this->backgroundPath($model);
             if ($bg !== null && strtolower(pathinfo($bg, PATHINFO_EXTENSION)) !== 'pdf') {
-                $out .= $pdf->image->getSetImage($pdf->image->add($bg), $ox, $oy, $cw, $ch, $ph);
+                $out .= $this->image($pdf, $bg, $ox, $oy, $cw, $ch, $ph);
             }
             foreach ($model->items as $item) {
                 [$x, $y, $w, $h] = [$ox + $item['x'], $oy + $item['y'], $item['w'], $item['h'] ?: $item['w']];
                 if ($item['kind'] === 'photo') {
-                    $out .= $card['photo'] !== null && is_file($card['photo'])
-                        ? $pdf->image->getSetImage($pdf->image->add($card['photo']), $x, $y, $w, $h, $ph)
-                        : $pdf->graph->getRect($x, $y, $w, $h, 's', ['all' => ['lineWidth' => 0.2, 'lineColor' => '#9aa5b1']]);
+                    $photo = $card['photo'] !== null && is_file($card['photo']) ? $this->image($pdf, $card['photo'], $x, $y, $w, $h, $ph) : '';
+                    $out .= $photo !== '' ? $photo : $pdf->graph->getRect($x, $y, $w, $h, 's', ['all' => ['lineWidth' => 0.2, 'lineColor' => '#9aa5b1']]);
                 } elseif ($item['kind'] === 'qr') {
                     $out .= $pdf->getBarcode('QRCODE,M', $card['qr'], $x, $y, (int) round($w), (int) round($h));
                 } else {
@@ -454,9 +466,18 @@ class DocumentModelService
         if ($path === null || strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'pdf') {
             return '';
         }
-        $iid = $pdf->image->add($path);
 
-        return $pdf->image->getSetImage($iid, 0, 0, $w, $h, $h);
+        return $this->image($pdf, $path, 0, 0, $w, $h, $h);
+    }
+
+    /** An image placed on the page, or nothing when the file is not a readable image. */
+    private function image(Tcpdf $pdf, string $path, float $x, float $y, float $w, float $h, float $pageHeight): string
+    {
+        try {
+            return $pdf->image->getSetImage($pdf->image->add($path), $x, $y, $w, $h, $pageHeight);
+        } catch (\Throwable) {
+            return '';
+        }
     }
 
     private function band(Tcpdf $pdf, string $html, float $x, float $y, float $width): string

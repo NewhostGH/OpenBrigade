@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * Diploma layouts (diplome_param: 12 fields per competence and level) become document models of
- * the unified editor (#118), type diploma:<PS_ID>: each active field is a placed item holding its
+ * the unified editor, type diploma:<PS_ID>: each active field is a placed item holding its
  * ##tag## (or its custom text) at its size and style; y was the baseline, items are placed by
  * their top. The competence's background image becomes the national model's background.
  */

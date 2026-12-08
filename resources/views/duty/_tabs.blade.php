@@ -15,7 +15,7 @@
     You should have received a copy of the GNU General Public License
     along with this program; if not, see <https://www.gnu.org/licenses/>.
 --}}
-{{-- Tableau de garde: one URL per tab (UI migration plan §4). Garde du jour is its own page. --}}
+{{-- Tableau de garde: one URL per tab. Garde du jour is its own page. --}}
 <ul class="nav nav-tabs mb-3 noprint">
     @foreach ([
         ['duty.day', 'chalkboard', __('duty.tab_day'), 61],

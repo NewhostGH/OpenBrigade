@@ -21,7 +21,7 @@
 namespace App\Services\ListSearch;
 
 /**
- * A list that opens already narrowed (UI plan D2.7: the former page toggles,
+ * A list that opens already narrowed (the former page toggles,
  * e.g. Personnel « Actif »). The defaults apply while the request carries no
  * `c` and no `cs=1` (« criteria set »: sent by the search form and « Effacer »).
  */

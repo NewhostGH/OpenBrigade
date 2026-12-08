@@ -46,7 +46,7 @@ use Illuminate\View\View;
 use stdClass;
 
 /**
- * Administration ▸ Modèles de documents (#118): one editor for every printed document. A model per
+ * Administration ▸ Modèles de documents: one editor for every printed document. A model per
  * document type and section; a section without its own uses its parent's, up to the root section
  * (section 0, the organisation), then the built-in one. The form opens as ?modal=edit&item=<type>.
  */

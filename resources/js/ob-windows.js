@@ -16,7 +16,7 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
-// Windows (UI migration plan §4): up to four pages open over the desk, desktop
+// Windows: up to four pages open over the desk, desktop
 // only. Open one from the sidebar (window button next to the pin: you stay
 // where you are) or detach the current page from its breadcrumb row (the main
 // area goes back to the previous page). Reduced windows wait in the navbar

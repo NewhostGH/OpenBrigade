@@ -24,7 +24,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * #121 native chat: last message read by each member (navbar counter), and
+ * Native chat: last message read by each member (navbar counter), and
  * the factory notification "chat.message".
  */
 return new class extends Migration

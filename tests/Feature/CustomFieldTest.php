@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 /*
- * Custom member fields (#9): admin CRUD and the legacy see/edit rules.
+ * Custom member fields: admin CRUD and the legacy see/edit rules.
  * The suite runs on a schemaless :memory: database, so each test creates the
  * two legacy tables and drops them afterwards.
  */

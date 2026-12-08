@@ -21,8 +21,7 @@
 | Design tokens
 |--------------------------------------------------------------------------
 |
-| The single source of colours, sizes, fonts and motion (UI migration plan
-| §3). Two variants, chosen on <html data-theme>:
+| The single source of colours, sizes, fonts and motion. Two variants, chosen on <html data-theme>:
 |   - Transition (light, default) : :root, [data-theme="transition"]
 |   - Nuit (dark)                  : [data-theme="nuit"]
 | "auto" follows the device (public/js/ob-theme.js resolves it before paint).
@@ -164,6 +163,12 @@
         --ob-ink: #2b3a67;
         --ob-red-ink: #c8372d;
         --ob-ok-ink: #1d7440;
+        --ob-warn-ink: #a35f07;
+        /* Availability periods, in their order (Matin, Après-midi, Soir, Nuit). */
+        --ob-slot-1: #2563eb;
+        --ob-slot-2: #16a34a;
+        --ob-slot-3: #d97706;
+        --ob-slot-4: #7c3aed;
         --ob-stamp-blend: multiply;
         --ob-tape-text: #2b2620;
         --ob-tape-garde: #f4b8b0;
@@ -449,6 +454,11 @@
         --ob-ink: #a9c8ff;
         --ob-red-ink: #ff8f86;
         --ob-ok-ink: #6fd99a;
+        --ob-warn-ink: #f6c46b;
+        --ob-slot-1: #7aa7ff;
+        --ob-slot-2: #6fd99a;
+        --ob-slot-3: #f6c46b;
+        --ob-slot-4: #c4a1ff;
         --ob-stamp-blend: normal;
         --ob-enamel: linear-gradient(112deg, transparent 30%, rgb(255 255 255 / 7%) 38%, transparent 46%), linear-gradient(#202328, #16181c);
         --ob-board-frame: linear-gradient(#5a6069, #33373d 45%, #474c54 55%, #2b2e33);
@@ -595,9 +605,6 @@
     :root {
         --ob-accent: #fa7070;
         --ob-excel: #1d6f42;
-        --ob-whatsapp: #25d366;
-        --ob-whatsapp-dark: #1da851;
-        --ob-whatsapp-bg: rgb(37 211 102 / 12%);
         --ob-purple: #76448a;
         --ob-purple-dark: #8950fc;
         --ob-purple-bg: rgb(142 68 173 / 12%);

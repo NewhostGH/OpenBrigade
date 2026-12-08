@@ -54,7 +54,7 @@ class RequireAuthSetup
         'logout',
     ];
 
-    /** Whitelisted routes, plus the Sécurité tab of one's own preferences (UI plan D1.3). */
+    /** Whitelisted routes, plus the Sécurité tab of one's own preferences. */
     public static function allows(Request $request): bool
     {
         $route = $request->route();
@@ -86,7 +86,7 @@ class RequireAuthSetup
         try {
             if ($this->isPasswordExpired($user)) {
                 return redirect()->route('personnel.preferences', ['personnel' => $user->P_ID, 'tab' => 'security', 'expired' => 1])
-                    ->with('warning', __('Votre mot de passe a expiré. Veuillez en choisir un nouveau.'));
+                    ->with('warning', __('auth_views.password_expired'));
             }
         } catch (\Throwable) {
             // Fail open on DB errors so a schema issue doesn't lock everyone out.
@@ -96,7 +96,7 @@ class RequireAuthSetup
             $policy = app(PasswordPolicyService::class)->policyForUser($user);
             if (! empty($policy['require_2fa']) && ! $user->hasEnabledTwoFactorAuthentication()) {
                 return redirect()->route('personnel.preferences', ['personnel' => $user->P_ID, 'tab' => 'security', 'part' => '2fa'])
-                    ->with('warning', __('Votre groupe requiert la double authentification. Veuillez configurer votre application TOTP.'));
+                    ->with('warning', __('auth_views.totp_required_setup'));
             }
         } catch (\Throwable) {
             // Fail open.

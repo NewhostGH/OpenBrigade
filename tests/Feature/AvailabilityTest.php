@@ -76,6 +76,7 @@ test('authenticated users see the availability grid', function () {
                 'personnel' => collect([$person]),
                 'periods' => $periods,
                 'periodMap' => $periods->keyBy('DP_ID'),
+                'periodColor' => [1 => 'var(--ob-slot-1)'],
                 'byPersonDate' => [7 => [$key => [1]]],
                 'days' => [[
                     'key' => $key, 'day' => (int) $now->day, 'weekday' => 'Lu',

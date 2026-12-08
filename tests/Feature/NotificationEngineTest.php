@@ -32,7 +32,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * HTML notification engine (#116): tag rendering, sanitising, target
+ * HTML notification engine: tag rendering, sanitising, target
  * resolution and the mail queue.
  */
 

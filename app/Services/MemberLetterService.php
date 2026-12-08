@@ -39,7 +39,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Letter to a new member (#127, legacy pdf_courrier_nouvel_adherent.php): the
+ * Letter to a new member (legacy pdf_courrier_nouvel_adherent.php): the
  * template « Courrier au nouvel adhérent » (Administration ▸ Modèles de
  * documents) with the member's ##tags## filled in, drawn on the section
  * letterhead by DocumentModelService (server PDF).
@@ -123,7 +123,7 @@ class MemberLetterService
     }
 
     /**
-     * The letter as a server PDF (#118) on the member's section model, signed with the section's
+     * The letter as a server PDF on the member's section model, signed with the section's
      * signature image when it has one.
      *
      * @return array{bytes: string, filename: string}|null

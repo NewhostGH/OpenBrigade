@@ -44,7 +44,7 @@ use Illuminate\View\View;
 use stdClass;
 
 /**
- * Activité ▸ Convention (#14, legacy pdf_document.php modes 6 and 26): the
+ * Activité ▸ Convention (legacy pdf_document.php modes 6 and 26): the
  * activity's editable convention text and its PDF, unsigned or signed.
  */
 class EventConventionController extends Controller

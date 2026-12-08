@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * D2.1 list search: criteria rows → query clauses, sort, stored columns and
+ * List search: criteria rows → query clauses, sort, stored columns and
  * saved searches.
  */
 
