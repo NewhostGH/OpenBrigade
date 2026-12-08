@@ -87,6 +87,9 @@ Keep a Changelog group (`Added` / `Changed` / `Deprecated` / `Removed` / `Fixed`
    the tag. The tag is the immutable release marker referenced from `CHANGELOG.md`.
    Pushing it starts the release pipeline (build, staging, production): see
    [release-runbook.md](../admin/release-runbook.md) §5.
+6. **Publish the docs** to the wiki: `git clone https://github.com/NewhostGH/OpenBrigade.wiki.git`,
+   `python3 scripts/wiki.py <wiki checkout>`, then commit and push the checkout. The wiki only
+   holds generated pages: `docs/` and `docs/fr/` are the sources.
 
 ## See also
 

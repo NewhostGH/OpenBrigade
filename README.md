@@ -4,14 +4,18 @@
     <img src="public/images/logo.svg" alt="OpenBrigade" width="160">
   </picture>
 </p>
+<p align="center">
+  <img alt="English" src="https://img.shields.io/badge/lang-English-1f3a5f">
+  <a href="README.fr.md"><img alt="Lire en français" src="https://img.shields.io/badge/lang-fran%C3%A7ais-e8eef5"></a>
+</p>
 
 # OpenBrigade
 
 **OpenBrigade** runs a volunteer emergency organisation: fire and rescue brigades, first-aid
 associations, civil protection teams. It plans activities and duty rosters, keeps the members'
 files, skills and dues, follows vehicles and equipment, and gives the people on the ground a
-tactical map and a log of the day. It is free software (GNU GPL v2 or later), in French, and
-self-hosted.
+tactical map and a log of the day. It is free software (GNU GPL v2 or later), in French and English,
+and self-hosted.
 
 OpenBrigade continues **eBrigade**, whose open-source edition stopped receiving updates in 2022.
 An eBrigade 5.5 site moves over in one command, with its data and files.
@@ -115,7 +119,7 @@ docker compose exec app php artisan key:generate
 
 Open `http://localhost:8080` and follow the setup wizard. The profiles nest: `app` ⊂ `minimal`
 (database, Redis, queue worker, scheduler) ⊂ `full` (ClamAV, GlitchTip) ⊂ `dev` (Mailpit, DbGate).
-Every variable is described in [docs/admin/environments.md](docs/admin/environments.md).
+Every variable is described in [Environments](https://github.com/NewhostGH/OpenBrigade/wiki/Environments).
 
 ### Moving from eBrigade
 
@@ -123,13 +127,17 @@ Every variable is described in [docs/admin/environments.md](docs/admin/environme
 php artisan ob:legacy:import ebrigade.sql --files=/path/to/ebrigade
 ```
 
-See [Moving an eBrigade site](docs/admin/database-migration.md#moving-an-ebrigade-site-to-openbrigade).
+See [Moving an eBrigade site](https://github.com/NewhostGH/OpenBrigade/wiki/Database-migration#moving-an-ebrigade-site-to-openbrigade).
 
 ## Documentation
 
-- [Documentation index](docs/README.md): every guide, for administrators and developers
-- [Installation](docs/admin/installation.md) and [environments](docs/admin/environments.md)
-- [Developer setup](docs/dev/development.md)
+The documentation is on the [wiki](https://github.com/NewhostGH/OpenBrigade/wiki), in English and
+French, published from [`docs/`](docs/README.md):
+
+- [Installation](https://github.com/NewhostGH/OpenBrigade/wiki/Installation) and
+  [environments](https://github.com/NewhostGH/OpenBrigade/wiki/Environments)
+- [Moving an eBrigade site](https://github.com/NewhostGH/OpenBrigade/wiki/Database-migration)
+- [Developer setup](https://github.com/NewhostGH/OpenBrigade/wiki/Development)
 
 ## Contributing
 

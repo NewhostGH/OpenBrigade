@@ -4,6 +4,10 @@ Each topic below is owned by exactly one file (**single source of truth**). AI
 coding agents start at [AGENTS.md](../AGENTS.md) (repository root) for the
 short rules and doc-maintenance checklist, which points here for details.
 
+Every page has a French version in [`fr/`](fr/README.md) (same path). The two are published
+together on the [wiki](https://github.com/NewhostGH/OpenBrigade/wiki) by `scripts/wiki.py`: edit
+the files here, in both languages, then publish (see [versioning.md](dev/versioning.md)).
+
 ## Developer docs (`dev/`)
 
 | Doc                                        | Owns                                                                                                                      |

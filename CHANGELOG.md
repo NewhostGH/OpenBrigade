@@ -36,6 +36,9 @@ way.
   screen. Every page, tab and dialog has its own address.
 - **English.** The whole interface in English as well as French: the browser's language by
   default, or the one chosen in *Mes préférences ▸ Apparence*.
+- **Documentation** in English and French on the
+  [wiki](https://github.com/NewhostGH/OpenBrigade/wiki), published from `docs/` and `docs/fr/` by
+  `scripts/wiki.py`; a French README (`README.fr.md`).
 - **Lists.** One search bar for every list: criteria, columns, saved searches, mass actions, and
   Excel, CSV and PDF exports of what is shown.
 - **Activities.** The activity desk: programme, sign-ups, crews and positions, vehicles, equipment
