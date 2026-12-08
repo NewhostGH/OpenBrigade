@@ -57,7 +57,7 @@ return [
             'items' => [
                 ['key' => 'activities.list', 'vocab' => 'activities',    'route' => 'event.index',            'active' => ['event.*', 'victim.*', 'training.*', 'attestation.*'], 'icon' => 'calendar-alt', 'permission' => 41],
                 ['key' => 'duty.today',      'vocab' => 'duty_today',    'route' => 'duty.today',             'active' => ['duty.today'],                                       'icon' => 'calendar-day', 'permission' => 61],
-                ['key' => 'duty.board',      'vocab' => 'duty_board',    'route' => 'duty.index',             'active' => ['duty.index', 'duty.day', 'duty.roster*', 'duty.on-call*', 'duty.staffing*'], 'icon' => 'th', 'permission' => 61],
+                ['key' => 'duty.board',      'vocab' => 'duty_board',    'route' => 'duty.day',               'active' => ['duty.index', 'duty.day', 'duty.roster*', 'duty.on-call*', 'duty.staffing*'], 'icon' => 'th', 'permission' => 61],
                 ['key' => 'activities.mc',   'vocab' => 'main_courante', 'route' => 'main-courante.index',    'active' => ['main-courante.*'],                                  'icon' => 'clipboard-list', 'permission' => 52, 'feature' => 'main_courante'],
                 ['key' => 'activities.map',  'label' => 'items.activity_map', 'route' => 'geolocation.activities', 'active' => ['geolocation.activities'],                       'icon' => 'map-marked-alt', 'permission' => 41, 'feature' => 'geolocalize_enabled'],
             ],
@@ -152,8 +152,8 @@ return [
             'items' => [
                 ['key' => 'stats.dashboard', 'label' => 'items.stats_dashboard', 'route' => 'statistics.dashboard',          'active' => ['statistics.dashboard*', 'statistics.index'], 'icon' => 'chart-line', 'permission' => 27],
                 ['key' => 'stats.report',    'label' => 'items.annual_report',   'route' => 'statistics.annual-report.overview', 'active' => ['statistics.annual-report*'],          'icon' => 'chart-pie',  'permission' => 27],
-                ['key' => 'stats.dues',      'label' => 'items.financial_report', 'route' => 'statistics.financial-report',  'active' => ['statistics.financial-report*'],             'icon' => 'euro-sign',  'permission' => 53],
-                ['key' => 'stats.reporting', 'label' => 'items.reporting',       'route' => 'reports.index',                 'active' => ['reports.*', 'statistics.billing*', 'statistics.expenses*'], 'icon' => 'table', 'permission' => [27, 29, 73, 74, 75]],
+                ['key' => 'stats.dues',      'label' => 'items.financial_report', 'route' => 'statistics.financial-report',  'active' => ['statistics.financial-report*'],             'icon' => 'euro-sign',  'permission' => [53, 29, 73, 74, 75]],
+                ['key' => 'stats.reporting', 'label' => 'items.reporting',       'route' => 'reports.index',                 'active' => ['reports.*'], 'icon' => 'table', 'permission' => 27],
             ],
         ],
 
@@ -165,16 +165,14 @@ return [
             'items' => [
                 ['key' => 'admin.configuration',      'label' => 'items.settings',           'route' => 'admin.settings',                 'active' => ['admin.settings*'],                     'icon' => 'sliders-h',      'permission' => 14],
                 ['key' => 'admin.features',           'label' => 'items.features',           'route' => 'admin.features',                 'active' => ['admin.features*'],                     'icon' => 'puzzle-piece',   'permission' => 14],
-                ['key' => 'admin.references',         'label' => 'items.references',         'route' => 'admin.references',               'active' => ['admin.references*'],                   'icon' => 'list-alt',       'permission' => 5],
-                ['key' => 'duty.types',               'label' => 'items.duty_types',         'route' => 'duty.types.index',               'active' => ['duty.types.*'],                        'icon' => 'cogs',           'permission' => 5],
+                ['key' => 'admin.references',         'label' => 'items.references',         'route' => 'admin.references',               'active' => ['admin.references*', 'duty.types.*'],                   'icon' => 'list-alt',       'permission' => 5],
                 ['key' => 'admin.document-templates', 'label' => 'items.document_templates', 'route' => 'admin.document-templates.index', 'active' => ['admin.document-templates*', 'admin.diplomas*'], 'icon' => 'file-alt', 'permission' => [14, 54]],
                 ['key' => 'admin.notifications',      'label' => 'items.notifications',      'route' => 'admin.notifications',            'active' => ['admin.notifications*'],                'icon' => 'bell',           'permission' => 14],
                 ['key' => 'admin.security',           'label' => 'items.security',           'route' => 'admin.security',                 'active' => ['admin.security*'],                     'icon' => 'shield-alt',     'permission' => 14],
                 ['key' => 'admin.permissions',        'label' => 'items.permissions',        'route' => 'admin.permissions',              'active' => ['admin.permissions*'],                  'icon' => 'id-badge',       'permission' => 9],
                 ['key' => 'admin.monitoring',         'label' => 'items.monitoring',         'route' => 'admin.monitoring',               'active' => ['admin.monitoring*'],                   'icon' => 'heartbeat',      'permission' => 49],
                 ['key' => 'account.connected-users',  'label' => 'items.connected_users',    'route' => 'account.connected-users',        'active' => ['account.connected-users*'],            'icon' => 'user-clock',     'permission' => 20],
-                ['key' => 'admin.backup',             'label' => 'items.backup',             'route' => 'admin.backup',                   'active' => ['admin.backup*'],                       'icon' => 'database',       'permission' => 14],
-                ['key' => 'admin.maintenance',        'label' => 'items.maintenance',        'route' => 'admin.maintenance',              'active' => ['admin.maintenance*'],                  'icon' => 'tools',          'permission' => 14],
+                ['key' => 'admin.maintenance',        'label' => 'items.maintenance',        'route' => 'admin.maintenance',              'active' => ['admin.maintenance*', 'admin.backup*'],                  'icon' => 'tools',          'permission' => 14],
                 ['key' => 'admin.plugins',            'label' => 'items.plugins',            'route' => 'admin.plugins',                  'active' => ['admin.plugins*'],                      'icon' => 'plug',           'permission' => 14],
             ],
         ],

@@ -14,13 +14,18 @@
         @endif
     </x-ob-breadcrumb>
 
+    {{-- Key board: is the key on its hook? Out = on a running activity or taken here (drag, or the key's button). --}}
+    @if ($items->total() > 0)
+        <x-ob-keyboard class="mx-3 mt-3" :label="__('vehicle.key_board')" :rails="$keyRails"
+            :move-url="str_replace('__id__', '{id}', route('vehicle.key', '__id__'))"
+            :failed="__('vehicle.key_failed')" :show-rail="__('vehicle.key_rail_show')" :hide-rail="__('vehicle.key_rail_hide')" />
+    @endif
+
     <x-ob-list-search :list="$searchList" :action="route('vehicle.index')"
         :export-xls-url="route('vehicle.export.xls')" :export-csv-url="route('vehicle.export.csv')" :export-pdf-url="route('vehicle.export.pdf')">
         <x-ob-commandbar table-id="vehiculeTable" :per-page="$perPage" :total="$items->total()" :total-label="__('vehicle.item_label')">
             <x-ob-table :columns="$columns" :items="$items" storage-key="vehiculeColsV3" :current-order="request('sort')"
-                row-url-pattern="/vehicles/{V_ID}" :row-actions="[
-                        ['url' => '/vehicles/{V_ID}', 'icon' => 'fas fa-eye', 'title' => __('vehicle.row_action_view')],
-                    ]" :show-select="true" select-id-field="V_ID" table-id="vehiculeTable" />
+                row-url-pattern="/vehicles/{V_ID}" :show-select="true" select-id-field="V_ID" table-id="vehiculeTable" />
             <x-slot:actions>@include('components.partials.ob-list-bulk', ['list' => $searchList, 'tableId' => 'vehiculeTable'])</x-slot:actions>
             <x-slot:pagination>{{ $items->links() }}</x-slot:pagination>
         </x-ob-commandbar>

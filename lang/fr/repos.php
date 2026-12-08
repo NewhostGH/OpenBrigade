@@ -23,7 +23,10 @@ return [
     'col_day_rest' => 'Repos Jour',
     'col_night_rest' => 'Repos Nuit',
 
+    'export_pdf_title' => 'Exporter le mois en PDF',
+    'pdf_legend' => 'J repos de jour · N repos de nuit',
     'save' => 'Enregistrer',
+    'save_failed' => 'L\'enregistrement a échoué, votre choix a été annulé.',
     'saved' => 'Repos enregistrés.',
 
     // Suggestion automatique

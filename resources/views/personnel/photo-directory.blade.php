@@ -18,18 +18,18 @@
     @if ($items->isEmpty())
         <p class="text-muted text-center py-5">{{ __('personnel.photo_directory_empty') }}</p>
     @else
-        <div class="row g-2 mb-3">
+        <div class="ob-idbadges">
             @foreach ($items as $p)
-                <div class="col-6 col-sm-4 col-md-3 col-lg-2">
-                    <a href="{{ route('personnel.show', $p->P_ID) }}" class="card text-center p-2 h-100 text-decoration-none text-body">
-                        <img src="{{ $p->getAvatarUrl() }}" alt="" class="rounded-circle mb-2 mx-auto" width="72" height="72" style="object-fit: cover" loading="lazy">
-                        <span class="fw-semibold small">{{ mb_strtoupper((string) $p->P_NOM) }}</span>
-                        <span class="text-muted small">{{ $p->P_PRENOM }}</span>
-                        @if ($p->section)
-                            <span class="text-muted small">{{ $p->section->S_CODE }}</span>
-                        @endif
-                    </a>
-                </div>
+                <a href="{{ route('personnel.show', $p->P_ID) }}" class="ob-idbadge">
+                    <img src="{{ $p->getAvatarUrl() }}" alt="{{ trim($p->P_PRENOM.' '.mb_strtoupper((string) $p->P_NOM)) }}" width="112" height="112" loading="lazy">
+                    <span class="ob-idbadge-name">{{ $p->P_PRENOM }} {{ mb_strtoupper((string) $p->P_NOM) }}</span>
+                    @if ($p->section)
+                        <span class="ob-idbadge-meta">{{ $p->section->S_CODE }}</span>
+                    @endif
+                    @if ($p->groupe?->GP_DESCRIPTION)
+                        <span class="ob-idbadge-meta">{{ $p->groupe->GP_DESCRIPTION }}</span>
+                    @endif
+                </a>
             @endforeach
         </div>
         {{ $items->links() }}

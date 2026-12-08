@@ -6,10 +6,12 @@
 
 <x-ob-breadcrumb :items="[
     ['label' => __('admin.administration')], {{-- i18n-ignore --}}
-    ['label' => __('admin.backup.title')],
+    ['label' => __('admin.maintenance.title'), 'url' => route('admin.maintenance')],
+    ['label' => __('nav.items.backup')],
 ]"/>
 
 <div class="mx-3 mt-3">
+    @include('admin.maintenance._tabs', ['active' => 'backup'])
 
     {{-- Actions --}}
     <x-ob-card class="mb-3" :title="__('admin.backup.create_section')" icon="database" body-class="p-3 d-flex align-items-center gap-3 flex-wrap">

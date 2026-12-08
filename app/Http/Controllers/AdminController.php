@@ -766,16 +766,16 @@ class AdminController extends Controller
         }
 
         return [
-            ['key' => 'date', 'sortField' => 'date', 'label' => __('admin.monitoring.col_date'), 'type' => 'html', 'mobile' => true, 'exportable' => true,
+            ['key' => 'date', 'sortField' => 'date', 'label' => __('admin.monitoring.col_date'), 'type' => 'html', 'exportable' => true,
                 'value' => fn ($log) => $log->created_at ? '<span style="white-space:nowrap">'.e($log->created_at->format('d/m/Y H:i:s')).'</span>' : __('common.empty_value'),
                 'exportValue' => fn ($log) => $log->created_at?->format('d/m/Y H:i:s') ?? ''],
-            ['key' => 'canal', 'sortField' => 'canal', 'label' => __('admin.monitoring.col_channel'), 'type' => 'badge', 'mobile' => true, 'exportable' => true,
+            ['key' => 'canal', 'sortField' => 'canal', 'label' => __('admin.monitoring.col_channel'), 'type' => 'badge', 'exportable' => true,
                 'value' => fn ($log) => $log->channel, 'badgeMap' => $canalMap,
                 'exportValue' => fn ($log) => $log->channel],
-            ['key' => 'level', 'sortField' => 'level', 'label' => __('admin.monitoring.col_level'), 'type' => 'badge', 'mobile' => true, 'exportable' => true,
+            ['key' => 'level', 'sortField' => 'level', 'label' => __('admin.monitoring.col_level'), 'type' => 'badge', 'exportable' => true,
                 'value' => fn ($log) => $log->level, 'badgeMap' => $levelMap,
                 'exportValue' => fn ($log) => $log->level],
-            ['key' => 'message', 'sortField' => 'message', 'label' => __('admin.monitoring.col_message'), 'type' => 'html', 'alwaysVisible' => true, 'mobile' => true, 'exportable' => true,
+            ['key' => 'message', 'sortField' => 'message', 'label' => __('admin.monitoring.col_message'), 'type' => 'html', 'alwaysVisible' => true, 'exportable' => true,
                 'value' => function ($log) {
                     $html = e(Str::limit($log->message, 160));
                     if ($log->exception_class) {
@@ -788,13 +788,13 @@ class AdminController extends Controller
                     return $html;
                 },
                 'exportValue' => fn ($log) => $log->message],
-            ['key' => 'url', 'sortField' => 'url', 'label' => __('admin.monitoring.col_route'), 'type' => 'text', 'mobile' => false, 'exportable' => true,
+            ['key' => 'url', 'sortField' => 'url', 'label' => __('admin.monitoring.col_route'), 'type' => 'text', 'exportable' => true,
                 'value' => fn ($log) => $log->url ? $log->method.' '.Str::limit($log->url, 80) : __('common.empty_value'),
                 'exportValue' => fn ($log) => $log->url ?? ''],
-            ['key' => 'user', 'label' => __('admin.monitoring.col_user'), 'type' => 'text', 'mobile' => false, 'exportable' => true,
+            ['key' => 'user', 'label' => __('admin.monitoring.col_user'), 'type' => 'text', 'exportable' => true,
                 'value' => fn ($log) => $log->actor ? $log->actor->P_PRENOM.' '.$log->actor->P_NOM : __('common.empty_value'),
                 'exportValue' => fn ($log) => $log->actor ? $log->actor->P_PRENOM.' '.$log->actor->P_NOM : ''],
-            ['key' => 'details', 'label' => __('admin.monitoring.col_context'), 'type' => 'html', 'mobile' => false, 'default' => false, 'exportable' => false,
+            ['key' => 'details', 'label' => __('admin.monitoring.col_context'), 'type' => 'html', 'default' => false, 'exportable' => false,
                 'value' => function ($log) {
                     $parts = '';
                     if (! empty($log->context)) {

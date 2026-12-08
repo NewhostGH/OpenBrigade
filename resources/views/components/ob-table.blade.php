@@ -1,6 +1,10 @@
 {{--
     ob-table: Universal data table (no outer card, no form, no controls bar).
 
+    Every column is always shown. On a narrow page (under 992 px of page width)
+    a row becomes a block of « label  value » lines, one per column (ob-table.css):
+    never hide a column by screen size.
+
     The outer card + form is provided by <x-ob-commandbar>; criteria, columns
     and exports by <x-ob-list-search> (UI plan D2).
 
@@ -28,7 +32,6 @@
     exportValue   callable  fn($item) → override used only in exports
     alwaysVisible bool      Exclude from col-toggle dropdown     (default: false)
     default       bool      Default visibility in localStorage   (default: true)
-    mobile        bool      false → d-none d-md-table-cell       (default: true)
     cardShow      bool      Show in card mode                    (default: false)
     sortField     string    DB field for ORDER BY, makes header clickable
     thWidth       string    Inline width on <th>, e.g. '40px'
@@ -84,7 +87,7 @@
 
     {{-- ── Table ──────────────────────────────────────────────────────────── --}}
     <div class="table-responsive">
-    <table id="{{ $tableId }}" class="ob-table">
+    <table id="{{ $tableId }}" class="ob-table ob-table-stack">
         <thead>
             <tr>
                 @if ($showSelect)
@@ -96,13 +99,9 @@
                 @foreach ($columns as $col)
                 @php
                     $alwaysVis = $col['alwaysVisible'] ?? false;
-                    $mobile    = $col['mobile'] ?? true;
                     $sortField = $col['sortField'] ?? null;
                     $isActive  = $sortField && $currentOrder === $sortField;
-                    $thClass   = trim(implode(' ', array_filter([
-                        $mobile    ? '' : 'd-none d-md-table-cell',
-                        $sortField ? 'sortable' : '',
-                    ])));
+                    $thClass   = $sortField ? 'sortable' : '';
                     $thStyle   = ($sortField ? 'cursor:pointer;' : '')
                                . (isset($col['thWidth']) ? 'width:' . $col['thWidth'] . ';' : '');
                 @endphp
@@ -151,12 +150,8 @@
 
                 @foreach ($columns as $col)
                 @php
-                    $mobile   = $col['mobile'] ?? true;
                     $cardShow = $col['cardShow'] ?? false;
-                    $tdClass  = trim(implode(' ', array_filter([
-                        $mobile   ? '' : 'd-none d-md-table-cell',
-                        $cardShow ? 'card-show' : '',
-                    ])));
+                    $tdClass  = $cardShow ? 'card-show' : '';
                     $rawVal = is_callable($col['value'])
                         ? ($col['value'])($item)
                         : ($item->{$col['value']} ?? '');

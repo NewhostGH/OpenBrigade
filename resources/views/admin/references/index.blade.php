@@ -29,7 +29,8 @@
             ['route' => 'admin.references.vehicle-function',  'icon' => 'car',            'label' => 'Fonctions véhicule',   'count' => 0,                            'desc' => 'Chef de bord, Équipier véhicule…'],
             ['route' => 'admin.references.grade-category',    'icon' => 'layer-group',    'label' => 'Catégories de grade',  'count' => $counts['categorie_grade'],  'desc' => 'Sapeurs-pompiers, Armée, Personnel soignant…', 'feature' => 'grades'],
             ['route' => 'admin.references.grade',             'icon' => 'medal',          'label' => 'Grades',               'count' => $counts['grade'],             'desc' => 'Grades, niveaux et icônes',    'feature' => 'grades'],
-            ['route' => 'document.types',                     'icon' => 'tags',           'label' => __('document.types_page_title'), 'count' => $counts['type_document'] ?? 0, 'desc' => __('document.types_tile_desc'), 'permission' => 47],
+            ['route' => 'duty.types.index',                   'icon' => 'cogs',           'label' => __('nav.items.duty_types'), 'count' => 0, 'desc' => __('admin.references.duty_types_tile_desc'), 'permission' => 5],
+            ['route' => 'admin.references.document-type',                   'icon' => 'tags',           'label' => __('document.types_page_title'), 'count' => $counts['type_document'] ?? 0, 'desc' => __('document.types_tile_desc'), 'permission' => 47],
         ];
         @endphp
         @foreach($sections as $s)

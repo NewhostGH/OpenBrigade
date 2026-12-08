@@ -3,8 +3,8 @@
 @section('title', __('billing.report.title') . ' | ' . config('app.name'))
 
 @section('content')
-<x-ob-breadcrumb :items="[['label' => __('reports.title'), 'url' => route('reports.index')], ['label' => __('reports.tab_billing')]]"/>
-@include('reports._tabs', ['active' => 'billing'])
+<x-ob-breadcrumb :items="[['label' => __('statistics.title'), 'url' => route('statistics.dashboard')], ['label' => __('statistics.financial_breadcrumb'), 'url' => route('statistics.financial-report')], ['label' => __('statistics.tab_billing')]]"/>
+@include('statistics._financial-tabs', ['active' => 'billing'])
 
 @php
     $query = ['report' => $report, 'from' => $from, 'to' => $to, 'section' => $section ?: null, 'type' => $type, 'no_reinforcements' => $reinforcements ? null : 1];
@@ -16,12 +16,12 @@
     <x-ob-card :title="__('billing.report.title')" icon="chart-line">
         <x-slot:actions>
             <div class="d-flex gap-2">
-                <a href="{{ route('billing.reports.export', ['format' => 'xls'] + array_filter($query)) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-file-excel me-1"></i>XLS</a>
-                <a href="{{ route('billing.reports.export', ['format' => 'csv'] + array_filter($query)) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-file-csv me-1"></i>CSV</a>
+                <a href="{{ route('statistics.financial-report.billing.export', ['format' => 'xls'] + array_filter($query)) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-file-excel me-1"></i>XLS</a>
+                <a href="{{ route('statistics.financial-report.billing.export', ['format' => 'csv'] + array_filter($query)) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-file-csv me-1"></i>CSV</a>
             </div>
         </x-slot:actions>
 
-        <form method="GET" action="{{ route('billing.reports') }}" class="row g-2 align-items-end mb-3">
+        <form method="GET" action="{{ route('statistics.financial-report.billing') }}" class="row g-2 align-items-end mb-3">
             <div class="col-md-4">
                 <label class="form-label form-label-sm" for="report">{{ __('billing.report.report') }}</label>
                 <select class="form-select form-select-sm" id="report" name="report" onchange="this.form.submit()">

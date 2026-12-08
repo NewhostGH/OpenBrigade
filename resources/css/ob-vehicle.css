@@ -1,0 +1,390 @@
+/*
+ * Vehicle fiche: a registration-card look for the card (show and edit), then the
+ * bound logbook of activities (« Carnet de bord »), then the inventory.
+ */
+@layer pages {
+    /* ── The vehicle card: a registration-card look, security-print ground,
+       boxed cells with tiny captions, holographic strip. Fields are the app's own. */
+    .ob-cg {
+        --cg-ink: var(--ob-cg-ink);
+        --cg-line: var(--ob-cg-line);
+        --ob-file-tab-1: var(--ob-cg-tab);
+        --ob-file-tab-ink: var(--ob-cg-tab-ink);
+        --ob-file-rule: var(--cg-line);
+        --ob-file-label: var(--ob-cg-label);
+        --ob-highlight: rgb(255 255 255 / 25%);
+
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--cg-line);
+        border-radius: 0;
+        background:
+            repeating-radial-gradient(circle at 18% 120%, transparent 0 7px, var(--ob-cg-guilloche-1) 7px 8px),
+            repeating-radial-gradient(circle at 85% -20%, transparent 0 9px, var(--ob-cg-guilloche-2) 9px 10px),
+            var(--ob-cg-bg);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 15%), 0 1.4rem 2rem -1.2rem rgb(0 0 0 / 45%);
+        color: var(--cg-ink);
+    }
+
+    .ob-cg-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 0.75rem 1.25rem;
+        padding: 1rem 1.4rem 0.8rem;
+        border-bottom: 2px solid var(--cg-line);
+    }
+
+    .ob-cg-head > :first-child {
+        flex: 1 1 12rem;
+    }
+
+    .ob-cg-kicker {
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+    }
+
+    .ob-cg-title {
+        margin: 0.15rem 0 0;
+        font-family: var(--ob-typewriter-font);
+        font-size: clamp(1.3rem, 2.4vw, 1.8rem);
+        font-weight: 700;
+    }
+
+    .ob-cg-plate {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    .ob-cg-plate .ob-plate {
+        font-size: 1.25rem;
+    }
+
+    .ob-cg-actions {
+        display: flex;
+        gap: 0.4rem;
+    }
+
+    .ob-cg-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+        margin: 1rem 1.2rem;
+        border-top: 1px solid var(--cg-line);
+        border-left: 1px solid var(--cg-line);
+        background: var(--ob-cg-cells);
+    }
+
+    .ob-cg-cell {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        min-width: 0;
+        margin: 0;
+        padding: 0.4rem 0.7rem 0.5rem;
+        border-right: 1px solid var(--cg-line);
+        border-bottom: 1px solid var(--cg-line);
+    }
+
+    .ob-cg-wide {
+        grid-column: 1 / -1;
+    }
+
+    .ob-cg-cap {
+        font-size: 0.64rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        opacity: 0.75;
+    }
+
+    .ob-cg-val {
+        font-family: var(--ob-typewriter-font);
+        font-size: 1.02rem;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .ob-cg-hint {
+        font-size: 0.72rem;
+        opacity: 0.8;
+    }
+
+    .ob-cg-due {
+        position: relative;
+    }
+
+    .ob-cg-due-late .ob-cg-val {
+        color: var(--ob-cg-red);
+    }
+
+    .ob-cg .ob-stamp {
+        color: var(--ob-cg-red);
+    }
+
+    .ob-cg .ob-stamp-ink {
+        color: var(--ob-cg-ink);
+    }
+
+    .ob-cg-stamp {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.6rem;
+    }
+
+    .ob-cg-due-none .ob-cg-val {
+        font-weight: 400;
+        opacity: 0.6;
+    }
+
+    .ob-cg-error {
+        color: var(--ob-cg-red);
+        font-weight: 700;
+    }
+
+    /* Edit mode: the inputs are typed straight into the boxes. */
+    .ob-cg-edit :where(input:not([type="checkbox"]), select, textarea) {
+        width: 100%;
+        padding: 0.1rem 0;
+        border: 0;
+        border-bottom: 1px dotted var(--cg-ink);
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        color: inherit;
+        font-family: var(--ob-typewriter-font);
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+    .ob-cg-edit :where(input, select, textarea):focus {
+        border-bottom-style: solid;
+        outline: 2px solid var(--ob-focus-ring, currentcolor);
+        outline-offset: 2px;
+    }
+
+    .ob-cg-edit .is-invalid {
+        border-bottom-color: var(--ob-cg-red);
+    }
+
+    .ob-cg-plate-cell input {
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .ob-cg-danger .ob-cg-cell {
+        border: 1px solid var(--ob-cg-red);
+    }
+
+    .ob-cg-danger .ob-cg-cap {
+        color: var(--ob-cg-red);
+        opacity: 1;
+    }
+
+    .ob-cg-danger-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        font-size: 0.9rem;
+    }
+
+    .ob-cg-foot {
+        display: flex;
+        gap: 0.5rem;
+        padding: 0 1.4rem 1rem;
+    }
+
+    /* Enamel equipment tags: lit when the vehicle has it, engraved grey when not. */
+    .ob-veh-flags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin: 1rem 0 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .ob-veh-flag {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.25rem 0.65rem;
+        border: 1px solid var(--ob-file-rule);
+        border-radius: 3px;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+    .ob-veh-flag.is-on {
+        border-color: var(--ob-file-type);
+        background: var(--ob-file-tab-1);
+        box-shadow: inset 0 1px 0 var(--ob-highlight), 0 1px 2px var(--ob-drop);
+        color: var(--ob-file-tab-ink);
+    }
+
+    .ob-veh-flag.is-off {
+        border-style: dashed;
+        color: var(--ob-file-label);
+        opacity: 0.75;
+        text-decoration: line-through;
+    }
+
+    .ob-veh-flag-pick {
+        cursor: pointer;
+    }
+
+    .ob-veh-flag-pick input {
+        position: absolute;
+        opacity: 0;
+    }
+
+    .ob-veh-flag-pick:has(input:checked) {
+        border-color: var(--cg-ink);
+        background: var(--ob-file-tab-1);
+        box-shadow: inset 0 1px 0 var(--ob-highlight), 0 1px 2px var(--ob-drop);
+        color: var(--ob-file-tab-ink);
+    }
+
+    .ob-veh-flag-pick:has(input:focus-visible) {
+        outline: 2px solid currentcolor;
+        outline-offset: 2px;
+    }
+
+    .ob-veh-note {
+        margin: 1rem 0 0;
+        color: var(--ob-print-ink);
+        font-family: "Caveat Variable", cursive;
+        font-size: 1.25rem;
+        white-space: pre-line;
+    }
+
+    /* The logbook of activities. */
+    .ob-veh-logbook .ob-log-head .form-select {
+        width: auto;
+    }
+
+    /* ── Sections of the card: Activités, Matériel embarqué, Documents attachés.
+       Same ground, ruled by the card's lines, typed captions; the sub-components
+       (logbook, cards, tables) drop their own paper. ───────────────────────── */
+    .ob-cg-sect {
+        margin: 0 1.2rem 1.1rem;
+    }
+
+    .ob-cg .ob-widget-card {
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        color: inherit;
+    }
+
+    .ob-cg .ob-widget-card-header {
+        padding: 0.4rem 0.7rem;
+        border: 1px solid var(--cg-line);
+        background: var(--ob-cg-cells);
+        color: inherit;
+        text-shadow: none;
+    }
+
+    .ob-cg .ob-widget-card-title {
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+    }
+
+    .ob-cg .ob-widget-card-body {
+        padding: 0;
+    }
+
+    .ob-cg .ob-widget-empty,
+    .ob-cg .ob-log-row p {
+        color: var(--ob-cg-label);
+    }
+
+    .ob-cg .table {
+        --bs-table-bg: transparent;
+        --bs-table-color: var(--cg-ink);
+        --bs-table-hover-bg: var(--ob-cg-cells);
+        --bs-table-hover-color: var(--cg-ink);
+        --bs-table-border-color: var(--cg-line);
+
+        margin: 0;
+        border: 1px solid var(--cg-line);
+        font-family: var(--ob-typewriter-font);
+    }
+
+    .ob-cg .table thead,
+    .ob-cg .table thead th {
+        background: var(--ob-cg-cells);
+        color: var(--ob-cg-label);
+        font-size: 0.64rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+    }
+
+    .ob-cg .ob-widget-card-body > p,
+    .ob-cg .ob-widget-empty {
+        margin: 0;
+        border: 1px solid var(--cg-line);
+        border-top: 0;
+    }
+
+    .ob-cg a {
+        color: var(--cg-ink);
+    }
+
+    /* The logbook loses its binding and paper: a ruled list in the card. */
+    .ob-cg .ob-logbook {
+        --line: 1.9rem;
+
+        padding: 0;
+        border: 1px solid var(--cg-line);
+        border-radius: 0;
+        background:
+            linear-gradient(90deg, transparent 6.2rem, var(--cg-line) 6.2rem calc(6.2rem + 1px), transparent 0),
+            repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), var(--cg-line) calc(var(--line) - 1px) var(--line)),
+            var(--ob-cg-cells);
+        box-shadow: none;
+        color: inherit;
+    }
+
+    .ob-cg .ob-logbook::before,
+    .ob-cg .ob-logbook::after {
+        content: none;
+    }
+
+    .ob-cg .ob-log-row {
+        grid-template-columns: 6.2rem 1fr auto;
+        padding: 0 0.7rem 0 0;
+    }
+
+    .ob-cg .ob-log-time {
+        padding-left: 0.7rem;
+        color: var(--cg-ink);
+    }
+
+    .ob-cg .ob-log-text b {
+        color: var(--cg-ink);
+    }
+
+    .ob-cg .ob-log-time.ob-log-important {
+        color: var(--ob-cg-red);
+    }
+
+    .ob-cg .ob-log-pages {
+        padding: 0.4rem 0.7rem;
+    }
+
+    /* Form controls inside the sections sit on the card too. */
+    .ob-cg-sect :where(select, input:not([type="checkbox"], [type="file"])) {
+        border-color: var(--cg-line);
+        background-color: transparent;
+        color: inherit;
+    }
+}

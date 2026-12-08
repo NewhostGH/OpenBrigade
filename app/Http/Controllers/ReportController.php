@@ -18,11 +18,11 @@
 namespace App\Http\Controllers;
 
 use App\Services\BulletinService;
-use App\Services\FeatureService;
 use App\Services\PdfService;
 use App\Services\ReportBuilderService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
+use App\Support\Reports\ReportVocabulary;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,7 +33,7 @@ use stdClass;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Statistiques ▸ Reporting ▸ Rapports (#38, legacy export.php): the report
+ * Statistiques ▸ Rapports (#38, legacy export.php): the report
  * builder, saved reports and their XLS / CSV exports. Permission 27.
  */
 class ReportController extends Controller
@@ -69,21 +69,17 @@ class ReportController extends Controller
         );
     }
 
-    public function index(Request $request): View|RedirectResponse
+    public function index(Request $request): View
     {
         $user = $request->user();
-        if (! $user->hasPermission(27)) {
-            abort_unless($user->hasPermission(29) && app(FeatureService::class)->isEnabled('client'), 403);
-
-            return redirect()->route('billing.reports');
-        }
         $saved = $request->filled('report') ? $this->reports->find((int) $request->query('report'), $user) : null;
         $def = $this->definition($request, $saved);
         $subjects = $this->reports->subjects();
+        $result = $request->boolean('show') || ($saved !== null && ! $request->filled('q')) ? $this->reports->run($def) : null;
 
         return view('reports.index', [
             // A folder lies open on the desk once a report or a subject is chosen.
-            'opened' => $saved !== null || $request->filled('subject'),
+            'opened' => $saved !== null || $request->filled('subject') || $request->filled('q'),
             'bulletin' => $request->boolean('bulletin') && $user->hasPermission(44),
             'drawers' => $this->reports->drawers($user),
             'drawer' => $this->reports->drawerOf($def['subject']),
@@ -91,9 +87,12 @@ class ReportController extends Controller
             'subjects' => $subjects,
             'subject' => $subjects[$def['subject']],
             'current' => $saved,
-            'result' => $request->boolean('show') || $saved !== null ? $this->reports->run($def) : null,
+            'result' => $result,
+            'chart' => $result !== null ? $this->reports->chart($result) : null,
+            'sql' => $result !== null ? $this->reports->sql($def) : null,
             'sectionOptions' => $this->scope->options(ignoreChosen: true),
-            'query' => $this->query($def),
+            'query' => $this->query($def, $saved),
+            'blueprint' => $this->blueprint($def, $subjects),
         ]);
     }
 
@@ -140,20 +139,65 @@ class ReportController extends Controller
         return redirect()->route('reports.index')->with('success', __('reports.deleted'));
     }
 
-    /** @return array{subject: string, columns: list<string>, group: list<string>, sums: list<string>, filters: array<string, string>, sort: ?string, dir: string} */
+    /**
+     * The definition to run: the builder's `q` (JSON) when the form was sent, else the saved
+     * report, else a blank report of ?subject=. ?from= / ?to= (the time picker) win over both.
+     *
+     * @return array<string, mixed>
+     */
     private function definition(Request $request, ?stdClass $saved): array
     {
-        $input = $saved !== null && ! $request->filled('subject')
-            ? (array) json_decode((string) $saved->definition, true)
-            : $request->only(['subject', 'columns', 'group', 'sums', 'filters', 'sort', 'dir']);
+        if ($request->filled('q')) {
+            $input = (array) json_decode((string) $request->query('q'), true);
+        } elseif ($saved !== null && ! $request->filled('subject')) {
+            $input = (array) json_decode((string) $saved->definition, true);
+        } else {
+            $input = $request->only(['subject']);
+        }
+        foreach (['from', 'to'] as $d) {
+            if ($request->filled($d)) {
+                $input[$d] = (string) $request->query($d);
+            }
+        }
 
         return $this->reports->normalize($input);
     }
 
-    /** The definition as query parameters (export links). @param  array<string, mixed>  $def @return array<string, mixed> */
-    private function query(array $def): array
+    /**
+     * The definition as query parameters (export links).
+     *
+     * @param  array<string, mixed>  $def
+     * @return array<string, mixed>
+     */
+    private function query(array $def, ?stdClass $saved): array
     {
-        return array_filter(['subject' => $def['subject'], 'columns' => $def['columns'], 'group' => $def['group'], 'sums' => $def['sums'],
-            'filters' => $def['filters'], 'sort' => $def['sort'], 'dir' => $def['dir']], fn ($v) => $v !== null && $v !== []);
+        return array_filter(['q' => json_encode($def, JSON_UNESCAPED_UNICODE), 'report' => $saved?->id], fn ($v) => $v !== null);
+    }
+
+    /**
+     * What the builder script needs: the subject's columns with their calculations and operators,
+     * the current definition and every text (the script holds no French).
+     *
+     * @param  array<string, mixed>  $def
+     * @param  array<string, array<string, mixed>>  $subjects
+     * @return array<string, mixed>
+     */
+    private function blueprint(array $def, array $subjects): array
+    {
+        $types = ['text', 'int', 'number', 'date', 'bool'];
+        $words = fn (string $group, array $codes) => array_map(fn (string $c) => ['v' => $c, 'l' => __("reports.$group.$c")], $codes);
+
+        return [
+            'def' => $def,
+            'columns' => array_map(fn (string $key, array $c) => ['key' => $key, 'label' => __($c['label']), 'type' => $c['type']],
+                array_keys($subjects[$def['subject']]['columns']), array_values($subjects[$def['subject']]['columns'])),
+            'aggs' => array_combine($types, array_map(fn (string $t) => $words('agg', ReportVocabulary::aggs($t)), $types)),
+            'ops' => array_combine($types, array_map(fn (string $t) => $words('op', ReportVocabulary::ops($t)), $types)),
+            'aggShort' => __('reports.agg_short'),
+            'valueless' => ReportVocabulary::valueless(),
+            'by' => $words('by', ReportVocabulary::BY),
+            'rows' => ['key' => ReportVocabulary::ROWS, 'label' => __('reports.count_rows')],
+            't' => __('reports.builder'),
+        ];
     }
 }

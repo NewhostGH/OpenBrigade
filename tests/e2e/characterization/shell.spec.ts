@@ -1,7 +1,7 @@
 // Shell workflows (UI migration plan §2/§4, phase 2): theme and rail saved on
 // the server, menu search, one highlighted entry, groups fading with the role.
 import { test, expect, type Browser } from '@playwright/test';
-import { personas, stateFile } from '../support/personas';
+import { personas, stateFile, PASSWORD } from '../support/personas';
 
 const as = async (browser: Browser, login: string) => {
     const context = await browser.newContext({ storageState: stateFile(login) });
@@ -61,6 +61,29 @@ test('S1b phone: the open account menu grows the panel, Déconnexion is on scree
     const panel = page.locator('#navbarMain');
     expect(await panel.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
     await page.screenshot({ path: info.outputPath('account-menu.png') });
+    await context.close();
+});
+
+test('S1b2 phone: the open section and role menu grows the panel instead of floating over it', async ({ browser }, info) => {
+    test.skip(!info.project.name.endsWith('phone'), 'the folded panel is a phone and tablet state');
+    const { context, page } = await as(browser, personas.chefCentre);
+    await page.goto('/dashboard');
+    await page.locator('button[data-bs-target="#navbarMain"]').click();
+    await expect(page.locator('#navbarMain')).toHaveClass(/show/);
+    await page.locator('[data-ctx-focus="role"]').click();
+    const menu = page.locator('.ob-ctx-menu');
+    await expect(menu).toBeVisible();
+    // Two menus: the role part opens only the roles, the section part switches to the sections.
+    await expect(menu.locator('[data-col="role"]')).toBeVisible();
+    await expect(menu.locator('[data-col="section"]')).toBeHidden();
+    await page.locator('[data-ctx-focus="section"]').click();
+    await expect(menu.locator('[data-col="section"]')).toBeVisible();
+    await expect(menu.locator('[data-col="role"]')).toBeHidden();
+    expect(await menu.evaluate((el) => getComputedStyle(el).position)).toBe('static');
+    const panel = await page.locator('#navbarMain').boundingBox();
+    const open = await menu.boundingBox();
+    expect(open!.y + open!.height).toBeLessThanOrEqual(panel!.y + panel!.height + 1);
+    await page.screenshot({ path: info.outputPath('context-menu.png') });
     await context.close();
 });
 
@@ -224,6 +247,147 @@ test('S6 windows: open from the menu, reduce to the dock, restore, keep after re
     await context.close();
 });
 
+// Windows U19-U23 (UI plan §4): desktop only. A test puts windows on the desk by writing the
+// per-tab state the shell keeps (sessionStorage `ob-wins-v1`), then reloads.
+const putWindows = async (page: import('@playwright/test').Page, hrefs: string[]) => {
+    await page.goto('/dashboard');
+    await page.evaluate((list) => sessionStorage.setItem('ob-wins-v1', JSON.stringify(list.map((href, i) => (
+        { id: `t${i}`, href, title: href, icon: 'file-alt', w: 600, h: 620, x: 760 - i * 40, y: 16 + i * 40 }
+    )))), hrefs);
+    await page.reload();
+    await expect(page.locator('.ob-win')).toHaveCount(hrefs.length);
+};
+const savedWindows = (page: import('@playwright/test').Page) => page.evaluate(() => (JSON.parse(sessionStorage.getItem('ob-wins-v1') ?? '[]') as { href: string }[]).map((w) => w.href));
+const framePath = (page: import('@playwright/test').Page) => page.locator('.ob-win iframe').first().evaluate((f) => {
+    const l = (f as HTMLIFrameElement).contentWindow!.location;
+    return l.pathname + l.search;
+});
+
+test('S6b windows: detach the page from its breadcrumb row; a page already in a window comes forward (U21)', async ({ browser }, info) => {
+    test.skip(!info.project.name.endsWith('desktop'), 'windows are a desktop feature');
+    const { context, page } = await as(browser, personas.admin);
+    await page.goto('/dashboard');
+    await page.evaluate(() => sessionStorage.removeItem('ob-wins-v1'));
+    await page.goto('/personnel');
+    await page.locator('.ob-detach').click();
+    await expect(page.locator('.ob-win')).toHaveCount(1);
+    await expect(page).not.toHaveURL(/\/personnel$/); // the main page went back, the list lives in its window
+    expect(await savedWindows(page)).toEqual(['/personnel']);
+
+    const open = (key: string) => page.locator(`#obSidebar .ob-side-item:has(a[data-nav-key="${key}"]) .ob-side-open`).evaluate((b) => (b as HTMLButtonElement).click());
+    await open('logistics.vehicles');
+    await expect(page.locator('.ob-win')).toHaveCount(2);
+    expect((await savedWindows(page)).at(-1)).toBe('/vehicles');
+    // Asked again, the personnel window is not opened twice: it comes to the front.
+    await open('personnel.list');
+    await expect(page.locator('.ob-win')).toHaveCount(2);
+    expect((await savedWindows(page)).at(-1)).toBe('/personnel');
+    await page.evaluate(() => sessionStorage.removeItem('ob-wins-v1'));
+    await context.close();
+});
+
+test('S6c windows: a form fails, then saves and redirects, all inside the window; a download leaves it (U19)', async ({ browser }, info) => {
+    test.skip(!info.project.name.endsWith('desktop'), 'windows are a desktop feature');
+    const { context, page } = await as(browser, personas.chefCentre);
+    await putWindows(page, ['/personnel/9005/edit']);
+    const frame = page.frameLocator('.ob-win iframe').first();
+    const name = frame.locator('input[name="P_NOM"]');
+    const original = await name.inputValue();
+    expect(original).not.toBe('');
+    const submit = async (value: string) => {
+        await name.evaluate((i, v) => {
+            (i as HTMLInputElement).required = false;
+            (i as HTMLInputElement).value = v;
+            i.dispatchEvent(new Event('input', { bubbles: true }));
+        }, value);
+        await frame.locator('#editForm button[type="submit"]').first().click();
+    };
+    // Validation error: the form comes back in the window, still without the shell.
+    await submit('');
+    await expect(frame.locator('.ob-form-errors, .ob-form-errors-inline, .invalid-feedback').first()).toBeVisible();
+    await expect(frame.locator('html.ob-embed')).toHaveCount(1);
+    await expect(page).toHaveURL(/\/dashboard/);
+    // Saved: the redirect to the profile stays in the window.
+    await submit(original);
+    await expect.poll(() => framePath(page)).toMatch(/^\/personnel\/9005\?.*embed=1/);
+    await expect(frame.locator('.ob-navbar')).toHaveCount(0);
+    await expect(frame.getByText('Fiche personnel mise à jour.')).toBeVisible();
+
+    // A download started in a window reaches the visitor.
+    await putWindows(page, ['/personnel']);
+    const [file] = await Promise.all([
+        page.waitForEvent('download'),
+        page.frameLocator('.ob-win iframe').first().locator('.ob-ls-out-tab[href*="csv"]').first().evaluate((a) => (a as HTMLAnchorElement).click()),
+    ]);
+    expect(file.suggestedFilename()).toMatch(/\.csv$/);
+    await page.evaluate(() => sessionStorage.removeItem('ob-wins-v1'));
+    await context.close();
+});
+
+test('S6d windows: the session ends, the login takes the whole tab, the windows are back after it (U20)', async ({ browser }, info) => {
+    test.skip(!info.project.name.endsWith('desktop'), 'windows are a desktop feature');
+    test.setTimeout(180_000);
+    const { context, page } = await as(browser, personas.auditeur);
+    await putWindows(page, ['/news']);
+    await context.clearCookies(); // this tab only: the saved login of the persona is untouched
+    await page.locator('.ob-win iframe').first().evaluate((f) => (f as HTMLIFrameElement).contentWindow!.location.reload());
+    await expect(page).toHaveURL(/\/login/);
+    await expect(page.locator('.ob-win')).toHaveCount(0);
+    // Logging in again (the limiter may ask to wait) brings the desk back with its window.
+    for (let i = 0; i < 3; i++) {
+        await page.fill('input[name="login"]', personas.auditeur);
+        await page.fill('input[name="password"]', PASSWORD);
+        const [response] = await Promise.all([
+            page.waitForResponse((r) => r.url().endsWith('/login') && r.request().method() === 'POST'),
+            page.click('button[type="submit"]'),
+        ]);
+        if (response.status() !== 429) break;
+        await page.waitForTimeout(61_000);
+        await page.goto('/login');
+    }
+    await expect(page).not.toHaveURL(/\/login/);
+    await expect(page.locator('.ob-win')).toHaveCount(1);
+    await page.evaluate(() => sessionStorage.removeItem('ob-wins-v1'));
+    await context.close();
+});
+
+test('S6e windows: hidden on a narrow screen and back when it widens; Nuit reaches open windows (U22)', async ({ browser }, info) => {
+    test.skip(!info.project.name.endsWith('desktop'), 'windows are a desktop feature');
+    const { context, page } = await as(browser, personas.membre);
+    await putWindows(page, ['/news']);
+    const size = page.viewportSize()!;
+    await page.setViewportSize({ width: 900, height: size.height });
+    await expect(page.locator('.ob-win').first()).toBeHidden();
+    await page.setViewportSize(size);
+    await expect(page.locator('.ob-win').first()).toBeVisible();
+
+    const frame = page.frameLocator('.ob-win iframe').first();
+    const pick = async (theme: string) => {
+        await openUserMenu(page);
+        await Promise.all([page.waitForResponse((r) => r.url().includes('/preferences/ui')), page.locator(`[data-theme-choice="${theme}"]`).click()]);
+    };
+    await pick('nuit');
+    await expect(frame.locator('html')).toHaveAttribute('data-theme', 'nuit');
+    await pick('transition');
+    await expect(frame.locator('html')).toHaveAttribute('data-theme', 'transition');
+    await pick('auto');
+    await page.evaluate(() => sessionStorage.removeItem('ob-wins-v1'));
+    await context.close();
+});
+
+test('S6f windows: a page the member may not see shows its 403 inside the window, not the shell (U23)', async ({ browser }, info) => {
+    test.skip(!info.project.name.endsWith('desktop'), 'windows are a desktop feature');
+    const { context, page } = await as(browser, personas.membre);
+    await putWindows(page, ['/admin/settings']);
+    const frame = page.frameLocator('.ob-win iframe').first();
+    await expect(frame.locator('.ob-error-code')).toHaveText('403');
+    await expect(frame.locator('html.ob-embed')).toHaveCount(1);
+    await expect(frame.locator('.ob-navbar')).toHaveCount(0);
+    await expect(page).toHaveURL(/\/dashboard/);
+    await page.evaluate(() => sessionStorage.removeItem('ob-wins-v1'));
+    await context.close();
+});
+
 test('S7 framing: pages say only OpenBrigade may frame them', async ({ browser }) => {
     const { context, page } = await as(browser, personas.membre);
     const response = await page.goto('/dashboard');
@@ -239,15 +403,52 @@ test('S8 gallery: every component and object renders without errors or overflow'
     page.on('pageerror', (e) => errors.push(e.message));
     const response = await page.goto('/dev/gallery');
     expect(response?.status()).toBe(200);
-    for (const sel of ['.ob-sheet, .ob-commandbar-wrap', '.ob-stamp', '.ob-flap', '.ob-gauge', '.ob-wallcal', '.ob-board', '.ob-cork', '.ob-logbook', '.ob-folder', '.ob-dossier-cover']) {
+    for (const sel of ['.ob-sheet, .ob-commandbar-wrap', '.ob-stamp', '.ob-flap', '.ob-gauge', '.ob-wallcal', '.ob-board', '.ob-cork', '.ob-logbook', '.ob-folder', '.ob-dossier-cover', '.ob-wallmap .leaflet-container', '.ob-cab-steel', '.ob-rdossier', '.ob-rocker', '.ob-keyboard .ob-key', '.ob-plate']) {
         await expect(page.locator(sel).first()).toBeVisible();
     }
     await page.getByRole('button', { name: 'Changer les chiffres' }).click();
     await expect(page.locator('#galleryFlap')).toHaveAttribute('data-value', '1301');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(1);
+    // Wall map: four points, one of them a figurine; the sample document is drawn on two sheets.
+    await expect(page.locator('.leaflet-marker-pane .ob-mappin')).toHaveCount(4);
+    await expect(page.locator('.leaflet-marker-pane .ob-figurine')).toHaveCount(1);
+    const [pdf] = await Promise.all([page.waitForEvent('download'), page.locator('[data-gallery-document]').click()]);
+    expect(pdf.suggestedFilename()).toBe('galerie-document.pdf');
+    await pdf.saveAs(`storage/e2e/gallery-document-${info.project.name}.pdf`);
     await page.screenshot({ path: `storage/e2e/gallery-${info.project.name}.png`, fullPage: true });
     expect(errors).toEqual([]);
+    await context.close();
+});
+
+test('S8b message box: alert, confirm and prompt are the app\'s own dialog; a switch is a real checkbox', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    await page.goto('/dev/gallery');
+    const box = page.locator('dialog.ob-dialog[open]');
+    await page.locator('[data-gallery-dialog="alert"]').click();
+    await expect(box.locator('[data-dialog-cancel]')).toBeHidden();
+    await box.locator('[data-dialog-ok]').click();
+    await expect(box).toHaveCount(0);
+
+    const confirm = page.locator('[data-gallery-dialog="confirm"]');
+    await confirm.click();
+    await expect(box.locator('[data-dialog-ok]')).toHaveClass(/btn-danger/);
+    await page.keyboard.press('Escape');
+    await expect(confirm).toHaveAttribute('data-answer', 'no');
+    await confirm.click();
+    await box.locator('[data-dialog-ok]').click();
+    await expect(confirm).toHaveAttribute('data-answer', 'yes');
+
+    const prompt = page.locator('[data-gallery-dialog="prompt"]');
+    await prompt.click();
+    await box.locator('[data-dialog-input]').fill('PMA');
+    await page.keyboard.press('Enter');
+    await expect(prompt).toHaveAttribute('data-answer', 'PMA');
+
+    const sw = page.locator('input[name="gallery_switch_off"]');
+    await expect(sw).not.toBeChecked();
+    await page.locator('label[for="' + (await sw.getAttribute('id')) + '"]').click();
+    await expect(sw).toBeChecked();
     await context.close();
 });
 
@@ -350,7 +551,7 @@ const searchLists: [string, string, string, string?][] = [
     ['/unavailability', 'unavailability', personas.salarie],
     ['/companies', 'company', personas.superadmin],
     ['/documents', 'document', personas.superadmin],
-    ['/documents/types', 'document_type', personas.superadmin],
+    ['/admin/references/document-type', 'document_type', personas.superadmin],
     ['/dues?year=2026', 'dues', personas.superadmin, 'year=2026'],
     ['/duty/monthly', 'on_call', personas.chefCentre],
     ['/communication/sms-history', 'sms_history', personas.superadmin],
@@ -399,4 +600,20 @@ test('S9c the lists on the list search: slip, columns panel, toggles kept by a s
         await context.close();
         expect(errors).toEqual([]);
     }
+});
+
+test('Bilan financier carries Facturation and Notes de frais as tabs; the Rapports page has none', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    await page.goto('/statistics/financial-report');
+    const tabs = page.locator('.nav-tabs').first().locator('.nav-link');
+    await expect(tabs).toHaveText([/Bilan financier/, /Facturation/, /Notes de frais/]);
+    await tabs.filter({ hasText: 'Facturation' }).click();
+    await expect(page).toHaveURL(/\/statistics\/financial-report\/billing/);
+    await page.locator('.nav-tabs').first().locator('.nav-link', { hasText: 'Notes de frais' }).click();
+    await expect(page).toHaveURL(/\/statistics\/financial-report\/expenses/);
+    // The menu keeps Bilan financier lit on all three.
+    await expect(page.locator('#obSidebar .active, #obSidebar [aria-current]').first()).toBeAttached();
+    await page.goto('/statistics/reports');
+    await expect(page.locator('.nav-tabs').first()).toHaveCount(0);
+    await context.close();
 });

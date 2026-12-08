@@ -23,8 +23,12 @@
     </li>
 </ul>
 
-{{-- Toolbar --}}
-<div class="ob-geo-toolbar noprint">
+@if (! $geocoding)
+    <div class="alert alert-info py-2 mx-3 noprint" style="font-size:var(--font-size-sm);"><i class="fas fa-info-circle me-1"></i>{{ __('personnel.geo_off') }}</div>
+@endif
+
+<x-ob-wallmap class="mx-3 mt-3" :markers="$markers" :label="__('personnel.geo_title')">
+    <x-slot:bar>
     @feature('multi_site')
     <select class="form-select" onchange="updateParam('section', this.value)" aria-label="{{ __('personnel.geo_all_sections') }}">
         <option value="" {{ $sectionId === null ? 'selected' : '' }}>{{ __('personnel.geo_all_sections') }}</option>
@@ -53,22 +57,11 @@
         <i class="fas fa-map-marker-alt me-1"></i>
         {{ trans_choice($tab === 'activities' ? 'personnel.geo_activity_count' : 'personnel.geo_member_count', $count, ['count' => $count]) }}
     </span>
-</div>
-@if (! $geocoding)
-    <div class="alert alert-info py-2 mx-3 noprint" style="font-size:var(--font-size-sm);"><i class="fas fa-info-circle me-1"></i>{{ __('personnel.geo_off') }}</div>
-@endif
-
-{{-- Map container --}}
-<div id="geoMap" class="ob-geo-map" data-open="{{ __('personnel.geo_open') }}" data-home="{{ __('personnel.geo_home') }}" data-shared="{{ __('personnel.geo_shared') }}"></div>
+    </x-slot:bar>
+</x-ob-wallmap>
 
 @endsection
 
 @push('scripts')
-{{--
-    Pass server-side data to the Vite module (ob-geolocation.js).
-    This plain <script> executes synchronously; the deferred ES module reads
-    window.GEO_MARKERS only after DOMContentLoaded, so the order is guaranteed.
---}}
-<script>window.GEO_MARKERS = @json($markers); window.GEO_CONFIG = @json(config('brigade.geo'));</script>
 @vite('resources/js/ob-geolocation.js')
 @endpush

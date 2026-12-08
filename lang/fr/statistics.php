@@ -139,6 +139,9 @@ return [
     // ── financial report: "Cotisations par section" (report_cotisations.php) ──
     'financial_title' => 'Bilan financier',
     'financial_breadcrumb' => 'Bilan financier',
+    'tab_ledger' => 'Bilan financier',
+    'tab_billing' => 'Facturation',
+    'tab_expenses' => 'Notes de frais',
     'financial_all_sections' => 'Toutes sections',
     'financial_col_section' => 'Section',
     'financial_col_effectif' => 'Effectif',

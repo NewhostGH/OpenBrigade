@@ -1,45 +1,61 @@
 @layer pages {
 /* =============================================================================
-   ob-organization.css: Organisation & organigramme (ECharts tree)
+   ob-organization.css: organigramme on cork (x-ob-cork, x-ob-index)
    ============================================================================= */
 
-.ob-org-chart-wrap {
-    padding: 16px;
-
-    /* The canvas grows with the visible tree (see sizeChart() in
-       ob-organization-org-chart.js); scroll when it exceeds the card. */
-    overflow: auto;
-    height: 100%;
-}
-
-:where(#ob-org-tree) {
-    /* Exact pixel size set by sizeChart(). */
-    width: 100%;
-    height: 100%;
-}
-
-/* Full-page-height organigramme (organization/index.blade.php) */
 .ob-org-page {
-    display: flex;
-    flex-direction: column;
-
-    /* Fills the viewport below the breadcrumb; JS also recomputes an exact
-       pixel height for the ECharts canvas itself since % heights alone are
-       unreliable for canvas-based renderers. */
-    height: calc(100vh - 130px);
-    min-height: 420px;
+    /* The cork scrolls sideways inside itself, never the page. */
+    min-width: 0;
 }
 
-.ob-org-page-card {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-height: 0;
-    margin-bottom: 0;
+.ob-org-page .ob-cork {
+    overflow-x: auto;
 }
 
-.ob-org-page-body {
-    flex: 1;
-    min-height: 0;
+.ob-org-members summary {
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.ob-org .ob-org-members ul::before {
+    display: none;
+}
+
+.ob-org .ob-org-members ul {
+    position: static;
+    display: block;
+    max-height: 12rem;
+    padding: 0;
+    text-align: left;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.ob-org-members li {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    line-height: 1.2rem;
+}
+
+.ob-org-members li::before,
+.ob-org-members li::after {
+    display: none;
+}
+
+.ob-org-members small {
+    color: var(--ob-sheet-text);
+    opacity: 0.75;
+}
+
+/* Sections: rows tinted by nesting depth */
+.ob-section-row > td {
+    background-color: color-mix(in srgb, var(--ob-manila-edge) calc(var(--depth, 0) * 28%), var(--ob-sheet-bg));
+}
+
+.ob-section-name {
+    padding-left: calc(var(--depth, 0) * 1.5rem + 0.75rem);
+    border-left: 4px solid var(--ob-manila-edge);
+    font-weight: 600;
 }
 }

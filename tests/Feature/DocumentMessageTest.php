@@ -176,12 +176,12 @@ test('the share page is forbidden without library access', function () {
 });
 
 test('the document types screen requires permission 47', function () {
-    $this->actingAs(docMsgFakeUser(can: false))->get('/documents/types')->assertForbidden();
+    $this->actingAs(docMsgFakeUser(can: false))->get('/admin/references/document-type')->assertForbidden();
 });
 
 test('creating a document type requires permission 47', function () {
     $this->actingAs(docMsgFakeUser(can: false))
-        ->post('/documents/types', ['code' => 'X', 'libelle' => 'X'])
+        ->post('/admin/references/document-type', ['code' => 'X', 'libelle' => 'X'])
         ->assertForbidden();
 });
 

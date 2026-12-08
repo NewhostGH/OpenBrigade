@@ -30,7 +30,7 @@ if (root) {
             headers: { 'X-CSRF-TOKEN': token, Accept: 'application/json', 'Content-Type': 'application/json' },
             body: JSON.stringify(body),
         });
-        if (!r.ok) { window.alert(t.error); throw new Error('sitac'); }
+        if (!r.ok) { window.obDialog.alert(t.error); throw new Error('sitac'); }
         return r.json();
     };
 
@@ -73,7 +73,7 @@ if (root) {
     };
 
     const remove = async (type, id) => {
-        if (!window.confirm(t.confirm_remove)) return;
+        if (!(await window.obDialog.confirm(t.confirm_remove, { danger: true }))) return;
         await post({ action: 'remove', type, id });
         await load();
     };
@@ -86,7 +86,7 @@ if (root) {
             if (edit) {
                 m.bindPopup(popup(f.text || t.flag, [
                     [t.rename, async () => {
-                        const text = window.prompt(t.flag_text, f.text);
+                        const text = await window.obDialog.prompt(t.flag_text, f.text);
                         if (text !== null) { await post({ action: 'rename', type: 'F', id: f.id, text }); await load(); }
                     }],
                     [t.remove, () => remove('F', f.id)],
@@ -220,7 +220,7 @@ if (root) {
         const current = tool;
         setTool(null);
         if (current.type === 'F') {
-            const text = window.prompt(t.flag_text, '');
+            const text = await window.obDialog.prompt(t.flag_text, '');
             if (text === null) return;
             await post({ action: 'add', type: 'F', lat: e.latlng.lat, lng: e.latlng.lng, text });
         } else if (['1', '2', '3', '4'].includes(current.type)) {

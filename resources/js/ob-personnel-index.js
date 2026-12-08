@@ -6,7 +6,7 @@
             document.querySelectorAll('.personnelTable-row-check:checked')
         ).map(cb => cb.value);
 
-        if (!ids.length) { alert('Veuillez sélectionner au moins une personne.'); return; }
+        if (!ids.length) { window.obDialog.alert(document.getElementById('personnelTable_form').dataset.selectOne); return; }
 
         document.getElementById('SelectionMail').value = ids.join(',');
 
@@ -27,7 +27,7 @@
             document.querySelectorAll('.personnelTable-row-check:checked')
         ).map(cb => cb.value);
 
-        if (!ids.length) { alert('Veuillez sélectionner au moins une personne.'); return; }
+        if (!ids.length) { window.obDialog.alert(document.getElementById('personnelTable_form').dataset.selectOne); return; }
         if (window.__downloadBadgesPdf) {
             window.__downloadBadgesPdf(ids, layout, document.querySelector('[data-badges-btn]'));
         }
@@ -38,7 +38,7 @@
             document.querySelectorAll('.personnelTable-row-check:checked')
         ).map(cb => cb.dataset.email).filter(Boolean);
 
-        if (!emails.length) { alert('Veuillez sélectionner au moins un destinataire avec un email.'); return; }
+        if (!emails.length) { window.obDialog.alert(document.getElementById('personnelTable_form').dataset.selectOneEmail); return; }
         window.location.href = 'mailto:' + emails.join(',');
     };
 

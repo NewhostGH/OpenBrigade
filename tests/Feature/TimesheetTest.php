@@ -81,7 +81,7 @@ test('authenticated users see the weekly timesheet grid', function () {
                 'status' => 'SEC', 'statusLabel' => 'Saisie en cours', 'statusClass' => 'ob-ts-badge--open',
                 'canManage' => true, 'isSelf' => true, 'editable' => true,
                 'canSubmit' => true, 'canDecide' => false,
-                'canSeeOthers' => false, 'team' => false, 'hasOwn' => true, 'sectionId' => null,
+                'canSeeOthers' => false, 'team' => false, 'overview' => null, 'hasOwn' => true, 'sectionId' => null,
             ])
         );
 

@@ -17,6 +17,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\EventOptionService;
 use App\Services\SelfRegistrationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,6 +36,8 @@ class SelfRegistrationController extends Controller
             return back()->with('error', __('event.self_instructions_required'));
         }
         $count = $this->registrations->register($request->user(), $event, array_map('intval', $v['shifts'] ?? []));
+        // The registration options answered in the same form.
+        app(EventOptionService::class)->saveChoices($code, (int) $request->user()->P_ID, $request->all());
 
         return redirect()->route('event.show', $code)->with('success', trans_choice('event.self_registered', $count, ['count' => $count]));
     }

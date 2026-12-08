@@ -31,22 +31,30 @@
 
 <x-ob-breadcrumb :items="$breadcrumb"/>
 
-<div class="mx-3 mt-3">
-<div class="ob-widget-card">
+<div class="mx-2 mx-sm-3 mt-3 mb-4">
+{{-- The activity form as a pre-printed sheet (« Fiche d'activité »): letterhead,
+     numbered sections, answers typed on ruled lines (ob-fiche.css). --}}
+<div class="ob-fiche">
 
-    <div class="ob-widget-card-header">
-        <div class="ob-widget-card-title">
-            <i class="fas fa-{{ $isEdit ? 'edit' : 'plus-circle' }}"></i>
-            {{ $isEdit ? __('event.btn_edit') . ' - ' . ($event->E_LIBELLE ?? $event->E_CODE) : __('event.form_title_new') }}
+    <header class="ob-fiche-head">
+        <div class="min-w-0">
+            <div class="ob-fiche-kicker">{{ config('app.name') }} · {{ __('event.fiche_kicker') }}</div>
+            <h1 class="ob-fiche-title">
+                {{ $isEdit ? ($event->E_LIBELLE ?? $event->E_CODE) : __('event.form_title_new') }}
+            </h1>
         </div>
-        @if($isEdit)
-            <a href="{{ route('event.show', $event->E_CODE) }}" class="btn btn-sm btn-outline-secondary">
-                <i class="fas fa-eye me-1"></i> {{ __('event.form_btn_view') }}
-            </a>
-        @endif
-    </div>
+        <div class="ob-fiche-ref">
+            <span class="ob-fiche-ref-label">{{ __('event.fiche_number') }}</span>
+            <span class="ob-fiche-ref-value">{{ $isEdit ? $event->E_CODE : '……' }}</span>
+            @if($isEdit)
+                <a href="{{ route('event.show', $event->E_CODE) }}" class="ob-fiche-link">
+                    <i class="fas fa-arrow-left me-1" aria-hidden="true"></i>{{ __('event.form_btn_view') }}
+                </a>
+            @endif
+        </div>
+    </header>
 
-    <div class="ob-widget-card-body">
+    <div class="ob-fiche-body">
 
         <x-ob-form-errors class="mb-4"/>
 
@@ -354,7 +362,7 @@
 
                     <div id="horairesContainer" data-remove-label="{{ __('common.remove') }}">
                         @foreach($horaireRows as $i => $h)
-                        <fieldset class="border rounded p-3 mb-2 ob-horaire-fieldset">
+                        <fieldset class="p-3 mb-2 ob-horaire-fieldset">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <legend class="float-none w-auto mb-0 px-1"
                                         style="font-size:var(--font-size-xs); font-weight:600;
@@ -480,44 +488,38 @@
                           class="form-control form-control-sm" maxlength="5000">{{ $val('E_COMMENT') }}</textarea>
             </div>
 
-            {{-- Actions --}}
-            <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-primary btn-sm">
+            {{-- Actions: the stamp validates the sheet. --}}
+            <div class="ob-fiche-actions">
+                <button type="submit" class="ob-fiche-stamp">
                     <i class="fas fa-save me-1"></i>
                     {{ $isEdit ? __('event.form_btn_save') : __('event.form_btn_create') }}
                 </button>
                 <a href="{{ $isEdit ? route('event.show', $event->E_CODE) : route('event.index') }}"
-                   class="btn btn-outline-secondary btn-sm">
+                   class="ob-fiche-link">
                     {{ __('common.cancel') }}
                 </a>
             </div>
 
         </form>
-    </div>{{-- /ob-widget-card-body --}}
-</div>{{-- /ob-widget-card --}}
+    </div>{{-- /ob-fiche-body --}}
 
-{{-- Delete zone (edit only) --}}
+{{-- Delete: a coupon below the perforation (edit only). --}}
 @if ($isEdit && auth()->user()->hasPermission(19))
-    <div class="ob-widget-card mt-3" style="border-color:var(--bs-danger) !important;">
-        <div class="ob-widget-card-header text-danger">
-            <div class="ob-widget-card-title">
-                <i class="fas fa-trash me-1"></i> {{ __('event.danger_zone_title') }}
-            </div>
+    <div class="ob-fiche-coupon">
+        <div>
+            <div class="ob-fiche-coupon-title"><i class="fas fa-trash me-1" aria-hidden="true"></i>{{ __('event.danger_zone_title') }}</div>
+            <p class="mb-0">{{ __('event.danger_zone_desc') }}</p>
         </div>
-        <div class="ob-widget-card-body">
-            <p class="text-muted small mb-2">
-                {{ __('event.danger_zone_desc') }}
-            </p>
-            <form method="POST" action="{{ route('event.destroy', $event->E_CODE) }}"
-                  data-confirm="{{ __('event.confirm_delete_event') }}">
-                @csrf @method('DELETE')
-                <button type="submit" class="btn btn-danger btn-sm">
-                    <i class="fas fa-trash me-1"></i> {{ __('event.btn_delete_event') }}
-                </button>
-            </form>
-        </div>
+        <form method="POST" action="{{ route('event.destroy', $event->E_CODE) }}"
+              data-confirm="{{ __('event.confirm_delete_event') }}">
+            @csrf @method('DELETE')
+            <button type="submit" class="ob-fiche-stamp ob-fiche-stamp-danger">
+                <i class="fas fa-trash me-1" aria-hidden="true"></i> {{ __('event.btn_delete_event') }}
+            </button>
+        </form>
     </div>
 @endif
+</div>{{-- /ob-fiche --}}
 
 </div>
 

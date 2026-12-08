@@ -18,6 +18,7 @@
 </script>
 
 <div class="mx-3 mt-3">
+    @include('admin.maintenance._tabs', ['active' => 'maintenance'])
 
     {{-- Maintenance settings (hidden configuration rows rendered here) --}}
     <x-ob-card class="mb-3" :title="__('admin.maintenance.settings_section')" icon="toggle-on" body-class="table-responsive">

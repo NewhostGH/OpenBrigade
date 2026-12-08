@@ -43,3 +43,10 @@ it('lets the login page and other sites leave the window', function () {
 it('does not add embed twice', function () {
     expect(EmbedMode::withEmbed('/a?embed=1'))->toBe('/a?embed=1');
 });
+
+it('does not land on a window page after the login', function () {
+    expect(EmbedMode::afterLogin('http://ob.test/news?embed=1'))->toBe('')
+        ->and(EmbedMode::afterLogin('http://ob.test/news?page=2&embed=1'))->toBe('')
+        ->and(EmbedMode::afterLogin('http://ob.test/news?page=2'))->toBe('http://ob.test/news?page=2')
+        ->and(EmbedMode::afterLogin(''))->toBe('');
+});

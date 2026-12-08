@@ -85,7 +85,7 @@ php artisan ob:maintenance off
 state). Restore the backup from step 2, then put the previous code back:
 
 1. `php artisan ob:maintenance on` (or stop the `app` container).
-2. Restore the step 2 archive: Configuration ▸ Sauvegarde ▸ Restaurer, or the
+2. Restore the step 2 archive: Administration ▸ Maintenance ▸ Sauvegarde ▸ Restaurer, or the
    shell commands in [backup-and-restore.md](backup-and-restore.md#restore).
    Changes users made since the deploy are lost: say so in the incident note.
 3. Run case A from `git checkout`. The restored schema already matches the

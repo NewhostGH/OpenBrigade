@@ -6,6 +6,7 @@ use App\Models\Section;
 use App\Models\SectionStopEvenement;
 use App\Models\User;
 use App\Services\GeocodingService;
+use App\Services\OrganizationService;
 use App\Services\SectionRoleService;
 use App\Services\SectionScopeService;
 use App\Services\UploadSecurityService;
@@ -105,55 +106,13 @@ class OrganizationController extends Controller
 
     // ── Organization overview ─────────────────────────────────────────────────
 
-    public function index(Request $request): View
+    public function index(Request $request, OrganizationService $organization): View
     {
-        $user = auth()->user();
-        $sectionId = (int) $user->P_SECTION;
-        $focusId = (int) $request->query('focus', $sectionId);
+        $focusId = (int) $request->query('focus', (int) auth()->user()->P_SECTION);
+        $tree = $organization->orgTree(app(SectionScopeService::class)->visibleSectionIds());
+        $open = $organization->ancestorIds($tree, $focusId);
 
-        $sections = DB::table('section')
-            ->where('S_INACTIVE', 0)
-            ->orderBy('S_ORDER')
-            ->orderBy('S_CODE')
-            ->get(['S_ID', 'S_PARENT', 'S_CODE', 'S_DESCRIPTION', 'S_PHONE', 'S_EMAIL']);
-
-        $memberCounts = $this->memberCounts();
-
-        // Roles held anywhere, grouped by the section they are scoped to.
-        // section_id = SectionScopeService::ALL (-1) is the global sentinel
-        // (org-wide roles, no section restriction); 0 is the real CIS root
-        // section. Feeds the merged organigramme: section hierarchy + roles /
-        // members per section + an organisation-wide "Rôles globaux" branch.
-        $rolesBySection = DB::table('ob_user_assignment as ua')
-            ->join('pompier as p', 'ua.person_id', '=', 'p.P_ID')
-            ->join('ob_group as g', 'ua.group_id', '=', 'g.id')
-            ->where('g.kind', 'role')
-            ->orderBy('g.ordering')
-            ->orderBy('p.P_NOM')
-            ->get(['ua.section_id', 'p.P_ID', 'p.P_NOM', 'p.P_PRENOM', 'p.P_CODE', 'g.name as role_name'])
-            ->groupBy('section_id');
-
-        // Active members grouped by their home section (P_SECTION) so each
-        // section node can expand to its individual members: same filter as
-        // memberCounts() so the branch size matches the displayed count.
-        $membersBySection = DB::table('pompier')
-            ->where('P_OLD_MEMBER', 0)
-            ->where('GP_ID', '<>', -1)
-            ->whereNull('P_FIN')
-            ->orderBy('P_NOM')
-            ->orderBy('P_PRENOM')
-            ->get(['P_ID', 'P_NOM', 'P_PRENOM', 'P_CODE', 'P_SECTION'])
-            ->groupBy('P_SECTION');
-
-        // Walk from the -1 virtual node so the org root (S_ID = 0) is the top of
-        // the tree, with the sites (S_PARENT = 0) nested beneath it.
-        $tree = $this->buildTree($sections, -1, $memberCounts, $rolesBySection, $membersBySection);
-
-        // Org-wide roles (section_id = -1) are surfaced under a dedicated
-        // "Rôles globaux" branch at the top of the tree.
-        $globalRoles = $this->buildRolesBranch($rolesBySection->get(SectionScopeService::ALL, collect()));
-
-        return view('organization.index', compact('tree', 'globalRoles', 'focusId'));
+        return view('organization.index', compact('tree', 'open', 'focusId'));
     }
 
     // ── Sections list + CRUD ──────────────────────────────────────────────────
@@ -170,6 +129,15 @@ class OrganizationController extends Controller
                 'p.S_DESCRIPTION as parent_name', 'p.S_CODE as parent_code',
             ])
             ->each(fn ($s) => $s->S_DESCRIPTION = $s->S_DESCRIPTION ?: 'Section '.$s->S_ID);
+
+        $parents = $sections->pluck('S_PARENT', 'S_ID');
+        $sections->each(function ($s) use ($parents): void {
+            $depth = 0;
+            for ($id = $s->S_PARENT; $id && isset($parents[$id]) && $depth < 8; $id = $parents[$id]) {
+                $depth++;
+            }
+            $s->depth = $depth;
+        });
 
         $counts = $this->memberCounts();
 
@@ -721,15 +689,12 @@ class OrganizationController extends Controller
             $label = ($r->S_CODE ? $r->S_CODE.' - ' : '').($r->S_DESCRIPTION ?: 'Section '.$r->P_SECTION);
 
             return [
-                'name' => $label,
-                'grade' => $r->cnt.' membre'.($r->cnt > 1 ? 's' : ''),
-                'section' => '',
-                'phone' => '',
-                'address' => $r->cnt.' membre'.($r->cnt > 1 ? 's' : '').' géolocalisé'.($r->cnt > 1 ? 's' : ''),
+                'kind' => 'section',
                 'lat' => (float) $r->lat,
                 'lng' => (float) $r->lng,
-                'photo_url' => '',
-                'profile_url' => route('geolocation.index', ['section' => $r->P_SECTION]),
+                'title' => $label,
+                'lines' => [trans_choice('organization.geolocated_members', (int) $r->cnt, ['count' => (int) $r->cnt])],
+                'url' => route('geolocation.index', ['section' => $r->P_SECTION]),
             ];
         })->values()->toArray();
 
@@ -818,64 +783,5 @@ class OrganizationController extends Controller
             'S_AFFILIATION' => ['nullable', 'string', 'max:20'],
             'S_URL' => ['nullable', 'string', 'max:60'],
         ]);
-    }
-
-    private function buildTree($sections, int $parentId, $memberCounts, $rolesBySection, $membersBySection): array
-    {
-        return $sections
-            ->filter(function ($s) use ($parentId) {
-                // NULL parent is treated as a child of the root (0).
-                $p = (int) ($s->S_PARENT ?? 0);
-
-                return $p === $parentId;
-            })
-            ->map(function ($s) use ($sections, $memberCounts, $rolesBySection, $membersBySection) {
-                $sid = (int) $s->S_ID;
-
-                return [
-                    'section' => $s,
-                    'count' => (int) ($memberCounts[$s->S_ID] ?? 0),
-                    'roles' => $this->buildRolesBranch($rolesBySection->get($sid, collect())),
-                    'members' => $this->buildMembersBranch($membersBySection->get($sid, collect())),
-                    'children' => $this->buildTree($sections, $sid, $memberCounts, $rolesBySection, $membersBySection),
-                ];
-            })
-            ->values()
-            ->all();
-    }
-
-    /**
-     * Shape a flat list of role-assignment rows (section_id, P_ID, P_NOM,
-     * P_PRENOM, P_CODE, role_name) into role -> members branches for the
-     * ECharts organigramme.
-     *
-     * @return array<int,array{name:string,count:int,children:array}>
-     */
-    private function buildRolesBranch($roleRows): array
-    {
-        return $roleRows->groupBy('role_name')->map(fn ($members, $roleName) => [
-            'name' => $roleName,
-            'count' => $members->count(),
-            'children' => $members->map(fn ($m) => [
-                'name' => trim(strtoupper($m->P_NOM).' '.$m->P_PRENOM),
-                'code' => $m->P_CODE,
-                'id' => $m->P_ID,
-            ])->values(),
-        ])->values()->all();
-    }
-
-    /**
-     * Shape a section's member rows (P_ID, P_NOM, P_PRENOM, P_CODE) into the
-     * flat member list for the organigramme "Membres" branch.
-     *
-     * @return array<int,array{name:string,code:?string,id:int}>
-     */
-    private function buildMembersBranch($memberRows): array
-    {
-        return $memberRows->map(fn ($m) => [
-            'name' => trim(strtoupper($m->P_NOM).' '.$m->P_PRENOM),
-            'code' => $m->P_CODE,
-            'id' => $m->P_ID,
-        ])->values()->all();
     }
 }

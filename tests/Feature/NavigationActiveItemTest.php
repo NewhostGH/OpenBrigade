@@ -26,7 +26,8 @@ test('each duty page lights its own entry', function () {
     expect(navActiveKey('duty.today'))->toBe('duty.today')
         ->and(navActiveKey('duty.index'))->toBe('duty.board')
         ->and(navActiveKey('duty.roster'))->toBe('duty.board')
-        ->and(navActiveKey('duty.types.index'))->toBe('duty.types');
+        ->and(navActiveKey('duty.types.index'))->toBe('admin.references')
+        ->and(navActiveKey('admin.backup'))->toBe('admin.maintenance');
 });
 
 test('pages under an entry keep it lit', function () {
@@ -34,7 +35,9 @@ test('pages under an entry keep it lit', function () {
         ->and(navActiveKey('victim.show'))->toBe('activities.list')
         ->and(navActiveKey('personnel.show'))->toBe('personnel.list')
         ->and(navActiveKey('personnel.photo-directory'))->toBe('personnel.photos')
-        ->and(navActiveKey('reports.expenses'))->toBe('stats.reporting');
+        ->and(navActiveKey('statistics.financial-report.expenses'))->toBe('stats.dues')
+        ->and(navActiveKey('statistics.financial-report.billing'))->toBe('stats.dues')
+        ->and(navActiveKey('reports.index'))->toBe('stats.reporting');
 });
 
 test('the two maps never light up together', function () {

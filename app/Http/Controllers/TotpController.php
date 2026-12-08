@@ -9,6 +9,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\EmbedMode;
 use App\Models\User;
 use App\Services\Auth\AuthService;
 use App\Services\PasswordPolicyService;
@@ -91,7 +92,7 @@ class TotpController extends Controller
                 ->with('warning', __('Votre mot de passe a expiré. Veuillez en choisir un nouveau.'));
         }
 
-        $intended = (string) $request->session()->pull('url.intended', '');
+        $intended = EmbedMode::afterLogin((string) $request->session()->pull('url.intended', ''));
 
         return $intended !== ''
             ? redirect()->to($intended)

@@ -24,18 +24,24 @@ export const MIGRATED: [string, string, string][] = [
     ['prefs-notifications', '/personnel/9006/preferences?tab=notifications', personas.membre],
     ['prefs-security', '/personnel/9006/preferences?tab=security', personas.membre],
     ['personnel-skills', '/qualifications', personas.chefCentre],
+    ['personnel-skills-bulk', '/qualifications/bulk', personas.chefCentre],
     ['events-list', '/events', personas.chefCentre],
     ['event-show', '/events/960006', personas.chefCentre],
     ...['inscrits', 'equipage', 'moyens', 'renforts', 'options', 'log'].map((tab): [string, string, string] =>
         [`event-show-${tab}`, `/events/960006#${tab}`, personas.chefCentre]),
     ['event-show-member', '/events/960006', personas.membre],
+    // The fully stocked activity (DemoScenarioSeeder::fullActivity): every desk object filled.
+    ['event-show-full', '/events/960008', personas.superadmin],
+    ['event-show-full-victimes', '/events/960008#victimes', personas.superadmin],
+    ['event-show-full-remplacement', '/events/960008#remplacement', personas.superadmin],
+    ['event-edit-full', '/events/960008/edit', personas.superadmin],
     ['event-create', '/events/create', personas.chefCentre],
     ['main-courante', '/main-courante', personas.chefCentre],
     ['main-courante-history', '/main-courante/history', personas.chefCentre],
     ['duty-today', '/duty/today', personas.chefGarde],
-    ['duty-week', '/duty', personas.chefGarde],
+    ['duty-week', '/duty/weekly', personas.chefGarde],
     ['duty-month', '/duty/monthly', personas.chefCentre],
-    ['duty-day', '/duty/day', personas.chefGarde],
+    ['duty-day', '/duty', personas.chefGarde],
     ['duty-roster', '/duty/roster', personas.chefGarde],
     // batch 3: every other menu page
     ['planning-calendar', '/calendar?vue=moi', personas.chefCentre],
@@ -46,8 +52,15 @@ export const MIGRATED: [string, string, string][] = [
     ['rest', '/rest', personas.chefCentre],
     ['timesheet', '/timesheet', personas.salarie],
     ['replacements', '/replacements', personas.chefCentre],
+    // Request slip: a participant asking for themselves, a manager choosing who (activity under way).
+    ['replacement-create-member', '/replacements/create?event=960008', personas.membre],
+    ['replacement-create-manager', '/replacements/create?event=960008&replaced=9003', personas.superadmin],
     ['expenses', '/expenses', personas.superadmin],
+    ['expense-create', '/expenses/create', personas.superadmin],
+    ['expense-show', '/expenses/first', personas.superadmin],
     ['vehicles', '/vehicles', personas.logisticien],
+    ['vehicle-show', '/vehicles/9001', personas.logisticien],
+    ['vehicle-edit', '/vehicles/9001/edit', personas.logisticien],
     ['equipment', '/equipment', personas.logisticien],
     ['consumables', '/consumables', personas.logisticien],
     ['compose', '/communication/compose', personas.superadmin],
@@ -56,7 +69,7 @@ export const MIGRATED: [string, string, string][] = [
     ['news', '/news', personas.superadmin],
     ['sms-history', '/communication/sms-history', personas.superadmin],
     ['documents', '/documents', personas.superadmin],
-    ['document-types', '/documents/types', personas.superadmin],
+    ['document-types', '/admin/references/document-type', personas.superadmin],
     ['dues', '/dues', personas.superadmin],
     ['photos', '/photos', personas.superadmin],
     ['companies', '/companies', personas.superadmin],
@@ -67,6 +80,8 @@ export const MIGRATED: [string, string, string][] = [
     ['annual-report', '/statistics/annual-report/overview', personas.superadmin],
     ['financial-report', '/statistics/financial-report', personas.superadmin],
     ['reports', '/statistics/reports', personas.superadmin],
+    ['billing-report', '/statistics/financial-report/billing', personas.superadmin],
+    ['expenses-report', '/statistics/financial-report/expenses', personas.superadmin],
     ['admin-settings', '/admin/settings', personas.superadmin],
     ['admin-features', '/admin/features', personas.superadmin],
     ['admin-references', '/admin/references', personas.superadmin],
@@ -82,11 +97,17 @@ export const MIGRATED: [string, string, string][] = [
     ['admin-plugins', '/admin/plugins', personas.superadmin],
 ];
 
-for (const [slug, url, login] of MIGRATED) {
+for (const [slug, firstUrl, login] of MIGRATED) {
     test(`page ${slug}`, async ({ browser }, info) => {
+        let url = firstUrl;
         const { context, page } = await as(browser, login);
         const errors: string[] = [];
         page.on('pageerror', (e) => errors.push(e.message));
+        if (url === '/expenses/first') {
+            // Note ids change at every reseed: open the first note of the list.
+            await page.goto('/expenses');
+            url = (await page.locator("table a[href*=\"/expenses/\"]").first().getAttribute("href")) ?? url;
+        }
         const response = await page.goto(url);
         expect(response?.status(), `${url} status`).toBeLessThan(400);
         await page.waitForLoadState('networkidle');
@@ -106,6 +127,9 @@ for (const [slug, url, login] of MIGRATED) {
                 return r.right > width + 1 && r.width > 0 && getComputedStyle(el).position !== 'fixed' && !clipped(el);
             }).slice(0, 5).map((el) => `${el.tagName.toLowerCase()}.${[...el.classList].join('.')} (${Math.round(el.getBoundingClientRect().right)}px)`);
         });
+        if (slug === 'vehicle-show') {
+            await expect(page.locator('#section-info .ob-plate').first(), 'registration on a plate').toBeVisible();
+        }
         expect(overflow, `${url} sideways overflow`).toEqual([]);
         const axe = await new AxeBuilder({ page }).analyze();
         const serious = axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')

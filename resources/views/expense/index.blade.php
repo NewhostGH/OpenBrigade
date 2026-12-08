@@ -4,8 +4,8 @@
 
 @section('content')
 @if ($report)
-    <x-ob-breadcrumb :items="[['label' => __('reports.title'), 'url' => route('reports.index')], ['label' => __('expense.title')]]"/>
-    @include('reports._tabs', ['active' => 'expenses'])
+    <x-ob-breadcrumb :items="[['label' => __('statistics.title'), 'url' => route('statistics.dashboard')], ['label' => __('statistics.financial_breadcrumb'), 'url' => route('statistics.financial-report')], ['label' => __('statistics.tab_expenses')]]"/>
+    @include('statistics._financial-tabs', ['active' => 'expenses'])
 @else
     <x-ob-breadcrumb :items="[['label' => __('expense.title')]]"/>
 @endif
@@ -33,7 +33,7 @@
             </div>
         </x-slot:actions>
 
-        <form method="GET" action="{{ $report ? route('reports.expenses') : route('expense.index') }}" class="row g-2 align-items-end mb-3">
+        <form method="GET" action="{{ $report ? route('statistics.financial-report.expenses') : route('expense.index') }}" class="row g-2 align-items-end mb-3">
             <div class="col-md-2">
                 <label class="form-label form-label-sm" for="status">{{ __('expense.col_status') }}</label>
                 <select name="status" id="status" class="form-select form-select-sm" @if (! $report) onchange="this.form.submit()" @endif>

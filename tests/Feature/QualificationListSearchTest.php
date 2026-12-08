@@ -88,7 +88,9 @@ afterEach(function () {
 test('the list shows the list search and every qualification', function () {
     $this->get('/qualifications')->assertOk()->assertViewIs('personnel.qualifications')
         ->assertSee('data-ob-ls="qualification"', false)
-        ->assertSee('ALBERT')->assertSee('BERNARD')->assertSee(__('personnel.qual_status_expired'));
+        ->assertSee('ALBERT')->assertSee('BERNARD')->assertSee(__('personnel.qual_status_expired'))
+        ->assertSee('<span class="ob-stamp">'.__('personnel.qual_status_expired').'</span>', false)
+        ->assertSee('class="ob-binder"', false);
 });
 
 test('criteria narrow the list, validity included', function () {

@@ -17,7 +17,7 @@ Professional but friendly: clear, calm, respectful. Never cold, never casual.
 
 All UI text lives in `lang/fr/*.php` (Blade hardcoding is blocked by the i18n lint).
 `lang/fr.json` only translates strings that framework views use as `@lang('…')`, such as the
-mail layout footer.
+mail layout footer and the pagination summary (« Affichage de 1 à 48 sur 66 résultats »).
 
 - **Sentence case** everywhere: `Journal d'activité`. Acronyms and names keep their case.
 - **Patterns**: success `Événement enregistré.` · error `Le fichier est trop volumineux. La taille maximale est de 10 Mo.` · confirm `Voulez-vous vraiment supprimer ce véhicule ? Cette action est irréversible.` · empty `Aucun événement pour cette période.` · loading `Chargement…`
@@ -95,8 +95,18 @@ Gallery of all of them: `/dev/gallery` (debug mode or super-admin).
 | Magnetic board | Duty planning, drag or tap-then-tap | `<x-ob-board>` (`eraser`, `actions` slot) + `.ob-magnet`; duty grids `ob-board.css`, moves `ob-board.js` → `POST /duty/board/move` (one move saved at once, 409 when the board changed) |
 | Corkboard + index cards | Org charts | `<x-ob-cork>`, `<x-ob-index>`, `ul.ob-org` |
 | Logbook | Main courante, history | `<x-ob-logbook :entries>` (entry: time, title, text, link, stamp, author, important; `head` slot for the first line, default slot for the entry form) |
-| Filing drawer / dossier | Documents, activity dossier | `<x-ob-drawer>` (`pressboard` for the dossier, `local hash` for in-page tabs with one URL each; a hash naming an element inside a pane opens it) |
+| Carbon-copy slip | Replacement request (`replacement/create`) | `.ob-slip*` in `ob-fiche.css`: white sheet on its pink copy, numbered boxes sharing borders, answers typed on the lines, choices as name tags (radio), stamp to send |
+| Request slip | Declare an absence (`unavailability/create`) | `.ob-absence-slip` in `ob-absences.css`: paper sheet with a perforated top edge; hours fields shown only for « Heures » |
+| ID badge | Trombinoscope (`personnel/photo-directory`) | `.ob-idbadge` in `ob-personnel.css`: punched slot, square photo, name, section, role (permission group); lifts on hover |
+| Pre-printed form | Activity form (`event/form`) | `.ob-fiche*` in `ob-fiche.css`: letterhead with number box, numbered typed sections (CSS counter on `.ob-form-label`), answers typed on ruled lines, printed tick boxes, rubber-stamp save, delete coupon under a perforation; `--ob-file-*` paper |
+| Operations desk | Activity | `<x-ob-desk>` + `<x-ob-desk-doc>` + `<x-ob-desk-pane>`: oak desk (`public/images/desk/oak.svg`, `walnut.svg` at night: whole boards with staggered joints, stretched over the desk, never tiled) keeping its shape (scales as one picture, full-screen button), objects scattered at fixed spots and drawing their real content (clipboard roster, pinned map, logbook lines, telex, plates in a folder, in-tray), mug / radio / pens as decor; a click lifts a document, Esc puts it back, `#key` URL, fold kept in localStorage; card list below 1100px; a page shown on the desk (`embed`) loses its breadcrumb (`html.ob-in-desk`), and the pane's slot can sit above it (Remplacement: waiting list) |
+| Filing drawer / dossier | Documents | `<x-ob-drawer>` (`pressboard` for the dossier, `local hash` for in-page tabs with one URL each; a hash naming an element inside a pane opens it) |
 | Account book | Bilan financier | `.ob-ledger` (ob-statistics.css): cloth cover, ruled page, euros / cents columns, entries in `--ob-font-hand`, one line per entry with its date (time when known) and a link to its record; sections and types fold with `<details>`; an eye hides any line, type or section (struck out, left out of totals and exports; `hide[]` in the URL, swapped in place by `ob-ledger.js`) |
+| Filing cabinet | Bibliothèque (wood), Rapports (steel, manila folders) | `<x-ob-cabinet>` + `<x-ob-cabinet-drawer>` (`steel`), folders `.ob-rfolder`, open folder `.ob-rdossier` |
+| Wall map | Carte des activités, Géolocalisation, Cartographie | `<x-ob-wallmap :markers :label>`: push pins = fixed points, figurine = live position, legend |
+| Key board, number plate | Véhicules: which keys are out (running activity, or taken by hand: drag or button) and by whom; registrations as plates | `<x-ob-keyboard :rails>`, `<x-ob-plate>` |
+| Rocker switch | On / off settings on control panels | `<x-ob-switch name label :checked hint>` |
+| Message box | Every alert, confirmation, short input | `window.obDialog.alert / confirm / prompt`, `data-confirm` (a slip of note paper; never the browser's dialogs) |
 | Time range filter | Bilan financier, Statistiques ▸ Tableau de bord, Cotisations (breadcrumb, right) | `<x-ob-timepicker from to action>`: Grafana-style button + panel (quick ranges, absolute dates); `years` + `year` for pages computed per year, `periods` + `period` adds a « Périodes courantes » column (Cotisations). Use it for every period / year choice |
 
 Motion explains a move and nothing else: a dialog opens out of its button, a tab pane enters from

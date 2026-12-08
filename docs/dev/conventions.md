@@ -166,7 +166,7 @@ Placing the rest of a list page:
 | Filters, columns | `x-ob-list-search` slip (search bar `q` = contains on the list's plain text fields, then criteria rows; « + » on the last ruled line adds one) and « Colonnes » dropdown (`:columns-tab="false"` hides it) |
 | Exports | `x-ob-list-search` props `export-xls-url`, `export-csv-url`, `export-pdf-url`: « out tray » tabs (one « Exporter » dropdown on a narrow page); the links carry `c`, `sort`, `dir` |
 | Filters of any kind (former page toggles, tabs) | criteria: `ListField::custom()` (own clause, `showable: false` unless it is a column) and `HasDefaultCriteria` for the old defaults; `cs=1` (form, « Effacer », saved search) turns the defaults off |
-| Footer (`x-ob-commandbar`, D2.9) | left: the « Actions » dropdown panel (`actions` slot: every mass action), then the selection count, then `tools` (non-bulk buttons such as a sheet's « Enregistrer »); right: pages, total (filtered), then lines per page (`:per-page="$perPage"`, controller `UsesListSearch::perPage()`: `?perPage=` remembered for every table (PP 20), else Mes préférences ▸ Apparence (PP 19) when set, else the list's default) |
+| Footer (`x-ob-commandbar`, D2.9) | left: the « Actions » dropdown panel, which opens upward so a short list does not clip it (`actions` slot: every mass action), then the selection count, then `tools` (non-bulk buttons such as a sheet's « Enregistrer »); right: pages, total (filtered), then lines per page (`:per-page="$perPage"`, controller `UsesListSearch::perPage()`: `?perPage=` remembered for every table (PP 20), else Mes préférences ▸ Apparence (PP 19) when set, else the list's default) |
 | Page params that are not filters (the dues period) | `x-ob-list-search :keep="['param']"` so a search and the exports keep them (`perPage` is always kept) |
 | Card / table switch | none (rows turn into cards on narrow pages) |
 
@@ -238,18 +238,24 @@ patterns rather than hand-rolling markup.
 | Sketch charts  | `js/ob-sketch.js` (`bars`, `ring`, `approx`, `onResize`; rough.js SVG, tokens read from CSS, exact values in `aria-label` / `<title>`); `scribbles()` circles `[data-sketch="circle"]` and underlines `[data-sketch-underline]`, `tally()` draws tally marks; `data-sketch-number` writes a number rounded (« ~120 »); font token `--ob-font-hand`; page = `.ob-napkin` (Tableau de bord) | `ob-statistics.css`, `js/ob-statistics-index.js` |
 | List search    | `<x-ob-list-search :list :action>` (criteria cards, « Colonnes » dropdown of draggable divider tabs applied on close, saved-search markers panel; see §6 List search) | `app/View/Components/ObListSearch.php`, `components/ob-list-search.blade.php` + `partials/ob-list-search-*`, `ob-list-search.css`, `js/ob-list-search.js` |
 | Fieldset       | `<x-ob-fieldset legend=… help=…>`    | `components/ob-fieldset.blade.php`, `ob-forms.css`                 |
+| Ruled sheet    | `.ob-ruled` on the grid wrapper (`.ob-sp-wrap`) of Disponibilités and Repos; `ruledPaper()` in `js/ob-sketch.js` (loaded by `js/ob-ruled.js`) draws complete hand-ruled rough.js lines: rows above the sticky names column, day columns under it, red margin strip kept in view; `<x-ob-period-icon :code>` (M, AM, S, N, J) is the one icon per part of the day on both pages | `ob-availability.css`, `components/ob-period-icon.blade.php` |
+| Printed documents | no browser print of a page (never `window.print()`): a printable page is a PDF route returning `PdfService::download(…, inline: true)`; tables via `PdfService::table()`, free layouts via `html()`. Services: `PlanningSheetPdfService` (Disponibilités, Repos), `PrintPdfService` (Horaires, calendar, on-call, event report) | `app/Services/PdfService.php` |
 | Sticky note    | `<x-ob-note title=…>`                | `components/ob-note.blade.php`, `ob-forms.css`                     |
 | Desk objects   | stamp, flap, gauge, board, cork, index, logbook, drawer | `components/ob-*.blade.php`, `ob-objects.css`, `js/ob-objects.js` ([brand-identity.md §7b](brand-identity.md)) |
-| Cabinet        | `.ob-cab[data-ob-cab]` > `.ob-cab-unit[data-cab-unit]` > `.ob-cab-tray` + `.ob-cab-front[data-cab-toggle]` (drawers slide open, any number; `data-store` = own sessionStorage key); wood by default (Bibliothèque), `.ob-cab-steel` for the Reporting filing cabinet with manila folders `.ob-rfolder` and the open folder `.ob-rdossier` | `ob-documents.css`, `ob-reports.css`, `js/ob-documents.js` |
+| Cabinet        | `<x-ob-cabinet :open store steel label>` + `<x-ob-cabinet-drawer :id :label :count :front fixed>` (drawers slide open, any number; one component for the Bibliothèque in wood and Rapports in steel). Inside the Rapports drawers: manila folders `.ob-rfolder`; the open folder is `.ob-rdossier`, holding the report query editor: panels `.ob-rpanel`, one card `.ob-rrow` per field / filter / grouping / sort key, drawn by `js/ob-report-builder.js` from a blueprint (all words from `lang/fr/reports.php`); the result is an `x-ob-table` with export tabs `.ob-rtable-out` | `components/ob-cabinet*.blade.php`, `ob-documents.css`, `ob-reports.css`, `js/ob-documents.js` |
+| Key board      | `<x-ob-keyboard :label :rails :move-url>` (rails of hooks; a key = tag with `label`, `sub`, `by`, and `move` when it may change rail: dragged or moved by its button, one POST per move, `js/ob-keyboard.js`; tags all one size, a car key tilted in the tag's corner, one of four via `model` (`<x-ob-key-model>`); the board folds behind its header and each rail hides behind the eye on its plate (long rails start hidden), states in `localStorage`; vehicles out of service have no key; Véhicules: `VehicleKeyService`, `POST /vehicles/{id}/key`, table `ob_vehicle_checkout`) and `<x-ob-plate>` for a registration | `components/ob-keyboard.blade.php`, `ob-plate.blade.php`, `ob-objects.css` |
+| Wall map       | `<x-ob-wallmap :markers :label>` + `bar` slot (paper map in a frame; `kind` activity / home / section = push pin `.ob-mappin`, shared = figurine; Leaflet; `.ob-pin` is the menu's pin button, not this) | `components/ob-wallmap.blade.php`, `ob-objects.css`, `js/ob-geolocation.js` |
 | Command bar    | `<x-ob-commandbar>` (the paper sheet) | `resources/views/components/ob-commandbar.blade.php`              |
-| Table          | `<x-ob-table>` (rows turn into cards below 576 px of page width) | `resources/views/components/ob-table.blade.php` |
+| Table          | `<x-ob-table>` (every column always shown: under 992 px of page width a row is a block of « label  value » lines, one per column; never hide a column by screen size, no `d-none d-*-table-cell`). Hand-written sheet tables use `table.ob-table`: `ob-table.js` labels their cells from the headers and stacks those of five columns or more | `resources/views/components/ob-table.blade.php` |
 | Section select | `<x-ob-section-select>`              | `resources/views/components/ob-section-select.blade.php` (see §10) |
 | Card           | `<x-ob-card>`                        | `resources/views/components/ob-card.blade.php`, `ob-card.css`      |
 | Flash messages | `<x-ob-flash>` (layouts only)        | `resources/views/components/ob-flash.blade.php`                    |
 | Form errors    | `<x-ob-form-errors>`                 | `resources/views/components/ob-form-errors.blade.php`              |
 | Delete button  | `<x-ob-delete-button>`               | `resources/views/components/ob-delete-button.blade.php`            |
 | HTML editor    | `<x-ob-html-editor name=… :value=…>` | `components/ob-html-editor.blade.php` + `js/ob-notification-editor.js` |
-| Confirm prompt | `data-confirm="…"`                   | `resources/js/ob-confirm.js`                                       |
+| Confirm prompt | `data-confirm="…"` (asked in the app's message box) | `resources/js/ob-confirm.js`                                       |
+| Message box    | `window.obDialog.alert / confirm / prompt` (Promises; never the browser's `alert`, `confirm`, `prompt`) | `resources/js/ob-dialog.js`, template in `layout/app.blade.php`, `ob-toggle.css` |
+| Switch         | `<x-ob-switch name label :checked hint>` (rocker switch with pilot lamp around a real checkbox) | `components/ob-switch.blade.php`, `ob-toggle.css` |
 | Badge          | `<span class="ob-badge ob-badge-*">` | `resources/css/ob-badge.css`                                       |
 | Avatar         | `Personnel::getAvatarUrl()`          | `app/Models/Concerns/HasAvatar.php`                                |
 
@@ -329,8 +335,15 @@ private function fooColumns(): array
 - **Destructive actions** confirm through `data-confirm="{{ __('…') }}"` on the form,
   submit button or link (never inline `onsubmit="return confirm(...)"`, which breaks on
   apostrophes). A plain trash button is `<x-ob-delete-button :action="…" :confirm="…"/>`.
-- For 4+ sections, add a sticky subnav anchor strip mirroring `ob-pers-sidenav` in
-  `personnel/show.blade.php`.
+- For 4+ sections, make the page a dossier: `<x-ob-drawer :local="true" :hash="true">` with one
+  `data-folder-pane` per section. The activity (`event/show`) is a desk instead:
+  `<x-ob-desk>` holding one `<x-ob-desk-doc>` per object (its slot draws the real content)
+  and, in the `panes` slot, one `<x-ob-desk-pane>` (`embed` shows another page of the app
+  inside the desk: nothing on the desk links away; its slot, if any, sits above the page). Desk in `event/desk/_desk.blade.php`,
+  pane bodies in `event/desk/<key>.blade.php`, spots and materials per key in `ob-desk.css`,
+  behaviour in `ob-desk.js`, `--ob-desk-*` tokens. The member file
+  (`personnel/show` and `personnel/form`) is a case file instead: `.ob-casefile*` in
+  `ob-personnel.css`, shared cover `personnel/_casefile-cover.blade.php`, `--ob-file-*` tokens.
 - Inline create/edit uses Bootstrap modals (same pattern as the qualification /
   cotisation modals on `personnel/show.blade.php`).
 

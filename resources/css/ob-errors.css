@@ -45,7 +45,8 @@
 
 /* ── Connection diagram (client → réseau → serveur) ──────────────────── */
 .ob-error-diagram {
-    background: var(--ob-primary-bg);
+    background: var(--ob-inset-bg);
+    border-bottom: 1px solid var(--ob-surface-border);
     padding: 1.75rem 1.5rem 1.25rem;
     text-align: center;
 }
@@ -65,10 +66,10 @@
     stroke-linejoin: round;
     vector-effect: non-scaling-stroke;
 }
-.ob-node.is-ok   { color: var(--ob-highlight); }
+.ob-node.is-ok   { color: var(--ob-text); }
 
 .ob-node.is-fail {
-    color: var(--ob-accent);
+    color: var(--ob-red-ink);
     animation: ob-error-pulse 1.6s ease-in-out infinite;
 }
 
@@ -79,23 +80,23 @@
 
 /* Connectors. */
 .ob-conn {
-    stroke: var(--ob-highlight);
+    stroke: var(--ob-muted);
     stroke-width: 2;
     stroke-linecap: round;
 }
 
 .ob-conn.is-fail {
-    stroke: var(--ob-accent);
+    stroke: var(--ob-red-ink);
     stroke-dasharray: 5 4;
 }
 
 /* Status badges. */
 .ob-badge.is-ok   circle { fill: var(--ob-ok-ink); }
-.ob-badge.is-fail circle { fill: var(--ob-accent); }
+.ob-badge.is-fail circle { fill: var(--ob-red-ink); }
 
 .ob-badge-mark {
     fill: none;
-    stroke: var(--ob-on-color);
+    stroke: var(--ob-inset-bg);
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -103,14 +104,14 @@
 
 /* Node labels. */
 .ob-node-label {
-    fill: var(--ob-highlight);
+    fill: var(--ob-text);
     font-family: var(--ob-font);
     font-size: 11px;
     text-anchor: middle;
 }
 
 .ob-node-label.is-fail {
-    fill: var(--ob-on-color);
+    fill: var(--ob-red-ink);
     font-weight: 600;
 }
 
@@ -119,7 +120,7 @@
     font-weight: 700;
     line-height: 1;
     letter-spacing: -1px;
-    color: var(--ob-primary-bg);
+    color: var(--ob-text);
 }
 
 .ob-error-body {
@@ -160,14 +161,14 @@
 }
 
 .ob-error-btn-primary {
-    background: var(--ob-primary-bg);
-    color: var(--ob-on-color);
-
+    background: var(--ob-ink);
+    color: var(--ob-on-ink);
 }
 
 .ob-error-btn-primary:hover {
-    background: var(--ob-primary-bg);
-    color: var(--ob-on-color);
+    background: var(--ob-ink);
+    color: var(--ob-on-ink);
+    opacity: 0.88;
 }
 
 .ob-error-btn-secondary {
@@ -176,14 +177,6 @@
     border-color: var(--ob-surface-border);
 }
 .ob-error-btn-secondary:hover { background: var(--ob-inset-bg); }
-
-.ob-error-foot {
-    border-top: 1px solid var(--ob-surface-border);
-    padding: 0.85rem 1.5rem;
-    text-align: center;
-    color: var(--ob-muted);
-    font-size: 0.75rem;
-}
 
 /* ── No-JS notice (replaces legacy noscript.php) ─────────────────────── */
 .ob-noscript {

@@ -70,6 +70,16 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    cursor: pointer;
+}
+
+.ob-sp-legend-row input {
+    margin: 0;
+}
+
+/* A type switched off in the legend is dimmed. */
+.ob-sp-legend-row:has(input:not(:checked)) {
+    opacity: 0.45;
 }
 
 .ob-sp-legend-swatch {

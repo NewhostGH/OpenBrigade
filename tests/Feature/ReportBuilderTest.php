@@ -4,12 +4,14 @@ use App\Models\User;
 use App\Services\FeatureService;
 use App\Services\ReportBuilderService;
 use App\Services\SectionScopeService;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 
 /*
- * Statistiques ▸ Reporting: report builder (#38, replaces export.php).
+ * Statistiques ▸ Rapports: report builder (#38, replaces export.php).
  */
 
 beforeEach(function () {
@@ -107,57 +109,164 @@ function reportUser(int $pid, bool $admin = false): User
     return $user;
 }
 
+function reportRun(array $input): array
+{
+    $service = app(ReportBuilderService::class);
+
+    return $service->run($service->normalize($input));
+}
+
 test('a definition keeps only what the subject allows', function () {
     $def = app(ReportBuilderService::class)->normalize([
-        'subject' => 'membres', 'columns' => ['nom', 'P_MDP', 'email'], 'group' => ['email', 'section', 'statut', 'sexe'],
-        'filters' => ['membres' => 'nope', 'statut' => 'SAL', 'from' => 'DROP TABLE'], 'sort' => '1; --',
+        'version' => 2, 'subject' => 'membres',
+        'fields' => [['col' => 'nom'], ['col' => 'P_MDP'], ['col' => 'email', 'agg' => 'sum'], ['col' => 'age', 'agg' => 'avg', 'label' => '<b>Âge</b> moyen']],
+        'group' => [['col' => 'section'], ['col' => 'naissance', 'by' => 'month'], ['col' => 'sexe', 'by' => 'month'], ['col' => 'DROP TABLE']],
+        'filters' => [['col' => 'nom', 'op' => 'contains', 'value' => 'ro'], ['col' => 'nom', 'op' => 'gt', 'value' => '1'], ['col' => 'P_MDP', 'op' => 'is', 'value' => 'a'],
+            ['col' => 'nom', 'op' => '1=1; --', 'value' => 'a'], ['col' => 'age', 'op' => 'between', 'value' => '3', 'value2' => '9']],
+        'options' => ['membres' => 'nope', 'statut' => 'SAL', 'inconnu' => 'x'],
+        'sort' => [['key' => 'f0', 'dir' => 'desc'], ['key' => '1; --'], ['key' => 'f0']], 'limit' => 999999, 'panel' => 'hologram', 'from' => 'DROP TABLE',
     ]);
 
-    expect($def['columns'])->toBe(['nom', 'email'])
-        ->and($def['group'])->toBe(['section', 'statut'])     // email is not groupable, max 2
-        ->and($def['filters'])->toMatchArray(['membres' => 'actifs', 'statut' => 'SAL', 'scope' => 'personne'])
-        ->and($def['filters'])->not->toHaveKey('from')
-        ->and($def['sort'])->toBeNull()
+    expect(array_column($def['fields'], 'col'))->toBe(['age'])                             // P_MDP is not a column, no sum of a text column; with a grouping the plain fields go
+        ->and($def['fields'][0]['label'])->toBe('Âge moyen')
+        ->and($def['group'])->toBe([['col' => 'section', 'by' => ''], ['col' => 'naissance', 'by' => 'month'], ['col' => 'sexe', 'by' => '']])
+        ->and(array_column($def['filters'], 'op'))->toBe(['contains', 'between'])         // "plus grand que" on text, unknown column, unknown operator
+        ->and($def['options'])->toBe(['membres' => 'actifs', 'statut' => 'SAL'])
+        ->and($def['sort'])->toBe([['key' => 'f0', 'dir' => 'desc']])
+        ->and($def['limit'])->toBe(ReportBuilderService::MAX_ROWS)
+        ->and($def['panel'])->toBe('table')
+        ->and($def)->not->toHaveKey('from')
         ->and(app(ReportBuilderService::class)->normalize(['subject' => 'clients'])['subject'])->toBe('membres'); // feature off
-});
-
-test('a list report only shows members of the visible sections, with the subject filters', function () {
-    $service = app(ReportBuilderService::class);
-    $result = $service->run($service->normalize(['subject' => 'membres', 'columns' => ['nom', 'statut', 'email']]));
-
-    expect(array_column($result['rows'], 'nom'))->toBe(['BLANC Léo', 'ROUX Ana'])   // not the former member, not Isère
-        ->and(array_column($result['columns'], 'label'))->toBe(['Nom', 'Statut', 'Courriel']);
-
-    $result = $service->run($service->normalize(['subject' => 'membres', 'columns' => ['nom'], 'filters' => ['membres' => 'tous', 'section' => 20]]));
-    expect($result['rows'])->toBe([]);                                              // section 20 is not visible
 });
 
 test('grouping counts rows and sums hours and kilometres, absents left out', function () {
     $service = app(ReportBuilderService::class);
-    $result = $service->run($service->normalize(['subject' => 'participations', 'group' => ['personne'], 'sums' => ['heures', 'km']]));
+    $def = $service->normalize(['version' => 2, 'subject' => 'participations', 'group' => [['col' => 'personne']],
+        'fields' => [['col' => '*'], ['col' => 'heures', 'agg' => 'sum'], ['col' => 'km', 'agg' => 'sum']], 'options' => ['absents' => 'non'], 'sort' => [['key' => 'f0', 'dir' => 'desc']]]);
+    $result = $service->run($def);
 
     expect($result['rows'])->toBe([
-        ['personne' => 'BLANC Léo', '_count' => 1, 'heures' => 3.0, 'km' => 10],
-        ['personne' => 'ROUX Ana', '_count' => 2, 'heures' => 14.0, 'km' => 40],
-    ])->and($result['totals'])->toBe(['_count' => 3.0, 'heures' => 17.0, 'km' => 50.0]);
+        ['g0' => 'ROUX Ana', 'f0' => 2, 'f1' => 14.0, 'f2' => 40],
+        ['g0' => 'BLANC Léo', 'f0' => 1, 'f1' => 3.0, 'f2' => 10],
+    ])->and($result['totals'])->toBe(['f0' => 3.0, 'f1' => 17.0, 'f2' => 50.0])
+        ->and(array_column($result['columns'], 'label'))->toBe(['Personne', 'Nombre de lignes', 'Heures (somme)', 'Kilomètres (somme)']);
+});
 
-    $period = $service->run($service->normalize(['subject' => 'participations', 'group' => ['type'], 'filters' => ['from' => '2026-11-01', 'to' => '2026-11-30']]));
-    expect($period['rows'])->toBe([['type' => 'Formation', '_count' => 1]]);
+test('a list report only shows members of the visible sections, with the subject filters', function () {
+    $result = reportRun(['version' => 2, 'subject' => 'membres', 'fields' => [['col' => 'nom'], ['col' => 'statut'], ['col' => 'email']]]);
+
+    expect(array_column($result['rows'], 'f0'))->toBe(['BLANC Léo', 'ROUX Ana'])   // not the former member, not Isère
+        ->and(array_column($result['columns'], 'label'))->toBe(['Nom', 'Statut', 'Courriel']);
+
+    $result = reportRun(['version' => 2, 'subject' => 'membres', 'fields' => [['col' => 'nom']], 'options' => ['membres' => 'tous'], 'section' => 20]);
+    expect($result['rows'])->toBe([]);                                              // section 20 is not visible
+});
+
+test('every calculation: count, sum, average, minimum, maximum, distinct', function () {
+    $result = reportRun(['version' => 2, 'subject' => 'participations', 'group' => [['col' => 'activite']], 'fields' => [
+        ['col' => '*', 'agg' => 'count'], ['col' => 'heures', 'agg' => 'sum'], ['col' => 'heures', 'agg' => 'avg'], ['col' => 'heures', 'agg' => 'min'],
+        ['col' => 'heures', 'agg' => 'max'], ['col' => 'personne', 'agg' => 'distinct'],
+    ], 'sort' => [['key' => 'g0', 'dir' => 'asc']]]);
+
+    // Trail: Ana (6 h of the shift) and Léo (3 h); PSC1: Ana (8 h), the absent Léo is left out.
+    expect($result['rows'])->toBe([
+        ['g0' => 'PSC1', 'f0' => 1, 'f1' => 8.0, 'f2' => 8.0, 'f3' => 8.0, 'f4' => 8.0, 'f5' => 1],
+        ['g0' => 'Trail', 'f0' => 2, 'f1' => 9.0, 'f2' => 4.5, 'f3' => 3.0, 'f4' => 6.0, 'f5' => 2],
+    ]);
+});
+
+test('every operator narrows the rows as its name says', function () {
+    $names = fn (array $filters, string $col = 'nom', string $subject = 'membres', array $extra = []) => array_column(reportRun([
+        'version' => 2, 'subject' => $subject, 'fields' => [['col' => $col]], 'filters' => $filters, 'options' => ['membres' => 'tous'], 'sort' => [['key' => 'f0']],
+    ] + $extra)['rows'], 'f0');
+
+    expect($names([['col' => 'nom', 'op' => 'is', 'value' => 'roux ana']]))->toBe(['ROUX Ana'])
+        ->and($names([['col' => 'nom', 'op' => 'not', 'value' => 'roux ana']]))->toBe(['ANCIEN Max', 'BLANC Léo'])
+        ->and($names([['col' => 'nom', 'op' => 'contains', 'value' => 'AN']]))->toBe(['ANCIEN Max', 'BLANC Léo', 'ROUX Ana'])
+        ->and($names([['col' => 'nom', 'op' => 'starts', 'value' => 'bl']]))->toBe(['BLANC Léo'])
+        ->and($names([['col' => 'email', 'op' => 'filled']]))->toBe(['ROUX Ana'])
+        ->and($names([['col' => 'email', 'op' => 'empty']]))->toBe(['ANCIEN Max', 'BLANC Léo'])
+        ->and($names([['col' => 'statut', 'op' => 'in', 'value' => 'salarié, bénévole']]))->toBe(['ANCIEN Max', 'BLANC Léo', 'ROUX Ana'])
+        ->and($names([['col' => 'nom', 'op' => 'contains', 'value' => '%']]))->toBe([])   // a wildcard is a character, not a pattern
+        ->and($names([['col' => 'nom', 'op' => 'is', 'value' => 'blanc léo'], ['col' => 'nom', 'op' => 'is', 'value' => 'roux ana', 'or' => true]]))->toBe(['BLANC Léo', 'ROUX Ana']);
+
+    // Numbers and dates, on the participations (hours: Ana 6 + 8, Léo 3 [+ 8 absent]).
+    $hours = fn (string $op, string $v, string $v2 = '') => array_column(reportRun(['version' => 2, 'subject' => 'participations', 'fields' => [['col' => 'heures']],
+        'filters' => [['col' => 'heures', 'op' => $op, 'value' => $v, 'value2' => $v2]], 'sort' => [['key' => 'f0']]])['rows'], 'f0');
+    expect($hours('gt', '3'))->toBe([6.0, 8.0])->and($hours('gte', '3'))->toBe([3.0, 6.0, 8.0])->and($hours('lt', '6'))->toBe([3.0])
+        ->and($hours('lte', '6'))->toBe([3.0, 6.0])->and($hours('eq', '8'))->toBe([8.0])->and($hours('ne', '8'))->toBe([3.0, 6.0])
+        ->and($hours('between', '4', '7'))->toBe([6.0])->and($hours('gt', 'abc'))->toBe([3.0, 6.0, 8.0]);       // unparsable value: filter dropped
+
+    $dates = fn (string $op, string $v = '', string $v2 = '') => count(reportRun(['version' => 2, 'subject' => 'participations', 'fields' => [['col' => 'date']],
+        'filters' => [['col' => 'date', 'op' => $op, 'value' => $v, 'value2' => $v2]]])['rows']);
+    expect($dates('eq', '2026-10-04'))->toBe(2)->and($dates('gt', '2026-10-04'))->toBe(1)->and($dates('lt', '2026-11-14'))->toBe(2)
+        ->and($dates('between', '2026-10-01', '2026-10-31'))->toBe(2)->and($dates('empty'))->toBe(0)->and($dates('filled'))->toBe(3)
+        ->and($dates('eq', '2026-02-31'))->toBe(3);
+    Carbon::setTestNow('2026-12-31');                                                              // fixtures are fixed dates: pin today
+    expect($dates('last_days', '30'))->toBe(0)->and($dates('last_days', '60'))->toBe(1);
+    Carbon::setTestNow();                  // 31 February is not a date: dropped
+});
+
+test('a filter on a calculation keeps the groups that reach it (HAVING), a date can be grouped by month', function () {
+    $service = app(ReportBuilderService::class);
+    $result = $service->run($service->normalize(['version' => 2, 'subject' => 'participations', 'group' => [['col' => 'personne']],
+        'fields' => [['col' => '*', 'agg' => 'count']], 'filters' => [['col' => '*', 'op' => 'gte', 'value' => '2']]]));
+    expect($result['rows'])->toBe([['g0' => 'ROUX Ana', 'f0' => 2]]);
+
+    $result = $service->run($service->normalize(['version' => 2, 'subject' => 'participations', 'group' => [['col' => 'date', 'by' => 'month']],
+        'fields' => [['col' => 'heures', 'agg' => 'sum']], 'sort' => [['key' => 'g0', 'dir' => 'desc']]]));
+    expect($result['rows'])->toBe([['g0' => '2026-11', 'f0' => 8.0], ['g0' => '2026-10', 'f0' => 9.0]])
+        ->and($service->sql($service->normalize(['version' => 2, 'subject' => 'participations', 'group' => [['col' => 'date', 'by' => 'month']], 'fields' => [['col' => 'heures', 'agg' => 'sum']]])))
+        ->toContain('as « Date (mois) »')->toContain('as « Heures (somme) »');
+});
+
+test('no hostile column, operator, calculation or value reaches the SQL text', function () {
+    $service = app(ReportBuilderService::class);
+    $evil = "x'; DROP TABLE pompier; --";
+    $def = $service->normalize([
+        'version' => 2, 'subject' => 'membres',
+        'fields' => [['col' => 'nom', 'label' => $evil], ['col' => 'nom) FROM pompier; --', 'agg' => 'sum'], ['col' => 'age', 'agg' => 'sum) --']],
+        'filters' => [['col' => 'nom', 'op' => 'contains', 'value' => $evil], ['col' => 'nom', 'op' => '= 1 OR 1', 'value' => 'a'], ['col' => 'age', 'op' => 'eq', 'value' => '1 OR 1=1'],
+            ['col' => 'nom', 'op' => 'in', 'value' => "a', 'b"]],
+        'group' => [['col' => 'section; DROP TABLE pompier']], 'sort' => [['key' => 'f0; DROP TABLE pompier']], 'options' => ['statut' => $evil],
+    ]);
+    $sql = $service->sql($def);
+
+    // The query runs with bound values: the evil strings are data, the table is still there.
+    $service->run($def);
+    expect(DB::table('pompier')->count())->toBe(4)
+        ->and($def['fields'])->toBe([['col' => 'nom', 'agg' => 'value', 'label' => $evil], ['col' => 'age', 'agg' => 'value', 'label' => '']])
+        ->and(array_column($def['filters'], 'op'))->toBe(['contains', 'in'])
+        ->and($def['group'])->toBe([])
+        ->and($def['sort'])->toBe([]);
+    // Names typed by the user stay inside the quotes or the « » of the readable query, never a statement of its own.
+    $bare = preg_replace("/'(?:[^']|'')*'/", "''", preg_replace('/« [^»]* »/', '«»', $sql));
+    expect($bare)->not->toContain('DROP TABLE');
+    expect($bare)->not->toContain('OR 1');
 });
 
 test('expired competences and formatting', function () {
+    $result = reportRun(['version' => 2, 'subject' => 'competences', 'fields' => [['col' => 'personne'], ['col' => 'competence']], 'options' => ['validite' => 'expirees']]);
     $service = app(ReportBuilderService::class);
-    $result = $service->run($service->normalize(['subject' => 'competences', 'columns' => ['personne', 'competence'], 'filters' => ['validite' => 'expirees']]));
 
-    expect($result['rows'])->toBe([['personne' => 'ROUX Ana', 'competence' => 'PSC1']])
+    expect($result['rows'])->toBe([['f0' => 'ROUX Ana', 'f1' => 'PSC1']])
         ->and($service->format('2026-11-14', 'date'))->toBe('14/11/2026')
         ->and($service->format(1, 'bool'))->toBe('oui')
         ->and($service->format(17.5, 'number'))->toBe('17,5');
 });
 
+test('the chart of a result takes the number and labels it with the other columns', function () {
+    $service = app(ReportBuilderService::class);
+    $chart = $service->chart($service->run($service->normalize(['version' => 2, 'subject' => 'participations', 'group' => [['col' => 'personne']], 'fields' => [['col' => 'heures', 'agg' => 'sum']],
+        'sort' => [['key' => 'f0', 'dir' => 'desc']]])));
+
+    expect($chart)->toBe(['label' => 'Heures (somme)', 'labels' => ['ROUX Ana', 'BLANC Léo'], 'values' => [14.0, 3.0], 'total' => 17.0])
+        ->and($service->chart($service->run($service->normalize(['version' => 2, 'subject' => 'membres', 'fields' => [['col' => 'nom']]]))))->toBeNull();
+});
+
 test('ready-made reports are shared and run; own reports are managed by their owner or permission 14', function () {
     $service = app(ReportBuilderService::class);
-    $mine = $service->save('Mes heures', $service->normalize(['subject' => 'participations', 'group' => ['personne'], 'sums' => ['heures']]), false, reportUser(1));
+    $mine = $service->save('Mes heures', $service->normalize(['version' => 2, 'subject' => 'participations', 'group' => [['col' => 'personne']], 'fields' => [['col' => 'heures', 'agg' => 'sum']]]), false, reportUser(1));
 
     $saved = $service->saved(reportUser(1));
     expect($saved->pluck('name'))->toContain('Mes heures', 'Effectif par section')
@@ -170,16 +279,16 @@ test('ready-made reports are shared and run; own reports are managed by their ow
         ->and($service->canManage($predefined, reportUser(9, admin: true)))->toBeTrue();
 
     $result = $service->run($service->normalize(json_decode($predefined->definition, true)));
-    expect($result['rows'])->toBe([['section' => 'D26 - Drôme', '_count' => 2]]);
+    expect($result['rows'])->toBe([['g0' => 'D26 - Drôme', 'f0' => 2]]);
 });
 
-test('billing and expense reports are tabs of Reporting; the old billing URL redirects', function () {
-    expect(route('billing.reports'))->toEndWith('/statistics/reports/billing')
-        ->and(route('reports.expenses'))->toEndWith('/statistics/reports/expenses');
+test('billing and expense reports are tabs of Bilan financier; the old URLs are gone', function () {
+    expect(route('statistics.financial-report.billing'))->toEndWith('/statistics/financial-report/billing')
+        ->and(route('statistics.financial-report.expenses'))->toEndWith('/statistics/financial-report/expenses')
+        ->and(Route::has('billing.reports'))->toBeFalse()
+        ->and(Route::has('reports.expenses'))->toBeFalse();
 
-    $redirect = collect(app('router')->getRoutes()->getRoutes())->first(fn ($r) => $r->uri() === 'billing/reports');
-    expect($redirect)->not->toBeNull()
-        ->and($redirect->defaults['destination'] ?? null)->toBe('/statistics/reports/billing');
+    expect(collect(app('router')->getRoutes()->getRoutes())->contains(fn ($r) => $r->uri() === 'billing/reports'))->toBeFalse();
 
     $find = function (mixed $node, string $key) use (&$find): ?array {
         if (! is_array($node)) {
@@ -197,12 +306,13 @@ test('billing and expense reports are tabs of Reporting; the old billing URL red
         return null;
     };
     expect($find(config('navigation'), 'companies.billing'))->toBeNull()
-        ->and($find(config('navigation'), 'stats.reporting')['permission'])->toBe([27, 29, 73, 74, 75]);
+        ->and($find(config('navigation'), 'stats.reporting')['permission'])->toBe(27)
+        ->and($find(config('navigation'), 'stats.dues')['permission'])->toBe([53, 29, 73, 74, 75]);
 });
 
 test('the filing cabinet files subjects and saved reports by theme', function () {
     $service = app(ReportBuilderService::class);
-    $mine = $service->save('Mes heures', $service->normalize(['subject' => 'participations', 'group' => ['personne'], 'sums' => ['heures']]), false, reportUser(1));
+    $mine = $service->save('Mes heures', $service->normalize(['version' => 2, 'subject' => 'participations', 'group' => [['col' => 'personne']], 'fields' => [['col' => 'heures', 'agg' => 'sum']]]), false, reportUser(1));
 
     $drawers = $service->drawers(reportUser(1));
     expect(array_keys($drawers))->toBe(['personnel', 'activites', 'logistique', 'organisation'])

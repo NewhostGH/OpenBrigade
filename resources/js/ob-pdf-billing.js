@@ -235,7 +235,7 @@ async function download(url, button) {
         URL.revokeObjectURL(a.href);
     } catch (e) {
         console.error(e);
-        window.alert(button.dataset.error);
+        window.obDialog.alert(button.dataset.error);
     } finally {
         button.disabled = false;
         button.innerHTML = original;

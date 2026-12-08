@@ -19,6 +19,9 @@
 @import './ob-forms.css';
 @import './ob-objects.css';
 @import './ob-board.css';
+@import './ob-desk.css';
+@import './ob-fiche.css';
+@import './ob-vehicle.css';
 @import './ob-toolbar.css';
 @import './ob-table.css';
 @import './ob-commandbar.css';
@@ -47,3 +50,5 @@
 @import './ob-reports.css';
 @import './ob-photos.css';
 @import './ob-billable.css';
+@import './ob-absences.css';
+@import './ob-expense.css';

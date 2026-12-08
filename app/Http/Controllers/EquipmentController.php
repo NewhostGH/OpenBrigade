@@ -186,14 +186,14 @@ class EquipmentController extends Controller
     {
         $empty = __('common.empty_value');
         $text = fn (string $key, string $label, string $prop) => [
-            'key' => $key, 'label' => __($label), 'sortField' => $key, 'type' => 'text', 'mobile' => false,
+            'key' => $key, 'label' => __($label), 'sortField' => $key, 'type' => 'text',
             'value' => fn ($m) => ($m->{$prop} ?? '') !== '' ? $m->{$prop} : $empty,
             'exportValue' => fn ($m) => $m->{$prop} ?? '',
         ];
 
         return [
-            ['mobile' => true] + $text('type', 'equipment.col_type', 'TM_LIBELLE'),
-            ['mobile' => true] + $text('modele', 'equipment.col_model', 'MA_MODELE'),
+            $text('type', 'equipment.col_type', 'TM_LIBELLE'),
+            $text('modele', 'equipment.col_model', 'MA_MODELE'),
             $text('section', 'equipment.field_section', 'S_CODE'),
             $text('serie', 'equipment.col_serial', 'MA_NUMERO_SERIE'),
             $text('inventaire', 'equipment.field_inventory', 'MA_INVENTAIRE'),
@@ -201,7 +201,7 @@ class EquipmentController extends Controller
             $text('statut', 'equipment.field_position', 'VP_LIBELLE'),
             $text('annee', 'equipment.field_year', 'MA_ANNEE'),
             [
-                'key' => 'revision', 'label' => __('equipment.col_revision'), 'sortField' => 'revision', 'type' => 'html', 'mobile' => false,
+                'key' => 'revision', 'label' => __('equipment.col_revision'), 'sortField' => 'revision', 'type' => 'html',
                 'value' => fn ($m) => $m->MA_REV_DATE
                     ? (Carbon::parse($m->MA_REV_DATE)->lte(now()->addDays(30))
                         ? '<i class="fas fa-exclamation-triangle text-warning me-1" title="'.e(__('equipment.col_revision_soon')).'"></i>' : '')
@@ -210,7 +210,7 @@ class EquipmentController extends Controller
                 'exportValue' => fn ($m) => $m->MA_REV_DATE ? Carbon::parse($m->MA_REV_DATE)->format('d/m/Y') : '',
             ],
             [
-                'key' => 'qte', 'label' => __('equipment.col_quantity'), 'sortField' => 'qte', 'type' => 'text', 'mobile' => false,
+                'key' => 'qte', 'label' => __('equipment.col_quantity'), 'sortField' => 'qte', 'type' => 'text',
                 'value' => fn ($m) => $m->MA_NB ?? 1, 'exportValue' => fn ($m) => $m->MA_NB ?? 1,
             ],
         ];

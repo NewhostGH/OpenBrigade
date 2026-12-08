@@ -45,7 +45,10 @@ class ReplacementList implements HasBulkActions, HasDefaultCriteria, ListDefinit
     /** As the former « Mes remplacements » tab. */
     public function defaultCriteria(): array
     {
-        return [['f' => 'concerne', 'o' => 'is', 'v' => 'mine']];
+        // Managers (permission 41) start on their section, otherwise they see an empty list.
+        $scope = auth()->user()?->hasPermission(41) ? 'section' : 'mine';
+
+        return [['f' => 'concerne', 'o' => 'is', 'v' => $scope]];
     }
 
     public function defaultColumns(): array

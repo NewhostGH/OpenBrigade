@@ -11,6 +11,7 @@
 
 @include('personnel._qualifications-tabs', ['active' => 'list'])
 
+<div class="ob-binder">
 <x-ob-list-search :list="$searchList" :action="route('personnel.qualifications')"
     :export-xls-url="route('personnel.qualifications.export.xls')" :export-csv-url="route('personnel.qualifications.export.csv')" :export-pdf-url="route('personnel.qualifications.export.pdf')">
 <x-ob-commandbar table-id="qualificationsTable" :per-page="$perPage" :total="$items->total()" total-label="qualification">
@@ -27,5 +28,6 @@
     <x-slot:pagination>{{ $items->links() }}</x-slot:pagination>
 </x-ob-commandbar>
 </x-ob-list-search>
+</div>
 
 @endsection

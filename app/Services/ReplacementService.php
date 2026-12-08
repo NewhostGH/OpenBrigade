@@ -95,8 +95,12 @@ class ReplacementService
         $visible = $this->scope->visibleSectionIds();
         $today = now()->toDateString();
 
-        return DB::table('evenement as e')->join('evenement_horaire as eh', fn ($j) => $j->on('eh.E_CODE', '=', 'e.E_CODE')->where('eh.EH_ID', 1))
-            ->where('e.E_CANCELED', 0)->where('eh.EH_DATE_DEBUT', '>=', $today)
+        // Activities not over yet (one running since yesterday still has slots to replace), dated by their first slot.
+        $dates = DB::table('evenement_horaire')->select('E_CODE', DB::raw('MIN(EH_DATE_DEBUT) as EH_DATE_DEBUT'))
+            ->groupBy('E_CODE')->havingRaw('MAX(COALESCE(EH_DATE_FIN, EH_DATE_DEBUT)) >= ?', [$today]);
+
+        return DB::table('evenement as e')->joinSub($dates, 'eh', 'eh.E_CODE', '=', 'e.E_CODE')
+            ->where('e.E_CANCELED', 0)
             ->where(fn ($q) => $q->whereExists(fn ($s) => $s->from('evenement_participation as ep')->whereColumn('ep.E_CODE', 'e.E_CODE')
                 ->where('ep.P_ID', $user->P_ID)->where('ep.EP_ABSENT', 0))
                 ->orWhereIn('e.S_ID', collect($visible ?? DB::table('section')->pluck('S_ID')->all())->filter(fn ($sid) => $user->hasPermissionInSection(15, (int) $sid))->all()))

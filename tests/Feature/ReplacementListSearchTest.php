@@ -3,6 +3,7 @@
 use App\Http\Middleware\RequireFeature;
 use App\Models\User;
 use App\Services\FeatureService;
+use App\Services\ListSearch\Lists\ReplacementList;
 use App\Services\NavigationService;
 use App\Services\SectionScopeService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -124,4 +125,23 @@ test('mass actions go through the request rules', function () {
 
     $this->post(route('list-search.bulk', 'replacement'), ['bulk' => 'delete', 'ids' => [1, 2], 'back' => '/replacements'])->assertRedirect('/replacements');
     expect(DB::table('remplacement')->count())->toBe(0);
+});
+
+test('managers start on « Ma section », others on « Mine »', function () {
+    expect((new ReplacementList)->defaultCriteria())
+        ->toBe([['f' => 'concerne', 'o' => 'is', 'v' => 'section']]);
+
+    /** @var User&MockInterface $plain */
+    $plain = Mockery::mock(User::class)->makePartial();
+    $plain->forceFill(['P_ID' => 7]);
+    $plain->shouldReceive('hasPermission')->andReturn(false);
+    $this->actingAs($plain);
+
+    expect((new ReplacementList)->defaultCriteria())
+        ->toBe([['f' => 'concerne', 'o' => 'is', 'v' => 'mine']]);
+});
+
+test('the status column shows rubber stamps', function () {
+    $this->get('/replacements?'.http_build_query(['c' => [['f' => 'concerne', 'o' => 'is', 'v' => 'mine']]]))
+        ->assertOk()->assertSee('ob-stamp ob-stamp-ok', false)->assertSee('Validé');
 });

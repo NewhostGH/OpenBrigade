@@ -143,6 +143,7 @@ if (form) {
 
     // ── Submit ────────────────────────────────────────────────────────────────
 
+    let confirmed = false;
     form.addEventListener('submit', (event) => {
         const n = chips().length;
         const isSms = mode() === 'sms';
@@ -150,13 +151,22 @@ if (form) {
         let stop = false;
 
         if (n === 0) {
-            window.alert(d.empty);
+            window.obDialog.alert(d.empty);
             stop = true;
         } else if (n > max) {
-            window.alert(d.tooMany.replace(':max', max));
+            window.obDialog.alert(d.tooMany.replace(':max', max));
             stop = true;
+        } else if (confirmed) {
+            confirmed = false;
+            return;
         } else if (isSms || n > Number(d.confirmAbove)) {
-            stop = !window.confirm((isSms ? d.confirmSms : d.confirmMail).replace(':count', n));
+            event.preventDefault();
+            window.obDialog.confirm((isSms ? d.confirmSms : d.confirmMail).replace(':count', n)).then((yes) => {
+                if (!yes) return;
+                confirmed = true;
+                form.requestSubmit(event.submitter ?? undefined);
+            });
+            return;
         }
         if (stop) event.preventDefault();
     });

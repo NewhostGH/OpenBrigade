@@ -69,11 +69,11 @@
                         aria-expanded="false" title="{{ __('nav.context_aria') }}">
                     @if ($multiSite)
                         <span class="ob-ctx-part" data-ctx-focus="section" title="{{ __('nav.active_section') }}">
-                            <i class="fas fa-sitemap" aria-hidden="true"></i><b>{{ $activeSectionLabel }}</b>
+                            <i class="fas fa-sitemap" aria-hidden="true"></i><b>{{ $activeSectionLabel }}</b><i class="fas fa-chevron-down ob-part-chev" aria-hidden="true"></i>
                         </span>
                     @endif
                     <span class="ob-ctx-part" data-ctx-focus="role" title="{{ __('nav.active_role') }}">
-                        <i class="fas fa-user-tie" aria-hidden="true"></i><b>{{ $activeRoleLabel }}</b>
+                        <i class="fas fa-user-tie" aria-hidden="true"></i><b>{{ $activeRoleLabel }}</b><i class="fas fa-chevron-down ob-part-chev" aria-hidden="true"></i>
                     </span>
                     <i class="fas fa-chevron-down ob-chev" aria-hidden="true"></i>
                 </button>

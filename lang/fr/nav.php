@@ -111,7 +111,7 @@ return [
         'stats_dashboard' => 'Tableau de bord',
         'annual_report' => 'Bilan annuel',
         'financial_report' => 'Bilan financier',
-        'reporting' => 'Reporting',
+        'reporting' => 'Rapports',
         'settings' => 'Options',
         'features' => 'Fonctionnalités',
         'references' => 'Paramétrage',

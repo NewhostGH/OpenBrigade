@@ -5,7 +5,8 @@
 @section('content')
 
 <x-ob-breadcrumb :items="[
-    ['label' => __('duty.breadcrumb_duty'), 'url' => route('duty.index')],
+    ['label' => __('admin.administration')], {{-- i18n-ignore --}}
+    ['label' => 'Paramétrage', 'url' => route('admin.references')],
     ['label' => __('duty.title_types')],
 ]"/>
 

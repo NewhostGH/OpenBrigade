@@ -46,7 +46,6 @@ return [
     'export_col_firstname' => 'Prénom',
     'export_col_section' => 'Section',
     'export_pdf_title' => 'Version imprimable / PDF du mois',
-    'print_btn' => 'Imprimer / PDF',
     'print_heading' => 'Mon planning',
     'print_for' => 'Planning de :name - :month',
     'print_section_events' => 'Activités',

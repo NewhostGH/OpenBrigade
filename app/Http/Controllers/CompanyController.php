@@ -180,22 +180,22 @@ class CompanyController extends Controller
     private function companyColumns(): array
     {
         $empty = __('common.empty_value');
-        $text = fn (string $key, string $prop, bool $mobile = false) => [
-            'key' => $key, 'sortField' => $key, 'label' => __('company.col_'.['nom' => 'name', 'contact' => 'contact', 'cp' => 'zip'][$key]), 'type' => 'text', 'mobile' => $mobile,
+        $text = fn (string $key, string $prop) => [
+            'key' => $key, 'sortField' => $key, 'label' => __('company.col_'.['nom' => 'name', 'contact' => 'contact', 'cp' => 'zip'][$key]), 'type' => 'text',
             'value' => fn ($c) => ($c->{$prop} ?? '') !== '' ? $c->{$prop} : $empty, 'exportValue' => fn ($c) => $c->{$prop} ?? '',
         ];
 
         return [
-            $text('nom', 'C_NAME', true),
-            ['key' => 'type', 'sortField' => 'type', 'label' => __('company.col_type'), 'type' => 'text', 'mobile' => false,
+            $text('nom', 'C_NAME'),
+            ['key' => 'type', 'sortField' => 'type', 'label' => __('company.col_type'), 'type' => 'text',
                 'value' => fn ($c) => $c->TC_LIBELLE ?? $c->TC_CODE ?? $empty, 'exportValue' => fn ($c) => $c->TC_LIBELLE ?? $c->TC_CODE ?? ''],
             $text('contact', 'C_CONTACT_NAME'),
-            ['key' => 'ville', 'sortField' => 'ville', 'label' => __('company.col_city'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'ville', 'sortField' => 'ville', 'label' => __('company.col_city'), 'type' => 'text',
                 'value' => fn ($c) => $c->C_CITY ? $c->C_CITY.($c->C_ZIP_CODE ? ' ('.$c->C_ZIP_CODE.')' : '') : $empty, 'exportValue' => fn ($c) => $c->C_CITY ?? ''],
             $text('cp', 'C_ZIP_CODE'),
-            ['key' => 'telephone', 'sortField' => 'telephone', 'label' => __('company.col_phone'), 'type' => 'html', 'mobile' => false,
+            ['key' => 'telephone', 'sortField' => 'telephone', 'label' => __('company.col_phone'), 'type' => 'html',
                 'value' => fn ($c) => $c->C_PHONE ? '<a href="tel:'.e($c->C_PHONE).'" class="text-decoration-none">'.e($c->C_PHONE).'</a>' : $empty, 'exportValue' => fn ($c) => $c->C_PHONE ?? ''],
-            ['key' => 'email', 'sortField' => 'email', 'label' => __('company.col_email'), 'type' => 'html', 'mobile' => false,
+            ['key' => 'email', 'sortField' => 'email', 'label' => __('company.col_email'), 'type' => 'html',
                 'value' => fn ($c) => $c->C_EMAIL ? '<a href="mailto:'.e($c->C_EMAIL).'" class="text-decoration-none">'.e($c->C_EMAIL).'</a>' : $empty, 'exportValue' => fn ($c) => $c->C_EMAIL ?? ''],
         ];
     }

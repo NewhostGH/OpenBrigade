@@ -10,8 +10,8 @@ import Image from '@tiptap/extension-image';
 const form = document.querySelector('[data-ob-mail-form]');
 let lastTarget = null; // last focused editor (Editor) or text field (HTMLElement)
 
-function prompted(message, current) {
-    const value = window.prompt(message, current || '');
+async function prompted(message, current) {
+    const value = await window.obDialog.prompt(message, current || '');
     return value === null ? null : value.trim();
 }
 
@@ -89,7 +89,7 @@ function mountEditor(root) {
         redo: (c) => c.redo(),
     };
 
-    toolbar.addEventListener('click', (event) => {
+    toolbar.addEventListener('click', async (event) => {
         const button = event.target.closest('button[data-cmd]');
         if (!button) return;
         const cmd = button.dataset.cmd;
@@ -108,14 +108,14 @@ function mountEditor(root) {
             return;
         }
         if (cmd === 'link') {
-            const url = prompted(document.documentElement.dataset.linkPrompt || t('link'), editor.getAttributes('link').href);
+            const url = await prompted(document.documentElement.dataset.linkPrompt || t('link'), editor.getAttributes('link').href);
             if (url === null) return;
             const chain = editor.chain().focus().extendMarkRange('link');
             (url === '' ? chain.unsetLink() : chain.setLink({ href: url })).run();
             return;
         }
         if (cmd === 'image') {
-            const src = prompted(t('image'), '');
+            const src = await prompted(t('image'), '');
             if (src) editor.chain().focus().setImage({ src }).run();
             return;
         }

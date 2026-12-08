@@ -21,7 +21,10 @@
             <h1 class="ob-error-title">{{ $meta['title'] }}</h1>
             <p class="ob-error-message">{{ $message }}</p>
             <div class="ob-error-actions">
-                @if ($relogin)
+                @if ($code === 419)
+                    <a href="javascript:location.reload()" class="ob-error-btn ob-error-btn-primary">{{ __('errors.btn_reload') }}</a>
+                    <a href="{{ url('/login') }}" class="ob-error-btn ob-error-btn-secondary">{{ __('errors.btn_login') }}</a>
+                @elseif ($relogin)
                     <a href="{{ url('/login') }}" class="ob-error-btn ob-error-btn-primary">{{ __('errors.btn_login') }}</a>
                     <a href="{{ url('/') }}" class="ob-error-btn ob-error-btn-secondary">{{ __('errors.btn_home') }}</a>
                 @elseif ($code === 503)
@@ -31,9 +34,6 @@
                     <a href="javascript:history.back()" class="ob-error-btn ob-error-btn-secondary">{{ __('errors.btn_prev_page') }}</a>
                 @endif
             </div>
-        </div>
-        <div class="ob-error-foot">
-            {{ date('Y') }} - {{ config('app.name') }}
         </div>
     </section>
 </div>

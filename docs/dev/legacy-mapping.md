@@ -383,7 +383,7 @@ module names only; `images/` mapped at folder granularity.
 | `zipcode.php`                 | `PostalCodeController` + `PostalCodeService::suggest` (`/postal-codes`, `ob-postal-code.js`), any country |
 | `buildzipcode.php`            | `php artisan postal-codes:import` / setup wizard (`ImportPostalCodesJob`), GeoNames per country into `ob_postal_code` |
 
-## Statistics / reporting / audit
+## Statistics / reports / audit
 
 | Legacy file               | New implementation                                                                                       |
 | ------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -449,11 +449,11 @@ module names only; `images/` mapped at folder granularity.
 | `pdf_attestation_fiscale.php`      | `AttestationController::fiscal` + `AttestationService::fiscal` (profile ▸ Cotisations) |
 | `pdf_attestation_formation.php`    | `AttestationController` (`event`, `record`) + `AttestationService` (activity and profile ▸ Formations) |
 | `pdf_bilans.php`                   | Redirect → `statistics.annual-report` |
-| `pdf_bulletin.php` | `ReportController::bulletin` (`reports.bulletin`, permission 44) + `BulletinService` → `PdfService` (Reporting ▸ Bulletin de renseignement); the « cadres de permanence » block (legacy role 107) is left out |
+| `pdf_bulletin.php` | `ReportController::bulletin` (`reports.bulletin`, permission 44) + `BulletinService` → `PdfService` (Rapports ▸ Bulletin de renseignement); the « cadres de permanence » block (legacy role 107) is left out |
 | `pdf_carte_adherent.php`           | `PersonnelController.php` (`cardData`, own card or visible sections) + `PersonnelExportService.php`: client-side pdf-lib (`resources/js/ob-pdf-personnel.js`)  |
 | `pdf_courrier_nouvel_adherent.php` | `AttestationController::welcomeLetter` + `MemberLetterService`, template `courrier_nouvel_adherent` of Modèles de documents (profile ▸ Cotisations); not saved to the member's files |
 | `pdf_diplome.php`                  | `DiplomaController::print` / `duplicata` + `DiplomaService::printData` + `ob-pdf-diploma.js` (modes 1-4 → numbered, preprinted, full, preview) |
-| `pdf_document.php`                 | Partly: expense note → `ExpenseNoteController::pdf` + `ExpenseNoteService::pdfData` + `ob-pdf-expense.js`; conventions (modes 6, 26) → `EventConventionController` + `ConventionService` + `ob-pdf-convention.js`; membership receipt (19) and dues invoice (20) → `AttestationController::membership` / `duesInvoice` + `AttestationService` (profile ▸ Cotisations); other documents **WIP** |
+| `pdf_document.php`                 | Partly: expense note → `ExpenseNoteController::pdf` + `ExpenseNoteService::pdfData` + `ob-pdf-expense.js`; conventions (modes 6, 26) → `EventConventionController` + `ConventionService` + `ob-pdf-convention.js`; membership receipt (19) and dues invoice (20) → `AttestationController::membership` / `duesInvoice` + `AttestationService` (profile ▸ Cotisations); attendance sheet (1), trainee list (10), training minutes (5), training evaluation form (3), consumables used (27), request for means (25), group call-up (15), mission order (4) and individual call-up (18) → `EventDocumentController` + `EventDocumentService` (`event.document`, activity ▸ Plus), one method per document kind; other modes **WIP** (WORKLOG S2) |
 | `pdf_livret.php`                   | `PersonnelController.php` (`livretData`) + `PersonnelExportService.php`: client-side pdf-lib (`resources/js/ob-pdf-personnel.js`) |
 | `export_badges.php`                | Not ported: Protection Civile specific files for an external badge printer (hardcoded "Protection Civile de …" names, ADPC addresses). Badges print natively (`pdf.php` row); member data via the personnel XLS export |
 
@@ -461,13 +461,13 @@ module names only; `images/` mapped at folder granularity.
 
 | Legacy file             | New implementation                                                                              |
 | ----------------------- | ----------------------------------------------------------------------------------------------- |
-| `export.php`            | `ReportController` + `ReportBuilderService` (Statistiques ▸ Reporting, `/statistics/reports`): report builder over `ReportCatalogue` subjects, saved and ready-made reports (`ob_report`) |
-| `export-html.php`       | Reporting ▸ Imprimer (browser print of the result) and the PDF export tab (`reports.export` format `pdf`) |
-| `export-sql.php`        | Partly: "facturation" group → `BillingReportController` + `BillingReportService`; `1note_*` / `1notN_*` → Reporting ▸ Notes de frais (`ExpenseNoteController::report` / `export`); other generic reports → report builder subjects (`ReportCatalogue`); organisation-specific ones (union, Protection Civile, SOAP) not ported |
+| `export.php`            | `ReportController` + `ReportBuilderService` (Statistiques ▸ Rapports, `/statistics/reports`): report builder over `ReportCatalogue` subjects, saved and ready-made reports (`ob_report`) |
+| `export-html.php`       | Rapports ▸ Imprimer (browser print of the result) and the PDF export tab (`reports.export` format `pdf`) |
+| `export-sql.php`        | Partly: "facturation" group → `BillingReportController` + `BillingReportService`; `1note_*` / `1notN_*` → Bilan financier ▸ Notes de frais (tab, `/statistics/financial-report/expenses`, `ExpenseNoteController::report` / `export`); other generic reports → report builder subjects (`ReportCatalogue`); organisation-specific ones (union, Protection Civile, SOAP) not ported |
 | `export-sql-liste.php`  | Replaced by the report builder: subject, columns, filters, grouping instead of a fixed list     |
-| `export-tcd.php`        | Reporting grouping (up to two "regrouper par" columns with count and sums) + XLS export          |
-| `export-txt.php`        | Reporting ▸ CSV                                                                                  |
-| `export-xls.php`        | Reporting ▸ XLS (`TableExportService`)                                                           |
+| `export-tcd.php`        | Rapports grouping (up to two "regrouper par" columns with count and sums) + XLS export          |
+| `export-txt.php`        | Rapports ▸ CSV                                                                                  |
+| `export-xls.php`        | Rapports ▸ XLS (`TableExportService`)                                                           |
 | `iCalcreator.class.php` | `app/Services/ICalExportService.php` (Sabre VObject), used by `EvenementController::exportIcal` |
 
 ## Emergency ops (DPS / SITAC / victims)

@@ -180,27 +180,27 @@ class ConsumableController extends Controller
         ];
 
         return [
-            ['key' => 'type', 'label' => __('consumable.col_type'), 'sortField' => 'type', 'type' => 'text', 'mobile' => true,
+            ['key' => 'type', 'label' => __('consumable.col_type'), 'sortField' => 'type', 'type' => 'text',
                 'value' => fn ($c) => $c->TC_LIBELLE ?? $empty, 'exportValue' => fn ($c) => $c->TC_LIBELLE ?? ''],
-            ['key' => 'description', 'label' => __('consumable.col_description'), 'sortField' => 'description', 'type' => 'text', 'mobile' => true,
+            ['key' => 'description', 'label' => __('consumable.col_description'), 'sortField' => 'description', 'type' => 'text',
                 'value' => fn ($c) => $c->C_DESCRIPTION ?: $empty, 'exportValue' => fn ($c) => $c->C_DESCRIPTION ?? ''],
-            ['key' => 'section', 'label' => __('consumable.col_section'), 'sortField' => 'section', 'type' => 'text', 'mobile' => false,
+            ['key' => 'section', 'label' => __('consumable.col_section'), 'sortField' => 'section', 'type' => 'text',
                 'value' => fn ($c) => $c->S_CODE ?? $empty, 'exportValue' => fn ($c) => $c->S_CODE ?? ''],
-            ['key' => 'qte_min', 'label' => __('consumable.col_quantity_min'), 'sortField' => 'qte_min', 'type' => 'html', 'mobile' => false,
+            ['key' => 'qte_min', 'label' => __('consumable.col_quantity_min'), 'sortField' => 'qte_min', 'type' => 'html',
                 'value' => fn ($c) => (($c->C_MINIMUM > 0 && $c->C_NOMBRE < $c->C_MINIMUM) ? '<span class="text-danger fw-semibold">'.e($c->C_NOMBRE).'</span>' : e($c->C_NOMBRE))
                     .($c->C_MINIMUM > 0 ? ' <span class="text-muted">/ '.e($c->C_MINIMUM).'</span>' : ''),
                 'exportValue' => fn ($c) => $c->C_NOMBRE],
-            ['key' => 'minimum', 'label' => __('consumable.col_minimum'), 'sortField' => 'minimum', 'type' => 'text', 'mobile' => false,
+            ['key' => 'minimum', 'label' => __('consumable.col_minimum'), 'sortField' => 'minimum', 'type' => 'text',
                 'value' => fn ($c) => $c->C_MINIMUM ?? $empty, 'exportValue' => fn ($c) => $c->C_MINIMUM ?? ''],
-            ['key' => 'lieu', 'label' => __('consumable.col_place'), 'sortField' => 'lieu', 'type' => 'text', 'mobile' => false,
+            ['key' => 'lieu', 'label' => __('consumable.col_place'), 'sortField' => 'lieu', 'type' => 'text',
                 'value' => fn ($c) => $c->C_LIEU_STOCKAGE ?: $empty, 'exportValue' => fn ($c) => $c->C_LIEU_STOCKAGE ?? ''],
-            ['key' => 'peremption', 'label' => __('consumable.col_expiry'), 'sortField' => 'peremption', 'type' => 'html', 'mobile' => false,
+            ['key' => 'peremption', 'label' => __('consumable.col_expiry'), 'sortField' => 'peremption', 'type' => 'html',
                 'value' => fn ($c) => $c->C_DATE_PEREMPTION
                     ? (in_array($c->alert_level, ['expired', 'expiring'], true) ? '<i class="fas fa-exclamation-triangle text-warning me-1" title="'.e(__('consumable.status_expiring')).'"></i>' : '')
                         .e(Carbon::parse($c->C_DATE_PEREMPTION)->format('d/m/Y'))
                     : $empty,
                 'exportValue' => fn ($c) => $c->C_DATE_PEREMPTION ? Carbon::parse($c->C_DATE_PEREMPTION)->format('d/m/Y') : ''],
-            ['key' => 'statut', 'label' => __('consumable.col_status'), 'sortField' => 'statut', 'type' => 'badge', 'mobile' => true,
+            ['key' => 'statut', 'label' => __('consumable.col_status'), 'sortField' => 'statut', 'type' => 'badge',
                 'value' => fn ($c) => $c->alert_level ?? 'ok', 'badgeMap' => $status,
                 'exportValue' => fn ($c) => $status[$c->alert_level ?? 'ok'][0]],
         ];

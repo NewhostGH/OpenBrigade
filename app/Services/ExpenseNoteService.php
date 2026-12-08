@@ -21,6 +21,7 @@ use App\Models\Section;
 use App\Models\User;
 use App\Support\Audit;
 use App\Support\Notifications\NotificationContext;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -101,6 +102,22 @@ class ExpenseNoteService
             ->get(['n.*', 'p.P_NOM', 'p.P_PRENOM', 'st.FS_DESCRIPTION', 'm.TM_DESCRIPTION', 's.S_CODE'])
             ->filter(fn ($n) => $this->canView($viewer, $n))
             ->values();
+    }
+
+    /**
+     * The notes $viewer may see as a query for the list search (same rights as
+     * canView()): own notes, plus the sections where they hold 59 or manage.
+     */
+    public function visibleQuery(User $viewer, ?int $person = null): Builder
+    {
+        $sections = DB::table('section')->pluck('S_ID')->map(fn ($id) => (int) $id)
+            ->filter(fn (int $id) => $viewer->hasPermissionInSection(59, $id) || $this->isManager($viewer, $id))->values()->all();
+
+        return DB::table('note_de_frais as n')->join('pompier as p', 'p.P_ID', '=', 'n.P_ID')
+            ->leftJoin('section as s', 's.S_ID', '=', 'n.S_ID')
+            ->where(fn ($w) => $w->where('n.P_ID', (int) $viewer->P_ID)->orWhereIn('n.S_ID', $sections))
+            ->when($person !== null, fn ($q) => $q->where('n.P_ID', $person))
+            ->select('n.*', 'p.P_NOM', 'p.P_PRENOM', 's.S_CODE');
     }
 
     /**

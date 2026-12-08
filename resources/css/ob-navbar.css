@@ -181,6 +181,14 @@
         text-overflow: ellipsis;
     }
 
+    /* One chevron per half, only where the halves are two menus (folded panel). */
+
+    /* Font Awesome sets display on .fas outside the layers, so these are hidden by size. */
+    .ob-ctx-part .ob-part-chev {
+        width: 0;
+        font-size: 0;
+    }
+
     .ob-chev {
         font-size: 0.6rem;
         opacity: 0.6;
@@ -357,9 +365,49 @@
             max-width: none;
         }
 
+        .ob-ctx-btn > .ob-chev {
+            width: 0;
+            font-size: 0;
+        }
+
+        .ob-ctx-btn {
+            padding-right: 0;
+        }
+
+        .ob-ctx-part:last-of-type {
+            padding-right: 0.9rem;
+        }
+
+        .ob-ctx-part .ob-part-chev {
+            width: auto;
+            margin-left: auto;
+            font-size: 0.6rem;
+            transition: rotate var(--motion-duration-fast);
+        }
+
+        .ob-ctx-part.ob-open .ob-part-chev {
+            rotate: 180deg;
+        }
+
+        /* The open section and role menu is part of the panel flow (Popper would
+           float it over the page and leave the panel at its folded height). */
+        .ob-ctx-menu.show .ob-col-off {
+            display: none;
+        }
+
+        .ob-ctx-menu.show.ob-split {
+            grid-template-columns: 1fr;
+        }
+
         .ob-ctx-menu.show {
+            position: static;
+            inset: auto;
             width: 100%;
-            max-width: 560px;
+            max-width: none;
+            max-height: none;
+            margin: 0.35rem 0 0;
+            transform: none;
+            overflow: visible;
         }
 
         /* An open menu takes its own line in the panel, so the panel grows

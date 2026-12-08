@@ -2,6 +2,9 @@
 
 return [
 
+    'select_one' => 'Veuillez sélectionner au moins une personne.',
+    'select_one_email' => 'Veuillez sélectionner au moins un destinataire avec un email.',
+
     /*
     |--------------------------------------------------------------------------
     | Chaînes de l'interface Personnel
@@ -237,6 +240,27 @@ return [
     'bank_none' => 'Aucun compte enregistré.',
     'bank_saved' => 'Coordonnées bancaires enregistrées.',
     'section_custom_fields' => 'Champs personnalisés',
+    'dossier_info' => 'Informations',
+    'dossier_competences' => 'Compétences',
+    'dossier_formations' => 'Formations',
+    'dossier_cotisations' => 'Cotisations',
+    'dossier_participation' => 'Participation',
+    'dossier_dotation' => 'Dotation',
+    'dossier_documents' => 'Documents',
+    'dossier_notedfrais' => 'Notes de frais',
+    'dossier_disponibilite' => 'Disponibilité',
+    'dossier_calendrier' => 'Calendrier',
+    'dossier_absences' => 'Absences',
+    'dossier_geo' => 'Géolocalisation',
+    'dossier_acces' => 'Accès',
+    'dossier_contacts' => 'Identifiants',
+    'dossier_salarie' => 'Salarié',
+    'dossier_homonymes' => 'Homonymes',
+    'dossier_historique' => 'Historique',
+    'casefile_tab' => ':code',
+    'casefile_file_back' => 'Ranger la feuille',
+    'casefile_all' => 'Tout',
+    'casefile_new' => 'Nouveau dossier',
     'nav_custom_fields' => 'Champs perso.',
     'custom_fields_saved' => 'Champs personnalisés mis à jour.',
     'custom_field_hidden' => 'Non visible par le membre',
@@ -452,6 +476,7 @@ return [
     'qual_col_status' => 'Statut',
     'qual_status_expired' => 'Expirée',
     'qual_status_expiring' => 'Expire bientôt',
+    'qual_stamp_renew' => 'À renouveler',
     'qual_status_ok' => 'Valide',
     'qual_filter_expiring' => 'Expirant bientôt',
     'qual_filter_expired' => 'Expirées',

@@ -139,4 +139,220 @@
         visibility: hidden;
     }
 }
+
+/* ── Ruled sheets (Disponibilités, Repos) ──────────────────────────────────────
+   Paper, pencil rules, red margin line, period icons. The rules are complete rough.js strokes
+   drawn by ob-sketch.js (ruledPaper): rows above the names column, day columns under it. */
+.ob-ruled {
+    position: relative;
+    background: var(--ob-sheet-bg);
+    border-radius: 0;
+    color: var(--ob-sheet-text);
+}
+
+.ob-ruled .ob-sp-table {
+    width: max-content;
+    min-width: 100%;
+    table-layout: auto;
+}
+
+.ob-ruled th,
+.ob-ruled thead th,
+.ob-ruled td {
+    border: 0;
+    background-color: transparent;
+    background-image: none;
+}
+
+.ob-rules {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+.ob-rules-v {
+    z-index: 1;
+}
+
+.ob-rules-h {
+    z-index: 4;
+}
+
+/* Red margin strip: sticky, so it stays in view while the days slide. */
+.ob-margin {
+    position: sticky;
+    left: 2.2rem;
+    z-index: 5;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+.ob-rules-m {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.ob-ruled thead th {
+    color: var(--ob-sheet-ink);
+    font-variant: small-caps;
+}
+
+.ob-ruled .ob-sp-weekend {
+    background-color: color-mix(in srgb, var(--ob-sheet-rule) 35%, transparent);
+}
+
+.ob-ruled .ob-sp-today {
+    background-color: color-mix(in srgb, var(--ob-sheet-ink) 7%, transparent);
+}
+
+/* The names column stays put while the days slide under it, on solid paper. */
+.ob-ruled .ob-sp-name {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    width: 12rem;
+    min-width: 12rem;
+    padding-left: 2.8rem;
+    text-align: left;
+    background-color: var(--ob-sheet-bg);
+}
+
+.ob-ruled thead .ob-sp-name {
+    z-index: 3;
+    background-color: var(--ob-sheet-bg);
+    background-image: none;
+    color: var(--ob-sheet-ink);
+}
+
+.ob-ruled thead th:not(.ob-sp-name),
+.ob-ruled .ob-sp-cell {
+    min-width: 4.25rem;
+}
+
+.ob-ruled .ob-sp-cell {
+    height: auto;
+    padding: 4px;
+}
+
+/* Period icons: faint when off, in the period's colour when on. */
+.ob-ruled .ob-av-slot:not(.is-blocked),
+.ob-ruled .ob-av-badge,
+.ob-ruled .ob-repos-toggle span,
+.ob-ruled .ob-repos-badge {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    border-color: transparent;
+    background: transparent;
+    color: var(--ob-sheet-ink);
+    font-size: 1rem;
+}
+
+.ob-av-slot:not(.is-on, .is-blocked),
+.ob-repos-toggle input:not(:checked) + span {
+    opacity: 0.28;
+}
+
+.ob-av-slot:not(.is-on, .is-blocked):hover,
+.ob-repos-toggle:hover span {
+    opacity: 0.6;
+}
+
+.ob-repos-toggle input:checked + span {
+    opacity: 1;
+}
+
+.ob-period-icon {
+    font-style: normal;
+    font-weight: 700;
+}
+
+.ob-repos-toggle input:checked + span,
+.ob-ruled .ob-repos-badge {
+    color: var(--ob-note-text);
+}
+
+.ob-repos-toggle--night input:checked + span,
+.ob-ruled .ob-repos-badge--night {
+    color: var(--ob-ink);
+}
+
+.ob-ruled .ob-av-slot.is-on,
+.ob-ruled .ob-av-badge,
+.ob-sp-legend-row .ob-period-icon {
+    color: var(--slot-color, var(--ob-sheet-ink));
+}
+
+/* Slots sit in a small grid inside the cell: two per row from three up, never overflowing. */
+.ob-slots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, 24px);
+    justify-content: center;
+    gap: 3px;
+}
+
+.ob-slots:has(> :nth-child(3)) {
+    grid-template-columns: repeat(2, 24px);
+}
+
+.ob-ruled .ob-repos-cell {
+    gap: 3px;
+}
+
+/* Personnel roster: a ruled sheet pinned beside the grid. */
+.ob-roster {
+    position: relative;
+    padding: 1.25rem 0.75rem 0.75rem 2.8rem;
+    border: 1px solid var(--ob-sheet-rule);
+    box-shadow: var(--ob-surface-shadow);
+}
+
+.ob-roster .ob-note-pin {
+    position: absolute;
+    top: -0.4rem;
+    left: 1.2rem;
+}
+
+.ob-roster-title {
+    padding-bottom: 0.3rem;
+    color: var(--ob-sheet-ink);
+    font-weight: 700;
+    font-variant: small-caps;
+    background-image: var(--ob-pencil-h2, none);
+    background-repeat: no-repeat;
+    background-size: 100% 6px;
+    background-position: 0 100%;
+}
+
+.ob-roster-count {
+    margin-left: 0.25rem;
+    color: var(--ob-muted);
+    font-family: var(--ob-font-hand);
+    font-size: 1.2em;
+}
+
+.ob-roster-tools {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.4rem 0;
+}
+
+.ob-roster .ob-sp-person {
+    min-height: 1.9rem;
+    border-radius: 0;
+    background-image: var(--ob-pencil-h3, none);
+    background-repeat: no-repeat;
+    background-size: 100% 6px;
+    background-position: 0 100%;
+}
+
+.ob-sp-legend-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
 }

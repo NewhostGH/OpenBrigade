@@ -6,6 +6,8 @@ use App\Services\FeatureService;
 use App\Services\NavigationService;
 use App\Services\PreferenceService;
 use App\Services\SectionScopeService;
+use App\Services\VehicleKeyService;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -39,6 +41,19 @@ beforeEach(function () {
         $t->string('TV_CODE');
         $t->string('TV_LIBELLE')->nullable();
     });
+    // Key board: running activities and keys taken by hand.
+    Schema::create('evenement', fn ($t) => [$t->integer('E_CODE')->primary(), $t->string('E_LIBELLE')->default(''), $t->integer('E_CANCELED')->default(0)]);
+    Schema::create('evenement_horaire', function ($t): void {
+        $t->integer('E_CODE');
+        $t->integer('EH_ID');
+        $t->date('EH_DATE_DEBUT');
+        $t->date('EH_DATE_FIN');
+        $t->string('EH_DEBUT')->nullable();
+        $t->string('EH_FIN')->nullable();
+    });
+    Schema::create('evenement_vehicule', fn ($t) => [$t->integer('E_CODE'), $t->integer('EH_ID')->default(1), $t->integer('V_ID')]);
+    (include database_path('migrations/2026_11_10_000100_create_vehicle_checkout_table.php'))->up();
+    Schema::create('pompier', fn ($t) => [$t->integer('P_ID')->primary(), $t->string('P_NOM'), $t->string('P_PRENOM')]);
     DB::table('vehicule_position')->insert([
         ['VP_ID' => 'OP', 'VP_LIBELLE' => 'opérationnel', 'VP_OPERATIONNEL' => 3],
         ['VP_ID' => 'PAN', 'VP_LIBELLE' => 'en panne', 'VP_OPERATIONNEL' => 1],
@@ -74,7 +89,7 @@ beforeEach(function () {
 });
 
 afterEach(function () {
-    foreach (['ob_list_columns', 'ob_saved_search', 'vehicule', 'vehicule_position', 'type_vehicule'] as $t) {
+    foreach (['ob_list_columns', 'ob_saved_search', 'vehicule', 'vehicule_position', 'type_vehicule', 'evenement', 'evenement_horaire', 'evenement_vehicule', 'ob_vehicle_checkout', 'pompier'] as $t) {
         Schema::dropIfExists($t);
     }
 });
@@ -94,10 +109,69 @@ test('criteria narrow the list', function () {
 });
 
 test('the sort header order is the list search sort', function () {
-    $html = $this->get('/vehicles?order=immat')->assertOk()->getContent();
+    // The sheet only: the key board above it hangs the same vehicles by state.
+    $sheet = fn (string $url) => strstr($this->get($url)->assertOk()->getContent(), 'id="vehiculeTable"');
+    $html = $sheet('/vehicles?order=immat');
     expect(strpos($html, 'AA-111-AA'))->toBeLessThan(strpos($html, 'BB-222-BB'));
-    $html = $this->get('/vehicles?sort=immat&dir=desc')->assertOk()->getContent();
+    $html = $sheet('/vehicles?sort=immat&dir=desc');
     expect(strpos($html, 'BB-222-BB'))->toBeLessThan(strpos($html, 'AA-111-AA'));
+});
+
+test('the key board shows which keys are out: on a running activity, or taken by hand', function () {
+    $rail = function (string $html, string $key): string {
+        $from = strpos($html, 'data-rail="'.$key.'"');
+        $next = strpos($html, 'data-rail="', $from + 10) ?: strpos($html, 'id="vehiculeTable"');
+
+        return substr($html, $from, $next - $from);
+    };
+    DB::table('vehicule')->insert(['V_ID' => 3, 'V_INDICATIF' => 'VTU 3', 'V_IMMATRICULATION' => 'CC-333-CC', 'TV_CODE' => 'VL', 'VP_ID' => 'OP']);
+    DB::table('vehicule_position')->insert(['VP_ID' => 'HS', 'VP_LIBELLE' => 'hors service', 'VP_OPERATIONNEL' => 0]);
+    DB::table('vehicule')->where('V_ID', 2)->update(['VP_ID' => 'HS']);
+    /** @var MockInterface $scope */
+    $scope = app(SectionScopeService::class);
+    $scope->shouldReceive('allows')->andReturn(true); // the member sees the vehicles' section
+
+    // Everything hangs on the board but the broken one (out of service); plates in the list.
+    $html = $this->get('/vehicles')->assertOk()->getContent();
+    expect($rail($html, 'in'))->toContain('VSAV 1')->toContain('VTU 3')
+        ->and(str_contains($html, 'data-rail="off"'))->toBeFalse()->and($html)->not->toContain('>VL 2<') // out of service: no key
+        ->and($rail($html, 'out'))->not->toContain('data-key=')
+        ->and($html)->toContain('<span class="ob-plate">AA-111-AA</span>');
+
+    // An activity running now holds its vehicle: out, not movable by hand.
+    DB::table('evenement')->insert(['E_CODE' => 7, 'E_LIBELLE' => 'Poste de secours']);
+    DB::table('evenement_horaire')->insert(['E_CODE' => 7, 'EH_ID' => 1, 'EH_DATE_DEBUT' => now()->toDateString(), 'EH_DATE_FIN' => now()->toDateString(), 'EH_DEBUT' => '00:00:00', 'EH_FIN' => '23:59:59']);
+    DB::table('evenement_vehicule')->insert(['E_CODE' => 7, 'EH_ID' => 1, 'V_ID' => 1]);
+    $this->postJson('/vehicles/1/key', ['out' => false])->assertStatus(409);
+
+    // Taking a key by hand, then hanging it back.
+    $this->postJson('/vehicles/3/key', ['out' => true])->assertOk();
+    $this->postJson('/vehicles/3/key', ['out' => true])->assertStatus(409); // already out
+    $this->postJson('/vehicles/2/key', ['out' => true])->assertStatus(409); // out of service
+    $out = $rail($this->get('/vehicles')->getContent(), 'out');
+    expect($out)->toContain('VSAV 1')->toContain('Poste de secours')
+        ->and($out)->toContain('VTU 3')->toContain('data-key-move="in"')
+        ->and(DB::table('ob_vehicle_checkout')->whereNull('returned_at')->count())->toBe(1);
+
+    $this->postJson('/vehicles/3/key', ['out' => false])->assertOk();
+    expect($rail($this->get('/vehicles')->getContent(), 'in'))->toContain('VTU 3')
+        ->and(DB::table('ob_vehicle_checkout')->whereNotNull('returned_at')->count())->toBe(1);
+});
+
+test('a night shift that began yesterday still holds its vehicle, a finished one does not', function () {
+    $service = app(VehicleKeyService::class);
+    $now = CarbonImmutable::parse('2026-11-10 03:00:00');
+    DB::table('evenement')->insert([['E_CODE' => 7, 'E_LIBELLE' => 'Garde de nuit', 'E_CANCELED' => 0], ['E_CODE' => 8, 'E_LIBELLE' => 'Hier', 'E_CANCELED' => 0], ['E_CODE' => 9, 'E_LIBELLE' => 'Annulée', 'E_CANCELED' => 1]]);
+    DB::table('evenement_horaire')->insert([
+        ['E_CODE' => 7, 'EH_ID' => 2, 'EH_DATE_DEBUT' => '2026-11-09', 'EH_DATE_FIN' => '2026-11-09', 'EH_DEBUT' => '20:00:00', 'EH_FIN' => '08:00:00'],
+        ['E_CODE' => 8, 'EH_ID' => 1, 'EH_DATE_DEBUT' => '2026-11-09', 'EH_DATE_FIN' => '2026-11-09', 'EH_DEBUT' => '08:00:00', 'EH_FIN' => '20:00:00'],
+        ['E_CODE' => 9, 'EH_ID' => 1, 'EH_DATE_DEBUT' => '2026-11-10', 'EH_DATE_FIN' => '2026-11-10', 'EH_DEBUT' => '00:00:00', 'EH_FIN' => '23:00:00'],
+    ]);
+    DB::table('evenement_vehicule')->insert([['E_CODE' => 7, 'EH_ID' => 2, 'V_ID' => 1], ['E_CODE' => 8, 'EH_ID' => 1, 'V_ID' => 2], ['E_CODE' => 9, 'EH_ID' => 1, 'V_ID' => 2]]);
+
+    $running = $service->onActivity([1, 2], $now);
+    expect(array_keys($running))->toBe([1])
+        ->and($running[1]['label'])->toBe('Garde de nuit');
 });
 
 test('the CSV export follows the search and the shown columns', function () {
@@ -143,10 +217,6 @@ test('lines per page: the footer choice is remembered, the preference wins when 
 });
 
 test('mass actions: « Modifier » sets one field on the ticked rows, « Supprimer » removes them', function () {
-    Schema::create('evenement_vehicule', function ($t): void {
-        $t->integer('E_CODE');
-        $t->integer('V_ID');
-    });
     DB::table('evenement_vehicule')->insert(['E_CODE' => 9, 'V_ID' => 2]);
 
     $this->get('/vehicles')->assertOk()->assertSee(__('components.bulk_edit'))->assertSee('name="ids[]"', false);
@@ -164,5 +234,4 @@ test('mass actions: « Modifier » sets one field on the ticked rows, « Supprim
     expect(DB::table('vehicule')->pluck('V_ID')->all())->toBe([1])
         ->and(DB::table('evenement_vehicule')->count())->toBe(0);
 
-    Schema::dropIfExists('evenement_vehicule');
 });

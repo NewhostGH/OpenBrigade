@@ -77,7 +77,7 @@ return [
     ],
     '419' => [
         'title' => 'Session expirée',
-        'message' => 'Votre session a expiré pour des raisons de sécurité. Veuillez vous reconnecter.',
+        'message' => 'Votre session a expiré pour des raisons de sécurité. Rechargez la page ou reconnectez-vous.',
     ],
     '429' => [
         'title' => 'Trop de requêtes',
@@ -110,6 +110,7 @@ return [
     'btn_login' => 'Se connecter',
     'btn_home' => 'Accueil',
     'btn_retry' => 'Réessayer',
+    'btn_reload' => 'Recharger la page',
     'btn_back_home' => "Retour à l'accueil",
     'btn_prev_page' => 'Page précédente',
 

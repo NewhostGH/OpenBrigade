@@ -2,14 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\PdfService;
+use App\Services\PlanningSheetPdfService;
 use App\Services\ReposSuggestionService;
 use App\Services\SectionScopeService;
 use App\Services\WorkAvailabilityService;
 use App\Support\Audit;
 use App\Support\TeamView;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -44,7 +48,15 @@ class ReposController extends Controller
     }
 
     /** Replace the RT rest rows of every editable person for the month. */
-    public function save(Request $request): RedirectResponse
+    /** The month as a PDF (text drawn server-side, not the page). */
+    public function pdf(Request $request, PlanningSheetPdfService $sheet, PdfService $pdf): Response
+    {
+        $board = $this->board($request);
+
+        return $pdf->download($sheet->repos($board), 'repos-'.$board['first']->format('Y-m'), inline: true);
+    }
+
+    public function save(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'month' => ['required', 'integer'],
@@ -95,6 +107,10 @@ class ReposController extends Controller
             }
         });
         Audit::activity('repos.saved', ['month' => $first->format('Y-m'), 'persons' => count($validated['persons'])]);
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true]);
+        }
 
         return redirect()
             ->route('repos.index', ['month' => (int) $validated['month']])

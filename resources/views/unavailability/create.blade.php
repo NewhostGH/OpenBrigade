@@ -10,7 +10,8 @@
 ]"/>
 
 <div class="mx-3 mt-3">
-    <x-ob-card class="mb-3" :title="__('unavailability.declare_absence')" icon="user-clock" body-class="p-3">
+    <div class="ob-absence-slip mb-3">
+        <h2 class="ob-absence-slip-title"><i class="fas fa-user-clock me-2" aria-hidden="true"></i>{{ __('unavailability.declare_absence') }}</h2>
         <form method="POST" action="{{ route('unavailability.store') }}">
             @csrf
 
@@ -88,7 +89,7 @@
                 <a href="{{ route('unavailability.index') }}" class="btn btn-sm btn-outline-secondary">{{ __('common.back') }}</a>
             </div>
         </form>
-    </x-ob-card>
+    </div>
 </div>
 
 @endsection

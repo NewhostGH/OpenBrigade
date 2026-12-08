@@ -151,3 +151,27 @@ test('a substitute who refuses is cleared; changing the substitute cancels an ac
     expect(DB::table('evenement_participation')->where(['P_ID' => 2, 'EH_ID' => 2])->value('EP_ABSENT'))->toBe(0)   // part 2 untouched
         ->and(DB::table('evenement_participation')->where(['P_ID' => 3])->pluck('EH_ID')->all())->toBe([1]);
 });
+
+test('the activities to choose from include one under way, not one already over', function () {
+    $this->travelTo('2026-11-12 10:00:00');
+    Schema::table('evenement_horaire', fn ($t) => $t->date('EH_DATE_FIN')->nullable());
+    DB::table('evenement')->insert([['E_CODE' => 2, 'S_ID' => 10], ['E_CODE' => 3, 'S_ID' => 10]]);
+    DB::table('evenement_horaire')->insert([
+        // Under way: started yesterday, last part tomorrow.
+        ['E_CODE' => 2, 'EH_ID' => 1, 'EH_DATE_DEBUT' => '2026-11-11', 'EH_DATE_FIN' => '2026-11-11'],
+        ['E_CODE' => 2, 'EH_ID' => 2, 'EH_DATE_DEBUT' => '2026-11-13', 'EH_DATE_FIN' => '2026-11-13'],
+        // Over.
+        ['E_CODE' => 3, 'EH_ID' => 1, 'EH_DATE_DEBUT' => '2026-11-01', 'EH_DATE_FIN' => '2026-11-01'],
+    ]);
+    foreach ([2, 3] as $code) {
+        DB::table('evenement_participation')->insert(['E_CODE' => $code, 'EH_ID' => 1, 'P_ID' => 2]);
+    }
+    $scope = Mockery::mock(SectionScopeService::class);
+    $scope->shouldReceive('visibleSectionIds')->andReturn([10]);
+    app()->instance(SectionScopeService::class, $scope);
+
+    $events = app(ReplacementService::class)->eventsFor(replUser(2));
+
+    expect($events->pluck('E_CODE')->map(fn ($c) => (int) $c)->all())->toBe([2, 1])
+        ->and($events->firstWhere('E_CODE', 2)->EH_DATE_DEBUT)->toBe('2026-11-11');
+});

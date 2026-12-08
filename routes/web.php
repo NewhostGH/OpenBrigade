@@ -31,6 +31,7 @@ use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\EventBillingController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventConventionController;
+use App\Http\Controllers\EventDocumentController;
 use App\Http\Controllers\EventDpsController;
 use App\Http\Controllers\EventFeedController;
 use App\Http\Controllers\EventSeatController;
@@ -80,6 +81,7 @@ use App\Http\Controllers\TrainingResultController;
 use App\Http\Controllers\UiPreferenceController;
 use App\Http\Controllers\UnavailabilityController;
 use App\Http\Controllers\VehicleController;
+use App\Http\Controllers\VehicleKeyController;
 use App\Http\Controllers\VictimController;
 use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -217,6 +219,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/events/{code}/convention', [EventConventionController::class, 'show'])->whereNumber('code')->name('event.convention')->middleware('permission:0');
     Route::put('/events/{code}/convention', [EventConventionController::class, 'update'])->whereNumber('code')->name('event.convention.update')->middleware('permission:0');
     Route::delete('/events/{code}/convention', [EventConventionController::class, 'reset'])->whereNumber('code')->name('event.convention.reset')->middleware('permission:0');
+    Route::get('/events/{code}/documents/{kind}', [EventDocumentController::class, 'show'])->whereNumber('code')->where('kind', '[a-z-]+')->name('event.document')->middleware('permission:0');
     Route::get('/events/{code}/convention/pdf-data', [EventConventionController::class, 'pdf'])->whereNumber('code')->name('event.convention.pdf')->middleware('permission:0');
     Route::get('/events/{code}/billing', [EventBillingController::class, 'show'])->name('event.billing')->middleware(['permission:0', 'feature:client']);
     Route::patch('/events/{code}/billing/{part}', [EventBillingController::class, 'savePart'])->whereIn('part', ['devis', 'facture', 'relance', 'paiement'])->name('event.billing.part')->middleware(['permission:0', 'feature:client']);
@@ -259,11 +262,10 @@ Route::middleware('auth')->group(function () {
     Route::patch('/events/{code}/log/{logId}', [EventController::class, 'logUpdate'])->name('event.log.update')->middleware('permission:15');
     Route::delete('/events/{code}/log/{logId}', [EventController::class, 'logDestroy'])->name('event.log.destroy')->middleware('permission:15');
     // Guard views: Garde du jour, then the Tableau de garde tabs Journée / Semaine / Mois / Tableau du mois.
-    // Route names stay stable; /duty redirects to the weekly (main) view.
-    Route::redirect('/duty', '/duty/weekly');
+    // /duty is the Journée board (route duty.day); the week is /duty/weekly.
     Route::get('/duty/today', [DutyController::class, 'today'])->name('duty.today')->middleware('permission:61');
     Route::get('/duty/weekly', [DutyController::class, 'index'])->name('duty.index')->middleware('permission:61');
-    Route::get('/duty/day', [DutyController::class, 'day'])->name('duty.day')->middleware('permission:61');
+    Route::get('/duty', [DutyController::class, 'day'])->name('duty.day')->middleware('permission:61');
     // Magnetic boards: one magnet moved, saved at once (rights checked per place)
     Route::post('/duty/board/move', [DutyBoardController::class, 'move'])->name('duty.board.move')->middleware('permission:61');
     Route::get('/duty/monthly/create', [OnCallController::class, 'create'])->name('duty.on-call.create')->middleware('permission:26');
@@ -299,6 +301,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/unavailability/{code}/cancel', [UnavailabilityController::class, 'cancel'])->name('unavailability.cancel')->middleware(['permission:11', 'feature:disponibilites'])->whereNumber('code');
     // Repos (régime de travail mixte): monthly Jour/Nuit half-day rest grid.
     Route::get('/rest', [ReposController::class, 'index'])->name('repos.index')->middleware(['permission:11', 'feature:disponibilites']);
+    Route::get('/rest/pdf', [ReposController::class, 'pdf'])->name('repos.pdf')->middleware(['permission:11', 'feature:disponibilites']);
     Route::post('/rest', [ReposController::class, 'save'])->name('repos.save')->middleware(['permission:0', 'feature:disponibilites']);
     Route::get('/replacements/create', [ReplacementController::class, 'create'])->name('replacement.create')->middleware(['permission:41', 'feature:remplacements']);
     Route::post('/replacements', [ReplacementController::class, 'store'])->name('replacement.store')->middleware(['permission:41', 'feature:remplacements']);
@@ -561,6 +564,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/vehicles/create', [VehicleController::class, 'create'])->name('vehicle.create')->middleware('permission:17');
         Route::post('/vehicles', [VehicleController::class, 'store'])->name('vehicle.store')->middleware('permission:17');
         Route::get('/vehicles/{vehicule}', [VehicleController::class, 'show'])->name('vehicle.show')->middleware('permission:42');
+        Route::post('/vehicles/{vehicule}/key', [VehicleKeyController::class, 'move'])->name('vehicle.key')->middleware('permission:42');
         Route::get('/vehicles/{vehicule}/edit', [VehicleController::class, 'edit'])->name('vehicle.edit')->middleware('permission:17');
         Route::put('/vehicles/{vehicule}', [VehicleController::class, 'update'])->name('vehicle.update')->middleware('permission:17');
         Route::delete('/vehicles/{vehicule}', [VehicleController::class, 'destroy'])->name('vehicle.destroy')->middleware('permission:19');
@@ -596,10 +600,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/documents/acl/{type}/{id}', [DocumentAclController::class, 'store'])->name('document.acl.store')->middleware('permission:44')->whereIn('type', ['folder', 'document']);
     Route::delete('/documents/acl/ace/{ace}', [DocumentAclController::class, 'destroy'])->name('document.acl.destroy')->middleware('permission:44');
     // Document type & security configuration: permission 47
-    Route::get('/documents/types', [DocumentTypeController::class, 'index'])->name('document.types')->middleware('permission:47');
-    Route::post('/documents/types', [DocumentTypeController::class, 'store'])->name('document.types.store')->middleware('permission:47');
-    Route::patch('/documents/types/{type}', [DocumentTypeController::class, 'update'])->name('document.types.update')->middleware('permission:47');
-    Route::delete('/documents/types/{type}', [DocumentTypeController::class, 'destroy'])->name('document.types.destroy')->middleware('permission:47');
+    Route::redirect('/documents/types', '/admin/references/document-type', 301);
+    Route::get('/admin/references/document-type', [DocumentTypeController::class, 'index'])->name('admin.references.document-type')->middleware('permission:47');
+    Route::post('/admin/references/document-type', [DocumentTypeController::class, 'store'])->name('admin.references.document-type.store')->middleware('permission:47');
+    Route::patch('/admin/references/document-type/{type}', [DocumentTypeController::class, 'update'])->name('admin.references.document-type.update')->middleware('permission:47');
+    Route::delete('/admin/references/document-type/{type}', [DocumentTypeController::class, 'destroy'])->name('admin.references.document-type.destroy')->middleware('permission:47');
     // Folder management (replaces save_folder.php / upd_folder.php). Entry needs
     // library access (44); the per-object ACL (or permission 47) is enforced in
     // the controller, so an ACL grant can authorise a non-manager.
@@ -692,7 +697,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/statistics/annual-report/activities', [StatisticsController::class, 'reportActivities'])->name('statistics.annual-report.activities')->middleware('permission:27');
     Route::get('/statistics/annual-report/training', [StatisticsController::class, 'reportTraining'])->name('statistics.annual-report.training')->middleware('permission:27');
     // Financial report: "Cotisations par section" (replaces report_cotisations.php)
-    Route::get('/statistics/financial-report', [FinancialReportController::class, 'index'])->name('statistics.financial-report')->middleware('permission:53');
+    Route::get('/statistics/financial-report', [FinancialReportController::class, 'index'])->name('statistics.financial-report')->middleware('permission:0');
     Route::get('/statistics/financial-report/export/xls', [FinancialReportController::class, 'exportXls'])->name('statistics.financial-report.export.xls')->middleware('permission:53');
     Route::get('/statistics/financial-report/export/csv', [FinancialReportController::class, 'exportCsv'])->name('statistics.financial-report.export.csv')->middleware('permission:53');
     // SMS history: "Historique SMS" (replaces histo_sms.php)
@@ -822,6 +827,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/create', 'create')->name('create');
         Route::get('/export/{format}', 'export')->whereIn('format', ['xls', 'csv'])->name('export');
+        Route::get('/list-export/xls', 'exportListXls')->name('export.xls');
+        Route::get('/list-export/csv', 'exportListCsv')->name('export.csv');
+        Route::get('/list-export/pdf', 'exportListPdf')->name('export.pdf');
         Route::post('/', 'store')->name('store');
         Route::get('/{id}', 'show')->whereNumber('id')->name('show');
         Route::put('/{id}', 'update')->whereNumber('id')->name('update');
@@ -835,7 +843,7 @@ Route::middleware('auth')->group(function () {
     });
     // Statistiques ▸ Reporting (#38): report builder, replaces export.php
     // Reporting opens on the first tab the user may use (Rapports 27, Facturation 29).
-    Route::get('/statistics/reports', [ReportController::class, 'index'])->name('reports.index')->middleware('permission:0');
+    Route::get('/statistics/reports', [ReportController::class, 'index'])->name('reports.index')->middleware('permission:27');
     Route::get('/statistics/reports/bulletin', [ReportController::class, 'bulletin'])->name('reports.bulletin')->middleware('permission:44');
     Route::middleware('permission:27')->prefix('/statistics/reports')->name('reports.')->controller(ReportController::class)->group(function (): void {
         Route::get('/export/{format}', 'export')->whereIn('format', ['xls', 'csv', 'pdf'])->name('export');
@@ -843,10 +851,9 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{id}', 'destroy')->whereNumber('id')->name('destroy');
     });
     // Suivi de facturation (replaces the "facturation" reports of export-sql.php)
-    Route::get('/statistics/reports/billing', [BillingReportController::class, 'index'])->name('billing.reports')->middleware(['permission:29', 'feature:client']);
-    Route::get('/statistics/reports/billing/export/{format}', [BillingReportController::class, 'export'])->whereIn('format', ['xls', 'csv'])->name('billing.reports.export')->middleware(['permission:29', 'feature:client']);
-    Route::redirect('/billing/reports', '/statistics/reports/billing');
-    Route::get('/statistics/reports/expenses', [ExpenseNoteController::class, 'report'])->name('reports.expenses')->middleware(['permission:0', 'feature:notes']);
+    Route::get('/statistics/financial-report/billing', [BillingReportController::class, 'index'])->name('statistics.financial-report.billing')->middleware(['permission:29', 'feature:client']);
+    Route::get('/statistics/financial-report/billing/export/{format}', [BillingReportController::class, 'export'])->whereIn('format', ['xls', 'csv'])->name('statistics.financial-report.billing.export')->middleware(['permission:29', 'feature:client']);
+    Route::get('/statistics/financial-report/expenses', [ExpenseNoteController::class, 'report'])->name('statistics.financial-report.expenses')->middleware(['permission:0', 'feature:notes']);
     Route::get('/billable-elements', [BillableElementController::class, 'index'])->name('billable-element.index')->middleware(['permission:29', 'feature:client']);
     Route::post('/billable-elements', [BillableElementController::class, 'store'])->name('billable-element.store')->middleware(['permission:29', 'feature:client']);
     Route::patch('/billable-elements/{billableElement}', [BillableElementController::class, 'update'])->name('billable-element.update')->middleware(['permission:29', 'feature:client']);
@@ -874,8 +881,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/account/authentification/2fa/codes', [TotpController::class, 'regenerateCodes'])->name('totp.codes.regenerate');
     Route::delete('/account/authentification/2fa', [TotpController::class, 'disable'])->name('totp.disable');
     // Legacy redirects
-    Route::redirect('/account/password', '/account/authentification')->name('account.password');
-    Route::redirect('/account/2fa', '/account/authentification?tab=2fa')->name('totp.setup');
 
     // GDPR (#7): data export and anonymisation of former members.
     Route::get('/account/data', [PersonalDataController::class, 'mine'])->name('account.data')->middleware('throttle:10,1');

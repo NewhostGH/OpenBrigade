@@ -31,7 +31,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class ReportCatalogue
 {
-    /** Drawers of the Reporting filing cabinet: theme => subjects, in order. */
+    /** Drawers of the Rapports filing cabinet: theme => subjects, in order. */
     public const DRAWERS = [
         'personnel' => ['membres', 'competences', 'formations'],
         'activites' => ['activites', 'participations', 'statistiques'],

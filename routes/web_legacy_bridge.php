@@ -28,7 +28,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'buildzipcode.php', LegacyBridgeController::to('admin.settings', []))->middleware('permission:14')->name('legacy_bridge.buildzipcode');
     Route::match(['GET', 'POST'], 'calendar.php', fn () => redirect()->route('planning.index'))->name('legacy_bridge.calendar');
     Route::match(['GET', 'POST'], 'cav_edit.php', LegacyBridgeController::to('victim.index', ['evenement'], 'event.index'))->middleware('permission:0')->name('legacy_bridge.cav_edit');
-    Route::match(['GET', 'POST'], 'change_password.php', fn () => redirect()->route('account.password'))->name('legacy_bridge.change_password');
+    Route::match(['GET', 'POST'], 'change_password.php', fn () => redirect()->route('account.auth'))->name('legacy_bridge.change_password');
     Route::match(['GET', 'POST'], 'charte.php', fn () => redirect()->route('account.charter'))->name('legacy_bridge.charte');
     Route::match(['GET', 'POST'], 'chat.php', LegacyBridgeController::to('chat.index'))->name('legacy_bridge.chat');
     Route::match(['GET', 'POST'], 'chat_message.php', LegacyBridgeController::to('chat.index'))->name('legacy_bridge.chat_message');
@@ -316,7 +316,7 @@ Route::middleware('auth')->prefix('legacy')->group(function () {
     Route::match(['GET', 'POST'], 'save_horaires.php', LegacyBridgeController::to('timesheet.index', []))->middleware('permission:0')->name('legacy_bridge.save_horaires');
     Route::match(['GET', 'POST'], 'save_info_adherent.php', LegacyBridgeController::to('personnel.show', ['pompier', 'P_ID', 'pid', 'person'], 'personnel.index'))->middleware('permission:53')->name('legacy_bridge.save_info_adherent');
     Route::match(['GET', 'POST'], 'save_materiel.php', LegacyBridgeController::to('equipment.index', []))->middleware('permission:0')->name('legacy_bridge.save_materiel');
-    Route::match(['GET', 'POST'], 'save_password.php', fn () => redirect()->route('account.password'))->name('legacy_bridge.save_password');
+    Route::match(['GET', 'POST'], 'save_password.php', fn () => redirect()->route('account.auth'))->name('legacy_bridge.save_password');
     Route::match(['GET', 'POST'], 'save_personnel.php', LegacyBridgeController::to('personnel.show', ['pompier', 'P_ID', 'pid', 'person'], 'personnel.index'))->middleware('permission:0')->name('legacy_bridge.save_personnel');
     Route::match(['GET', 'POST'], 'save_personnel_formation.php', LegacyBridgeController::to('personnel.show', ['pompier', 'P_ID', 'pid', 'person'], 'personnel.index'))->middleware('permission:4')->name('legacy_bridge.save_personnel_formation');
     Route::match(['GET', 'POST'], 'save_personnel_tenues.php', LegacyBridgeController::to('personnel.show', ['pompier', 'P_ID', 'pid', 'person'], 'personnel.index'))->middleware('permission:0')->name('legacy_bridge.save_personnel_tenues');

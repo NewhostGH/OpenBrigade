@@ -6,12 +6,15 @@ use App\Http\Controllers\Concerns\UsesListSearch;
 use App\Services\DutyBoardService;
 use App\Services\ListSearch\Lists\OnCallList;
 use App\Services\OnCallService;
+use App\Services\PdfService;
+use App\Services\PrintPdfService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -159,13 +162,13 @@ class DutyController extends Controller
      * browser print dialog). Shares the section-scoped query with the list and
      * the XLS/CSV exports, but returns the full month unpaginated.
      */
-    public function printOnCall(Request $request): View
+    public function printOnCall(Request $request, PrintPdfService $print, PdfService $pdf): Response
     {
         [$month, $year, $first] = $this->onCallPeriod($request);
 
         $slots = $this->buildOnCallQuery($request)->orderBy('a.AS_DEBUT')->get();
 
-        return view('duty.on-call-print', compact('slots', 'month', 'year', 'first'));
+        return $pdf->download($print->onCall($slots, $first), 'astreintes-'.$first->format('Y-m'), inline: true);
     }
 
     /**
@@ -259,15 +262,15 @@ class DutyController extends Controller
         $name = fn ($s) => $s->P_PRENOM.' '.strtoupper((string) $s->P_NOM);
 
         return [
-            ['key' => 'debut', 'sortField' => 'debut', 'label' => __('duty.on_call_col_start'), 'type' => 'text', 'mobile' => true,
+            ['key' => 'debut', 'sortField' => 'debut', 'label' => __('duty.on_call_col_start'), 'type' => 'text',
                 'value' => fn ($s) => Carbon::parse($s->AS_DEBUT)->locale('fr')->isoFormat('ddd D MMM, HH:mm'),
                 'exportValue' => fn ($s) => Carbon::parse($s->AS_DEBUT)->format('d/m/Y H:i')],
-            ['key' => 'fin', 'sortField' => 'fin', 'label' => __('duty.on_call_col_end'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'fin', 'sortField' => 'fin', 'label' => __('duty.on_call_col_end'), 'type' => 'text',
                 'value' => fn ($s) => Carbon::parse($s->AS_FIN)->locale('fr')->isoFormat('ddd D MMM, HH:mm'),
                 'exportValue' => fn ($s) => Carbon::parse($s->AS_FIN)->format('d/m/Y H:i')],
-            ['key' => 'personnel', 'sortField' => 'personnel', 'label' => __('duty.on_call_col_member'), 'type' => 'text', 'mobile' => true,
+            ['key' => 'personnel', 'sortField' => 'personnel', 'label' => __('duty.on_call_col_member'), 'type' => 'text',
                 'value' => $name, 'exportValue' => $name],
-            ['key' => 'role', 'sortField' => 'role', 'label' => __('duty.on_call_col_role'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'role', 'sortField' => 'role', 'label' => __('duty.on_call_col_role'), 'type' => 'text',
                 'value' => fn ($s) => $s->GP_DESCRIPTION ?? __('common.empty_value'), 'exportValue' => fn ($s) => $s->GP_DESCRIPTION ?? ''],
         ];
     }

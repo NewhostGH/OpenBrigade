@@ -15,6 +15,7 @@ use App\Services\EventBillingService;
 use App\Services\EventConsumableService;
 use App\Services\EventDeletionService;
 use App\Services\EventNotificationService;
+use App\Services\EventOptionService;
 use App\Services\FeatureService;
 use App\Services\GeneralSettingService;
 use App\Services\GeocodingService;
@@ -22,6 +23,8 @@ use App\Services\ICalExportService;
 use App\Services\ListSearch\Lists\EventList;
 use App\Services\ListSearch\ListSearchService;
 use App\Services\MainCouranteService;
+use App\Services\PdfService;
+use App\Services\PrintPdfService;
 use App\Services\ReinforcementTransmissionService;
 use App\Services\SectionScopeService;
 use App\Services\SelfRegistrationService;
@@ -188,23 +191,23 @@ class EventController extends Controller
         ];
 
         return [
-            ['key' => 'icon', 'label' => '', 'type' => 'html', 'exportable' => false, 'mobile' => true,
+            ['key' => 'icon', 'label' => '', 'type' => 'html', 'exportable' => false,
                 'value' => fn ($e) => '<i class="fas fa-'.self::typeIcon($e->TE_CODE ?? '').'" style="color:var(--ob-muted)" title="'.e($e->TE_LIBELLE ?? '').'"></i>'],
-            ['key' => 'activite', 'sortField' => 'activite', 'label' => __('event.col_activity'), 'type' => 'html', 'mobile' => true,
+            ['key' => 'activite', 'sortField' => 'activite', 'label' => __('event.col_activity'), 'type' => 'html',
                 'value' => fn ($e) => '<a href="'.route('event.show', $e->E_CODE).'" class="text-decoration-none fw-semibold">'.e($e->E_LIBELLE ?? $e->E_CODE).'</a>',
                 'exportValue' => fn ($e) => $e->E_LIBELLE ?? $e->E_CODE],
-            ['key' => 'type', 'sortField' => 'type', 'label' => __('event.col_type'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'type', 'sortField' => 'type', 'label' => __('event.col_type'), 'type' => 'text',
                 'value' => fn ($e) => $e->TE_LIBELLE ?? $empty, 'exportValue' => fn ($e) => $e->TE_LIBELLE ?? ''],
-            ['key' => 'lieu', 'sortField' => 'lieu', 'label' => __('event.col_place'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'lieu', 'sortField' => 'lieu', 'label' => __('event.col_place'), 'type' => 'text',
                 'value' => fn ($e) => $e->E_LIEU ?? $empty, 'exportValue' => fn ($e) => $e->E_LIEU ?? ''],
-            ['key' => 'date', 'sortField' => 'date', 'label' => __('event.col_date'), 'type' => 'html', 'mobile' => false,
+            ['key' => 'date', 'sortField' => 'date', 'label' => __('event.col_date'), 'type' => 'html',
                 'value' => fn ($e) => $e->first_date ? e(Carbon::parse($e->first_date)->locale('fr')->isoFormat('ddd D MMM YYYY')).($e->first_time ? ' <span class="text-muted">'.e(substr($e->first_time, 0, 5)).'</span>' : '') : $empty,
                 'exportValue' => fn ($e) => $e->first_date ? Carbon::parse($e->first_date)->format('d/m/Y') : ''],
-            ['key' => 'section', 'sortField' => 'section', 'label' => __('event.col_section'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'section', 'sortField' => 'section', 'label' => __('event.col_section'), 'type' => 'text',
                 'value' => fn ($e) => $e->section->S_CODE ?? $empty, 'exportValue' => fn ($e) => $e->section->S_CODE ?? ''],
-            ['key' => 'statut', 'sortField' => 'statut', 'label' => __('event.col_status'), 'type' => 'badge', 'mobile' => false, 'badgeMap' => $status,
+            ['key' => 'statut', 'sortField' => 'statut', 'label' => __('event.col_status'), 'type' => 'badge', 'badgeMap' => $status,
                 'value' => fn ($e) => $e->E_CLOSED ? 'CLOSE' : 'OPEN', 'exportValue' => fn ($e) => $status[$e->E_CLOSED ? 'CLOSE' : 'OPEN'][0]],
-            ['key' => 'code', 'sortField' => 'code', 'label' => __('event.col_code'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'code', 'sortField' => 'code', 'label' => __('event.col_code'), 'type' => 'text',
                 'value' => fn ($e) => $e->E_CODE, 'exportValue' => fn ($e) => $e->E_CODE],
         ];
     }
@@ -435,6 +438,7 @@ class EventController extends Controller
         $paymentModes = DB::table('type_paiement')->orderBy('TP_ID')->pluck('TP_DESCRIPTION', 'TP_ID');
         $billingAllowed = $eventRow !== null && EventBillingController::allowed(auth()->user(), $eventRow);
         $conventionAllowed = $eventRow !== null && EventConventionController::allowed(auth()->user(), $eventRow);
+        $eventDocuments = $eventRow !== null ? EventDocumentController::menu(auth()->user(), $eventRow) : [];
         // Replacement request: participant or manager of an upcoming, not cancelled activity (#120).
         $canAskReplacement = $eventRow !== null && app(FeatureService::class)->isEnabled('remplacements') && ! $eventRow->E_CANCELED
             && auth()->user()->hasPermission(41)
@@ -456,7 +460,7 @@ class EventController extends Controller
         $billingStage = $billingAllowed ? app(EventBillingService::class)->stage(app(EventBillingService::class)->record((int) $code)) : null;
 
         return view('event.show', compact(
-            'event', 'typeLabel', 'participants', 'candidates', 'vehicules', 'allVehicles', 'seatBoard', 'canSeat', 'billingAllowed', 'billingStage', 'conventionAllowed', 'resultsAllowed', 'canAskReplacement', 'canTariff', 'paymentModes',
+            'event', 'typeLabel', 'participants', 'candidates', 'vehicules', 'allVehicles', 'seatBoard', 'canSeat', 'billingAllowed', 'billingStage', 'conventionAllowed', 'eventDocuments', 'resultsAllowed', 'canAskReplacement', 'canTariff', 'paymentModes',
             'functions', 'equipes', 'renforts', 'materiels', 'allMateriels',
             'requiredPositions', 'availablePositions', 'activeCount',
             'renfortRequest', 'renfortVehicleTypes', 'renfortMaterials', 'renfortCandidates',
@@ -469,6 +473,23 @@ class EventController extends Controller
             'victimsAllowed' => ($victimEvent = app(VictimService::class)->event((int) $code)) !== null
                 && ((int) $victimEvent->TE_VICTIMES === 1 || (int) $victimEvent->TE_MAIN_COURANTE === 1)
                 && app(VictimService::class)->canView(auth()->user(), $victimEvent),
+            // Victims of the activity (interventions and reception centres), drawn as triage tags on the desk.
+            'deskVictims' => DB::table('victime as v')
+                ->leftJoin('evenement_log as l', 'l.EL_ID', '=', 'v.EL_ID')
+                ->leftJoin('centre_accueil_victime as c', 'c.CAV_ID', '=', 'v.CAV_ID')
+                ->where(fn ($q) => $q->where('l.E_CODE', $code)->orWhere('c.E_CODE', $code))
+                ->orderBy('v.VI_NUMEROTATION')->limit(6)
+                ->get(['v.VI_NUMEROTATION', 'v.VI_NOM', 'v.VI_PRENOM', 'v.VI_DETRESSE_VITALE', 'v.VI_TRANSPORT', 'v.VI_DECEDE']),
+            // Each participant's answers to the registration options, written on the roster.
+            'optionAnswers' => DB::table('evenement_option_choix')->where('E_CODE', $code)->where('EOC_VALUE', '<>', '')
+                ->get(['P_ID', 'EO_ID', 'EOC_VALUE'])->groupBy('P_ID')->map(fn ($rows) => $rows->pluck('EOC_VALUE', 'EO_ID')),
+            // Replacement requests still waiting (neither approved nor rejected), listed on the desk's form.
+            'deskReplacements' => DB::table('remplacement as r')
+                ->leftJoin('pompier as a', 'a.P_ID', '=', 'r.REPLACED')->leftJoin('pompier as b', 'b.P_ID', '=', 'r.SUBSTITUTE')
+                ->leftJoin('evenement_horaire as h', fn ($j) => $j->on('h.E_CODE', '=', 'r.E_CODE')->on('h.EH_ID', '=', 'r.EH_ID'))
+                ->where('r.E_CODE', $code)->where('r.APPROVED', 0)->where('r.REJECTED', 0)
+                ->orderBy('h.EH_DATE_DEBUT')->limit(30)
+                ->get(['a.P_NOM as replaced', 'a.P_PRENOM as replaced_first', 'b.P_NOM as substitute', 'b.P_PRENOM as substitute_first', 'h.EH_DATE_DEBUT', 'h.EH_DEBUT', 'h.EH_FIN', 'r.REQUEST_DATE', 'r.ACCEPTED']),
             'sitacAllowed' => ($sitacEvent = app(SitacService::class)->event((int) $code)) !== null
                 && app(SitacService::class)->applies($sitacEvent) && app(SitacService::class)->canView(auth()->user(), $sitacEvent),
         ]);
@@ -1751,7 +1772,7 @@ class EventController extends Controller
      * Intervention/victim statistics and the "centres d'accueil" section are
      * intentionally omitted: that data model (DPS) is not yet migrated.
      */
-    public function report(string $code): View
+    public function report(Request $request, string $code, PrintPdfService $print, PdfService $pdf): Response
     {
         $event = Event::with(['type', 'chef', 'horaires'])->findOrFail($code);
 
@@ -1800,7 +1821,9 @@ class EventController extends Controller
             'interventions' => $eventLog->where('TEL_CODE', 'I')->count(),
         ];
 
-        return view('event.report', compact('event', 'vehicules', 'materiels', 'eventLog', 'figures'));
+        $hide = array_values(array_filter(array_map('trim', explode(',', (string) $request->query('hide', '')))));
+
+        return $pdf->download($print->eventReport($event, $vehicules, $materiels, $eventLog, $figures, $hide), 'rapport-'.$event->E_CODE, inline: true);
     }
 
     /** Add a required position to an event (or set global count if ps_id=0). */
@@ -2036,32 +2059,7 @@ class EventController extends Controller
             403
         );
 
-        // Clear existing choices for this participant on this event, then re-insert.
-        DB::table('evenement_option_choix')
-            ->where('E_CODE', $event->E_CODE)->where('P_ID', $pid)->delete();
-
-        $options = DB::table('evenement_option')->where('E_CODE', $event->E_CODE)->get();
-
-        foreach ($options as $opt) {
-            $key = 'O'.$opt->EO_ID;
-            if (! $request->has($key)) {
-                continue;
-            }
-            $value = $request->input($key);
-            if ($value === null || $value === '') {
-                continue;
-            }
-            if ($opt->EO_TYPE === 'dropdown' && (int) $value <= 0) {
-                continue;
-            }
-
-            DB::table('evenement_option_choix')->insert([
-                'E_CODE' => $event->E_CODE,
-                'P_ID' => $pid,
-                'EO_ID' => $opt->EO_ID,
-                'EOC_VALUE' => (string) $value,
-            ]);
-        }
+        app(EventOptionService::class)->saveChoices((int) $event->E_CODE, $pid, $request->all());
 
         return back()->with('success', __('event.flash_choices_saved'));
     }

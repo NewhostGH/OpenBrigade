@@ -15,16 +15,16 @@ return new class extends Migration
 {
     /** name => definition (see ReportBuilderService). */
     private const PREDEFINED = [
-        'Effectif par section' => ['subject' => 'membres', 'columns' => [], 'group' => ['section'], 'sums' => [], 'filters' => ['membres' => 'actifs']],
-        'Pyramide des âges' => ['subject' => 'membres', 'columns' => [], 'group' => ['age'], 'sums' => [], 'filters' => ['membres' => 'actifs']],
-        'Heures de participation par personne' => ['subject' => 'participations', 'columns' => [], 'group' => ['personne'], 'sums' => ['heures'], 'filters' => ['absents' => 'non'], 'sort' => '_count', 'dir' => 'desc'],
-        'Heures par type d\'activité' => ['subject' => 'participations', 'columns' => [], 'group' => ['type'], 'sums' => ['heures'], 'filters' => ['absents' => 'non']],
-        'Kilomètres par personne' => ['subject' => 'participations', 'columns' => [], 'group' => ['personne'], 'sums' => ['km'], 'filters' => ['absents' => 'non']],
-        'Activités par mois et par type' => ['subject' => 'activites', 'columns' => [], 'group' => ['mois', 'type'], 'sums' => ['participants', 'heures'], 'filters' => ['etat' => 'actives']],
-        'Compétences expirées' => ['subject' => 'competences', 'columns' => ['personne', 'section', 'competence', 'expiration'], 'group' => [], 'sums' => [], 'filters' => ['membres' => 'actifs', 'validite' => 'expirees'], 'sort' => 'expiration'],
-        'Compétences expirant dans les 90 jours' => ['subject' => 'competences', 'columns' => ['personne', 'section', 'competence', 'expiration'], 'group' => [], 'sums' => [], 'filters' => ['membres' => 'actifs', 'validite' => 'bientot'], 'sort' => 'expiration'],
-        'Formations par compétence et par année' => ['subject' => 'formations', 'columns' => [], 'group' => ['competence', 'annee'], 'sums' => [], 'filters' => []],
-        'Véhicules : échéances' => ['subject' => 'vehicules', 'columns' => ['indicatif', 'immatriculation', 'type', 'section', 'ct', 'assurance', 'revision'], 'group' => [], 'sums' => [], 'filters' => [], 'sort' => 'ct'],
+        'Effectif par section' => ['version' => 2, 'subject' => 'membres', 'fields' => [['col' => '*', 'agg' => 'count', 'label' => '']], 'filters' => [], 'group' => [['col' => 'section', 'by' => '']], 'sort' => [], 'limit' => 5000, 'panel' => 'table', 'options' => ['membres' => 'actifs']],
+        'Pyramide des âges' => ['version' => 2, 'subject' => 'membres', 'fields' => [['col' => '*', 'agg' => 'count', 'label' => '']], 'filters' => [], 'group' => [['col' => 'age', 'by' => '']], 'sort' => [], 'limit' => 5000, 'panel' => 'table', 'options' => ['membres' => 'actifs']],
+        'Heures de participation par personne' => ['version' => 2, 'subject' => 'participations', 'fields' => [['col' => '*', 'agg' => 'count', 'label' => ''], ['col' => 'heures', 'agg' => 'sum', 'label' => '']], 'filters' => [], 'group' => [['col' => 'personne', 'by' => '']], 'sort' => [['key' => 'f0', 'dir' => 'desc']], 'limit' => 5000, 'panel' => 'table', 'options' => ['absents' => 'non']],
+        'Heures par type d\'activité' => ['version' => 2, 'subject' => 'participations', 'fields' => [['col' => '*', 'agg' => 'count', 'label' => ''], ['col' => 'heures', 'agg' => 'sum', 'label' => '']], 'filters' => [], 'group' => [['col' => 'type', 'by' => '']], 'sort' => [], 'limit' => 5000, 'panel' => 'table', 'options' => ['absents' => 'non']],
+        'Kilomètres par personne' => ['version' => 2, 'subject' => 'participations', 'fields' => [['col' => '*', 'agg' => 'count', 'label' => ''], ['col' => 'km', 'agg' => 'sum', 'label' => '']], 'filters' => [], 'group' => [['col' => 'personne', 'by' => '']], 'sort' => [], 'limit' => 5000, 'panel' => 'table', 'options' => ['absents' => 'non']],
+        'Activités par mois et par type' => ['version' => 2, 'subject' => 'activites', 'fields' => [['col' => '*', 'agg' => 'count', 'label' => ''], ['col' => 'participants', 'agg' => 'sum', 'label' => ''], ['col' => 'heures', 'agg' => 'sum', 'label' => '']], 'filters' => [], 'group' => [['col' => 'mois', 'by' => ''], ['col' => 'type', 'by' => '']], 'sort' => [], 'limit' => 5000, 'panel' => 'table', 'options' => ['etat' => 'actives']],
+        'Compétences expirées' => ['version' => 2, 'subject' => 'competences', 'fields' => [['col' => 'personne', 'agg' => 'value', 'label' => ''], ['col' => 'section', 'agg' => 'value', 'label' => ''], ['col' => 'competence', 'agg' => 'value', 'label' => ''], ['col' => 'expiration', 'agg' => 'value', 'label' => '']], 'filters' => [], 'group' => [], 'sort' => [['key' => 'f3', 'dir' => 'asc']], 'limit' => 5000, 'panel' => 'table', 'options' => ['membres' => 'actifs', 'validite' => 'expirees']],
+        'Compétences expirant dans les 90 jours' => ['version' => 2, 'subject' => 'competences', 'fields' => [['col' => 'personne', 'agg' => 'value', 'label' => ''], ['col' => 'section', 'agg' => 'value', 'label' => ''], ['col' => 'competence', 'agg' => 'value', 'label' => ''], ['col' => 'expiration', 'agg' => 'value', 'label' => '']], 'filters' => [], 'group' => [], 'sort' => [['key' => 'f3', 'dir' => 'asc']], 'limit' => 5000, 'panel' => 'table', 'options' => ['membres' => 'actifs', 'validite' => 'bientot']],
+        'Formations par compétence et par année' => ['version' => 2, 'subject' => 'formations', 'fields' => [['col' => '*', 'agg' => 'count', 'label' => '']], 'filters' => [], 'group' => [['col' => 'competence', 'by' => ''], ['col' => 'annee', 'by' => '']], 'sort' => [], 'limit' => 5000, 'panel' => 'table', 'options' => []],
+        'Véhicules : échéances' => ['version' => 2, 'subject' => 'vehicules', 'fields' => [['col' => 'indicatif', 'agg' => 'value', 'label' => ''], ['col' => 'immatriculation', 'agg' => 'value', 'label' => ''], ['col' => 'type', 'agg' => 'value', 'label' => ''], ['col' => 'section', 'agg' => 'value', 'label' => ''], ['col' => 'ct', 'agg' => 'value', 'label' => ''], ['col' => 'assurance', 'agg' => 'value', 'label' => ''], ['col' => 'revision', 'agg' => 'value', 'label' => '']], 'filters' => [], 'group' => [], 'sort' => [['key' => 'f4', 'dir' => 'asc']], 'limit' => 5000, 'panel' => 'table', 'options' => []],
     ];
 
     public function up(): void
@@ -43,7 +43,7 @@ return new class extends Migration
         foreach (self::PREDEFINED as $name => $def) {
             if (DB::table('ob_report')->where('name', $name)->whereNull('owner_id')->doesntExist()) {
                 DB::table('ob_report')->insert([
-                    'name' => $name, 'subject' => $def['subject'], 'definition' => json_encode($def + ['sort' => null, 'dir' => 'asc'], JSON_UNESCAPED_UNICODE),
+                    'name' => $name, 'subject' => $def['subject'], 'definition' => json_encode($def, JSON_UNESCAPED_UNICODE),
                     'owner_id' => null, 'shared' => true, 'created_at' => now(), 'updated_at' => now(),
                 ]);
             }

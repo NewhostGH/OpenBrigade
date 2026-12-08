@@ -2,7 +2,7 @@
 
 Manual and scheduled snapshots of the **database and uploads tree**, written
 to a storage disk with an optional **off-site mirror**, download, restore,
-retention, and a periodic **restore drill**. UI: **Configuration → Sauvegarde**
+retention, and a periodic **restore drill**. UI: **Administration ▸ Maintenance ▸ Sauvegarde**
 (`/admin/sauvegarde`, permission 14). Engine:
 [`App\Services\BackupService`](../../app/Services/BackupService.php).
 
@@ -50,7 +50,7 @@ archive over the project root (see Restore).
 
 ## Manual backup
 
-**UI:** Configuration → Sauvegarde → **Créer une sauvegarde**. Runs `mysqldump`
+**UI:** Administration ▸ Maintenance ▸ Sauvegarde → **Créer une sauvegarde**. Runs `mysqldump`
 (path via `config('database.mysqldump_path')`, default `mysqldump`), then
 prunes to the retention limit. Backups can be **downloaded** and **deleted**
 from the same page.
@@ -116,7 +116,7 @@ php artisan backup:restore-drill
 > **Restoring overwrites the current database.** Take a fresh backup first and
 > confirm the file.
 
-**UI:** Configuration → Sauvegarde → choose a file → **Restaurer** (confirmation
+**UI:** Administration ▸ Maintenance ▸ Sauvegarde → choose a file → **Restaurer** (confirmation
 modal). Restores the **database only** from the archive (auto-detects `.zip`
 vs `.sql`; for a `.zip`, extracts and replays the embedded `database.sql`). To
 recover stored files (photos, documents, RIB…) from a `.zip`, extract it over

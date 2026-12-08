@@ -30,6 +30,9 @@ function mount(el) {
     // and print links so they match what the user is looking at.
     let viewDate = null;
 
+    // Item types switched off from the legend (activity, absence, pending).
+    const hiddenKinds = () => new Set(Array.from(document.querySelectorAll('[data-sp-kind]:not(:checked)')).map((c) => c.dataset.spKind));
+
     function syncPrintLink() {
         if (selectionLinks.length === 0) {
             return;
@@ -71,7 +74,10 @@ function mount(el) {
             selectedIds(filterRoot).forEach((id) => params.append('people[]', id));
             fetch(`${eventsUrl}?${params.toString()}`, { headers: { Accept: 'application/json' } })
                 .then((r) => r.json())
-                .then(success)
+                .then((list) => {
+                    const hidden = hiddenKinds();
+                    success(list.filter((e) => !hidden.has(e.extendedProps?.kind)));
+                })
                 .catch(failure);
         },
         eventClick(info) {
@@ -100,6 +106,8 @@ function mount(el) {
             syncPrintLink();
         }
     });
+
+    document.querySelectorAll('[data-sp-kind]').forEach((box) => box.addEventListener('change', () => calendar.refetchEvents()));
 
     // Select-all / clear controls may live outside the (scrollable) list.
     document.querySelectorAll('[data-sp-toggle]').forEach((btn) => {

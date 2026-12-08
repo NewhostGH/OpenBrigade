@@ -65,15 +65,15 @@ afterEach(function () {
 });
 
 test('the list shows the list search and every type', function () {
-    $this->get('/documents/types')->assertOk()->assertViewIs('document.types')
+    $this->get('/admin/references/document-type')->assertOk()->assertViewIs('document.types')
         ->assertSee('data-ob-ls="document_type"', false)
         ->assertSee('Procès-verbal')->assertSee('Note de service')->assertSee('Gestion du personnel');
 });
 
 test('criteria and sort apply', function () {
-    $this->get('/documents/types?'.http_build_query(['c' => [['f' => 'syndicate', 'o' => 'is', 'v' => '1']]]))
+    $this->get('/admin/references/document-type?'.http_build_query(['c' => [['f' => 'syndicate', 'o' => 'is', 'v' => '1']]]))
         ->assertOk()->assertSee('Note de service')->assertDontSee('Procès-verbal');
-    $html = $this->get('/documents/types?sort=code&dir=desc')->assertOk()->getContent();
+    $html = $this->get('/admin/references/document-type?sort=code&dir=desc')->assertOk()->getContent();
     expect(strpos($html, 'Procès-verbal'))->toBeLessThan(strpos($html, 'Note de service'));
 });
 
@@ -81,7 +81,7 @@ test('an option label naming a lang file stays plain text', function () {
     // « auth » names lang/fr/auth.php: __() returns an array (the monitoring « auth » canal).
     DB::table('fonctionnalite')->insert(['F_ID' => 3, 'F_LIBELLE' => 'auth']);
 
-    $this->get('/documents/types')->assertOk()->assertSee('>auth</option>', false);
+    $this->get('/admin/references/document-type')->assertOk()->assertSee('>auth</option>', false);
 });
 
 test('mass actions on code keys: modify, delete only the unused types', function () {
@@ -89,10 +89,10 @@ test('mass actions on code keys: modify, delete only the unused types', function
     Schema::create('document_folder', fn ($t) => $t->string('TD_CODE')->nullable());
     DB::table('document')->insert(['TD_CODE' => 'PV']);
 
-    $this->post(route('list-search.bulk', 'document_type'), ['bulk' => 'update', 'ids' => ['PV', 'NOTE'], 'field' => 'syndicate', 'value' => ['syndicate' => '1'], 'back' => '/documents/types']);
+    $this->post(route('list-search.bulk', 'document_type'), ['bulk' => 'update', 'ids' => ['PV', 'NOTE'], 'field' => 'syndicate', 'value' => ['syndicate' => '1'], 'back' => '/admin/references/document-type']);
     expect(DB::table('type_document')->pluck('TD_SYNDICATE')->unique()->all())->toEqual([1]);
 
-    $this->post(route('list-search.bulk', 'document_type'), ['bulk' => 'delete', 'ids' => ['PV', 'NOTE'], 'back' => '/documents/types']);
+    $this->post(route('list-search.bulk', 'document_type'), ['bulk' => 'delete', 'ids' => ['PV', 'NOTE'], 'back' => '/admin/references/document-type']);
     expect(DB::table('type_document')->pluck('TD_CODE')->all())->toBe(['PV']); // PV is used
 
     Schema::dropIfExists('document');

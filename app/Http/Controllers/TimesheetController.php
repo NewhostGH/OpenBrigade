@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\PdfService;
+use App\Services\PrintPdfService;
 use App\Services\SectionScopeService;
 use App\Services\WorkAvailabilityService;
 use App\Support\TeamView;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -48,9 +51,12 @@ class TimesheetController extends Controller
     }
 
     /** Print-optimised weekly timesheet (browser print → PDF). */
-    public function print(Request $request): View
+    public function print(Request $request, PrintPdfService $print, PdfService $pdf): Response
     {
-        return view('timesheet.print', $this->board($request));
+        $board = $this->board($request);
+        abort_if(! $board['person'], 404);
+
+        return $pdf->download($print->timesheet($board), 'horaires-'.$board['first']->format('Y-m-d'), inline: true);
     }
 
     /**
@@ -83,6 +89,23 @@ class TimesheetController extends Controller
                 ->get() as $r) {
                 $rows[(string) $r->H_DATE] = $r;
             }
+        }
+
+        // Manager view without a chosen person: everyone's week at a glance, pending first.
+        $overview = null;
+        if ($team && ! $request->filled('person')) {
+            $overview = $personnel->map(function ($p) use ($monday, $sunday): object {
+                $status = $this->statusFor((int) $p->P_ID, $monday);
+
+                return (object) [
+                    'P_ID' => (int) $p->P_ID,
+                    'name' => strtoupper($p->P_NOM).' '.$p->P_PRENOM,
+                    'total' => $this->fmtDuration($this->sumMinutes((int) $p->P_ID, $monday, $sunday)),
+                    'pending' => $status === self::STATUS_PENDING,
+                    'statusLabel' => $this->statusLabel($status),
+                    'statusClass' => $this->statusClass($status),
+                ];
+            })->sortBy([['pending', 'desc'], ['name', 'asc']])->values();
         }
 
         $absences = $this->absencesByDate($personId, $monday, $sunday);
@@ -138,6 +161,7 @@ class TimesheetController extends Controller
             'canDecide' => $canManage && ! $isSelf && $status === self::STATUS_PENDING,
             'canSeeOthers' => $canSee,
             'team' => $team,
+            'overview' => $overview,
             'hasOwn' => $mine->isNotEmpty(),
             'sectionId' => $this->scope->sectionFilter($request),
         ];

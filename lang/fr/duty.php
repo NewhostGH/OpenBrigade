@@ -75,7 +75,6 @@ return [
 
     // On-call printable roster
     'print_heading' => 'Astreintes',
-    'print_btn' => 'Imprimer / PDF',
     'print_col_debut' => 'Début',
     'print_col_fin' => 'Fin',
     'print_col_personnel' => 'Personnel',

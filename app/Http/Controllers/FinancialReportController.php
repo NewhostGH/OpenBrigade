@@ -17,10 +17,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\FeatureService;
 use App\Services\FinancialReportService;
 use App\Services\SectionScopeService;
 use App\Services\TableExportService;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -28,7 +30,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /**
  * Financial report (Bilan financier): native successor to legacy `report_cotisations.php`.
  * Read-only aggregation gated by permission 53
- * (financial data) and section-scoped through {@see SectionScopeService}.
+ * (financial data; exports too, the index lands on the other tabs without it) and section-scoped through {@see SectionScopeService}.
  */
 class FinancialReportController extends Controller
 {
@@ -37,8 +39,19 @@ class FinancialReportController extends Controller
         private readonly SectionScopeService $scope,
     ) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
+        if (! $request->user()->hasPermission(53)) {
+            // The menu entry is shared by the three tabs: land on the first one this person may open.
+            $features = app(FeatureService::class);
+            if ($request->user()->hasPermission(29) && $features->isEnabled('client')) {
+                return redirect()->route('statistics.financial-report.billing');
+            }
+            abort_unless($features->isEnabled('notes') && collect([59, 73, 74, 75])->contains(fn ($fid) => $request->user()->hasPermission($fid)), 403);
+
+            return redirect()->route('statistics.financial-report.expenses');
+        }
+
         [$sectionId, $subsections, $from, $to, $hidden] = $this->parseFilters($request);
 
         $ledger = $this->service->ledger($sectionId, $subsections, $from, $to, $hidden);

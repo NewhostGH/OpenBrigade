@@ -105,11 +105,38 @@ function initMenuSearch() {
 function initContext() {
     const btn = document.querySelector('.ob-ctx-btn');
     if (!btn) return;
-    btn.addEventListener('click', (e) => {
-        const part = e.target.closest('[data-ctx-focus]')?.dataset.ctxFocus ?? 'section';
+    const menu = document.querySelector('.ob-ctx-menu');
+    const folded = window.matchMedia('(width < 992px)');
+    const partOf = (e) => e.target.closest('[data-ctx-focus]')?.dataset.ctxFocus ?? 'section';
+    const show = (part) => {
+        if (menu) {
+            menu.dataset.only = part;
+            menu.classList.add('ob-split');
+        }
+        document.querySelectorAll('.ob-ctx-col').forEach((c) => c.classList.toggle('ob-col-off', c.dataset.col !== part));
+        document.querySelectorAll('.ob-ctx-part').forEach((p) => p.classList.toggle('ob-open', p.dataset.ctxFocus === part));
         document.querySelectorAll('.ob-ctx-col').forEach((c) => c.classList.toggle('ob-focus', c.dataset.col === part));
         setTimeout(() => document.querySelector(`.ob-ctx-col[data-col="${part}"] .ob-pick.active`)?.focus(), 50);
+    };
+    // Folded panel (phone, tablet): section and role are two menus, each part of the pill opens its own.
+    // Tapping the other part while one is open switches menus instead of folding.
+    const dropdown = btn.closest('.dropdown');
+    let switching = false;
+    btn.addEventListener('pointerdown', (e) => {
+        switching = folded.matches && !!menu?.classList.contains('show') && partOf(e) !== menu.dataset.only;
+    }, true);
+    dropdown?.addEventListener('hide.bs.dropdown', (e) => {
+        if (switching) e.preventDefault();
     });
+    btn.addEventListener('click', (e) => {
+        if (switching) {
+            switching = false;
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            menu?.classList.add('show');
+        }
+        show(partOf(e));
+    }, true);
     document.querySelector('[data-ctx-search]')?.addEventListener('input', (e) => {
         const q = e.target.value.trim().toLowerCase();
         document.querySelectorAll('.ob-pick[data-ctx="section"]').forEach((a) => {

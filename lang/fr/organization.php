@@ -29,10 +29,12 @@ return [
     'new_section' => 'Nouvelle section',
     'expand_all' => 'Tout déplier',
     'collapse_all' => 'Tout replier',
-    'export_image' => 'Exporter en image',
+    'show_members' => 'Voir les membres',
+    'members_count' => ':count membre|:count membres',
 
     // ── map.blade.php ─────────────────────────────────────────────────────
     'no_geolocated' => 'Aucune section géolocalisée. Les sections sont placées au barycentre des positions GPS de leurs membres (renseignées depuis la fiche de chaque membre).',
+    'geolocated_members' => ':count membre géolocalisé|:count membres géolocalisés',
     'geolocated_count' => ':count section géolocalisée|:count sections géolocalisées',
 
     // ── sections.blade.php ────────────────────────────────────────────────

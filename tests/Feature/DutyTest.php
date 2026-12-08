@@ -189,10 +189,10 @@ test('authenticated users can view the garde du jour', function () {
 // ── Tableau de garde tabs ────────────────────────────────────────────────────
 
 test('the Journée tab and the board move endpoint are registered; the calendar is gone', function () {
-    expect(route('duty.day'))->toContain('/duty/day')
+    expect(route('duty.day'))->toEndWith('/duty')
         ->and(route('duty.board.move'))->toContain('/duty/board/move')
         ->and(Route::has('duty.calendar'))->toBeFalse();
-    $this->get('/duty/day')->assertRedirect('/login');
+    $this->get('/duty')->assertRedirect('/login');
     $this->post('/duty/board/move')->assertRedirect('/login');
 });
 

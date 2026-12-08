@@ -35,6 +35,30 @@
  *   .{tableId}-row-check           per-row bulk-select checkboxes
  */
 
+/*
+ * Every sheet table (`table.ob-table`, also the hand-written ones): a cell without `data-label`
+ * takes its column's header text, and a table of five columns or more stacks on narrow pages
+ * (`.ob-table-stack`, see ob-table.css) so that every column stays visible as a label / value line.
+ */
+function labelSheetTables (root = document) {
+    root.querySelectorAll('table.ob-table').forEach((table) => {
+        const heads = [...table.querySelectorAll('thead tr:last-child > th')]
+            .map((th) => th.dataset.label ?? th.textContent.trim().replace(/\s+/g, ' '));
+        if (heads.length >= 5) { table.classList.add('ob-table-stack'); }
+        table.querySelectorAll('tbody > tr').forEach((tr) => {
+            [...tr.children].forEach((td, i) => {
+                if (!td.hasAttribute('data-label') && !td.hasAttribute('colspan') && heads[i]) { td.dataset.label = heads[i]; }
+            });
+        });
+    });
+}
+window.obLabelSheetTables = labelSheetTables;
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => labelSheetTables());
+} else {
+    labelSheetTables();
+}
+
 class ObTable {
 
     constructor (container) {

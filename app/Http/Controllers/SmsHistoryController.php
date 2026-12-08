@@ -50,18 +50,18 @@ class SmsHistoryController extends Controller
     private function columns(): array
     {
         return [
-            ['key' => 'name', 'sortField' => 'name', 'label' => __('communication.sms_col_name'), 'type' => 'html', 'alwaysVisible' => true, 'mobile' => true,
+            ['key' => 'name', 'sortField' => 'name', 'label' => __('communication.sms_col_name'), 'type' => 'html', 'alwaysVisible' => true,
                 'value' => fn ($r) => '<a href="'.route('personnel.show', $r->P_ID).'" class="text-decoration-none fw-semibold">'
                     .e(strtoupper($r->P_NOM ?? '').' '.ucfirst(mb_strtolower($r->P_PRENOM ?? ''))).'</a>'],
-            ['key' => 'section', 'sortField' => 'section', 'label' => __('communication.sms_col_section'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'section', 'sortField' => 'section', 'label' => __('communication.sms_col_section'), 'type' => 'text',
                 'value' => fn ($r) => $r->recipient_section ?: __('common.empty_value')],
-            ['key' => 'date', 'sortField' => 'date', 'label' => __('communication.sms_col_date'), 'type' => 'text', 'mobile' => true,
+            ['key' => 'date', 'sortField' => 'date', 'label' => __('communication.sms_col_date'), 'type' => 'text',
                 'value' => fn ($r) => $r->S_DATE ? Carbon::parse($r->S_DATE)->format('d/m/Y H:i') : __('common.empty_value')],
-            ['key' => 'nb', 'sortField' => 'nb', 'label' => __('communication.sms_col_nb'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'nb', 'sortField' => 'nb', 'label' => __('communication.sms_col_nb'), 'type' => 'text',
                 'value' => fn ($r) => (int) $r->S_NB],
-            ['key' => 'account', 'sortField' => 'account', 'label' => __('communication.sms_col_account'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'account', 'sortField' => 'account', 'label' => __('communication.sms_col_account'), 'type' => 'text',
                 'value' => fn ($r) => trim(($r->account_code ?? '').' - '.($r->S_PROVIDER ?? ''), ' -') ?: __('common.empty_value')],
-            ['key' => 'text', 'sortField' => 'text', 'label' => __('communication.sms_col_text'), 'type' => 'text', 'mobile' => false,
+            ['key' => 'text', 'sortField' => 'text', 'label' => __('communication.sms_col_text'), 'type' => 'text',
                 'value' => fn ($r) => $r->S_TEXTE ?? ''],
         ];
     }

@@ -735,6 +735,7 @@ return [
 
     // ── Références ────────────────────────────────────────────────────────────
     'references' => [
+        'duty_types_tile_desc' => 'Gardes, astreintes et équipes',
         'vehicle_roles_title' => 'Rôles de l\'équipage',
         'vehicle_roles_hint' => 'Dans l\'ordre des places : par exemple chef d\'agrès, conducteur, équipier. Une compétence requise limite le rôle aux personnes qui la détiennent.',
         'vehicle_roles_name' => 'Rôle',
@@ -804,7 +805,7 @@ return [
             'empty' => "Aucun type d'activité.",
             'col_stats' => 'Statistiques',
             'stats_title' => 'Statistiques : :label',
-            'stats_help' => 'Les chiffres que chaque activité de ce type renseigne (personnes secourues, évacuations…). Ils alimentent le bilan annuel et le reporting. Seul le dernier champ peut être supprimé, avec les valeurs déjà saisies.',
+            'stats_help' => 'Les chiffres que chaque activité de ce type renseigne (personnes secourues, évacuations…). Ils alimentent le bilan annuel et les rapports. Seul le dernier champ peut être supprimé, avec les valeurs déjà saisies.',
             'stats_col_num' => 'N°',
             'stats_col_label' => 'Libellé',
             'stats_col_auto' => 'Compté automatiquement depuis',

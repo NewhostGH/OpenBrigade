@@ -57,6 +57,7 @@ app/
   | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
   | `Auth/AuthService`       | Login against `pompier`, legacy-hash upgrade                                                                                               |
   | `Auth/LdapAuthService`   | LDAP authentication delegation (see [../security/ldap.md](../security/ldap.md))                                                            |
+  | `OrganizationService`   | Organigramme read model: active sections as a tree with chief, member count and member list (`orgTree`)                                                |
   | `NavigationService`      | Render `config/navigation.php`: permission + feature filtering, active entry by route name, role fading                                   |
   | `FeatureService`         | Read/toggle feature-module flags (`ob_feature`), kept in sync with legacy `configuration`                                                  |
   | `DashboardService`       | Aggregate dashboard widget data                                                                                                            |
@@ -87,9 +88,11 @@ app/
   | `QualificationService`    | Who may edit a competence (`poste.F_ID` in the member's section, or self when `PS_USER_MODIFIABLE`) and the bulk entry of one competence for many members |
   | `VehicleSeatService`      | Crew seats per shift (`evenement_piquets_feu`): roles per vehicle type, one seat per person, automatic seating |
   | `EventBillingService`     | Activity billing (`evenement_facturation*`): quote, invoice, reminder, payment, lines with optional VAT, numbering, stage |
-  | `BillingReportService`    | Statistiques ▸ Reporting ▸ Facturation: the legacy export-sql.php billing reports (typed columns, money totals) |
+  | `BillingReportService`    | Statistiques ▸ Bilan financier ▸ Facturation (tab, `/statistics/financial-report/billing`): the legacy export-sql.php billing reports (typed columns, money totals) |
   | `AttestationService`      | Training and fiscal attestations, membership receipt and dues invoice as page texts for `ob-pdf-attestation.js` (letterhead, section signature) |
   | `MemberLetterService`     | Letter to a new member from its editable template, for `ob-pdf-convention.js` |
+  | `EventDocumentService`    | Documents printed from an activity (attendance sheet, call-ups…): one method per kind in `KINDS`, pages for `ob-pdf-attestation.js` |
+  | `VehicleKeyService`       | Key board of Véhicules: vehicles out on a running activity or taken by hand (`ob_vehicle_checkout`), take / hang back |
   | `BulletinService`         | Bulletin de renseignement: operational summary of a period as tables, rendered by `PdfService` |
   | `ExpenseNoteService`      | Expense notes (`note_de_frais*`): lines, numbering, workflow CRE→ATTV→VAL/VAL1→VAL2→REMB, rejection, receipts, engine notifications, report filters and export columns, PDF data for `ob-pdf-expense.js` |
   | `PostalCodeService`       | Postal codes (`ob_postal_code`): GeoNames import per country, suggestions for the address fields |
@@ -99,7 +102,7 @@ app/
   | `OnCallService`           | On-call periods (`astreinte`) add / edit / delete, role from the section roles (`ob_group`), permission 26 |
   | `CompanyService`          | Clients add / edit / delete and responsables (`company_role`), rights 29 / 45 / 19+37, Particulier (C_ID 0) protected |
   | `ConsumableService`       | Consumable stocks add / edit / delete (71), best-before for expiring types, activity movements kept |
-  | `ReportBuilderService`    | Statistiques ▸ Reporting: validates and runs report definitions over `App\Support\Reports\ReportCatalogue` (subjects: base query, whitelisted column expressions, filters, section and date columns), saved reports `ob_report`. New report data: add a subject or a column there |
+  | `ReportBuilderService`    | Statistiques ▸ Rapports: query builder in plain French: validates and runs version-2 definitions (fields with a calculation, AND/OR filters, any number of groupings, several sort keys, limit, panel) over `App\Support\Reports\ReportCatalogue` (subjects: base query, whitelisted column expressions, preset filters, section and date columns) and `ReportVocabulary` (calculations and operators by type). No user text reaches SQL: values are bound, `sql()` only renders a read-only copy for display. Saved reports `ob_report`. New report data: add a subject or a column there, labels in `lang/fr/reports.php` (`col.*`, `agg.*`, `op.*`). UI: `js/ob-report-builder.js` draws the rows from a blueprint (no French in the script) |
   | `DiplomaService`          | Diplomas: layout per competence and level (`diplome_param`), background image, print modes, page texts for `ob-pdf-diploma.js` |
   | `TrainingResultService`   | Training results: trainees, passed / diploma number / validity, `personnel_formation` + `qualification`, hierarchy prolongation, notifications |
   | `ConventionService`       | Activity conventions: template per type, ##tags## of the activity, editable copy (`ob_event_convention`), PDF data for `ob-pdf-convention.js` |
@@ -111,6 +114,8 @@ app/
   | `StatisticsDashboardService` | Napkin figures of a section and year (statistics page and home widget `napkin`); top participants follow the dashboard « number of items » choice |
   | `StatisticsHealthService` | Dashboard napkin indicators of a section (team, participation, fill rate, skills, fleet, stock, dues, what waits for a decision) |
   | `PdfService`             | Server PDF engine (tc-lib-pdf): HTML or ruled table → PDF bytes, download response; `TableExportService::toPdf()` for lists |
+  | `PlanningSheetPdfService` | Disponibilités (week) and Repos (month) as ruled PDF tables with period codes |
+  | `PrintPdfService`        | Printable documents as PDFs: Horaires week, calendar, monthly on-call report, event report |
   | `TableExportService`     | Universal XLSX / CSV / PDF export                                                                                                                |
   | `ICalExportService`      | iCal export                                                                                                                                |
   | `PersonnelExportService` | vCard / PDF data (livret, carte adhérent: rendered client-side with pdf-lib + section letterhead)                                         |

@@ -3,12 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Services\GeneralSettingService;
+use App\Services\PdfService;
+use App\Services\PlanningSheetPdfService;
 use App\Services\SectionScopeService;
 use App\Services\WorkAvailabilityService;
 use App\Support\TeamView;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -33,10 +36,12 @@ class AvailabilityController extends Controller
         return view('availability.index', $this->board($request));
     }
 
-    /** Print-optimised availability grid (browser print → PDF). */
-    public function print(Request $request): View
+    /** The week as a PDF (text drawn server-side, not the page). */
+    public function print(Request $request, PlanningSheetPdfService $sheet, PdfService $pdf): Response
     {
-        return view('availability.print', $this->board($request));
+        $board = $this->board($request);
+
+        return $pdf->download($sheet->availability($board), 'disponibilites-'.$board['first']->format('Y-m-d'), inline: true);
     }
 
     /**
@@ -73,6 +78,7 @@ class AvailabilityController extends Controller
         $allowedPeriodIds = $sets[$count];
         $periods = collect($allowedPeriodIds)->map(fn ($id) => (object) [
             'DP_ID' => $id,
+            'DP_CODE' => [1 => 'M', 2 => 'AM', 3 => 'S', 4 => 'N'][$id],
             'DP_NAME' => $names[$count][$id] ?? '',
         ])->values();
 

@@ -7,6 +7,7 @@ return [
     'note' => 'Note de frais',
     'new' => 'Nouvelle note de frais',
     'for' => 'pour :name',
+    'item_label' => 'note de frais',
     'empty' => 'Aucune note de frais.',
     'all_statuses' => 'Tous les statuts',
     'col_number' => 'Numéro',
@@ -47,7 +48,6 @@ return [
     'col_line_description' => 'Description',
     'add_line' => 'Ajouter une dépense',
     'remove_line' => 'Retirer la dépense',
-    'unit_price_hint' => ':price € par :unit : le montant est calculé à partir de la quantité.',
     'total' => 'Total',
 
     'save' => 'Enregistrer',

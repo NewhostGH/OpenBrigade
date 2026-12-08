@@ -88,7 +88,7 @@ async function download(url, button) {
         const resp = await fetch(url, { headers: { Accept: 'application/json' } });
         if (!resp.ok) throw new Error(String(resp.status));
         const d = await resp.json();
-        if (!d.pages.length) { window.alert(d.empty); return; }
+        if (!d.pages.length) { window.obDialog.alert(d.empty); return; }
         button.textContent = button.dataset.generating || '…';
         const blob = new Blob([await build(d)], { type: 'application/pdf' });
         const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: d.filename });
@@ -98,7 +98,7 @@ async function download(url, button) {
         URL.revokeObjectURL(a.href);
     } catch (e) {
         console.error(e);
-        window.alert(button.dataset.error);
+        window.obDialog.alert(button.dataset.error);
     } finally {
         button.disabled = false;
         button.innerHTML = original;

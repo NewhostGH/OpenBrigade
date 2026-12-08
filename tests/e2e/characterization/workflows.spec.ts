@@ -1,7 +1,7 @@
 // Characterization workflows on the current UI (migration plan §1 gate, §6).
 // They pin today's behaviour so the redesign keeps it; selectors use field
 // names and visible French labels, which the new design keeps.
-import { test, expect, type Browser, type Locator } from '@playwright/test';
+import { test, expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { personas, stateFile, PASSWORD } from '../support/personas';
 
 const as = async (browser: Browser, login: string) => {
@@ -13,6 +13,11 @@ const day = (offset: number) => {
     d.setDate(d.getDate() + offset);
     return d.toISOString().slice(0, 10);
 };
+
+// Confirmations are the app's own dialog (ob-dialog.js): press its OK button whenever it shows.
+const acceptDialogs = (page: Page) => page.addLocatorHandler(page.locator('dialog.ob-dialog[open]'), async () => {
+    await page.locator('dialog.ob-dialog[open] [data-dialog-ok]').click();
+});
 
 test.describe.configure({ mode: 'serial' });
 
@@ -38,10 +43,14 @@ test('login: wrong password is refused, right one opens the dashboard', async ({
     await expect(page).toHaveURL(/\/dashboard/);
 });
 
-test('W3 absence: requested by a salaried member, validated by the chief', async ({ browser }) => {
+test('W3 absence: requested by a salaried member, validated by the chief', async ({ browser }, testInfo) => {
     // Absences with a validation circuit (CP) are for salaried staff only.
     const member = await as(browser, personas.salarie);
     await member.page.goto('/unavailability/create');
+    await expect(member.page.locator('input[name="heure_debut"]')).toBeHidden();
+    await member.page.locator('label[for="scope-hours"]').click();
+    await expect(member.page.locator('input[name="heure_debut"]')).toBeVisible();
+    await member.page.locator('label[for="scope-full"]').click();
     await member.page.selectOption('select[name="type"]', 'CP');
     await member.page.fill('input[name="debut"]', day(20));
     await member.page.fill('input[name="fin"]', day(22));
@@ -63,6 +72,13 @@ test('W3 absence: requested by a salaried member, validated by the chief', async
     await chief.page.waitForLoadState('load');
     await chief.page.goto('/unavailability?c[0][f]=statut&c[0][o]=is&c[0][v]=VAL');
     await expect(chief.page.locator('tr', { hasText: 'Morin' }).first()).toBeVisible();
+    await expect(chief.page.locator('.ob-stamp').first()).toBeVisible();
+    // The « Actions » panel opens above the footer: « Modifier la sélection » is reachable on a short list.
+    if (!testInfo.project.name.includes('phone')) {
+        await chief.page.getByRole('button', { name: /Actions/ }).click();
+        await chief.page.locator('.ob-bulk-edit > summary').click();
+        await expect(chief.page.locator('select[data-ob-bulk-field]')).toBeVisible();
+    }
     await chief.context.close();
 });
 
@@ -162,7 +178,7 @@ test('U15 old legacy bookmark: redirected to the native page', async ({ browser 
 
 test('W6 month roster: created hidden, filled, published', async ({ browser }) => {
     const { context, page } = await as(browser, personas.chefGarde);
-    page.on('dialog', (dialog) => dialog.accept());
+    await acceptDialogs(page);
     const d = new Date();
     d.setMonth(d.getMonth() + 3);
     const month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -193,7 +209,7 @@ test('W5 garde board: a member put on today\'s shift from the week tray is seate
     }, body);
     const moved = () => page.waitForResponse((r) => r.url().endsWith('/duty/board/move') && r.request().method() === 'POST');
 
-    await page.goto('/duty/day');
+    await page.goto('/duty');
     const pane = page.locator('.tab-pane.active');
     const shift = JSON.parse((await pane.locator('.ob-pool').getAttribute('data-drop')) ?? '{}') as { code: number; shift: number };
     expect(shift.code).toBeGreaterThan(0);
@@ -214,7 +230,7 @@ test('W5 garde board: a member put on today\'s shift from the week tray is seate
     await expect(cell.locator(`.ob-magnet[data-person="${person}"]`)).toHaveCount(1);
 
     // Day board: the new member waits among the people present.
-    await page.goto('/duty/day');
+    await page.goto('/duty');
     await expect(pane.locator(`.ob-pool .ob-magnet[data-person="${person}"]`)).toBeVisible();
 
     // Tap someone present, then a seat they can take (holding dims the others).
@@ -242,7 +258,7 @@ test('W5 garde board: a member put on today\'s shift from the week tray is seate
 
 test('W20 module off: the menu entry disappears and the route refuses, then back on', async ({ browser }) => {
     const { context, page } = await as(browser, personas.superadmin);
-    const toggle = () => page.locator('tr:visible', { hasText: 'Horaires de travail' }).locator('input.ob-feature-toggle');
+    const toggle = () => page.locator('.ob-panel-cell:visible', { hasText: 'Horaires de travail' }).locator('input.ob-feature-toggle');
     const flip = async () => {
         await page.goto('/admin/features');
         await Promise.all([page.waitForResponse((r) => r.url().includes('/admin/features/') && r.request().method() !== 'GET'), toggle().click()]);
@@ -259,8 +275,8 @@ test('W20 module off: the menu entry disappears and the route refuses, then back
 test('W14 vehicle: the inspection date is saved', async ({ browser }) => {
     const { context, page } = await as(browser, personas.logisticien);
     await page.goto('/vehicles');
-    const first = page.locator('table tbody tr a[href*="/vehicles/"]').first();
-    const href = (await first.getAttribute('href')) ?? '';
+    const first = page.locator('table tbody tr[data-href*="/vehicles/"]').first();
+    const href = (await first.getAttribute('data-href')) ?? '';
     await page.goto(href.replace(/\/?$/, '/edit'));
     await page.fill('input[name="V_CT_DATE"]', day(200));
     await page.locator('input[name="V_CT_DATE"]').evaluate((i) => (i as HTMLInputElement).form?.requestSubmit());
@@ -313,6 +329,7 @@ test('W2 availability: a member declares a slot next week, it stays after reload
     await page.goto('/availability?week=1');
     const first = page.locator('[data-av-slot]').first();
     await expect(first).toBeVisible();
+    await expect(page.locator('#av-grid').locator('xpath=ancestor::div[contains(@class,"ob-ruled")]')).toBeVisible();
     const date = await first.getAttribute('data-date');
     const period = await first.getAttribute('data-period');
     const slot = () => page.locator(`[data-av-slot][data-date="${date}"][data-period="${period}"]`);
@@ -320,6 +337,98 @@ test('W2 availability: a member declares a slot next week, it stays after reload
     await Promise.all([page.waitForResponse((r) => r.url().includes('/availability/toggle')), slot().click()]);
     await page.reload();
     expect(await slot().evaluate((b) => b.classList.contains('is-on'))).toBe(!before);
+    await context.close();
+});
+
+test('W2b repos: a ticked half-day is saved at once, without a save button', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.membre);
+    await page.goto('/rest');
+    await expect(page.getByRole('button', { name: 'Enregistrer' })).toHaveCount(0);
+    const box = page.locator('input[name^="jour["]').first();
+    const name = await box.getAttribute('name');
+    const value = await box.getAttribute('value');
+    const same = () => page.locator(`input[name="${name}"][value="${value}"]`);
+    const before = await same().isChecked();
+    await Promise.all([page.waitForResponse((r) => r.url().endsWith('/rest') && r.request().method() === 'POST'), same().evaluate((el: HTMLInputElement) => el.click())]);
+    await page.reload();
+    expect(await same().isChecked()).toBe(!before);
+    // Put it back.
+    await Promise.all([page.waitForResponse((r) => r.url().endsWith('/rest') && r.request().method() === 'POST'), same().evaluate((el: HTMLInputElement) => el.click())]);
+    await context.close();
+});
+
+test('W2c planning PDFs: Disponibilités and Repos are served as real PDFs', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.membre);
+    for (const url of ['/availability/print', '/rest/pdf']) {
+        const res = await page.request.get(url);
+        expect(res.status(), url).toBe(200);
+        expect(res.headers()['content-type'], url).toContain('application/pdf');
+        expect((await res.body()).subarray(0, 4).toString(), url).toBe('%PDF');
+    }
+    await context.close();
+});
+
+test('W31 timesheet: the week is a punch card, and the entry sits under Mon planning', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.salarie);
+    await page.goto('/timesheet?vue=moi');
+    await expect(page.locator('.ob-punchcard')).toBeVisible();
+    await expect(page.locator('.ob-punchcard #ts-grid')).toBeVisible();
+    await expect(page.locator('#obSidebar a[data-nav-key="planning.timesheet"]')).toHaveCount(1);
+    await expect(page.locator('#obSidebar a[data-nav-key="personnel.timesheet"]')).toHaveCount(0);
+    await context.close();
+});
+
+test('W31b timesheet: Moi is the own card, Mon équipe (with the right) lists everyone and opens a card', async ({ browser }) => {
+    const manager = await as(browser, personas.salarie);
+    await manager.page.goto('/timesheet?vue=moi');
+    await expect(manager.page.locator('.ob-punchcard #ts-grid')).toBeVisible();
+    await manager.page.goto('/timesheet?vue=equipe');
+    await expect(manager.page.locator('.ob-punchcard #ts-grid')).toHaveCount(0);
+    const open = manager.page.locator('.ob-punchcard').getByRole('link', { name: 'Ouvrir' }).first();
+    await expect(open).toBeVisible();
+    await open.click();
+    await expect(manager.page.locator('.ob-punchcard #ts-grid')).toBeVisible();
+    // The hand-drawn back arrow returns to the team list.
+    await expect(manager.page.locator('a.ob-ts-back svg')).toBeVisible();
+    await manager.page.locator('a.ob-ts-back').click();
+    await expect(manager.page.locator('.ob-punchcard #ts-grid')).toHaveCount(0);
+    await manager.page.goto('/timesheet?vue=moi');
+    await expect(manager.page.locator('a.ob-ts-back')).toHaveCount(0);
+    await manager.context.close();
+
+    // Without the right (permission 13): no switch, no team list.
+    const member = await as(browser, personas.auditeur);
+    await member.page.goto('/timesheet?vue=equipe');
+    await expect(member.page.getByRole('link', { name: 'Mon équipe' })).toHaveCount(0);
+    await expect(member.page.locator('.ob-punchcard').getByRole('link', { name: 'Ouvrir' })).toHaveCount(0);
+    await member.context.close();
+});
+
+test('W2d print views: timesheet, calendar, on-call and event report are served as real PDFs', async ({ browser }) => {
+    const pdf = async (login: string, urls: string[]) => {
+        const { context, page } = await as(browser, login);
+        for (const url of urls) {
+            const res = await page.request.get(url);
+            expect(res.status(), url).toBe(200);
+            expect(res.headers()['content-type'], url).toContain('application/pdf');
+            expect((await res.body()).subarray(0, 4).toString(), url).toBe('%PDF');
+        }
+        await context.close();
+    };
+    await pdf(personas.salarie, ['/timesheet/print', '/calendar/print']);
+    await pdf(personas.admin, ['/duty/monthly/print', '/events/960006/report']);
+});
+
+test('W36 calendar legend: an item type is switched off and on from the legend', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.chefCentre);
+    await page.goto('/calendar?vue=equipe');
+    await page.locator('[data-sp-toggle="all"]').click();
+    const events = page.locator('.fc-sp-ev');
+    await expect(events.first()).toBeVisible();
+    await page.locator('[data-sp-kind="activity"]').uncheck();
+    await expect(events).toHaveCount(0);
+    await page.locator('[data-sp-kind="activity"]').check();
+    await expect(events.first()).toBeVisible();
     await context.close();
 });
 
@@ -480,10 +589,86 @@ test('W11 member: the secretariat edits a member and the change shows on the pro
     await expect(page.getByText('Fiche personnel mise à jour.')).toBeVisible();
     await page.goto(profile);
     await expect(page.getByText('Crest-e2e').first()).toBeVisible();
+    // H4: the file is an open folder, its sections are sheets behind coloured dividers.
+    await expect(page.locator('.ob-casefile .ob-casefile-divider[data-folder]').first()).toBeVisible();
+    // Several sheets can lie open: Cotisations joins Informations, then Informations is filed back.
+    // A narrow folder shows one sheet at a time (views).
+    await page.locator('.ob-casefile-divider[data-folder="cotisations"]').click();
+    await expect(page.locator('[data-folder-pane="cotisations"]')).toBeVisible();
+    if (await page.locator('[data-ob-casefile].is-single').count()) {
+        await expect(page.locator('[data-folder-pane="info"]')).toBeHidden();
+    } else {
+        await expect(page.locator('[data-folder-pane="info"]')).toBeVisible();
+        // Under Informations, the Cotisations divider sits level with the top of its sheet.
+        await expect.poll(async () => {
+            const tabTop = (await page.locator('.ob-casefile-divider[data-folder="cotisations"]').boundingBox())?.y ?? 0;
+            const sheetTop = (await page.locator('[data-folder-pane="cotisations"]').boundingBox())?.y ?? 0;
+            return Math.abs(tabTop - sheetTop);
+        }).toBeLessThan(6);
+        await page.locator('.ob-casefile-divider[data-folder="info"]').click();
+        await expect(page.locator('[data-folder-pane="info"]')).toBeHidden();
+        await expect(page.locator('[data-folder-pane="cotisations"]')).toBeVisible();
+        // « Tout » opens every sheet, a second press puts back the ones open before.
+        await page.locator('[data-casefile-all]').click();
+        await expect(page.locator('[data-folder-pane="info"]')).toBeVisible();
+        await page.locator('[data-casefile-all]').click();
+        await expect(page.locator('[data-folder-pane="info"]')).toBeHidden();
+        await expect(page.locator('[data-folder-pane="cotisations"]')).toBeVisible();
+    }
     await context.close();
 });
 
-test('W28 reporting: a drawer slides open, a folder opens on the desk with its criteria, result and exports', async ({ browser }, info) => {
+test('W30 wall maps: the map hangs in its frame, points are pins and figurines', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    for (const url of ['/organization/map', '/geolocation/members', '/geolocation/activities']) {
+        const response = await page.goto(url);
+        if (response?.status() === 404 || response?.status() === 403) continue; // geolocation module off
+        await expect(page.locator('.ob-wallmap .leaflet-container')).toBeVisible();
+        const points = JSON.parse((await page.locator('#geoMap').getAttribute('data-markers')) ?? '[]') as { kind: string }[];
+        await expect(page.locator('.leaflet-marker-pane .ob-mappin')).toHaveCount(points.length);
+        if (points.length > 0) {
+            await expect(page.locator('.ob-wallmap-legend li').first()).toBeVisible();
+            await page.locator('.leaflet-marker-pane .ob-mappin').first().click({ force: true });
+            await expect(page.locator('.ob-geo-popup strong')).toBeVisible();
+        }
+    }
+    await context.close();
+});
+
+test('W33 key board: a key is taken with its button, shows who holds it, and is hung back', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.logisticien);
+    await page.goto('/vehicles');
+    const board = page.locator('[data-ob-keyboard]');
+    const free = board.locator('[data-rail="in"] .ob-key').first();
+    const id = await free.getAttribute('data-key');
+    const moved = () => page.waitForResponse((r) => r.url().endsWith(`/vehicles/${id}/key`) && r.request().method() === 'POST');
+    await Promise.all([moved(), free.locator('[data-key-move="out"]').click()]);
+    const out = board.locator(`[data-rail="out"] .ob-key[data-key="${id}"]`);
+    await expect(out.locator('.ob-key-by')).toContainText('depuis');
+    // Hung back (the test leaves the board as it found it).
+    await Promise.all([moved(), out.locator('[data-key-move="in"]').click()]);
+    await expect(board.locator(`[data-rail="in"] .ob-key[data-key="${id}"]`)).toHaveCount(1);
+    await context.close();
+});
+
+test('W29 activity documents: the attendance sheet and the call-ups are drawn from the activity (#127)', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    await page.goto('/events');
+    const href = await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('tbody tr[data-href]')).map((r) => r.dataset.href ?? '').find((h) => /\/events\/\d+$/.test(h)) ?? '');
+    expect(href).toMatch(/\/events\/\d+$/);
+    await page.goto(href);
+    const code = href.split('/').pop();
+    const sheet = page.locator('[data-event-document="attendance"]');
+    await expect(sheet).toHaveCount(1);
+    const [file] = await Promise.all([page.waitForEvent('download'), sheet.evaluate((b) => (b as HTMLButtonElement).click())]);
+    expect(file.suggestedFilename()).toBe(`fiche-presence-${code}.pdf`);
+    const data = await (await page.request.get(`/events/${code}/documents/attendance`)).json();
+    expect(data.pages[0].table.rows.length).toBeGreaterThanOrEqual(12);
+    await expect(page.locator('[data-event-document="callup"]')).toHaveCount(1);
+    await context.close();
+});
+
+test('W28 rapports: a drawer slides open, a folder opens on the desk with its criteria, result and exports', async ({ browser }, info) => {
     const { context, page } = await as(browser, personas.superadmin);
     const shot = (name: string) => page.screenshot({ path: `storage/e2e/pages/${info.project.name}/${name}.png`, fullPage: true });
     await page.goto('/statistics/reports');
@@ -494,7 +679,7 @@ test('W28 reporting: a drawer slides open, a folder opens on the desk with its c
     // A blank form of the subject « Membres ».
     await page.locator('[data-cab-unit="personnel"] .ob-rfolder.is-blank .ob-rfolder-open').first().click();
     await expect(page.locator('.ob-rdossier #reportForm')).toBeVisible();
-    await page.locator('#reportForm button[type="submit"]').click();
+    await page.locator('#reportForm .btn-primary[type="submit"]').click();
     await expect(page.locator('.ob-rdossier table tbody tr').first()).toBeVisible();
     await shot('reports-open');
     // The three exports follow the folder's definition.
@@ -511,9 +696,50 @@ test('W28 reporting: a drawer slides open, a folder opens on the desk with its c
     await context.close();
 });
 
+test('W34 rapports: build a report from scratch (fields, filter, grouping), save, reopen, export, delete', async ({ browser }, info) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    await acceptDialogs(page);
+    const name = `E2E rapport ${Date.now()}`;
+    await page.goto('/statistics/reports?subject=membres');
+    const builder = page.locator('#obReportBuilder');
+    await expect(builder.locator('.ob-rrow').first()).toBeVisible();
+    // Group members by section and count them, keep the sections whose count is at least 1.
+    await builder.getByRole('button', { name: /Ajouter un regroupement/ }).click();
+    await builder.locator('#rpGroup ~ .ob-rrow select').first().selectOption('section');
+    await builder.getByRole('button', { name: /Ajouter un filtre/ }).click();
+    await builder.locator('#rpFilters ~ .ob-rrow select').first().selectOption('*');
+    await builder.locator('#rpFilters ~ .ob-rrow select').nth(1).selectOption('gte');
+    await builder.locator('#rpFilters ~ .ob-rrow input').first().fill('1');
+    await page.locator('#reportForm .btn-primary[type="submit"]').click();
+    await expect(page.locator('.ob-rdossier table tbody tr').first()).toBeVisible();
+    await expect(page.locator('#obReportSql')).toContainText('group by');
+    await expect(page.locator('#obReportSql')).toContainText('« Section »');
+    await page.screenshot({ path: `storage/e2e/pages/${info.project.name}/reports-builder.png`, fullPage: true });
+    // The panel switch draws the same numbers.
+    await page.locator('#obReportBuilder').getByRole('button', { name: 'Barres' }).click();
+    await expect(page.locator('#obReportOut .ob-rchart-host svg')).toBeVisible();
+    // Save, reopen from the cabinet, export CSV.
+    await page.locator('[data-bs-target="#saveReport"]').click();
+    await page.locator('#reportName').fill(name);
+    await page.locator('#saveReport button[type="submit"]').click();
+    await expect(page.locator('.ob-rdossier-tab')).toHaveText(name);
+    await expect(page.locator('#obReportOut .ob-rchart-host svg')).toBeVisible(); // reopened as saved: bars
+    const csv = await page.request.get((await page.locator('.ob-rdossier .ob-ls-out-tab[href*="/export/csv?"]').getAttribute('href')) ?? '');
+    expect(csv.headers()['content-type']).toContain('csv');
+    expect(await csv.text()).toContain('Nombre de lignes');
+    // Delete it from its drawer.
+    await page.goto('/statistics/reports');
+    const front = page.locator('[data-cab-toggle="personnel"]');
+    if ((await front.getAttribute('aria-expanded')) !== 'true') await front.click(); // the cabinet remembers its open drawer
+    const folder = page.locator('[data-cab-unit="personnel"] .ob-rfolder', { hasText: name });
+    await folder.locator('button[type="submit"], .ob-rfolder-tools button').first().click();
+    await expect(page.locator('[data-cab-unit="personnel"] .ob-rfolder', { hasText: name })).toHaveCount(0);
+    await context.close();
+});
+
 test('W1 member: signs up for an upcoming activity and unregisters', async ({ browser }) => {
     const { context, page } = await as(browser, personas.membre);
-    page.on('dialog', (dialog) => dialog.accept());
+    await acceptDialogs(page);
     await page.goto('/events');
     // Rows open their activity through data-href (ob-table), some cells hold links.
     const links = await page.evaluate(() => [...new Set([
@@ -523,14 +749,16 @@ test('W1 member: signs up for an upcoming activity and unregisters', async ({ br
     let found = false;
     for (const href of links) {
         await page.goto(href);
-        const register = page.locator('form[action$="/registration"] button[type="submit"]', { hasText: "Je m'inscris" });
+        // In the page bar: a button, or a small form when slots or instructions need a choice.
+        const register = page.locator('form[data-self-register] button[type="submit"]');
         if (!(await register.count())) continue;
+        const toggle = page.locator('[data-self-toggle]');
+        if (await toggle.count()) await toggle.click();
         const instructions = page.locator('#selfInstructions');
         if (await instructions.count()) await instructions.check();
         await Promise.all([page.waitForURL(href), register.click()]);
-        await expect(page.getByText('Vous êtes inscrit(e) à cette activité.')).toBeVisible();
         await page.locator('form[action$="/registration"] button[type="submit"]', { hasText: 'Me désinscrire' }).click();
-        await expect(page.locator('form[action$="/registration"] button', { hasText: "Je m'inscris" })).toBeVisible();
+        await expect(page.locator('.ob-pagebar').getByRole('button', { name: "Je m'inscris" })).toBeVisible();
         found = true;
         break;
     }
@@ -577,9 +805,11 @@ test('W21 ledger: hiding a line strikes it out and lowers the total, the folds s
     await context.close();
 });
 
-test('W22 dues: a change is saved live (no save button), the payment method is chosen in the table, per page and CSV are there', async ({ browser }) => {
+test('W22 dues: a change is saved live (no save button), the payment method is chosen in the table, per page and CSV are there', async ({ browser }, testInfo) => {
     const { context, page } = await as(browser, personas.superadmin);
     await page.goto('/dues');
+    // Mass actions (row ticks + « Actions ») are a desktop tool; on a phone the paid checkmark of the row is used.
+    const phone = testInfo.project.name.includes('phone');
     await expect(page.getByRole('button', { name: 'Enregistrer' })).toHaveCount(0);
     await expect(page.locator('select[name="perPage"]')).toHaveCount(1);
     await expect(page.locator('a.ob-ls-out-tab', { hasText: 'CSV' })).toHaveCount(1);
@@ -590,9 +820,13 @@ test('W22 dues: a change is saved live (no save button), the payment method is c
     const pid = await unpaid.getAttribute('data-pid');
     await expect(page.locator('a.ob-ls-out-tab', { hasText: 'PDF' })).toHaveCount(1);
     await expect(page.locator('#checkAllBox')).toHaveCount(0);
-    await unpaid.locator('.cotisationsTable-row-check').check();
-    await page.getByRole('button', { name: /Actions/ }).click();
-    await page.locator('[data-dues-pay-selected]').click();
+    if (phone) {
+        await unpaid.locator('.paid-check').check();
+    } else {
+        await unpaid.locator('.cotisationsTable-row-check').check();
+        await page.getByRole('button', { name: /Actions/ }).click();
+        await page.locator('[data-dues-pay-selected]').click();
+    }
     await expect(page.locator(`#row-${pid} .ob-dues-state.is-saved`)).toBeVisible();
     await page.reload();
     await expect(page.locator(`#row-${pid} .paid-check`)).toBeChecked();
@@ -602,6 +836,11 @@ test('W22 dues: a change is saved live (no save button), the payment method is c
     await expect(page.locator(`#row-${pid} .paid-check`)).not.toBeChecked();
 
     // Direct debits (#127): the batch form sits with the mass actions (not submitted: demo data stays).
+    if (phone) {
+        await context.close();
+
+        return;
+    }
     await page.getByRole('button', { name: /Actions/ }).click();
     await expect(page.locator('form[action$="/dues/debits"] input[name="date"]')).toBeHidden();
     await page.locator('summary', { hasText: 'Enregistrer les prélèvements' }).click();
@@ -610,7 +849,7 @@ test('W22 dues: a change is saved live (no save button), the payment method is c
     await context.close();
 });
 
-test('W22b documents: membership receipt, dues invoice and welcome letter from the profile, bulletin from Reporting (#127)', async ({ browser }) => {
+test('W22b documents: membership receipt, dues invoice and welcome letter from the profile, bulletin from Rapports (#127)', async ({ browser }) => {
     const { context, page } = await as(browser, personas.superadmin);
     await page.goto('/dues');
     const pid = ((await page.locator('tr[id^="row-"]').first().getAttribute('id')) ?? '').replace('row-', '');
@@ -635,7 +874,7 @@ test('W22b documents: membership receipt, dues invoice and welcome letter from t
     const [letterFile] = await Promise.all([page.waitForEvent('download'), letter.evaluate((b) => (b as HTMLButtonElement).click())]);
     expect(letterFile.suggestedFilename()).toBe(`courrier-nouvel-adherent-${pid}.pdf`);
 
-    // Bulletin de renseignement: a folder of the « Activités » drawer of Reporting, the server draws the PDF.
+    // Bulletin de renseignement: a folder of the « Activités » drawer of Rapports, the server draws the PDF.
     await page.goto('/statistics/reports');
     await page.locator('[data-cab-toggle="activites"]').click();
     await page.locator('[data-bulletin]').click();
@@ -643,5 +882,78 @@ test('W22b documents: membership receipt, dues invoice and welcome letter from t
     const bulletin = await page.request.get('/statistics/reports/bulletin');
     expect(bulletin.headers()['content-type']).toContain('application/pdf');
     expect((await bulletin.body()).subarray(0, 5).toString()).toBe('%PDF-');
+    await context.close();
+});
+
+test('W35 activity desk: a document is lifted on top, Esc puts it back, the hash and folds are kept', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.chefCentre);
+    await page.goto('/events/960006');
+    const doc = page.locator('[data-desk-open="inscrits"]');
+    const pane = page.locator('[data-desk-pane="inscrits"]');
+    await expect(doc).toBeVisible();
+    await expect(pane).toBeHidden();
+    await doc.click();
+    await expect(pane).toBeVisible();
+    expect(new URL(page.url()).hash).toBe('#inscrits');
+    await page.keyboard.press('Escape');
+    await expect(pane).toBeHidden();
+    expect(new URL(page.url()).hash).toBe('');
+    // A hash naming an element inside a pane lifts that document.
+    await page.goto('/events/960006#section-renforts');
+    await expect(page.locator('[data-desk-pane="renforts"]')).toBeVisible();
+    await page.locator('[data-desk-pane="renforts"] [data-desk-close]').click();
+    // A page of its own (SITAC) opens on the desk, not elsewhere.
+    const sitac = page.locator('[data-desk-open="sitac"]');
+    if (await sitac.count()) {
+        await sitac.click();
+        expect(new URL(page.url()).pathname).toBe('/events/960006');
+        await expect(page.locator('[data-desk-pane="sitac"] iframe')).toHaveAttribute('src', /sitac\?embed=1/);
+        await page.keyboard.press('Escape');
+    }
+    // Folding survives a reload.
+    const fold = page.locator('[data-desk-fold="moyens"]');
+    if (await fold.isVisible()) {
+        await fold.click();
+        await page.reload();
+        await expect(page.locator('[data-desk-doc="moyens"]')).toHaveClass(/ob-desk-folded/);
+        await page.locator('[data-desk-fold="moyens"]').click();
+    }
+    await context.close();
+});
+
+test('W25 org chart: a card folds its children and opens its section', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.superadmin);
+    await page.goto('/organization/org-chart');
+    const cork = page.locator('.ob-cork');
+    await expect(cork.locator('.ob-index').first()).toBeVisible();
+    const fold = cork.locator('[data-ob-fold]').first();
+    if (await fold.count()) {
+        const children = cork.locator('.ob-org > li > ul').first();
+        await page.locator('#obOrgCollapseAll').click();
+        await expect(fold).toHaveAttribute('aria-expanded', 'false');
+        await expect(children).toHaveClass(/ob-folded/);
+        await page.locator('#obOrgExpandAll').click();
+        await expect(fold).toHaveAttribute('aria-expanded', 'true');
+        await fold.click();
+        await expect(children).toHaveClass(/ob-folded/);
+        await fold.click();
+        await expect(children).not.toHaveClass(/ob-folded/);
+    }
+    // The cards go down to the members.
+    await page.locator('#obOrgExpandAll').click();
+    const members = cork.locator('.ob-org-members').first();
+    await members.locator('summary').click();
+    await expect(members.locator('a').first()).toBeVisible();
+    await cork.locator('.ob-index a').first().click();
+    await expect(page).toHaveURL(/\/organization\/sections\/\d+/);
+    await context.close();
+});
+
+test('W26 photo directory: a badge opens the member', async ({ browser }) => {
+    const { context, page } = await as(browser, personas.chefCentre);
+    await page.goto('/personnel/photos');
+    const badge = page.locator('a.ob-idbadge').first();
+    await expect(badge).toBeVisible();
+    await Promise.all([page.waitForURL(/\/personnel\/\d+/), badge.click()]);
     await context.close();
 });
