@@ -15,9 +15,15 @@ Professional but friendly: clear, calm, respectful. Never cold, never casual.
 
 ## 2. French UI copy
 
-All UI text lives in `lang/fr/*.php` (Blade hardcoding is blocked by the i18n lint).
-`lang/fr.json` only translates strings that framework views use as `@lang('…')`, such as the
-mail layout footer and the pagination summary (« Affichage de 1 à 48 sur 66 résultats »).
+All UI text lives in `lang/fr/*.php` (Blade hardcoding is blocked by the i18n lint), with its
+English twin in `lang/en/*.php`: same keys, same placeholders (`tests/Lint/I18n/EnglishParityTest`).
+Add a text to both files in the same change. `lang/fr.json` only translates strings that framework
+views use as `@lang('…')`, such as the mail layout footer and the pagination summary (« Affichage
+de 1 à 48 sur 66 résultats »).
+
+English UI copy (`lang/en`) follows §3: US spelling, sentence case, "you", no space before
+`: ; ? !`, quotes “…”, the same vocabulary for the same things (Activity, Duty, Skill, Dues,
+Staff, Delete, Save, Edit).
 
 - **Sentence case** everywhere: `Journal d'activité`. Acronyms and names keep their case.
 - **Patterns**: success `Événement enregistré.` · error `Le fichier est trop volumineux. La taille maximale est de 10 Mo.` · confirm `Voulez-vous vraiment supprimer ce véhicule ? Cette action est irréversible.` · empty `Aucun événement pour cette période.` · loading `Chargement…`

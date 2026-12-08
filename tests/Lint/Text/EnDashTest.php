@@ -21,7 +21,7 @@
 /*
  * In English prose (Markdown, code comments), the en dash (U+2013) only joins a range of numbers, dates or times
  * (`1–5`, `2025–2026`, `08:00–12:00`); between words, English uses an em dash, a comma or a hyphen
- * (docs/dev/brand-identity.md §4). Quoted French examples and lang/fr follow the French rules.
+ * (docs/dev/brand-identity.md §4). Quoted French examples, lang/fr and docs/fr follow the French rules.
  */
 
 test('in English prose an en dash only joins a range of numbers', function () {
@@ -43,7 +43,9 @@ test('in English prose an en dash only joins a range of numbers', function () {
 
     $violations = [];
     foreach ($files as $path) {
-        if (! is_file($path) || str_contains($path, DIRECTORY_SEPARATOR.'vendor'.DIRECTORY_SEPARATOR)) {
+        // docs/fr is French prose: French rules (spaced en dash between words).
+        $french = str_contains($path, DIRECTORY_SEPARATOR.'docs'.DIRECTORY_SEPARATOR.'fr'.DIRECTORY_SEPARATOR);
+        if (! is_file($path) || $french || str_contains($path, DIRECTORY_SEPARATOR.'vendor'.DIRECTORY_SEPARATOR)) {
             continue;
         }
         $markdown = str_ends_with($path, '.md');

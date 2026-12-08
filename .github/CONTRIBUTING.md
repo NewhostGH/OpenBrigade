@@ -112,6 +112,9 @@ A change is not done until the docs match the code.
 5. **Keep docs short**: reference tables and bullets over prose, no duplicated content.
 6. **Write to the brand** ([brand-identity.md §3](../docs/dev/brand-identity.md#3-english-code-docs-commits)).
 7. **User-visible changes** get a `CHANGELOG.md` entry under `Unreleased`.
+8. **Both languages**: a doc change goes into `docs/<path>` and its French twin `docs/fr/<path>`;
+   the wiki is published from them at release time (`scripts/wiki.py`, see
+   [versioning.md](../docs/dev/versioning.md)).
 
 ## Submitting a pull request
 
